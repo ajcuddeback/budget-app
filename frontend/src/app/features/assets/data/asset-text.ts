@@ -1,7 +1,6 @@
 import { ApiError } from '../../../core/api-error';
 import { MessageKey, MessageParams } from '../../../core/i18n/messages';
 import { trimAmount } from '../../../core/money';
-import { CheckFormatters, bankLines } from '../../bank/data/bank-check';
 import {
   Asset,
   AssetKind,
@@ -79,9 +78,6 @@ export function shortfall(
   return typeof short === 'string' && short !== '' ? { short: say(short) } : {};
 }
 
-/** A day older than this shows its date rather than an age. */
-const DAY_SECONDS = 24 * 60 * 60;
-
 /**
  * A car kept on its depreciation curve (#151): "Estimated: bought for $32,000.00 in Mar 2023, about
  * 15% a year". Null when no estimate is on, or a server a release behind sent no details.
@@ -107,75 +103,160 @@ export function estimateSaid(asset: Asset, f: Formatters): Said | null {
   };
 }
 
-/** Where the value came from, and how old it is: "Updated Nov 2026", "Spot $2,341.10/oz, 2 hours ago". */
-export function valueSource(asset: Asset, f: Formatters, now: Date): Said {
-  const estimated = estimateSaid(asset, f);
-  if (estimated !== null) {
-    return estimated;
-  }
+/** What the source line hands in: a day and a time, already in the reader's words. */
+export interface SourceFormatters {
+  /** "Aug 15", or "Aug 15, 2025" in another year. */
+  day(iso: string): string;
+  /** "9:00 AM". */
+  time(iso: string): string;
+}
+
+/** The source line: where a value came from, in words, and whether it is an estimate (#180). */
+export interface SourceSaid extends Said {
+  readonly estimate: boolean;
+}
+
+const HOUR_MS = 60 * 60 * 1000;
+
+/**
+ * Where the value came from, always in words: "Your value · Aug 15" (typed), "Estimate · Aug 15"
+ * (a car's curve or the house price index, with the Estimate chip), "Live price · 9:00 AM" (a spot
+ * price, its day once it is a day old), "From your bank · Aug 20". An investment valued from its
+ * holdings says whether they are priced.
+ */
+export function sourceLine(asset: Asset, f: SourceFormatters, now: Date): SourceSaid {
+  const plain = (key: MessageKey, params?: Said['params']): SourceSaid => ({
+    key,
+    params,
+    estimate: false,
+  });
   if (asset.valuation === 'LIVE_PRICE') {
     if (asset.price === null) {
-      return { key: 'assets.noPriceYet' };
+      return plain('assets.noPriceYet');
     }
-    const price = f.money(asset.price.price, asset.price.currency);
-    const seconds = Math.max(
-      0,
-      Math.floor((now.getTime() - new Date(asset.price.takenAt).getTime()) / 1000),
-    );
-    return seconds < DAY_SECONDS
-      ? { key: 'assets.spotAgo', params: { price, age: f.duration(Math.max(seconds, 60)) } }
-      : { key: 'assets.spotOn', params: { price, date: f.date(asset.price.takenAt) } };
+    const takenAt = asset.price.takenAt;
+    const recent = now.getTime() - new Date(takenAt).getTime() < 24 * HOUR_MS;
+    return plain('assets.source.live', { when: recent ? f.time(takenAt) : f.day(takenAt) });
   }
   if (asset.valuation === 'HOLDINGS') {
     const unpriced = asset.unpricedPositions ?? 0;
     if (unpriced > 0) {
       return unpriced === 1
-        ? { key: 'assets.invest.unpricedOne' }
-        : { key: 'assets.invest.unpriced', params: { count: unpriced } };
+        ? plain('assets.invest.unpricedOne')
+        : plain('assets.invest.unpriced', { count: unpriced });
     }
     if (asset.valueAsOf === null) {
-      return asset.value === null
-        ? { key: 'assets.invest.noneYet' }
-        : { key: 'assets.invest.fromHoldings' };
+      return plain(asset.value === null ? 'assets.invest.noneYet' : 'assets.invest.fromHoldings');
     }
   }
-  if (asset.valueSource === 'INDEX' && asset.valueAsOf !== null) {
-    // An estimate, said as one, with the area and the quarter it comes from (#150).
-    const index = asset.homeIndex;
-    return index?.placeName && index.period
-      ? {
-          key: 'assets.index.estimated',
-          params: { place: index.placeName, period: quarterSaid(index.period) },
-        }
-      : { key: 'assets.index.estimatedOn', params: { date: f.date(asset.valueAsOf) } };
+  if (asset.valueAsOf === null) {
+    return plain('assets.noValue');
   }
-  if (asset.valueSource === 'BANK' && asset.valueAsOf !== null) {
-    // A market value the bank reported (rule 32a); sourceLines adds when the bank was reached.
-    return { key: 'bank.check.figure', params: { date: f.date(asset.valueAsOf) } };
+  const date = f.day(asset.valueAsOf);
+  switch (asset.valueSource) {
+    case 'BANK':
+      return plain('assets.source.bank', { date });
+    case 'INDEX':
+    case 'ESTIMATE':
+      return { key: 'assets.source.estimate', params: { date }, estimate: true };
+    default:
+      return plain('assets.source.yours', { date });
   }
-  return asset.valueAsOf === null
-    ? { key: 'assets.noValue' }
-    : { key: 'assets.updated', params: { month: f.month(asset.valueAsOf.slice(0, 7)) } };
 }
 
 /**
- * Where the value came from, one fact a line. A value from the bank says the day of the bank's
- * figure and, apart, when Budget Owl last reached the bank (#174); anything else is one line.
+ * What the source line cannot say: a bank that cannot be reached now (#174), and a home following
+ * the house price index that is waiting for newer figures or was held back (#150).
  */
-export function sourceLines(
-  asset: Asset,
-  f: Formatters & Pick<CheckFormatters, 'time'>,
-  now: Date,
-): readonly Said[] {
-  if (asset.valueSource === 'BANK' && asset.valueAsOf !== null) {
-    return bankLines(asset.valueAsOf, asset.bankCheck ?? null, f, now);
+export function sourceNotes(asset: Asset, f: Pick<Formatters, 'date'>): readonly Said[] {
+  const notes: Said[] = [];
+  const check = asset.valueSource === 'BANK' ? (asset.bankCheck ?? null) : null;
+  if (check?.failing) {
+    notes.push(
+      check.checkedAt === null
+        ? { key: 'bank.check.failingNever' }
+        : { key: 'bank.check.failing', params: { date: f.date(check.checkedAt) } },
+    );
   }
-  return [valueSource(asset, f, now)];
+  const index = homeIndexSaid(asset);
+  if (index !== null) {
+    notes.push(index);
+  }
+  return notes;
 }
 
-/** `2026-Q3` → `2026 Q3`, as the screen says a quarter. */
-export function quarterSaid(period: string): string {
-  return period.replace('-', ' ');
+const NOUN_KEY: Readonly<Record<Exclude<AssetKind, 'PRECIOUS_METAL'>, MessageKey>> = {
+  PROPERTY: 'assets.noun.PROPERTY',
+  VEHICLE: 'assets.noun.VEHICLE',
+  INVESTMENT: 'assets.noun.INVESTMENT',
+  OTHER: 'assets.noun.OTHER',
+};
+
+const METAL_NAME_KEY: Readonly<Record<Metal, MessageKey>> = {
+  GOLD: 'assets.metalName.GOLD',
+  SILVER: 'assets.metalName.SILVER',
+  PLATINUM: 'assets.metalName.PLATINUM',
+  PALLADIUM: 'assets.metalName.PALLADIUM',
+};
+
+/**
+ * The card's one meta line: "79.88 g of gold" for a metal holding, "Vehicle · tied to the Car loan"
+ * for anything securing a debt, else what it is: "Home", "Other".
+ */
+export function metaLine(
+  asset: Asset,
+  t: (key: MessageKey, params?: Readonly<Record<string, string>>) => string,
+): string {
+  if (asset.kind === 'PRECIOUS_METAL') {
+    if (asset.metal === null || asset.quantity === null || asset.unit === null) {
+      return t(KIND_KEY.PRECIOUS_METAL);
+    }
+    return t(asset.unit === 'GRAM' ? 'assets.meta.grams' : 'assets.meta.ounces', {
+      quantity: trimDecimal(asset.quantity),
+      metal: t(METAL_NAME_KEY[asset.metal]),
+    });
+  }
+  const noun = t(NOUN_KEY[asset.kind]);
+  return asset.debtId !== null && asset.debtName !== null
+    ? t('assets.meta.tied', { kind: noun, debt: asset.debtName })
+    : noun;
+}
+
+/** The two lines under a card securing a debt: what is still owed, and what is yours outright. */
+export interface DebtLines {
+  readonly owedLabel: Said;
+  /** The balance with the minus it takes off, in the debt's currency: a sign, not a sum. */
+  readonly owed: { readonly amount: string; readonly currency: string } | null;
+  /** The server's equity; null with {@link why} there is none. */
+  readonly outright: { readonly amount: string; readonly currency: string } | null;
+  readonly why: Said | null;
+}
+
+export function debtLines(asset: Asset): DebtLines | null {
+  if (asset.debtId === null || asset.debtName === null) {
+    return null;
+  }
+  const balance = asset.debtBalance;
+  return {
+    owedLabel: { key: 'assets.debt.owed', params: { debt: asset.debtName } },
+    owed:
+      balance === null
+        ? null
+        : {
+            amount: balance.startsWith('-') ? balance.slice(1) : `-${balance}`,
+            currency: asset.debtCurrency ?? asset.currency,
+          },
+    outright: asset.equity === null ? null : { amount: asset.equity, currency: asset.currency },
+    why:
+      asset.equity !== null
+        ? null
+        : {
+            key:
+              asset.equityReason === 'currency-differs'
+                ? 'assets.debt.otherCurrency'
+                : 'assets.debt.noValue',
+          },
+  };
 }
 
 /**
@@ -196,39 +277,6 @@ export function homeIndexSaid(asset: Asset): Said | null {
       : { key: 'assets.index.waitingNoPlace' };
   }
   return null;
-}
-
-/** "2 troy oz of gold · purity 0.9167". Null for anything that is not a metal holding. */
-export function holdingSaid(asset: Asset): Said | null {
-  if (asset.metal === null || asset.quantity === null || asset.unit === null) {
-    return null;
-  }
-  return {
-    key: asset.unit === 'GRAM' ? 'assets.holdingGrams' : 'assets.holdingOunces',
-    params: { quantity: trimDecimal(asset.quantity), purity: trimDecimal(asset.purity ?? '') },
-  };
-}
-
-/** The equity line, or why there is none. Null when the asset secures no debt. */
-export function equitySaid(asset: Asset, f: Formatters): Said | null {
-  if (asset.debtId === null || asset.debtName === null) {
-    return null;
-  }
-  const owed =
-    asset.debtBalance !== null && asset.debtCurrency !== null
-      ? f.money(asset.debtBalance, asset.debtCurrency)
-      : '';
-  if (asset.equity !== null) {
-    return {
-      key: 'assets.equity',
-      params: { equity: f.money(asset.equity, asset.currency), owed, debt: asset.debtName },
-    };
-  }
-  return {
-    key:
-      asset.equityReason === 'currency-differs' ? 'assets.equityCurrency' : 'assets.equityNoValue',
-    params: { owed, debt: asset.debtName },
-  };
 }
 
 /** The debt page's line: "Home equity $142,000.00 · value $410,000.00, owed $268,000.00, updated Nov 2026". */

@@ -514,3 +514,37 @@ Map<String, Object?> gapBody() => {
   },
   'unexplained': '4.0000',
 };
+
+/// `AccountResponse.bank` on every demo account the [shape]'s connections link, as the server
+/// sends it: so Banks' **Kept by hand** lists only the accounts no bank is linked to.
+Object? Function(String path, Object? body) withBankOnLinked(BankShape shape) => (path, body) {
+  if (path != '/api/accounts' || body is! Map) return null;
+  final linked = {
+    for (final connection in shape.connections)
+      for (final link in (connection['links'] as List<Object?>?) ?? const <Object?>[])
+        (link! as Map)['accountId'],
+  };
+  final page = body as JsonMap;
+  return {
+    ...page,
+    'content': [
+      for (final account in page['content']! as List<Object?>)
+        if (linked.contains((account! as Map)['id']))
+          {
+            ...account as JsonMap,
+            'bank': {
+              'balance': null,
+              'asOf': null,
+              'asOfDate': null,
+              'ledgerBalance': null,
+              'difference': null,
+              'openQuestions': 0,
+              'lastSyncedAt': null,
+              'checkFailing': false,
+            },
+          }
+        else
+          account,
+    ],
+  };
+};

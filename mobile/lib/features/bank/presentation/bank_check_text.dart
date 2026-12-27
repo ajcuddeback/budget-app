@@ -53,3 +53,28 @@ String? nextCheckText(BuildContext context, DateTime? at, DateTime now) {
       ? l.bank_next_today(_time(context, at))
       : l.bank_next_on(_day(context, at), _time(context, at));
 }
+
+/// The card's **Last checked**: "Today, 6:00 AM", another day with its time, or "Not yet".
+String lastCheckedFact(BuildContext context, DateTime? at, DateTime now) {
+  final l = context.l10n;
+  if (at == null) return l.bank_fact_never;
+  return _today(at, now)
+      ? l.bank_fact_today(_time(context, at))
+      : l.bank_fact_on(_day(context, at), _time(context, at));
+}
+
+/// The card's **Next check**: "Around 12:00 PM" when the server sends a time; the schedule in
+/// words, "About every 6 hours", when it sends none; null when it says none is scheduled.
+String? nextCheckFact(
+  BuildContext context, {
+  required bool sent,
+  required DateTime? at,
+  required DateTime now,
+}) {
+  final l = context.l10n;
+  if (!sent) return l.bank_fact_every;
+  if (at == null) return null;
+  return _today(at, now)
+      ? l.bank_fact_around(_time(context, at))
+      : l.bank_fact_aroundOn(_day(context, at), _time(context, at));
+}

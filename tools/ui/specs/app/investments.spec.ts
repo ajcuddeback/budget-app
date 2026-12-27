@@ -87,16 +87,14 @@ test.describe('investment holdings', () => {
     await check(ui, 'investment-holdings-viewer');
   });
 
-  test('the investments tab links to the holdings', async ({ page, ui }) => {
+  test('the investment’s card, under Investments, opens its holdings', async ({ page, ui }) => {
     await page.clock.setFixedTime(new Date('2026-08-20T12:00:00Z'));
     await mockApi(page, { session: 'owner', investments: true });
-    await page.goto('/assets?tab=investments');
+    await page.goto('/assets');
+    await expect(page.getByRole('heading', { name: 'Investments' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Retirement brokerage' })).toBeVisible();
     await check(ui, 'investments-tab');
-    await page
-      .getByRole('link', { name: /Holdings/ })
-      .first()
-      .click();
+    await page.getByRole('link', { name: 'Retirement brokerage', exact: true }).click();
     await expect(page).toHaveURL(/\/assets\/ast-0010\/holdings/);
   });
 });

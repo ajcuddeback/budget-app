@@ -1,4 +1,4 @@
-import { mockApi, openAllMetals } from '../../helpers/mock-api.js';
+import { mockApi } from '../../helpers/mock-api.js';
 import { expect, test } from '../../helpers/ui-test.js';
 
 /**
@@ -27,12 +27,11 @@ import { expect, test } from '../../helpers/ui-test.js';
 test.describe('a metal holding, as an owner', () => {
   test.beforeEach(async ({ page }) => {
     await mockApi(page, { session: 'owner' });
-    await openAllMetals(page);
   });
 
   test('shows Sell, Add more and the history with where the money went', async ({ page, ui }) => {
     await page.goto('/assets');
-    await page.getByRole('link', { name: /Buy and sell\s+Gold sovereigns/ }).click();
+    await page.getByRole('link', { name: 'Gold sovereigns', exact: true }).click();
 
     await expect(page.getByRole('heading', { level: 1, name: 'Buy and sell' })).toBeVisible();
     await expect(page.getByTestId('holding-now')).toHaveText('79.88 g');
@@ -136,7 +135,10 @@ test.describe('a metal holding, as an owner', () => {
     ui.noErrors();
   });
 
-  test('a sale that is too big is refused in the dialog, saying how much short and when', async ({ page, ui }) => {
+  test('a sale that is too big is refused in the dialog, saying how much short and when', async ({
+    page,
+    ui,
+  }) => {
     await page.goto('/assets/ast-0002/entries');
     await page.getByRole('button', { name: 'Sell', exact: true }).click();
     const dialog = page.getByRole('dialog');
@@ -287,7 +289,7 @@ test.describe('a metal holding, as an owner', () => {
     expect(await ui.a11y('holding, sold out')).toBe(0);
 
     await page.getByRole('link', { name: 'Assets' }).first().click();
-    const sold = page.locator('section[aria-labelledby="assets-sold-PRECIOUS_METAL"]');
+    const sold = page.locator('section[aria-labelledby="assets-sold"]');
     await expect(sold).toContainText('Silver bars');
     ui.noErrors();
   });
@@ -296,17 +298,12 @@ test.describe('a metal holding, as an owner', () => {
 test.describe('the Sold list and selling a whole asset, as an owner', () => {
   test.beforeEach(async ({ page }) => {
     await mockApi(page, { session: 'owner', withHome: true, withSold: true });
-    await openAllMetals(page);
   });
 
-  test('Metals lists sold-out platinum under Sold, and keeps it out of the total', async ({
-    page,
-    ui,
-  }) => {
+  test('lists sold-out platinum under Sold, and not among the cards', async ({ page, ui }) => {
     await page.goto('/assets');
 
-    await expect(page.getByTestId('tab-total')).toContainText('$6,083.41');
-    const sold = page.locator('section[aria-labelledby="assets-sold-PRECIOUS_METAL"]');
+    const sold = page.locator('section[aria-labelledby="assets-sold"]');
     await expect(sold.getByRole('heading', { name: 'Sold' })).toBeVisible();
     await expect(sold).toContainText('Platinum coins');
     // The name is the one link to its page; the row has no second button for it (#105).
@@ -315,25 +312,20 @@ test.describe('the Sold list and selling a whole asset, as an owner', () => {
     await expect(name).toHaveAttribute('href', '/assets/ast-0006/entries');
     // A metal's sale is undone in its history, not from the list.
     await expect(sold.getByRole('button')).toHaveCount(0);
-    await expect(
-      page.locator('section[aria-labelledby="assets-PRECIOUS_METAL"] .row-title', {
-        hasText: 'Platinum coins',
-      }),
-    ).toHaveCount(0);
+    await expect(page.locator('.asset-link', { hasText: 'Platinum coins' })).toHaveCount(0);
     await ui.shot('assets-sold-metals');
     expect(await ui.a11y('assets, sold metals')).toBe(0);
     await ui.noOverflow();
     ui.noErrors();
   });
 
-  test('Property lists the sold flat with its date and amount, and Undo puts it back', async ({
+  test('lists the sold flat with its date and amount, and Undo puts it back', async ({
     page,
     ui,
   }) => {
-    await page.goto('/assets?tab=property');
+    await page.goto('/assets');
 
-    await expect(page.getByTestId('tab-total')).toContainText('$412,000.00');
-    const sold = page.locator('section[aria-labelledby="assets-sold-PROPERTY"]');
+    const sold = page.locator('section[aria-labelledby="assets-sold"]');
     await expect(sold).toContainText('Elm Street flat');
     await expect(sold).toContainText(/Sold .* for \$265,000\.00/);
     await ui.shot('assets-sold-property');
@@ -351,18 +343,14 @@ test.describe('the Sold list and selling a whole asset, as an owner', () => {
     await expect(
       page.getByText('Sale undone. Elm Street flat is back in your assets.'),
     ).toBeVisible();
-    await expect(page.locator('section[aria-labelledby="assets-sold-PROPERTY"]')).toHaveCount(0);
-    await expect(
-      page.locator('section[aria-labelledby="assets-PROPERTY"] .row-title', {
-        hasText: 'Elm Street flat',
-      }),
-    ).toBeVisible();
+    await expect(page.locator('section[aria-labelledby="assets-sold"]')).toHaveCount(0);
+    await expect(page.locator('.asset-link', { hasText: 'Elm Street flat' })).toBeVisible();
     ui.noErrors();
   });
 
-  test('sells a house whole from its row, with no weight asked for', async ({ page, ui }) => {
-    await page.goto('/assets?tab=property');
-    await page.getByRole('button', { name: /^Sell\s+Maple Street house/ }).click();
+  test('sells a house whole from its card, with no weight asked for', async ({ page, ui }) => {
+    await page.goto('/assets');
+    await page.getByRole('button', { name: /^I sold it\s+Maple Street house/ }).click();
     const dialog = page.getByRole('dialog', { name: 'Sell Maple Street house' });
 
     await expect(dialog.getByLabel('How much to sell')).toHaveCount(0);
@@ -374,9 +362,9 @@ test.describe('the Sold list and selling a whole asset, as an owner', () => {
     await expect(page.getByTestId('sold-notice')).toContainText(
       'Sold Maple Street house for $430,000.00 into Everyday Checking.',
     );
-    const sold = page.locator('section[aria-labelledby="assets-sold-PROPERTY"]');
+    const sold = page.locator('section[aria-labelledby="assets-sold"]');
     await expect(sold).toContainText('Maple Street house');
-    await expect(page.getByTestId('tab-total')).toHaveCount(0);
+    await expect(page.locator('.asset-link', { hasText: 'Maple Street house' })).toHaveCount(0);
     await ui.shot('assets-sold-whole');
     expect(await ui.a11y('assets, sold a house')).toBe(0);
     await ui.noOverflow();
@@ -405,7 +393,7 @@ test.describe('the Sold list and selling a whole asset, as an owner', () => {
     ui,
   }) => {
     await page.goto('/assets');
-    await page.getByRole('button', { name: 'Add an asset' }).first().click();
+    await page.getByRole('button', { name: 'Add something' }).first().click();
     const dialog = page.getByRole('dialog', { name: 'Add an asset' });
     await dialog.getByLabel('What it is').selectOption('PRECIOUS_METAL');
     await dialog.getByLabel('Name').fill('Krugerrands');
@@ -432,7 +420,6 @@ test.describe('the Sold list and selling a whole asset, as an owner', () => {
 test.describe('one open account in the currency is preselected (#105)', () => {
   test.beforeEach(async ({ page }) => {
     await mockApi(page, { session: 'owner', withHome: true, oneUsdAccount: true });
-    await openAllMetals(page);
   });
 
   test('Sell preselects Into, keeps No account, and says the money will move', async ({
@@ -514,14 +501,14 @@ test.describe('one open account in the currency is preselected (#105)', () => {
     page,
     ui,
   }) => {
-    await page.goto('/assets?tab=property');
-    await page.getByRole('button', { name: /^Sell\s+Maple Street house/ }).click();
+    await page.goto('/assets');
+    await page.getByRole('button', { name: /^I sold it\s+Maple Street house/ }).click();
     const dialog = page.getByRole('dialog', { name: 'Sell Maple Street house' });
     await dialog.getByLabel(/What you got/).fill('430000');
     await dialog.getByRole('button', { name: 'Sell', exact: true }).click();
     await expect(page.getByTestId('sold-notice')).toContainText('Sold Maple Street house');
 
-    const sold = page.locator('section[aria-labelledby="assets-sold-PROPERTY"]');
+    const sold = page.locator('section[aria-labelledby="assets-sold"]');
     const name = sold.getByRole('link', { name: /Maple Street house\s+Value history/ });
     await expect(name).toHaveAttribute('href', '/assets/ast-0005/values');
     // The one other control on the row is Undo sale: no second, similar button.
@@ -551,7 +538,6 @@ test.describe('one open account in the currency is preselected (#105)', () => {
 test.describe('history and the Sold list, as a viewer', () => {
   test.beforeEach(async ({ page }) => {
     await mockApi(page, { session: 'viewer', withHome: true, withSold: true });
-    await openAllMetals(page);
   });
 
   test('reads the history and the Sold list and has no control that writes', async ({
@@ -567,12 +553,14 @@ test.describe('history and the Sold list, as a viewer', () => {
     await ui.shot('holding-viewer');
     expect(await ui.a11y('holding, viewer')).toBe(0);
 
-    await page.goto('/assets?tab=property');
-    await expect(page.locator('section[aria-labelledby="assets-sold-PROPERTY"]')).toContainText(
+    await page.goto('/assets');
+    await expect(page.locator('section[aria-labelledby="assets-sold"]')).toContainText(
       'Elm Street flat',
     );
     await expect(
-      page.getByRole('button', { name: /Sell|Undo|Edit|Delete|Add an asset/ }),
+      page.getByRole('button', {
+        name: /I sold it|Undo|Update the value|Delete|Add something/,
+      }),
     ).toHaveCount(0);
     await ui.shot('assets-sold-viewer');
     expect(await ui.a11y('assets, sold, viewer')).toBe(0);
@@ -583,7 +571,6 @@ test.describe('history and the Sold list, as a viewer', () => {
 test.describe('sell, history and the Sold list, in the dark theme', () => {
   test.beforeEach(async ({ page }) => {
     await mockApi(page, { session: 'owner', withHome: true, withSold: true });
-    await openAllMetals(page);
     await page.addInitScript(() => localStorage.setItem('budget-owl.theme', 'dark'));
   });
 
@@ -611,8 +598,8 @@ test.describe('sell, history and the Sold list, in the dark theme', () => {
     expect(await ui.a11y('undo sale confirm, dark')).toBe(0);
     await page.getByRole('button', { name: 'Cancel' }).click();
 
-    await page.goto('/assets?tab=property');
-    await expect(page.locator('section[aria-labelledby="assets-sold-PROPERTY"]')).toBeVisible();
+    await page.goto('/assets');
+    await expect(page.locator('section[aria-labelledby="assets-sold"]')).toBeVisible();
     await ui.shot('assets-sold-property-dark');
     expect(await ui.a11y('assets, sold property, dark')).toBe(0);
     await ui.noOverflow();

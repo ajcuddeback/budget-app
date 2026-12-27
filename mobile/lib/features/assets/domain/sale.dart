@@ -99,12 +99,12 @@ Map<String, Object?> saleBody({
 /// Whether a figure is below zero, so a gain reads as a loss.
 bool isLoss(String gain) => signOf(gain) == -1;
 
-/// The sold assets of [kind], newest sale first. A holding sold down to nothing before sales were
-/// recorded has no day and comes last.
-List<Asset> soldOf(List<Asset> sold, String kind) {
+/// The sold assets of [kind], or of every kind with none, newest sale first. A holding sold down
+/// to nothing before sales were recorded has no day and comes last.
+List<Asset> soldOf(List<Asset> sold, String? kind) {
   final of = [
     for (final a in sold)
-      if (a.kind == kind) a,
+      if (kind == null || a.kind == kind) a,
   ];
   return of..sort((a, b) => (b.soldOn ?? '').compareTo(a.soldOn ?? ''));
 }

@@ -11,40 +11,38 @@ import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/accounts/data/accounts.dart';
-import 'package:budget_owl/features/assets/data/asset_values_repository.dart';
 import 'package:budget_owl/features/assets/data/assets_repository.dart';
-import 'package:budget_owl/features/assets/data/metal_fold.dart';
 import 'package:budget_owl/features/assets/domain/asset.dart';
-import 'package:budget_owl/features/assets/domain/asset_values.dart';
-import 'package:budget_owl/features/assets/domain/metal_history.dart' show MetalRange;
 import 'package:budget_owl/features/assets/domain/sale.dart' show soldOf;
 import 'package:budget_owl/features/assets/presentation/account_field.dart';
 import 'package:budget_owl/features/assets/presentation/asset_sheet.dart';
 import 'package:budget_owl/features/assets/presentation/asset_text.dart';
 import 'package:budget_owl/features/assets/presentation/holding_screen.dart' show showSaid;
 import 'package:budget_owl/features/assets/presentation/metal_history_card.dart';
-import 'package:budget_owl/features/assets/presentation/metal_swatch.dart';
 import 'package:budget_owl/features/assets/presentation/sale_sheets.dart';
-import 'package:budget_owl/features/assets/presentation/value_history_card.dart';
 import 'package:budget_owl/features/assets/presentation/vehicle_card.dart';
 import 'package:budget_owl/features/debt/data/debt_repository.dart';
 import 'package:budget_owl/features/transactions/presentation/transactions_screen.dart'
     show canWriteNowFrom;
+import 'package:budget_owl/l10n/gen/app_localizations.dart';
+import 'package:budget_owl/shared/widgets/bo_icon.dart';
+import 'package:budget_owl/shared/widgets/owl_note.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
-import 'package:decimal/decimal.dart';
+import 'package:budget_owl/shared/widgets/status_chip.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Assets — what the household owns that is not an account (assets.md). Grouped by kind; each
-/// row states its value, where the value came from, and a secured asset's equity. Every figure is
-/// the server's. A `VIEWER` sees every figure and no control.
+/// Things you own — what the household owns that is not an account (assets.md, #180). A card for
+/// each thing, in four groups; each says its value, where the value came from in words, and a
+/// secured asset's debt. Every figure is the server's. A `VIEWER` sees every figure and no control.
 class AssetsScreen extends ConsumerStatefulWidget {
   const AssetsScreen({this.tab, super.key});
 
-  /// The `tab` query parameter as written: possibly absent, possibly nonsense.
+  /// The old `tab` query parameter, still passed by the router. The screen has no tabs now (#180);
+  /// an old link opens the whole list.
   final String? tab;
 
   @override
@@ -184,28 +182,26 @@ class _AssetsScreenState extends ConsumerState<AssetsScreen> {
       ..watch(debtsProvider)
       ..watch(livePricesProvider)
       ..watch(accountsProvider);
+    // What it is all worth, the server's figure; the header goes without it if it fails.
+    final worth = ref.watch(netWorthProvider).data;
     final now = ref.watch(clockProvider)();
     final error = _actionError;
-    // A home's row offers house prices once the index is on and downloaded (#173): asked only
+    // A home's card offers house prices once the index is on and downloaded (#173): asked only
     // where a writer has a home to offer it on.
     final homes = canWrite && (assets.data?.content.any((a) => a.kind == 'PROPERTY') ?? false);
     final houseIndex = homes ? ref.watch(housePriceIndexProvider).data : null;
+    final indexReady = houseIndex != null && houseIndex.enabled && houseIndex.isLoaded;
     return Screen(
       title: l.assets_title,
-      onRefresh: () => ref.read(assetsProvider.notifier).refresh(),
+      onRefresh: () {
+        unawaited(ref.read(netWorthProvider.notifier).refresh());
+        return ref.read(assetsProvider.notifier).refresh();
+      },
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Lede(l.assets_lede),
-          Gutter(
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: OutlinedButton(
-                onPressed: () => context.go('/more/net-worth'),
-                child: Text(l.assets_seeNetWorth),
-              ),
-            ),
-          ),
+          if (worth != null)
+            Lede(l.assets_worth(context.money(Money.fromWire(worth.assets, worth.currency)))),
           if (_notice != null) Gutter(child: NoticeBanner(text: _notice!, success: true)),
           if (error != null)
             Gutter(
@@ -228,37 +224,24 @@ class _AssetsScreenState extends ConsumerState<AssetsScreen> {
                 for (final a in everything)
                   if (a.sold) a,
               ];
-              final kinds = heldKinds(everything);
-              // The URL first, then the tab last chosen, else the first kind held; a kind not held
-              // (a stale link) is the first too.
-              final wanted = assetTabKindNamed(widget.tab) ?? ref.watch(assetsTabProvider);
-              final selected = kinds.contains(wanted) ? wanted! : (kinds.firstOrNull ?? '');
-              // A server a release behind has no value routes: no link to a page that is not there.
-              final valuesGone =
-                  selected.isEmpty ||
-                  selected == 'PRECIOUS_METAL' ||
-                  valuesUnsupported(
-                    ref.watch(kindValueHistoryProvider((kind: selected, range: MetalRange.month))),
-                  );
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   if (stale != null) Gutter(child: stale),
                   if (everything.isEmpty)
-                    PlanCard(
-                      title: l.assets_empty_heading,
-                      children: [
-                        Sentence(l.assets_empty_body),
-                        const SizedBox(height: SpaceTokens.s3),
-                        if (canWrite)
-                          Align(
-                            alignment: AlignmentDirectional.centerStart,
-                            child: FilledButton(
+                    Gutter(
+                      child: OwlNote(
+                        tone: OwlNoteTone.brand,
+                        title: l.assets_empty_heading,
+                        text: l.assets_empty_body,
+                        actions: [
+                          if (canWrite)
+                            FilledButton(
                               onPressed: () => _open(all: everything),
-                              child: Text(l.assets_add),
+                              child: Text(l.assets_addSomething),
                             ),
-                          ),
-                      ],
+                        ],
+                      ),
                     )
                   else ...[
                     if (canWrite)
@@ -267,108 +250,42 @@ class _AssetsScreenState extends ConsumerState<AssetsScreen> {
                           alignment: AlignmentDirectional.centerStart,
                           child: FilledButton(
                             onPressed: () => _open(all: everything),
-                            child: Text(l.assets_add),
+                            child: Text(l.assets_addSomething),
                           ),
                         ),
                       ),
-                    if (kinds.length > 1)
-                      _AssetsTabBar(
-                        kinds: kinds,
-                        selected: selected,
-                        onSelect: (kind) {
-                          ref.read(assetsTabProvider.notifier).kind = kind;
-                          context.go('/more/assets?tab=${assetTabName(kind)}');
-                        },
-                      ),
-                    for (final kind in kinds)
-                      if (kind == selected) ...[
-                        if (all.any((a) => a.kind == kind)) ...[
-                          _KindTotal(
-                            kind: kind,
-                            total: _baseTotal([
-                              for (final a in all)
-                                if (a.kind == kind) a,
-                            ], base),
-                          ),
-                          // The chart comes before the holdings, so it is not a scroll past every
-                          // one of them away (#100, #101).
-                          if (kind == 'PRECIOUS_METAL')
-                            const MetalHistoryCard()
-                          else
-                            ValueHistoryCard(kind: kind),
-                          PlanCard(
-                            title: kindLabel(l, kind),
-                            children: [
-                              // Precious metals are split per metal, only the metals held.
-                              for (final group
-                                  in kind == 'PRECIOUS_METAL'
-                                      ? [
-                                          for (final metal in metals)
-                                            if (all.any((a) => a.kind == kind && a.metal == metal))
-                                              (
-                                                metal: metal,
-                                                assets: all
-                                                    .where(
-                                                      (a) => a.kind == kind && a.metal == metal,
-                                                    )
-                                                    .toList(),
-                                              ),
-                                        ]
-                                      : [
-                                          (
-                                            metal: null,
-                                            assets: all.where((a) => a.kind == kind).toList(),
-                                          ),
-                                        ]) ...[
-                                if (group.metal != null)
-                                  _MetalHeading(
-                                    metal: group.metal!,
-                                    count: group.assets.length,
-                                    total: _baseTotal(group.assets, base),
-                                    open: ref.watch(metalFoldProvider).contains(group.metal),
-                                    onToggle: () => unawaited(
-                                      ref.read(metalFoldProvider.notifier).toggle(group.metal!),
-                                    ),
-                                  ),
-                                if (group.metal == null ||
-                                    ref.watch(metalFoldProvider).contains(group.metal))
-                                  for (final asset in group.assets)
-                                    _AssetRow(
-                                      asset: asset,
-                                      now: now,
-                                      otherCurrency: asset.currency != base,
-                                      canWrite: canWrite,
-                                      canSell: canSell,
-                                      hasValues: asset.kind != 'PRECIOUS_METAL' && !valuesGone,
-                                      onEdit: () => _open(asset: asset, all: everything),
-                                      onDelete: () => _delete(asset),
-                                      onSell: () => _sell(asset),
-                                      prompt: canWrite
-                                          ? estimatePrompt(context, asset, houseIndex)
-                                          : null,
-                                      onPrompt: () => asset.kind == 'VEHICLE'
-                                          ? _carDetails(asset, estimate: true)
-                                          : _open(
-                                              asset: asset,
-                                              all: everything,
-                                              startFollowing: true,
-                                            ),
-                                    ),
-                              ],
-                            ],
-                          ),
-                        ],
-                        // What has been sold, newest sale first (#103). Each keeps its history.
-                        if (soldAll.any((a) => a.kind == kind))
-                          _SoldCard(
-                            sold: soldOf(soldAll, kind),
-                            canWrite: canWrite,
-                            hasValues: !valuesGone,
-                            accounts: ref.watch(accountsProvider).data ?? const [],
-                            onUndo: _undoSale,
-                          ),
+                    for (final group in assetGroups)
+                      if (all.any((a) => group.kinds.contains(a.kind))) ...[
+                        _GroupTitle(group.heading(l)),
+                        for (final asset in all)
+                          if (group.kinds.contains(asset.kind))
+                            _AssetCard(
+                              asset: asset,
+                              now: now,
+                              otherCurrency: asset.currency != base,
+                              canWrite: canWrite,
+                              canSell: canSell,
+                              canEstimate: asset.kind == 'VEHICLE' && asset.vehicle != null,
+                              canFollow:
+                                  asset.kind == 'PROPERTY' && !asset.followsIndex && indexReady,
+                              onEdit: () => _open(asset: asset, all: everything),
+                              onDelete: () => _delete(asset),
+                              onSell: () => _sell(asset),
+                              onEstimate: () => _carDetails(asset, estimate: true),
+                              onFollow: () =>
+                                  _open(asset: asset, all: everything, startFollowing: true),
+                            ),
+                        if (group.kinds.contains('PRECIOUS_METAL')) const MetalHistoryCard(),
                       ],
-                    Gutter(child: CardNote(l.assets_notSpendable)),
+                    // What has been sold, newest sale first (#103). Each keeps its history.
+                    if (soldAll.isNotEmpty)
+                      _SoldCard(
+                        sold: soldOf(soldAll, null),
+                        canWrite: canWrite,
+                        hasValues: true,
+                        accounts: ref.watch(accountsProvider).data ?? const [],
+                        onUndo: _undoSale,
+                      ),
                   ],
                 ],
               );
@@ -380,97 +297,70 @@ class _AssetsScreenState extends ConsumerState<AssetsScreen> {
   }
 }
 
-/// The sum of the values held in the household's currency; null when there is none to add.
-Money? _baseTotal(List<Asset> assets, String base) {
-  final values = [
-    for (final a in assets)
-      if (a.currency == base && a.value != null) parseWireAmount(a.value!),
-  ];
-  if (values.isEmpty) return null;
-  return Money(values.fold(Decimal.zero, (sum, v) => sum + v), base);
+/// The four groups, in this order; only those with something in them are drawn (#180).
+typedef AssetGroup = ({String Function(AppLocalizations l) heading, List<String> kinds});
+
+final List<AssetGroup> assetGroups = [
+  (heading: (l) => l.assets_group_homeAndVehicles, kinds: const ['PROPERTY', 'VEHICLE']),
+  (heading: (l) => l.assets_group_metals, kinds: const ['PRECIOUS_METAL']),
+  (heading: (l) => l.assets_group_investments, kinds: const ['INVESTMENT']),
+  (heading: (l) => l.assets_group_other, kinds: const ['OTHER']),
+];
+
+/// Each kind's icon, from `design/icons/`, as on the web.
+BoIcons kindIcon(String kind) => switch (kind) {
+  'PROPERTY' => BoIcons.house,
+  'VEHICLE' => BoIcons.car,
+  'PRECIOUS_METAL' => BoIcons.coins,
+  'INVESTMENT' => BoIcons.chart,
+  _ => BoIcons.gem,
+};
+
+/// An asset's own page: a metal's Buy and sell, an investment's Holdings, anything else's values.
+String assetPage(Asset asset) {
+  final id = Uri.encodeComponent(asset.id);
+  if (asset.metal != null) return '/more/assets/$id/entries';
+  if (asset.isInvestment) return '/more/assets/$id/holdings';
+  return '/more/assets/$id/values';
 }
 
-/// A metal's disclosure row above its holdings: swatch, name, how many holdings, and what they are
-/// worth together. The whole row is the control (at least 48 dp), and it says whether it is open.
-class _MetalHeading extends StatelessWidget {
-  const _MetalHeading({
-    required this.metal,
-    required this.count,
-    required this.total,
-    required this.open,
-    required this.onToggle,
-  });
+class _GroupTitle extends StatelessWidget {
+  const _GroupTitle(this.text);
 
-  final String metal;
-  final int count;
-  final Money? total;
-  final bool open;
-  final VoidCallback onToggle;
+  final String text;
 
   @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final c = context.colors;
-    final text = Theme.of(context).textTheme;
-    final name = metalLabel(l, metal);
-    final holdings = count == 1 ? l.assets_metals_holdingOne : l.assets_metals_holdings('$count');
-    final said = [
-      if (open) l.assets_metals_hide(name) else l.assets_metals_show(name),
-      holdings,
-      if (total != null) context.money(total!),
-    ].join(', ');
-    return Semantics(
-      button: true,
-      expanded: open,
-      label: said,
-      onTap: onToggle,
-      excludeSemantics: true,
-      child: InkWell(
-        onTap: onToggle,
-        borderRadius: BorderRadius.circular(RadiusTokens.sm),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48),
-          child: Padding(
-            padding: const EdgeInsetsDirectional.symmetric(vertical: SpaceTokens.s1),
-            child: Row(
-              children: [
-                MetalSwatch(metal: metal),
-                const SizedBox(width: SpaceTokens.s2),
-                Expanded(
-                  child: Wrap(
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: SpaceTokens.s2,
-                    children: [
-                      Text(name, style: text.titleSmall),
-                      Text(holdings, style: text.bodyMedium?.copyWith(color: c.muted)),
-                    ],
-                  ),
-                ),
-                if (total != null) ...[const SizedBox(width: SpaceTokens.s2), AmountText(total!)],
-                const SizedBox(width: SpaceTokens.s1),
-                Icon(open ? Icons.expand_less : Icons.expand_more, color: c.muted),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsetsDirectional.fromSTEB(
+      SpaceTokens.s4,
+      SpaceTokens.s5,
+      SpaceTokens.s4,
+      SpaceTokens.s1,
+    ),
+    child: Semantics(
+      header: true,
+      child: Text(text, style: Theme.of(context).textTheme.titleLarge),
+    ),
+  );
 }
 
-class _AssetRow extends StatelessWidget {
-  const _AssetRow({
+/// One thing owned (#180): its icon, its name (the way to its own page), what it is, where the
+/// value came from in words, the server's value, and a secured asset's debt lines. A writer's
+/// actions under them; a `VIEWER` reads all of it and has none.
+class _AssetCard extends StatelessWidget {
+  const _AssetCard({
     required this.asset,
     required this.now,
     required this.otherCurrency,
     required this.canWrite,
     required this.canSell,
-    required this.hasValues,
+    required this.canEstimate,
+    required this.canFollow,
     required this.onEdit,
     required this.onDelete,
     required this.onSell,
-    this.prompt,
-    this.onPrompt,
+    required this.onEstimate,
+    required this.onFollow,
   });
 
   final Asset asset;
@@ -478,133 +368,152 @@ class _AssetRow extends StatelessWidget {
   final bool otherCurrency;
   final bool canWrite;
 
-  /// The server has Sell (#103): a metal links to its holding, any other asset offers Sell.
+  /// The server has Sell (#103): a metal is sold from its holding, any other asset here.
   final bool canSell;
-
-  /// Whether to link this asset's Value history: not a metal, and the server has the routes.
-  final bool hasValues;
+  final bool canEstimate;
+  final bool canFollow;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
   final VoidCallback onSell;
-
-  /// A way in to an estimate that is available and off (#173); null for none.
-  final String? prompt;
-  final VoidCallback? onPrompt;
+  final VoidCallback onEstimate;
+  final VoidCallback onFollow;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final c = context.colors;
     final text = Theme.of(context).textTheme;
-    final holding = holdingText(context, asset);
-    final equity = equityText(context, asset);
+    final small = text.bodySmall?.copyWith(color: c.ink2);
+    final source = sourceLine(context, asset, now);
+    final debt = debtLines(l, asset);
     final value = asset.value;
-    return Container(
-      padding: const EdgeInsetsDirectional.symmetric(vertical: SpaceTokens.s3),
-      decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: context.colors.divider)),
+    Widget action(String label, VoidCallback onPressed, {bool primary = false}) {
+      final child = Semantics(
+        label: '$label, ${asset.name}',
+        excludeSemantics: true,
+        child: Text(label),
+      );
+      return primary
+          ? OutlinedButton(onPressed: onPressed, child: child)
+          : TextButton(onPressed: onPressed, child: child);
+    }
+
+    return Padding(
+      padding: const EdgeInsetsDirectional.symmetric(
+        horizontal: SpaceTokens.s4,
+        vertical: SpaceTokens.s2,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          FigureLine(
-            label: asset.name,
-            strong: true,
-            figure: value == null
-                ? Text(l.assets_noValueShort, style: text.bodyMedium)
-                : AmountText(Money.fromWire(value, asset.currency)),
-          ),
-          if (holding != null) CardNote(holding),
-          for (final line in sourceLines(context, asset, now)) CardNote(line),
-          if (homeIndexText(context, asset) case final index?) CardNote(index),
-          if (equity != null)
-            Padding(
-              padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),
-              child: Sentence(equity),
-            ),
-          if (prompt case final said?)
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton(
-                onPressed: onPrompt,
-                child: Semantics(
-                  label: '$said, ${asset.name}',
-                  excludeSemantics: true,
-                  child: Text(said),
-                ),
-              ),
-            ),
-          if (otherCurrency) CardNote(l.assets_notInTotal(asset.currency)),
-          if (canWrite || asset.metal != null || hasValues || asset.isInvestment)
-            Wrap(
-              spacing: SpaceTokens.s2,
-              children: [
-                // An investment's holdings (#99), readable by a VIEWER too.
-                if (asset.isInvestment)
-                  TextButton(
-                    onPressed: () =>
-                        context.go('/more/assets/${Uri.encodeComponent(asset.id)}/holdings'),
-                    child: Semantics(
-                      label: l.assets_phone_holdingsFor(asset.name),
-                      excludeSemantics: true,
-                      child: Text(l.assets_invest_link),
+      child: Card(
+        key: ValueKey('asset-${asset.id}'),
+        margin: EdgeInsetsDirectional.zero,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.all(SpaceTokens.s4),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: SpaceTokens.s1,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: SizeTokens.avatarMd,
+                    height: SizeTokens.avatarMd,
+                    decoration: BoxDecoration(
+                      color: c.brandSoft,
+                      borderRadius: BorderRadius.circular(RadiusTokens.sm),
+                    ),
+                    alignment: Alignment.center,
+                    child: BoIcon(
+                      kindIcon(asset.kind),
+                      size: TypeScaleTokens.heading,
+                      color: c.brand,
                     ),
                   ),
-                // A metal's holding: Sell, Add more and History (Bought and sold on an older server),
-                // readable by a VIEWER too.
-                if (asset.metal != null)
-                  TextButton(
-                    onPressed: () =>
-                        context.go('/more/assets/${Uri.encodeComponent(asset.id)}/entries'),
-                    child: Semantics(
-                      label: canSell
-                          ? l.assets_phone_holdingFor(asset.name)
-                          : l.assets_entries_linkFor(asset.name),
-                      excludeSemantics: true,
-                      child: Text(canSell ? l.assets_history2_link : l.assets_entries_link),
-                    ),
-                  ),
-                // Any other asset is sold whole.
-                if (canWrite && canSell && asset.metal == null)
-                  TextButton(
-                    onPressed: onSell,
-                    child: Semantics(
-                      label: l.assets_sell_title(asset.name),
-                      excludeSemantics: true,
-                      child: Text(l.assets_sell_action),
-                    ),
-                  ),
-                // A home's, vehicle's or other asset's dated values, readable by a VIEWER too.
-                if (hasValues)
-                  TextButton(
-                    onPressed: () =>
-                        context.go('/more/assets/${Uri.encodeComponent(asset.id)}/values'),
-                    child: Semantics(
-                      label: l.assets_values_linkFor(asset.name),
-                      excludeSemantics: true,
-                      child: Text(l.assets_values_link),
-                    ),
-                  ),
-                if (canWrite) ...[
-                  TextButton(
-                    onPressed: onEdit,
-                    child: Semantics(
-                      label: '${l.common_edit} ${asset.name}',
-                      excludeSemantics: true,
-                      child: Text(l.common_edit),
-                    ),
-                  ),
-                  TextButton(
-                    onPressed: onDelete,
-                    child: Semantics(
-                      label: '${l.common_delete} ${asset.name}',
-                      excludeSemantics: true,
-                      child: Text(l.common_delete),
+                  const SizedBox(width: SpaceTokens.s3),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Semantics(
+                          header: true,
+                          link: true,
+                          child: InkWell(
+                            key: ValueKey('open-${asset.kind}-${asset.id}'),
+                            onTap: () => context.go(assetPage(asset)),
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(minHeight: SizeTokens.touch),
+                              child: Align(
+                                alignment: AlignmentDirectional.centerStart,
+                                widthFactor: 1,
+                                child: Text(
+                                  asset.name,
+                                  style: text.titleMedium?.copyWith(
+                                    decoration: TextDecoration.underline,
+                                    decorationColor: c.line,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        Text(metaLine(l, asset), style: small),
+                      ],
                     ),
                   ),
                 ],
+              ),
+              Wrap(
+                spacing: SpaceTokens.s2,
+                runSpacing: SpaceTokens.s1,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  if (source.estimate)
+                    StatusChip(tone: ChipTone.warning, label: l.assets_chip_estimate),
+                  Text(source.text, key: const ValueKey('source'), style: small),
+                ],
+              ),
+              for (final note in sourceNotes(context, asset)) Text(note, style: small),
+              if (value == null)
+                Text(l.assets_noValueShort, style: text.bodyMedium?.copyWith(color: c.ink2))
+              else
+                AmountText(Money.fromWire(value, asset.currency), style: text.headlineMedium),
+              if (otherCurrency) Text(l.assets_notInTotal(asset.currency), style: small),
+              if (debt != null) ...[
+                Container(
+                  decoration: BoxDecoration(
+                    border: Border(top: BorderSide(color: c.line)),
+                  ),
+                  child: FigureLine(
+                    label: debt.owedLabel,
+                    figure: debt.owed == null ? const SizedBox.shrink() : AmountText(debt.owed!),
+                  ),
+                ),
+                if (debt.outright case final yours?)
+                  FigureLine(
+                    label: l.assets_debt_outright,
+                    figure: AmountText(yours),
+                    strong: true,
+                  ),
+                if (debt.why case final why?) Text(why, style: small),
               ],
-            ),
-        ],
+              if (canWrite)
+                Wrap(
+                  spacing: SpaceTokens.s2,
+                  runSpacing: SpaceTokens.s1,
+                  children: [
+                    action(l.assets_action_update, onEdit, primary: true),
+                    if (canEstimate) action(l.assets_action_estimate, onEstimate),
+                    if (canFollow) action(l.assets_action_follow, onFollow),
+                    // A metal is sold from its holding's page; anything else is sold whole here.
+                    if (asset.metal != null)
+                      action(l.assets_action_sold, () => context.go(assetPage(asset)))
+                    else if (canSell)
+                      action(l.assets_action_sold, onSell),
+                    action(l.common_delete, onDelete),
+                  ],
+                ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -722,119 +631,6 @@ class _SoldName extends StatelessWidget {
               : l.assets_values_linkFor(asset.name),
           excludeSemantics: true,
           child: Text(asset.name, style: style?.copyWith(decoration: TextDecoration.underline)),
-        ),
-      ),
-    );
-  }
-}
-
-/// The kind's total in the household's currency, above its chart and its assets. Only values in that
-/// currency are added (an asset in another is noted on its own row and never converted, ADR-0022).
-class _KindTotal extends StatelessWidget {
-  const _KindTotal({required this.kind, required this.total});
-
-  final String kind;
-  final Money? total;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final text = Theme.of(context).textTheme;
-    final amount = total;
-    return PlanCard(
-      title: l.assets_tabs_total,
-      children: [
-        if (amount == null)
-          Text(l.assets_noValueShort, style: text.headlineSmall)
-        else
-          Semantics(
-            container: true,
-            label: l.assets_tabs_totalSaid(kindLabel(l, kind), context.money(amount)),
-            excludeSemantics: true,
-            // Starts where the label does, in either direction; the figure reads left to right.
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: Text(
-                context.money(amount),
-                style: text.headlineSmall,
-                textDirection: context.amountDirection,
-              ),
-            ),
-          ),
-      ],
-    );
-  }
-}
-
-/// A Material tab bar with no `TabBarView`: the panel is the page's own scroll, as on the debt page.
-/// Scrollable, so a long label or a large text scale never squeezes one off screen; the indicator
-/// underlines the selected tab, so it is not marked by colour alone. Each tab is 48 dp tall.
-class _AssetsTabBar extends StatefulWidget {
-  const _AssetsTabBar({required this.kinds, required this.selected, required this.onSelect});
-
-  final List<String> kinds;
-  final String selected;
-  final ValueChanged<String> onSelect;
-
-  @override
-  State<_AssetsTabBar> createState() => _AssetsTabBarState();
-}
-
-class _AssetsTabBarState extends State<_AssetsTabBar> with SingleTickerProviderStateMixin {
-  late TabController _controller = _make();
-
-  TabController _make() => TabController(
-    length: widget.kinds.length,
-    vsync: this,
-    initialIndex: widget.kinds.indexOf(widget.selected).clamp(0, widget.kinds.length - 1),
-  );
-
-  @override
-  void didUpdateWidget(_AssetsTabBar old) {
-    super.didUpdateWidget(old);
-    if (old.kinds.length != widget.kinds.length) {
-      _controller.dispose();
-      _controller = _make();
-    } else {
-      final at = widget.kinds.indexOf(widget.selected);
-      if (at != -1 && at != _controller.index) _controller.index = at;
-    }
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    final l = context.l10n;
-    return Semantics(
-      container: true,
-      label: l.assets_tabs_label,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          border: Border(bottom: BorderSide(color: c.divider)),
-        ),
-        child: TabBar(
-          controller: _controller,
-          isScrollable: true,
-          tabAlignment: TabAlignment.start,
-          labelColor: c.text,
-          unselectedLabelColor: c.muted,
-          indicatorColor: c.accentText,
-          indicatorWeight: 3,
-          dividerColor: c.divider,
-          labelStyle: Theme.of(context).textTheme.titleSmall,
-          unselectedLabelStyle: Theme.of(context).textTheme.titleSmall,
-          onTap: (index) => widget.onSelect(widget.kinds[index]),
-          tabs: [
-            for (final kind in widget.kinds)
-              // The tab's own semantics carry its label, selected state and place (2 of 4).
-              Tab(height: 48, text: tabLabel(l, kind)),
-          ],
         ),
       ),
     );

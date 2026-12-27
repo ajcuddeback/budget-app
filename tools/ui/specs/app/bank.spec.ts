@@ -51,7 +51,7 @@ async function connectLinkSync(page: Page, ui: Ui, tag: string) {
   await page.getByRole('button', { name: 'Save links' }).click();
 
   await expect(page.getByText('Saved.')).toBeVisible();
-  await page.getByRole('button', { name: 'Sync now' }).click();
+  await page.getByRole('button', { name: 'Check now' }).click();
   await expect(page.getByText('Synced.')).toBeVisible();
   await check(ui, `bank-connections-synced-${tag}`);
 
@@ -136,14 +136,15 @@ async function changedAmount(page: Page, ui: Ui, tag: string) {
 async function suspended(page: Page, ui: Ui, tag: string) {
   await start(page, { connection: 'restored' });
   await page.goto('/bank-connections');
-  await expect(page.getByRole('button', { name: 'Sync now' })).toBeDisabled();
-  await expect(page.getByText('Sync now is off while the connection is paused.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Check now' })).toBeDisabled();
+  await expect(page.getByTestId('bank-status')).toHaveText('Paused');
+  await expect(page.getByText('Check now is off while the connection is paused.')).toBeVisible();
   await check(ui, `bank-suspended-${tag}`);
   await page.getByRole('button', { name: 'Resume' }).click();
   await expect(page.getByRole('dialog')).toContainText('can come back');
   await check(ui, `bank-resume-confirm-${tag}`);
   await page.getByRole('dialog').getByRole('button', { name: 'Resume' }).click();
-  await expect(page.getByRole('button', { name: 'Sync now' })).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Check now' })).toBeEnabled();
 }
 
 async function checkIn(page: Page, ui: Ui, tag: string) {
@@ -310,7 +311,8 @@ async function trackLoan(page: Page, ui: Ui, tag: string) {
 async function loanListed(page: Page, ui: Ui, tag: string) {
   await start(page, { loanLinked: true });
   await page.goto('/bank-connections');
-  await expect(page.getByText('Auto Loan (5512)')).toBeVisible();
+  await expect(page.getByText('Car loan')).toBeVisible();
+  await expect(page.getByText('Linked · balance only')).toBeVisible();
   await check(ui, `bank-loan-listed-${tag}`);
 
   // The debt it keeps says the day of the bank's figure and, apart, the last check (#174).
@@ -390,8 +392,16 @@ test.describe('bank connections, other people and other servers', () => {
   test('a viewer reads and presses nothing', async ({ page, ui }) => {
     await start(page, { questions: true }, 'viewer');
     await page.goto('/bank-connections');
-    await expect(page.getByText('Harbor Credit Union').first()).toBeVisible();
-    for (const name of ['Sync now', 'Disconnect', 'Reconnect', 'Dismiss', 'Connect']) {
+    await expect(page.getByRole('heading', { name: 'SimpleFIN Bridge' })).toBeVisible();
+    for (const name of [
+      'Check now',
+      'Disconnect',
+      'Reconnect',
+      'Dismiss',
+      'Connect',
+      'Link another bank',
+      'Update the balance',
+    ]) {
       await expect(page.getByRole('button', { name })).toHaveCount(0);
     }
     await check(ui, 'bank-viewer');
@@ -420,7 +430,7 @@ test.describe('bank connections, other people and other servers', () => {
     ).toBeVisible();
     await expect(page.getByText('BUDGETOWL_CONNECTIONS_KEY')).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Disconnect' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Sync now' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Check now' })).toHaveCount(0);
     await check(ui, 'bank-not-configured');
     await page.getByRole('button', { name: 'Disconnect' }).click();
     await expect(page.getByRole('dialog')).toContainText('disable the token at SimpleFIN');
@@ -437,7 +447,7 @@ test.describe('bank connections, other people and other servers', () => {
       page.getByText('Bank connections are off until you turn them on in Admin.'),
     ).toBeVisible();
     await expect(page.getByRole('button', { name: 'Disconnect' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Sync now' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Check now' })).toHaveCount(0);
     await expect(page.getByLabel('SimpleFIN setup token')).toHaveCount(0);
     await check(ui, 'bank-switched-off');
     expect(calls.filter((c) => c.method !== 'GET')).toEqual([]);
@@ -501,10 +511,23 @@ test.describe('bank connections, other people and other servers', () => {
     await check(ui, 'bank-sync-from-too-early');
   });
 
-  test('Sync now is held, with when, before anything is refused', async ({ page, ui }) => {
+  test('opening Banks never asks the bank for its accounts, and lists those kept by hand', async ({
+    page,
+    ui,
+  }) => {
+    const calls = await start(page, {});
+    await page.goto('/bank-connections');
+    await expect(page.getByRole('heading', { name: 'SimpleFIN Bridge' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Kept by hand' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Link more accounts' })).toBeVisible();
+    expect(calls.filter((call) => call.path.endsWith('/provider-accounts'))).toEqual([]);
+    await check(ui, 'bank-kept-by-hand');
+  });
+
+  test('Check now is held, with when, before anything is refused', async ({ page, ui }) => {
     const calls = await start(page, { limited: true });
     await page.goto('/bank-connections');
-    await expect(page.getByRole('button', { name: 'Sync now' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Check now' })).toBeDisabled();
     await expect(page.getByText(/4 times a day, 15 minutes apart. Next: /)).toBeVisible();
     await check(ui, 'bank-limited');
     expect(calls.filter((call) => call.path.endsWith('/sync'))).toEqual([]);
@@ -513,11 +536,7 @@ test.describe('bank connections, other people and other servers', () => {
   test('rows a move left behind are listed with why', async ({ page, ui }) => {
     await start(page, { leftBehind: true });
     await page.goto('/bank-connections/bcn-1/accounts');
-    await page
-      .locator('app-bank-link-card')
-      .nth(0)
-      .getByLabel('Use it as')
-      .selectOption('LINK');
+    await page.locator('app-bank-link-card').nth(0).getByLabel('Use it as').selectOption('LINK');
     await page.getByRole('button', { name: 'Save links' }).click();
     await expect(
       page.getByRole('heading', { name: 'Some rows stayed where they were' }),

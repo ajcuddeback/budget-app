@@ -25,7 +25,7 @@ Read this before you turn it on. The **Bank connections** section in **Admin** s
 
 - Each household owner links their own SimpleFIN account, on the **Banks** page.
 - Your server then asks SimpleFIN for balances and transactions every six hours, and when
-  someone selects **Sync now**.
+  someone selects **Check now**.
 - Access is read-only. SimpleFIN sees your server's internet address; your budget stays on your
   server.
 
@@ -66,7 +66,7 @@ or **From the server's settings file** if your server had one there before. See
 ## Turn them off
 
 Select **Turn off bank connections** in the same place. Your server stops asking SimpleFIN
-straight away: no linking, no **Sync now**, and no sync every six hours. Connections, links and
+straight away: no linking, no **Check now**, and no check every six hours. Connections, links and
 the transactions already brought in stay. When you turn bank connections on again, they carry on
 without anyone reconnecting.
 

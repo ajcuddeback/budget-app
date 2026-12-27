@@ -1,7 +1,7 @@
 import { FormControl } from '@angular/forms';
 import { describe, expect, it } from 'vitest';
 import { Asset, VehicleDetails } from './asset.models';
-import { Formatters, estimateSaid, valueSource } from './asset-text';
+import { Formatters, estimateSaid, sourceLine } from './asset-text';
 import {
   applyDecoded,
   buildVehicleRequest,
@@ -66,6 +66,8 @@ const F: Formatters = {
   date: (iso) => `day ${iso}`,
   duration: () => '',
 };
+
+const DAY = { day: (iso: string) => `day ${iso}`, time: (iso: string) => `time ${iso}` };
 
 const valid = (validator: (c: FormControl) => unknown, value: string) =>
   validator(new FormControl(value)) === null;
@@ -222,7 +224,10 @@ describe('what the car says', () => {
       key: 'assets.estimated.purchase',
       params: { price: 'USD 32000.0000', month: 'month 2023-03', rate: '15' },
     });
-    expect(valueSource(car(), F, new Date()).key).toBe('assets.estimated.purchase');
+    expect(sourceLine(car(), DAY, new Date())).toMatchObject({
+      key: 'assets.source.estimate',
+      estimate: true,
+    });
     expect(
       estimateSaid(
         car({ vehicle: { ...DETAILS, estimateFrom: 'VALUE', estimateRate: '12.5' } }),
@@ -231,10 +236,13 @@ describe('what the car says', () => {
     ).toMatchObject({ key: 'assets.estimated.value', params: { rate: '12.5' } });
   });
 
-  it('says when it was updated once the estimate is off', () => {
+  it('says the value is yours once the estimate is off', () => {
     const off = car({ estimate: null, valueSource: 'MANUAL' });
 
     expect(estimateSaid(off, F)).toBeNull();
-    expect(valueSource(off, F, new Date()).key).toBe('assets.updated');
+    expect(sourceLine(off, DAY, new Date())).toMatchObject({
+      key: 'assets.source.yours',
+      estimate: false,
+    });
   });
 });

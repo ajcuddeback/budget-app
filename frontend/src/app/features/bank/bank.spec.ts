@@ -25,6 +25,7 @@ import { NO_PAIRS } from './data/bank-pairs.models';
 import { choiceFor, enableFor, linkForm, plainAmount } from './data/link-form';
 import { syncBlockedBy } from './data/bank-text';
 import { CONNECTION, LINK, PROVIDER_LIST, QUESTION, page } from './bank-testing';
+import { HandAccount } from './components/kept-by-hand.component';
 import { BankConnectionsPage } from './pages/connections.page';
 import { LinkAccountsPage } from './pages/link-accounts.page';
 import { BankQuestionsPage } from './pages/questions.page';
@@ -75,13 +76,33 @@ async function connections(
   status: Partial<BankStatus> = {},
   list: BankConnection[] = [CONNECTION],
   user = as(role),
+  accounts: readonly HandAccount[] = [],
 ) {
   const made = setup(BankConnectionsPage, role, {}, user);
   await settle(made.fixture);
   made.http.expectOne('/api/bank-connections/status').flush({ ...STATUS, ...status });
   made.http.expectOne((r) => r.url === '/api/bank-connections').flush(page(list));
   await settle(made.fixture);
+  made.http.match((r) => r.url === '/api/accounts').forEach((r) => r.flush(page(accounts)));
+  await settle(made.fixture);
   return made;
+}
+
+function account(overrides: Partial<HandAccount>): HandAccount {
+  return {
+    id: 'h1',
+    name: 'Travel Card',
+    lastFour: null,
+    type: 'CREDIT_CARD',
+    currency: 'USD',
+    openingBalance: '0.0000',
+    balance: '-120.0000',
+    archived: false,
+    createdAt: '2026-01-01T00:00:00Z',
+    updatedAt: '2026-01-01T00:00:00Z',
+    version: 0,
+    ...overrides,
+  };
 }
 
 const names = (root: HTMLElement) =>
@@ -196,15 +217,70 @@ describe('Bank connections page', () => {
     expect(root.querySelector('input[type="password"]')).not.toBeNull();
   });
 
-  it('gives a member Sync now and a viewer nothing to press', async () => {
+  it('gives a member Check now and a viewer nothing to press', async () => {
     const member = await connections('MEMBER');
-    expect(names(member.root)).toEqual(['Sync now']);
+    expect(names(member.root)).toEqual(['Check now']);
     TestBed.resetTestingModule();
     const viewer = await connections('VIEWER');
     expect(names(viewer.root)).toEqual([]);
   });
 
-  it('holds Sync now before any refusal, with the server’s reason and time', async () => {
+  it('gives an owner Link another bank, Check now, Disconnect and Link more accounts', async () => {
+    const { root } = await connections('OWNER');
+    expect(names(root)).toEqual([
+      'Link another bank',
+      'Check now',
+      'Reconnect',
+      'Disconnect',
+      'Link more accounts',
+    ]);
+    expect(root.textContent).toContain('Bank links are optional. Everything works by hand too.');
+  });
+
+  it('never asks SimpleFIN for its account list on load: that spends the request budget', async () => {
+    const { http } = await connections('OWNER');
+    expect(http.match((r) => r.url.includes('provider-accounts'))).toHaveLength(0);
+  });
+
+  it('names the bridge, and says it is your own and read-only', async () => {
+    const { root } = await connections('VIEWER');
+    expect(root.querySelector('h2')?.textContent?.trim()).toBe('SimpleFIN Bridge');
+    expect(root.textContent).toContain('Your own SimpleFIN account · read-only');
+  });
+
+  it.each([
+    ['OK', 'working', 'positive', 'Working'],
+    ['SUSPENDED', 'paused', 'warning', 'Paused'],
+    ['PROVIDER_DOWN', 'failing', 'negative', "Can't reach the bank"],
+    ['NEEDS_RECONNECT', 'failing', 'negative', "Can't reach the bank"],
+    ['PARTIAL', 'failing', 'negative', "Can't reach the bank"],
+  ] as const)('shows a %s connection as %s', async (status, chip, tone, words) => {
+    const { root } = await connections('VIEWER', {}, [{ ...CONNECTION, status }]);
+    const tag = root.querySelector('[data-testid="bank-status"]');
+    expect(tag?.getAttribute('data-chip')).toBe(chip);
+    expect(tag?.getAttribute('data-tone')).toBe(tone);
+    expect(tag?.textContent?.trim()).toBe(words);
+  });
+
+  it('says why it is paused, and why the bank cannot be reached', async () => {
+    const paused = await connections('VIEWER', {}, [
+      { ...CONNECTION, status: 'SUSPENDED', suspendReason: 'RESTORED' },
+    ]);
+    expect(paused.root.textContent).toContain('Paused after a restore.');
+    TestBed.resetTestingModule();
+    const failing = await connections('VIEWER', {}, [
+      {
+        ...CONNECTION,
+        status: 'PROVIDER_DOWN',
+        lastFailure: { reason: 'UNREACHABLE', httpStatus: null },
+      },
+    ]);
+    expect(failing.root.textContent).toContain(
+      'Last attempt failed: SimpleFIN could not be reached.',
+    );
+  });
+
+  it('holds Check now before any refusal, with the server’s reason and time', async () => {
     const { root } = await connections('OWNER', {}, [
       {
         ...CONNECTION,
@@ -212,30 +288,120 @@ describe('Bank connections page', () => {
         syncNowAllowedAt: '2099-08-20T12:00:00Z',
       },
     ]);
-    expect(buttonNamed(root, 'Sync now').disabled).toBe(true);
+    expect(buttonNamed(root, 'Check now').disabled).toBe(true);
     expect(root.textContent).toContain('15 minutes apart. Next: Aug');
   });
 
-  it('says when the bank was last reached and, apart, when it is next checked (#174)', async () => {
+  it('confirms before Disconnect, and sends nothing until it is confirmed', async () => {
+    const { fixture, http, root } = await connections('OWNER');
+    buttonNamed(root, 'Disconnect').click();
+    await settle(fixture);
+    expect(root.querySelector('dialog')).not.toBeNull();
+    expect(http.match((r) => r.method === 'DELETE')).toHaveLength(0);
+  });
+
+  it('says when the bank was last checked, when next, and how fresh its own data is', async () => {
     const { root } = await connections('VIEWER', {}, [
       {
         ...CONNECTION,
-        lastSuccessAt: '2026-08-20T15:12:00Z',
+        lastSyncAt: '2026-08-20T15:12:00Z',
         nextCheckAt: '2026-08-20T21:15:00Z',
       },
     ]);
-    expect(root.textContent).toContain('Checked with your bank on Aug 20, 2026');
-    expect(root.querySelector('[data-testid="bank-next-check"]')?.textContent).toMatch(
-      /Next check about Aug 20, 2026 at /,
+    const facts = Array.from(root.querySelectorAll('.fact')).map((fact) =>
+      Array.from(fact.children)
+        .map((part) => part.textContent?.trim())
+        .join(' '),
+    );
+    expect(facts[0]).toMatch(/^Last checked Aug 20, 2026, /);
+    expect(facts[1]).toMatch(/^Next check Aug 20, 2026, around /);
+    expect(facts[2]).toBe("Your bank's own data As of Aug 20, 2026 Banks often lag a day.");
+  });
+
+  it('reads nextSyncAt first, says the schedule in words when neither is sent, and none when none', async () => {
+    const both = await connections('VIEWER', {}, [
+      { ...CONNECTION, nextSyncAt: null, nextCheckAt: '2026-08-20T21:15:00Z' },
+    ]);
+    expect(both.root.querySelector('[data-testid="bank-next-check"]')).toBeNull();
+    TestBed.resetTestingModule();
+    const older = await connections('VIEWER', {}, [{ ...CONNECTION }]);
+    expect(older.root.querySelector('[data-testid="bank-next-check"]')?.textContent).toContain(
+      'About every 6 hours',
+    );
+    TestBed.resetTestingModule();
+    const none = await connections('VIEWER', {}, [{ ...CONNECTION, nextCheckAt: null }]);
+    expect(none.root.querySelector('[data-testid="bank-next-check"]')).toBeNull();
+  });
+
+  it('lists the accounts from this bank, each linked, with a flag as a warning', async () => {
+    const { root } = await connections('VIEWER', {}, [
+      {
+        ...CONNECTION,
+        links: [{ ...LINK, flag: 'MISSING' }],
+        investments: [
+          {
+            id: 'i1',
+            assetId: 's1',
+            assetName: 'Brokerage',
+            bankName: 'Demo Bank',
+            bankAccountName: 'Brokerage (9)',
+            createdAsset: false,
+            flag: null,
+            bankValue: '10.0000',
+            currency: 'USD',
+            valueAsOf: null,
+            holdingsRead: 0,
+            holdingsSkipped: 0,
+          },
+        ],
+      },
+    ]);
+    const rows = Array.from(root.querySelectorAll('.rows .row')).map((row) =>
+      row.textContent?.replace(/\s+/g, ' ').trim(),
+    );
+    expect(rows).toEqual([
+      'Checking Linked · new transactions come in SimpleFIN no longer returns this account. Linked',
+      'Brokerage Linked · value only Linked',
+    ]);
+    expect(root.querySelector('app-chip[data-tone="warning"]')?.textContent).toContain(
+      'no longer returns',
     );
   });
 
-  it('says no next check when the schedule will not try, or an older server sent none', async () => {
-    const { root } = await connections('OWNER', {}, [{ ...CONNECTION, nextCheckAt: null }]);
-    expect(root.querySelector('[data-testid="bank-next-check"]')).toBeNull();
-    TestBed.resetTestingModule();
-    const older = await connections('OWNER', {}, [{ ...CONNECTION }]);
-    expect(older.root.querySelector('[data-testid="bank-next-check"]')).toBeNull();
+  describe('Kept by hand', () => {
+    const ACCOUNTS = [
+      account({ id: 'h1', name: 'Travel Card', type: 'CREDIT_CARD', lastActivityOn: '2026-08-09' }),
+      account({ id: 'h2', name: 'Berlin Savings', type: 'SAVINGS' }),
+      account({ id: 'h3', name: 'Linked one', type: 'CHECKING', bank: { openQuestions: 0 } }),
+      account({ id: 'h4', name: 'Old one', type: 'CASH', archived: true }),
+    ];
+
+    it('lists the open accounts no bank keeps, with Import for a card and Update for savings', async () => {
+      const { root } = await connections('MEMBER', {}, [CONNECTION], as('MEMBER'), ACCOUNTS);
+      const section = root.querySelector('app-kept-by-hand')!;
+      expect(section.querySelector('h2')?.textContent).toContain('Kept by hand');
+      const rows = Array.from(section.querySelectorAll('.row')).map((row) =>
+        row.textContent?.replace(/\s+/g, ' ').trim(),
+      );
+      expect(rows).toEqual([
+        'Travel Card Last updated Aug 9, 2026 Import Travel Card',
+        'Berlin Savings Update the balance Berlin Savings',
+      ]);
+      expect(section.querySelector('a')?.getAttribute('href')).toBe('/import?accountId=h1');
+    });
+
+    it('opens Correct balance for Update the balance', async () => {
+      const { fixture, root } = await connections('OWNER', {}, [CONNECTION], as('OWNER'), ACCOUNTS);
+      buttonNamed(root, 'Update the balance Berlin Savings').click();
+      await settle(fixture);
+      expect(root.querySelector('app-correct-balance')).not.toBeNull();
+    });
+
+    it('gives a VIEWER the list and nothing to press', async () => {
+      const { root } = await connections('VIEWER', {}, [CONNECTION], as('VIEWER'), ACCOUNTS);
+      expect(root.querySelector('app-kept-by-hand')?.textContent).toContain('Berlin Savings');
+      expect(names(root)).toEqual([]);
+    });
   });
 
   it('says to update a server that has no bank connections', async () => {
@@ -1014,7 +1180,7 @@ describe('a loan from the bank (#165, rule 32b)', () => {
       },
     ]);
     expect(root.textContent).toContain('Car loan');
-    expect(root.textContent).toContain('owed at the bank');
+    expect(root.textContent).toContain('Linked · balance only');
     expect(names(root)).toEqual([]);
   });
 });

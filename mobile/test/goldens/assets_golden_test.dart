@@ -1,3 +1,5 @@
+import 'package:budget_owl/core/routing/router.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -6,7 +8,6 @@ import '../support/fixture_server.dart';
 import '../support/harness.dart';
 import '../support/home_index_shape.dart';
 import '../support/many_metals.dart';
-import '../support/metal_fold_steps.dart';
 import '../support/metal_history_shape.dart';
 import '../support/net_worth_history_shape.dart';
 import 'golden_harness.dart';
@@ -21,10 +22,12 @@ Future<void> _openAssets(WidgetTester tester) async {
   await tapText(tester, 'Assets');
 }
 
-/// Through Assets' button: Net worth is not listed under More (0.8.0), as on the web.
+/// By its route: Net worth is not listed under More (0.8.0); Home's card and the place's tabs lead
+/// to it.
 Future<void> _openNetWorth(WidgetTester tester) async {
-  await _openAssets(tester);
-  await tester.tap(find.widgetWithText(OutlinedButton, 'Net worth'));
+  ProviderScope.containerOf(tester.element(find.byType(MaterialApp)))
+      .read(routerProvider)
+      .go('/more/net-worth');
   await settle(tester);
 }
 
@@ -86,25 +89,22 @@ final List<Scenario> scenarios = [
     return phone;
   }),
 
-  // #100: every metal held, the chart first, every metal folded (the default).
+  // Every metal held, a card each, then Metals over time (#100, #180).
   Scenario('assets-many-metals', everyWay, (tester, v) async {
     final phone = await manyMetalsPhone(tester, v);
     await scrollTo(tester, 'Metals over time');
     return phone;
   }),
 
-  // The fold rows under the chart, with gold and silver opened.
+  // The top of the metals: the group's first cards.
   Scenario('assets-many-metals-open', bothThemes, (tester, v) async {
     final phone = await manyMetalsPhone(tester, v);
-    await toggleMetal(tester, 'GOLD');
-    await toggleMetal(tester, 'SILVER');
     await scrollTo(tester, 'Precious metals');
     return phone;
   }),
 
   Scenario('assets-many-metals-viewer', bothThemes, (tester, v) async {
     final phone = await manyMetalsPhone(tester, v, state: 'viewer', who: 'viewer');
-    await toggleMetal(tester, 'GOLD');
     await scrollTo(tester, 'Precious metals');
     return phone;
   }),
@@ -133,15 +133,14 @@ final List<Scenario> scenarios = [
 
   Scenario('asset-add', bothThemes, (tester, v) async {
     final phone = await assetsPhone(tester, v);
-    await tapText(tester, 'Add an asset');
+    await tapText(tester, 'Add something');
     return phone;
   }),
 
   Scenario('asset-edit-live', bothThemes, (tester, v) async {
     final phone = await assetsPhone(tester, v);
     await scrollTo(tester, 'Precious metals');
-    await toggleMetal(tester, 'GOLD');
-    await tapVisible(tester, find.bySemanticsLabel('Edit Gold sovereigns'));
+    await tapVisible(tester, find.bySemanticsLabel('Update the value, Gold sovereigns'));
     return phone;
   }),
 
@@ -154,7 +153,6 @@ final List<Scenario> scenarios = [
     final phone = TestPhone(server: server)..signedIn('owner');
     await pumpPhone(tester, v, phone);
     await _openAssets(tester);
-    await tapVisible(tester, find.widgetWithText(Tab, 'Property'));
     return phone;
   }),
 
@@ -166,9 +164,7 @@ final List<Scenario> scenarios = [
     final phone = TestPhone(server: server)..signedIn('owner');
     await pumpPhone(tester, v, phone);
     await _openAssets(tester);
-    await tapVisible(tester, find.widgetWithText(Tab, 'Property'));
-    await tapVisible(tester, find.bySemanticsLabel('Edit Maple Street house'));
-    // The row behind says it too (#173): the box is the sheet's.
+    await tapVisible(tester, find.bySemanticsLabel('Update the value, Maple Street house'));
     final box = find.widgetWithText(CheckboxListTile, 'Follow house prices in your area');
     await revealIn(tester, box);
     await tapVisible(tester, box);
@@ -179,15 +175,14 @@ final List<Scenario> scenarios = [
   }),
 
   Scenario('asset-delete', bothThemes, (tester, v) async {
-    // The Other tab asks for its chart: this server has no value routes (a release behind).
+    // A server with no value routes (a release behind): the list does not need them.
     final server = FixtureServer.load('assets', state: 'plans')
       ..intercept = ValuesFake(unsupported: true).answer;
     final phone = TestPhone(server: server)..signedIn('owner');
     await pumpPhone(tester, v, phone);
     await _openAssets(tester);
-    await tapVisible(tester, find.widgetWithText(Tab, 'Other'));
-    await scrollTo(tester, 'Other assets');
-    await tapVisible(tester, find.bySemanticsLabel('Delete 1968 Gibson guitar'));
+    await scrollTo(tester, 'Everything else');
+    await tapVisible(tester, find.bySemanticsLabel('Delete, 1968 Gibson guitar'));
     return phone;
   }),
 
@@ -198,23 +193,29 @@ final List<Scenario> scenarios = [
   // Net worth climbing steadily, never below zero: the fitted scale with no zero line.
   Scenario('net-worth', everyWay, (tester, v) => netWorthPhone(tester, v, history: historyShape())),
 
-  // The history below zero until spring: the zero line, labelled, and the month list.
+  // The history below zero until spring, and its points shown as a table.
   Scenario('net-worth-history', everyWay, (tester, v) async {
     final phone = await netWorthPhone(tester, v, history: historyShape(crossesZero: true));
-    await scrollTo(tester, 'Net worth over time');
+    await tapVisible(tester, find.text('Show as a table'));
+    await scrollTo(tester, 'January 2026');
+    return phone;
+  }),
+
+  // The three parts, under the hero.
+  Scenario('net-worth-parts', bothThemes, (tester, v) async {
+    final phone = await netWorthPhone(tester, v, history: historyShape());
+    await scrollTo(tester, 'What you owe');
     return phone;
   }),
 
   Scenario('net-worth-history-3m', bothThemes, (tester, v) async {
     final phone = await netWorthPhone(tester, v, history: historyShape(crossesZero: true));
-    await scrollTo(tester, 'Net worth over time');
     await tapVisible(tester, find.text('3 months'));
     return phone;
   }),
 
   Scenario('net-worth-history-starts-today', bothThemes, (tester, v) async {
     final phone = await netWorthPhone(tester, v, history: historyShape(onlyToday: true));
-    await scrollTo(tester, 'Net worth over time');
     return phone;
   }),
 
@@ -224,7 +225,7 @@ final List<Scenario> scenarios = [
       v,
       history: (range) => (status: 500, body: {'code': 'internal-error'}),
     );
-    await scrollTo(tester, 'Net worth over time');
+    await scrollTo(tester, 'Try again');
     return phone;
   }),
 

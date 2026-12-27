@@ -4,7 +4,8 @@ See what your gold, silver and other metals have been worth, one chart for each 
 own colour. The charts follow what you actually held on each date, so they change when you sell some
 or add more.
 
-These steps are for the web app. The app on your phone shows the same **Metals** tab.
+These steps are for the web app. The app on your phone shows the same
+**Precious metals** group.
 
 ## Before you start
 
@@ -17,13 +18,13 @@ charts and every holding, but can't change them.
 
 1. Select **More** in the menu across the top, then **Assets**.
 
-   The **Assets** page opens on the **Metals** tab. It shows the **Total** of your metals first,
-   then **Metals over time**, then one row for each metal.
+   **Things you own** opens. Under **Precious metals** is a card for each holding, then **Metals
+   over time**.
 
-   ![The Metals tab on the Assets page: the total, Metals over time with a chart for each metal, then one row for gold and one for silver, each with a colour swatch, how many holdings and a total.](../images/see-your-metals-over-time--tab.png)
+   ![The Precious metals group on Things you own: a card for the gold sovereigns and one for the silver bars, each with its weight, Live price and value, then Metals over time.](../images/see-your-metals-over-time--tab.png)
 
    Above each chart is the metal, what it's worth now, and how much that changed over the range.
-   Each metal's line is its own colour, and the same colour marks its row below.
+   Each metal's line is its own colour.
 
    ![The Metals over time card: a range switch, a chart each for gold and silver in its own colour with what each is worth now, and a table with a total.](../images/see-your-metals-over-time--history.png)
 
@@ -43,30 +44,19 @@ charts and every holding, but can't change them.
    **Now** is what that metal is worth today. **Over this range** is how much that changed. With
    more than one metal, the last row is the **Total**.
 
-## Each metal is one row
+## Each holding has its own card
 
-Under the charts, **Precious metals** has one row for each metal you hold, however many holdings
-you have of it. A row shows a colour swatch, the metal's name, how many holdings it has, like **1
-holding**, and what they come to in total.
+Each card shows the holding's name, its weight and metal, like _"79.88 g of gold"_, where its value
+comes from, like _"Live price · 9:12 AM"_, and what it's worth.
 
-1. Select a metal's row, like **Gold**.
-
-   ![The Gold row folded: a colour swatch, Gold, the number of holdings and what they come to.](../images/see-your-metals-over-time--folded.png)
-
-   The row opens and lists each holding of that metal, with its weight, its purity and where its
-   value comes from.
-
-   ![The Gold row opened, with the gold sovereigns underneath and a Buy and sell button beside them.](../images/see-your-metals-over-time--unfolded.png)
-
-2. Select the row again to fold it.
-
-Each holding has a **Buy and sell** button. It opens the page where you sell some or add more. See
+Select a holding's name to open its **Buy and sell** page, where you sell some or add more. **I sold
+it** under the card opens the same page. See
 [Sell an asset or part of a holding](sell-an-asset-or-part-of-a-holding.md). A holding you've sold
-out moves to the **Sold** list at the foot of the tab.
+out moves to the **Sold** list at the foot of **Things you own**.
 
-In the app on your phone, the **Metals** tab has the same pieces, one under another.
+In the app on your phone, **Precious metals** has the same pieces, one under another.
 
-![The Assets screen in the app: a tab for each kind you hold, the total for that kind, and gold folded into one row with its colour, how many holdings and a total.](../images/track-what-you-own--phone.png)
+![Things you own in the app: the Subaru Outback's card under Home and vehicles, with what's still owed and what's yours outright, and the gold sovereigns under Precious metals at the live price.](../images/track-what-you-own--phone.png)
 
 ## What each chart shows
 
@@ -100,13 +90,13 @@ reads **Owned before** and a date. See
 A metal with no price stored yet shows **No price yet** in the table and has no chart. It appears
 once a price is stored.
 
-**There's no chart on the Metals tab.**
+**There's no chart under Precious metals.**
 If no price has been stored yet, you'll see _"No price history yet. It builds as prices come in."_
 Charts appear as prices come in. If the whole card is missing, your server may not have been
 upgraded yet. Ask whoever runs it.
 
-**There's no Metals tab.**
-A tab shows only for a kind you hold. Add a metal with **Add an asset**.
+**There's no Precious metals group.**
+A group shows only once you hold something in it. Add a metal with **Add something**.
 
 ## Related
 

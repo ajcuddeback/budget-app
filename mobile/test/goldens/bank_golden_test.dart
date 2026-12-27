@@ -23,7 +23,7 @@ Future<TestPhone> _phone(
 }) {
   final server = FixtureServer.load('demo', state: 'demo')
     ..bank = shape.call
-    ..transform = transform
+    ..transform = transform ?? withBankOnLinked(shape)
     ..intercept = intercept;
   return pumpPhone(tester, v, TestPhone(server: server)..signedIn('owner'));
 }
@@ -110,13 +110,13 @@ final List<Scenario> scenarios = [
 
   Scenario('bank-link-accounts', everyWay, (tester, v) async {
     final phone = await _settings(tester, v, BankShape(connections: [connection(links: [])]));
-    await tapText(tester, 'Link accounts');
+    await tapText(tester, 'Link more accounts');
     return phone;
   }),
 
   Scenario('bank-link-choices', bothThemes, (tester, v) async {
     final phone = await _settings(tester, v, BankShape(connections: [connection(links: [])]));
-    await tapText(tester, 'Link accounts');
+    await tapText(tester, 'Link more accounts');
     await useAs(tester, 'An existing account');
     await useAs(tester, 'A new account', index: -1);
     await _down(tester, 300);
@@ -130,7 +130,7 @@ final List<Scenario> scenarios = [
       v,
       BankShape(connections: [connection(links: [])])..brokerage = true,
     );
-    await tapText(tester, 'Link accounts');
+    await tapText(tester, 'Link more accounts');
     await useAs(tester, 'An investment', index: -1);
     await revealIn(tester, find.text('Investment name'));
     return phone;
@@ -155,7 +155,7 @@ final List<Scenario> scenarios = [
   Scenario('bank-link-new-card', bothThemes, (tester, v) async {
     final shape = BankShape(connections: [connection(links: [])])..savingsBalance = '-523.1000';
     final phone = await _settings(tester, v, shape);
-    await tapText(tester, 'Link accounts');
+    await tapText(tester, 'Link more accounts');
     await useAs(tester, 'A new account', index: -1);
     await tapVisible(tester, find.text('Type').last);
     await tester.tap(find.text('Credit card').last);
@@ -168,7 +168,7 @@ final List<Scenario> scenarios = [
   // A new account from the bank, marked below zero: the plain-words pair inside the inset card.
   Scenario('bank-link-new-overdrawn', bothThemes, (tester, v) async {
     final phone = await _settings(tester, v, BankShape(connections: [connection(links: [])]));
-    await tapText(tester, 'Link accounts');
+    await tapText(tester, 'Link more accounts');
     await useAs(tester, 'A new account', index: -1);
     await tapVisible(tester, find.text('Below zero (overdrawn)').last);
     await tester.ensureVisible(find.text('Money in it').last);
@@ -242,7 +242,7 @@ final List<Scenario> scenarios = [
         },
       ];
     final phone = await _settings(tester, v, shape);
-    await tapText(tester, 'Link accounts');
+    await tapText(tester, 'Link more accounts');
     await tapVisible(tester, find.text('Account').first);
     await tester.tap(find.text('Emergency Fund').last);
     await settle(tester);

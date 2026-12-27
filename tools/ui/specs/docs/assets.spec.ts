@@ -35,24 +35,24 @@ test('@doc the Assets page and adding an asset', async ({ page, doc }) => {
   });
 
   await link.click();
-  await expect(page.getByRole('heading', { name: 'Assets', level: 1 })).toBeVisible();
-  await expect(page.getByRole('tab')).toHaveText(['Metals', 'Property', 'Vehicles', 'Other']);
+  await expect(page.getByRole('heading', { name: 'Things you own', level: 1 })).toBeVisible();
+  await expect(page.locator('.group-title').first()).toHaveText('Home and vehicles');
   await doc.capture(
     'list',
-    'The Assets page opening on the Metals tab: a tab for each kind you hold, the total for that kind, Metals over time, and one row each for gold and silver.',
+    'Things you own: what it is all worth, then a card for each thing in its group: Home and vehicles, Precious metals, Everything else.',
     { fullPage: true },
   );
 
-  await page.getByRole('tab', { name: 'Vehicles' }).click();
-  await expect(page.getByText(/Equity \$5,850\.00/)).toBeVisible();
+  const car = page.getByTestId('asset-ast-0001');
+  await expect(car.getByTestId('debt')).toContainText('Yours outright');
   await doc.capture(
     'vehicles',
-    'The Vehicles tab: the total, Value over time, and the Subaru Outback with its equity against the car loan and Value history, Sell, Edit and Delete beside it.',
-    { fullPage: true },
+    'The Subaru Outback’s card: Your value · Aug 15, $16,500.00, what is still owed on the car loan and what is yours outright, then Update the value, Estimate the value, I sold it and Delete.',
+    { focus: car },
   );
 
-  const add = page.getByRole('button', { name: 'Add an asset' }).first();
-  await doc.capture('add-button', 'The Add an asset button at the top of the Assets page.', {
+  const add = page.getByRole('button', { name: 'Add something' }).first();
+  await doc.capture('add-button', 'The Add something button at the top of Things you own.', {
     highlight: add,
     step: 2,
   });
@@ -110,24 +110,25 @@ test('@doc net worth and its parts', async ({ page, doc }) => {
 
   await page.goto('/net-worth');
   await expect(page.getByRole('heading', { name: 'Net worth', level: 1 })).toBeVisible();
-  await expect(page.locator('p.headline')).toContainText('$8,585.12');
+  await expect(page.getByTestId('net-worth-figure')).toContainText('$8,585.12');
   await doc.capture(
     'page',
-    'The Net worth page: net worth today with assets, accounts and debts, assets by kind, the Berlin Savings account not in the total, and net worth over time.',
+    'The Net worth page: today’s figure with where the line started and the line, then In your accounts, Things you own and What you owe, and a note that Berlin Savings isn’t in the total.',
     { fullPage: true },
   );
 
   await doc.capture(
     'not-in-total',
-    'The Not in this total card listing Berlin Savings in euros.',
-    { focus: card(page, 'net-worth-other-heading') },
+    'The note saying Berlin Savings isn’t in this total, because it is in euros.',
+    { focus: page.getByTestId('not-in-total') },
   );
 
-  await expect(page.getByRole('heading', { name: 'Net worth over time' })).toBeVisible();
+  await page.getByRole('button', { name: 'Show as a table' }).click();
+  await expect(page.locator('table.trend-table')).toBeVisible();
   await doc.capture(
     'trend',
-    'Net worth over time: the 3 months, 1 year and All switch, a daily line, the sentence saying when the history starts, and a table of month-end figures.',
-    { focus: card(page, 'net-worth-trend-heading') },
+    'The hero with the 3 months, Year and All switch above it, the line, and its month-end figures shown as a table.',
+    { focus: page.locator('app-hero') },
   );
 });
 
@@ -136,12 +137,11 @@ test('@doc net worth history below zero', async ({ page, doc }) => {
   await mockApi(page, { session: 'owner', netWorthHistory: 'below-zero' });
 
   await page.goto('/net-worth');
-  await expect(page.getByRole('heading', { name: 'Net worth over time' })).toBeVisible();
   await expect(page.locator('.chart-zero')).toHaveCount(1);
   await doc.capture(
     'below-zero',
-    'Net worth over time when the history crosses zero: a dashed line labelled $0.00 separates the months below it from the months above it.',
-    { focus: card(page, 'net-worth-trend-heading') },
+    'The line when net worth crossed zero: a dashed line labelled $0.00 separates the months below it from the months above it.',
+    { focus: page.locator('app-hero') },
   );
 });
 

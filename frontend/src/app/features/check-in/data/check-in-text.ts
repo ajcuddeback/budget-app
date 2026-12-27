@@ -138,6 +138,31 @@ export function progress(week: Week): { answered: number; shown: number } {
   return { answered: steps.filter((step) => step.answered).length, shown: steps.length };
 }
 
+/**
+ * The line under the stepper: *"Step 2 of 4 · Categorize · 1 done"*. [current] is the index of the
+ * step on screen among the shown ones.
+ */
+export function stepperSaid(steps: readonly Step[], current: number, f: Formatters): Said | null {
+  const step = steps[current];
+  if (step === undefined) {
+    return null;
+  }
+  return {
+    key: 'checkIn.stepper',
+    params: {
+      current: current + 1,
+      total: steps.length,
+      name: f.t(stepNameKey(step.step)),
+      done: steps.filter((one) => one.answered).length,
+    },
+  };
+}
+
+/** Nothing to ask anywhere: the week is only its figure and Finish (*"Nothing new this week."*). */
+export function nothingToAsk(steps: readonly Step[], otherQuestions: number): boolean {
+  return otherQuestions === 0 && steps.every((step) => step.questions === 0);
+}
+
 /** A step's status beside its heading: "Both handled", "1 waiting on you", "Nothing to answer". */
 export function stepStatus(step: Step): Said {
   if (step.questions === 0) {
@@ -424,6 +449,7 @@ export function choiceEffect(
           key: 'checkIn.choice.rollOver',
           params: { amount: figures.rolledOver ? f.money(figures.rolledOver) : '' },
         },
+        { key: 'checkIn.choice.noMoneyMoves' },
       ];
     default:
       return [];
@@ -459,21 +485,42 @@ export function spentSaid(spending: Money, soFar: boolean, f: Formatters): Said 
   };
 }
 
-/** "After Car payment on Aug 24 and Visa on Aug 28." An explanation only: `left` has them already. */
+/**
+ * *"$63.00 under your weekly figure."*, or *"over"* (shown in the negative colour), from the
+ * server's own surplus. Null on a first week, which has no figure to measure against.
+ */
+export function surplusSaid(
+  figures: Figures | null,
+  f: Formatters,
+): { said: Said; over: boolean } | null {
+  const surplus = figures?.surplus ?? null;
+  if (surplus === null) {
+    return null;
+  }
+  if (isPositive(surplus)) {
+    return {
+      said: { key: 'checkIn.surplus.under', params: { amount: f.money(surplus) } },
+      over: false,
+    };
+  }
+  if (isNegative(surplus)) {
+    return {
+      said: { key: 'checkIn.surplus.over', params: { amount: f.money(magnitude(surplus)) } },
+      over: true,
+    };
+  }
+  return { said: { key: 'checkIn.surplus.onTarget' }, over: false };
+}
+
+/** "2 bills due next week: Cleaner and Council tax." An explanation only: `left` has them already. */
 export function dueNextWeekSaid(lines: readonly DueLine[], f: Formatters): Said | null {
   if (lines.length === 0) {
     return null;
   }
-  return {
-    key: 'checkIn.next.dueNextWeek',
-    params: {
-      bills: f.list(
-        lines.map((line) =>
-          f.t('checkIn.next.dueOn', { bill: line.billName, date: f.date(line.dueDate) }),
-        ),
-      ),
-    },
-  };
+  const bills = f.list(lines.map((line) => line.billName));
+  return lines.length === 1
+    ? { key: 'checkIn.next.dueNextWeekOne', params: { bills } }
+    : { key: 'checkIn.next.dueNextWeek', params: { count: lines.length, bills } };
 }
 
 /** Shown only for a run of two or more, and names the months only when both exist and differ. */
@@ -507,6 +554,33 @@ export function chosenCategory(item: Item): string | null {
     return item.answer.choice === 'CATEGORY' ? item.answer.categoryId : null;
   }
   return item.preAnswer?.choice === 'CATEGORY' ? item.preAnswer.categoryId : null;
+}
+
+/** A category the row offers as a one-tap chip. */
+export interface CategoryChip {
+  readonly id: string;
+  readonly name: string;
+}
+
+/**
+ * Up to two chips: the category chosen, then the rule's. Anything else is **Other…**. Nothing is
+ * guessed: a row with neither offers only the picker.
+ */
+export function categoryChips(item: Item): CategoryChip[] {
+  const chips: CategoryChip[] = [];
+  const add = (id: string | null, name: string | null): void => {
+    if (id !== null && name !== null && chips.length < 2 && !chips.some((chip) => chip.id === id)) {
+      chips.push({ id, name });
+    }
+  };
+  if (item.answer?.choice === 'CATEGORY') {
+    add(item.answer.categoryId, item.answer.categoryName);
+  }
+  if (item.preAnswer?.choice === 'CATEGORY') {
+    add(item.preAnswer.categoryId, item.preAnswer.categoryName);
+  }
+  add(item.ruleCategoryId, item.ruleCategoryName);
+  return chips;
 }
 
 // ------------------------------------------------------------------------------------- stale

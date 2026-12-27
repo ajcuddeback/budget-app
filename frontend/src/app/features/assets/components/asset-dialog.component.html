@@ -233,7 +233,7 @@
             ) | t
           }}
         </p>
-        <p class="field-hint">{{ 'assets.index.noAddress' | t }}</p>
+        <p class="field-hint" data-testid="index-sends">{{ 'assets.index.sends' | t }}</p>
         @if (following()) {
           @if (indexLoaded()) {
             <div class="cluster metal-weight">

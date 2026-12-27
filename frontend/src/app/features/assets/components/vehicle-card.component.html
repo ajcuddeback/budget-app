@@ -76,9 +76,7 @@
           }
         </p>
         @if (canLookUp()) {
-          <p class="field-hint" data-testid="vin-lookup-note">
-            {{ 'assets.vehicle.lookupNote' | t: { host: lookup()!.source } }}
-          </p>
+          <p class="field-hint" data-testid="vin-lookup-note">{{ 'assets.vehicle.sends' | t }}</p>
         }
         <app-field-error [control]="form.controls.vin" errorId="vehicle-vin-error" />
         @if (lookedUp()) {

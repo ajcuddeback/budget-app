@@ -1,10 +1,10 @@
-import { mockApi, openAllMetals } from '../../helpers/mock-api.js';
+import { mockApi } from '../../helpers/mock-api.js';
 import { expect, test } from '../../helpers/ui-test.js';
 import { openMore } from '../../helpers/nav.js';
 
 /**
- * Assets, net worth, the debt page's equity line and the live-prices switch:
- * `docs/features/assets.md`, UI section.
+ * Things you own, net worth, the debt page's equity line and the live-prices switch:
+ * `docs/features/assets.md` and `docs/features/net-worth-history.md`, UI sections (#180).
  *
  * Every figure comes from `tools/ui/fixtures/asset-api.generated.ts`, which `DemoFixtureIT`
  * generates from the real backend. What is pinned here is what would otherwise render as a lie:
@@ -14,39 +14,45 @@ import { openMore } from '../../helpers/nav.js';
 test.describe('assets, as an owner', () => {
   test.beforeEach(async ({ page }) => {
     await mockApi(page, { session: 'owner' });
-    await openAllMetals(page);
   });
 
-  test('lists each asset by kind with its value, where it came from, and the equity', async ({
+  test('a card for each thing, in its group, with its value and where the value came from', async ({
     page,
     ui,
   }) => {
     await page.goto('/assets');
 
-    await expect(page.getByRole('heading', { level: 1, name: 'Assets' })).toBeVisible();
-    // One tab per kind held (#101); Metals is first and open.
-    await expect(page.getByRole('tab')).toHaveText(['Metals', 'Vehicles', 'Other']);
-    await expect(page.getByRole('heading', { name: 'Precious metals' })).toBeVisible();
-    await expect(page.getByText(/Spot \$2,341\.10\/oz/)).toBeVisible();
-    await expect(page.getByText('79.88 g, purity 0.9167')).toBeVisible();
-    await page.getByRole('tab', { name: 'Vehicles' }).click();
-    await expect(page.getByRole('heading', { name: 'Vehicles' })).toBeVisible();
-    await expect(
-      page.getByText(/Equity \$5,850\.00 · owes \$10,650\.00 on Car loan/),
-    ).toBeVisible();
-    await expect(page.getByText('Updated August 2026')).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Things you own' })).toBeVisible();
+    await expect(page.getByTestId('assets-worth')).toHaveText(
+      /^Worth \$[\d,]+\.\d\d today\. It counts toward your net worth\.$/,
+    );
+    await expect(page.locator('.group-title')).toHaveText([
+      'Home and vehicles',
+      'Precious metals',
+      'Everything else',
+    ]);
+    const gold = page.getByTestId('asset-ast-0002');
+    await expect(gold.getByText('79.88 g of gold')).toBeVisible();
+    await expect(gold.getByTestId('source')).toHaveText(/^Live price · /);
+    const car = page.getByTestId('asset-ast-0001');
+    await expect(car.getByText('Vehicle · tied to the Car loan')).toBeVisible();
+    await expect(car.getByTestId('source')).toHaveText(/Your value · Aug 15/);
+    await expect(car.getByTestId('debt')).toContainText('Car loan still owed');
+    await expect(car.getByTestId('debt')).toContainText(/Yours outright\s*\$5,850\.00/);
+    await expect(car.getByRole('button', { name: /^Update the value/ })).toBeVisible();
+    await expect(car.getByRole('link', { name: /^Estimate the value/ })).toBeVisible();
     await openMore(page);
     await expect(page.getByRole('link', { name: 'Assets' }).first()).toBeVisible();
 
     await ui.shot('assets-list');
-    expect(await ui.a11y('assets, the list')).toBe(0);
+    expect(await ui.a11y('things you own, the list')).toBe(0);
     await ui.noOverflow();
     ui.noErrors();
   });
 
   test('adds a metal holding with the live price offered', async ({ page, ui }) => {
     await page.goto('/assets');
-    await page.getByRole('button', { name: 'Add an asset' }).first().click();
+    await page.getByRole('button', { name: 'Add something' }).first().click();
     const dialog = page.getByRole('dialog', { name: 'Add an asset' });
     await expect(dialog).toBeVisible();
 
@@ -64,24 +70,32 @@ test.describe('assets, as an owner', () => {
     ui.noErrors();
   });
 
-  test('shows net worth, its parts, what is left out, and net worth over time', async ({
+  test('shows today in a hero, where the line started, the parts and what is left out', async ({
     page,
     ui,
   }) => {
     await page.goto('/net-worth');
 
     await expect(page.getByRole('heading', { level: 1, name: 'Net worth' })).toBeVisible();
-    await expect(page.locator('.headline-amount')).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Not in this total' })).toBeVisible();
-    await expect(page.getByText('Berlin Savings')).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Net worth over time' })).toBeVisible();
-    await expect(page.getByRole('button', { name: '1 year' })).toHaveAttribute(
+    await expect(page.getByRole('heading', { name: /^Today, in / })).toBeVisible();
+    await expect(page.getByTestId('net-worth-figure')).toBeVisible();
+    await expect(page.getByTestId('net-worth-start')).toHaveText(/^On .+ it was .+\.$/);
+    await expect(page.getByRole('button', { name: 'Year' })).toHaveAttribute(
       'aria-pressed',
       'true',
     );
-    await expect(
-      page.getByText(/History starts .*, when Car loan's balance was first recorded\./),
-    ).toBeVisible();
+    await expect(page.getByTestId('part-accounts')).toContainText('In your accounts');
+    await expect(page.getByTestId('part-assets')).toContainText('Things you own');
+    await expect(page.getByTestId('part-debts')).toContainText('What you owe');
+    await expect(page.getByTestId('not-in-total')).toContainText(
+      "Berlin Savings isn't in this total.",
+    );
+    await expect(page.getByTestId('not-in-total')).toContainText(
+      'Budget Owl never mixes currencies.',
+    );
+    // The chart is a picture; its points are a table on request.
+    await expect(page.locator('table.trend-table')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Show as a table' }).click();
     await expect(page.locator('table.trend-table tbody tr').first()).toBeVisible();
 
     await ui.shot('net-worth');
@@ -93,7 +107,6 @@ test.describe('assets, as an owner', () => {
       'true',
     );
     await expect(page.locator('table.trend-table tbody tr')).toHaveCount(4);
-    await expect(page.getByText(/History starts/)).toHaveCount(0);
     await ui.shot('net-worth-3m');
 
     await page.getByRole('button', { name: 'All' }).click();
@@ -152,10 +165,17 @@ test.describe('assets, as a viewer', () => {
   });
 
   test('every figure and no control', async ({ page, ui }) => {
-    await page.goto('/assets?tab=vehicles');
+    await page.goto('/assets');
 
-    await expect(page.getByText(/Equity \$5,850\.00/)).toBeVisible();
-    await expect(page.getByRole('button', { name: /Add an asset|Edit|Delete/ })).toHaveCount(0);
+    await expect(page.getByTestId('asset-ast-0001').getByTestId('debt')).toContainText(
+      /Yours outright\s*\$5,850\.00/,
+    );
+    await expect(
+      page.getByRole('button', {
+        name: /Add something|Update the value|Follow house prices|I sold it|Delete/,
+      }),
+    ).toHaveCount(0);
+    await expect(page.getByRole('link', { name: /Estimate the value|I sold it/ })).toHaveCount(0);
     await ui.shot('assets-viewer');
     ui.noErrors();
   });
@@ -163,7 +183,8 @@ test.describe('assets, as a viewer', () => {
   test('sees net worth over time', async ({ page, ui }) => {
     await page.goto('/net-worth');
 
-    await expect(page.getByRole('heading', { name: 'Net worth over time' })).toBeVisible();
+    await expect(page.getByTestId('net-worth-start')).toBeVisible();
+    await page.getByRole('button', { name: 'Show as a table' }).click();
     await expect(page.locator('table.trend-table tbody tr').first()).toBeVisible();
     ui.noErrors();
   });
@@ -176,16 +197,16 @@ test.describe('assets, in the dark theme', () => {
   });
 
   test('the list, net worth and its chart stay legible', async ({ page, ui }) => {
-    await page.goto('/assets?tab=vehicles');
+    await page.goto('/assets');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-    await expect(page.getByText(/Equity \$5,850\.00/)).toBeVisible();
+    await expect(page.getByTestId('asset-ast-0001')).toBeVisible();
     await ui.shot('assets-list-dark');
     expect(await ui.a11y('assets in dark')).toBe(0);
     await ui.noOverflow();
 
     await page.goto('/net-worth');
-    await expect(page.locator('.headline-amount')).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Net worth over time' })).toBeVisible();
+    await expect(page.getByTestId('net-worth-figure')).toBeVisible();
+    await page.getByRole('button', { name: 'Show as a table' }).click();
     await expect(page.locator('table.trend-table tbody tr').first()).toBeVisible();
     await ui.shot('net-worth-dark');
     expect(await ui.a11y('net worth in dark')).toBe(0);
@@ -211,7 +232,7 @@ test.describe('net worth history, other states', () => {
     await mockApi(page, { session: 'owner', netWorthHistory: 'below-zero' });
     await page.goto('/net-worth');
 
-    await expect(page.getByRole('heading', { name: 'Net worth over time' })).toBeVisible();
+    await expect(page.getByTestId('net-worth-start')).toBeVisible();
     await expect(page.locator('.chart-zero')).toHaveCount(1);
     await expect(page.locator('.chart-y-label').filter({ hasText: '$0.00' })).toBeVisible();
     await ui.shot('net-worth-below-zero');
@@ -241,8 +262,9 @@ test.describe('net worth history, other states', () => {
     await mockApi(page, { session: 'owner', netWorthHistory: 'unsupported' });
     await page.goto('/net-worth');
 
-    await expect(page.locator('.headline-amount')).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Net worth over time' })).toHaveCount(0);
+    await expect(page.getByTestId('net-worth-figure')).toBeVisible();
+    await expect(page.locator('app-line-chart')).toHaveCount(0);
+    await expect(page.getByTestId('net-worth-start')).toHaveCount(0);
     await expect(page.getByRole('alert')).toHaveCount(0);
 
     await page.goto('/home');
@@ -254,10 +276,9 @@ test.describe('net worth history, other states', () => {
 });
 
 /**
- * Folding the metals and their colours (#100): a household with many gold and silver holdings.
- * Both viewports run (the config's `desktop` and `mobile` projects); the dark theme is its own
- * describe. What is pinned: Metals over time comes before any holding, each metal is one folded
- * row with its count and total, and opening a row shows its holdings.
+ * Many gold and silver holdings (#100, #180): a card each under Precious metals, then Metals over
+ * time. Both viewports run (the config's `desktop` and `mobile` projects); the dark theme is its
+ * own describe.
  */
 for (const theme of ['light', 'dark'] as const) {
   test.describe(`assets, many metals, ${theme} theme`, () => {
@@ -268,43 +289,17 @@ for (const theme of ['light', 'dark'] as const) {
       }
     });
 
-    test('Metals over time comes first and each metal folds', async ({ page, ui }) => {
+    test('a card for each holding, and Metals over time after them', async ({ page, ui }) => {
       await page.goto('/assets');
       await expect(page.getByRole('heading', { name: 'Metals over time' })).toBeVisible();
       if (theme === 'dark') {
         await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
       }
+      await expect(page.locator('.asset-link', { hasText: 'Gold lot 12' })).toBeVisible();
+      await expect(page.getByRole('button', { name: /^Gold 13 holdings/ })).toHaveCount(0);
 
-      const gold = page.getByRole('button', { name: /^Gold 13 holdings/ });
-      const silver = page.getByRole('button', { name: /^Silver 9 holdings/ });
-      await expect(gold).toHaveAttribute('aria-expanded', 'false');
-      await expect(silver).toHaveAttribute('aria-expanded', 'false');
-      await expect(page.getByRole('button', { name: /^Platinum 1 holding/ })).toBeVisible();
-      await expect(page.locator('.row-title', { hasText: 'Gold lot 1' })).toHaveCount(0);
-
-      const chart = await page.getByRole('heading', { name: 'Metals over time' }).boundingBox();
-      const row = await gold.boundingBox();
-      expect(chart!.y).toBeLessThan(row!.y);
-
-      await ui.shot(`assets-metals-folded-${theme}`);
-      expect(await ui.a11y(`assets, metals folded, ${theme}`)).toBe(0);
-      await ui.noOverflow();
-
-      await gold.focus();
-      await page.keyboard.press('Enter');
-      await expect(gold).toHaveAttribute('aria-expanded', 'true');
-      await expect(page.locator('.row-title', { hasText: 'Gold lot 12' })).toBeVisible();
-      await expect(silver).toHaveAttribute('aria-expanded', 'false');
-
-      // The open state is remembered on this device.
-      await page.reload();
-      await expect(page.getByRole('button', { name: /^Gold 13 holdings/ })).toHaveAttribute(
-        'aria-expanded',
-        'true',
-      );
-
-      await ui.shot(`assets-metals-gold-open-${theme}`);
-      expect(await ui.a11y(`assets, gold open, ${theme}`)).toBe(0);
+      await ui.shot(`assets-metals-${theme}`);
+      expect(await ui.a11y(`assets, many metals, ${theme}`)).toBe(0);
       await ui.noOverflow();
       ui.noErrors();
     });

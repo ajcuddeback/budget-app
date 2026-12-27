@@ -27,8 +27,9 @@ test.describe('the weekly check-in, as an owner', () => {
     await page.goto('/check-in');
 
     await expect(
-      page.getByRole('heading', { level: 1, name: 'Check-in for week 34' }),
+      page.getByRole('heading', { level: 1, name: "Four small steps, then you're done" }),
     ).toBeVisible();
+    await expect(page.getByText(/Sunday check-in · week 34 · /)).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Not started yet' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Start check-in' })).toBeVisible();
     // Not started: the items are shown, and nothing can be answered until it is.
@@ -50,8 +51,8 @@ test.describe('the weekly check-in, as an owner', () => {
     const phone = (viewport?.width ?? 1280) < 640;
     await page.goto('/check-in');
     await page.getByRole('button', { name: 'Start check-in' }).click();
-    await expect(page.getByText('In progress')).toBeVisible();
-    await expect(page.getByText('Answers are kept as you go, on any device.')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Start check-in' })).toHaveCount(0);
+    await expect(page.getByText('Saved as you go. Stop any time.')).toBeVisible();
 
     // Step 1: the gym charge three times its usual size.
     await expect(page.getByText('Mountain Strength Co')).toHaveAttribute('dir', 'auto');
@@ -67,9 +68,17 @@ test.describe('the weekly check-in, as an owner', () => {
     // Step 2, in the generator's order: Blue Bottle remembered, Whole Foods, the ride.
     const blueBottle = page.locator('li', { hasText: 'SQ *BLUE BOTTLE' });
     await blueBottle.getByRole('combobox').selectOption({ label: 'Eating Out' });
-    await expect(blueBottle.getByRole('checkbox')).toBeEnabled();
-    await blueBottle.getByRole('checkbox', { name: 'Always file this payee here' }).check();
-    await expect(blueBottle.getByRole('checkbox')).toBeChecked();
+    await expect(blueBottle.getByRole('button', { name: 'Eating Out' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    // The step's one switch replaces each filed row's answer; off again before the others are
+    // filed, as the generated week answers only Blue Bottle both ways.
+    const remember = page.getByRole('switch', { name: 'Remember these shops next time' });
+    await remember.check();
+    await expect(remember).toBeChecked();
+    await remember.uncheck();
+    await expect(remember).not.toBeChecked();
     await page
       .locator('li', { hasText: 'Whole Foods' })
       .getByRole('combobox')
@@ -87,9 +96,9 @@ test.describe('the weekly check-in, as an owner', () => {
 
     // Step 3: the repeating Comcast charge, mapped to Internet.
     await expect(page.getByText(/A repeating \$71\.99 has hit Chase •4412/)).toBeVisible();
-    await page.getByRole('button', { name: 'Yes, map it' }).click();
+    await page.getByRole('button', { name: 'Yes, add it' }).click();
     await expect(page.getByText(/Attached to Internet/)).toBeVisible();
-    await expect(page.getByRole('table')).toBeVisible();
+    await expect(page.locator('ul.bill-rows')).toBeVisible();
     if (!phone) {
       // Attached to its bill, the charge is the bill's, not spending: the canvas's own $487.
       await expect(page.getByText('Spent $487.00 so far this week')).toBeVisible();
@@ -107,7 +116,7 @@ test.describe('the weekly check-in, as an owner', () => {
     }
     const figure = page.locator('[aria-live="polite"]');
     await expect(figure).toContainText('$480.00');
-    await expect(figure).toContainText('≈ $68.57/day');
+    await expect(figure).toContainText('About $68.57 a day');
     await expect(
       page.getByText('Emergency fund · $2,340.00 → $2,403.00 of $6,000.00'),
     ).toBeVisible();
@@ -122,10 +131,8 @@ test.describe('the weekly check-in, as an owner', () => {
     expect(await ui.a11y('check-in, every step answered')).toBe(0);
     await ui.noOverflow();
 
-    await page
-      .getByRole('button', { name: phone ? 'Done for the week' : 'Finish check-in' })
-      .click();
-    await expect(page.getByRole('heading', { name: 'Check-in done' })).toBeVisible();
+    await page.getByRole('button', { name: 'Finish check-in' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Done for week 34.' })).toBeVisible();
     await expect(page.getByText('Filed 3 charges.')).toBeVisible();
     await expect(page.getByText('Marked Internet paid and remembered the mapping.')).toBeVisible();
     await expect(page.getByText('Recorded $63.00 to Emergency fund.')).toBeVisible();
@@ -146,7 +153,7 @@ test.describe('the weekly check-in, as an owner', () => {
     // The week's goal is the goals list's Emergency fund, kept in acc-0002 (#94).
     await page.goto('/check-in');
     await page.getByRole('button', { name: 'Start check-in' }).click();
-    await expect(page.getByText('In progress')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Start check-in' })).toHaveCount(0);
     // Steps 1 to 3 as the canvas week answers them, so that step 4 is asked.
     await page.getByRole('button', { name: 'Yes, prepaid' }).click();
     if (phone) {
@@ -167,7 +174,7 @@ test.describe('the weekly check-in, as an owner', () => {
     if (phone) {
       await page.getByRole('button', { name: 'Next: bills' }).click();
     }
-    await page.getByRole('button', { name: 'Yes, map it' }).click();
+    await page.getByRole('button', { name: 'Yes, add it' }).click();
     await expect(page.getByText(/Attached to Internet/)).toBeVisible();
     if (phone) {
       await page.getByRole('button', { name: 'Next: next week' }).click();
@@ -196,12 +203,13 @@ test.describe('the weekly check-in, as an owner', () => {
     await expect(sections).toHaveCount(4);
     if (phone) {
       await expect(page.locator('section.step:visible')).toHaveCount(1);
-      await expect(page.getByRole('progressbar')).toBeVisible();
       await expect(page.getByRole('button', { name: 'Next: categorize' })).toBeVisible();
     } else {
       await expect(page.locator('section.step:visible')).toHaveCount(4);
-      await expect(page.getByRole('navigation', { name: 'Steps' })).toBeVisible();
     }
+    // The stepper on both, where the phone had a progress bar.
+    await expect(page.getByRole('navigation', { name: 'Steps' })).toBeVisible();
+    await expect(page.getByText(/Step 1 of 4 · What's new · \d done/)).toBeVisible();
     await ui.shot('check-in-draft');
     expect(await ui.a11y('check-in, a fresh draft')).toBe(0);
     await ui.noOverflow();
@@ -260,7 +268,7 @@ test.describe('the weekly check-in, as a viewer', () => {
 
   test('reads a draft with every answer and figure and no control', async ({ page, ui }) => {
     await page.goto('/check-in/2026-W34');
-    await expect(page.getByText('In progress')).toBeVisible();
+    await expect(page.locator('.stepper-line')).toBeVisible();
     await expect(page.getByText('You can read this check-in.')).toBeVisible();
     await expect(page.locator('[aria-live="polite"]')).toContainText('$480.00');
     for (const name of ['Start check-in', 'Finish check-in', 'Discard this draft', 'Leave it']) {
@@ -295,7 +303,10 @@ test.describe('the weekly check-in, in the dark theme', () => {
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await page.getByRole('button', { name: 'Start check-in' }).click();
     await page.getByRole('button', { name: 'Yes, prepaid' }).click();
-    await expect(page.getByText('In progress')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Yes, prepaid' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
     await ui.shot('check-in-draft-dark');
     expect(await ui.a11y('check-in, a draft in dark')).toBe(0);
     await ui.noOverflow();

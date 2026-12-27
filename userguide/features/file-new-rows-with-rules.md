@@ -13,8 +13,8 @@ transactions you record by hand.
 ## Before you start
 
 - You need to be an **owner** or a **member** to add or change rules. A **viewer** can see them.
-- If you ticked **Always file this payee here** in a weekly check-in, those choices are already
-  rules.
+- If you turned on **Remember these shops next time** in a weekly check-in, those shops already
+  have rules.
 
 ## See your rules
 

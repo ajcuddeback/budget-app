@@ -45,6 +45,12 @@ export interface CurrencyIncomeAndSpending {
   readonly totals: Totals;
   /** `null` when no month in the range is complete — never shown as zero. */
   readonly averageKept: string | null;
+  /**
+   * The mean of `spending` and of `income` over the complete months (API gap 9). Absent from a
+   * server that does not send them yet: the page then shows no such tile, and never averages.
+   */
+  readonly averageSpending?: string | null;
+  readonly averageIncome?: string | null;
   readonly bestMonth: BestMonth | null;
   readonly completeMonths: number;
   readonly uncategorisedCount: number;
@@ -94,10 +100,10 @@ export interface SpendingByCategory {
   readonly currencies: readonly CurrencySpending[];
 }
 
-/** The three ranges the designs offer. The server accepts up to 24. */
-export type RangeMonths = 12 | 6 | 3;
+/** The two ranges the page offers. The server accepts up to 24. */
+export type RangeMonths = 6 | 12;
 
-export const RANGES: readonly RangeMonths[] = [12, 6, 3];
+export const RANGES: readonly RangeMonths[] = [6, 12];
 
 /** Which report a CSV is of: the two resource names, which are also the file's name. */
 export type ReportName = 'income-and-spending' | 'spending-by-category';

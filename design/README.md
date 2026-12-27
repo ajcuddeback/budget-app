@@ -229,7 +229,7 @@ the same table, in this order:
 
 | Keywords (whole words) | Icon | Pair |
 | --- | --- | --- |
-| grocer, food shop, supermarket | `cart` | 1 |
+| grocer, grocery, groceries, food shop, supermarket | `cart` | 1 |
 | eating out, restaurant, takeaway, dining, coffee, cafe | `fork` | 2 |
 | transport, transit, bus, train, parking | `bus` | 3 |
 | fuel, gas, petrol, charging | `fuel` | 7 |

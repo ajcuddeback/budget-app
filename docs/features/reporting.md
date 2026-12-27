@@ -470,90 +470,54 @@ mobile and a top-nav item on desktop. It is shown at 390px and at desktop width,
 (non-negotiable #10). Every value comes from `frontend/src/styles/tokens.css`. The Flutter app
 (slice 15) consumes the same two endpoints.
 
-### Mobile (from *Insights — 12 months of history*)
+### The page (redesign A, phase 6)
 
-Top to bottom:
+Top to bottom, the same fields in the same order at both widths (`design/README.md` rule 1); on
+desktop the two category cards sit side by side at 48rem.
 
-1. **Insights** heading, in the display face.
-2. **Range chips**: *12 mo* · *6 mo* · *3 mo*, with 12 selected. A group of buttons carrying
-   `aria-pressed`, the same pattern as the debt plan's strategy control. Changing a chip saves
-   nothing; it re-requests report 1 with a new `from`.
-3. **Income vs spending** card, on a card surface with `--radius-lg` and `--shadow-sm`. The
-   small-caps label sits on the left and the short insight, *"Avg kept £906/mo"*, on the right in
-   `--color-accent-2-700`. Below them: the chart, the legend (Income · Spending) and the range
-   label. The canvas writes the range as *"Sep 25 → Aug 26"*, which reads as two dates. It is
-   rendered through `Intl` as month and year (*"Sep 2025 – Aug 2026"*).
-4. **Where {month} went** card. A proportion bar, then one row per top-level category: a dot, the
-   name, the amount and the change. The canvas shows four rows. The page shows every row, and
-   rows past the sixth go behind a *"Show all"* disclosure.
-5. Beneath report 1's chart, a **"Needs a category"** line when `uncategorisedCount > 0`
-   (*"3 transactions need a category — £54.80 isn't counted as income or spending"*). It links to
-   `/transactions` with the uncategorised filter.
+1. **Insights**, *"How your money moved over time."*, and the range: **6 months** · **12 months**,
+   12 selected. A group of buttons carrying `aria-pressed`. Changing it saves nothing; it asks
+   report 1 again with a new `from`. The **Tag** choice (#96) and, with more than one currency, the
+   **Currency** switcher sit under it.
+2. **Tiles**, one server figure each: *Kept a month, on average* (`averageKept`, *"Over 11 full
+   months"* from `completeMonths`) and *August so far* (this month's `spending` from report 2, with
+   *"July: $1,943.10 in all"* from its `comparedSpending`). *Average spent a month* and *Average
+   coming in* appear only when the server sends `averageSpending` / `averageIncome` (API gap 9); the
+   client never averages. No `averageKept`, no tile.
+3. **Coming in and going out**: a bar pair per month, `income` in `--chart-1` and `spending` in
+   `--chart-2`. The month the server calls not `complete` is hatched in its own colours, and the
+   legend says *"August isn't finished yet."* A month where refunds beat spending stands at zero and
+   a note says so. The bars are `aria-hidden`; **Show as a table** holds the table and the income
+   CSV.
+4. **Where August went**: **this month**, a row per top-level category: the category's mark, the
+   name, the server's `share` as a whole percentage, the `spending`, and a bar the length of the
+   share (none for a non-positive row). Children open under their parent; rows past the sixth go
+   behind *"Show all"*. Uncategorised spending is one line, *"$92.15 needs a category"*, linking to
+   `/transactions?filter=uncategorised` (on the phone, to Transactions). Its CSV is at the bottom.
+5. **Compared with June**: the **last complete month** (July) against the one before, from a third
+   read of report 2 for that month. Each category says *"$34.60 less than June"*, *"$12.40 more than
+   June"* or *"Same as June"*: the exact difference of the server's `spending` and
+   `comparedSpending` (`subtractAmounts` on the web, `Decimal` on the phone), never a percentage.
+   The card is left out unless the report is for exactly the last complete month **and** the server
+   calls it `complete`: a month in progress is never compared.
+6. The **Cash back** card, unchanged.
 
-### Desktop (from *Web home*'s Income vs spending card. No Insights artboard exists)
-
-The two cards side by side at the same breakpoint the debt plan uses (48rem), with the same fields
-in the same order as mobile (`design/README.md` rule 1). On desktop, report 1's insight is the
-long form: *"Kept an average of £906/mo. Best month was June, at £1,410."* The card on the desktop
-**home** page belongs to whichever slice builds the home page, which reads the same endpoint. This
-slice builds `/insights`.
-
-### Charts, and reusing the debt plan's approach
-
-**Report 1 uses the shared `LineChartComponent`** (`shared/components/line-chart.component.ts`).
-It is inline SVG with no library and no CDN, plots months on a shared axis, never resamples, and
-converts amounts to `number` only as dimensionless ratios through `core/money.ts`. Two things carry
-over unchanged, and two need small changes:
-
-- **Unchanged.** Each series carries a required `said` sentence. That sentence is the chart's text
-  alternative, composed from the same response fields: *"Income: £5,240 in September 2025 to
-  £5,610 in August 2026."* The coincident-lines rule also stays. A household whose income and
-  spending match month after month gets one stroke and a sentence saying so, not two keys over one
-  line.
-- **Roles.** The component's two roles are `selected` and `compared`, which are named for the debt
-  plan. Income and spending are peers. The implementation either renames the roles to something
-  neutral or adds a peer pair. **The rule that must survive is weight and dash, never colour
-  alone** (WCAG 1.4.1). The canvas draws both lines solid, income in `--color-accent-2-500` and
-  spending in `--color-accent`, so they differ only by colour. The page keeps those two tokens as
-  the strokes (stepping to the 400 tints in dark mode, as every accent does) and adds the
-  component's dash to one of them.
-- **Negatives.** The component clamps a point below zero to the baseline, which was right for a
-  debt balance. Here, income and spending are normally non-negative. A month where refunds beat
-  spending is drawn at the baseline and stated as negative in the table and the `said` sentence.
-  `kept` is **not** charted, because it is often negative. It appears in the table and in the
-  insight.
-
-**The proportion bar** in report 2 is decorative (`aria-hidden="true"`). The rows beneath it carry
-every name and figure, and the bar is only a picture of their `share`. It uses the canvas's
-segment tokens in order: `--color-accent`, `--color-accent-500`, `--color-accent-2-500`,
-`--color-accent-2-400`, `--color-neutral-500`, `--color-neutral-300`, and the last for anything past
-the sixth row. Colour carries no information the rows do not also carry in text.
-
-**The direction of change is said in words, not only in colour.** The canvas colours a rise in
-spending `--color-accent-700` and a fall in `--color-accent-2-700`. The page keeps that and adds
-the word and the sign (*"up 16%"*, *"down 22%"*). It shows *"flat"* when `change` is exactly zero
-(compared as strings through `core/money.ts`, never parsed) and *"new"* when `change` is `null`
-and there was spending this period.
+Every value comes from tokens; light and dark, 390 px and desktop (non-negotiable #10).
 
 ### The table alternative
 
-**Every chart has a real table**, behind a *"Show the figures"* disclosure directly below it. It is
-a `<table>` with a `<caption>`, `<th scope="col">` for Month, Income, Spending, Needs a category
-(in and out) and Kept, and `<th scope="row">` for each month. Incomplete months are marked *"so
-far"*. The visually hidden description on the SVG stays as well: the description summarises and
-the table enumerates. The table is also exactly the CSV's rows.
+The bars have a real table, behind **Show as a table** directly below them: a `<table>` with a
+`<caption>`, `<th scope="col">` for Month, Income, Spending, Needs a category (in and out) and
+Kept, and `<th scope="row">` for each month, the incomplete one marked *"so far"*. It is exactly the
+CSV's rows. On the phone each month is a block of labelled figures.
 
 ### States
 
-- **No transactions in range**: a sentence (*"Nothing recorded between September 2025 and August
-  2026 yet"*) and a link to record one. There is no flat line and no £0 average. Same rule as the
-  debt plan's empty state.
-- **Only envelope entries, no transactions**: the page says that Insights counts transactions, and
-  that amounts logged straight into an envelope do not appear here (decision 5).
-- **Several currencies**: a currency switcher above both cards, defaulting to the base currency and
-  naming how many others exist. Each currency is a complete report. There is never a combined
-  figure.
-- **`VIEWER`**: identical. The page has no write control to hide.
+- **No transactions in range**: one sentence, *"Nothing to show yet. Insights fill in after a
+  month."* No bars, no tiles, no £0 average.
+- **Several currencies**: a currency switcher above the cards, defaulting to the base currency. Each
+  currency is a complete report. There is never a combined figure.
+- **`VIEWER`**: identical. The page has no write control to hide; the CSV is a read.
 
 A **user-guide page ships with the slice** (non-negotiable #11). It is captured from the running
 UI against `tools/ui/fixtures/demo-data.ts`, which needs about 12 months of categorised
@@ -1097,3 +1061,10 @@ completed months.
 - **States, phone, tests**: no data, *"Nothing to show yet. Insights fill in after a month."*;
   `insights_screen.dart` matches; tests that the comparison never uses an incomplete month. User
   guide: *see-where-your-money-went*.
+
+**Built** (web and phone, phase 6), as *The page* above describes. Where it departs from this list:
+the difference is the exact `spending − comparedSpending` rather than read from `change`; the month
+stepper, the *3 months* range, the long and short *"Kept"* sentences, the line chart and the
+category change words (*up 16%*, *flat*, *new*) are gone; the tag choice, the currency switcher,
+the CSV downloads, children and *Show all* are kept. The category marks use the shared avatar
+(`app-avatar` / `PayeeAvatar`) by keyword.

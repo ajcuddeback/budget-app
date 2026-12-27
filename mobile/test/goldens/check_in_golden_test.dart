@@ -82,7 +82,7 @@ final List<Scenario> scenarios = [
     final phone = await _checkIn(tester, v, state: 'allocated', step: 3);
     // The completion sends the phone's own date: the canvas Friday, when the week is finished.
     phone.now = DateTime.utc(2026, 8, 21, 12);
-    await tapVisible(tester, find.text('Done for the week'));
+    await tapVisible(tester, find.text('Finish check-in'));
     return phone;
   }),
 

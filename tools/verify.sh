@@ -184,6 +184,10 @@ run "every test lands in exactly one shard, and the guard refuses a lost one (to
   node tools/ci/shards.mjs --selfcheck
 run "changed paths map to the tests they touch (tools/changed.sh --selfcheck)" tools/changed.sh --selfcheck
 
+# The icons and the owl each client draws are copies of design/icons and design/owl, made by
+# tools/icons.mjs: the web's typed module and the phone's assets and enum (design/README.md).
+run "icons: both clients draw the design's current files (tools/icons.mjs --check)" node tools/icons.mjs --check
+
 # A dev server a UI run starts is stopped with its whole process group, so it frees the port and
 # the caller's lock (tools/dev-server.sh; a leaked one served another worktree's build, 2026-12-24).
 run "a UI run's dev server frees its port when stopped (tools/dev-server.sh --selfcheck)" tools/dev-server.sh --selfcheck

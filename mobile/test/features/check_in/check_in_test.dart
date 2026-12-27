@@ -1,10 +1,16 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/errors/error_text.dart';
 import 'package:budget_owl/core/http/reachability.dart';
 import 'package:budget_owl/features/check_in/data/check_in_repository.dart';
 import 'package:budget_owl/features/check_in/domain/check_in.dart';
 import 'package:budget_owl/features/check_in/domain/requests.dart';
+import 'package:budget_owl/features/check_in/presentation/check_in_steps.dart';
 import 'package:budget_owl/l10n/gen/app_localizations_en.dart';
+import 'package:budget_owl/shared/widgets/inbox.dart';
+import 'package:budget_owl/shared/widgets/owl_note.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -57,7 +63,8 @@ void main() {
     testWidgets('shows the computed week and starts a draft with no body', (tester) async {
       final server = await openCheckIn(tester, state: 'not-started');
 
-      expect(find.text('Check-in for week 34'), findsOneWidget);
+      expect(find.text("Four small steps, then you're done"), findsOneWidget);
+      expect(find.textContaining('Sunday check-in · week 34'), findsOneWidget);
       expect(find.text('Not started yet'), findsOneWidget);
       expect(find.text('Mountain Strength Co'), findsOneWidget);
       // No answer control before a draft exists.
@@ -68,7 +75,7 @@ void main() {
       expect(writes(server), ['PUT /api/check-ins/2026-W34']);
       expect(server.state, 'draft');
       expect(find.text('Yes, prepaid'), findsOneWidget);
-      expect(find.text('In progress'), findsOneWidget);
+      expect(find.text('Saved as you go. Stop any time.'), findsOneWidget);
     });
 
     testWidgets('a VIEWER reads the week, is told so, and is offered no start', (tester) async {
@@ -109,16 +116,16 @@ void main() {
     ) async {
       await openCheckIn(tester, state: 'filed-ride');
 
-      expect(find.text("1 · What's new"), findsOneWidget);
+      expect(find.textContaining("Step 1 of 4 · What's new"), findsOneWidget);
       expect(find.text('Next: categorize'), findsOneWidget);
       await tapText(tester, 'Next: categorize');
       expect(find.text('3 charges need a category'), findsOneWidget);
       expect(find.text('Eating Out'), findsOneWidget);
       await tapText(tester, 'Next: bills');
-      expect(find.text('One to map'.toUpperCase()), findsOneWidget);
+      expect(find.text('One to map'), findsOneWidget);
       await tapText(tester, 'Next: next week');
       expect(find.text(r'You went $8.99 over'), findsOneWidget);
-      expect(find.text('Done for the week'), findsOneWidget);
+      expect(find.text('Finish check-in'), findsOneWidget);
       await tapText(tester, 'Back');
       await tapText(tester, 'Back');
       expect(find.text('Eating Out'), findsOneWidget, reason: 'the answer is on the server');
@@ -231,7 +238,7 @@ void main() {
       expect(writes(server), isEmpty);
     });
 
-    testWidgets('a category from the sheet, then "always file" replaces it at its version', (
+    testWidgets('a category from the sheet, then the shop switch replaces it at its version', (
       tester,
     ) async {
       final server = await openCheckIn(tester, state: 'prepaid');
@@ -242,14 +249,14 @@ void main() {
       await tapVisible(tester, find.widgetWithText(ListTile, 'Eating Out'));
       expect(server.state, 'filed-blue');
 
-      await tapVisible(tester, find.text('Always file this payee here').at(2));
+      await tapVisible(tester, find.text('Remember these shops next time'));
       expect(server.state, 'remembered', reason: 'the replacement carried version 0');
       expect(writes(server).toSet(), {
         'PUT /api/check-ins/2026-W34/answers/cat.row-2026-08-19-chase-out-18.5',
       });
     });
 
-    testWidgets('"Yes, map it" attaches to the bill the server suggested and remembers it', (
+    testWidgets('"Yes, add it" attaches to the bill the server suggested and remembers it', (
       tester,
     ) async {
       final server = await openCheckIn(tester, state: 'filed-ride');
@@ -257,7 +264,7 @@ void main() {
         await tapText(tester, next);
       }
 
-      await tapText(tester, 'Yes, map it');
+      await tapText(tester, 'Yes, add it');
 
       expect(server.state, 'mapped');
       expect(find.text('Attached to Internet, due Aug 25, 2026'), findsOneWidget);
@@ -293,7 +300,7 @@ void main() {
         await tapText(tester, next);
       }
 
-      await tapText(tester, 'Done for the week');
+      await tapText(tester, 'Finish check-in');
 
       expect(server.state, 'stale');
       expect(find.textContaining('Something changed, so nothing was recorded'), findsOneWidget);
@@ -306,16 +313,15 @@ void main() {
       );
 
       // Answered again — at the answer's version — the mark goes, and the week finishes.
-      await tapVisible(tester, find.text('Groceries').first);
-      await tapVisible(tester, find.widgetWithText(ListTile, 'Groceries'));
+      await tapVisible(tester, find.widgetWithText(ChoiceChip, 'Groceries').first);
       expect(server.state, 'reanswered');
       expect(find.textContaining('This changed in the ledger'), findsNothing);
       await tapText(tester, 'Next: bills');
       await tapText(tester, 'Next: next week');
-      await tapText(tester, 'Done for the week');
+      await tapText(tester, 'Finish check-in');
 
       expect(server.state, 'completed');
-      expect(find.text('Check-in done'), findsOneWidget);
+      expect(find.text('Done for week 34.'), findsOneWidget);
       expect(find.text(r'Recorded $63.00 to Emergency fund.'), findsOneWidget);
       expect(find.text(r'Next week: $480.00.'), findsOneWidget);
     });
@@ -338,7 +344,7 @@ void main() {
 
     testWidgets("another week's open draft is offered, and opened", (tester) async {
       final server = await openCheckIn(tester, state: 'next-week');
-      expect(find.text('Check-in for week 35'), findsOneWidget);
+      expect(find.textContaining('Sunday check-in · week 35'), findsOneWidget);
 
       await tapText(tester, 'Start check-in');
       expect(
@@ -348,8 +354,105 @@ void main() {
       await tapText(tester, 'Open it');
 
       expect(server.served.last, 'GET /api/check-ins/2026-W34');
-      expect(find.text('Check-in for week 34'), findsOneWidget);
+      expect(find.textContaining('Sunday check-in · week 34'), findsOneWidget);
       expect(find.text('Back to this week'), findsOneWidget);
+    });
+  });
+
+  group('the redesign', () {
+    testWidgets('the stepper ticks answered steps, marks the one on screen, and opens a step', (
+      tester,
+    ) async {
+      await openCheckIn(tester, state: 'prepaid');
+
+      expect(find.textContaining("Step 1 of 4 · What's new · "), findsOneWidget);
+      final marks = tester.widgetList<StepMark>(find.byType(StepMark)).toList();
+      // Four pills, then the open step's own mark.
+      expect(marks.take(4).map((m) => m.done), [true, false, false, true]);
+      expect(marks.take(4).map((m) => m.current), [true, false, false, false]);
+      expect(find.bySemanticsLabel("What's new, done"), findsOneWidget);
+
+      await tapVisible(tester, find.text('Categorize').first);
+
+      expect(find.textContaining('Step 2 of 4 · Categorize · '), findsOneWidget);
+      expect(find.text('3 charges need a category'), findsOneWidget);
+    });
+
+    testWidgets("step 1's card says what its answer does, and then what was said", (tester) async {
+      await openCheckIn(tester, state: 'started');
+      // The server named the bill; the phone words it and works nothing out.
+      expect(
+        find.text('Marks Gym paid with this charge. No new money is recorded.'),
+        findsOneWidget,
+      );
+      expect(find.byType(InboxItem), findsOneWidget);
+
+      await tapText(tester, 'Yes, prepaid');
+
+      expect(find.text('You said: Prepaid'), findsOneWidget);
+    });
+
+    testWidgets('a filed row shows its category as a chosen chip, and the step one switch', (
+      tester,
+    ) async {
+      await openCheckIn(tester, state: 'filed-blue');
+      await tapText(tester, 'Next: categorize');
+
+      final chip = tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Eating Out'));
+      expect(chip.selected, isTrue);
+      expect(find.text('Other…'), findsOneWidget);
+      final remember = tester.widget<SwitchListTile>(find.byType(SwitchListTile));
+      expect(remember.value, isFalse, reason: 'no filed row is remembered yet');
+      // The server's own spending and surplus, worded; the phone adds nothing up.
+      expect(find.text(r'You spent $558.99 so far this week.'), findsOneWidget);
+      expect(find.text(r'$8.99 over your weekly figure.'), findsOneWidget);
+    });
+
+    testWidgets('nothing to ask is said by the sleepy owl, and Finish is still offered', (
+      tester,
+    ) async {
+      final server = FixtureServer.load('check-in', state: 'started');
+      final recorded = jsonDecode(File('test/fixtures/check-in.generated.json').readAsStringSync());
+      final week = [
+        for (final e in (recorded as Map<String, Object?>)['exchanges']! as List<Object?>)
+          if (e case {
+            'state': 'prepaid',
+            'method': 'GET',
+            'path': '/api/check-ins/current',
+            'body': final Map<String, Object?> body,
+          })
+            body,
+      ].first;
+      for (final step in week['steps']! as List<Object?>) {
+        (step! as Map<String, Object?>)['questions'] = 0;
+      }
+      server.intercept = (method, uri, body) =>
+          method == 'GET' && uri.path == '/api/check-ins/current'
+          ? (status: 200, body: week)
+          : null;
+      await openCheckInOn(tester, server);
+
+      final owl = tester.widget<OwlNote>(find.byType(OwlNote).first);
+      expect(owl.title, 'Nothing new this week.');
+      expect(owl.mood, OwlMood.sleepy);
+      for (final next in ['Next: categorize', 'Next: bills', 'Next: next week']) {
+        await tapText(tester, next);
+      }
+      expect(find.text('Finish check-in'), findsOneWidget);
+    });
+
+    testWidgets('a VIEWER reads every step with no chip, switch or Finish', (tester) async {
+      await openCheckIn(tester, state: 'viewer-draft', who: 'viewer');
+      expect(find.byType(InboxItem), findsWidgets);
+      await tapText(tester, 'Next: categorize');
+
+      expect(find.byType(ChoiceChip), findsNothing);
+      expect(find.byType(SwitchListTile), findsNothing);
+      expect(find.text('Eating Out'), findsWidgets, reason: 'the answers are read');
+      for (final next in ['Next: bills', 'Next: next week']) {
+        await tapText(tester, next);
+      }
+      expect(find.text('Finish check-in'), findsNothing);
     });
   });
 
@@ -364,7 +467,7 @@ void main() {
       }
 
       expect(find.text(r'$480.00'), findsOneWidget);
-      expect(find.text('Done for the week'), findsNothing);
+      expect(find.text('Finish check-in'), findsNothing);
       expect(find.text('Discard this draft'), findsNothing);
       final radios = tester.widgetList<RadioListTile<Object?>>(find.byType(RadioListTile));
       expect(radios.every((r) => r.enabled == false), isTrue);

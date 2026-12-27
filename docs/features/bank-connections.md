@@ -153,8 +153,8 @@ It uses your own SimpleFIN account, can only read, and your instance talks to Si
 
 13. **Schedule:** each connection with at least one link syncs every 6 hours (4 a day), and once
     right after links are saved. A `SUSPENDED` or `KEY_UNAVAILABLE` connection does not.
-14. **Sync now** on web and phone: at most once per 15 minutes and 4 times in any 24 hours per
-    connection.
+14. **Sync now** (the button reads **Check now** since redesign A) on web and phone: at most once
+    per 15 minutes and 4 times in any 24 hours per connection.
 15. **Request budget:** at most 12 requests per connection in any 24 hours, failures and
     account-list calls included. 4 are reserved for the schedule, so everything else together gets
     at most 8. The count is stored in the database and taken atomically before the call. This
@@ -802,9 +802,11 @@ Check-in step WHATS_NEW: bankQuestions = n (absent when none); counted in questi
 
 Web and phone ship every screen, with existing components and tokens.
 
-- **Settings → Bank connections:** how to enable it (no key), or the acknowledgement, the setup
-  token field, and each connection with state, last success, needs-you count, **Sync now**,
-  Resume (after a restore), Reconnect, Link accounts, Disconnect.
+- **Settings → Banks** (titled *Bank connections* until the Settings tabs land): how to enable it
+  (no key), or the acknowledgement, the setup token field (**Link another bank** once one exists),
+  each connection as a *SimpleFIN Bridge* card with its chip, facts, **Check now**, Resume (after a
+  restore), Reconnect, Disconnect, its *Accounts from this bank* and **Link more accounts**, then
+  the accounts *Kept by hand*. See *Banks (Settings → Banks)* below.
 - **Link accounts:** one card per bank account with the three choices and the sync-from date.
 - **"Same one?":** each held row beside the entry it resembles, with the answers. Also in the
   check-in.
@@ -825,9 +827,10 @@ Web and phone ship every screen, with existing components and tokens.
 - The setup token field is obscured, is cleared as it is sent, and is posted without the retry
   store that would keep its body in memory.
 - Reconnecting a connection another owner made is confirmed first: it replaces theirs.
-- **Sync now** is disabled, with the reason, from the connection's `syncNowBlockedReason` (with
+- **Check now** is disabled, with the reason, from the connection's `syncNowBlockedReason` (with
   the time when rate limited), and for a reconnect-needed or unlinked connection. The list is read
-  again when that time comes.
+  again when that time comes. The page also reads `GET /api/accounts` for *Kept by hand*, and never
+  `provider-accounts` on its own: that runs only from **Link more accounts**.
 - *Link accounts* shows a list from the last 15 minutes again, or asks SimpleFIN (rule 15c), with
   *"From SimpleFIN at …"* and **Refresh** above the boxes. SimpleFIN's messages are one line, or
   folded under *"SimpleFIN says (n)"* when there are several. It sends only the accounts whose
@@ -889,7 +892,10 @@ Web and phone ship every screen, with existing components and tokens.
   opened. A row opens the ledger on it (`ledgerFocusProvider`), as *Paid from* does.
 - **Move this link's synced rows** is offered with Link only, never with Create. Rows left behind
   are listed with why before the screen closes.
-- **Sync now** is held, with the reason, from `syncNowBlockedReason`.
+- **Check now** is held, with the reason, from `syncNowBlockedReason`. The card, *Accounts from
+  this bank* and *Kept by hand* (from `accountsProvider`; **Import** opens Import, **Update the
+  balance** opens Correct balance) match the web's. The *Needs you* sections stay on this screen
+  until the questions screen takes them (redesign phase 2).
 - Home's check-in card adds the bank's open questions to what is waiting.
 - **Use the bank's row** (rule 30) is one widget, `bank_row_offer.dart`, on: Mark paid (both
   sheets), Mark received (Budget and the check-in), Log a payment and Pay extra, Set aside and Take
@@ -1223,6 +1229,15 @@ shown where bank connections are in use, as today's More entry is.
 - **VIEWER:** reads the page; no Link, Check now, Disconnect, Import or Update.
 - The mockup's *"connected June 2"*, *"3 new transactions"* and an unlinked *"REWARDS CARD ••0912"*
   row are cut: no field carries the first two, and the third needs the budgeted provider call.
+
+**Built** (web and phone, phase 6), as above, with these differences: the `h1` stays *Bank
+connections* and the tabs are not added until the Settings shell lands (phase 1); *Next check* reads
+`nextSyncAt` when the server sends it and otherwise the `nextCheckAt` it already sends (#174), so
+*"About every 6 hours"* shows only for a server that sends neither, and a `null` says nothing;
+*Last updated* is not shown, because no server sends `lastActivityOn` yet; the per-account bank
+balances and *Sync from* lines, the per-card needs-you link and the investment note are gone (the
+page-level needs-you link stays on the web). The chips are the shared `app-chip` / `StatusChip`
+(positive, warning, negative; `bank` for *Linked*), the marks the shared avatar.
 
 ### Phone
 

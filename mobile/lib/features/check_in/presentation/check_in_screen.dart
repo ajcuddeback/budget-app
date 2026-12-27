@@ -30,6 +30,7 @@ import 'package:budget_owl/features/check_in/presentation/paid_sheet.dart';
 import 'package:budget_owl/features/goals/data/goals_repository.dart';
 import 'package:budget_owl/features/goals/domain/goal.dart';
 import 'package:budget_owl/shared/debt_box.dart';
+import 'package:budget_owl/shared/widgets/owl_note.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart' show openSheet;
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
@@ -76,7 +77,10 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> implements CheckI
   final Map<String, bool> _prompts = {};
 
   final GlobalKey _topKey = GlobalKey();
-  final GlobalKey _progressKey = GlobalKey();
+  final GlobalKey _stepperKey = GlobalKey();
+
+  /// *Remember these shops next time*, once flipped here; until then read from the answers.
+  bool? _rememberChoice;
 
   Snapshot<Week> get _snapshot => ref.read(checkInProvider(_requested));
 
@@ -240,13 +244,52 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> implements CheckI
       });
       return;
     }
-    answer(item, category(pick.categoryId!, remember: item.answer?.remember ?? false));
+    chooseCategory(item, pick.categoryId!);
   }
 
   @override
-  void toggleRemember(Item item, {required bool value}) {
-    final chosen = item.chosenCategoryId;
-    if (chosen != null) answer(item, category(chosen, remember: value));
+  void chooseCategory(Item item, String categoryId) =>
+      answer(item, category(categoryId, remember: item.payeeName != null && rememberShops));
+
+  /// Step 2's rows filed with a category, whose shop can be remembered.
+  List<Item> get _filed => [
+    for (final item in _week?.stepNamed(StepName.categorize)?.items ?? const <Item>[])
+      if (item.payeeName != null && item.answer?.choice == AnswerChoice.category) item,
+  ];
+
+  @override
+  bool get rememberShops {
+    final chosen = _rememberChoice;
+    if (chosen != null) return chosen;
+    final filed = _filed;
+    return filed.isNotEmpty && filed.every((item) => item.answer!.remember);
+  }
+
+  /// One answer per row filed so far, each from the week the last one returned.
+  @override
+  void setRememberShops({required bool value}) {
+    final week = _week;
+    if (week == null || !enabled) return;
+    setState(() => _rememberChoice = value);
+    final keys = [
+      for (final item in _filed)
+        if (item.answer!.remember != value) item.itemKey,
+    ];
+    unawaited(
+      _run(() async {
+        for (final key in keys) {
+          // Each answer is replaced at the version the last write left it.
+          if (key != keys.first) await _reread();
+          final item = _filed.where((i) => i.itemKey == key).firstOrNull;
+          final chosen = item?.chosenCategoryId;
+          if (item == null || chosen == null) continue;
+          await ref
+              .read(checkInWriterProvider)
+              .answer(week.week, item, category(chosen, remember: value));
+          _forget(key);
+        }
+      }),
+    );
   }
 
   @override
@@ -461,6 +504,7 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> implements CheckI
 
   void _openWeek(String? week) => setState(() {
     _requested = week;
+    _rememberChoice = null;
     _draftOpen = null;
     _stale = const [];
     _notice = null;
@@ -473,7 +517,7 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> implements CheckI
 
   void _go(int index, int shown) {
     setState(() => _screen = index.clamp(0, shown == 0 ? 0 : shown - 1));
-    _reveal(_progressKey);
+    _reveal(_stepperKey);
   }
 
   /// Brings [key]'s widget to the top once the new step is laid out: a step opens at its start,
@@ -511,7 +555,11 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> implements CheckI
     final week = snapshot.data;
     _oneTime = week == null ? const {} : _oneTimeIds(week);
     return Screen(
-      title: week == null ? l.title_checkIn : l.checkIn_title('${week.number}'),
+      title: switch (week?.status) {
+        null => l.title_checkIn,
+        CheckInStatus.completed => l.checkIn_doneForWeek(CheckInWords(context).count(week!.number)),
+        _ => l.checkIn_title,
+      },
       onRefresh: _reread,
       body: SnapshotView<Week>(snapshot: snapshot, onRetry: _reread, builder: _body),
     );
@@ -555,6 +603,10 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> implements CheckI
     final text = Theme.of(context).textTheme;
     final steps = week.steps;
     final screen = _screen.clamp(0, steps.isEmpty ? 0 : steps.length - 1);
+    final nothingNew =
+        week.status != CheckInStatus.completed &&
+        steps.every((s) => s.questions == 0) &&
+        !_bankQuestions;
     final general = {
       for (final item in _stale)
         if (item.itemKey == null) item.reason,
@@ -575,23 +627,16 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> implements CheckI
             ),
           ),
         ?(stale == null ? null : Gutter(child: stale)),
-        KeyedSubtree(key: _topKey, child: Overline(l.checkIn_eyebrowShort('${week.number}'))),
-        Gutter(
-          child: Wrap(
-            spacing: SpaceTokens.s2,
-            runSpacing: SpaceTokens.s1,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              Tag(words.status(week.status)),
-              if (week.status != CheckInStatus.completed)
-                Text(
-                  l.checkIn_progress(words.count(week.answeredSteps), words.count(steps.length)),
-                  style: text.bodyMedium,
-                ),
-            ],
+        KeyedSubtree(
+          key: _topKey,
+          child: Gutter(
+            child: Text(
+              words.eyebrow(week),
+              style: text.bodySmall?.copyWith(color: context.colors.ink3),
+            ),
           ),
         ),
-        if (week.status != CheckInStatus.completed) Lede(l.checkIn_keptAsYouGo),
+        if (week.status != CheckInStatus.completed) Lede(l.checkIn_savedAsYouGo),
         if (_actionError != null)
           Gutter(
             child: NoticeBanner(
@@ -633,7 +678,20 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> implements CheckI
           // (one banner, not two: phase 1's G2).
           if (editable && !_online && stale == null) const Gutter(child: OfflineNote()),
           if (steps.isNotEmpty) ...[
-            _Progress(key: _progressKey, current: screen, total: steps.length),
+            _Stepper(
+              key: _stepperKey,
+              steps: steps,
+              current: screen,
+              onPick: (index) => _go(index, steps.length),
+            ),
+            if (nothingNew)
+              Gutter(
+                child: OwlNote(
+                  title: l.checkIn_nothingNew,
+                  mood: OwlMood.sleepy,
+                  tone: OwlNoteTone.brand,
+                ),
+              ),
             StepSection(
               key: ValueKey(steps[screen].step),
               step: steps[screen],
@@ -643,6 +701,12 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> implements CheckI
               oneTime: _oneTime,
               bankQuestions: _bankQuestions,
               billQuestions: ref.watch(billMatchesProvider).data?.waiting ?? 0,
+              surplus: week.stepNamed(StepName.nextWeek)?.figures,
+              owl: !nothingNew,
+              progress: l.checkIn_progress(
+                words.count(week.answeredSteps),
+                words.count(steps.length),
+              ),
               actions: this,
             ),
             _footer(context, words, steps, screen),
@@ -718,7 +782,6 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> implements CheckI
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Semantics(header: true, child: Text(l.checkIn_completed, style: text.titleLarge)),
               if (at != null) Muted(l.checkIn_completedBy(by ?? '', words.instant(at))),
               Muted(l.checkIn_completedLede),
               const SizedBox(height: SpaceTokens.s2),
@@ -773,44 +836,87 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> implements CheckI
       );
 }
 
-/// A segment per shown step, filled to the one on screen.
-class _Progress extends StatelessWidget {
-  const _Progress({required this.current, required this.total, super.key});
+/// One pill per shown step, done ones ticked on the positive colour and the one on screen in the
+/// brand's, then *"Step 2 of 4 · Categorize · 1 done"*. A pill opens its step.
+class _Stepper extends StatelessWidget {
+  const _Stepper({required this.steps, required this.current, required this.onPick, super.key});
 
+  final List<CheckInStep> steps;
   final int current;
-  final int total;
+  final void Function(int index) onPick;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     final words = CheckInWords(context);
-    return Semantics(
-      label: context.l10n.checkIn_progressBar(words.count(current + 1), words.count(total)),
-      child: ExcludeSemantics(
-        child: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(
-            SpaceTokens.s4,
-            SpaceTokens.s2,
-            SpaceTokens.s4,
-            SpaceTokens.s4,
-          ),
-          child: Row(
+    final text = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        SpaceTokens.s4,
+        SpaceTokens.s2,
+        SpaceTokens.s4,
+        SpaceTokens.s4,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: SpaceTokens.s2,
+        children: [
+          Wrap(
+            spacing: SpaceTokens.s2,
+            runSpacing: SpaceTokens.s2,
             children: [
-              for (var i = 0; i < total; i++) ...[
-                if (i > 0) const SizedBox(width: SpaceTokens.s1),
-                Expanded(
-                  child: Container(
-                    height: SpaceTokens.s1,
-                    decoration: BoxDecoration(
-                      color: i <= current ? c.primary : c.divider,
-                      borderRadius: BorderRadius.circular(RadiusTokens.sm),
+              for (var i = 0; i < steps.length; i++)
+                Semantics(
+                  button: true,
+                  selected: i == current,
+                  label: [
+                    words.stepName(steps[i].step),
+                    if (steps[i].answered) context.l10n.checkIn_stepDone,
+                  ].join(', '),
+                  excludeSemantics: true,
+                  child: Material(
+                    color: i == current
+                        ? c.brand
+                        : (steps[i].answered ? c.positiveSoft : c.surfaceSunk),
+                    shape: const StadiumBorder(),
+                    child: InkWell(
+                      customBorder: const StadiumBorder(),
+                      onTap: () => onPick(i),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: SizeTokens.touch),
+                        child: Padding(
+                          padding: const EdgeInsetsDirectional.fromSTEB(
+                            SpaceTokens.s1,
+                            SpaceTokens.s1,
+                            SpaceTokens.s3,
+                            SpaceTokens.s1,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              StepMark(
+                                number: i + 1,
+                                done: steps[i].answered,
+                                current: i == current,
+                              ),
+                              const SizedBox(width: SpaceTokens.s2),
+                              Text(
+                                words.stepName(steps[i].step),
+                                style: text.labelLarge?.copyWith(
+                                  color: i == current ? c.onBrand : c.ink,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ),
-              ],
             ],
           ),
-        ),
+          Text(words.stepper(steps, current), style: text.bodySmall?.copyWith(color: c.ink3)),
+        ],
       ),
     );
   }

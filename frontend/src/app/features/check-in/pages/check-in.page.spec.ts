@@ -250,10 +250,10 @@ describe('CheckInPage', () => {
     const fixture = await render();
 
     expect(service.current).toHaveBeenCalled();
-    expect(text(fixture)).toContain('Check-in for week 34');
+    expect(text(fixture)).toContain("Four small steps, then you're done");
     const live = root(fixture).querySelector('[aria-live="polite"]');
     expect(live?.textContent).toContain('$480.00');
-    expect(live?.textContent).toContain('≈ $68.57/day');
+    expect(live?.textContent).toContain('About $68.57 a day');
   });
 
   it('preselects nothing in step 4', async () => {
@@ -637,7 +637,7 @@ describe('CheckInPage', () => {
     await settle(fixture);
 
     expect(service.complete).toHaveBeenCalledWith('2026-W34', 6, 'a'.repeat(64));
-    expect(text(fixture)).toContain('Check-in done');
+    expect(text(fixture)).toContain('Done for week 34.');
   });
 
   it('re-reads after a stale refusal and marks the item with its reason', async () => {
@@ -828,7 +828,7 @@ describe('CheckInPage', () => {
       await settle(fixture);
       buttonNamed(page, 'Skip this month').click();
       await settle(fixture);
-      buttonNamed(page, 'Yes, map it').click();
+      buttonNamed(page, 'Yes, add it').click();
       await settle(fixture);
       buttonNamed(page, 'Not a bill').click();
       await settle(fixture);
@@ -857,7 +857,7 @@ describe('CheckInPage', () => {
         ],
         ['chg.t3', { choice: 'NOT_A_BILL' }],
       ]);
-      expect(text(fixture)).toContain('Still to leave this month');
+      expect(text(fixture)).toContain('$71.99 still to pay this month.');
     });
 
     describe('Mark paid records or links (#115)', () => {
@@ -1052,7 +1052,14 @@ describe('CheckInPage', () => {
       const page = root(fixture);
 
       expect(text(fixture)).toContain('Answered by Ada');
-      page.querySelector<HTMLInputElement>('#item-cat-t1 input[type="checkbox"]')?.click();
+      const chip = buttonNamed(page.querySelector('#item-cat-t1') as HTMLElement, 'Eating Out');
+      expect(chip.getAttribute('aria-pressed')).toBe('true');
+      // The step's one switch gives Always file to every row filed so far.
+      page.querySelector<HTMLInputElement>('#step-categorize input[role="switch"]')?.click();
+      await settle(fixture);
+      // The picker is behind Other… once the row has a chip.
+      expect(page.querySelector('#item-cat-t1-category')).toBeNull();
+      buttonNamed(page.querySelector('#item-cat-t1') as HTMLElement, 'Other…').click();
       await settle(fixture);
       const select = page.querySelector<HTMLSelectElement>('#item-cat-t1-category');
       if (select) {
@@ -1060,7 +1067,7 @@ describe('CheckInPage', () => {
         select.dispatchEvent(new Event('change'));
       }
       await settle(fixture);
-      page.querySelector<HTMLButtonElement>('#item-cat-t1 .choices, #item-cat-t1 button')?.click();
+      buttonNamed(page.querySelector('#item-cat-t1') as HTMLElement, 'Leave it').click();
       await settle(fixture);
 
       expect(sent()[0]).toEqual([
@@ -1149,7 +1156,7 @@ describe('CheckInPage', () => {
       },
     });
 
-    expect(text(fixture)).toContain('Check-in done');
+    expect(root(fixture).querySelector('h1')?.textContent).toContain('Done for week 34.');
     expect(text(fixture)).toContain('Finished by Ada');
     expect(text(fixture)).toContain('Next week: $480.00.');
   });
@@ -1215,6 +1222,184 @@ describe('CheckInPage', () => {
         week: { ...WITH_CARD, steps: [step('BILLS', { answered: true }), NEXT_WEEK] },
       });
       expect((fixture.nativeElement as HTMLElement).textContent).not.toContain('Did you pay');
+    });
+  });
+
+  describe('the stepper, the headings and the states', () => {
+    const ODD: Item = {
+      ...ITEM,
+      itemKey: 'odd.t2',
+      kind: 'UNUSUAL_CHARGE',
+      payeeName: 'Mountain Strength Co',
+      amount: usd('-126.0000'),
+      billId: 'b-gym',
+      billName: 'Gym',
+      usual: usd('42.0000'),
+      multiple: 3,
+      skips: 2,
+    };
+    const OVERDUE: Item = {
+      ...ITEM,
+      itemKey: 'bill.b1.2026-08-18',
+      kind: 'OVERDUE_BILL',
+      transactionId: null,
+      payeeName: null,
+      amount: null,
+      billId: 'b1',
+      billName: 'Internet',
+      dueDate: '2026-08-18',
+      expected: usd('71.9900'),
+    };
+    const answer = (choice: 'PREPAID' | 'CATEGORY'): Item['answer'] => ({
+      choice,
+      categoryId: null,
+      categoryName: null,
+      billId: null,
+      billName: null,
+      dueDate: null,
+      goalId: null,
+      debtId: null,
+      amount: null,
+      remember: false,
+      recordDebtPayment: false,
+      byRule: false,
+      answeredBy: null,
+      version: 1,
+    });
+    const THREE: Week = {
+      ...DRAFT,
+      steps: [
+        step('WHATS_NEW', {
+          answered: true,
+          questions: 2,
+          answeredCount: 2,
+          items: [{ ...ODD, answer: answer('PREPAID') }, OVERDUE],
+        }),
+        step('CATEGORIZE', {
+          questions: 3,
+          items: [ITEM],
+          weekSpending: usd('487.0000'),
+        }),
+        NEXT_WEEK,
+      ],
+    };
+
+    it('draws a pill per shown step, done ones ticked, and says where you are', async () => {
+      const fixture = await render({ week: THREE });
+      const page = root(fixture);
+
+      const pills = [...page.querySelectorAll('.step-pill')];
+      expect(pills.map((pill) => pill.textContent?.replace(/\s+/g, ' ').trim())).toEqual([
+        "What's new done",
+        '2 Categorize',
+        '3 Next week',
+      ]);
+      expect(pills[0].querySelector('app-icon')).not.toBeNull();
+      expect(pills[0].classList).toContain('is-done');
+      expect(pills[0].getAttribute('aria-current')).toBe('step');
+      expect(page.querySelector('.stepper-line')?.textContent).toContain(
+        "Step 1 of 3 · What's new · 1 done",
+      );
+
+      buttonNamed(page, 'Next: categorize').click();
+      await settle(fixture);
+      expect(pills[1].classList).toContain('is-current');
+      expect(pills[0].getAttribute('aria-current')).toBeNull();
+      expect(page.querySelector('.stepper-line')?.textContent).toContain(
+        'Step 2 of 3 · Categorize · 1 done',
+      );
+    });
+
+    it('heads each step with a message built from its parameters', async () => {
+      const fixture = await render({ week: THREE });
+      const headings = [...root(fixture).querySelectorAll('section.step h2')].map((h) =>
+        h.textContent?.trim(),
+      );
+      expect(headings).toEqual([
+        '2 things to look at',
+        '3 charges need a category',
+        'You came in $63.00 under',
+      ]);
+      expect(root(fixture).querySelector('#step-whats-new app-chip')?.textContent).toContain(
+        'Both handled',
+      );
+    });
+
+    it('says the week in two facts, the surplus as the server sent it', async () => {
+      // 550 − 487 is 63, but the page shows the server's surplus and never works one out.
+      const odd: Week = {
+        ...THREE,
+        steps: THREE.steps.map((s) =>
+          s.figures ? { ...s, figures: { ...s.figures, surplus: usd('-40.0000') } } : s,
+        ),
+      };
+      const fixture = await render({ week: odd });
+      const lines = [...root(fixture).querySelectorAll('#step-categorize .week-line')];
+
+      expect(lines.map((line) => line.textContent?.trim())).toEqual([
+        'You spent $487.00 so far this week.',
+        '$40.00 over your weekly figure.',
+      ]);
+      expect(lines[1].classList).toContain('is-negative');
+    });
+
+    it('notes what each answer moves, tied to its button, and what was said', async () => {
+      const fixture = await render({ week: THREE });
+      const page = root(fixture);
+
+      const markPaid = buttonNamed(page, 'Mark paid');
+      const note = page.querySelector(`#${markPaid.getAttribute('aria-describedby')}`);
+      expect(note?.textContent).toContain("You'll choose the account it came from.");
+      const prepaid = buttonNamed(page, 'Yes, prepaid');
+      expect(
+        page.querySelector(`#${prepaid.getAttribute('aria-describedby')}`)?.textContent,
+      ).toContain('Marks Gym paid with this charge. No new money is recorded.');
+      expect(page.querySelector('#item-odd-t2')?.textContent).toContain('You said: Prepaid');
+      expect(text(fixture)).toContain('No money moves.');
+    });
+
+    it('offers the rule’s category as a chip, and the shop switch to an answering role', async () => {
+      const ruled: Week = {
+        ...THREE,
+        steps: THREE.steps.map((s) =>
+          s.step === 'CATEGORIZE'
+            ? { ...s, items: [{ ...ITEM, ruleCategoryId: 'c8', ruleCategoryName: 'Eating Out' }] }
+            : s,
+        ),
+      };
+      const fixture = await render({ week: ruled });
+      service.answer.mockReturnValue(of(ruled));
+      const row = root(fixture).querySelector('#item-cat-t1') as HTMLElement;
+
+      buttonNamed(row, 'Eating Out').click();
+      await settle(fixture);
+
+      expect(service.answer).toHaveBeenCalledWith('2026-W34', 'cat.t1', {
+        choice: 'CATEGORY',
+        categoryId: 'c8',
+        remember: false,
+      });
+      expect(root(fixture).querySelector('input[role="switch"]')).not.toBeNull();
+    });
+
+    it('says when there is nothing new, and still offers Finish', async () => {
+      const quiet: Week = { ...DRAFT, steps: [{ ...NEXT_WEEK, questions: 0 }] };
+      const fixture = await render({ week: quiet });
+
+      expect(text(fixture)).toContain('Nothing new this week.');
+      expect(buttonNamed(root(fixture), 'Finish check-in')).toBeTruthy();
+    });
+
+    it('lets a viewer read every step with no chip, switch, answer or Finish', async () => {
+      const fixture = await render({ week: THREE, role: 'VIEWER' });
+      const page = root(fixture);
+
+      expect(page.querySelectorAll('section.step')).toHaveLength(3);
+      expect(page.querySelector('input[role="switch"]')).toBeNull();
+      expect(page.querySelector('.chip')).toBeNull();
+      expect(() => buttonNamed(page, 'Mark paid')).toThrow();
+      expect(() => buttonNamed(page, 'Finish check-in')).toThrow();
+      expect(page.querySelector('#item-odd-t2')?.textContent).toContain('You said: Prepaid');
     });
   });
 });

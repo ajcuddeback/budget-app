@@ -17,16 +17,16 @@ test('@doc an investment and its holdings', async ({ page, doc }) => {
   doc.guide('track-your-investments');
   await mockApi(page, { session: 'owner', investments: true });
 
-  await page.goto('/assets?tab=investments');
+  await page.goto('/assets');
   const row = page.getByRole('heading', { name: 'Retirement brokerage' });
   await expect(row).toBeVisible();
   await doc.capture(
     'tab',
-    'The Investments tab on the Assets page: the total, Value over time, and Retirement brokerage with a Holdings link.',
-    { highlight: page.getByRole('link', { name: /Holdings/ }).first() },
+    'The Investments group on Things you own: Retirement brokerage’s card, whose name opens its holdings.',
+    { highlight: page.getByRole('link', { name: 'Retirement brokerage', exact: true }) },
   );
 
-  await page.getByRole('button', { name: 'Add an asset' }).click();
+  await page.getByRole('button', { name: 'Add something' }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByLabel('What it is').selectOption('INVESTMENT');
   await dialog.getByLabel('Name').fill('Retirement brokerage');

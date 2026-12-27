@@ -156,10 +156,10 @@ test('@doc delete a purchase', async ({ page, doc }) => {
 test('@doc sell a home whole', async ({ page, doc }) => {
   doc.guide('sell-an-asset-or-part-of-a-holding');
   await mockApi(page, { session: 'owner', withHome: true, withSold: true });
-  await page.goto('/assets?tab=property');
-  const sell = page.getByRole('button', { name: /^Sell\s+Maple Street house/ });
+  await page.goto('/assets');
+  const sell = page.getByRole('button', { name: /^I sold it\s+Maple Street house/ });
   await expect(sell).toBeVisible();
-  await doc.capture('home-sell-button', 'The Property tab: the Maple Street house with Value history, Sell, Edit and Delete beside it.', {
+  await doc.capture('home-sell-button', 'The Maple Street house’s card on Things you own, with I sold it among its actions.', {
     highlight: sell,
     step: 1,
   });
@@ -173,9 +173,9 @@ test('@doc sell a home whole', async ({ page, doc }) => {
   });
   await dialog.getByRole('button', { name: 'Sell', exact: true }).click();
   await expect(page.getByTestId('sold-notice')).toContainText('Sold Maple Street house for $430,000.00 into Everyday Checking.');
-  const sold = page.locator('section[aria-labelledby="assets-sold-PROPERTY"]');
+  const sold = page.locator('section[aria-labelledby="assets-sold"]');
   await expect(sold).toContainText('Maple Street house');
-  await doc.capture('home-sold', 'The Property tab after the sale: the message Sold Maple Street house for $430,000.00 into Everyday Checking, and a Sold list with the house and the flat sold earlier, each with Undo sale.', {
+  await doc.capture('home-sold', 'Things you own after the sale: the message Sold Maple Street house for $430,000.00 into Everyday Checking, and a Sold list with the house and the flat sold earlier, each with Undo sale.', {
     fullPage: true,
   });
 });
@@ -184,7 +184,7 @@ test('@doc add a metal holding with what you paid', async ({ page, doc }) => {
   doc.guide('sell-an-asset-or-part-of-a-holding');
   await mockApi(page, { session: 'owner' });
   await page.goto('/assets');
-  await page.getByRole('button', { name: 'Add an asset' }).first().click();
+  await page.getByRole('button', { name: 'Add something' }).first().click();
   const dialog = page.getByRole('dialog', { name: 'Add an asset' });
   await dialog.getByLabel('What it is').selectOption('PRECIOUS_METAL');
   await dialog.getByLabel('Name').fill('Krugerrands');

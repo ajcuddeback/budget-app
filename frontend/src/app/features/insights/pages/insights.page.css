@@ -1,100 +1,57 @@
-/* Every colour, space and radius here is a design token (design/README.md).
- *
- * Font sizes and weights are literals with a reason, not oversights: the token sheet carries no
- * type scale and no weight tokens (design/README.md, Known gaps), and a CSS variable that does not
- * exist fails silently to the inherited value. The debt plan's stylesheet sets the precedent.
- */
+/* Tokens only (design/README.md). Roles, never ramp steps (tools/token-roles-check.sh): income is
+ * --chart-1 and spending --chart-2, each 3:1 or better on --surface in both themes (WCAG 1.4.11),
+ * and the roles step up for the dark ground themselves, so this sheet needs no dark block. */
 
-/* ---- the page's own colour roles ---------------------------------------------------------- */
+/* ---- header ------------------------------------------------------------------------------- */
 
-/*
- * Roles, never ramp steps (tools/token-roles-check.sh). Income is --chart-1 (olive) and spending
- * --chart-2 (apricot), each 3:1 or better on --surface in both themes (WCAG 1.4.11); the roles
- * step up for the dark ground themselves, so this sheet needs no dark block. "Down" and "kept" are
- * --positive. Insights is rebuilt in phase 6 of docs/plans/redesign-a.md.
- */
-:host {
-  --chart-tone-accent-2: var(--chart-1);
-  --chart-tone-accent: var(--chart-2);
-  --insights-down: var(--positive);
-  --insights-kept: var(--positive);
-}
-
-/* ---- layout ------------------------------------------------------------------------------- */
-
-/* Stacked on a phone, side by side from the debt plan's breakpoint, same fields in the same order
-   (design/README.md rule 1). */
-.insights-grid {
-  display: grid;
-  gap: var(--space-6);
-  align-items: start;
-}
-
-@media (min-width: 48rem) {
-  .insights-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-.insights-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  min-inline-size: 0;
-}
-
-/* The same insight twice, long on desktop and short on a phone. display: none, so only one is ever
-   in the accessibility tree. */
-.only-narrow {
-  display: none;
-}
-
-@media (max-width: 48rem) {
-  .only-wide {
-    display: none;
-  }
-
-  .only-narrow {
-    display: block;
-  }
-}
-
-.card-head {
+.page-head {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: var(--space-2) var(--space-4);
+  gap: var(--space-3) var(--space-6);
 }
 
-/* The canvas's small-caps card label. */
-.label {
-  margin: 0;
-  font-size: 0.9375rem;
-  font-variant: all-small-caps;
-  letter-spacing: 0.06em;
-  /* 700: there is no weight token. See the note at the top. */
-  font-weight: 700;
+.page-head .page-lede {
+  margin-block-end: 0;
 }
 
-.insight-short {
-  margin: 0;
-  color: var(--insights-kept);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
+.range {
+  display: inline-flex;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--surface-sunk);
 }
 
-.insight-long {
-  margin: 0;
-  font-size: 1.125rem;
-  font-weight: 600;
-  max-inline-size: 60ch;
+.range-option {
+  min-block-size: var(--touch);
+  padding-inline: var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-weight: var(--weight-medium);
+  cursor: pointer;
 }
 
-.chips {
+.range-option[aria-pressed='true'] {
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: var(--weight-bold);
+  box-shadow: var(--shadow-1);
+}
+
+/* The pressed option's shadow must not hide the focus ring. */
+.range-option:focus-visible {
+  box-shadow: var(--focus-ring);
+}
+
+.choices {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
+  gap: var(--space-4) var(--space-8);
 }
 
 .currency {
@@ -105,190 +62,16 @@
 
 .currency-label {
   margin: 0;
-  font-weight: 600;
+  font-weight: var(--weight-bold);
 }
 
-.range-label {
-  margin: 0;
-  font-size: 0.875rem;
-  color: var(--color-muted);
-}
-
-.needs-category {
-  margin: 0;
-  max-inline-size: 60ch;
-}
-
-/* ---- the table alternative ---------------------------------------------------------------- */
-
-.figures summary {
-  cursor: pointer;
-  color: var(--color-accent-text);
-  font-weight: 600;
-}
-
-/* The table scrolls inside its card on a narrow screen rather than widening the page. */
-.table-scroll {
-  overflow-x: auto;
-  margin-block-start: var(--space-2);
-}
-
-.figures-table {
-  inline-size: 100%;
-  border-collapse: collapse;
-  font-size: 0.875rem;
-}
-
-.figures-caption {
-  margin: var(--space-2) 0 0;
-  font-size: 0.875rem;
-  color: var(--color-muted);
-}
-
-.figures-table th,
-.figures-table td {
-  padding: var(--space-1) var(--space-2);
-  border-block-end: 1px solid var(--color-divider);
-  text-align: start;
-  white-space: nowrap;
-}
-
-.figures-table thead th {
-  font-weight: 700;
-  vertical-align: bottom;
-  white-space: normal;
-}
-
-.figures-table tbody th {
-  font-weight: 600;
-}
-
-.figures-table .num {
-  text-align: end;
-  font-variant-numeric: tabular-nums;
-}
-
-/* ---- where {month} went ------------------------------------------------------------------- */
-
-.month-nav {
+.chips {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-2);
 }
 
-/* Decorative: a picture of the rows' shares. Colour carries nothing the rows do not say. */
-.bar {
-  display: flex;
-  gap: calc(var(--space-1) / 2);
-  block-size: var(--space-3);
-  border-radius: var(--radius-md);
-  overflow: hidden;
-}
-
-.bar-segment {
-  flex-basis: 0;
-  min-inline-size: var(--space-1);
-}
-
-.tone-s1 {
-  background: var(--chart-1);
-}
-
-.tone-s2 {
-  background: var(--chart-2);
-}
-
-.tone-s3 {
-  background: var(--chart-3);
-}
-
-.tone-s4 {
-  background: var(--jar-fill);
-}
-
-.tone-s5 {
-  background: var(--line-strong);
-}
-
-.tone-s6,
-.tone-rest {
-  background: var(--ink-3);
-}
-
-.categories,
-.children {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.category {
-  padding-block: var(--space-2);
-  border-block-end: 1px solid var(--color-divider);
-}
-
-.category:last-child {
-  border-block-end: 0;
-}
-
-.category-line {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--space-1) var(--space-3);
-}
-
-.dot {
-  inline-size: var(--space-3);
-  block-size: var(--space-3);
-  border-radius: 50%;
-  flex: none;
-  align-self: center;
-}
-
-.category-name {
-  flex: 1 1 8rem;
-  min-inline-size: 0;
-  overflow-wrap: anywhere;
-}
-
-.category-amount {
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-.change {
-  font-size: 0.875rem;
-  color: var(--color-muted);
-}
-
-/* The canvas's colours for a rise and a fall, beside the word that says which, so neither relies
-   on colour. */
-.change.is-up {
-  color: var(--accent-ink);
-  font-weight: 600;
-}
-
-.change.is-down {
-  color: var(--insights-down);
-  font-weight: 600;
-}
-
-.children {
-  margin-block-start: var(--space-2);
-  padding-inline-start: calc(var(--space-3) + var(--space-3));
-}
-
-.children .category-line {
-  padding-block: var(--space-1);
-  font-size: 0.9375rem;
-}
-
-.children-toggle {
-  margin-block-start: var(--space-1);
-  margin-inline-start: calc(var(--space-3) + var(--space-3));
-}
-
-/* The Tag choice: one narrow field above both cards, never wider than it needs to be. */
+/* The Tag choice: one narrow field above the cards, never wider than it needs to be. */
 .tag-choice {
   display: flex;
   flex-wrap: wrap;
@@ -300,6 +83,226 @@
   inline-size: min(20rem, 100%);
 }
 
-.tag-choice .card-note {
+.tag-choice .card-note,
+.currency .card-note {
   margin: 0;
+}
+
+.empty {
+  margin: 0;
+}
+
+/* ---- tiles -------------------------------------------------------------------------------- */
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-5);
+}
+
+.tile-label {
+  font-size: var(--text-small);
+  font-weight: var(--weight-bold);
+  color: var(--ink-2);
+}
+
+.tile-figure {
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  font-weight: var(--weight-display);
+  font-variant-numeric: tabular-nums;
+}
+
+.tile-note {
+  font-size: var(--text-small);
+  color: var(--ink-2);
+}
+
+/* ---- coming in and going out -------------------------------------------------------------- */
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-small);
+}
+
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.swatch {
+  inline-size: var(--space-3);
+  block-size: var(--space-3);
+  border-radius: var(--radius-xs);
+}
+
+.swatch.income {
+  background: var(--chart-1);
+}
+
+.swatch.spending {
+  background: var(--chart-2);
+}
+
+.figures {
+  margin-block-start: var(--space-4);
+}
+
+.figures summary {
+  cursor: pointer;
+  color: var(--brand);
+  font-weight: var(--weight-bold);
+}
+
+/* The table scrolls inside its card on a narrow screen rather than widening the page. */
+.table-scroll {
+  overflow-x: auto;
+  margin-block: var(--space-2) var(--space-3);
+}
+
+.figures-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-small);
+}
+
+.figures-caption {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-small);
+  color: var(--ink-2);
+}
+
+.figures-table th,
+.figures-table td {
+  padding: var(--space-1) var(--space-2);
+  border-block-end: 1px solid var(--line);
+  text-align: start;
+  white-space: nowrap;
+}
+
+.figures-table thead th {
+  font-weight: var(--weight-bold);
+  vertical-align: bottom;
+  white-space: normal;
+}
+
+.figures-table .num {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- where it went, and compared with the month before ----------------------------------- */
+
+.pair-grid {
+  display: grid;
+  gap: var(--space-6);
+  align-items: start;
+}
+
+@media (min-width: 48rem) {
+  .pair-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.categories,
+.children {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.category {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-block: var(--space-3);
+}
+
+.category-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+}
+
+.category-name {
+  flex: 1 1 8rem;
+  min-inline-size: 0;
+  font-weight: var(--weight-bold);
+  overflow-wrap: anywhere;
+}
+
+.share {
+  font-size: var(--text-small);
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.category-amount {
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Decorative: the row's share, which the percentage beside it says in text. */
+.share-track {
+  display: block;
+  block-size: var(--space-1);
+  margin-inline-start: calc(var(--avatar-sm) + var(--space-3));
+  border-radius: var(--radius-pill);
+  background: var(--bar-track);
+  overflow: hidden;
+}
+
+.share-fill {
+  display: block;
+  block-size: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--chart-1);
+}
+
+.children {
+  padding-inline-start: calc(var(--avatar-sm) + var(--space-3));
+}
+
+.children .category-line {
+  padding-block: var(--space-1);
+}
+
+.children .category-name {
+  font-weight: var(--weight-regular);
+}
+
+.children-toggle {
+  align-self: flex-start;
+  margin-inline-start: calc(var(--avatar-sm) + var(--space-3));
+}
+
+.needs-category {
+  margin: var(--space-3) 0;
+}
+
+.compared {
+  flex-wrap: nowrap;
+  gap: var(--space-3);
+}
+
+.compared .row-main {
+  flex-basis: 10rem;
 }

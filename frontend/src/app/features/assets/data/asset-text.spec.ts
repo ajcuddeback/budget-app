@@ -1,19 +1,13 @@
 import { Asset } from './asset.models';
 import {
   AssetFormValue,
-  Formatters,
   buildUpdateAsset,
+  debtLines,
   homeIndexSaid,
-  quarterSaid,
-  valueSource,
+  metaLine,
+  sourceLine,
+  sourceNotes,
 } from './asset-text';
-
-const F: Formatters = {
-  money: (amount, currency) => `${currency} ${amount}`,
-  month: (period) => period,
-  date: (iso) => iso,
-  duration: (seconds) => `${seconds}s`,
-};
 
 /** A home following the house price index for Ohio, valued from 2026 Q3. */
 const FOLLOWING: Asset = {
@@ -172,12 +166,12 @@ describe('the house price index in the asset form (#150)', () => {
 });
 
 describe('how a home that follows the index is said (#150)', () => {
-  it('names the area and the quarter of an estimate', () => {
-    expect(valueSource(FOLLOWING, F, new Date('2026-12-24T00:00:00Z'))).toEqual({
-      key: 'assets.index.estimated',
-      params: { place: 'Ohio', period: '2026 Q3' },
+  it('says an estimate from the index as one, with its day', () => {
+    expect(sourceLine(FOLLOWING, DAY, new Date('2026-12-24T00:00:00Z'))).toEqual({
+      key: 'assets.source.estimate',
+      params: { date: 'day 2026-09-30' },
+      estimate: true,
     });
-    expect(quarterSaid('2026-Q3')).toBe('2026 Q3');
   });
 
   it('says it is waiting when the value is the typed start, and nothing more once estimated', () => {
@@ -202,5 +196,134 @@ describe('how a home that follows the index is said (#150)', () => {
 
   it('says nothing for a home that stopped following, though its area is kept', () => {
     expect(homeIndexSaid({ ...FOLLOWING, estimate: null })).toBeNull();
+  });
+});
+
+const DAY = { day: (iso: string) => `day ${iso}`, time: (iso: string) => `time ${iso}` };
+const NOW = new Date('2026-12-27T12:00:00Z');
+
+describe('the source line (#180)', () => {
+  const typed: Asset = { ...FOLLOWING, valueSource: 'MANUAL', estimate: null };
+
+  it('says a typed value is yours, an estimate is one, and a bank’s figure the bank’s', () => {
+    expect(sourceLine(typed, DAY, NOW)).toEqual({
+      key: 'assets.source.yours',
+      params: { date: 'day 2026-09-30' },
+      estimate: false,
+    });
+    expect(sourceLine({ ...typed, valueSource: 'ESTIMATE' }, DAY, NOW)).toMatchObject({
+      key: 'assets.source.estimate',
+      estimate: true,
+    });
+    expect(sourceLine({ ...typed, valueSource: 'BANK' }, DAY, NOW)).toEqual({
+      key: 'assets.source.bank',
+      params: { date: 'day 2026-09-30' },
+      estimate: false,
+    });
+  });
+
+  it('says a live price with its time, its day once a day old, and none yet', () => {
+    const live: Asset = {
+      ...typed,
+      valuation: 'LIVE_PRICE',
+      valueAsOf: null,
+      price: { price: '1.0000', currency: 'USD', takenAt: '2026-12-27T09:00:00Z' },
+    };
+
+    expect(sourceLine(live, DAY, NOW)).toMatchObject({
+      key: 'assets.source.live',
+      params: { when: 'time 2026-12-27T09:00:00Z' },
+    });
+    expect(
+      sourceLine({ ...live, price: { ...live.price!, takenAt: '2026-12-25T09:00:00Z' } }, DAY, NOW),
+    ).toMatchObject({ params: { when: 'day 2026-12-25T09:00:00Z' } });
+    expect(sourceLine({ ...live, price: null }, DAY, NOW).key).toBe('assets.noPriceYet');
+  });
+
+  it('says what an investment valued from its holdings is waiting for', () => {
+    const held: Asset = { ...typed, valuation: 'HOLDINGS', valueAsOf: null, unpricedPositions: 2 };
+
+    expect(sourceLine(held, DAY, NOW)).toMatchObject({
+      key: 'assets.invest.unpriced',
+      params: { count: 2 },
+    });
+    expect(sourceLine({ ...held, unpricedPositions: 0 }, DAY, NOW).key).toBe(
+      'assets.invest.fromHoldings',
+    );
+  });
+
+  it('says there is no value yet rather than a date', () => {
+    expect(sourceLine({ ...typed, valueAsOf: null, value: null }, DAY, NOW).key).toBe(
+      'assets.noValue',
+    );
+  });
+
+  it('notes a bank that cannot be reached, and a home waiting for the index', () => {
+    const failing: Asset = {
+      ...typed,
+      valueSource: 'BANK',
+      bankCheck: { checkedAt: '2026-12-01T09:00:00Z', failing: true },
+    };
+    expect(sourceNotes(failing, { date: (iso) => iso })).toEqual([
+      { key: 'bank.check.failing', params: { date: '2026-12-01T09:00:00Z' } },
+    ]);
+    expect(sourceNotes({ ...FOLLOWING, valueSource: 'MANUAL' }, { date: (iso) => iso })).toEqual([
+      { key: 'assets.index.waiting', params: { place: 'Ohio' } },
+    ]);
+    expect(sourceNotes(typed, { date: (iso) => iso })).toEqual([]);
+  });
+});
+
+describe('the meta line and the debt lines (#180)', () => {
+  const t = (key: string, params?: Readonly<Record<string, string>>) =>
+    params ? `${key} ${JSON.stringify(params)}` : key;
+
+  it('says a metal holding’s weight and metal, and what anything else is and is tied to', () => {
+    const metal: Asset = {
+      ...FOLLOWING,
+      kind: 'PRECIOUS_METAL',
+      metal: 'GOLD',
+      quantity: '79.880000',
+      unit: 'GRAM',
+    };
+    expect(metaLine(metal, t)).toBe(
+      'assets.meta.grams {"quantity":"79.88","metal":"assets.metalName.GOLD"}',
+    );
+    expect(metaLine({ ...metal, unit: 'TROY_OUNCE', quantity: '20' }, t)).toBe(
+      'assets.meta.ounces {"quantity":"20","metal":"assets.metalName.GOLD"}',
+    );
+    expect(metaLine({ ...FOLLOWING, kind: 'VEHICLE', debtId: 'd', debtName: 'Car loan' }, t)).toBe(
+      'assets.meta.tied {"kind":"assets.noun.VEHICLE","debt":"Car loan"}',
+    );
+    expect(metaLine({ ...FOLLOWING, kind: 'OTHER' }, t)).toBe('assets.noun.OTHER');
+  });
+
+  it('says the debt still owed with its minus and the server’s equity, or why there is none', () => {
+    const secured: Asset = {
+      ...FOLLOWING,
+      debtId: 'd',
+      debtName: 'Car loan',
+      debtBalance: '10650.0000',
+      debtCurrency: 'USD',
+      equity: '5850.0000',
+      equityReason: null,
+    };
+
+    expect(debtLines(FOLLOWING)).toBeNull();
+    expect(debtLines(secured)).toEqual({
+      owedLabel: { key: 'assets.debt.owed', params: { debt: 'Car loan' } },
+      owed: { amount: '-10650.0000', currency: 'USD' },
+      outright: { amount: '5850.0000', currency: 'USD' },
+      why: null,
+    });
+    expect(debtLines({ ...secured, equity: null, equityReason: 'currency-differs' })).toMatchObject(
+      {
+        outright: null,
+        why: { key: 'assets.debt.otherCurrency' },
+      },
+    );
+    expect(debtLines({ ...secured, equity: null, equityReason: 'no-value' })?.why).toEqual({
+      key: 'assets.debt.noValue',
+    });
   });
 });

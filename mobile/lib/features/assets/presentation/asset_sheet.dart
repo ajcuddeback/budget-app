@@ -511,7 +511,7 @@ class _AssetSheetState extends ConsumerState<AssetSheet> {
             ? l.assets_index_fromValue
             : l.assets_index_what,
       ),
-      CardNote(l.assets_index_noAddress),
+      CardNote(l.assets_index_sends, key: const ValueKey('index-sends')),
       if (_followIndex && loaded) ...[
         fieldGap,
         DropdownButtonFormField<String>(

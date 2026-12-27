@@ -17,30 +17,34 @@ The estimate is worked out on your own server. Nothing about your car is sent an
 
 ## Fill in your car's details
 
-1. Select **More** in the menu across the top, then **Assets**, then the **Vehicles** tab.
+1. Select **More** in the menu across the top, then **Assets**.
 
-   A car with no estimate says **Estimate its value from what you paid** under it.
+   **Things you own** opens. Your car has its own card under **Home and vehicles**, with
+   **Estimate the value** under it.
 
-   ![The Subaru Outback on the Vehicles tab, with the line Estimate its value from what you paid under it.](../images/estimate-your-cars-value--prompt.png)
+   ![The Subaru Outback's card on Things you own, with Estimate the value among its actions.](../images/estimate-your-cars-value--prompt.png)
 
-2. Select **Estimate its value from what you paid**.
+2. Select **Estimate the value**.
 
    The car's page opens with **About this car** ready to fill in, and **Estimate its value for
-   me** already ticked. You can also get here with **Edit** on the car, then **Edit car details:
-   VIN, price paid, estimate**, or with **Edit details** on the car's **Value history** page.
+   me** already ticked. You can also get here with **Update the value** on the car, then **Edit car
+   details: VIN, price paid, estimate**, or with **Edit details** on the car's **Value history**
+   page.
 
 3. The form has boxes for the VIN, model year, make, model and trim.
 
-4. If **Look up** is next to the **VIN** box, type the car's VIN and select **Look up**.
+4. If **Fill in from the VIN** is under the **VIN** box, type the car's VIN and select **Fill in
+   from the VIN**.
 
    The model year, make and model fill in from the VIN. Check them: you can change anything that
-   came back. Only the VIN is sent, to the US government's free vehicle decoder, and only when you
-   select **Look up**. Nothing is saved until you select **Save details**.
+   came back. The note beside the button says what leaves your server: _"Sends only the VIN, to the
+   US government's free decoder."_ It's sent only when you select the button. Nothing is saved
+   until you select **Save details**.
 
-   ![The details form after Look up: the VIN typed in, the note that only the VIN is sent to vpic.nhtsa.dot.gov, and the year, make and model filled in.](../images/estimate-your-cars-value--lookup.png)
+   ![The details form after Fill in from the VIN: the VIN typed in, the note that it sends only the VIN, to the US government's free decoder, and the year, make and model filled in.](../images/estimate-your-cars-value--lookup.png)
 
-   No **Look up** button? Whoever runs your server hasn't turned it on. Type the details in
-   yourself instead.
+   No **Fill in from the VIN** button? Whoever runs your server hasn't turned it on. Type the
+   details in yourself instead.
 
 5. Type what you paid in **Price paid**, and pick the day in **Date bought**.
 
@@ -81,9 +85,10 @@ The estimate is worked out on your own server. Nothing about your car is sent an
 
 ## What you'll see
 
-On **Assets**, the car shows its estimated value with the same line in place of _"Updated …"_.
+On **Things you own**, the car's card shows its estimated value with an **Estimate** label and
+_"Estimate · Aug 15"_, the day of the latest figure.
 
-![Subaru Outback on the Vehicles tab with its estimated value and the line Estimated: bought for $32,000.00 in March 2023, about 15% a year.](../images/estimate-your-cars-value--list.png)
+![The Subaru Outback's card with its estimated value: the Estimate chip and Estimate · Aug 15.](../images/estimate-your-cars-value--list.png)
 
 The estimate moves once a month, on the day of the month you bought the car. Each new figure is
 added to the car's **Value history** as _"Estimated"_, so the chart and your net worth history
@@ -94,7 +99,8 @@ that, the estimate turns off and the values so far stay.
 
 ## Turn the estimate off
 
-- **Enter a value yourself**, on the car's page or with **Edit** on **Assets**. A value you type
+- **Enter a value yourself**, on the car's page or with **Update the value** on **Things you
+  own**. A value you type
   always wins: the estimate turns off, and the value you entered holds from its date. Turn the
   estimate back on whenever you like, and choose **My latest value** to start from what you typed.
 - Or select **Edit details**, untick **Estimate its value for me**, and select **Save details**.
@@ -102,10 +108,10 @@ that, the estimate turns off and the values so far stay.
 
 ## On the phone
 
-On your phone, open **More**, then **Assets** and the **Vehicles** tab. Tap **Estimate its value
-from what you paid** under the car: the details sheet opens with **Estimate its value for me**
-ticked. **Edit** on the car offers **Edit car details: VIN, price paid, estimate** too, and the
-car's **Value history** has **About this car** with **Edit details**. It works the same way as on
+On your phone, open **More**, then **Assets**. Tap **Estimate the value** under the car's card:
+the details sheet opens with **Estimate its value for me** ticked. **Update the value** on the car
+offers **Edit car details: VIN, price paid, estimate** too, and the car's **Value history** has
+**About this car** with **Edit details**. It works the same way as on
 the web.
 
 ![About this car in the app: 2021 Subaru Outback Premium, the end of its VIN, what was paid, the estimate, and Edit details.](../images/estimate-your-cars-value--phone.png)

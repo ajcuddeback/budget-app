@@ -18,7 +18,7 @@ Every connection pauses, so an old one doesn't start fetching again without you 
 
 2. Select **Resume**.
 
-   ![A connection marked Paused after a restore, with Resume ringed and Sync now greyed out.](../images/pause-reconnect-or-disconnect-your-bank--restored.png)
+   ![A connection marked Paused after a restore, with Resume ringed and Check now greyed out.](../images/pause-reconnect-or-disconnect-your-bank--restored.png)
 
 3. Read the warning.
 
@@ -27,7 +27,7 @@ Every connection pauses, so an old one doesn't start fetching again without you 
 
 4. Select **Resume** again.
 
-   You see **Resumed.** and **Sync now** works again.
+   You see **Resumed.** and **Check now** works again.
 
    ![A window asking Resume syncing?, warning that deleted or skipped rows can come back and removed connections return too.](../images/pause-reconnect-or-disconnect-your-bank--resume.png)
 

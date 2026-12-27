@@ -119,7 +119,7 @@ test('@doc a one-time income in the weekly check-in', async ({ page, doc }) => {
   await page.clock.setFixedTime(new Date('2026-08-20T12:00:00Z'));
   await page.goto('/check-in');
   await page.getByRole('button', { name: 'Start check-in' }).click();
-  await expect(page.getByText('In progress')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Start check-in' })).toHaveCount(0);
   const step = page.locator('#step-whats-new');
   // The tag is on the garage sale, which pays once; the regular paycheck beside it has none (#105).
   await expect(step.getByText('Garage sale')).toBeVisible();

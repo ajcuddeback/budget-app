@@ -1061,8 +1061,8 @@ online-only through writers that are never queued:
   keep every answer (the answers live on the server), and the step header shows progress. Not
   started: the computed week, read-only, with **Start check-in** (`PUT /api/check-ins/{week}`, no
   body). Draft: every answer control (prepaid, leave it, skip, mark paid with the debt-plan prompt,
-  a category from a sheet with "Always file this payee here", attach to a bill from a sheet, "Yes,
-  map it" to the server's suggestion, not a bill, and the allocation radio group of goal, debt and
+  a category from its chip or a sheet, the step's "Remember these shops next time" switch, attach
+  to a bill from a sheet, "Yes, add it" to the server's suggestion, not a bill, and the allocation radio group of goal, debt and
   roll over). A replacement answer carries the answer's `version`. Completion sends
   `{version, basis}`. Discard asks first. The completed week shows its summary lines, each linking
   where the web's does. Refusals: `stale-version` (someone else answered first: said, and their
@@ -1105,9 +1105,9 @@ and error for each.
   `router.dart` is unchanged.
 - **Answers, start and discard re-read the check-in only.** Completion bumps `dataRevision` (it
   changes the budget); a draft answer changes nothing elsewhere until then, as on the web.
-- **Two strings are phone-only** because the bundled body face (Nunito; Figtree before 0.9.0) has
-  no glyph for the web's "→" and "≈": `checkIn.next.perDayPhone` and
-  `checkIn.choice.goalMovesPhone`. Also phone-only:
+- **One string is phone-only** because the bundled body face (Nunito; Figtree before 0.9.0) has
+  no glyph for the web's "→": `checkIn.choice.goalMovesPhone` (the per-day line, *"About $68 a
+  day"*, no longer needs its own). Also phone-only: `checkIn.phone.listAnd`,
   `checkIn.backToCurrent`, `insights.monthRange`, `insights.shareFailed` (an export that could not
   be shared is the phone's failure, not the server's), `import.chooseFile`,
   `import.readFailedPhone` and `import.kilobytes`.

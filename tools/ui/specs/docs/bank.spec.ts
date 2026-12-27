@@ -164,10 +164,10 @@ test('@doc bank loan linked', async ({ page, doc }) => {
   doc.guide('track-a-loan-from-your-bank');
   await stage(page, { loanLinked: true });
   await page.goto('/bank-connections');
-  await expect(page.getByText('Auto Loan (5512)')).toBeVisible();
+  await expect(page.getByText('Linked · balance only')).toBeVisible();
   await doc.capture(
     'connection',
-    'The connection lists Car loan as a loan from the bank, with what is owed at the bank.',
+    'Accounts from this bank lists Car loan, Linked · balance only.',
     { fullPage: true },
   );
   await page.route('**/api/debts/deb-0002', (route) => {
@@ -231,11 +231,11 @@ test('@doc bank sync', async ({ page, doc }) => {
   doc.guide('sync-your-bank-and-check-balances');
   await stage(page, { connection: 'someoneElses' });
   await page.goto('/bank-connections');
-  const sync = page.getByRole('button', { name: 'Sync now' });
+  const sync = page.getByRole('button', { name: 'Check now' });
   await expect(sync).toBeVisible();
   await doc.capture(
     'card',
-    'A connection showing Connected, when it last synced, the linked accounts and Sync now.',
+    'The SimpleFIN Bridge card showing Working, when it was last checked, when it is checked next, how old the bank’s own data is, Check now, and the accounts from this bank.',
     {
       highlight: sync,
       step: 2,
@@ -247,10 +247,10 @@ test('@doc bank problems', async ({ page, doc }) => {
   doc.guide('sync-your-bank-and-check-balances');
   await stage(page, {});
   await page.goto('/bank-connections');
-  await expect(page.getByText('Some problems')).toBeVisible();
+  await expect(page.getByTestId('bank-status')).toHaveText("Can't reach the bank");
   await doc.capture(
     'problems',
-    'A connection showing Some problems, a message from SimpleFIN and a row that could not be read.',
+    "The SimpleFIN Bridge card showing Can't reach the bank, a message from SimpleFIN and a row that could not be read.",
     {
       fullPage: true,
     },
@@ -261,8 +261,8 @@ test('@doc bank limited', async ({ page, doc }) => {
   doc.guide('sync-your-bank-and-check-balances');
   await stage(page, { limited: true });
   await page.goto('/bank-connections');
-  await expect(page.getByText(/Sync now works up to 4 times a day/)).toBeVisible();
-  await doc.capture('held', 'Sync now greyed out, with the limit and the time it can run next.', {
+  await expect(page.getByText(/Check now works up to 4 times a day/)).toBeVisible();
+  await doc.capture('held', 'Check now greyed out, with the limit and the time it can run next.', {
     fullPage: true,
   });
 });
@@ -458,7 +458,7 @@ test('@doc bank viewer', async ({ page, doc }) => {
   await stage(page, { questions: true }, 'viewer');
   await page.goto('/bank-connections');
   await expect(page.getByText('Harbor Credit Union').first()).toBeVisible();
-  await doc.capture('viewer', 'Bank connections as a Viewer sees it, with no buttons.', {
+  await doc.capture('viewer', 'Banks as a Viewer sees it, with no buttons.', {
     fullPage: true,
   });
 });
