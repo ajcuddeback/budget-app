@@ -47,33 +47,39 @@ class StatusChip extends StatelessWidget {
     };
     final shown = icon ?? tone.icon;
     final scale = MediaQuery.textScalerOf(context);
-    return Container(
-      constraints: BoxConstraints(minHeight: scale.scale(SizeTokens.chipH)),
-      padding: const EdgeInsetsDirectional.symmetric(
-        horizontal: SizeTokens.chipPadX,
-        vertical: SpaceTokens.s1,
-      ),
-      decoration: BoxDecoration(
-        color: ground,
-        borderRadius: BorderRadius.circular(RadiusTokens.pill),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: SpaceTokens.s1,
-        children: [
-          if (shown != null) BoIcon(shown, size: scale.scale(SizeTokens.chipIcon), color: ink),
-          Flexible(
-            child: Text(
-              label,
-              style: typeface(
-                size: TypeScaleTokens.small,
-                weight: WeightTokens.medium,
-                height: LeadingTokens.snug,
-                color: ink,
+    // Keeps its own size where a parent would stretch it (a list, a stretched column).
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      widthFactor: 1,
+      heightFactor: 1,
+      child: Container(
+        constraints: BoxConstraints(minHeight: scale.scale(SizeTokens.chipH)),
+        padding: const EdgeInsetsDirectional.symmetric(
+          horizontal: SizeTokens.chipPadX,
+          vertical: SpaceTokens.s1,
+        ),
+        decoration: BoxDecoration(
+          color: ground,
+          borderRadius: BorderRadius.circular(RadiusTokens.pill),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: SpaceTokens.s1,
+          children: [
+            if (shown != null) BoIcon(shown, size: scale.scale(SizeTokens.chipIcon), color: ink),
+            Flexible(
+              child: Text(
+                label,
+                style: typeface(
+                  size: TypeScaleTokens.small,
+                  weight: WeightTokens.medium,
+                  height: LeadingTokens.snug,
+                  color: ink,
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

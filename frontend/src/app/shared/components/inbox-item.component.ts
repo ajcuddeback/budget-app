@@ -29,15 +29,17 @@ let nextId = 0;
   template: `
     <div class="inbox-head">
       <ng-content select="[inboxLead]" />
-      <div class="inbox-words">
-        <p class="inbox-title" [id]="titleId" dir="auto">{{ title() }}</p>
-        @if (detail()) {
-          <p class="inbox-detail" dir="auto">{{ detail() }}</p>
+      <div class="inbox-main">
+        <div class="inbox-words">
+          <p class="inbox-title" [id]="titleId" dir="auto">{{ title() }}</p>
+          @if (detail()) {
+            <p class="inbox-detail" dir="auto">{{ detail() }}</p>
+          }
+        </div>
+        @if (amount(); as figure) {
+          <p class="inbox-amount">{{ figure }}</p>
         }
       </div>
-      @if (amount(); as figure) {
-        <p class="inbox-amount">{{ figure }}</p>
-      }
     </div>
     @if (shownActions().length > 0) {
       <div class="cluster">
@@ -78,8 +80,16 @@ let nextId = 0;
       align-items: flex-start;
       gap: var(--space-3);
     }
-    .inbox-words {
+    /* The amount sits after the words while they have 12rem, and under them when not. */
+    .inbox-main {
+      display: flex;
       flex: 1;
+      flex-wrap: wrap;
+      gap: 0 var(--space-3);
+      min-inline-size: 0;
+    }
+    .inbox-words {
+      flex: 1 1 12rem;
       min-inline-size: 0;
     }
     p {
