@@ -269,6 +269,10 @@ changes**: remaining is still computed by the server, an envelope is still a mon
 `h1` *"Budget"* and *"Your plan for the month, and how it's going."* The **month switcher**
 (`--surface` pill, `chev-l` / `chev-r` buttons, the month in `--font-display`; `aria-label`s
 *"Previous month"* / *"Next month"*) and **New envelope** (primary; not for a `VIEWER`).
+**New envelope** adds to the month on screen; it is the page's only add button besides the *Add an
+envelope* card, on both clients. *Add envelope to this month* (always the current month, the quick
+sheet) is Home's quick action and is not repeated here (`../plans/redesign-a.md`, *Owner
+decisions*, 11).
 
 ### Still free
 
@@ -320,6 +324,12 @@ An over-budget card adds a `--negative-soft` ring. After the cards, an **Add an 
 (dashed `--line-strong` edge, a `plus` in a `--brand-soft` circle, *"Groceries, fuel, a night
 out…"*), not for a `VIEWER`. Under the grid: *"A jar shows what's left: full means untouched, empty
 means spent."* (`--text-small`, `--ink-3`).
+
+**Last month's envelopes, in a month that already has some.** When `couldRepeat` is not empty and
+the month has envelopes, the *Repeat this every month?* offer (ADR-0051: one row per envelope with
+its amount and **Repeat {name} every month**) comes after the grid and its note, not above it, so
+the owl's fix is the one thing between Still free and the jars. Not for a `VIEWER`. Decided by the
+lead on the owner's instruction, 2026-12-27 (`../plans/redesign-a.md`, *Owner decisions*, 10).
 
 ### The jar
 

@@ -331,6 +331,14 @@ Every string the mockups used that a section changed, so nobody copies it back f
 7. **Category icons:** the English keyword table now; gap 12 (a per-category icon) later.
 8. **`flutter_svg`** on the phone for the shared icon and owl files.
 9. **The jump bar is web only.**
+10. **Last month's envelopes in a month that already has some** (decided by the lead on the owner's
+    instruction, 2026-12-27): both clients keep 0.8's per-envelope *Repeat this every month?* offer
+    (ADR-0051), shown after the jars rather than above them. Why: it changes no behaviour and no
+    endpoint, and the owl's one fix stays the only thing between the summary and the jars.
+11. **Budget's add buttons** (decided by the lead on the owner's instruction, 2026-12-27): Budget
+    offers **New envelope** (the month on screen) and the *Add an envelope* card, on both clients.
+    *Add envelope to this month* stays Home's one quick action on both; the phone's Budget page no
+    longer repeats it. Why: one way to add on a page is calmer, and the web already worked this way.
 
 ## 0.8.2 additions the redesign must carry
 

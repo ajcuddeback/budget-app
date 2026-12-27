@@ -54,3 +54,35 @@ Transactions' own pages, and a new Admin page such as Logs (`/admin/logs`, `/mor
 already counts as Settings in both clients' place model, so it opens with Settings marked. The
 web's jump bar lists Settings pages by hand (`PAGES` in `jump-bar.component.ts`): add Logs there
 when it lands.
+
+## Phase 4 — Budget
+
+**Done, both clients** (`docs/features/envelopes.md`, *Redesign (A)*, "As built"), on
+`claude/redesign-a-p4`, with phase 1's shell and the shared components merged in:
+
+- Budget's *This month* tab at `/budget` (web) and the Budget tab's first page (phone): Still free
+  with its bar, legend and *How is this worked out?*; the envelopes as jars on cards that open the
+  envelope's log in the shared sheet; the owl's one fix (**Raise to** the envelope's `spent`, this
+  month only, with **Undo**, and **Leave it** kept per device); the fresh month with **Repeat
+  August's N envelopes** stopping at the first refusal; Spending by category (one shared card with
+  Home) and Bills this month. Each card loads and fails on its own; a `VIEWER` gets no write control.
+- The choices are pure functions with twin unit tests on the same cases (`data/budget.ts`,
+  `domain/budget.dart`). No server change; the raise is the existing `PATCH` with
+  `applyTo: THIS_MONTH`, and the note says no money moves (CLAUDE.md #13).
+- Owner decisions 10 and 11 (decided by the lead): last month's envelopes, in a month that already
+  has some, are offered after the jars on both clients; Budget's add buttons are **New envelope**
+  and the *Add an envelope* card on both, and *Add envelope to this month* is Home's alone (the
+  phone's Budget page had kept it, the web's had not: this was the open web/phone difference).
+- Tests: `envelopes.page.spec.ts`, `budget.spec.ts`, `envelopes.spec.ts`, `money-flow.spec.ts`,
+  `shell.spec.ts` (Budget's heading); `envelopes_screen_test.dart`, `budget_test.dart`; the
+  envelope and Budget goldens rebaselined after the shell merge and read.
+- Guides: *set-up-an-envelope*, *log-spend-in-an-envelope*, *change-what-you-set-aside*,
+  *see-whats-left-this-month* reworded for the new places and cards.
+
+**Deferred, and why:**
+
+| What | Why | When |
+| --- | --- | --- |
+| The + opening *Add spending* with envelope chips | Phase 3 builds *Add spending*; the + opens *Record a transaction* on Transactions meanwhile, on both clients | Phase 3 |
+| Recapturing the four guides' screenshots | One recapture pass at the end of 0.9.0 | End of 0.9.0 |
+| A first-time reader trying the jars | The plan's mitigation for the metaphor: test with a non-spreadsheet person | Before 0.9.0 ships |
