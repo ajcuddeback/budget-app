@@ -8198,6 +8198,306 @@ abstract class AppLocalizations {
   /// **'Varies by up to'**
   String get bills_variesBy;
 
+  /// Web en.json "budget.bills.all".
+  ///
+  /// In en, this message translates to:
+  /// **'All bills'**
+  String get budget_bills_all;
+
+  /// Web en.json "budget.bills.allPaid".
+  ///
+  /// In en, this message translates to:
+  /// **'Every bill this month is paid.'**
+  String get budget_bills_allPaid;
+
+  /// Web en.json "budget.bills.due".
+  ///
+  /// In en, this message translates to:
+  /// **'Due {date}'**
+  String budget_bills_due(String date);
+
+  /// Web en.json "budget.bills.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Bills this month'**
+  String get budget_bills_heading;
+
+  /// Web en.json "budget.bills.none".
+  ///
+  /// In en, this message translates to:
+  /// **'No bills this month.'**
+  String get budget_bills_none;
+
+  /// Web en.json "budget.bills.stillToPay".
+  ///
+  /// In en, this message translates to:
+  /// **'{outstanding} still to pay of {total}'**
+  String budget_bills_stillToPay(String outstanding, String total);
+
+  /// Web en.json "budget.card.addHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Groceries, fuel, a night out…'**
+  String get budget_card_addHint;
+
+  /// Web en.json "budget.card.entries".
+  ///
+  /// In en, this message translates to:
+  /// **'{count} entries'**
+  String budget_card_entries(String count);
+
+  /// Web en.json "budget.card.entryOne".
+  ///
+  /// In en, this message translates to:
+  /// **'1 entry'**
+  String get budget_card_entryOne;
+
+  /// Web en.json "budget.card.everyMonth".
+  ///
+  /// In en, this message translates to:
+  /// **'Every month'**
+  String get budget_card_everyMonth;
+
+  /// Web en.json "budget.card.name".
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, {left} left, spent {spent} of {amount}'**
+  String budget_card_name(String name, String left, String spent, String amount);
+
+  /// Web en.json "budget.card.nameOver".
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, over by {over}, spent {spent} of {amount}'**
+  String budget_card_nameOver(String name, String over, String spent, String amount);
+
+  /// Web en.json "budget.card.noAmount".
+  ///
+  /// In en, this message translates to:
+  /// **'No amount set'**
+  String get budget_card_noAmount;
+
+  /// Web en.json "budget.card.nothingSpent".
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing spent yet'**
+  String get budget_card_nothingSpent;
+
+  /// Web en.json "budget.card.overBy".
+  ///
+  /// In en, this message translates to:
+  /// **'Over by {amount}'**
+  String budget_card_overBy(String amount);
+
+  /// Web en.json "budget.card.spentOf".
+  ///
+  /// In en, this message translates to:
+  /// **'Spent {spent} of {amount}'**
+  String budget_card_spentOf(String spent, String amount);
+
+  /// Web en.json "budget.cardError".
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load this'**
+  String get budget_cardError;
+
+  /// Web en.json "budget.envelopes.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Envelopes'**
+  String get budget_envelopes_heading;
+
+  /// Web en.json "budget.envelopes.jarNote".
+  ///
+  /// In en, this message translates to:
+  /// **'A jar shows what\'s left: full means untouched, empty means spent.'**
+  String get budget_envelopes_jarNote;
+
+  /// Web en.json "budget.envelopes.lede".
+  ///
+  /// In en, this message translates to:
+  /// **'For spending that changes week to week.'**
+  String get budget_envelopes_lede;
+
+  /// Web en.json "budget.envelopes.leftOf".
+  ///
+  /// In en, this message translates to:
+  /// **'{left} left of {amount}'**
+  String budget_envelopes_leftOf(String left, String amount);
+
+  /// Web en.json "budget.fix.leave".
+  ///
+  /// In en, this message translates to:
+  /// **'Leave it'**
+  String get budget_fix_leave;
+
+  /// Web en.json "budget.fix.noMoneyMoves".
+  ///
+  /// In en, this message translates to:
+  /// **'Raising the plan moves no money. Still free stays the same.'**
+  String get budget_fix_noMoneyMoves;
+
+  /// Web en.json "budget.fix.over".
+  ///
+  /// In en, this message translates to:
+  /// **'{name} went {amount} over.'**
+  String budget_fix_over(String name, String amount);
+
+  /// Web en.json "budget.fix.raise".
+  ///
+  /// In en, this message translates to:
+  /// **'Raise to {amount}'**
+  String budget_fix_raise(String amount);
+
+  /// Web en.json "budget.fix.raised".
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s plan is now {amount}.'**
+  String budget_fix_raised(String name, String amount);
+
+  /// Web en.json "budget.fix.undo".
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get budget_fix_undo;
+
+  /// Web en.json "budget.fix.undone".
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s plan is back to {amount}.'**
+  String budget_fix_undone(String name, String amount);
+
+  /// Web en.json "budget.free.daysToGo".
+  ///
+  /// In en, this message translates to:
+  /// **'{count} days to go.'**
+  String budget_free_daysToGo(String count);
+
+  /// Web en.json "budget.free.how".
+  ///
+  /// In en, this message translates to:
+  /// **'How is this worked out?'**
+  String get budget_free_how;
+
+  /// Web en.json "budget.free.label".
+  ///
+  /// In en, this message translates to:
+  /// **'Still free this month'**
+  String get budget_free_label;
+
+  /// Web en.json "budget.free.lastDay".
+  ///
+  /// In en, this message translates to:
+  /// **'Last day of the month.'**
+  String get budget_free_lastDay;
+
+  /// Web en.json "budget.free.legend".
+  ///
+  /// In en, this message translates to:
+  /// **'What the month\'s income is planned for'**
+  String get budget_free_legend;
+
+  /// Web en.json "budget.free.ofIncome".
+  ///
+  /// In en, this message translates to:
+  /// **'Of {income} coming in, {committed} is already planned.'**
+  String budget_free_ofIncome(String income, String committed);
+
+  /// Web en.json "budget.free.overLabel".
+  ///
+  /// In en, this message translates to:
+  /// **'Over plan this month'**
+  String get budget_free_overLabel;
+
+  /// Web en.json "budget.free.segment".
+  ///
+  /// In en, this message translates to:
+  /// **'Still free'**
+  String get budget_free_segment;
+
+  /// Web en.json "budget.fresh.body".
+  ///
+  /// In en, this message translates to:
+  /// **'Envelopes hold money for spending that changes week to week.'**
+  String get budget_fresh_body;
+
+  /// Web en.json "budget.fresh.had".
+  ///
+  /// In en, this message translates to:
+  /// **'{month} had {count}.'**
+  String budget_fresh_had(String month, String count);
+
+  /// Web en.json "budget.fresh.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'{month} is a fresh page'**
+  String budget_fresh_heading(String month);
+
+  /// Web en.json "budget.fresh.repeatAll".
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat {month}\'s {count} envelopes'**
+  String budget_fresh_repeatAll(String month, String count);
+
+  /// Web en.json "budget.fresh.repeatOne".
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat {month}\'s envelope'**
+  String budget_fresh_repeatOne(String month);
+
+  /// Web en.json "budget.fresh.repeated".
+  ///
+  /// In en, this message translates to:
+  /// **'They repeat every month now.'**
+  String get budget_fresh_repeated;
+
+  /// Web en.json "budget.fresh.scratch".
+  ///
+  /// In en, this message translates to:
+  /// **'Start from scratch'**
+  String get budget_fresh_scratch;
+
+  /// Web en.json "budget.fresh.stoppedAt".
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped at {name}. Repeated so far: {names}.'**
+  String budget_fresh_stoppedAt(String name, String names);
+
+  /// Web en.json "budget.fresh.stoppedFirst".
+  ///
+  /// In en, this message translates to:
+  /// **'{name} wasn\'t repeated, so nothing was.'**
+  String budget_fresh_stoppedFirst(String name);
+
+  /// Web en.json "budget.lede".
+  ///
+  /// In en, this message translates to:
+  /// **'Your plan for the month, and how it\'s going.'**
+  String get budget_lede;
+
+  /// Web en.json "budget.log.close".
+  ///
+  /// In en, this message translates to:
+  /// **'Close {name}'**
+  String budget_log_close(String name);
+
+  /// Web en.json "budget.newEnvelope".
+  ///
+  /// In en, this message translates to:
+  /// **'New envelope'**
+  String get budget_newEnvelope;
+
+  /// Web en.json "budget.spending.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Spending by category'**
+  String get budget_spending_heading;
+
+  /// Web en.json "budget.title".
+  ///
+  /// In en, this message translates to:
+  /// **'Budget'**
+  String get budget_title;
+
   /// Web en.json "calendar.amounts".
   ///
   /// In en, this message translates to:
