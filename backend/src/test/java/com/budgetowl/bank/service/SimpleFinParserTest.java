@@ -2,6 +2,7 @@ package com.budgetowl.bank.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowableOfType;
+import static org.assertj.core.api.Assertions.tuple;
 
 import com.budgetowl.bank.domain.ProviderAccount;
 import com.budgetowl.bank.domain.ProviderAccounts;
@@ -295,6 +296,95 @@ class SimpleFinParserTest {
                                 + "}");
 
         assertThat(account.transactions()).isEmpty();
+        assertThat(account.rejected())
+                .containsExactly(new RejectedRow("t1", RejectedRow.Reason.BAD_PENDING));
+    }
+
+    /** SimpleFIN's {@code pending} is optional and false when left out (rule 18d, ADR-0087). */
+    @ParameterizedTest
+    @ValueSource(strings = {"", ",\"pending\":null"})
+    void aDatedRowWithNoPendingFlagIsPosted(String flag) throws Exception {
+        ProviderAccount account =
+                only(
+                        "{\"id\":\"t1\",\"amount\":\"-4\",\"posted\":"
+                                + POSTED
+                                + ",\"transacted_at\":"
+                                + (POSTED - 7200)
+                                + flag
+                                + "}");
+
+        assertThat(account.transactions())
+                .extracting(ProviderTransaction::id, ProviderTransaction::postedAt)
+                .containsExactly(tuple("t1", Instant.ofEpochSecond(POSTED)));
+        assertThat(account.pending()).isEmpty();
+        assertThat(account.rejected()).isEmpty();
+    }
+
+    /**
+     * No posted date but a transaction date is SimpleFIN's other sign of a pending row: shown
+     * apart, never written, and never listed as unreadable for somebody to type by hand.
+     */
+    @ParameterizedTest
+    @ValueSource(
+            strings = {
+                "\"posted\":0,",
+                "\"posted\":null,",
+                "",
+                "\"posted\":0,\"pending\":null,",
+                "\"posted\":0,\"pending\":false,"
+            })
+    void aRowWithNoPostedDateButATransactionDateIsPending(String fields) throws Exception {
+        long transacted = POSTED - 7200;
+
+        ProviderAccount account =
+                only(
+                        "{\"id\":\"p\",\"amount\":\"-23.31\","
+                                + fields
+                                + "\"transacted_at\":"
+                                + transacted
+                                + ",\"payee\":\"Walmart.com\"}");
+
+        assertThat(account.transactions()).isEmpty();
+        assertThat(account.rejected()).isEmpty();
+        assertThat(account.pending())
+                .containsExactly(
+                        new ProviderTransaction(
+                                "p",
+                                Instant.ofEpochSecond(transacted),
+                                Money.of("-23.31", "USD"),
+                                "Walmart.com",
+                                "",
+                                ""));
+    }
+
+    /** Neither date usable, or a flag that is not a boolean: unreadable, as before. */
+    @ParameterizedTest
+    @ValueSource(
+            strings = {
+                "{\"id\":\"t1\",\"amount\":\"-1\",\"posted\":0}",
+                "{\"id\":\"t1\",\"amount\":\"-1\",\"posted\":0,\"transacted_at\":0}",
+                "{\"id\":\"t1\",\"amount\":\"-1\",\"posted\":0,\"transacted_at\":\"1797000000\"}",
+                "{\"id\":\"t1\",\"amount\":\"-1\",\"posted\":0,\"transacted_at\":99999999999}",
+                "{\"id\":\"t1\",\"amount\":\"-1\",\"posted\":-5,\"transacted_at\":TRANSACTED}"
+            })
+    void aRowWithNeitherDateUsableIsStillABadDate(String row) throws Exception {
+        ProviderAccount account = only(row.replace("TRANSACTED", Long.toString(POSTED)));
+
+        assertThat(account.pending()).isEmpty();
+        assertThat(account.transactions()).isEmpty();
+        assertThat(account.rejected())
+                .containsExactly(new RejectedRow("t1", RejectedRow.Reason.BAD_DATE));
+    }
+
+    @Test
+    void aRowWithNoPostedDateAndAPendingValueThatIsNotABooleanIsStillBadPending() throws Exception {
+        ProviderAccount account =
+                only(
+                        "{\"id\":\"t1\",\"amount\":\"-1\",\"posted\":0,\"transacted_at\":"
+                                + POSTED
+                                + ",\"pending\":\"no\"}");
+
+        assertThat(account.pending()).isEmpty();
         assertThat(account.rejected())
                 .containsExactly(new RejectedRow("t1", RejectedRow.Reason.BAD_PENDING));
     }

@@ -19,6 +19,12 @@ public class MemberBankRowsSeen {
     /** Later than any row: a database can store it, unlike {@link Instant#MAX}. */
     public static final Instant NEVER = Instant.parse("9999-12-31T00:00:00Z");
 
+    /** The earliest mark a member may set (#184): nothing a bank sync wrote is older. */
+    public static final Instant EARLIEST_MARK = Instant.EPOCH;
+
+    /** The latest mark a member may ask for: the last moment of 9999-12-31. */
+    public static final Instant LATEST_MARK = Instant.parse("9999-12-31T23:59:59.999999999Z");
+
     private final JdbcTemplate jdbc;
 
     public MemberBankRowsSeen(JdbcTemplate jdbc) {
@@ -44,11 +50,22 @@ public class MemberBankRowsSeen {
                 .orElse(NEVER);
     }
 
+    /** Whether {@code through} is a mark a member may ask for, from 1970 to the end of 9999. */
+    public static boolean isMarkable(Instant through) {
+        return !through.isBefore(EARLIEST_MARK) && !through.isAfter(LATEST_MARK);
+    }
+
     /**
      * Moves it forward to {@code through}, never back and never past now: a client's clock cannot
      * hide rows that have not been written yet.
+     *
+     * @throws IllegalArgumentException for a {@code through} outside {@link #isMarkable}: the web
+     *     edge refuses it first, and a timestamp that far out is not one to hand the database
      */
     public void markSeen(UUID householdId, UUID userId, Instant through) {
+        if (!isMarkable(through)) {
+            throw new IllegalArgumentException("seen mark out of range for userId=" + userId);
+        }
         jdbc.update(
                 """
                 UPDATE household_members

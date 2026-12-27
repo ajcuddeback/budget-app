@@ -11,6 +11,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.PlatformTransactionManager;
 import tools.jackson.databind.JsonNode;
@@ -157,6 +159,45 @@ class BankPendingIT extends BankTestBase {
         syncAgain(home.owner(), connection);
 
         assertThat(pendingOf(home.owner(), account).path("count").asInt()).isZero();
+        assertThat(accountBalance(home.owner(), account)).isEqualByComparingTo("100.00");
+    }
+
+    @Test
+    void anAccountTheBankLeavesOutClearsThePendingSet() {
+        Household home = seedHousehold();
+        UUID account = createAccount(home.owner(), "Card", null);
+        bank("b1", "Amex").pending("p1", daysAgo(1), "-5.00", "Shop");
+        UUID connection = connectAndLink(home.owner(), "b1", account);
+        assertThat(pendingOf(home.owner(), account).path("count").asInt()).isEqualTo(1);
+
+        banks.remove("b1");
+        syncAgain(home.owner(), connection);
+
+        assertThat(ok(home.owner().get("/api/bank-connections")).body())
+                .contains("\"flag\":\"MISSING\"");
+        assertThat(pendingOf(home.owner(), account).path("count").asInt()).isZero();
+        assertThat(bankOf(home.owner(), account).path("pendingCount").asInt()).isZero();
+        assertThat(accountBalance(home.owner(), account)).isEqualByComparingTo("100.00");
+    }
+
+    @Test
+    void anAnswerOverTheRowCapClearsThePendingSet() {
+        Household home = seedHousehold();
+        UUID account = createAccount(home.owner(), "Card", null);
+        Bank card = bank("b1", "Amex");
+        card.pending("p1", daysAgo(1), "-5.00", "Shop");
+        UUID connection = connectAndLink(home.owner(), "b1", account);
+        assertThat(pendingOf(home.owner(), account).path("count").asInt()).isEqualTo(1);
+
+        for (int index = 0; index <= SimpleFinParser.MAXIMUM_ROWS; index++) {
+            card.row("t" + index, daysAgo(1), "-1.00", "Many");
+        }
+        syncAgain(home.owner(), connection);
+
+        assertThat(ok(home.owner().get("/api/bank-connections")).body())
+                .contains("\"flag\":\"TOO_MANY_ROWS\"");
+        assertThat(pendingOf(home.owner(), account).path("count").asInt()).isZero();
+        assertThat(rows(account)).isZero();
         assertThat(accountBalance(home.owner(), account)).isEqualByComparingTo("100.00");
     }
 
@@ -326,6 +367,87 @@ class BankPendingIT extends BankTestBase {
         assertThat(home.viewer().put("/api/bank-rows/seen", "{}").status()).isEqualTo(400);
     }
 
+    @ParameterizedTest
+    @ValueSource(
+            strings = {
+                "1969-12-31T23:59:59Z",
+                "+10000-01-01T00:00:00Z",
+                "-1000000000-01-01T00:00:00Z",
+                "+1000000000-12-31T23:59:59Z"
+            })
+    void aSeenMarkBefore1970OrAfter9999IsRefusedNamingTheField(String through) {
+        Household home = seedHousehold();
+
+        ApiResponse refused =
+                home.owner().put("/api/bank-rows/seen", "{\"through\":\"" + through + "\"}");
+
+        assertThat(refused.status()).isEqualTo(400);
+        assertThat(refused.stringField("code")).isEqualTo("validation-failed");
+        assertThat(refused.body()).contains("\"field\":\"throughInRange\"");
+        assertThat(marksSet()).isZero();
+    }
+
+    @Test
+    void aSeenMarkOnTheFirstDayOf1970OrTheLastOf9999IsTaken() {
+        Household home = seedHousehold();
+
+        assertThat(
+                        home.owner()
+                                .put(
+                                        "/api/bank-rows/seen",
+                                        "{\"through\":\"1970-01-01T00:00:00Z\"}")
+                                .status())
+                .isEqualTo(204);
+        assertThat(
+                        home.owner()
+                                .put(
+                                        "/api/bank-rows/seen",
+                                        "{\"through\":\"9999-12-31T23:59:59.999999999Z\"}")
+                                .status())
+                .isEqualTo(204);
+        assertThat(marksSet()).isEqualTo(1);
+    }
+
+    @Test
+    void markingSeenWithoutACsrfTokenIsRefusedOnTheCookieTransport() {
+        Household home = seedHousehold();
+
+        ApiResponse refused =
+                home.owner()
+                        .withoutCsrfToken()
+                        .put("/api/bank-rows/seen", "{\"through\":\"2026-01-01T00:00:00Z\"}");
+
+        assertThat(refused.status()).isEqualTo(403);
+        assertThat(refused.stringField("code")).isEqualTo("csrf-token-required");
+        assertThat(marksSet()).isZero();
+    }
+
+    @Test
+    void markingSeenWorksOverABearerTokenWithNoCsrfToken() {
+        seedHousehold();
+        ApiClient phone = mobile(OWNER_EMAIL, OWNER_SECRET, "Ada's phone").withoutCsrfToken();
+
+        ApiResponse marked =
+                phone.put("/api/bank-rows/seen", "{\"through\":\"9000-01-01T00:00:00Z\"}");
+
+        assertThat(marked.status()).isEqualTo(204);
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT m.bank_rows_seen_at IS NOT NULL FROM household_members m"
+                                        + " JOIN users u ON u.id = m.user_id WHERE u.email = ?",
+                                Boolean.class,
+                                OWNER_EMAIL))
+                .as("the phone's owner's own mark")
+                .isTrue();
+        assertThat(marksSet()).isEqualTo(1);
+    }
+
+    private long marksSet() {
+        return jdbc.queryForObject(
+                "SELECT count(*) FROM household_members WHERE bank_rows_seen_at IS NOT NULL",
+                Long.class);
+    }
+
     @Test
     void aRowAdoptedBySameOneIsNeverNew() {
         Household home = seedHousehold();
@@ -454,6 +576,28 @@ class BankPendingIT extends BankTestBase {
                                 Long.class,
                                 theirs.household()))
                 .isEqualTo(1);
+    }
+
+    @Test
+    void anotherHouseholdsPendingIsNotFoundOverABearerToken() {
+        Household home = seedHousehold();
+        UUID account = createAccount(home.owner(), "Card", null);
+        bank("b1", "Amex").pending("p1", daysAgo(1), "-5.00", "Shop");
+        connectAndLink(home.owner(), "b1", account);
+        ApiClient phone = mobile(OWNER_EMAIL, OWNER_SECRET, "Ada's phone");
+        Theirs theirs = seedTheirPendingAndNewRow();
+
+        ApiResponse overBearer = phone.get("/api/bank-pending?accountId=" + theirs.account());
+        ApiResponse overSession =
+                home.owner().get("/api/bank-pending?accountId=" + theirs.account());
+
+        assertThat(overBearer.status()).isEqualTo(404);
+        assertThat(overBearer.bodyWithoutCorrelationId())
+                .isEqualTo(overSession.bodyWithoutCorrelationId());
+        assertThat(pendingOf(phone, account).path("count").asInt())
+                .as("our own pending row, over the same token")
+                .isEqualTo(1);
+        assertThat(json(phone.get("/api/bank-pending")).toString()).doesNotContain("Their shop");
     }
 
     private record Theirs(UUID household, UUID account, UUID row) {}

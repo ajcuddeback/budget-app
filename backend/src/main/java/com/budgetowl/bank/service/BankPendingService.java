@@ -27,6 +27,14 @@ public class BankPendingService {
     /** Listed at most; the count covers all of them. */
     static final int LISTED = 50;
 
+    /**
+     * Whether a member may mark rows seen through {@code through}: from 1970-01-01 to the end of
+     * 9999-12-31. The web edge checks it so a request outside is a {@code 400}.
+     */
+    public static boolean isMarkable(Instant through) {
+        return MemberBankRowsSeen.isMarkable(through);
+    }
+
     private final MembershipService memberships;
     private final AccountRepository accounts;
     private final BankPendingStore pending;

@@ -268,8 +268,7 @@ final class SimpleFinParser {
             Set<String> seen = new HashSet<>();
             Set<String> seenPending = new HashSet<>();
             for (JsonNode row : list) {
-                JsonNode flag = row.path("pending");
-                if (flag.isBoolean() && flag.booleanValue()) {
+                if (isPending(row, latest)) {
                     readPending(row, currency.get(), latest, seenPending, pending);
                 } else {
                     read(row, currency.get(), latest, seen, rows, rejected);
@@ -372,6 +371,34 @@ final class SimpleFinParser {
         return PLAIN_QUANTITY.matcher(text).matches()
                 ? Optional.of(new BigDecimal(text))
                 : Optional.empty();
+    }
+
+    /**
+     * Whether a row is still pending at the bank (rule 18d, ADR-0087). {@code pending: true} says
+     * so. SimpleFIN's {@code pending} is optional and false when left out, so a row without it (or
+     * with null) is posted, as the protocol says, and is checked like any posted row. The one
+     * exception is the protocol's other sign of a pending row: no {@code posted} date (missing,
+     * null or 0) but a usable {@code transacted_at}. Such a row is pending, never listed as {@code
+     * BAD_DATE} for somebody to type by hand. A {@code pending} value that is not a boolean is
+     * never pending: {@link #read} lists it as {@code BAD_PENDING}.
+     */
+    private static boolean isPending(JsonNode row, Instant latest) {
+        JsonNode flag = row.path("pending");
+        if (flag.isBoolean() && flag.booleanValue()) {
+            return true;
+        }
+        boolean flagSaysPosted = flag.isMissingNode() || flag.isNull() || flag.isBoolean();
+        JsonNode posted = row.path("posted");
+        boolean noPostedDate =
+                posted.isMissingNode()
+                        || posted.isNull()
+                        || (posted.isIntegralNumber()
+                                && posted.canConvertToLong()
+                                && posted.longValue() == 0);
+        return row.isObject()
+                && flagSaysPosted
+                && noPostedDate
+                && instant(row.path("transacted_at"), latest).isPresent();
     }
 
     private static void read(

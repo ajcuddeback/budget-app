@@ -222,12 +222,22 @@ It uses your own SimpleFIN account, can only read, and your instance talks to Si
     a pending charge by hand. At most 200 per account. Every **successful** sync of a link replaces
     its set wholesale: a row that has posted is gone (and arrives as a posted row, written once, as
     usual); a row the bank dropped is gone. A row the same answer also sends as posted, or that was
-    already processed (rule 21), is never pending. Another currency clears the set (rule 18b). A
-    failed sync leaves it as it was. Unlink and disconnect delete it (the table cascades from the
+    already processed (rule 21), is never pending. Another currency clears the set (rule 18b), and
+    so do an account the answer leaves out (`MISSING`) and one over the row cap (rule 18c): nothing
+    then says what is pending now, so nothing old is shown as if it were. A sync that fails as a
+    whole leaves it as it was. Unlink and disconnect delete it (the table cascades from the
     link). **Pending rows never move a balance, a budget, What's left, a bill, a debt, a goal or a
     report**: nothing that adds up money reads the table. Rule 13 of `CLAUDE.md` and ADR-0045 are
     untouched, because no money has moved yet as far as Budget Owl records it. The account and card
     page show them (rule 33g), and *Why they differ* counts them (rule 32b).
+
+    **Which rows are pending.** SimpleFIN's `pending` flag is optional and false when left out, so:
+    `pending: true` is pending; a row with no flag, or `null`, or `false`, is **posted** and gets the
+    posted rows' checks (rule 18a), exactly as the protocol says. The one exception is the
+    protocol's other sign of a pending row: **no `posted` date** (missing, `null` or `0`) **but a
+    usable `transacted_at`**. That row is pending, dated by `transacted_at`, never listed as
+    `BAD_DATE` for somebody to type by hand. A row with neither date usable is still `BAD_DATE`,
+    and a flag that is not a boolean is still `BAD_PENDING` (rule 18).
 
 ### What a synced row does
 
@@ -756,7 +766,7 @@ household's id is `404`; a disallowed role is `403`.
 | `GET` | `/api/bank-matches` | open questions | any member |
 | `GET` | `/api/accounts/{id}/bank-gap` | why a linked account differs from the bank (rule 32b). Reads only; `404` when not linked or no bank balance in its currency | any member |
 | `GET` | `/api/bank-pending?accountId=` | pending rows at the bank, newest first, at most 50 (rule 18d). Reads only; another household's account `404` | any member |
-| `PUT` | `/api/bank-rows/seen` | `{through}`: the caller's own New mark moves forward (rule 33d). `204` | any member, a `VIEWER` included: it is their own place, not household data |
+| `PUT` | `/api/bank-rows/seen` | `{through}`: the caller's own New mark moves forward (rule 33d). `204`; a `through` before 1970-01-01 or after 9999-12-31 is `400` | any member, a `VIEWER` included: it is their own place, not household data |
 | `POST` | `/api/bank-matches/{id}/answer` | `SAME`, `NEW` or `SKIP`, with the match token from the list. `@Idempotent` | `OWNER`, `MEMBER` |
 | `GET` | `/api/bank-pairs` | what the matcher paired (notices), its questions, card payments waiting (rule 28c) | any member |
 | `POST` | `/api/bank-pairs/rows/{transactionId}/answer` | `{answer: PAIR \| NONE \| OUTSIDE, withTransactionId?}`. `@Idempotent` | `OWNER`, `MEMBER` |
@@ -1243,11 +1253,13 @@ The security tests are in the table under *Security considerations*. Also:
 - A held row changes no balance until answered; each answer's balance effect.
 - Pending, New, left out and quiet (#184): `SimpleFinParserTest` (pending kept apart, dated,
   checked, dropped not rejected, bounded, cleaned; posted rows unchanged; a bad pending value
-  rejected), `BankCheckTest` (quiet on a fixed clock, its 36-hour edge, never while failing) and
+  rejected; no flag is posted; no posted date with a `transacted_at` is pending, with neither a bad
+  date), `BankCheckTest` (quiet on a fixed clock, its 36-hour edge, never while failing) and
   `BankPendingIT` (replaced each sync, posted once with an empty set, never in a balance, another
-  currency, unlink and disconnect, `BAD_PENDING` stored, the gap with pending, the late row behind
+  currency, a missing account and the row cap clear it, unlink and disconnect, `BAD_PENDING` stored, the gap with pending, the late row behind
   the watermark written and New, the seen mark per member and capped at now, Same one never New,
-  left-out counts, a quiet bank that is not failing, another household, a viewer);
+  left-out counts, a quiet bank that is not failing, another household, a viewer; the seen mark's
+  range, its CSRF refusal, and both reads and the mark over a bearer token);
   `BankPendingUpgradeIT` upgrades demo-shaped data across V97.
 - No key, no connection, or the switch off: no outbound call (`BankSwitchIT`).
 - Migrations are tested on the demo fixtures; V84's backfill with and without a connection
