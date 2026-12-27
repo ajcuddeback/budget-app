@@ -186,7 +186,7 @@ export class NeedsYouStore {
   /** The newest bank check, where bank connections are in use; null otherwise. */
   readonly lastCheck = computed(() => newest(this.connections().map((one) => one.lastSyncAt)));
   /** The soonest next check, once the server sends one (an API gap until then). */
-  readonly nextCheck = computed(() => soonest(this.connections().map((one) => one.nextSyncAt)));
+  readonly nextCheck = computed(() => soonest(this.connections().map((one) => one.nextCheckAt)));
   readonly banksInUse = computed(() => this.connections().length > 0);
 
   constructor() {

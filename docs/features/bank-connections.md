@@ -1183,7 +1183,7 @@ dismiss and reviewed calls). Rows use `--positive-soft` check icons.
 **Everything else is handled** (recommendation 3). The page ends, and an empty page consists of, a
 `--surface-sunk` box: a check icon, *"Everything else is handled."*, *"Banks checked today at 6:00
 AM."* (the newest `lastSyncAt` of `GET /api/bank-connections`) and, once the server sends it,
-*"Next check around 12:00 PM."* (`nextSyncAt`, an API gap). Without bank connections the bank lines
+*"Next check around 12:00 PM."* (`nextCheckAt`, #174). Without bank connections the bank lines
 are left out.
 
 **The count.** The sidebar, the app bar's inbox and More show the number of open questions: kinds 1
@@ -1206,7 +1206,7 @@ shown where bank connections are in use, as today's More entry is.
   *Paused* (`--warning-soft`, with `suspendReason`'s existing words), *Can't reach the bank*
   (`--negative-soft`, with `lastFailure`). Then a fact grid, one fact a cell:
   *Last checked* · *"Today, 6:00 AM"* (`lastSyncAt`); *Next check* · *"Around 12:00 PM"* once
-  `nextSyncAt` exists, else *"About every 6 hours"* (rule 13); *Your bank's own data* · *"As of Aug 20"*
+  `nextCheckAt` is set, else *"About every 6 hours"* (rule 13); *Your bank's own data* · *"As of Aug 20"*
   (the newest link `balanceAsOf`) and *"Banks often lag a day."* Buttons: **Check now** (`POST
   /{id}/sync`; disabled with `syncNowBlockedReason`'s words and `syncNowAllowedAt`) and
   **Disconnect** (outlined `--negative`, confirms first).
@@ -1262,8 +1262,8 @@ with every kind and empty; Banks. User guide: *answer-bank-questions*, *sync-you
 - **Bill suggestions**: *Add as a bill* opens Bills with the suggestion's form filled
   (`/bills?suggest=`); *I have this bill* links it; *Not a bill* dismisses it, with Undo.
 - **Uncategorised** is one line with a count; *Sort them* opens Transactions filtered to them.
-- **Next bank check** shows once the server sends `nextSyncAt`; until then the footer shows the
-  last check only. `GET /api/needs-you/summary` is not built: the client composes the count.
+- **Next bank check** is the soonest connection's `nextCheckAt`, which the server already sends;
+  with none scheduled the footer shows the last check only. `GET /api/needs-you/summary` is not built: the client composes the count.
 - **Phone, as built.** *Needs you* is `lib/features/needs_you/`, a More entry at `/more/needs-you`;
   the shell reads the count from `needsYouCountProvider` (sign-out empties every read, so it drops
   to zero). Home's card is the same `NeedsYouList` with `limit: 3`. The existing bill, *Same one?*

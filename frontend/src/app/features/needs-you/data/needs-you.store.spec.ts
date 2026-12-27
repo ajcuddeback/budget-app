@@ -302,8 +302,8 @@ describe('NeedsYouStore', () => {
       const { store } = await loaded(
         needsYouRoutes({
           '/api/bank-connections': pageOf([
-            { lastSyncAt: '2026-11-20T06:00:00Z', nextSyncAt: '2026-11-20T18:00:00Z' },
-            { lastSyncAt: '2026-11-20T07:00:00Z', nextSyncAt: '2026-11-20T12:00:00Z' },
+            { lastSyncAt: '2026-11-20T06:00:00Z', nextCheckAt: '2026-11-20T18:00:00Z' },
+            { lastSyncAt: '2026-11-20T07:00:00Z', nextCheckAt: '2026-11-20T12:00:00Z' },
             { lastSyncAt: null },
           ]),
         }),

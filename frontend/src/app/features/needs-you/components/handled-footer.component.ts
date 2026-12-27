@@ -61,7 +61,7 @@ export class HandledFooterComponent {
 
   /** The newest `lastSyncAt`; null where bank connections are not in use. */
   readonly lastCheck = input<string | null>(null);
-  /** The soonest `nextSyncAt`; null until the server sends one. */
+  /** The soonest `nextCheckAt`; null when none is scheduled, or from an older server. */
   readonly nextCheck = input<string | null>(null);
   /** Home's footer: one short line each, no box. */
   readonly short = input(false);

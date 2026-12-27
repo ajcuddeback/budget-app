@@ -285,7 +285,7 @@ where the endpoint has one. After an answer that moves money, the hero and Comin
 **Footer: "Everything else is handled."** (recommendation 3). Under the cards, or alone when there
 are none: a check icon and *"Everything else is handled."*, then *"Banks checked 6:00 AM"* from the
 newest `lastSyncAt` of `GET /api/bank-connections`, and *"Next check around 12:00 PM"* once the
-server sends `nextSyncAt` (API gap). Left out entirely where bank connections are not in use.
+server sends `nextCheckAt` (#174). Left out entirely where bank connections are not in use.
 
 `VIEWER`: the cards, figures and footer, no answer buttons; *Sort them* stays (it only opens a page).
 
@@ -391,8 +391,8 @@ and *see-whats-left-this-month* are recaptured.
   answer lands, the hero and Coming up read again.
 - **First run** is *every account archived, or none*. The setup line (*"2 of 3 set up"*) shows until
   the three reads say done.
-- **Next bank check.** The server does not send `nextSyncAt` yet; the footer shows only the last
-  check until it does (the field is read when present).
+- **Next bank check** is the soonest connection's `nextCheckAt` (#174, already sent). With none
+  scheduled, or from an older server, the footer shows only the last check.
 - **Phone, as built.** `lib/features/home/`. Same cards and order: hero (`HeroCard`), set-up line,
   check-in line, matched line, *Needs you* cut to three with *See all* (`/more/needs-you`), Coming up
   (bills and paychecks, overdue first, five at most; a failed paycheck read leaves the bills),

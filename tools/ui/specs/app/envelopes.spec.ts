@@ -248,11 +248,15 @@ test.describe('envelopes that repeat every month', () => {
     ui.noErrors();
   });
 
-  test('Home opens the same quick action', async ({ page, ui }) => {
+  test('Home leaves the quick action to Budget, one tap away', async ({ page, ui }) => {
+    // Phase 2 took "Add to this month" off Home's Envelopes card: its All link opens Budget.
     await page.goto('/home');
-    await page.getByRole('link', { name: 'Add envelope to this month' }).click();
+    const card = page.getByRole('region', { name: 'Envelopes', exact: true });
+    await expect(card.getByRole('link', { name: 'Add envelope to this month' })).toHaveCount(0);
+    await card.getByRole('link', { name: /^All/ }).click();
+    await expect(page).toHaveURL(/\/budget/);
+    await page.getByRole('button', { name: 'Add envelope to this month' }).click();
 
-    await expect(page).toHaveURL(/\/budget\?add=this-month$/);
     await expect(
       page.getByRole('dialog').getByRole('heading', { name: 'Add an envelope to August 2026' }),
     ).toBeVisible();
