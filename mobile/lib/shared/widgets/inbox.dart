@@ -27,6 +27,7 @@ class InboxItem extends StatelessWidget {
     this.detail,
     this.amount,
     this.leading,
+    this.top,
     this.actions = const [],
     this.note,
     this.child,
@@ -39,6 +40,9 @@ class InboxItem extends StatelessWidget {
   /// The figure the question is about, already formatted: *"$184.60"*.
   final String? amount;
   final Widget? leading;
+
+  /// Above the question, a status chip the web puts first: *"Kept by hand · Gym"*.
+  final Widget? top;
   final List<InboxAction> actions;
 
   /// What the primary answer moves, in one line: *"'It's paid' takes $118.00 from Checking."*
@@ -61,6 +65,7 @@ class InboxItem extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: SpaceTokens.s3,
           children: [
+            ?top,
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: SpaceTokens.s3,
