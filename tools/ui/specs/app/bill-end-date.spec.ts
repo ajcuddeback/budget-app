@@ -158,6 +158,7 @@ for (const theme of ['light', 'dark'] as const) {
       await page.clock.setFixedTime(FROZEN);
       await page.goto('/planner/scn-0001');
 
+      await page.getByText(/^Every figure for /).click();
       await page.getByRole('button', { name: 'Edit Phone' }).click();
       await dialog(page).getByLabel('Amount', { exact: true }).fill('140');
       await dialog(page).getByLabel('Amount applies from').fill('2027-03-01');
