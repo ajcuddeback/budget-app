@@ -13082,5 +13082,653 @@
       "code" : "not-authenticated",
       "correlationId" : "fixture-correlation"
     }
+  }, {
+    "state" : "household",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&from=2026-08-01&to=2026-08-31",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "pageTotal" : null,
+      "pageTotalCurrency" : null,
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
+    }
+  }, {
+    "state" : "household",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&uncategorised=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "pageTotal" : null,
+      "pageTotalCurrency" : null,
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
+    }
+  }, {
+    "state" : "household",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&from=2026-08-01&to=2026-08-31",
+    "auth" : "member",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "pageTotal" : null,
+      "pageTotalCurrency" : null,
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
+    }
+  }, {
+    "state" : "household",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&uncategorised=true",
+    "auth" : "member",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "pageTotal" : null,
+      "pageTotalCurrency" : null,
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
+    }
+  }, {
+    "state" : "household",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&from=2026-08-01&to=2026-08-31",
+    "auth" : "viewer",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "pageTotal" : null,
+      "pageTotalCurrency" : null,
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
+    }
+  }, {
+    "state" : "household",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&uncategorised=true",
+    "auth" : "viewer",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "pageTotal" : null,
+      "pageTotalCurrency" : null,
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
+    }
+  }, {
+    "state" : "zone-from-device",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&from=2026-08-01&to=2026-08-31",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "pageTotal" : null,
+      "pageTotalCurrency" : null,
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
+    }
+  }, {
+    "state" : "zone-from-device",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&uncategorised=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "pageTotal" : null,
+      "pageTotalCurrency" : null,
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
+    }
+  }, {
+    "state" : "zone-picked",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&from=2026-08-01&to=2026-08-31",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "pageTotal" : null,
+      "pageTotalCurrency" : null,
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
+    }
+  }, {
+    "state" : "zone-picked",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&uncategorised=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "pageTotal" : null,
+      "pageTotalCurrency" : null,
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
+    }
+  }, {
+    "state" : "health-attention",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&from=2026-08-01&to=2026-08-31",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "pageTotal" : null,
+      "pageTotalCurrency" : null,
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
+    }
+  }, {
+    "state" : "health-attention",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&uncategorised=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "pageTotal" : null,
+      "pageTotalCurrency" : null,
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
+    }
+  }, {
+    "state" : "health-none",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&from=2026-08-01&to=2026-08-31",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "pageTotal" : null,
+      "pageTotalCurrency" : null,
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
+    }
+  }, {
+    "state" : "health-none",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&uncategorised=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "pageTotal" : null,
+      "pageTotalCurrency" : null,
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
+    }
+  }, {
+    "state" : "health-failed",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&from=2026-08-01&to=2026-08-31",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "pageTotal" : null,
+      "pageTotalCurrency" : null,
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
+    }
+  }, {
+    "state" : "health-failed",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&uncategorised=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "pageTotal" : null,
+      "pageTotalCurrency" : null,
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
+    }
+  }, {
+    "state" : "renamed",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&from=2026-08-01&to=2026-08-31",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "pageTotal" : null,
+      "pageTotalCurrency" : null,
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
+    }
+  }, {
+    "state" : "renamed",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&uncategorised=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "pageTotal" : null,
+      "pageTotalCurrency" : null,
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
+    }
+  }, {
+    "state" : "prefs-saved",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&from=2026-08-01&to=2026-08-31",
+    "auth" : "viewer",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "pageTotal" : null,
+      "pageTotalCurrency" : null,
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
+    }
+  }, {
+    "state" : "prefs-saved",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&uncategorised=true",
+    "auth" : "viewer",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "pageTotal" : null,
+      "pageTotalCurrency" : null,
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
+    }
+  }, {
+    "state" : "calendar-on",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&from=2026-08-01&to=2026-08-31",
+    "auth" : "viewer",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "pageTotal" : null,
+      "pageTotalCurrency" : null,
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
+    }
+  }, {
+    "state" : "calendar-on",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&uncategorised=true",
+    "auth" : "viewer",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "pageTotal" : null,
+      "pageTotalCurrency" : null,
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
+    }
+  }, {
+    "state" : "calendar-made",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&from=2026-08-01&to=2026-08-31",
+    "auth" : "viewer",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "pageTotal" : null,
+      "pageTotalCurrency" : null,
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
+    }
+  }, {
+    "state" : "calendar-made",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&uncategorised=true",
+    "auth" : "viewer",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "pageTotal" : null,
+      "pageTotalCurrency" : null,
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
+    }
+  }, {
+    "state" : "grace-owner",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&from=2026-08-01&to=2026-08-31",
+    "auth" : "member",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "pageTotal" : null,
+      "pageTotalCurrency" : null,
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
+    }
+  }, {
+    "state" : "grace-owner",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&uncategorised=true",
+    "auth" : "member",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "pageTotal" : null,
+      "pageTotalCurrency" : null,
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
+    }
+  }, {
+    "state" : "grace-demoted",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&from=2026-08-01&to=2026-08-31",
+    "auth" : "member",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "pageTotal" : null,
+      "pageTotalCurrency" : null,
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
+    }
+  }, {
+    "state" : "grace-demoted",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&uncategorised=true",
+    "auth" : "member",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "pageTotal" : null,
+      "pageTotalCurrency" : null,
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
+    }
+  }, {
+    "state" : "oidc-on",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&from=2026-08-01&to=2026-08-31",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "pageTotal" : null,
+      "pageTotalCurrency" : null,
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
+    }
+  }, {
+    "state" : "oidc-on",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&uncategorised=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "pageTotal" : null,
+      "pageTotalCurrency" : null,
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
+    }
+  }, {
+    "state" : "admin-stale",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&from=2026-08-01&to=2026-08-31",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "pageTotal" : null,
+      "pageTotalCurrency" : null,
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
+    }
+  }, {
+    "state" : "admin-stale",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&uncategorised=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "pageTotal" : null,
+      "pageTotalCurrency" : null,
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
+    }
+  }, {
+    "state" : "oidc-proven",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&from=2026-08-01&to=2026-08-31",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "pageTotal" : null,
+      "pageTotalCurrency" : null,
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
+    }
+  }, {
+    "state" : "oidc-proven",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&uncategorised=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "pageTotal" : null,
+      "pageTotalCurrency" : null,
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
+    }
+  }, {
+    "state" : "proof-withdrawn",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&from=2026-08-01&to=2026-08-31",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "pageTotal" : null,
+      "pageTotalCurrency" : null,
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
+    }
+  }, {
+    "state" : "proof-withdrawn",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&uncategorised=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "pageTotal" : null,
+      "pageTotalCurrency" : null,
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
+    }
   } ]
 }

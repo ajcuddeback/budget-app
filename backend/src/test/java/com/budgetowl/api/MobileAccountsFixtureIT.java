@@ -232,6 +232,7 @@ class MobileAccountsFixtureIT extends ApiTestBase {
 
         record.in("card");
         readCard(record, you, card);
+        DemoFixtureIT.readTheRedesignedLedger(record, you);
 
         record.in("card-viewer");
         readCard(record, viewer, card);
@@ -704,6 +705,7 @@ class MobileAccountsFixtureIT extends ApiTestBase {
         List<UUID> open = logs.subList(0, 2);
         record.in("money-flow");
         readEnvelopes(record, you, open);
+        DemoFixtureIT.readTheRedesignedLedger(record, you);
 
         ApiResponse paidWith =
                 record.sendThen(
@@ -716,6 +718,7 @@ class MobileAccountsFixtureIT extends ApiTestBase {
         name(stable);
         record.in("paid-with");
         readEnvelopes(record, you, open);
+        DemoFixtureIT.readTheRedesignedLedger(record, you);
         record.send(you, "GET", "/api/transactions/" + paidWith.stringField("transactionId"), null);
         record.send(
                 you,
@@ -731,6 +734,7 @@ class MobileAccountsFixtureIT extends ApiTestBase {
                 "{\"transactionId\":\"%s\"}".formatted(kitchen));
         record.in("put-in");
         readEnvelopes(record, you, open);
+        DemoFixtureIT.readTheRedesignedLedger(record, you);
         // A month with no Eating Out envelope: the date change is refused and nothing moves.
         record.send(
                 you,

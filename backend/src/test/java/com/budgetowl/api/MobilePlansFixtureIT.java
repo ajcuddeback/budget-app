@@ -128,6 +128,7 @@ class MobilePlansFixtureIT extends ApiTestBase {
 
         record.in("plans");
         readHome(record, owner);
+        DemoFixtureIT.readTheRedesignedLedger(record, owner);
         readBills(record, owner, PERIOD);
         readBills(record, owner, "2026-07");
         readBills(record, owner, "2026-09");
@@ -347,6 +348,7 @@ class MobilePlansFixtureIT extends ApiTestBase {
                 "GET",
                 DemoFixtureIT.LEDGER + "&accountId=" + everyday + "&from=" + TODAY + "&to=" + TODAY,
                 null);
+        DemoFixtureIT.readTheRedesignedLedger(record, owner);
         billsStep(
                 record,
                 owner,

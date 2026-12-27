@@ -1781,6 +1781,18 @@ class DemoFixtureIT extends ApiTestBase {
     /** The ledger as the app asks for it: first page, the web's page size. */
     static final String LEDGER = "/api/transactions?page=0&size=50";
 
+    /** The month the phone's ledger opens on, on the demo day (transactions.md, Redesign (A)). */
+    static final String LEDGER_MONTH = "&from=2026-08-01&to=2026-08-31";
+
+    /**
+     * The redesigned ledger's first two reads: the whole month, and the Needs a category queue it
+     * counts on its own. Recorded in every state the phone opens the ledger in.
+     */
+    static void readTheRedesignedLedger(MobileRecorder record, Caller who) {
+        record.send(who, "GET", LEDGER + LEDGER_MONTH, null);
+        record.send(who, "GET", LEDGER + "&uncategorised=true", null);
+    }
+
     static final String ACCOUNTS = "/api/accounts?includeArchived=true&page=0&size=200";
 
     static final String CATEGORIES = "/api/categories?includeArchived=true&page=0&size=200";
@@ -2338,6 +2350,7 @@ class DemoFixtureIT extends ApiTestBase {
         record.send(owner, "GET", ACCOUNTS, null);
         record.send(owner, "GET", CATEGORIES, null);
         record.send(owner, "GET", LEDGER, null);
+        readTheRedesignedLedger(record, owner);
         readHomeOnTheDemoDay(record, owner, clock);
         Map<UUID, String> stable = new LinkedHashMap<>();
         stable.put(seededCategoryId("Groceries"), "cat-0006");
@@ -2389,6 +2402,7 @@ class DemoFixtureIT extends ApiTestBase {
         record.send(member, "GET", ACCOUNTS, null);
         record.send(member, "GET", CATEGORIES, null);
         record.send(member, "GET", LEDGER, null);
+        readTheRedesignedLedger(record, member);
         readHomeOnTheDemoDay(record, member, clock);
 
         compareOrWrite(
@@ -2442,6 +2456,9 @@ class DemoFixtureIT extends ApiTestBase {
         record.send(who, "GET", CATEGORIES, null);
         record.send(who, "GET", LEDGER, null);
         record.send(who, "GET", LEDGER + "&accountId=" + demo.account("acc-0001"), null);
+        record.send(
+                who, "GET", LEDGER + "&accountId=" + demo.account("acc-0001") + LEDGER_MONTH, null);
+        readTheRedesignedLedger(record, who);
         readHomeOnTheDemoDay(record, who, clock);
         // The Move money sheet reads which accounts carry a debt, for its note.
         record.send(who, "GET", "/api/debts?includeArchived=false", null);

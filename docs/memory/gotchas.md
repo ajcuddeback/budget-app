@@ -1820,3 +1820,15 @@ theme style drew at the base weight, and nobody saw it: the bolds were simply mi
 `typeface()` now sets the weight with `FontWeight(weight)` only and keeps variations for the axes a
 weight cannot reach (Fraunces' `SOFT`, `WONK`, `opsz`). Also: the Nunito file's default instance is
 ExtraLight (200), so a style with no weight at all is 400 only because `FontWeight` defaults to it.
+
+## Regenerating phone fixtures reshuffles rows that share a date
+
+(2026-12-27, phase 3 of the warm redesign.) `-Dfixtures.write=true` rewrites every exchange, and the
+ledger's order for rows on the same `date` is not stable between runs, so a regeneration that only
+adds two reads shows tens of thousands of changed lines and reorders rows other tests may expect.
+For an additive change, keep the committed file and append only the new exchanges, printed the way
+Jackson prints them (`"key" : value`, arrays inline as `[ {`, non-ASCII escaped as `\uXXXX` in a file
+that is all ASCII). Check that the printer reproduces the committed file byte for byte first. Also:
+a recorder that reads "today" must use `DEMO_TODAY`, never `clock.instant()`. Some fixture ITs
+follow real time, so their month comes out as the month the run happened in. Testcontainers needs a
+running Docker daemon; in a cloud session, start `dockerd` first. *Added 2026-12-27.*

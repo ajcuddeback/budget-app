@@ -417,6 +417,7 @@ class MobileHouseholdFixtureIT extends ApiTestBase {
         record.send(who, "GET", ACCOUNTS, null);
         record.send(who, "GET", CATEGORIES, null);
         record.send(who, "GET", LEDGER, null);
+        DemoFixtureIT.readTheRedesignedLedger(record, who);
         DemoFixtureIT.readHomeOnTheDemoDay(record, who, clock);
     }
 
