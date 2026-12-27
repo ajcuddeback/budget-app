@@ -196,9 +196,11 @@ cannot live only there. So:
   `admin_audit_events` (V99), written in the same transaction as the change: id, `occurred_at`, the
   actor's user id, the action, and a small JSON detail built by PostgreSQL from bound values (an
   area and a level, a number of days, a format and a row count — never a filter, a search term or a
-  secret). A trigger makes it append-only for every role: no update, and no delete of a row written
-  less than 365 days ago; only the table's owner could drop the trigger, and the application never
-  connects as the owner (ADR-0030). The log's retention never touches it; the purge removes it at
+  secret). Triggers make it append-only for any role but the owner: no update, and no delete of a
+  row written less than 365 days ago, with `created_at` always the database's clock at insert, so
+  no row can be backdated; only the table's owner could drop or switch off the triggers, and the
+  application never connects as the owner and cannot `TRUNCATE` (ADR-0030,
+  `ApplicationRoleRestrictionsIT`). The log's retention never touches it; the purge removes it at
   365 days.
 - **On the page.** The newest ten are in the settings response (`changes`) and listed as "Changes to
   logging" (who, what, when) on the web and the phone.

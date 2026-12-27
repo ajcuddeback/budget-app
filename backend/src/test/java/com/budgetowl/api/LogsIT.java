@@ -683,6 +683,34 @@ class LogsIT extends ApiTestBase {
     }
 
     @Test
+    void anybody_but_the_administrator_is_refused_403_even_while_a_download_runs() {
+        Household household = seedHousehold();
+        LogExportGate.Pass running = exports.tryEnter().orElseThrow();
+        ApiResponse member;
+        ApiResponse viewer;
+        try {
+            member = household.member().get("/api/admin/logs/export");
+            viewer = household.viewer().get("/api/admin/logs/export");
+        } finally {
+            running.close();
+        }
+
+        assertThat(member.status()).isEqualTo(403);
+        assertThat(member.stringField("code")).isEqualTo("not-instance-admin");
+        assertThat(viewer.status()).isEqualTo(403);
+    }
+
+    @Test
+    void anybody_but_the_administrator_never_takes_the_pass() {
+        Household household = seedHousehold();
+
+        assertThat(household.member().get("/api/admin/logs/export").status()).isEqualTo(403);
+
+        // Had the refused request taken the pass, the administrator's would now be 409.
+        assertThat(household.owner().get("/api/admin/logs/export").status()).isEqualTo(200);
+    }
+
+    @Test
     void a_phone_downloads_the_log_streamed_whole_as_text_and_as_json() {
         seedHousehold();
         ApiClient adminPhone = mobile(OWNER_EMAIL, OWNER_SECRET, "Ada's phone");

@@ -73,6 +73,15 @@ public class LogViewService {
     }
 
     /**
+     * The instance administrator, or {@code 403 not-instance-admin}. The download asks this before
+     * it takes the one-at-a-time pass, so nobody else can hold the pass or learn it is held.
+     */
+    @Transactional(readOnly = true)
+    public void requireAdministrator(UUID actorId) {
+        administrator.requireAdministrator(actorId);
+    }
+
+    /**
      * Starts a download: checks the administrator, counts what it will hold, and records it, as a
      * row in {@code admin_audit_events} and a line on the audit trail. The fact and the size, never
      * the filters: a search term is the administrator's own text. {@link #streamExport} then writes

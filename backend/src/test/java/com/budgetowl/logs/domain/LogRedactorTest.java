@@ -222,6 +222,12 @@ class LogRedactorTest {
             "bank sync link done runId=0f9c2d1e-aaaa-bbbb-cccc-111122223333 fetched=12 written=10"
                     + " skipped=2 held=0 rejected=0",
             "log purge done retentionDays=14 expired=10 overCap=0 maxRows=200000",
+            // The audit trail's token lines (AuthTokenService): a token's row id, not the token.
+            "bearer token issued userId=0f9c2d1e-aaaa-bbbb-cccc-111122223333"
+                    + " tokenId=3f2504e0-4f89-11d3-9a0c-0305e82c3301 ip=127.0.0.1",
+            "bearer token revoked userId=0f9c2d1e-aaaa-bbbb-cccc-111122223333"
+                    + " tokenId=3f2504e0-4f89-11d3-9a0c-0305e82c3301 transport=BEARER",
+            "device revoked userId=0f9c2d1e-aaaa-bbbb-cccc-111122223333 kind=BEARER",
         };
         for (String line : lines) {
             assertThat(LogRedactor.redact(line)).isEqualTo(line);
@@ -411,5 +417,26 @@ class LogRedactorTest {
     void a_long_word_before_a_separator_is_still_read_by_its_end() {
         assertThat(LogRedactor.redact("x".repeat(200) + "password=hunter2"))
                 .doesNotContain("hunter2");
+    }
+
+    @Test
+    void only_a_row_id_with_a_uuid_value_is_kept_never_a_session_or_a_token_itself() {
+        String uuid = "3f2504e0-4f89-11d3-9a0c-0305e82c3301";
+
+        assertThat(LogRedactor.redact("tokenId=" + uuid)).isEqualTo("tokenId=" + uuid);
+        assertThat(LogRedactor.redact("sessionId=" + uuid)).doesNotContain(uuid);
+        assertThat(LogRedactor.redact("BUDGETOWL_SESSION=" + uuid)).doesNotContain(uuid);
+        assertThat(LogRedactor.redact("tokenId=abc123secretvalue")).doesNotContain("abc123");
+        assertThat(LogRedactor.redact("tokenId=" + uuid + "extra")).doesNotContain(uuid);
+        assertThat(LogRedactor.redact("token=" + uuid)).doesNotContain(uuid);
+    }
+
+    @Test
+    void the_word_after_bearer_is_kept_unless_it_looks_like_a_credential() {
+        assertThat(LogRedactor.redact("bearer token issued")).isEqualTo("bearer token issued");
+        assertThat(LogRedactor.redact("Bearer Zm9vYmFyYmF6cXV4cXV1eHF1dXo"))
+                .isEqualTo("Bearer [redacted]");
+        assertThat(LogRedactor.redact("Bearer abcdefghijklmnopqrstuvwxyz"))
+                .isEqualTo("Bearer [redacted]");
     }
 }

@@ -52,8 +52,9 @@ public class BearerTokenAuthenticationFilter extends OncePerRequestFilter {
      * StreamingResponseBody}, logs.md). That dispatch runs the whole security chain again, and a
      * bearer request's context is in no session, so without this the continuation was refused as
      * unauthenticated after the body had started and the phone's download was cut off. Nothing is
-     * waved through instead: the token is looked up again, as on any request, so one revoked in the
-     * meantime is refused here too.
+     * waved through instead: the continuation is authenticated the same way as any request, by
+     * looking the token up again. That check comes after the body: a token revoked meanwhile fails
+     * the continuation, but does not interrupt a body already written.
      */
     @Override
     protected boolean shouldNotFilterAsyncDispatch() {

@@ -87,6 +87,26 @@ public final class LogRedactor {
             Pattern.compile("(?i)(?:^|[_.-])(?:pin|otp|cvv|cvc|pass)$");
 
     /**
+     * A row id the audit trail names, {@code tokenId=<uuid>}: a key ending in {@code Id} whose
+     * value is exactly a UUID. A token's or a device's row id is not the credential, and the audit
+     * trail needs it. Checked before {@link #REDACTED_KEY}, so {@code tokenId} is not read as a
+     * token.
+     */
+    private static final Pattern ID_KEY = Pattern.compile("[A-Za-z0-9_.-]{0,78}Id");
+
+    /**
+     * Never kept by the id allowance, even with a UUID value: a Spring Session id <em>is</em> a
+     * UUID, and is the cookie's credential.
+     */
+    private static final Pattern NEVER_AN_ID =
+            Pattern.compile("(?i)session|secret|password|credential|csrf|xsrf|remember");
+
+    private static final Pattern UUID_VALUE =
+            Pattern.compile(
+                    "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
+                            + "(?![A-Za-z0-9_-])");
+
+    /**
      * Before the {@code key=value} scan, so a whole line or a bracketed value has gone before a key
      * in it could leave part. The URL rule runs before the email rule (below), so {@code
      * https://user:pass@host} loses its user-info rather than being read as an address.
@@ -112,8 +132,14 @@ public final class LogRedactor {
                                             + "|x-xsrf-token|x-csrf-token)(\"?\\s{0,4}[:=]\\s{0,4})"
                                             + "[^\\r\\n]{1,4000}"),
                             "$1$2" + REDACTED),
+                    // A bearer credential: one with a digit or a symbol in it, or 20 letters or
+                    // more. Not the plain word after "bearer" in "bearer token issued", the audit
+                    // trail's own line.
                     new Rule(
-                            Pattern.compile("(?i)\\bbearer\\s{1,4}[A-Za-z0-9._~+/=-]{1,4000}"),
+                            Pattern.compile(
+                                    "(?i)\\bbearer\\s{1,4}"
+                                            + "(?=[A-Za-z]{0,4000}[0-9._~+/=-]|[A-Za-z]{20})"
+                                            + "[A-Za-z0-9._~+/=-]{1,4000}"),
                             "Bearer " + REDACTED),
                     // Basic credentials outside a header, as a URL-encoded value can print them.
                     new Rule(
@@ -241,10 +267,11 @@ public final class LogRedactor {
                 keyStart--;
             }
             from = separator.end();
-            if (keyStart == keyEnd
-                    || from >= text.length()
-                    || text.startsWith(REDACTED, from)
-                    || !redactable(text.substring(keyStart, keyEnd))) {
+            if (keyStart == keyEnd || from >= text.length() || text.startsWith(REDACTED, from)) {
+                continue;
+            }
+            String key = text.substring(keyStart, keyEnd);
+            if (isRowId(key, text, from) || !redactable(key)) {
                 continue;
             }
             value.region(from, text.length());
@@ -278,6 +305,13 @@ public final class LogRedactor {
                 || c == '_'
                 || c == '.'
                 || c == '-';
+    }
+
+    /** {@code tokenId=<uuid>}: a row id, kept; see {@link #ID_KEY}. */
+    private static boolean isRowId(String key, String text, int valueStart) {
+        return ID_KEY.matcher(key).matches()
+                && !NEVER_AN_ID.matcher(key).find()
+                && UUID_VALUE.matcher(text).region(valueStart, text.length()).lookingAt();
     }
 
     private static boolean redactable(String key) {
