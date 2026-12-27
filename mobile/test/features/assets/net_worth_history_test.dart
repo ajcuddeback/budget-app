@@ -161,13 +161,21 @@ void main() {
       expect(find.text(startSaid), findsOneWidget);
       expect(find.byType(MonthsLineChart), findsOneWidget);
       // The year is the range shown first.
-      final chips = tester.widgetList<ChoiceChip>(find.byType(ChoiceChip)).toList();
+      // The range's chips, not the place's tab strip above the page.
+      final chips = tester
+          .widgetList<ChoiceChip>(
+            find.descendant(
+              of: find.byType(NetWorthScreen, skipOffstage: false),
+              matching: find.byType(ChoiceChip, skipOffstage: false),
+            ),
+          )
+          .toList();
       expect([for (final c in chips) (c.label as Text).data], ['3 months', 'Year', 'All']);
       expect([for (final c in chips) c.selected], [false, true, false]);
       // The parts: the server's figures, what is owed as the minus it takes off.
       expect(find.text('In your accounts', skipOffstage: false), findsOneWidget);
       expect(here(r'$2,340.00'), findsOneWidget);
-      expect(find.text('Things you own', skipOffstage: false), findsOneWidget);
+      expect(here('Things you own'), findsOneWidget);
       expect(find.text(r'$26,211.58', skipOffstage: false), findsOneWidget);
       expect(find.text('1 vehicle, 1 metal and 1 other', skipOffstage: false), findsOneWidget);
       expect(find.text('What you owe', skipOffstage: false), findsOneWidget);
@@ -196,7 +204,7 @@ void main() {
 
     testWidgets('opens each part', (tester) async {
       await open(tester, history: historyShape());
-      await tapVisible(tester, find.text('Things you own', skipOffstage: false));
+      await tapVisible(tester, here('Things you own'));
       expect(find.text('Home and vehicles', skipOffstage: false), findsOneWidget);
     });
 
@@ -249,7 +257,7 @@ void main() {
       expect(find.text(r'$2,071.58'), findsOneWidget);
       expect(find.byType(MonthsLineChart, skipOffstage: false), findsNothing);
       expect(find.text('Try again', skipOffstage: false), findsNothing);
-      expect(find.text('Things you own', skipOffstage: false), findsOneWidget);
+      expect(here('Things you own'), findsOneWidget);
       expect(server.historyRanges, isEmpty);
     });
 
@@ -277,7 +285,7 @@ void main() {
       final server = await open(tester, history: historyShape(), who: 'viewer', state: 'viewer');
 
       expect(find.text(startSaid), findsOneWidget);
-      expect(find.text('Things you own', skipOffstage: false), findsOneWidget);
+      expect(here('Things you own'), findsOneWidget);
       expect(server.authorizations.last, 'Bearer fixture-token-viewer');
       expect(server.served.where((s) => !s.startsWith('GET ')), isEmpty);
     });
