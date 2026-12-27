@@ -48,3 +48,9 @@ regenerated from the merged code and read.
 
 **For the owner:** labels are one name per place on both clients, so the phone's More says
 *Check-in* and *What if…* where the mockup said *Weekly check-in* and *What if… planner*.
+
+**Room for 0.8.2** (`redesign-a.md`, *0.8.2 additions*): the shell adds nothing to Accounts' or
+Transactions' own pages, and a new Admin page such as Logs (`/admin/logs`, `/more/admin/logs`)
+already counts as Settings in both clients' place model, so it opens with Settings marked. The
+web's jump bar lists Settings pages by hand (`PAGES` in `jump-bar.component.ts`): add Logs there
+when it lands.
