@@ -291,7 +291,8 @@ class BankPendingIT extends BankTestBase {
         JsonNode onlyNew =
                 json(home.owner().get("/api/transactions?newFromBank=true&accountId=" + account));
         assertThat(onlyNew.path("totalElements").asInt()).isEqualTo(2);
-        assertThat(Instant.parse(onlyNew.path("newFromBankSince").asString())).isEqualTo(newest);
+        assertThat(onlyNew.path("content").valueStream().map(row -> row.path("newFromBank")))
+                .allMatch(JsonNode::asBoolean);
     }
 
     @Test

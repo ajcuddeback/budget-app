@@ -523,10 +523,7 @@ export async function mockBank(page: Page, options: BankOptions = {}): Promise<B
           : row,
       );
       const only = url.searchParams.get('newFromBank') === 'true';
-      return json(route, 200, {
-        ...paged(only ? rows.filter((row) => 'newFromBank' in row) : rows),
-        ...(fresh ? { newFromBankSince: '2026-08-19T20:00:00Z' } : {}),
-      });
+      return json(route, 200, paged(only ? rows.filter((row) => 'newFromBank' in row) : rows));
     }
     if (fresh && at === 'GET /api/bank-pending') {
       calls.push({ method, path });

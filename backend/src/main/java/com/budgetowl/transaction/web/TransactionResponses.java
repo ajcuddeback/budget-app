@@ -477,8 +477,7 @@ public final class TransactionResponses {
             long totalElements,
             int totalPages,
             BigDecimal tagTotal,
-            String tagTotalCurrency,
-            Instant newFromBankSince) {
+            String tagTotalCurrency) {
 
         /**
          * Redacted, like every other DTO in this slice. A generated {@code toString} would print

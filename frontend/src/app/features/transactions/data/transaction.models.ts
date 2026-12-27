@@ -269,8 +269,6 @@ export interface Ledger {
    */
   tagTotal?: string | null;
   tagTotalCurrency?: string | null;
-  /** Since when a synced row counts as New to the caller (#184). Absent from an older server. */
-  newFromBankSince?: string | null;
   page: number;
   size: number;
   totalElements: number;

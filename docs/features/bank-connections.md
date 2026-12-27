@@ -583,7 +583,9 @@ on `POST /api/transfers`.
     was there when they joined). Transactions moves it forward once it has shown New rows
     (`PUT /api/bank-rows/seen` with the newest one's `createdAt`); it never moves back, nor past the
     server's now. A row adopted by *Same one* was typed by a person, so it is never New. The
-    ledger takes `?newFromBank=true` for "only these", and says from when (`newFromBankSince`).
+    ledger takes `?newFromBank=true` for "only these"; each New row carries `newFromBank: true`.
+    The mark moves to the newest New row a page showed, so New rows on pages not opened are
+    cleared with it: the status line is a nudge, not a to-do list.
 33e. **Rows left out by sync-from are counted** (#184). Rows the bank sent dated before a link's
     sync-from, that are not already in the ledger, are counted on the link (`left_out_rows`), counts
     only, like rejected rows, replaced by every full sync of the link. Not for an account opened with
@@ -860,8 +862,8 @@ Link gains (#184): leftOutRows, pendingRows, quietSince (null unless quiet)
 GET /api/bank-pending?accountId= -> {count, total, currency (both null without accountId),
   entries: [{id, accountId, accountName, date, amount, currency, payeeName, description}]}
 PUT /api/bank-rows/seen {through} -> 204
-GET /api/transactions?newFromBank=true -> only the rows New to the caller; every ledger page
-  carries newFromBankSince (a synced row created after it is New)
+GET /api/transactions?newFromBank=true -> only the rows New to the caller
+TransactionResponse.newFromBank = true on a row New to the caller (absent otherwise)
 TransactionResponse.synced = true (the field is absent otherwise)
 Check-in step WHATS_NEW: bankQuestions = n (absent when none); counted in questions
 ```

@@ -490,6 +490,10 @@ final class AuthorizationEndpoints {
                 new Endpoint("DELETE", "/api/bank-loan-links/" + any, null),
                 // Why a linked account's balance differs from the bank's (#166).
                 new Endpoint("GET", "/api/accounts/" + any + "/bank-gap", null),
+                // Pending at the bank, and a member's own New mark (#184, ADR-0087).
+                new Endpoint("GET", "/api/bank-pending", null),
+                new Endpoint(
+                        "PUT", "/api/bank-rows/seen", "{\"through\":\"2026-01-01T00:00:00Z\"}"),
                 new Endpoint("GET", "/api/admin/bank-connections/events", null));
     }
 
@@ -539,7 +543,7 @@ final class AuthorizationEndpoints {
     /**
      * The writes a {@code VIEWER} may make: their own session, credential, devices and display
      * preferences (ADR-0022, ADR-0023), their own calendar links (ADR-0075) and their own
-     * notification settings (ADR-0074) — never a record the household shares. Listed, so a twelfth
+     * notification settings (ADR-0074) — never a record the household shares. Listed, so another
      * cannot join unnoticed. CalendarFeedIT and NotificationIT prove a {@code VIEWER} may make
      * these, and that each touches only the caller's own row.
      */
@@ -554,7 +558,9 @@ final class AuthorizationEndpoints {
                     "PATCH /api/notification-settings",
                     "PUT /api/notification-settings/destination",
                     "DELETE /api/notification-settings/destination",
-                    "POST /api/notification-settings/test");
+                    "POST /api/notification-settings/test",
+                    // Which bank rows show as New to this member (#184); BankPendingIT proves it.
+                    "PUT /api/bank-rows/seen");
 
     /**
      * Questions sent as a {@code POST} because the question is a body, which record nothing: a
