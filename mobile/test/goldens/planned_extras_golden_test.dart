@@ -121,7 +121,7 @@ Future<TestPhone> budgetExtrasPhone(WidgetTester tester, Variant v, {String who 
     };
   final phone = TestPhone(server: server)..signedIn(who);
   await pumpPhone(tester, v, phone);
-  await tapText(tester, 'Budget');
+  await openBillsTab(tester);
   await tapText(tester, 'Debt payments');
   await scrollTo(tester, 'Planned extra: Visa');
   return phone;
@@ -149,7 +149,7 @@ Future<TestPhone> limitsPhone(WidgetTester tester, Variant v, {String? amount}) 
         method == 'GET' && uri.path == '/api/debts' ? (status: 200, body: debts) : null;
   final phone = TestPhone(server: server)..signedIn('owner');
   await pumpPhone(tester, v, phone);
-  await tapText(tester, 'Budget');
+  await openBillsTab(tester);
   await tapText(tester, 'Debt payments');
   await tapText(tester, 'Add a planned extra debt payment');
   await settle(tester);

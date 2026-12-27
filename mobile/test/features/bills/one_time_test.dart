@@ -169,7 +169,7 @@ void main() {
         serveReleases(s, releases, also: also);
         if (withItems) s.transform = withOneTimeItems;
       },
-      on: (p) => p.tap('Budget'),
+      on: (p) => p.openBills(),
     );
 
     Future<void> chooseKind(WidgetTester tester, String from, String to) async {
@@ -221,7 +221,7 @@ void main() {
           serveReleases(s, const ['0.7.0', '0.6.0']);
           s.transform = withSameNamedBonuses;
         },
-        on: (p) => p.tap('Budget'),
+        on: (p) => p.openBills(),
       );
 
       expect(find.text('Bonus · Aug 3, 2026', skipOffstage: false), findsOneWidget);
@@ -313,7 +313,7 @@ void main() {
     testWidgets('a server whose notes cannot be read is not offered One time either', (
       tester,
     ) async {
-      final p = await Plans.open(tester, file: 'bills', on: (p) => p.tap('Budget'));
+      final p = await Plans.open(tester, file: 'bills', on: (p) => p.openBills());
 
       await p.tap('Add an income source');
       await tapVisible(tester, find.text('Every month').last);

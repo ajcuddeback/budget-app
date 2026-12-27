@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import { mockApi } from '../../helpers/mock-api.js';
 import { expect, test } from '../../helpers/ui-test.js';
+import { switchLook } from '../../helpers/nav.js';
 
 /**
  * Planned extra payments and Pay extra: `docs/features/debt-plan.md`, "Planned extra payments and
@@ -123,10 +124,7 @@ test.describe('a debt’s planned extras, as an owner', () => {
     await expect(page.getByText('In your plan adds your planned extras')).toBeVisible();
     await ui.shot('planned-extras-in-your-plan');
     expect(await ui.a11y('the debt chart, in your plan')).toBe(0);
-    await page.evaluate(() => localStorage.setItem('budget-owl.theme', 'dark'));
-    await page.reload();
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-    await expect(chart).toBeVisible();
+    await switchLook(page);
     await ui.shot('planned-extras-in-your-plan-dark');
     expect(await ui.a11y('the debt chart, in your plan, dark')).toBe(0);
     await ui.noOverflow();
@@ -462,16 +460,16 @@ test.describe('the debt plan', () => {
   }) => {
     await open(page, '/debt-plan');
 
-    const list = page.getByRole('list', { name: 'Planned extras' });
+    const list = page.getByRole('list', { name: 'Upcoming planned extras' });
     const rows = list.getByRole('listitem');
     // This month and later: the month that has passed is history on the debt's own page.
     await expect(rows).toHaveCount(3);
-    await expect(rows.nth(0)).toContainText('Planned for August 2026 · $200.00 of $500.00 paid');
+    await expect(rows.nth(0)).toContainText('August 2026');
+    await expect(rows.nth(0)).toContainText('Paid $200.00 of $500.00');
     await expect(rows.nth(1)).toContainText('November 2026');
     await expect(rows.nth(1)).toContainText('Let the plan decide (Visa in November 2026)');
     await expect(rows.nth(2)).toContainText('December 2026');
     await expect(rows.nth(2)).toContainText('$2,000.00');
-    await page.getByText('More about this plan').click();
     await expect(page.locator('.paid-table')).toContainText('of which planned extra $200.00');
 
     await ui.shot('planned-extras-plan');
@@ -484,7 +482,7 @@ test.describe('the debt plan', () => {
     const calls = await mockApi(page, { session: 'owner', plannedExtras: 'demo' });
     await open(page, '/debt-plan');
 
-    const rows = page.getByRole('list', { name: 'Planned extras' }).getByRole('listitem');
+    const rows = page.getByRole('list', { name: 'Upcoming planned extras' }).getByRole('listitem');
     await expect(rows).toHaveCount(3);
     await ui.shot('planned-extras-plan-controls');
     expect(await ui.a11y('the debt plan, planned extra controls')).toBe(0);
@@ -492,7 +490,7 @@ test.describe('the debt plan', () => {
 
     await rows
       .nth(1)
-      .getByRole('button', { name: /^Change the planned extra/ })
+      .getByRole('button', { name: /^Edit the planned extra/ })
       .click();
     await expect(dialog(page).getByLabel('Amount')).toHaveValue('300');
     await expect(dialog(page).getByLabel('Which debt')).toHaveValue('');
@@ -518,11 +516,9 @@ test.describe('the debt plan', () => {
   test('gives a viewer no planned extra control on the plan', async ({ page }) => {
     await mockApi(page, { session: 'viewer', plannedExtras: 'demo' });
     await open(page, '/debt-plan');
-    const list = page.getByRole('list', { name: 'Planned extras' });
+    const list = page.getByRole('list', { name: 'Upcoming planned extras' });
     await expect(list.getByRole('listitem')).toHaveCount(3);
     await expect(list.getByRole('button')).toHaveCount(0);
-    await expect(list.getByRole('link')).toHaveCount(0);
-    await expect(page.getByRole('button', { name: 'Plan one extra payment' })).toHaveCount(0);
   });
 
   test('Pay extra on a debt opens the debt page’s form', async ({ page, ui }) => {
@@ -541,7 +537,7 @@ test.describe('the debt plan', () => {
     await mockApi(page, { session: 'viewer', plannedExtras: 'demo' });
     await open(page, '/debt-plan');
 
-    await expect(page.getByRole('list', { name: 'Planned extras' })).toBeVisible();
+    await expect(page.getByRole('list', { name: 'Upcoming planned extras' })).toBeVisible();
     await expect(page.getByRole('link', { name: /^Pay extra on/ })).toHaveCount(0);
   });
 });
@@ -576,7 +572,7 @@ test.describe('planned extras, in the dark theme', () => {
 
   test('the plan and the Budget page read correctly in the dark', async ({ page, ui }) => {
     await open(page, '/debt-plan');
-    await expect(page.getByRole('list', { name: 'Planned extras' })).toBeVisible();
+    await expect(page.getByRole('list', { name: 'Upcoming planned extras' })).toBeVisible();
     await ui.shot('planned-extras-plan-dark');
     expect(await ui.a11y('the debt plan, dark')).toBe(0);
     await ui.noOverflow();

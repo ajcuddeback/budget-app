@@ -6,6 +6,7 @@ import com.budgetowl.api.ApiClient;
 import com.budgetowl.api.ApiResponse;
 import com.budgetowl.api.BankPairRoutes;
 import com.budgetowl.api.CoversMoneyWrites;
+import com.budgetowl.api.NeedsYouCounts;
 import com.budgetowl.bankpair.service.BankPairService;
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -313,6 +314,11 @@ class BankPairIT extends BankTestBase {
         question.get("candidates").forEach(c -> names.add(c.get("accountName").asString()));
         // Closest date first: checking is a day from the credit, savings two.
         assertThat(names).containsExactly("Checking", "Savings");
+        assertThat(
+                        NeedsYouCounts.assertSummaryMatchesReads(linked.home().viewer())
+                                .get("pairQuestions")
+                                .asLong())
+                .isEqualTo(1);
 
         UUID fromSavings = rowIn(linked.savings(), "o2");
         assertThat(answer(linked.home().viewer(), credit, "PAIR", fromSavings).status())
@@ -328,6 +334,11 @@ class BankPairIT extends BankTestBase {
         assertThat(groupOf(checkingRow)).isNull();
         JsonNode after = overview(linked.home().owner());
         assertThat(after.get("questions")).isEmpty();
+        assertThat(
+                        NeedsYouCounts.assertSummaryMatchesReads(linked.home().owner())
+                                .get("pairQuestions")
+                                .asLong())
+                .isZero();
         // A choice is not announced: the person made it.
         assertThat(after.get("paired")).isEmpty();
     }
@@ -388,6 +399,11 @@ class BankPairIT extends BankTestBase {
         JsonNode waiting = overview(linked.home().owner()).get("waiting");
         assertThat(waiting.get(0).get("state").asString()).isEqualTo("ASK");
         assertThat(uncategorised(linked.home().owner())).contains(credit.toString());
+        assertThat(
+                        NeedsYouCounts.assertSummaryMatchesReads(linked.home().owner())
+                                .get("paidFromOutside")
+                                .asLong())
+                .isEqualTo(1);
 
         assertThat(answer(linked.home().owner(), credit, "PAIR", null).status()).isEqualTo(409);
         ok(answer(linked.home().owner(), credit, "OUTSIDE", null));

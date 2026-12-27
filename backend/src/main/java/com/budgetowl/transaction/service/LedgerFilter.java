@@ -11,6 +11,8 @@ import java.util.UUID;
  *     a person actually acts on — the work queue that turns a pile of transactions into a budget
  * @param tagId only the rows carrying this tag (#96)
  * @param search matched case-insensitively against the note and the payee's name
+ * @param source only the rows the bank sent, or only the rest; null for both (0.9.0)
+ * @param payeeId only this payee's rows, which the caller has checked is the household's (0.9.0)
  */
 public record LedgerFilter(
         UUID accountId,
@@ -19,7 +21,21 @@ public record LedgerFilter(
         UUID tagId,
         LocalDate from,
         LocalDate to,
-        String search) {
+        String search,
+        LedgerSource source,
+        UUID payeeId) {
+
+    /** Before 0.9.0: no source or payee filter. */
+    public LedgerFilter(
+            UUID accountId,
+            UUID categoryId,
+            boolean uncategorisedOnly,
+            UUID tagId,
+            LocalDate from,
+            LocalDate to,
+            String search) {
+        this(accountId, categoryId, uncategorisedOnly, tagId, from, to, search, null, null);
+    }
 
     /**
      * The open lower and upper bounds, used when the caller named no date range.
@@ -34,6 +50,21 @@ public record LedgerFilter(
 
     public static LedgerFilter everything() {
         return new LedgerFilter(null, null, false, null, null, null, null);
+    }
+
+    /** The work queue alone: "Needs a category", over every account and date. */
+    public static LedgerFilter uncategorised() {
+        return new LedgerFilter(null, null, true, null, null, null, null);
+    }
+
+    /** True when only the bank's rows are wanted. */
+    public boolean bankOnly() {
+        return source == LedgerSource.BANK;
+    }
+
+    /** True when only the rows the bank did not send are wanted. */
+    public boolean handOnly() {
+        return source == LedgerSource.HAND;
     }
 
     /** The lower bound to query with: what the caller asked for, or the open bound. */

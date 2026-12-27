@@ -345,7 +345,8 @@
   cursor: pointer;
 }
 
-.bottom-bar a[aria-current='page'] {
+.bottom-bar a[aria-current='page'],
+.bottom-bar button.current {
   background: var(--brand-soft);
   color: var(--brand);
   font-weight: var(--weight-bold);

@@ -10,7 +10,7 @@ or **Member**.
 
 ## Steps
 
-1. Select **More** in the menu across the top, then **Goals**, then select the goal's name.
+1. Select **Plans** in the menu on the left, then **Goals**, then select the goal's name.
 
 2. Find **The plan** card.
 

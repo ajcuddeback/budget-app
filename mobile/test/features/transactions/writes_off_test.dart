@@ -42,7 +42,7 @@ void main() {
       cut(container.read(reachabilityProvider.notifier));
       await tester.pump();
 
-      await tapVisible(tester, find.text('Record a transaction'));
+      await tapVisible(tester, find.byTooltip('Add spending'));
       expect(find.text(sentence), findsOneWidget);
       expect(find.widgetWithText(AppBar, l.transactions_addTitle), findsNothing);
 
@@ -62,7 +62,7 @@ void main() {
     final server = FixtureServer.load('demo', state: 'demo');
     final container = await pumpApp(tester, TestPhone(server: server)..signedIn('owner'));
     await openTab(tester, 'Transactions');
-    await tapVisible(tester, find.text('Record a transaction'));
+    await tapVisible(tester, find.byTooltip('Add spending'));
 
     container.read(reachabilityProvider.notifier).unconfirmVersion();
     await tester.pump();

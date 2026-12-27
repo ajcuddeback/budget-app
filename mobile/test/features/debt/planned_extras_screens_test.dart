@@ -786,7 +786,7 @@ void main() {
           ..transform = transform ?? withRows;
       },
       on: (p) async {
-        await p.tap('Budget');
+        await p.openBills();
       },
     );
 
@@ -862,7 +862,7 @@ void main() {
           ..transform = withRows;
       },
       on: (p) async {
-        await p.tap('Budget');
+        await p.openBills();
         await p.tap('Debt payments');
       },
     );

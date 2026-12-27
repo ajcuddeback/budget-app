@@ -224,10 +224,10 @@ test.describe('bills and income, as an owner', () => {
     await expect(whatsLeft).toContainText('No envelopes for July 2026.');
     await expect(
       whatsLeft.getByRole('link', { name: 'Groceries repeats from August 2026' }),
-    ).toHaveAttribute('href', '/envelopes?period=2026-08');
+    ).toHaveAttribute('href', '/budget?period=2026-08');
     await expect(whatsLeft.getByRole('link', { name: 'Add one' })).toHaveAttribute(
       'href',
-      '/envelopes?period=2026-07',
+      '/budget?period=2026-07',
     );
 
     await ui.shot('bills-envelopes-repeat-later');
@@ -486,7 +486,7 @@ test.describe('bills and income, as an owner', () => {
 
     const envelopes = page.getByRole('region', { name: /Envelopes/ });
     await expect(envelopes).toContainText('$700.00');
-    await expect(envelopes.getByRole('link')).toHaveAttribute('href', '/envelopes');
+    await expect(envelopes.getByRole('link')).toHaveAttribute('href', '/budget');
 
     await ui.shot('bills-envelopes-block');
     ui.noErrors();

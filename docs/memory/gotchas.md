@@ -1820,3 +1820,13 @@ theme style drew at the base weight, and nobody saw it: the bolds were simply mi
 `typeface()` now sets the weight with `FontWeight(weight)` only and keeps variations for the axes a
 weight cannot reach (Fraunces' `SOFT`, `WONK`, `opsz`). Also: the Nunito file's default instance is
 ExtraLight (200), so a style with no weight at all is 400 only because `FontWeight` defaults to it.
+
+## The phone's shell must not change its body's height
+
+(2026-12-27, phase 1 of the warm redesign.) `StatefulShellRoute.indexedStack` keeps every place's
+pages alive offstage. When the shell drew the place tabs above `shell` and dropped them on a page
+without tabs, the body grew by the strip's height, the offstage branches were laid out again, and a
+loading spinner started there kept its ticker running: `pumpAndSettle` timed out in two money-flow
+tests, and on a phone it would have been a frame scheduled forever. Each tab's route now draws its
+own strip (`TabbedPage` in `lib/core/routing/shell.dart`), so the shell's body is the same height on
+every page. Anything else the shell adds above or below the branches has to keep that true.

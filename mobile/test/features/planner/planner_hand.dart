@@ -153,7 +153,7 @@ Future<Plans> openPlanner(
   },
   on: (p) async {
     await p.tap('More');
-    await p.tap('Planner');
+    await p.tap('What if…');
   },
 );
 

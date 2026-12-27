@@ -13,7 +13,7 @@ add or change one.
 
 ## Add a one-time income
 
-1. Select **Budget** in the menu across the top.
+1. Select **Budget** in the menu on the left, then **Bills & income**.
 
 2. Select **Add an income source**, at the top of **Income**.
 
@@ -45,7 +45,7 @@ add or change one.
 
 ## Add a one-time bill
 
-1. Select **Budget** in the menu across the top.
+1. Select **Budget** in the menu on the left, then **Bills & income**.
 
 2. Select **Add a bill**, at the top of **Your bills**.
 

@@ -86,7 +86,7 @@ Future<TestPhone> _form(
   await tester.pumpAndSettle();
   await tester.tap(find.text('Everyday Checking •4417'));
   await settle(tester);
-  await tester.tap(find.text('Record a transaction'));
+  await tester.tap(find.byTooltip('Add spending'));
   await settle(tester);
   await tester.enterText(find.widgetWithText(TextFormField, 'Amount'), '92.15');
   await tester.enterText(find.widgetWithText(TextFormField, 'Who it was with'), 'Corner Kitchen');
@@ -151,7 +151,7 @@ Future<TestPhone> _bills(
   prepare?.call(server);
   final phone = TestPhone(server: server)..signedIn('owner');
   await pumpPhone(tester, v, phone);
-  await openTab(tester, 'Budget');
+  await openBillsTab(tester);
   return phone;
 }
 
@@ -240,7 +240,7 @@ final List<Scenario> scenarios = [
     shape.on(server);
     final phone = TestPhone(server: server)..signedIn('owner');
     await pumpPhone(tester, v, phone);
-    await openTab(tester, 'Budget');
+    await openBillsTab(tester);
     await tapVisible(tester, below(tester, find.text('Correct this'), 'Electricity'));
     await tapVisible(tester, find.text('Use a transaction already recorded'));
     return phone;
@@ -262,7 +262,7 @@ final List<Scenario> scenarios = [
     shape.on(server);
     final phone = TestPhone(server: server)..signedIn('owner');
     await pumpPhone(tester, v, phone);
-    await openTab(tester, 'Budget');
+    await openBillsTab(tester);
     await tester.tap(find.byTooltip('Next month'));
     await settle(tester);
     await tapVisible(tester, below(tester, find.text('Correct this'), 'Car payment'));

@@ -24,7 +24,7 @@ void main() {
     who: who,
     prepare: prepare,
     on: (p) async {
-      await p.tap('Budget');
+      await p.openBills();
       // Phone and Rent are paid this month, so they sit in the folded Paid line.
       await tapVisible(tester, find.textContaining('Paid ('));
     },

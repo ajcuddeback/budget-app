@@ -31,7 +31,7 @@ Future<TestPhone> plannerPhone(
   final phone = TestPhone(server: server)..signedIn(who);
   await pumpPhone(tester, v, phone);
   await tapText(tester, 'More');
-  await tapText(tester, 'Planner');
+  await tapText(tester, 'What if…');
   return phone;
 }
 
@@ -112,7 +112,7 @@ final List<Scenario> scenarios = [
     await pumpPhone(tester, v, phone);
     await tapText(tester, 'More');
     server.offline = true;
-    await tapText(tester, 'Planner');
+    await tapText(tester, 'What if…');
     return phone;
   }),
 

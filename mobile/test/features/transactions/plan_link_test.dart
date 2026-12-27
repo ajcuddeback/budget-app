@@ -45,7 +45,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Everyday Checking •4417'));
     await settle(tester);
-    await tester.tap(find.text('Record a transaction'));
+    await tester.tap(find.byTooltip('Add spending'));
     await settle(tester);
     await tester.enterText(find.widgetWithText(TextFormField, 'Amount'), '4.50');
     await tester.enterText(find.widgetWithText(TextFormField, 'Who it was with'), 'Corner Kitchen');
@@ -262,7 +262,7 @@ void main() {
       );
       final (server, _) = await ledger(tester, shape, who: 'viewer', state: 'viewer');
 
-      expect(find.text('Record a transaction'), findsNothing);
+      expect(find.byTooltip('Add spending'), findsNothing);
       await openRow(tester, 'Greenfield Market');
       expect(find.text(l.planLink_open_bill), findsNothing);
       expect(shape.asked, isEmpty);

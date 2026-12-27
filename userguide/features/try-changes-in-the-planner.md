@@ -4,7 +4,7 @@ Ask "what if?" without touching your real budget. What if the rent goes up, you 
 you put more towards a debt? The Planner, called **What if…** on screen, shows what your month would look like, side by side with
 what it looks like now. When you like one change, you can apply just that one to your real budget.
 
-These steps are for the web app. On the phone, go to **More**, then **Planner**. The phone shows
+These steps are for the web app. On the phone, go to **More**, then **What if…**. The phone shows
 the list first, then opens a scenario on a page of its own.
 
 ## Before you start
@@ -30,7 +30,7 @@ You can keep up to 10 scenarios, and each can hold up to 100 changes.
 
 ## Make a scenario
 
-1. Select **Plans** in the menu, then **What if…**.
+1. Select **Plans** in the menu on the left, then **What if…**.
 
    You'll see your scenarios, each with who made it and how many changes it has, like
    _"Sam Rivera · 6 changes"_. If some of its changes need your attention, a label says so, like

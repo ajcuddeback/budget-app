@@ -5,7 +5,7 @@ someone else's computer, you can sign it out from here, and it stops working str
 
 ## Steps
 
-1. Select **More** in the menu across the top, then **Devices**.
+1. Select your name at the bottom of the menu on the left, then **Devices**.
 
    You'll see a list called **Where you are signed in**. Each row shows what the device is — for
    example **Chrome on Linux** or **Safari on macOS** — whether it is a **Web browser** or a
@@ -43,7 +43,7 @@ If you are an **Owner** of the household, you can also see where everyone else i
 sign any of their devices out — for example, when someone loses their phone and asks you to.
 Members and viewers see only their own devices.
 
-1. Select **More** in the menu across the top, then **Devices**.
+1. Select your name at the bottom of the menu on the left, then **Devices**.
 
 2. Scroll down to **Household devices**.
 
