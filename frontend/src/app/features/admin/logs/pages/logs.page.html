@@ -105,6 +105,9 @@
       @if (downloadFailed()) {
         <p class="note field-error">{{ 'logs.download.failed' | t }}</p>
       }
+      @if (downloadBusy()) {
+        <p class="note">{{ 'logs.download.busy' | t }}</p>
+      }
     </div>
   </section>
 
@@ -120,6 +123,7 @@
         [retentionBusy]="retentionBusy()"
         [retentionNotice]="retentionNotice()"
         [revision]="settingsRevision()"
+        [changes]="changeRows()"
         (levelApplied)="applyLevel($event)"
         (levelReset)="resetLevel($event)"
         (retentionSaved)="saveRetention($event)"

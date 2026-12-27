@@ -81,6 +81,63 @@ const SETTINGS: LogSettings = {
     droppedSinceStart: 0,
   },
   version: 3,
+  changes: [
+    {
+      occurredAt: '2026-12-27T09:30:00Z',
+      action: 'LOG_LEVEL_CHANGED',
+      actorName: 'Ada',
+      byYou: true,
+      area: 'BANK_SYNC',
+      level: 'DEBUG',
+      expiresAt: '2026-12-27T13:30:00Z',
+      retentionDays: null,
+      format: null,
+    },
+    {
+      occurredAt: '2026-12-26T18:00:00Z',
+      action: 'LOGS_DOWNLOADED',
+      actorName: null,
+      byYou: false,
+      area: null,
+      level: null,
+      expiresAt: null,
+      retentionDays: null,
+      format: 'JSON',
+    },
+    {
+      occurredAt: '2026-12-26T17:00:00Z',
+      action: 'LOG_RETENTION_CHANGED',
+      actorName: 'Grace',
+      byYou: false,
+      area: null,
+      level: null,
+      expiresAt: null,
+      retentionDays: 30,
+      format: null,
+    },
+    {
+      occurredAt: '2026-12-26T16:00:00Z',
+      action: 'LOG_LEVEL_CHANGED',
+      actorName: 'Grace',
+      byYou: false,
+      area: 'AUTH',
+      level: 'INFO',
+      expiresAt: null,
+      retentionDays: null,
+      format: null,
+    },
+    {
+      occurredAt: '2026-12-26T15:00:00Z',
+      action: 'SOMETHING_NEWER',
+      actorName: 'Grace',
+      byYou: false,
+      area: null,
+      level: null,
+      expiresAt: null,
+      retentionDays: null,
+      format: null,
+    },
+  ],
 };
 
 describe('LogsPage', () => {
@@ -352,6 +409,9 @@ describe('LogsPage', () => {
       expect(buttonNamed(root(fixture), 'JSON file').disabled).toBe(false);
       request.flush(new Blob(['lines']), { headers: { 'X-Log-Export-Truncated': 'true' } });
       await settle(fixture);
+      // The download is now a change to logging: the list is read again.
+      http.expectOne('/api/admin/logs/settings').flush(SETTINGS);
+      await settle(fixture);
 
       expect(clicked).toEqual(['budget-owl-logs-2026-12-27T09-00-00Z.txt']);
       expect(text(fixture)).toContain('Only the newest 5,000 entries were included.');
@@ -365,9 +425,25 @@ describe('LogsPage', () => {
       expect(request.request.params.get('format')).toBe('JSON');
       request.flush(new Blob(['[]']));
       await settle(fixture);
+      http.expectOne('/api/admin/logs/settings').flush(SETTINGS);
+      await settle(fixture);
 
       expect(clicked).toEqual(['budget-owl-logs-2026-12-27T09-00-00Z.json']);
       expect(text(fixture)).not.toContain('Only the newest');
+    });
+
+    it('says another download is still running, and nothing failed', async () => {
+      const fixture = await render();
+
+      buttonNamed(root(fixture), 'Text file').click();
+      http
+        .expectOne((r) => r.url === '/api/admin/logs/export')
+        .flush(new Blob([]), { status: 409, statusText: 'Conflict' });
+      await settle(fixture);
+
+      expect(clicked).toEqual([]);
+      expect(text(fixture)).toContain('Another download is still running. Try again in a moment.');
+      expect(text(fixture)).not.toContain("Couldn't download the logs.");
     });
 
     it('says when the download failed', async () => {
@@ -448,17 +524,60 @@ describe('LogsPage', () => {
       expect(text(fixture)).toContain('Saved.');
     });
 
-    it('sends no duration for a level that does not expire', async () => {
+    it('offers Info, Debug and Trace only: nothing quieter than Info', async () => {
       const fixture = await render();
-      select(fixture, 'log-level-APP', 'WARN');
+      const level = root(fixture).querySelector<HTMLSelectElement>('#log-level-APP');
+      expect(Array.from(level?.options ?? []).map((o) => o.value)).toEqual([
+        'INFO',
+        'DEBUG',
+        'TRACE',
+      ]);
+      expect(Array.from(level?.options ?? []).map((o) => o.textContent?.trim())).toEqual([
+        'Info',
+        'Debug',
+        'Trace',
+      ]);
+    });
+
+    it('sends no duration for Info, and says a refused save failed', async () => {
+      const fixture = await render();
+      select(fixture, 'log-level-BANK_SYNC', 'INFO');
       await settle(fixture);
-      expect(root(fixture).querySelector('#log-duration-APP')).toBeNull();
-      buttonNamed(root(fixture).querySelector('app-log-level-row') as HTMLElement, 'Apply').click();
-      const put = http.expectOne({ method: 'PUT', url: '/api/admin/logs/levels/APP' });
-      expect(put.request.body).toEqual({ level: 'WARN' });
+      expect(root(fixture).querySelector('#log-duration-BANK_SYNC')).toBeNull();
+      const row = root(fixture).querySelectorAll('app-log-level-row')[1] as HTMLElement;
+      buttonNamed(row, 'Apply').click();
+      const put = http.expectOne({ method: 'PUT', url: '/api/admin/logs/levels/BANK_SYNC' });
+      expect(put.request.body).toEqual({ level: 'INFO' });
       put.flush(null, { status: 500, statusText: 'Server Error' });
       await settle(fixture);
       expect(text(fixture)).toContain("Couldn't save. Try again.");
+    });
+
+    it('lists the changes to logging: what, who and when, newest first', async () => {
+      const fixture = await render();
+
+      const items = Array.from(root(fixture).querySelectorAll('app-log-changes li')).map(
+        (li) =>
+          `${li.querySelector('.row-title')?.textContent?.trim()} | ${li.querySelector('time')?.textContent?.trim()}`,
+      );
+      expect(items).toHaveLength(5);
+      expect(items[0]).toMatch(/^Bank sync set to Debug \| You · Dec 27, /);
+      expect(items[1]).toMatch(/^Downloaded as a JSON file \| A removed account · Dec 26, /);
+      expect(items[2]).toMatch(/^Logs kept for 30 days \| Grace · /);
+      expect(items[3]).toMatch(/^Sign-in and accounts back to normal \| Grace · /);
+      expect(items[4]).toMatch(/^A change to logging \| Grace · /);
+      expect(text(fixture)).toContain('Changes to logging');
+      expect(root(fixture).querySelector('app-log-changes time')?.getAttribute('datetime')).toBe(
+        '2026-12-27T09:30:00Z',
+      );
+    });
+
+    it('says there are no changes yet, and copes with a server that sends no list', async () => {
+      const { changes: _unused, ...older } = SETTINGS;
+      void _unused;
+      const fixture = await render(page([]), older);
+
+      expect(text(fixture)).toContain('No changes yet.');
     });
 
     it('puts an area back to normal', async () => {

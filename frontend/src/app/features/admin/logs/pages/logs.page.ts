@@ -19,6 +19,7 @@ import { ErrorAlertComponent } from '../../../../shared/components/error-alert.c
 import { LogEntryDialogComponent, LogEntryView } from '../components/log-entry-dialog.component';
 import { LogEntryListComponent, LogRowView } from '../components/log-entry-list.component';
 import { LogFiltersComponent, LogFiltersForm } from '../components/log-filters.component';
+import { LogChangeRowView } from '../components/log-changes.component';
 import { LogLevelRowView } from '../components/log-level-row.component';
 import { LogSettingsComponent, LogSettingsNotice } from '../components/log-settings.component';
 import {
@@ -33,13 +34,14 @@ import {
   SetLogLevelRequest,
   TimePreset,
   areaKey,
+  changeWords,
   exportFileName,
   levelIsLoud,
   levelKey,
   logQueryParams,
   oneRequestFilters,
   presetRange,
-  isLogLevel,
+  isSettableLogLevel,
   takesDuration,
 } from '../data/logs.models';
 import { LogsService } from '../data/logs.service';
@@ -103,6 +105,8 @@ export class LogsPage {
   protected readonly downloading = signal<'TEXT' | 'JSON' | null>(null);
   protected readonly downloadTruncated = signal(false);
   protected readonly downloadFailed = signal(false);
+  /** Another download was still running on the server: `409 log-export-busy`. */
+  protected readonly downloadBusy = signal(false);
 
   protected readonly settings = signal<LogSettings | null>(null);
   protected readonly settingsError = signal<ApiError | null>(null);
@@ -164,6 +168,25 @@ export class LogsPage {
               })
             : level,
         changed: setting.level !== setting.defaultLevel,
+      };
+    }),
+  );
+
+  /** "Bank sync set to Debug", "You · Dec 27, 14:30", newest first. */
+  protected readonly changeRows = computed<LogChangeRowView[]>(() =>
+    (this.settings()?.changes ?? []).map((change) => {
+      const words = changeWords(change);
+      const who = change.byYou
+        ? this.i18n.t('logs.changes.you')
+        : (change.actorName ?? this.i18n.t('logs.changes.gone'));
+      return {
+        what: this.i18n.t(words.key, {
+          area: words.area === null ? '' : this.areaLabel(words.area),
+          level: words.level === null ? '' : this.levelLabel(words.level),
+          days: words.days ?? '',
+        }),
+        by: this.i18n.t('logs.changes.by', { who, time: this.listTime(change.occurredAt) }),
+        at: change.occurredAt,
       };
     }),
   );
@@ -300,6 +323,7 @@ export class LogsPage {
     }
     this.downloading.set(format);
     this.downloadFailed.set(false);
+    this.downloadBusy.set(false);
     this.downloadTruncated.set(false);
     try {
       const result = await firstValueFrom(
@@ -317,8 +341,14 @@ export class LogsPage {
       link.remove();
       setTimeout(() => URL.revokeObjectURL(url), 0);
       this.downloadTruncated.set(result.truncated);
-    } catch {
-      this.downloadFailed.set(true);
+      // The download is now one of the changes to logging; the list shows it.
+      void this.refreshChanges();
+    } catch (failure) {
+      if (asApiError(failure).status === 409) {
+        this.downloadBusy.set(true);
+      } else {
+        this.downloadFailed.set(true);
+      }
     } finally {
       this.downloading.set(null);
     }
@@ -336,13 +366,25 @@ export class LogsPage {
     }
   }
 
+  /**
+   * The settings again, for the changes list only: the days box keeps what was typed, so the
+   * revision is not bumped. A failure leaves the list as it was.
+   */
+  private async refreshChanges(): Promise<void> {
+    try {
+      this.settings.set(await firstValueFrom(this.service.settings()));
+    } catch {
+      // The list is a convenience; the next load brings it up to date.
+    }
+  }
+
   protected applyLevel(change: { area: string; request: SetLogLevelRequest }): Promise<void> {
     return this.sendLevel(change.area, change.request);
   }
 
   /** Back to the area's own default, which removes its stored row on the server. */
   protected resetLevel(setting: { area: string; defaultLevel: string }): Promise<void> {
-    const level = isLogLevel(setting.defaultLevel) ? setting.defaultLevel : 'INFO';
+    const level = isSettableLogLevel(setting.defaultLevel) ? setting.defaultLevel : 'INFO';
     return this.sendLevel(setting.area, { level });
   }
 

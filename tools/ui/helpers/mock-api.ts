@@ -824,6 +824,33 @@ interface LogState {
   settings: ReturnType<typeof structuredClone<typeof DEMO_LOG_SETTINGS>>;
 }
 
+/** Puts a change at the top of the list, by the signed-in administrator, as the server records it. */
+function recordChange(
+  state: LogState,
+  change: {
+    action: string;
+    area?: string;
+    level?: string;
+    retentionDays?: number;
+    format?: string;
+  },
+): void {
+  state.settings.changes = [
+    {
+      occurredAt: '2026-08-20T12:00:00Z',
+      action: change.action,
+      actorName: 'Alex Rivera',
+      byYou: true,
+      area: change.area ?? null,
+      level: change.level ?? null,
+      expiresAt: null,
+      retentionDays: change.retentionDays ?? null,
+      format: change.format ?? null,
+    },
+    ...state.settings.changes,
+  ].slice(0, 10);
+}
+
 const LOG_RANK: Readonly<Record<string, number>> = {
   TRACE: 0,
   DEBUG: 1,
@@ -877,6 +904,7 @@ function answerLogs(
   if (method === 'GET' && path === '/api/admin/logs/export') {
     const matching = filteredLogs(state.entries, url);
     const asJson = url.searchParams.get('format') === 'JSON';
+    recordChange(state, { action: 'LOGS_DOWNLOADED', format: asJson ? 'JSON' : 'TEXT' });
     return route.fulfill({
       status: 200,
       contentType: asJson ? 'application/json' : 'text/plain',
@@ -902,12 +930,18 @@ function answerLogs(
     }
     state.settings.retentionDays = days;
     state.settings.version += 1;
+    recordChange(state, { action: 'LOG_RETENTION_CHANGED', retentionDays: days });
     return json(route, 200, state.settings);
   }
   const levelPath = /^\/api\/admin\/logs\/levels\/([A-Z_]+)$/.exec(path);
   if (method === 'PUT' && levelPath) {
     const level = String(field('level'));
+    // Never quieter than Info, as the server refuses (ADR-0090).
+    if (!['INFO', 'DEBUG', 'TRACE'].includes(level)) {
+      return problem(route, { status: 400 });
+    }
     const expires = level === 'DEBUG' || level === 'TRACE';
+    recordChange(state, { action: 'LOG_LEVEL_CHANGED', area: levelPath[1], level });
     const hours =
       typeof field('durationHours') === 'number' ? (field('durationHours') as number) : 24;
     state.settings.levels = state.settings.levels.map((row) =>
@@ -1074,7 +1108,8 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       ? DEMO_DEBT_SPLIT_ANSWERED
       : (DEMO_DEBT_DETAIL[id as keyof typeof DEMO_DEBT_DETAIL] ??
         DEMO_DEBT_STATE_DETAIL[id as keyof typeof DEMO_DEBT_STATE_DETAIL])) as
-      { debt: Record<string, unknown> } | undefined;
+      | { debt: Record<string, unknown> }
+      | undefined;
   /** A bill as the list reads it: today's row in force, and the next change already scheduled. */
   const billAsOfToday = <T extends { id: string }>(bill: T): T => {
     const rows = billTerms.get(bill.id);
@@ -1495,6 +1530,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
     settings: structuredClone(DEMO_LOG_SETTINGS),
   };
   if (options.logs === 'empty') {
+    logState.settings.changes = [];
     logState.settings.storage = {
       ...logState.settings.storage,
       rows: 0,

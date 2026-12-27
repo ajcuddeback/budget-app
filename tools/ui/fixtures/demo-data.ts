@@ -709,10 +709,10 @@ export const DEMO_LOG_ENTRIES = [
     loggedAt: '2026-08-20T11:30:00Z',
     level: 'INFO',
     area: 'OTHER',
-    logger: 'com.budgetowl.logs.LogLevelService',
+    logger: 'com.budgetowl.audit',
     thread: 'http-nio-8080-exec-2',
     message:
-      'log level changed by=u-0001 area=BANK_SYNC level=DEBUG expiresAt=2026-08-20T15:30:00Z',
+      'log level changed byUserId=u-0001 area=BANK_SYNC level=DEBUG expiresAt=2026-08-20T15:30:00Z',
     hasException: false,
     correlationId: 'req-1c7d0b55-62aa',
     exception: null,
@@ -770,6 +770,56 @@ interface DemoLogLevel {
   changedAt: string | null;
 }
 
+/** One change to logging, as `LogResponses.LogChangeResponse` answers it. */
+export interface DemoLogChange {
+  occurredAt: string;
+  action: string;
+  actorName: string | null;
+  byYou: boolean;
+  area: string | null;
+  level: string | null;
+  expiresAt: string | null;
+  retentionDays: number | null;
+  format: string | null;
+}
+
+/** Who changed logging, newest first: the level below, a download, and the retention long ago. */
+const DEMO_LOG_CHANGES: DemoLogChange[] = [
+  {
+    occurredAt: '2026-08-20T11:30:00Z',
+    action: 'LOG_LEVEL_CHANGED',
+    actorName: 'Alex Rivera',
+    byYou: true,
+    area: 'BANK_SYNC',
+    level: 'DEBUG',
+    expiresAt: '2026-08-20T15:30:00Z',
+    retentionDays: null,
+    format: null,
+  },
+  {
+    occurredAt: '2026-08-19T16:40:00Z',
+    action: 'LOGS_DOWNLOADED',
+    actorName: 'Alex Rivera',
+    byYou: true,
+    area: null,
+    level: null,
+    expiresAt: null,
+    retentionDays: null,
+    format: 'TEXT',
+  },
+  {
+    occurredAt: '2026-07-02T09:10:00Z',
+    action: 'LOG_RETENTION_CHANGED',
+    actorName: 'Alex Rivera',
+    byYou: true,
+    area: null,
+    level: null,
+    expiresAt: null,
+    retentionDays: 14,
+    format: null,
+  },
+];
+
 /** The settings: Bank sync turned up to Debug until 15:30 the same day, everything else as shipped. */
 export const DEMO_LOG_SETTINGS = {
   retentionDays: 14,
@@ -798,6 +848,7 @@ export const DEMO_LOG_SETTINGS = {
     droppedSinceStart: 0,
   },
   version: 2,
+  changes: DEMO_LOG_CHANGES,
 };
 
 /**

@@ -117,12 +117,46 @@ for (const theme of THEMES) {
       ui.noErrors();
     });
 
+    test('lists the changes to logging, and offers nothing quieter than Info', async ({
+      page,
+      ui,
+    }) => {
+      await mockApi(page, { session: 'owner' });
+      await openLogs(page);
+
+      const card = page.getByRole('region', { name: 'Log settings' });
+      await expect(card.getByLabel('Level: The whole app').locator('option')).toHaveText([
+        'Info',
+        'Debug',
+        'Trace',
+      ]);
+      const changes = card.getByRole('list', { name: 'Changes to logging' });
+      await changes.scrollIntoViewIfNeeded();
+      await expect(changes.getByRole('listitem')).toHaveCount(3);
+      await expect(changes.getByRole('listitem').first()).toContainText('Bank sync set to Debug');
+      await expect(changes.getByRole('listitem').first()).toContainText('You ·');
+      await expect(changes.getByText('Downloaded as a text file')).toBeVisible();
+      await expect(changes.getByText('Logs kept for 14 days')).toBeVisible();
+
+      await ui.shot(`logs-changes-${theme}`);
+      expect(await ui.a11y(`logs, changes, ${theme}`)).toBe(0);
+      await ui.noOverflow();
+
+      // A download is a change to logging too: it joins the top of the list.
+      await page.getByRole('button', { name: 'JSON file' }).click();
+      await expect(changes.getByRole('listitem').first()).toContainText(
+        'Downloaded as a JSON file',
+      );
+      ui.noErrors();
+    });
+
     test('says plainly when nothing was logged', async ({ page, ui }) => {
       await mockApi(page, { session: 'owner', logs: 'empty' });
       await openLogs(page);
 
       await expect(page.getByText('Nothing logged in this time.')).toBeVisible();
       await expect(page.getByText('None yet')).toBeVisible();
+      await expect(page.getByText('No changes yet.')).toBeVisible();
 
       await ui.shot(`logs-empty-${theme}`);
       expect(await ui.a11y(`logs, empty, ${theme}`)).toBe(0);

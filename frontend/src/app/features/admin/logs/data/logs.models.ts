@@ -12,6 +12,13 @@ import { MessageKey } from '../../../../core/i18n/messages';
 export const LOG_LEVELS = ['ERROR', 'WARN', 'INFO', 'DEBUG', 'TRACE'] as const;
 export type LogLevel = (typeof LOG_LEVELS)[number];
 
+/**
+ * What a level can be set to: Info (normal), or more detail for a while. Never quieter than Info —
+ * the server refuses Warn and Error, so nobody can quieten the lines that say what they did.
+ */
+export const SETTABLE_LOG_LEVELS = ['INFO', 'DEBUG', 'TRACE'] as const;
+export type SettableLogLevel = (typeof SETTABLE_LOG_LEVELS)[number];
+
 /** The eight filter areas (rule 4), in the order the page offers them. */
 export const LOG_AREAS = [
   'BANK_SYNC',
@@ -92,6 +99,21 @@ export interface LogStorage {
   droppedSinceStart: number;
 }
 
+/** One change to logging (who, what, when), newest first. Kept for a year by the server. */
+export interface LogChange {
+  occurredAt: string;
+  /** `LOG_LEVEL_CHANGED`, `LOG_RETENTION_CHANGED` or `LOGS_DOWNLOADED`; a newer server may add one. */
+  action: string;
+  /** The account's name, or `null` once the account is gone. */
+  actorName: string | null;
+  byYou: boolean;
+  area: string | null;
+  level: string | null;
+  expiresAt: string | null;
+  retentionDays: number | null;
+  format: string | null;
+}
+
 export interface LogSettings {
   retentionDays: number;
   minRetentionDays: number;
@@ -103,6 +125,8 @@ export interface LogSettings {
   maxDebugDurationHours: number;
   storage: LogStorage;
   version: number;
+  /** The newest changes to logging. Optional on the wire, so its absence reads as none. */
+  changes?: LogChange[];
 }
 
 export interface UpdateLogSettingsRequest {
@@ -111,7 +135,7 @@ export interface UpdateLogSettingsRequest {
 }
 
 export interface SetLogLevelRequest {
-  level: LogLevel;
+  level: SettableLogLevel;
   /** Only for `DEBUG` and `TRACE`; the server ignores it otherwise. */
   durationHours?: number;
 }
@@ -174,6 +198,44 @@ export function logQueryParams(
 
 export function isLogLevel(candidate: string): candidate is LogLevel {
   return (LOG_LEVELS as readonly string[]).includes(candidate);
+}
+
+/** One of the levels the picker offers; anything else shows as Info there. */
+export function isSettableLogLevel(candidate: string): candidate is SettableLogLevel {
+  return (SETTABLE_LOG_LEVELS as readonly string[]).includes(candidate);
+}
+
+/** What a change says, as a message key and the words it needs; `null` parts are filled by the page. */
+export interface LogChangeWords {
+  key: MessageKey;
+  area: string | null;
+  level: string | null;
+  days: number | null;
+}
+
+/** The sentence for one change. An action or a shape this page does not know reads as a plain change. */
+export function changeWords(change: LogChange): LogChangeWords {
+  const none = { area: null, level: null, days: null };
+  switch (change.action) {
+    case 'LOG_LEVEL_CHANGED':
+      if (change.area === null || change.level === null) {
+        break;
+      }
+      return change.level === 'INFO'
+        ? { ...none, key: 'logs.changes.levelNormal', area: change.area }
+        : { ...none, key: 'logs.changes.level', area: change.area, level: change.level };
+    case 'LOG_RETENTION_CHANGED':
+      if (change.retentionDays === null) {
+        break;
+      }
+      return { ...none, key: 'logs.changes.retention', days: change.retentionDays };
+    case 'LOGS_DOWNLOADED':
+      return {
+        ...none,
+        key: change.format === 'JSON' ? 'logs.changes.downloadJson' : 'logs.changes.downloadText',
+      };
+  }
+  return { ...none, key: 'logs.changes.other' };
 }
 
 /** `DEBUG` and `TRACE` expire by themselves, so they are the two that take a duration. */

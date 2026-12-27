@@ -13,11 +13,11 @@ import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { MessageKey } from '../../../../core/i18n/messages';
 import { TranslatePipe } from '../../../../core/i18n/t.pipe';
 import {
-  LOG_LEVELS,
-  LogLevel,
   LogLevelSetting,
+  SETTABLE_LOG_LEVELS,
   SetLogLevelRequest,
-  isLogLevel,
+  SettableLogLevel,
+  isSettableLogLevel,
   takesDuration,
 } from '../data/logs.models';
 
@@ -144,13 +144,14 @@ export class LogLevelRowComponent {
   readonly applied = output<SetLogLevelRequest>();
   readonly resetRequested = output<void>();
 
-  protected readonly levels = LOG_LEVELS.map((value) => ({
+  /** Info, Debug and Trace: never quieter than Info, which the server refuses. */
+  protected readonly levels = SETTABLE_LOG_LEVELS.map((value) => ({
     value,
     key: `logs.level.${value}` as MessageKey,
   }));
 
   protected readonly form = new FormGroup({
-    level: new FormControl<LogLevel>('INFO', { nonNullable: true }),
+    level: new FormControl<SettableLogLevel>('INFO', { nonNullable: true }),
     durationHours: new FormControl<number>(24, { nonNullable: true }),
   });
 
@@ -179,7 +180,7 @@ export class LogLevelRowComponent {
       const hours = this.defaultDurationHours();
       untracked(() =>
         this.form.reset({
-          level: isLogLevel(setting.level) ? setting.level : 'INFO',
+          level: isSettableLogLevel(setting.level) ? setting.level : 'INFO',
           durationHours: hours,
         }),
       );

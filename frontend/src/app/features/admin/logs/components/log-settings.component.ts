@@ -12,6 +12,7 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { BytesPipe, CountPipe, DateTimePipe } from '../../../../core/i18n/format.pipes';
 import { TranslatePipe } from '../../../../core/i18n/t.pipe';
 import { LogSettings, SetLogLevelRequest } from '../data/logs.models';
+import { LogChangeRowView, LogChangesComponent } from './log-changes.component';
 import { LogLevelRowComponent, LogLevelRowView } from './log-level-row.component';
 
 /** A line under a block after a write: what happened, in words the page chose. */
@@ -21,8 +22,8 @@ export interface LogSettingsNotice {
 }
 
 /**
- * The Log settings card's three blocks: _Detail_ (a level per area), _Keep logs for_ (retention),
- * and _Storage_ (what is held now). Presentational — the page reads and writes; this draws the
+ * The Log settings card's four blocks: _Detail_ (a level per area), _Keep logs for_ (retention),
+ * _Storage_ (what is held now), and _Changes to logging_ (who changed these, or downloaded). Presentational — the page reads and writes; this draws the
  * settings it is handed and emits what the administrator asked for.
  *
  * The day limits are checked here as well as on the server, for an answer before the request; the
@@ -37,6 +38,7 @@ export interface LogSettingsNotice {
     CountPipe,
     DateTimePipe,
     LogLevelRowComponent,
+    LogChangesComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -144,6 +146,10 @@ export interface LogSettingsNotice {
         }
       </dl>
     </section>
+
+    <section class="subsection" aria-labelledby="logs-changes-heading">
+      <app-log-changes [changes]="changes()" />
+    </section>
   `,
   styles: `
     :host {
@@ -218,6 +224,8 @@ export class LogSettingsComponent {
    * save and a stale re-read — and not on a level change, which must not throw away what was typed.
    */
   readonly revision = input(0);
+  /** Who changed logging, newest first, already worded by the page. */
+  readonly changes = input<readonly LogChangeRowView[]>([]);
 
   readonly levelApplied = output<{ area: string; request: SetLogLevelRequest }>();
   readonly levelReset = output<{ area: string; defaultLevel: string }>();
