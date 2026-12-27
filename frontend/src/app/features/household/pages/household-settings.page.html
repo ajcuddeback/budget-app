@@ -3,6 +3,10 @@
     <h1 class="page-title">{{ 'household.title' | t }}</h1>
     <p class="page-lede">{{ 'household.lede' | t }}</p>
   </div>
+  <!-- Reached from here since 0.9.0's sidebar has no More menu; Rules is on Categories. -->
+  <p class="cluster">
+    <a class="link" routerLink="/categories">{{ 'nav.categories' | t }}</a>
+  </p>
 
   @if (loading()) {
     <p role="status">{{ 'common.loading' | t }}</p>

@@ -1,6 +1,5 @@
 import { mockApi } from '../../helpers/mock-api.js';
 import { expect, test } from '../../helpers/ui-test.js';
-import { openMore } from '../../helpers/nav.js';
 
 /**
  * The goals screens: `docs/features/goals.md`, UI section.
@@ -35,9 +34,10 @@ test.describe('goals, as an owner', () => {
     await expect(page.getByText('Reached.')).toBeVisible();
     // A slash reads as a ratio; the row says "of".
     await expect(page.getByText(/\$890\.00 \/ \$3,500\.00/)).toHaveCount(0);
-    // The nav carries Goals at both viewports (decision 8), under More (#91).
-    await openMore(page);
-    await expect(page.getByRole('link', { name: 'Goals' })).toBeVisible();
+    // Goals is Plans' first tab at both viewports (decision 8).
+    await expect(
+      page.getByRole('navigation', { name: 'Plans pages' }).getByRole('link', { name: 'Goals' }),
+    ).toHaveAttribute('aria-current', 'page');
 
     await ui.shot('goals-list');
     expect(await ui.a11y('goals, the list')).toBe(0);

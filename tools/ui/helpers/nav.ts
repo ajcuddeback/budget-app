@@ -1,29 +1,48 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 /**
- * Makes every place reachable (#180's shell). From 64 rem the sidebar lists every place, so there
- * is nothing to open; below it the bottom bar's **More** opens the drawer with the rest. Does
- * nothing when the drawer is already open.
- *
- * Every NavigationEnd may shut the drawer, so a click that lands before the page's own first
- * navigation has finished can be undone a moment later. Wait for the page to settle, then check
- * the drawer stayed open, clicking again if a late navigation shut it.
+ * Where every place is listed (mobile-app.md, "Redesign (A)"): the sidebar from 64 rem, or the
+ * drawer the bottom bar's More opens below it, which this opens. Returns the list's container.
  */
-export async function openMore(page: Page): Promise<void> {
-  await page.waitForLoadState('networkidle');
-  const more = page
-    .getByRole('navigation', { name: 'Places' })
-    .getByRole('button', { name: 'More', exact: true });
-  if (!(await more.isVisible())) {
-    return;
+export async function openPlaces(page: Page): Promise<Locator> {
+  if ((page.viewportSize()?.width ?? 0) >= 1024) {
+    return page.locator('aside');
   }
-  const drawer = page
-    .getByRole('dialog')
-    .filter({ has: page.getByRole('navigation', { name: 'Main' }) });
-  await expect(async () => {
-    if (!(await drawer.isVisible())) {
-      await more.click();
-    }
-    await expect(drawer).toBeVisible({ timeout: 1_000 });
-  }).toPass({ timeout: 10_000 });
+  const drawer = page.getByRole('dialog');
+  // The first navigation moves focus to the page; a click before it lands is undone.
+  await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
+  if (!(await drawer.isVisible())) {
+    await page.getByRole('navigation', { name: 'Places' }).getByRole('button', { name: 'More' }).click();
+  }
+  await expect(drawer).toBeVisible();
+  return drawer;
+}
+
+/**
+ * A page reached from the member's menu (Preferences, Devices, Sign out): behind the member's
+ * name on a desktop, listed in More on a phone.
+ */
+export async function openMemberPage(page: Page, name: string): Promise<void> {
+  const places = await openPlaces(page);
+  if ((page.viewportSize()?.width ?? 0) >= 1024) {
+    await places.locator('#member-button').click();
+  }
+  await places.getByRole(name === 'Sign out' ? 'button' : 'link', { name, exact: true }).click();
+}
+
+/** A place's tab, from anywhere: opens the place, then the tab. */
+export async function openTab(page: Page, place: string, tab: string): Promise<void> {
+  const places = await openPlaces(page);
+  await places.getByRole('link', { name: place, exact: true }).click();
+  await page.getByRole('navigation', { name: `${place} pages` }).getByRole('link', { name: tab }).click();
+}
+
+/** Flips the look from the place list, as a signed-in member does, and closes More again. */
+export async function switchLook(page: Page): Promise<void> {
+  const places = await openPlaces(page);
+  await places.getByRole('button', { name: /^(Dark|Light) look$/ }).click();
+  if ((page.viewportSize()?.width ?? 0) < 1024) {
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  }
 }
