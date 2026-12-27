@@ -677,6 +677,7 @@ household's id is `404`; a disallowed role is `403`.
 | `DELETE` | `/api/bank-pairs/rows/{transactionId}/answer` | take back `NONE` / `OUTSIDE`. `204` | `OWNER`, `MEMBER` |
 | `POST` | `/api/bank-pairs/{id}/undo` | undo a matched pair. `204`, `@Idempotent` | `OWNER`, `MEMBER` |
 | `POST` | `/api/bank-pairs/dismiss` | `{ids: [1–50]}`: hide Home's matched line; the pairs stand. `204` | `OWNER`, `MEMBER` |
+| `GET` | `/api/needs-you/summary` | *Needs you*'s counts by kind and the badge's `total` (0.9.0, below). Reads only; optional `today` | any member |
 | `DELETE` | `/api/bank-connections/{id}` | disconnect | `OWNER` |
 | `GET` | `/api/admin/bank-connections/events` | connection events, counts only | instance administrator |
 
@@ -778,6 +779,40 @@ Check-in step WHATS_NEW: bankQuestions = n (absent when none); counted in questi
 - `Sync now` answers `200` with the connection, whose `status` says what happened, except a bank
   that gave nothing usable (`502` with rule 33a's code). A connection carries `lastFailure`
   (`{reason, httpStatus}` or `null`).
+
+### Needs you summary (0.9.0)
+
+`GET /api/needs-you/summary[?today=YYYY-MM-DD]`, for the sidebar, app bar and More badges (the
+redesign's API gap 2). Counts only: no amount, name or id. Any member, either transport.
+
+```
+{billAsks, cardExtraAsks, cardPaymentAsks, claimAsks, heldAsks,
+ sameOne, pairQuestions, paidFromOutside, billSuggestions, uncategorised, total}
+```
+
+Each count is the one a client already gets from the read *Needs you* lists that kind from, by the
+same service and query, so the badge and the page cannot disagree:
+
+| Field | Equals |
+|---|---|
+| `billAsks` | `GET /api/bill-matches` `asksTotal` |
+| `cardExtraAsks` | its `cardExtras` (#170). Not in the plan's list; added because *Needs you* shows them |
+| `cardPaymentAsks`, `claimAsks`, `heldAsks` | its lists of the same names (#176) |
+| `sameOne` | `GET /api/bank-matches` `totalElements` |
+| `pairQuestions` | `GET /api/bank-pairs` `questions` |
+| `paidFromOutside` | its `waiting` rows in the `ASK` state |
+| `billSuggestions` | `GET /api/bill-suggestions` `totalElements`, with the same `today` (ADR-0043) |
+| `uncategorised` | `GET /api/transactions?uncategorised=true` `totalElements` |
+
+`total` is every question above counted once, plus **one** when `uncategorised` is above zero (the
+*Sort them* card stands for all of them). The redesign's kind 5, *Kept by hand*, is not in it: the
+clients work it out from the bills and accounts reads with the device's own date, and **Not yet**
+hides it on one device only, so no server count could match what that device shows; a client adds
+it itself. A server without bank connections in use answers zeros for the bank kinds. An older
+server has no such route (`404`), and the clients add up the reads as before.
+
+The next scheduled check the plan asked for as `nextSyncAt` (gap 1) already ships as each
+connection's `nextCheckAt` (#174, rule 33b): the scheduler's own rule, null when it will not run.
 
 ### Choices made while building Phase B
 
@@ -1126,6 +1161,12 @@ The security tests are in the table under *Security considerations*. Also:
   not asked, exact first, a bill payment keeps its amount, an envelope entry follows, the other way
   round, the gap's figures and lists, `404`s); web `bank.spec.ts`; phone `bank_questions_test.dart`
   and `bank_account_test.dart`.
+- *Needs you*'s summary: `NeedsYouSummaryIT` (zeros, the badge's arithmetic, uncategorised and
+  bill suggestions, a viewer on both transports, a malformed `today`, counts only, another
+  household never counted), and `NeedsYouCounts` holds every field to its read inside the tests
+  that raise each kind through the real flow (`BankPairIT`, `BankSyncIT`, `BankBillMatchIT`,
+  `CardExtraBankIT`, `CardPaymentQuestionIT`, `PaidDownOnceIT`) and on the demo household
+  (`DemoFixtureIT`).
 - A held row changes no balance until answered; each answer's balance effect.
 - No key, no connection, or the switch off: no outbound call (`BankSwitchIT`).
 - Migrations are tested on the demo fixtures; V84's backfill with and without a connection

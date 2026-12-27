@@ -15,7 +15,7 @@ same money afterwards. Budget Owl asks about that as well, with different answer
 
 ## Steps
 
-1. Select **Needs you** in the menu.
+1. Select **Needs you** in the menu on the left.
 
    On a narrow screen, it's under **More** in the bar. Its count says how many questions are
    waiting. On **Settings**, then **Banks**, the line saying how many
@@ -88,7 +88,7 @@ afterwards. It also asks when the payee matches and the amount is
 
 **Until you answer, both are in your balance**, so the money counts twice for now.
 
-1. Select **Needs you** in the menu.
+1. Select **Needs you** in the menu on the left.
 
    The question says **You recorded this after the bank brought it in.** It shows the bank's
    version beside the one **You recorded**.

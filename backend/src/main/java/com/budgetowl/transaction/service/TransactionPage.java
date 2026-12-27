@@ -1,6 +1,7 @@
 package com.budgetowl.transaction.service;
 
 import com.budgetowl.common.Money;
+import java.time.LocalDate;
 import java.util.List;
 
 /**
@@ -12,6 +13,8 @@ import java.util.List;
  *     ledger always has one currency, which is the case the total is for
  * @param tagTotal with a tag filter (#96), every matching row on every page summed; null without
  *     one, when nothing matched, or when the rows mix currencies, for the reason above
+ * @param dayTotals one per day on this page, newest first (0.9.0): every row the filter matches on
+ *     that day, on this page or another, summed. Empty for an empty page
  */
 public record TransactionPage(
         List<TransactionView> transactions,
@@ -20,4 +23,24 @@ public record TransactionPage(
         int size,
         long totalElements,
         int totalPages,
-        Money tagTotal) {}
+        Money tagTotal,
+        List<DayTotal> dayTotals) {
+
+    public TransactionPage {
+        dayTotals = List.copyOf(dayTotals);
+    }
+
+    /**
+     * One day header's figure.
+     *
+     * @param total null when the day's rows mix currencies: never a converted figure (ADR-0022)
+     */
+    public record DayTotal(LocalDate date, Money total) {
+
+        /** An amount is somebody's money and is never logged. */
+        @Override
+        public String toString() {
+            return "DayTotal[date=" + date + "]";
+        }
+    }
+}

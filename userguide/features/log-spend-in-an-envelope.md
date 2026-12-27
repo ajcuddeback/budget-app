@@ -11,7 +11,7 @@ You need an envelope. If you haven't set one up, start with
 
 ## Steps
 
-1. Select **More** in the menu across the top, then **Envelopes**.
+1. Select **Budget** in the menu on the left, then **This month**.
 
 2. Find the envelope and select **Log spend**.
 

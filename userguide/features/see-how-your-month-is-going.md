@@ -19,7 +19,7 @@ three are done.
 
 ## Steps
 
-1. Sign in, or select **Home** in the menu.
+1. Sign in, or select **Home** at the top of the menu on the left.
 
    Home opens on the month you're in. At the top is a greeting with today's date, such as
    **Good afternoon, Alex · Thursday, August 20**.
@@ -147,7 +147,7 @@ a month to see it there.
 
 **The Weekly check-in line isn't there.**
 This week's check-in is already done, or Budget Owl couldn't load it. You can always select
-**Check-in** in the menu.
+**Check-in** under **Every week** in the menu on the left.
 
 **You're looking for the button to add money to an envelope.**
 It isn't on Home. Go to **Budget** and do it there. See

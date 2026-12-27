@@ -13,7 +13,7 @@ of them.
 
 ## Steps
 
-1. Select **Accounts** in the menu across the top.
+1. Select **Accounts** in the menu on the left.
 
    You'll see the **Accounts** screen, with **Your accounts** listing the ones you already have.
 

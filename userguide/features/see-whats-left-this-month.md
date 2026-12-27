@@ -23,7 +23,7 @@ Everyone in your household can read this page, whatever their role.
 
 ## Steps
 
-1. Select **Budget** in the menu.
+1. Select **Budget** in the menu on the left, then **Bills & income**.
 
    ![The Budget page: a month picker, What's left this month, Income, Your bills, Owed and Envelopes, one under the other.](../images/see-whats-left-this-month--page.png)
 

@@ -28,7 +28,7 @@ Pick the one that matches your accounts. Do one of them for each payment, never 
 
 Use this when nothing comes in from your bank, so you type every payment yourself.
 
-1. Select **More** in the menu across the top, then **Debt plan**, then **Open** on the loan.
+1. Select **Plans** in the menu on the left, then **Debt plan**, then **Open** on the loan.
 
 2. Select **Log a payment**.
 

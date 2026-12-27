@@ -19,7 +19,7 @@ You do this on **Budget**. For a bill your bank can't settle for you, Budget Owl
 
 ## Steps
 
-1. Select **Budget** in the menu.
+1. Select **Budget** in the menu on the left, then **Bills & income**.
 
 2. Find the bill in **Your bills**.
 

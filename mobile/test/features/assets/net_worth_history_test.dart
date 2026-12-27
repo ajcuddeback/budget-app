@@ -122,7 +122,7 @@ void main() {
       await pumpApp(tester, phone);
       // Net worth is not listed under More (0.8.0): Assets' button is a way in, as on the web.
       await tapVisible(tester, find.text('More'));
-      await tapVisible(tester, find.text('Assets'));
+      await tapVisible(tester, find.text('Things you own'));
       await tapVisible(tester, find.widgetWithText(OutlinedButton, 'Net worth'));
       return server;
     }

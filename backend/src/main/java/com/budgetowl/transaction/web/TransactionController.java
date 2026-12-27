@@ -9,6 +9,7 @@ import com.budgetowl.planlink.service.PlanLinkedTransactions;
 import com.budgetowl.planlink.web.PlanLinkResponses.PlanLinkResponse;
 import com.budgetowl.transaction.service.DuplicateCheckService;
 import com.budgetowl.transaction.service.LedgerFilter;
+import com.budgetowl.transaction.service.LedgerSource;
 import com.budgetowl.transaction.service.NewTransaction;
 import com.budgetowl.transaction.service.TransactionChanges;
 import com.budgetowl.transaction.service.TransactionPage;
@@ -16,6 +17,7 @@ import com.budgetowl.transaction.service.TransactionService;
 import com.budgetowl.transaction.service.TransactionView;
 import com.budgetowl.transaction.web.TransactionRequests.CreateTransactionRequest;
 import com.budgetowl.transaction.web.TransactionRequests.UpdateTransactionRequest;
+import com.budgetowl.transaction.web.TransactionResponses.DayTotalResponse;
 import com.budgetowl.transaction.web.TransactionResponses.DuplicateCheckResponse;
 import com.budgetowl.transaction.web.TransactionResponses.LedgerResponse;
 import com.budgetowl.transaction.web.TransactionResponses.TransactionResponse;
@@ -87,6 +89,9 @@ public class TransactionController {
      * @param search matched case-insensitively against the note and the payee's name
      * @param tagId only the rows carrying this tag, and then the envelope carries their total
      *     ({@code tagTotal}) across every page; another household's tag is {@code 404}
+     * @param source {@code BANK} for only the rows a bank sync wrote or adopted ({@code synced}),
+     *     {@code HAND} for every other row; omitted for both (0.9.0)
+     * @param payeeId only this payee's rows; another household's payee is {@code 404} (0.9.0)
      */
     @GetMapping
     LedgerResponse list(
@@ -100,6 +105,8 @@ public class TransactionController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
                     LocalDate to,
             @RequestParam(required = false) String search,
+            @RequestParam(required = false) LedgerSource source,
+            @RequestParam(required = false) UUID payeeId,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "50") int size) {
 
@@ -107,7 +114,15 @@ public class TransactionController {
                 transactions.list(
                         caller.userId(),
                         new LedgerFilter(
-                                accountId, categoryId, uncategorised, tagId, from, to, search),
+                                accountId,
+                                categoryId,
+                                uncategorised,
+                                tagId,
+                                from,
+                                to,
+                                search,
+                                source,
+                                payeeId),
                         page,
                         size);
 
@@ -120,7 +135,8 @@ public class TransactionController {
                 found.totalElements(),
                 found.totalPages(),
                 found.tagTotal() == null ? null : found.tagTotal().amount(),
-                found.tagTotal() == null ? null : found.tagTotal().currency().getCurrencyCode());
+                found.tagTotal() == null ? null : found.tagTotal().currency().getCurrencyCode(),
+                found.dayTotals().stream().map(DayTotalResponse::of).toList());
     }
 
     /** {@code OWNER} or {@code MEMBER}, enforced in the service. */

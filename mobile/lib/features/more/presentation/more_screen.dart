@@ -5,15 +5,20 @@ import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/bank/data/bank_repository.dart';
+import 'package:budget_owl/features/bank/data/needs_you_count.dart';
+import 'package:budget_owl/features/check_in/data/check_in_repository.dart';
+import 'package:budget_owl/features/check_in/domain/check_in.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
-/// Everything not on the bottom bar, in the web's order (mobile-app.md, Screens), then the server
-/// and signing out. Admin is listed only for an instance administrator — the admin API refuses
-/// anybody else whatever this shows.
+/// More (mobile-app.md, "Redesign (A)"): the places the bottom bar has no room for, in four
+/// groups — Every week, Plans, Your money, Settings — then the pages reached from inside a place,
+/// the server and signing out. Banks is listed only where bank connections are in use, Admin only
+/// for the instance administrator; the API refuses anybody else whatever this shows.
 class MoreScreen extends ConsumerWidget {
   const MoreScreen({super.key});
 
@@ -21,26 +26,48 @@ class MoreScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final session = ref.watch(signedInProvider);
-    final admin = session?.user.instanceAdmin ?? false;
     final server = session?.server;
-    // Banks only where bank connections are in use, the web's rule (0.8.0).
-    final bank = ref.watch(bankStatusProvider).data?.listed ?? false;
-    final entries = moreEntries.where(
-      (e) => e.listed && (!e.adminOnly || admin) && (!e.needsBank || bank),
+    final offered = {
+      if (ref.watch(bankStatusProvider).data?.listed ?? false) Audience.banks,
+      if (session?.user.instanceAdmin ?? false) Audience.admin,
+    };
+    final count = ref.watch(needsYouCountProvider);
+    final week = ref.watch(checkInProvider(null)).data;
+    final due = week == null || week.status == CheckInStatus.completed
+        ? null
+        : l.shell_checkInDue(DateFormat.EEEE(context.localeName).format(week.weekEnd.forPicker));
+    String? metaOf(Destination d) {
+      if (d == checkIn) return due;
+      if (d == needsYou && count > 0) {
+        return count == 1 ? l.more_questionOne : l.more_questions(count.toString());
+      }
+      if (d == admin) return l.more_thisServer;
+      return null;
+    }
+
+    Widget group(String title, List<Destination> rows) => _Group(
+      title: title,
+      children: [
+        for (final d in rows)
+          if (d.audience == null || offered.contains(d.audience))
+            _Row(destination: d, meta: metaOf(d), badge: d == needsYou && count > 0 ? count : null),
+      ],
     );
+
     return Screen(
-      title: l.more_title,
+      title: l.nav_more,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final entry in entries)
-            ListTile(
-              leading: Icon(entry.icon),
-              title: Text(entry.label(l)),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => context.go(entry.path),
-            ),
-          const Divider(),
+          group(l.shell_everyWeek, [checkIn, needsYou]),
+          group(l.place_plans, placeTabs[Place.plans]!),
+          group(l.more_yourMoney, [netWorth, assets, insights]),
+          group(l.place_settings, [...placeTabs[Place.settings]!, categories, devices]),
+          _Group(
+            children: [
+              for (final d in [importStatement, whatsNew, about]) _Row(destination: d),
+            ],
+          ),
           Overline(l.more_server),
           if (server != null)
             ListTile(
@@ -71,7 +98,7 @@ class MoreScreen extends ConsumerWidget {
               },
             ),
           ListTile(
-            leading: Icon(Icons.logout, color: context.colors.accentText),
+            leading: Icon(Icons.logout, color: context.colors.negative),
             title: Text(l.nav_signOut),
             onTap: () async {
               final confirmed = await confirmAction(
@@ -86,6 +113,94 @@ class MoreScreen extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// A card of rows, its title small above them, a hairline between rows.
+class _Group extends StatelessWidget {
+  const _Group({required this.children, this.title});
+
+  final String? title;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final heading = title;
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        SpaceTokens.s4,
+        SpaceTokens.s2,
+        SpaceTokens.s4,
+        SpaceTokens.s2,
+      ),
+      child: Card(
+        margin: EdgeInsets.zero,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.symmetric(vertical: SpaceTokens.s2),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (heading != null)
+                Padding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(
+                    SpaceTokens.s4,
+                    SpaceTokens.s2,
+                    SpaceTokens.s4,
+                    0,
+                  ),
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      heading,
+                      style: Theme.of(context).textTheme.labelMedium?.copyWith(color: c.ink2),
+                    ),
+                  ),
+                ),
+              for (final (index, child) in children.indexed) ...[
+                if (index > 0) Divider(height: 1, indent: SpaceTokens.s4, color: c.line),
+                child,
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Row extends StatelessWidget {
+  const _Row({required this.destination, this.meta, this.badge});
+
+  final Destination destination;
+  final String? meta;
+  final int? badge;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final c = context.colors;
+    final said = meta;
+    final count = badge;
+    return ListTile(
+      minTileHeight: SizeTokens.touchLg,
+      leading: Icon(destination.icon, color: c.ink2),
+      title: Text(destination.label(l)),
+      subtitle: said == null ? null : Text(said),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (count != null)
+            Badge(
+              label: Text(count.toString()),
+              backgroundColor: c.accentSoft,
+              textColor: c.accentInk,
+            ),
+          const Icon(Icons.chevron_right),
+        ],
+      ),
+      onTap: () => context.go(destination.path),
     );
   }
 }

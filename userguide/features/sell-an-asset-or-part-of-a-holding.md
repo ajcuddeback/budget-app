@@ -21,7 +21,7 @@ These steps are for the web app. The app on your phone has the same screens, [be
 
 ## Sell some or all of a metal holding
 
-1. Select **More** in the menu across the top, then **Assets**.
+1. Select **Accounts** in the menu on the left, then **Things you own**.
 
    The **Assets** page opens on the **Metals** tab.
 
@@ -104,7 +104,7 @@ its tab. It stays out of that tab's total. Its history is kept. Select its name 
 
 A home, a vehicle or another asset is sold whole. There is no amount to enter.
 
-1. Select **More** in the menu across the top, then **Assets**.
+1. Select **Accounts** in the menu on the left, then **Things you own**.
 
 2. Select the asset's tab: **Property**, **Vehicles** or **Other**.
 
@@ -239,7 +239,7 @@ zero. Undo the sale first.
 
 ## On your phone
 
-The app has the same pages. In **More**, open **Assets**, then the tab for the kind. Metals have a
+The app has the same pages. In **More**, open **Things you own**, then the tab for the kind. Metals have a
 **Buy and sell** button; a home, car or other asset has **Sell** on its row. If you don't see **Sell**,
 your server hasn't been updated yet. Ask whoever runs it.
 
