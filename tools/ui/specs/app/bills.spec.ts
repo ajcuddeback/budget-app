@@ -227,7 +227,7 @@ test.describe('bills and income, as an owner', () => {
     ).toHaveAttribute('href', '/budget?period=2026-08');
     await expect(whatsLeft.getByRole('link', { name: 'Add one' })).toHaveAttribute(
       'href',
-      '/envelopes?period=2026-07',
+      '/budget?period=2026-07',
     );
 
     await ui.shot('bills-envelopes-repeat-later');

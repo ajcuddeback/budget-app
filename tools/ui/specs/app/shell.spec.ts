@@ -200,9 +200,19 @@ test.describe('app shell, signed in', () => {
     }
   });
 
-  test('a page beneath a tab, and every page linked from Settings, still opens', async ({
-    page,
-  }) => {
+  test('Settings links the pages the sidebar does not list', async ({ page }) => {
+    for (const [from, link, to] of [
+      ['/preferences', 'Devices', /\/devices$/],
+      ['/preferences', "What's new", /\/whats-new$/],
+      ['/household', 'Categories', /\/categories$/],
+    ] as const) {
+      await page.goto(from);
+      await page.getByRole('main').getByRole('link', { name: link, exact: true }).click();
+      await expect(page).toHaveURL(to);
+    }
+  });
+
+  test('every page reached from inside a place still opens', async ({ page }) => {
     for (const [path, heading] of [
       ['/devices', /Devices/],
       ['/categories', /Categories/],
