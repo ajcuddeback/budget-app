@@ -1,6 +1,7 @@
 <ul class="rows" [class.rows-archived]="mode() === 'archived'">
   @for (account of accounts(); track account.id) {
     <li class="row">
+      <span class="row-icon"><app-icon [name]="iconOf(account.type)" /></span>
       <div class="row-main">
         <span class="row-title">
           @if (isCard(account)) {
@@ -19,10 +20,10 @@
         <span class="amount">{{ account.balance | money: account.currency }}</span>
         @if (mode() === 'linked') {
           @if (syncedAt(account); as time) {
-            <span class="chip chip-bank">{{ time }}</span>
+            <app-chip tone="bank">{{ time }}</app-chip>
           }
         } @else if (mode() === 'hand') {
-          <span class="chip chip-hand">{{ 'accounts.hand.chip' | t }}</span>
+          <app-chip tone="by-hand">{{ 'accounts.hand.chip' | t }}</app-chip>
         }
       </div>
 
@@ -35,8 +36,8 @@
       @if (mode() === 'linked' && account.bank; as bank) {
         <div class="row-wide">
           @if (matches(account)) {
-            <p class="matches small">
-              <span aria-hidden="true">✓</span> {{ 'accounts.linked.matches' | t }}
+            <p class="matches">
+              <app-chip tone="positive">{{ 'accounts.linked.matches' | t }}</app-chip>
             </p>
           }
           <app-bank-balance-note

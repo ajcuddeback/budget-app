@@ -1,8 +1,16 @@
 /* Tokens only — a hex or a raw px a token already carries is non-negotiable #10. */
 
 .row {
+  /* The icon, the name and the figure share a top edge, as the mockup sets them. */
+  align-items: flex-start;
   gap: var(--space-2) var(--space-4);
   border-block-end-color: var(--line);
+}
+
+/* The name gives way before the figure does: beside the icon on a phone, a 14rem name would push
+   the balance onto a line of its own. Long names wrap inside the column instead. */
+.row-main {
+  flex-basis: 8rem;
 }
 
 .row-title {
@@ -33,27 +41,23 @@
   overflow-wrap: anywhere;
 }
 
-/* Icon and words, never colour alone: the chip's text says what the colour means. */
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  min-block-size: var(--chip-h);
-  padding-inline: var(--chip-pad-x);
-  border-radius: var(--radius-pill);
-  font-size: var(--text-small);
-  font-weight: var(--weight-medium);
-  white-space: nowrap;
+/* The type's icon on a quiet tile. Decorative: the meta line says the type in words. Shared with
+   What you owe, whose rows draw the debt's type the same way. */
+.row-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--avatar-md);
+  block-size: var(--avatar-md);
+  border-radius: var(--radius-md);
+  background: var(--surface-sunk);
+  color: var(--ink-2);
+  font-size: calc(var(--avatar-md) / 2);
 }
 
-.chip-bank {
-  background: var(--bank-soft);
-  color: var(--bank);
-}
-
-.chip-hand {
-  background: var(--by-hand-soft);
-  color: var(--by-hand);
+/* Wrapped onto lines of their own, the usage, gap and actions start under the name, not the icon. */
+.row:has(> .row-icon) > .row-wide {
+  padding-inline-start: calc(var(--avatar-md) + var(--space-4));
 }
 
 /* What the bank says, a card's usage and the actions each take a line of their own. */
@@ -63,8 +67,6 @@
 
 .matches {
   margin: 0;
-  color: var(--positive);
-  font-weight: var(--weight-medium);
 }
 
 .row-actions .btn {

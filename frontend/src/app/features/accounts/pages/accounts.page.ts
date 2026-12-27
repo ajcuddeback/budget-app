@@ -18,6 +18,7 @@ import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog.component';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
 import { NoHouseholdComponent } from '../../../shared/components/no-household.component';
+import { OwlNoteComponent } from '../../../shared/components/owl-note.component';
 import { AccountDialogComponent, ConflictingField } from '../components/account-dialog.component';
 import { AccountListComponent } from '../components/account-list.component';
 import { orderedByName } from '../data/account-grouping';
@@ -119,6 +120,7 @@ const FIELD_LABEL_KEY: Readonly<Record<AccountField, MessageKey>> = {
     ConfirmDialogComponent,
     CurrencyCardComponent,
     OwedListComponent,
+    OwlNoteComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './accounts.page.html',

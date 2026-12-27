@@ -1,10 +1,11 @@
 import { compareAmounts } from '../../../core/money';
+import type { IconName } from '../../../shared/components/icons.generated';
 import type { BankConnection } from '../../bank/data/bank.models';
 import type { Debt, DebtType } from '../../debt/data/debt.models';
 import { Account, AccountType } from './account.models';
 
-/** The icon file in `design/icons/` an account type is drawn with (design/README.md). */
-export const ACCOUNT_ICON: Readonly<Record<AccountType, string>> = {
+/** The `app-icon` an account type is drawn with (`design/icons/`, accounts.md *Redesign (A)*). */
+export const ACCOUNT_ICON: Readonly<Record<AccountType, IconName>> = {
   CHECKING: 'bank',
   SAVINGS: 'piggy',
   CREDIT_CARD: 'card',
@@ -12,7 +13,7 @@ export const ACCOUNT_ICON: Readonly<Record<AccountType, string>> = {
   INVESTMENT: 'chart',
 };
 
-const DEBT_ICON: Readonly<Record<DebtType, string>> = {
+const DEBT_ICON: Readonly<Record<DebtType, IconName>> = {
   CREDIT_CARD: 'card',
   LINE_OF_CREDIT: 'card',
   CAR_LOAN: 'car',
@@ -23,11 +24,13 @@ const DEBT_ICON: Readonly<Record<DebtType, string>> = {
   OTHER: 'receipt',
 };
 
-export function accountIcon(type: string): string {
+/** An unknown type (a newer server's) is drawn as a wallet. */
+export function accountIcon(type: string): IconName {
   return ACCOUNT_ICON[type as AccountType] ?? 'wallet';
 }
 
-export function debtIcon(type: string): string {
+/** An unknown type (a newer server's) is drawn as a receipt. */
+export function debtIcon(type: string): IconName {
   return DEBT_ICON[type as DebtType] ?? 'receipt';
 }
 

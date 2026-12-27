@@ -745,6 +745,11 @@ the sections above differently, and why:
   under it starts *"2 charges you have aren't at the bank yet."* On Accounts the note no longer
   repeats *"Checked with your bank today at…"*, since the row's chip shows the time; a failing
   check is still said.
-- **Not yet:** sparklines (gap 7), the *By hand* date (gap 3), and the row icons until the shared
-  `app-icon` / `BoIcon` land.
+- **The shared components carry the look**: each row's type is an `app-icon` on a
+  `--surface-sunk` tile (`accountIcon` / `debtIcon` in `data/accounts-overview.ts`, the names above
+  plus a debt's: `car`, `bulb` student loan, `house`, `coins`, `heart` medical, `receipt` other); the
+  source chips are `app-chip` (`bank` for the time and **Bank**, `by-hand`, `warning` for
+  **Estimate**), and *Matches your bank* is a `positive` chip. The owl note is `app-owl-note` in the
+  `brand` tone (a pointer, nothing to act on), its second line projected so each fact keeps its line.
+- **Not yet:** sparklines (gap 7) and the *By hand* date (gap 3).
 

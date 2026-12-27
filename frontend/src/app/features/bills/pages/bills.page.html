@@ -7,16 +7,9 @@
     </div>
     @if (!loading() && !noHousehold() && !loadError()) {
       <div class="place-tools">
-        <nav class="month-switcher" [attr.aria-label]="'bills.periodLabel' | t">
-          <button type="button" class="btn btn-secondary btn-small month-step" (click)="shift(-1)">
-            <span aria-hidden="true">‹</span>
-            <span class="visually-hidden">{{ 'bills.previousMonth' | t }}</span>
-          </button>
-          <h2 class="period-name" role="status">{{ periodName() }}</h2>
-          <button type="button" class="btn btn-secondary btn-small month-step" (click)="shift(1)">
-            <span aria-hidden="true">›</span>
-            <span class="visually-hidden">{{ 'bills.nextMonth' | t }}</span>
-          </button>
+        <!-- The landmark keeps its name, so "Choose a month" is still one jump away. -->
+        <nav class="month-nav" [attr.aria-label]="'bills.periodLabel' | t">
+          <app-month-switcher [period]="period()" (periodChange)="goToPeriod($event)" />
         </nav>
         @if (canWrite()) {
           <button type="button" class="btn btn-primary" (click)="openAddBill()">
@@ -236,9 +229,7 @@
                         </span>
                         <span class="row-end">
                           @if (row.occurrence.overdue) {
-                            <span class="chip-overdue"
-                              ><span aria-hidden="true">⚠︎</span> {{ 'bills.overdue' | t }}</span
-                            >
+                            <app-chip tone="negative">{{ 'bills.overdue' | t }}</app-chip>
                           }
                           <span class="row-amount">{{
                             row.occurrence.expectedAmount | money: row.bill.currency
@@ -289,15 +280,15 @@
                             <span class="row-sub">{{ row.meta }}</span>
                           </span>
                           <span class="row-end">
-                            <span class="chip-paid"
-                              ><span aria-hidden="true">✓</span> {{ 'bills.status.PAID' | t }}</span
-                            >
+                            <app-chip tone="positive">{{ 'bills.status.PAID' | t }}</app-chip>
                             @if (row.occurrence.surprising) {
-                              <span class="chip-note">{{ 'bills.surprising' | t }}</span>
+                              <app-chip tone="warning">{{ 'bills.surprising' | t }}</app-chip>
                             }
                             @if (row.occurrence.paidWithoutTransaction) {
                               <!-- Ticked before Mark paid recorded or linked a payment (#115). -->
-                              <span class="chip-note">{{ 'bills.paidNoTransaction' | t }}</span>
+                              <app-chip tone="warning">{{
+                                'bills.paidNoTransaction' | t
+                              }}</app-chip>
                             }
                             <span class="row-figures">
                               <span class="row-amount">{{
@@ -368,7 +359,7 @@
                           <span class="row-sub">{{ row.meta }}</span>
                         </span>
                         <span class="row-end">
-                          <span class="chip-skipped">{{ 'bills.status.SKIPPED' | t }}</span>
+                          <app-chip tone="info">{{ 'bills.status.SKIPPED' | t }}</app-chip>
                           <!-- Struck through AND labelled: the line alone is invisible to a
                              screen reader, so the words carry the meaning. -->
                           <span class="row-figures">
@@ -570,7 +561,7 @@
                       <span class="row-end">
                         @if (row.paycheck.receivedWithoutDeposit) {
                           <!-- Ticked before receiving recorded or linked a deposit (#116). -->
-                          <span class="chip-note">{{ 'bills.income.noDepositTag' | t }}</span>
+                          <app-chip tone="warning">{{ 'bills.income.noDepositTag' | t }}</app-chip>
                         }
                         <span class="row-figures">
                           <span class="row-amount">{{
@@ -711,56 +702,25 @@
                   </button>
                 </div>
               }
-              <ul class="rows">
+              <!-- Each is the shared inbox card (Needs you, kind 6): two answers, and "Not a bill"
+                   as a text button under them. A VIEWER sees the cards and no answers. -->
+              <ul class="inbox">
                 @for (suggestion of topSuggestions(); track suggestionKey(suggestion)) {
-                  <li class="row suggestion">
-                    <div class="row-main">
-                      <span class="row-title" dir="auto">{{ suggestion.payeeName }}</span>
-                      <span class="row-sub">
-                        {{
-                          'bills.suggest.summary'
-                            | t
-                              : {
-                                  amount: suggestion.amount | money: currency(),
-                                  cadence: cadenceKey(suggestion.cadence) | t,
-                                  date: suggestion.nextDate | dateOnly,
-                                }
-                        }}
-                      </span>
-                      <span class="row-sub">
-                        {{
-                          'bills.suggest.seen'
-                            | t
-                              : {
-                                  count: suggestion.occurrences,
-                                  account: suggestion.accountName ?? '',
-                                }
-                        }}
-                      </span>
-                    </div>
+                  <li
+                    app-inbox-item
+                    class="suggestion"
+                    [title]="suggestion.payeeName"
+                    [detail]="suggestionDetail(suggestion)"
+                    [actions]="suggestionActions()"
+                    [canAnswer]="canWrite()"
+                    [busy]="suggestionBusy()"
+                    (acted)="onSuggestionAction(suggestion, $event)"
+                  >
                     @if (canWrite()) {
-                      <div class="cluster row-actions">
+                      <div>
                         <button
                           type="button"
-                          class="btn btn-primary btn-small"
-                          [disabled]="suggestionBusy()"
-                          (click)="addSuggested(suggestion)"
-                        >
-                          {{ 'bills.suggest.add' | t }}
-                        </button>
-                        @if (activeBills().length > 0) {
-                          <button
-                            type="button"
-                            class="btn btn-secondary btn-small"
-                            [disabled]="suggestionBusy()"
-                            (click)="openLink(suggestion)"
-                          >
-                            {{ 'bills.suggest.have' | t }}
-                          </button>
-                        }
-                        <button
-                          type="button"
-                          class="btn btn-secondary btn-small"
+                          class="btn btn-ghost btn-small not-a-bill"
                           [disabled]="suggestionBusy()"
                           (click)="dismissSuggestion(suggestion)"
                         >
@@ -1100,7 +1060,7 @@
         }
         @for (mapping of bill.mappings ?? []; track mapping.ruleId) {
           <li class="mapping">
-            <span class="chip-note">{{ 'checkIn.mapping.label' | t }}</span>
+            <app-chip tone="bank">{{ 'checkIn.mapping.label' | t }}</app-chip>
             <span dir="auto">{{ mapping.payeeName }}</span>
             <span>
               ·

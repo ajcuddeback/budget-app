@@ -56,21 +56,12 @@
   color: var(--ink-2);
 }
 
-.owl-note {
-  background: var(--accent-soft);
-  box-shadow: none;
-}
-
-.owl-note p {
-  margin: 0;
-}
-
-.owl-title {
-  font-family: var(--font-display);
-  font-size: var(--text-heading);
-  font-weight: var(--weight-display);
-  color: var(--accent-ink);
-  margin-block-end: var(--space-1) !important;
+/* The note's second line, set as its first (the note's own text style). The slot it rides in
+   starts a step lower; pulled up so the two lines read as one paragraph pair. */
+.owl-more {
+  margin: calc(-1 * var(--space-1)) 0 0;
+  color: var(--ink-2);
+  font-size: var(--text-small);
 }
 
 .shape {

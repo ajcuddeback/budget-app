@@ -453,6 +453,16 @@ describe('BillsPage', () => {
   const text = (fixture: ComponentFixture<BillsPageComponent>): string =>
     (fixture.nativeElement as HTMLElement).textContent ?? '';
 
+  /** The month switcher's step, found by its accessible name (an icon button, named by aria-label). */
+  function monthStep(host: HTMLElement, name: 'Previous month' | 'Next month'): HTMLButtonElement {
+    const nav = host.querySelector('nav[aria-label="Choose a month"]');
+    const step = nav?.querySelector<HTMLButtonElement>(`button[aria-label="${name}"]`);
+    if (!step) {
+      throw new Error(`no ${name} button in the month switcher`);
+    }
+    return step;
+  }
+
   function buttonNamedOrNull(host: HTMLElement, name: RegExp): HTMLButtonElement | null {
     return (
       Array.from(host.querySelectorAll('button')).find((button) =>
@@ -2053,9 +2063,10 @@ describe('BillsPage', () => {
       const rows = occurrenceRows(fixture);
       expect(rows[0].textContent).toContain('You recorded this · 7 Aug');
       expect(rows[1].textContent).toContain('Matched from your bank · 3 Aug · Everyday Checking');
-      // The check chip says Paid in words, never by colour alone.
-      expect(rows[0].querySelector('.chip-paid')?.textContent).toContain('✓');
-      expect(rows[0].querySelector('.chip-paid')?.textContent).toContain('Paid');
+      // The check chip says Paid in words and with its check, never by colour alone.
+      const chip = rows[0].querySelector<HTMLElement>('app-chip[data-tone="positive"]');
+      expect(chip?.textContent?.trim()).toBe('Paid');
+      expect(chip?.querySelector('app-icon')).not.toBeNull();
     });
 
     it('shows the latest three paid, and the rest after Show all', async () => {
@@ -2117,7 +2128,7 @@ describe('BillsPage', () => {
 
       const notDue = section(fixture, 'not-due-heading');
       expect(titles(notDue)).toEqual(['Gym']);
-      expect(notDue?.querySelector('.chip-skipped')?.textContent).toContain('Skipped');
+      expect(notDue?.querySelector('app-chip')?.textContent?.trim()).toBe('Skipped');
       expect(paidList(fixture)).toEqual([]);
     });
 
@@ -2214,7 +2225,11 @@ describe('BillsPage', () => {
       });
 
       const looks = section(fixture, 'suggest-heading');
-      expect(looks?.querySelectorAll('.suggestion')).toHaveLength(3);
+      // Each is the shared inbox card, named by its payee.
+      const cards = looks?.querySelectorAll<HTMLLIElement>('ul > li[app-inbox-item]');
+      expect(cards).toHaveLength(3);
+      expect(cards?.[0].getAttribute('aria-labelledby')).toBeTruthy();
+      expect(cards?.[0].textContent).toContain('NETFLIX.COM');
       expect(looks?.textContent).not.toContain('CLOUD');
       const seeAll = looks?.querySelector<HTMLAnchorElement>('a');
       expect(seeAll?.getAttribute('href')).toBe('/bank-connections/questions');
@@ -2604,7 +2619,7 @@ describe('BillsPage', () => {
     const fixture = await render();
     const asked = bills.list.mock.lastCall?.[0] as string;
 
-    buttonNamed(root(fixture), /Previous month/).click();
+    monthStep(root(fixture), 'Previous month').click();
     await settle(fixture);
 
     const now = bills.list.mock.lastCall?.[0] as string;
@@ -2927,7 +2942,7 @@ describe('BillsPage', () => {
       expect(addButton(viewer)).toBeNull();
 
       const fixture = await render({ summary: withBreakdown([]) });
-      buttonNamedOrNull(root(fixture), /Previous month/)!.click();
+      monthStep(root(fixture), 'Previous month').click();
       await settle(fixture);
       expect(addButton(fixture)).toBeNull();
     });
@@ -3071,7 +3086,7 @@ describe('BillsPage', () => {
         summaries.get.mockReturnValue(
           of({ ...withBreakdown([breakdownRow()]), period: shiftPeriod(currentPeriod(), -1) }),
         );
-        buttonNamedOrNull(root(fixture), /Previous month/)!.click();
+        monthStep(root(fixture), 'Previous month').click();
         await settle(fixture);
         await open(fixture);
 
@@ -3490,6 +3505,25 @@ describe('BillsPage', () => {
 
       expect(bills.linkSuggestion).toHaveBeenCalledWith('p1', 'a1', 'b1');
       expect(text(fixture)).toContain('Linked. Its charges now count toward that bill.');
+    });
+
+    it('answers as the inbox card does: two answers, then Not a bill as a text button', async () => {
+      const fixture = await render({ suggestions: [NETFLIX], bills: [RENT] });
+      const item = card(fixture)!.querySelector<HTMLElement>('li[app-inbox-item]')!;
+
+      const answers = Array.from(item.querySelectorAll('.cluster button')).map((b) =>
+        b.textContent?.trim(),
+      );
+      expect(answers).toEqual(['Add it', 'Already have it']);
+      expect(buttonNamed(item, /Add it/).classList).toContain('btn-primary');
+      expect(buttonNamed(item, /Not a bill/).classList).toContain('btn-ghost');
+    });
+
+    it('offers no Already have it while there is no bill to have', async () => {
+      const fixture = await render({ suggestions: [NETFLIX], bills: [] });
+
+      expect(buttonNamedOrNull(card(fixture)!, /Add it/)).not.toBeNull();
+      expect(buttonNamedOrNull(card(fixture)!, /Already have it/)).toBeNull();
     });
 
     it('shows a viewer the suggestion and no way to answer it', async () => {

@@ -187,8 +187,40 @@ describe('AccountsPage', () => {
     expect(titles(section(fixture, 'Linked to your bank'))).toEqual(['Chase •4412']);
     expect(titles(section(fixture, 'Kept by hand'))).toEqual(['Savings']);
     expect(section(fixture, 'Linked to your bank')?.textContent).toContain('Matches your bank');
-    expect(section(fixture, 'Kept by hand')?.querySelector('.chip-hand')?.textContent).toContain(
-      'By hand',
+    // Each source is the shared chip, in words and with its icon: never colour alone.
+    const linkedChips = Array.from(
+      section(fixture, 'Linked to your bank')?.querySelectorAll('app-chip') ?? [],
+    ).map((chip) => [chip.getAttribute('data-tone'), chip.textContent?.trim()]);
+    expect(linkedChips).toContainEqual(['positive', 'Matches your bank']);
+    expect(linkedChips.map(([tone]) => tone)).toContain('bank');
+    const byHand = section(fixture, 'Kept by hand')?.querySelector('app-chip');
+    expect(byHand?.getAttribute('data-tone')).toBe('by-hand');
+    expect(byHand?.textContent?.trim()).toBe('By hand');
+    expect(byHand?.querySelector('app-icon')).not.toBeNull();
+  });
+
+  it("draws each row's type as a decorative icon, the type said in words beside it", async () => {
+    const fixture = await render({ accounts: [CHASE, SAVINGS] });
+    const rows = Array.from(
+      section(fixture, 'Kept by hand')?.querySelectorAll<HTMLElement>('li.row') ?? [],
+    );
+
+    expect(rows).toHaveLength(2);
+    for (const row of rows) {
+      const icon = row.querySelector('.row-icon app-icon');
+      expect(icon?.getAttribute('aria-hidden')).toBe('true');
+      expect(icon?.querySelector('svg')?.childElementCount).toBeGreaterThan(0);
+    }
+  });
+
+  it('says the owl note in words, as a note, with both of its lines', async () => {
+    const fixture = await render({ accounts: [SAVINGS] });
+    const note = root(fixture).querySelector<HTMLElement>('app-owl-note[role="note"]');
+
+    expect(note?.textContent).toContain('Linked or by hand?');
+    expect(note?.textContent).toContain('Linked accounts fill in for you.');
+    expect(note?.textContent).toContain(
+      "By hand works for anything, like a mortgage your bank can't share.",
     );
   });
 
@@ -312,7 +344,12 @@ describe('AccountsPage', () => {
       expect(owed?.textContent).toContain('Ally · 6.4% · £342.00 a month');
       expect(owed?.textContent).toContain('£8,200.00');
       expect(owed?.textContent).toContain('By hand · 20 Aug 2025');
-      expect(owed?.querySelector('.chip-warning')?.textContent).toContain('Estimate');
+      expect(owed?.querySelector('app-chip[data-tone="warning"]')?.textContent?.trim()).toBe(
+        'Estimate',
+      );
+      expect(owed?.querySelector('app-chip[data-tone="by-hand"]')?.textContent).toContain(
+        'By hand · 20 Aug 2025',
+      );
       expect(owed?.querySelector('a[href="/debt-plan/d1"]')).toBeTruthy();
       // The card is shown once, with its account.
       expect(titles(section(fixture, 'Kept by hand'))).toContain('Chase •4412');
@@ -328,7 +365,7 @@ describe('AccountsPage', () => {
       const owed = section(fixture, 'What you owe');
 
       expect(owed?.querySelector('.row-sub')?.textContent?.trim()).toBe('£185.00 minimum');
-      expect(owed?.querySelector('.chip-bank')?.textContent).toContain('Bank');
+      expect(owed?.querySelector('app-chip[data-tone="bank"]')?.textContent?.trim()).toBe('Bank');
     });
 
     it('dates a balance from this year without the year', async () => {

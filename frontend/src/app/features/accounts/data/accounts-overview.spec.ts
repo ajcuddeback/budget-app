@@ -1,10 +1,13 @@
 import type { BankConnection } from '../../bank/data/bank.models';
-import type { Debt } from '../../debt/data/debt.models';
-import { Account } from './account.models';
+import { ICONS } from '../../../shared/components/icons.generated';
+import { DEBT_TYPES, type Debt } from '../../debt/data/debt.models';
+import { ACCOUNT_TYPES, Account } from './account.models';
 import {
+  accountIcon,
   bankNameOf,
   connectionsToCheck,
   currencyCard,
+  debtIcon,
   groupAccounts,
   handActions,
   newestSync,
@@ -212,5 +215,27 @@ describe('currencyCard', () => {
       count: 2,
       apart: ['Berlin Savings'],
     });
+  });
+});
+
+describe('row icons', () => {
+  it('draws each account type with the icon accounts.md names, from the shared set', () => {
+    expect(ACCOUNT_TYPES.map(accountIcon)).toEqual(['bank', 'piggy', 'card', 'wallet', 'chart']);
+    for (const type of ACCOUNT_TYPES) {
+      expect(ICONS[accountIcon(type)]).toBeDefined();
+    }
+  });
+
+  it('draws every debt type with a shared icon', () => {
+    expect(debtIcon('CAR_LOAN')).toBe('car');
+    expect(debtIcon('MORTGAGE')).toBe('house');
+    for (const type of DEBT_TYPES) {
+      expect(ICONS[debtIcon(type)]).toBeDefined();
+    }
+  });
+
+  it("draws a newer server's unknown type rather than nothing", () => {
+    expect(accountIcon('CRYPTO')).toBe('wallet');
+    expect(debtIcon('PAYDAY')).toBe('receipt');
   });
 });

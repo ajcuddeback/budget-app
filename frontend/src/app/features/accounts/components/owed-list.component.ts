@@ -3,8 +3,10 @@ import { RouterLink } from '@angular/router';
 import { MoneyPipe } from '../../../core/i18n/format.pipes';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
+import { ChipComponent } from '../../../shared/components/chip.component';
+import { IconComponent } from '../../../shared/components/icon.component';
 import type { Debt } from '../../debt/data/debt.models';
-import { OwedRow } from '../data/accounts-overview';
+import { OwedRow, debtIcon } from '../data/accounts-overview';
 
 /**
  * *What you owe* (accounts.md, *Redesign (A)*): each open debt, what it costs a month, and where
@@ -13,12 +15,13 @@ import { OwedRow } from '../data/accounts-overview';
  */
 @Component({
   selector: 'app-owed-list',
-  imports: [RouterLink, TranslatePipe, MoneyPipe],
+  imports: [RouterLink, TranslatePipe, MoneyPipe, ChipComponent, IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ul class="rows">
       @for (row of rows(); track row.debt.id) {
         <li class="row">
+          <span class="row-icon"><app-icon [name]="iconOf(row.debt.type)" /></span>
           <div class="row-main">
             <a class="row-title link" [routerLink]="['/debt-plan', row.debt.id]">{{
               row.debt.name
@@ -31,14 +34,14 @@ import { OwedRow } from '../data/accounts-overview';
             <span class="amount">{{ row.debt.balance | money: row.debt.currency }}</span>
             <span class="chips">
               @if (row.fromBank) {
-                <span class="chip chip-bank">{{ 'accounts.owed.bank' | t }}</span>
+                <app-chip tone="bank">{{ 'accounts.owed.bank' | t }}</app-chip>
               } @else {
-                <span class="chip chip-hand">{{
+                <app-chip tone="by-hand">{{
                   'accounts.owed.byHandOn' | t: { date: shortDate(row.debt.balanceAsOf) }
-                }}</span>
+                }}</app-chip>
               }
               @if (row.estimate) {
-                <span class="chip chip-warning">{{ 'accounts.owed.estimate' | t }}</span>
+                <app-chip tone="warning">{{ 'accounts.owed.estimate' | t }}</app-chip>
               }
             </span>
           </div>
@@ -54,16 +57,14 @@ import { OwedRow } from '../data/accounts-overview';
       justify-content: flex-end;
       gap: var(--space-1);
     }
-    .chip-warning {
-      background: var(--warning-soft);
-      color: var(--warning);
-    }
   `,
 })
 export class OwedListComponent {
   private readonly i18n = inject(I18nService);
 
   readonly rows = input.required<readonly OwedRow[]>();
+
+  protected readonly iconOf = debtIcon;
 
   /** "August 20" this year; with the year when the balance is older, so it never reads as new. */
   protected shortDate(day: string): string {

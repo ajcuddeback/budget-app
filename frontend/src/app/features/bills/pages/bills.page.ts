@@ -11,10 +11,13 @@ import { MessageKey } from '../../../core/i18n/messages';
 import { sameAmount, trimAmount } from '../../../core/money';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { LastAccountService } from '../../../core/last-account.service';
-import { currentPeriod, isPeriod, shiftPeriod } from '../../../core/period';
+import { currentPeriod, isPeriod } from '../../../core/period';
+import { ChipComponent } from '../../../shared/components/chip.component';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog.component';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
 import { NoHouseholdComponent } from '../../../shared/components/no-household.component';
+import { InboxAction, InboxItemComponent } from '../../../shared/components/inbox-item.component';
+import { MonthSwitcherComponent } from '../../../shared/components/month-switcher.component';
 import { PayLinkComponent } from '../../../shared/components/pay-link.component';
 import { HelpToggleComponent } from '../../../shared/components/help-toggle.component';
 import { TermsHistoryRow } from '../../../shared/terms-history';
@@ -227,6 +230,9 @@ const SUGGESTIONS_SHOWN = 3;
     UseTransactionComponent,
     RetireIncomeComponent,
     PayLinkComponent,
+    MonthSwitcherComponent,
+    ChipComponent,
+    InboxItemComponent,
     OverByComponent,
     MoneyTipsComponent,
   ],
@@ -605,8 +611,9 @@ export class BillsPage {
 
   // ------------------------------------------------------------------------------- the period
 
-  protected async shift(step: number): Promise<void> {
-    this.period.set(shiftPeriod(this.period(), step));
+  /** The month switcher's answer: `YYYY-MM`, one step from the month on screen. */
+  protected async goToPeriod(period: string): Promise<void> {
+    this.period.set(period);
     this.advice.set(null);
     this.resetDialogState();
     await this.reload();
@@ -722,6 +729,40 @@ export class BillsPage {
   private async loadSuggestions(): Promise<void> {
     const page = await firstValueFrom(this.bills.suggestions(this.today())).catch(() => null);
     this.suggestions.set(page?.content ?? []);
+  }
+
+  /**
+   * The card's one line: *"$15.49 monthly, next about Sep 3, 2026 · Seen 4 times in Everyday
+   * Checking"*. The amount is the server's string, formatted, never parsed.
+   */
+  protected suggestionDetail(suggestion: BillSuggestion): string {
+    const summary = this.i18n.t('bills.suggest.summary', {
+      amount: this.i18n.formatMoney(suggestion.amount, this.currency()),
+      cadence: this.i18n.t(cadenceKey(suggestion.cadence)),
+      date: this.i18n.formatDate(suggestion.nextDate),
+    });
+    const seen = this.i18n.t('bills.suggest.seen', {
+      count: suggestion.occurrences,
+      account: suggestion.accountName ?? '',
+    });
+    return `${summary} · ${seen}`;
+  }
+
+  /** *Add it*, and *Already have it* once there is a bill to have. *Not a bill* sits under them. */
+  protected readonly suggestionActions = computed((): readonly InboxAction[] => [
+    { id: 'add', label: this.i18n.t('bills.suggest.add'), primary: true },
+    ...(this.activeBills().length > 0
+      ? [{ id: 'have', label: this.i18n.t('bills.suggest.have') }]
+      : []),
+  ]);
+
+  /** The card's two answers call what their own buttons called before the shared card. */
+  protected onSuggestionAction(suggestion: BillSuggestion, action: string): void {
+    if (action === 'add') {
+      this.addSuggested(suggestion);
+    } else if (action === 'have') {
+      this.openLink(suggestion);
+    }
   }
 
   protected suggestionKey(suggestion: BillSuggestion): string {

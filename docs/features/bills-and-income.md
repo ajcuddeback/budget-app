@@ -1886,5 +1886,14 @@ Where it reads the sections above differently, and why:
   adds up"* below the columns, until Budget's *Still free* card (phase 4) takes them.
 - **Each section reads and fails on its own** (bills, income, the month summary), each with **Try
   again**. A 403 still means no household.
-- **Not yet:** the *Needs you* bill question under Still to pay, the shared chips, icons and inbox
-  card (until `app-chip`, `app-icon` and `app-inbox-item` land), and the screenshot recapture.
+- **The shared components carry the look**: the place header's month is
+  `app-month-switcher`, still inside the *Choose a month* navigation landmark; the status chips are
+  `app-chip`, in the phone's tones: *Overdue* `negative`, *Paid* `positive`, *Not what was budgeted*,
+  *Paid, no transaction* and *No deposit* `warning`, *Skipped* `info`, *Mapped* `bank`. Each *Looks
+  like a bill* suggestion is an `app-inbox-item` (kind 6): **Add it** (primary) and **Already have
+  it** (only while there is an active bill) as its two answers, then **Not a bill** as a text
+  button, with the *Which bill is it?* picker opening under them. The card's one line joins the
+  amount, cadence and next date with where it was seen. Every answer calls what it called before.
+  No payee avatars: the section above does not ask for them.
+- **Not yet:** the *Needs you* bill question under Still to pay, kind 6's *"Adding it plans …
+  No money moves."* line (new copy in every language), and the screenshot recapture.

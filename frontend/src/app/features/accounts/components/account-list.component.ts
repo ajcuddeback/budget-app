@@ -14,10 +14,12 @@ import { MessageKey, MessageParams } from '../../../core/i18n/messages';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { compareAmounts, magnitude, sameAmount } from '../../../core/money';
 import { BankBalanceNoteComponent } from '../../bank/components/balance-note.component';
+import { ChipComponent } from '../../../shared/components/chip.component';
 import { CreditUsageComponent } from '../../../shared/components/credit-usage.component';
+import { IconComponent } from '../../../shared/components/icon.component';
 import { CreditUsage } from '../../../shared/credit-usage';
 import { Account, accountTypeKey, isCard, isKnownToHaveHistory } from '../data/account.models';
-import { handActions } from '../data/accounts-overview';
+import { accountIcon, handActions } from '../data/accounts-overview';
 
 /** Which group the rows belong to: it decides the meta line, the chip and the actions. */
 export type AccountListMode = 'linked' | 'hand' | 'archived';
@@ -31,13 +33,21 @@ interface Said {
  * The rows of one Accounts group (accounts.md, *Redesign (A)*). Presentational: the page fetches,
  * decides and writes; this renders and reports what was asked for.
  *
- * A row is the name, one meta fact, the server's balance and a chip saying where the figure comes
+ * A row is the type's icon, the name, one meta fact, the server's balance and a chip saying where the figure comes
  * from. A kept-by-hand row carries its one or two everyday actions as pills; the rarer ones (edit,
  * correct, archive, delete) sit in the row's menu. Nothing here adds two balances together.
  */
 @Component({
   selector: 'app-account-list',
-  imports: [RouterLink, TranslatePipe, MoneyPipe, BankBalanceNoteComponent, CreditUsageComponent],
+  imports: [
+    RouterLink,
+    TranslatePipe,
+    MoneyPipe,
+    BankBalanceNoteComponent,
+    ChipComponent,
+    CreditUsageComponent,
+    IconComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './account-list.component.html',
   styleUrl: './account-list.component.css',
@@ -71,6 +81,7 @@ export class AccountListComponent {
 
   protected readonly isCard = isCard;
   protected readonly actionsOf = handActions;
+  protected readonly iconOf = accountIcon;
 
   protected title(account: Account): string {
     return account.lastFour
