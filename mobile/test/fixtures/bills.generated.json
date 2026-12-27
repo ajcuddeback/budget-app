@@ -301,7 +301,8 @@
       "totalElements" : 0,
       "totalPages" : 0,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ ]
     }
   }, {
     "state" : "empty",
@@ -992,7 +993,12 @@
       "totalElements" : 1,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-07-25",
+        "total" : "-60.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "plans",
@@ -7119,7 +7125,12 @@
       "totalElements" : 1,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-07-25",
+        "total" : "-60.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "viewer",
@@ -11668,7 +11679,12 @@
       "totalElements" : 1,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-07-25",
+        "total" : "-60.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "paid",
@@ -16169,7 +16185,12 @@
       "totalElements" : 1,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-07-25",
+        "total" : "-60.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "paid-other",
@@ -20638,7 +20659,12 @@
       "totalElements" : 1,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-07-25",
+        "total" : "-60.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "skipped",
@@ -25105,7 +25131,12 @@
       "totalElements" : 1,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-07-25",
+        "total" : "-60.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "marked-due",
@@ -29580,7 +29611,12 @@
       "totalElements" : 1,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-07-25",
+        "total" : "-60.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "forgotten",
@@ -34109,7 +34145,12 @@
       "totalElements" : 1,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-07-25",
+        "total" : "-60.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "recorded",
@@ -38696,7 +38737,12 @@
       "totalElements" : 1,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-07-25",
+        "total" : "-60.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "bill-added",
@@ -43489,7 +43535,12 @@
       "totalElements" : 1,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-07-25",
+        "total" : "-60.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "bill-edited",
@@ -48281,7 +48332,12 @@
       "totalElements" : 1,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-07-25",
+        "total" : "-60.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "bill-retired",
@@ -52791,7 +52847,12 @@
       "totalElements" : 1,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-07-25",
+        "total" : "-60.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "bill-restored",
@@ -57379,7 +57440,12 @@
       "totalElements" : 1,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-07-25",
+        "total" : "-60.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "bill-deleted",
@@ -61883,7 +61949,12 @@
       "totalElements" : 1,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-07-25",
+        "total" : "-60.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "income-added",
@@ -66527,7 +66598,12 @@
       "totalElements" : 1,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-07-25",
+        "total" : "-60.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "income-edited",
@@ -71170,7 +71246,12 @@
       "totalElements" : 1,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-07-25",
+        "total" : "-60.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "income-retired",
@@ -75786,7 +75867,12 @@
       "totalElements" : 1,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-07-25",
+        "total" : "-60.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "income-restored",
@@ -80396,7 +80482,12 @@
       "totalElements" : 1,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-07-25",
+        "total" : "-60.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "income-deleted",
@@ -84863,7 +84954,12 @@
       "totalElements" : 1,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-07-25",
+        "total" : "-60.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "unmapped",
@@ -89324,7 +89420,12 @@
       "totalElements" : 1,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-07-25",
+        "total" : "-60.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "paycheck-received",
@@ -93776,7 +93877,12 @@
       "totalElements" : 1,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-07-25",
+        "total" : "-60.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "paycheck-undone",
@@ -98304,7 +98410,16 @@
       "totalElements" : 2,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-20",
+        "total" : "-48.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-25",
+        "total" : "-60.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "paid-from",
@@ -102507,7 +102622,12 @@
       "totalElements" : 1,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-20",
+        "total" : "-48.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "paid-from",
@@ -102963,7 +103083,16 @@
       "totalElements" : 3,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-20",
+        "total" : "-63.9900",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-25",
+        "total" : "-60.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "marked-from",

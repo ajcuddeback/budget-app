@@ -278,7 +278,7 @@ void main() {
         };
       },
       on: (p) async {
-        await p.tap('Budget');
+        await p.openBills();
         await tapVisible(tester, find.textContaining('Paid ('));
       },
     );

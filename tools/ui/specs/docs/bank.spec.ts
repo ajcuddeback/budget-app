@@ -3,7 +3,6 @@ import { mockApi, type MockSession } from '../../helpers/mock-api.js';
 import { DEBT_API } from '../../fixtures/debt-api.generated.js';
 import { mockBank, type BankOptions } from '../../helpers/mock-bank.js';
 import type { Page } from '@playwright/test';
-import { openMore } from '../../helpers/nav.js';
 
 /**
  * Screens for the bank connection guides. The bank and every figure are invented
@@ -26,12 +25,13 @@ test('@doc bank connect', async ({ page, doc }) => {
   await stage(page, { connection: 'none', acknowledged: false });
   await page.goto('/bank-connections');
   await expect(page.getByRole('heading', { name: 'Before you connect' })).toBeVisible();
-  await openMore(page);
   await doc.capture(
     'notice',
-    'Bank connections with the Before you connect notice and Banks in the menu.',
+    'Bank connections with the Before you connect notice and the Banks tab of Settings.',
     {
-      highlight: page.getByRole('link', { name: 'Banks', exact: true }),
+      highlight: page
+        .getByRole('navigation', { name: 'Settings pages' })
+        .getByRole('link', { name: 'Banks', exact: true }),
       step: 1,
     },
   );

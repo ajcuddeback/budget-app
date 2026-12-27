@@ -11,10 +11,10 @@ You need an envelope. If you haven't set one up, start with
 
 ## Steps
 
-1. Select **Budget** in the menu.
+1. Select **Budget** in the menu on the left, then **This month**.
 
-   On the web it opens on the **This month** tab, with your envelopes as cards. In the mobile app,
-   select **More**, then **Envelopes**.
+   Your envelopes show as jars. On a narrow window and in the mobile app, **Budget** is in the bar
+   along the bottom.
 
 2. Select the envelope's card.
 

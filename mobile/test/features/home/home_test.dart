@@ -704,8 +704,7 @@ void main() {
       expect(find.text("Couldn't load this."), findsOneWidget);
       expect(find.text("What's left this month"), findsOneWidget);
 
-      await tester.tap(find.text(heading));
-      await settle(tester);
+      await tapVisible(tester, find.text(heading));
       expect(location(container), '/more/insights');
     });
 

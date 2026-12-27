@@ -25,7 +25,7 @@ void main() {
     who: who,
     prepare: shape?.on,
     on: (p) async {
-      await p.tap('Budget');
+      await p.openBills();
       if (nextMonth) {
         await p.tapTooltip('Next month');
       }

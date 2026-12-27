@@ -68,8 +68,7 @@ Future<TestPhone> _envelopes(
   final server = FixtureServer.load('envelopes', state: state);
   arrange?.call(server);
   final phone = await pumpPhone(tester, v, TestPhone(server: server)..signedIn(who));
-  await tapText(tester, 'More');
-  await tapText(tester, 'Envelopes');
+  await openTab(tester, 'Budget');
   return phone;
 }
 
@@ -127,8 +126,7 @@ final List<Scenario> scenarios = [
   Scenario('envelopes-error', bothThemes, (tester, v) async {
     final phone = await signedInPhone(tester, v, file: 'envelopes', state: 'envelopes');
     (phone.server as FixtureServer).offlineAfter = 'GET /api/envelopes/periods';
-    await tapText(tester, 'More');
-    await tapText(tester, 'Envelopes');
+    await openTab(tester, 'Budget');
     return phone;
   }),
 
@@ -166,7 +164,7 @@ final List<Scenario> scenarios = [
 
   Scenario('transaction-add-envelope', _sheet, (tester, v) async {
     final phone = await ledgerPhone(tester, v, file: 'envelopes', state: 'put-in');
-    await tapText(tester, 'Record a transaction');
+    await tapVisible(tester, find.byTooltip('Add spending'));
     // The sheet's own list, not a text field's horizontal scrollable.
     await tester.scrollUntilVisible(
       find.text('Envelope'),

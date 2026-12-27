@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { Observable, firstValueFrom } from 'rxjs';
 import { ApiError, asApiError } from '../../../core/api-error';
 import { AuthService } from '../../../core/auth.service';
@@ -22,6 +23,7 @@ import { NotificationsService } from '../data/notifications.service';
 @Component({
   selector: 'app-preferences-page',
   imports: [
+    RouterLink,
     TranslatePipe,
     ErrorAlertComponent,
     NoHouseholdComponent,

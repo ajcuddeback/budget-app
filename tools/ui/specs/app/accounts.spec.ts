@@ -107,7 +107,7 @@ test.describe('accounts, as an owner', () => {
     await expect(page.getByRole('button', { name: 'Add your first account' })).toBeVisible();
     // A first run is not a fault: nothing here may be an alert or a zero-row table.
     await expect(page.getByRole('alert')).toHaveCount(0);
-    await expect(page.getByRole('listitem')).toHaveCount(0);
+    await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(0);
 
     await ui.shot('accounts-empty');
     expect(await ui.a11y('accounts, empty')).toBe(0);

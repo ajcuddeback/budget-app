@@ -41,37 +41,10 @@ test.describe('home, as an owner', () => {
     await mockApi(page, { session: 'owner', today: DEMO_TODAY });
   });
 
-  test('the bar is the phone\'s four places and More, on one row (#91)', async ({ page, ui }) => {
-    await open(page);
-    const nav = page.getByRole('navigation', { name: 'Main' });
-
-    await expect(nav.getByRole('link')).toHaveText(['Home', 'Transactions', 'Budget', 'Accounts']);
-    const tops = await nav
-      .locator(':scope > a, :scope > details > summary')
-      .evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
-    expect(new Set(tops).size).toBe(1);
-
-    await nav.getByText('More', { exact: true }).click();
-    await expect(nav.getByRole('link', { name: 'Planner' })).toBeVisible();
-    await ui.shot('nav-more-open');
-    expect(await ui.a11y('nav, More open')).toBe(0);
-
-    await page.keyboard.press('Escape');
-    await expect(nav.getByRole('link', { name: 'Planner' })).toBeHidden();
-
-    await nav.getByText('More', { exact: true }).click();
-    await nav.getByRole('link', { name: 'Check-in' }).click();
-    await expect(page).toHaveURL(/\/check-in$/);
-    await expect(nav.getByRole('link', { name: 'Check-in' })).toBeHidden();
-    ui.noErrors();
-  });
-
   test('lands on Home and shows every card from the demo household', async ({ page, ui }) => {
     await open(page);
 
-    await expect(
-      page.getByRole('navigation', { name: 'Main' }).getByRole('link').first(),
-    ).toHaveText('Home');
+    await expect(page.locator('[aria-current="page"]', { hasText: /^Home$/ }).first()).toBeAttached();
     const prompt = page.getByRole('complementary', { name: 'Weekly check-in' });
     await expect(prompt).toContainText('3 charges waiting on a category.');
     await expect(prompt.getByRole('link', { name: 'Start now' })).toBeVisible();
@@ -289,14 +262,6 @@ test.describe('home, in the dark theme', () => {
     expect(await ui.a11y('home, dark')).toBe(0);
     await ui.noOverflow();
     ui.noErrors();
-  });
-
-  test('the More menu stays legible', async ({ page, ui }) => {
-    await open(page);
-    await page.getByRole('navigation', { name: 'Main' }).getByText('More', { exact: true }).click();
-
-    await ui.shot('nav-more-open-dark');
-    expect(await ui.a11y('nav, More open, dark')).toBe(0);
   });
 });
 

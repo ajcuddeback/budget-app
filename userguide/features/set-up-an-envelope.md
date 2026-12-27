@@ -14,10 +14,9 @@ bill instead.
 
 ## Steps
 
-1. Select **Budget** in the menu.
+1. Select **Budget** in the menu on the left, then **This month**.
 
-   On the web, **Budget** is in the menu down the side, or along the bottom on a narrow window. It
-   opens on the **This month** tab. In the mobile app, select **More**, then **Envelopes**.
+   On a narrow window and in the mobile app, **Budget** is in the bar along the bottom.
 
    ![The Envelopes screen for August 2026: each envelope leads with what is left, with the month and the totals above.](../images/set-up-an-envelope--list.png)
 

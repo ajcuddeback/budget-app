@@ -258,6 +258,7 @@ test.describe('Budget, envelopes that repeat every month', () => {
     await page.goto('/home');
     await page.getByRole('link', { name: 'Add envelope to this month' }).click();
 
+    await expect(page).toHaveURL(/\/budget/);
     await expect(
       page.getByRole('dialog').getByRole('heading', { name: 'Add an envelope to August 2026' }),
     ).toBeVisible();

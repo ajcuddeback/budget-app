@@ -67,3 +67,8 @@
   padding: var(--space-3);
   color: var(--ink-2);
 }
+
+/* --ink-3 is for a card's ground; on the chosen row's tint it drops under 4.5:1 in dark. */
+.jump-option[aria-selected='true'] .jump-hint {
+  color: var(--ink-2);
+}

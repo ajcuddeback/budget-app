@@ -16,7 +16,7 @@ without one, because that would say money moved when nothing shows it.
 
 ## Steps
 
-1. Select **Budget** in the menu across the top.
+1. Select **Budget** in the menu on the left, then **Bills & income**.
 
 2. Find the bill in **Your bills**.
 

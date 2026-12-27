@@ -4797,7 +4797,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_termIncome => 'Income expected';
 
   @override
-  String get bills_title => 'Budget';
+  String get bills_title => 'Bills & income';
 
   @override
   String get bills_tolerance => 'Give or take';
@@ -12296,6 +12296,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get more_questionOne => '1 question';
+
+  @override
+  String more_questions(String count) {
+    return '$count questions';
+  }
+
+  @override
   String get more_server => 'Server';
 
   @override
@@ -12309,7 +12317,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'This phone\'s Budget Owl data is erased. Household data stays on the server.';
 
   @override
+  String get more_thisServer => 'This server';
+
+  @override
   String get more_title => 'More';
+
+  @override
+  String get more_yourMoney => 'Your money';
 
   @override
   String moves_added(String account) {
@@ -14652,7 +14666,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get title_assets => 'Assets';
 
   @override
-  String get title_bills => 'Budget';
+  String get title_bills => 'Bills & income';
 
   @override
   String get title_card => 'Card';

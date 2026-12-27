@@ -10,10 +10,9 @@ or **Member**.
 
 ## Steps
 
-1. Select **Plans** in the menu, then **Open →** on the goal.
+1. Select **Plans** in the menu on the left, then **Goals**, then select **Open →** on the goal.
 
-   On the web, **Plans** opens on the **Goals** tab; on a narrow window it's under **More**. In the
-   mobile app, select **More**, then **Goals**.
+   In the mobile app, select **More**, then **Plans**, then **Goals**.
 
 2. Find **The plan** card.
 

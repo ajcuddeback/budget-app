@@ -15,7 +15,7 @@ same money afterwards. Budget Owl asks about that as well, with different answer
 
 ## Steps
 
-1. Select **More** in the menu across the top, then **Banks**.
+1. Select **Settings** in the menu on the left, then **Banks**.
 
 2. Select the line saying how many **bank transactions need an answer**.
 
@@ -71,7 +71,7 @@ afterwards. It also asks when the payee matches and the amount is
 
 **Until you answer, both are in your balance**, so the money counts twice for now.
 
-1. Select **More** in the menu across the top, then **Banks**.
+1. Select **Settings** in the menu on the left, then **Banks**.
 
 2. Select the line saying how many **bank transactions need an answer**.
 
@@ -121,7 +121,7 @@ See [Record a payment your bank has already brought in](use-the-banks-row.md).
 
 ## On the phone
 
-The questions are on **More**, then **Bank connections**, and in step 1 of the check-in. The
+The questions are on **Needs you**, from the inbox at the top, and in step 1 of the check-in. The
 bank's version is above yours. A line may say **Same one takes the bank's date.** or **payee**.
 Tapping **Skip** asks **Skip this bank row?** first. The Home screen's check-in card counts these
 questions too.

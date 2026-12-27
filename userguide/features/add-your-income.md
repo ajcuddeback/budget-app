@@ -15,7 +15,7 @@ expected.
 
 ## Steps
 
-1. Select **Budget** in the menu across the top.
+1. Select **Budget** in the menu on the left, then **Bills & income**.
 
 2. Select **Add an income source**, at the top of **Income**.
 

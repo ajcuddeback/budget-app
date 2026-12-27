@@ -1,6 +1,5 @@
 import { mockApi, openAllMetals } from '../../helpers/mock-api.js';
 import { expect, test } from '../../helpers/ui-test.js';
-import { openMore } from '../../helpers/nav.js';
 
 /**
  * Assets, net worth, the debt page's equity line and the live-prices switch:
@@ -35,8 +34,9 @@ test.describe('assets, as an owner', () => {
       page.getByText(/Equity \$5,850\.00 · owes \$10,650\.00 on Car loan/),
     ).toBeVisible();
     await expect(page.getByText('Updated August 2026')).toBeVisible();
-    await openMore(page);
-    await expect(page.getByRole('link', { name: 'Assets' }).first()).toBeVisible();
+    await expect(
+      page.getByRole('navigation', { name: 'Accounts pages' }).getByRole('link', { name: 'Things you own' }),
+    ).toHaveAttribute('aria-current', 'page');
 
     await ui.shot('assets-list');
     expect(await ui.a11y('assets, the list')).toBe(0);
