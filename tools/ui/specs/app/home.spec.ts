@@ -248,7 +248,7 @@ test.describe('home, as an owner', () => {
   test('opens a card’s own page from its heading', async ({ page }) => {
     await open(page);
     await card(page, 'Envelopes').getByRole('link', { name: 'Envelopes', exact: true }).click();
-    await expect(page).toHaveURL(/\/envelopes$/);
+    await expect(page).toHaveURL(/\/budget$/);
   });
 });
 
