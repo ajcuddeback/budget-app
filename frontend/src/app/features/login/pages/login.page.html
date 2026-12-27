@@ -17,6 +17,9 @@
       <app-error-alert [error]="error()" />
     </div>
 
-    <p class="auth-footer">{{ 'signIn.footer' | t }}</p>
+    <p class="auth-footer">
+      <app-icon name="lock" />
+      {{ 'signIn.footer' | t }}
+    </p>
   </section>
 </div>

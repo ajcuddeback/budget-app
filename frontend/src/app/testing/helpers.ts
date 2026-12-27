@@ -45,6 +45,7 @@ export interface FakeAuth {
   refresh: ReturnType<typeof vi.fn>;
   logout: ReturnType<typeof vi.fn>;
   sessionEnded: ReturnType<typeof vi.fn>;
+  passwordChanged: ReturnType<typeof vi.fn>;
   login: ReturnType<typeof vi.fn>;
 }
 
@@ -61,6 +62,7 @@ export function fakeAuth(user: CurrentUser | null = OWNER): FakeAuth {
     refresh: vi.fn().mockResolvedValue(undefined),
     logout: vi.fn().mockResolvedValue(undefined),
     sessionEnded: vi.fn().mockResolvedValue(undefined),
+    passwordChanged: vi.fn().mockResolvedValue(undefined),
     login: vi.fn().mockResolvedValue(undefined),
   };
 }

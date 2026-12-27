@@ -103,6 +103,16 @@ export class AuthService {
     await this.router.navigate(['/login'], { queryParams: { reason: 'expired' } });
   }
 
+  /**
+   * After a password change the server revokes every session and token of the person, this one
+   * included, so there is nothing to sign out of: forget the profile and ask for the new password.
+   */
+  async passwordChanged(): Promise<void> {
+    this.current.set(null);
+    await this.i18n.use(null);
+    await this.router.navigate(['/login'], { queryParams: { reason: 'password' } });
+  }
+
   private async adopt(user: CurrentUser): Promise<void> {
     this.current.set({ ...user, household: user.household ?? null });
     // Language follows the member's own preference, and the platform's when they have none.

@@ -3,6 +3,9 @@ import { HOUSEHOLD_ROLES, HouseholdRole } from '../../../core/auth.models';
 import { CurrencyNamePipe, DateOnlyPipe, LocaleNamePipe } from '../../../core/i18n/format.pipes';
 import { ROLE_KEY } from '../../../core/i18n/role-keys';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
+import { AvatarComponent } from '../../../shared/components/avatar.component';
+import { ChipComponent, ChipTone } from '../../../shared/components/chip.component';
+import { IconName } from '../../../shared/components/icons.generated';
 import { Member } from '../data/household.models';
 
 interface MemberRow {
@@ -30,7 +33,14 @@ export interface RoleChange {
  */
 @Component({
   selector: 'app-member-list',
-  imports: [TranslatePipe, DateOnlyPipe, CurrencyNamePipe, LocaleNamePipe],
+  imports: [
+    TranslatePipe,
+    DateOnlyPipe,
+    CurrencyNamePipe,
+    LocaleNamePipe,
+    AvatarComponent,
+    ChipComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './member-list.component.html',
 })
@@ -49,10 +59,13 @@ export class MemberListComponent {
 
   protected readonly roles = HOUSEHOLD_ROLES;
   protected readonly roleKey = ROLE_KEY;
-  protected readonly chipClass: Readonly<Record<HouseholdRole, string>> = {
-    OWNER: 'is-owner',
-    MEMBER: 'is-member',
-    VIEWER: '',
+  /** A pencil for someone who can change things, an eye for someone who only looks. */
+  protected readonly chip: Readonly<
+    Record<HouseholdRole, { tone: ChipTone; icon: IconName | null }>
+  > = {
+    OWNER: { tone: 'brand', icon: null },
+    MEMBER: { tone: 'by-hand', icon: 'pencil' },
+    VIEWER: { tone: 'info', icon: 'eye' },
   };
 
   protected readonly rows = computed<readonly MemberRow[]>(() => {

@@ -10,10 +10,31 @@ describe('ThemeService', () => {
   it('persists the chosen mode', () => {
     const service = TestBed.inject(ThemeService);
 
-    service.mode.set('dark');
+    service.choice.set('dark');
     TestBed.tick();
 
     expect(localStorage.getItem('budget-owl.theme')).toBe('dark');
+    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
+  });
+
+  it('matches the device by default, storing nothing and leaving the sheet to follow it', () => {
+    const service = TestBed.inject(ThemeService);
+    TestBed.tick();
+
+    expect(service.choice()).toBe('system');
+    expect(document.documentElement.hasAttribute('data-theme')).toBe(false);
+    expect(localStorage.getItem('budget-owl.theme')).toBeNull();
+  });
+
+  it('goes back to matching the device after a fixed choice', () => {
+    localStorage.setItem('budget-owl.theme', 'light');
+    const service = TestBed.inject(ThemeService);
+
+    service.choice.set('system');
+    TestBed.tick();
+
+    expect(localStorage.getItem('budget-owl.theme')).toBeNull();
+    expect(document.documentElement.hasAttribute('data-theme')).toBe(false);
   });
 
   it('restores a stored preference over the system one', () => {
@@ -48,5 +69,6 @@ describe('ThemeService', () => {
     service.toggle();
 
     expect(service.mode()).not.toBe(before);
+    expect(service.choice()).toBe(service.mode());
   });
 });

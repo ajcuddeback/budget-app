@@ -166,4 +166,18 @@ describe('AuthService', () => {
       queryParams: { reason: 'expired' },
     });
   });
+
+  it('forgets the profile after a password change, sending nothing, and asks for the new one', async () => {
+    const loading = auth.refresh();
+    http.expectOne('/api/auth/me').flush(OWNER);
+    await loading;
+
+    await auth.passwordChanged();
+
+    http.expectNone('/api/auth/logout');
+    expect(auth.isAuthenticated()).toBe(false);
+    expect(router.navigate).toHaveBeenCalledWith(['/login'], {
+      queryParams: { reason: 'password' },
+    });
+  });
 });

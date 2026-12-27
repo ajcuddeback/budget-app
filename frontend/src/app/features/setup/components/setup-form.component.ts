@@ -16,6 +16,7 @@ import { MessageKey } from '../../../core/i18n/messages';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { CurrencyFieldComponent } from '../../../shared/components/currency-field.component';
 import { FieldErrorComponent } from '../../../shared/components/field-error.component';
+import { IconComponent } from '../../../shared/components/icon.component';
 import { currencyCode, maxBytes } from '../../../shared/forms/validators';
 import { FirstUserRequest } from '../../../core/setup.models';
 
@@ -44,6 +45,7 @@ const STEP_FIELDS = {
     CurrencyNamePipe,
     FieldErrorComponent,
     CurrencyFieldComponent,
+    IconComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './setup-form.component.html',

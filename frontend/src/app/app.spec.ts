@@ -44,8 +44,12 @@ describe('App', () => {
     expect(compiled.querySelector('.brand')?.textContent).toContain('Budget Owl');
   });
 
-  it('stamps the theme on the root element so the tokens can key off it', async () => {
+  it('follows the device until a look is chosen, then stamps it for the tokens', async () => {
     const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    expect(document.documentElement.hasAttribute('data-theme')).toBe(false);
+
+    fixture.nativeElement.querySelector('button').click();
     await fixture.whenStable();
 
     expect(['light', 'dark']).toContain(document.documentElement.getAttribute('data-theme'));
@@ -53,6 +57,8 @@ describe('App', () => {
 
   it('toggles between light and dark', async () => {
     const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    fixture.nativeElement.querySelector('button').click();
     await fixture.whenStable();
     const before = document.documentElement.getAttribute('data-theme');
 

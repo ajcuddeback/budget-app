@@ -142,39 +142,6 @@ a.setting-link:hover .setting-label {
   opacity: 0.45;
 }
 
-/* A status chip on a settings row: a role, Instance admin, an account's status. Words always; the
-   tint is never the only cue. */
-.role-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  min-block-size: var(--chip-h);
-  padding-inline: var(--chip-pad-x);
-  border-radius: var(--radius-pill);
-  font-size: var(--text-small);
-  font-weight: var(--weight-bold);
-  white-space: nowrap;
-  background: var(--surface-sunk);
-  color: var(--ink-2);
-}
-
-.role-chip.is-owner,
-.role-chip.is-positive {
-  background: var(--positive-soft);
-  color: var(--positive);
-}
-
-.role-chip.is-member,
-.role-chip.is-brand {
-  background: var(--brand-soft);
-  color: var(--brand);
-}
-
-.role-chip.is-warning {
-  background: var(--warning-soft);
-  color: var(--warning);
-}
-
 /* ---- the sign-in card -------------------------------------------------------------------- */
 
 .auth-shell {
@@ -250,14 +217,22 @@ a.setting-link:hover .setting-label {
   min-block-size: var(--touch-lg);
 }
 
-/* An owner changes another member's role from their chip: a native select, drawn as the chip. */
+/* An owner changes another member's role from their chip: a native select, drawn as a chip. */
 select.role-select {
   appearance: none;
-  border: 1px solid var(--line-strong);
   min-block-size: var(--touch);
   padding-inline: var(--chip-pad-x);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface-sunk);
+  color: var(--ink);
   font: inherit;
   font-size: var(--text-small);
   font-weight: var(--weight-bold);
   cursor: pointer;
+}
+
+.setup-owl {
+  align-self: center;
+  font-size: var(--owl-lg);
 }
