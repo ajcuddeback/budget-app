@@ -724,6 +724,15 @@ describe('CardPage', () => {
       navigate.mockRestore();
     });
 
+    it('opens Pay from with no source chosen when Accounts asks with the card itself', async () => {
+      const navigate = vi.spyOn(Router.prototype, 'navigate').mockResolvedValue(true);
+      const fixture = await render({ query: { pay: TRAVEL.accountId } });
+
+      expect(root(fixture).querySelector('app-pay-card')).not.toBeNull();
+      expect(cards.pay).not.toHaveBeenCalled();
+      navigate.mockRestore();
+    });
+
     it('never reopens Pay from after the payment it opened for: one ?pay= pays once', async () => {
       const navigate = vi.spyOn(Router.prototype, 'navigate').mockResolvedValue(true);
       const fixture = await render({ query: { pay: 'acc-0001' } });
