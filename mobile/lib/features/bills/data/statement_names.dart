@@ -145,6 +145,7 @@ final class BillAsk {
     required this.payeeName,
     required this.choices,
     this.countExtra,
+    this.transactionId,
   });
 
   factory BillAsk.fromJson(JsonMap json, String currency) => BillAsk(
@@ -154,6 +155,7 @@ final class BillAsk {
     amount: Money.fromWire(json.string('amount'), currency),
     payeeName: json.string('payeeName'),
     choices: [for (final c in json.objects('choices')) AskChoice.fromJson(c, currency)],
+    transactionId: json.stringOrNull('transactionId'),
     countExtra: switch (json.objectOrNull('countExtra')) {
       final JsonMap offer => AskCountExtra.fromJson(offer, currency),
       null => null,
@@ -167,6 +169,9 @@ final class BillAsk {
   final String payeeName;
   final List<AskChoice> choices;
 
+  /// The row asked about, for its chip on Transactions.
+  final String? transactionId;
+
   /// The offer to count the extra toward a planned extra, or null for the usual question.
   final AskCountExtra? countExtra;
 }
@@ -178,10 +183,12 @@ final class BillMark {
     required this.date,
     required this.amount,
     required this.accountName,
+    this.transactionId,
   });
 
   factory BillMark.fromJson(JsonMap json, String currency) => BillMark(
     id: json.string('id'),
+    transactionId: json.stringOrNull('transactionId'),
     billName: json.string('billName'),
     date: CalendarDate.parse(json.string('date')),
     amount: Money.fromWire(json.string('amount'), currency),
@@ -193,6 +200,9 @@ final class BillMark {
   final CalendarDate date;
   final Money amount;
   final String accountName;
+
+  /// The row a statement name marked: "Matched by Budget Owl" on Transactions.
+  final String? transactionId;
 }
 
 /// A card payment Needs you asks about (#172): "Count the extra {amount} toward {month}'s planned

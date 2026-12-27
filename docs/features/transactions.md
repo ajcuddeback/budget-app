@@ -672,3 +672,42 @@ plan-link line. Goldens: list, panel, match, edit, add, empty, light and dark, b
 to the panel. User guide: *record-a-transaction*, *give-a-transaction-a-category*,
 *split-a-transaction-across-categories*, *tag-your-transactions*, *link-a-transaction-to-a-bill-or-paycheck*
 are recaptured.
+
+### As built (phase 3)
+
+What shipped, and where it differs from the plan above. Every write calls the endpoint it called
+before the redesign; nothing on the server changed.
+
+- **The default month is the whole month**, `from` the first and `to` the last day, on both
+  clients. **Needs a category** is the whole queue: turning it on drops the dates, turning it off
+  brings the month back. Its count is `GET /api/transactions?uncategorised=true&page=0` alone,
+  whatever else is filtered, so the chip and the owl note agree. An `?accountId`, `?tagId` or
+  `?filter=uncategorised` link opens on every date.
+- **The page total and the pager are gone.** **Show more** reads the next page and keeps the rows
+  above it; the tag total stays.
+- **Where the old row buttons went:**
+
+  | Old button on the row             | Now                                                                  |
+  | --------------------------------- | -------------------------------------------------------------------- |
+  | Add a category                    | panel row *What was it?* → **Other…** (the entry form)               |
+  | Put in envelope                   | panel row *Put in an envelope*                                       |
+  | Link to a bill / paycheck         | panel row *Match to a bill or debt* → Match                          |
+  | Edit                              | panel row *Split, tags or a note* → Edit                             |
+  | Mark cleared                      | the *Typed by hand* box, while pending                               |
+  | This is a transfer…               | the panel's foot                                                     |
+  | Delete                            | Edit's footer (confirms first)                                       |
+  | Transfer leg: Edit, Split, Delete | the panel's transfer box; a correction's Edit and Delete in its box |
+
+  Moved to an investment / *Not a move* stay as panel rows on the phone, as before.
+- **API gaps, with the plan's fallbacks:** no day total (`dayTotals`), no *From your bank* /
+  *Typed by hand* chips (`source`), and *What was it?* offers only **Other…** (`payeeId`). **Always
+  file {payee} here** is deferred with the two category chips: Edit keeps its *Create a rule from
+  this row* link, which does the same through `POST /api/rules`.
+- **Match's *Or a debt payment* group is not built yet.** Edit's existing *Match to a bill or debt*
+  (MatchToBill) still records a debt payment against a row.
+- **The synced lock** hides amount, date, account and direction behind *"The amount, date and account
+  come from your bank."* and **Change it anyway**. Left locked, a save sends none of them.
+- **Phone:** Match and Edit open as their own sheets from the detail sheet rather than sliding in
+  inside it. *Add spending*'s suggested bill shows through the plan-link field's own prefill, not a
+  one-line summary. Move money, Pay a card and Import a file sit in the **⋯** menu.
+- **Focus:** closing the panel puts focus back on the row it opened from.

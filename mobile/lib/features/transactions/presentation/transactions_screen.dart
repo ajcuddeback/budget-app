@@ -17,10 +17,13 @@ import 'package:budget_owl/features/accounts/domain/card_payment.dart' show isOp
 import 'package:budget_owl/features/accounts/presentation/pay_a_card_sheet.dart';
 import 'package:budget_owl/features/assets/data/moves_repository.dart';
 import 'package:budget_owl/features/bank/data/bank_pairs_repository.dart';
+import 'package:budget_owl/features/bank/data/bank_repository.dart';
+import 'package:budget_owl/features/bills/data/statement_names.dart';
 import 'package:budget_owl/features/categories/data/categories.dart';
 import 'package:budget_owl/features/tags/data/tags.dart';
 import 'package:budget_owl/features/transactions/data/plan_link_repository.dart';
 import 'package:budget_owl/features/transactions/data/transactions_repository.dart';
+import 'package:budget_owl/features/transactions/domain/timeline.dart';
 import 'package:budget_owl/features/transactions/domain/transaction.dart';
 import 'package:budget_owl/features/transactions/presentation/balance_correction_note_sheet.dart';
 import 'package:budget_owl/features/transactions/presentation/investment_move_sheet.dart';
@@ -29,6 +32,7 @@ import 'package:budget_owl/features/transactions/presentation/ledger_row.dart';
 import 'package:budget_owl/features/transactions/presentation/pair_sheet.dart';
 import 'package:budget_owl/features/transactions/presentation/plan_link_section.dart';
 import 'package:budget_owl/features/transactions/presentation/put_in_envelope_sheet.dart';
+import 'package:budget_owl/features/transactions/presentation/transaction_detail_sheet.dart';
 import 'package:budget_owl/features/transactions/presentation/transaction_sheet.dart';
 import 'package:budget_owl/features/transactions/presentation/transfer_sheet.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart' show openSheet;
@@ -36,6 +40,8 @@ import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:budget_owl/shared/widgets/write_failure.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The ledger: what actually happened to the household's money (transactions.md, transfers.md).
@@ -46,9 +52,13 @@ import 'package:material_ui/material_ui.dart';
 /// `409` that re-reads, and the screens refreshing after a write rather than this one patching a
 /// figure. See mobile/README.md.
 ///
+/// The redesign (transactions.md, Redesign (A)): one timeline of day cards, newest first, a month
+/// at a time; one chip per row; a tap opens the detail sheet, whose rows are where the old row
+/// buttons went. A `VIEWER` opens the same sheet with nothing to press.
+///
 /// The rules it keeps, as the web's ledger does:
-/// - **Nothing is totalled across currencies.** The page total is the server's, and absent when a
-///   page mixes them; there is no addition here.
+/// - **Nothing is totalled across currencies.** The tag total is the server's; there is no
+///   addition here.
 /// - **"Needs a category" is a filter you can stand in**, separate from the category filter.
 /// - **A transfer is one thing with two rows.** Both legs show; Edit, Split and Delete act on the
 ///   pair through its group id, and a leg with none offers nothing.
@@ -62,11 +72,39 @@ class TransactionsScreen extends ConsumerStatefulWidget {
   ConsumerState<TransactionsScreen> createState() => _TransactionsScreenState();
 }
 
+/// The first and last day of [date]'s month.
+(CalendarDate, CalendarDate) monthOf(CalendarDate date) => (
+  CalendarDate(date.year, date.month, 1),
+  CalendarDate(date.year, date.month, DateTime.utc(date.year, date.month + 1, 0).day),
+);
+
+/// The month [query] covers whole, or null when its dates are anything else.
+CalendarDate? wholeMonthOf(LedgerQuery query) {
+  final from = query.from;
+  final to = query.to;
+  if (from == null || to == null || from.day != 1) return null;
+  final (_, last) = monthOf(from);
+  return to == last ? from : null;
+}
+
 class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
-  LedgerQuery _query = const LedgerQuery();
+  late LedgerQuery _query = _monthQuery(_today);
   final _search = TextEditingController();
+
+  /// Pages read so far: Show more reads the next one and keeps the ones above it.
+  int _pages = 1;
   String? _notice;
   String? _actionError;
+
+  CalendarDate get _today => CalendarDate.of(ref.read(clockProvider)());
+
+  /// The month in view by default, first day to last.
+  static LedgerQuery _monthQuery(CalendarDate inMonth) {
+    final (first, last) = monthOf(inMonth);
+    return LedgerQuery(from: first, to: last);
+  }
+
+  LedgerQuery get _default => _monthQuery(_today);
 
   @override
   void initState() {
@@ -111,9 +149,23 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
   }
 
   void _filter(LedgerQuery next) => setState(() {
-    _query = next;
+    _query = next.copyWith(page: 0);
+    _pages = 1;
     _notice = null;
   });
+
+  /// "Needs a category" is the whole queue, so it drops the dates; turned off, the month returns.
+  void _toggleUncategorised(bool on) {
+    final (first, last) = monthOf(_today);
+    _filter(
+      _query.copyWith(
+        uncategorised: on,
+        categoryId: on ? () => null : null,
+        from: () => on ? null : first,
+        to: () => on ? null : last,
+      ),
+    );
+  }
 
   void _said(String? notice) {
     if (notice != null && mounted) {
@@ -143,36 +195,57 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
       useRootNavigator: true,
       context: context,
       isScrollControlled: true,
-      builder: (_) => _FilterSheet(query: _query, categories: categories),
+      builder: (_) => _FilterSheet(query: _query, categories: categories, cleared: _default),
     );
     if (next != null) _filter(next);
   }
 
-  Future<void> _rowActions(
+  Future<void> _chooseMonth() async {
+    final today = _today;
+    final picked = await showModalBottomSheet<_MonthChoice>(
+      useRootNavigator: true,
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => _MonthSheet(today: today, current: wholeMonthOf(_query)),
+    );
+    if (picked == null) return;
+    final month = picked.month;
+    if (month == null) {
+      _filter(_query.copyWith(from: () => null, to: () => null));
+    } else {
+      final (first, last) = monthOf(month);
+      _filter(_query.copyWith(from: () => first, to: () => last, uncategorised: false));
+    }
+  }
+
+  Future<void> _open(
     Transaction row,
+    Transaction? partner,
     List<Account> accounts,
     List<Category> categories,
     List<Transaction> ledger,
   ) async {
     final l = context.l10n;
     final writer = ref.read(transactionsWriterProvider);
-    final online = canWriteNowFrom(ref);
+    final role = ref.read(signedInProvider)?.membership?.role;
     final base = ref.read(signedInProvider)?.membership?.baseCurrency ?? '';
-    final choice = await showModalBottomSheet<_RowAction>(
-      useRootNavigator: true,
-      context: context,
-      // Large text can make the list taller than half the screen: it grows, then scrolls.
-      isScrollControlled: true,
-      builder: (sheetContext) => _RowActionsSheet(
-        row: row,
-        online: online,
-        canPutInEnvelope: row.canPutInEnvelope(base),
-        canLinkToPlan: row.canLinkToPlan(base) && ref.read(planLinkSupportProvider).candidates,
-      ),
+    Account? account;
+    for (final a in accounts) {
+      if (a.id == row.accountId) account = a;
+    }
+    final choice = await showTransactionDetail(
+      context,
+      row: row,
+      partner: partner,
+      account: account,
+      canWrite: role?.canWrite ?? false,
+      online: canWriteNowFrom(ref),
+      baseCurrency: base,
+      planLinks: ref.read(planLinkSupportProvider).candidates,
     );
     if (choice == null || !mounted) return;
     switch (choice) {
-      case _RowAction.edit || _RowAction.categorise:
+      case RowAction.edit || RowAction.categorise:
         _said(
           await showTransactionSheet(
             context,
@@ -181,19 +254,21 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
             editing: row,
           ),
         );
-      case _RowAction.editNote:
+      case RowAction.editNote:
         _said(await openSheet(context, BalanceCorrectionNoteSheet(transaction: row)));
-      case _RowAction.pair:
+      case RowAction.pair:
         _said(await showPairSheet(context, row: row, ledger: ledger));
-      case _RowAction.putInEnvelope:
+      case RowAction.putInEnvelope:
         _said(await openSheet(context, PutInEnvelopeSheet(transaction: row)));
-      case _RowAction.moveInvestment:
+      case RowAction.moveInvestment:
         _said(await openSheet(context, InvestmentMoveSheet(transaction: row)));
-      case _RowAction.unfileInvestment:
+      case RowAction.unfileInvestment:
         await _run(() => ref.read(movesWriterProvider).unfile(row.id), l.moves_unfiled);
-      case _RowAction.linkToPlan:
+      case RowAction.linkToPlan:
         _said(await openSheet(context, PlanLinkSheet(transaction: row)));
-      case _RowAction.delete:
+      case RowAction.markCleared:
+        await _run(() => writer.markCleared(row), l.transactions_markClearedDone);
+      case RowAction.delete:
         final confirmed = await confirmAction(
           context,
           heading: l.transactions_deleteHeading,
@@ -202,7 +277,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
           destructive: true,
         );
         if (confirmed) await _run(() => writer.delete(row), l.transactions_deleted);
-      case _RowAction.editTransfer:
+      case RowAction.editTransfer:
         final id = row.actionableTransferId;
         if (id == null) return;
         try {
@@ -212,7 +287,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
         } on AppError catch (error) {
           if (mounted) setState(() => _actionError = writeFailureText(context, ref, error));
         }
-      case _RowAction.split:
+      case RowAction.split:
         final id = row.actionableTransferId;
         if (id == null) return;
         try {
@@ -228,7 +303,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
         } on AppError catch (error) {
           if (mounted) setState(() => _actionError = writeFailureText(context, ref, error));
         }
-      case _RowAction.deleteTransfer:
+      case RowAction.deleteTransfer:
         final id = row.actionableTransferId;
         if (id == null) return;
         final confirmed = await confirmAction(
@@ -252,12 +327,24 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
     final role = ref.watch(signedInProvider)?.membership?.role;
     final canWrite = role?.canWrite ?? false;
     final online = canWriteNow(ref);
-    final ledger = ref.watch(ledgerProvider(_query));
+    final today = CalendarDate.of(ref.watch(clockProvider)());
+    final first = ref.watch(ledgerProvider(_query));
     final accountsSnapshot = ref.watch(accountsProvider);
     final categoriesSnapshot = ref.watch(categoriesProvider);
     final accounts = accountsSnapshot.data ?? const <Account>[];
     final categories = categoriesSnapshot.data ?? const <Category>[];
     final open = accounts.where((a) => !a.archived).toList();
+    // What each row's chip is asked from: read-only, and absent on a server that has none.
+    final signals = RowSignals.from(
+      ref.watch(billMatchesProvider).data,
+      ref.watch(bankQuestionsProvider).data,
+      ref.watch(bankPairsProvider).data,
+    );
+    // The whole queue, whatever else is filtered: what the chip and the owl note count.
+    final unfiled = ref
+        .watch(ledgerProvider(const LedgerQuery(uncategorised: true)))
+        .data
+        ?.totalElements;
     ref.listen<String?>(ledgerFocusProvider, (_, next) => unawaited(_focus(next)));
     ref.listen<String?>(ledgerTagFocusProvider, (_, next) => _focusTag(next));
     // A new transaction opens on the filtered account, else the one this person recorded
@@ -271,6 +358,17 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
     for (final a in accounts) {
       if (a.id == _query.accountId) selected = a;
     }
+    final month = wholeMonthOf(_query);
+    final isDefault = _query == _monthQuery(today);
+
+    Future<void> addSpending() async => _said(
+      await showTransactionSheet(
+        context,
+        accounts: accounts,
+        categories: categories,
+        defaultAccountId: defaultAccountId,
+      ),
+    );
 
     final fab = !canWrite || open.isEmpty
         ? null
@@ -285,50 +383,55 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
               foregroundColor: online ? null : c.muted,
               shape: online ? null : StadiumBorder(side: BorderSide(color: c.fieldBorder)),
               onPressed: online
-                  ? () async => _said(
-                      await showTransactionSheet(
-                        context,
-                        accounts: accounts,
-                        categories: categories,
-                        defaultAccountId: defaultAccountId,
-                      ),
-                    )
+                  ? addSpending
                   : () => setState(() => _actionError = writesOffNow(context, ref)),
               icon: const Icon(Icons.add),
-              label: Text(l.transactions_add),
+              label: Text(l.transactions_addSpending),
             ),
           );
+
+    final canMove = canWrite && open.length >= 2;
+    // One account's money into one to five cards: still a transfer, never spending (#66). Not
+    // offered on a server that has no such route; the server authorizes either way.
+    final canPayCard =
+        canWrite && accounts.any(isOpenCard) && !ref.watch(cardPaymentsUnsupportedProvider);
 
     return Screen(
       title: l.transactions_title,
       floatingActionButton: fab,
       onRefresh: () => Future.wait([
-        ref.read(ledgerProvider(_query).notifier).refresh(),
+        for (var i = 0; i < _pages; i++)
+          ref.read(ledgerProvider(_query.copyWith(page: i)).notifier).refresh(),
         ref.read(accountsProvider.notifier).refresh(),
       ]),
       actions: [
-        if (canWrite && open.length >= 2)
-          TextButton(
-            onPressed: online
-                ? () async => _said(await showTransferSheet(context, accounts: accounts))
-                : () => setState(() => _actionError = writesOffNow(context, ref)),
-            style: online ? null : TextButton.styleFrom(foregroundColor: c.muted),
-            child: Text(l.transfers_move),
-          ),
-        // One account's money into one to five cards: still a transfer, never spending (#66). Not
-        // offered on a server that has no such route; the server authorizes either way.
-        if (canWrite && accounts.any(isOpenCard) && !ref.watch(cardPaymentsUnsupportedProvider))
-          TextButton(
-            onPressed: online
-                ? () async => _said(await showPayACardSheet(context))
-                : () => setState(() => _actionError = writesOffNow(context, ref)),
-            style: online ? null : TextButton.styleFrom(foregroundColor: c.muted),
-            child: Text(l.cardPay_action),
-          ),
-        IconButton(
-          tooltip: l.transactions_filterButton,
-          icon: Icon(_query.filtered ? Icons.filter_alt : Icons.filter_alt_outlined),
-          onPressed: () => _openFilters(categories),
+        PopupMenuButton<_Menu>(
+          tooltip: l.transactions_moreActions,
+          icon: const Icon(Icons.more_horiz),
+          onSelected: (choice) async {
+            if (choice == _Menu.importFile) {
+              context.go('/more/import');
+              return;
+            }
+            if (!online) {
+              setState(() => _actionError = writesOffNow(context, ref));
+              return;
+            }
+            switch (choice) {
+              case _Menu.move:
+                _said(await showTransferSheet(context, accounts: accounts));
+              case _Menu.payCard:
+                _said(await showPayACardSheet(context));
+              case _Menu.importFile:
+                break;
+            }
+          },
+          itemBuilder: (_) => [
+            if (canMove) PopupMenuItem(value: _Menu.move, child: Text(l.transfers_move)),
+            if (canPayCard) PopupMenuItem(value: _Menu.payCard, child: Text(l.cardPay_action)),
+            if (canWrite)
+              PopupMenuItem(value: _Menu.importFile, child: Text(l.transactions_importFile)),
+          ],
         ),
       ],
       body: Column(
@@ -343,62 +446,90 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                 hintText: l.transactions_searchPlaceholder,
                 labelText: l.transactions_search,
                 prefixIcon: const Icon(Icons.search),
-                helperText: l.transactions_searchHint,
               ),
               onSubmitted: (value) => _filter(
                 _query.copyWith(search: () => value.trim().isEmpty ? null : value.trim()),
               ),
             ),
           ),
+          // The filter chips: one line that scrolls sideways rather than wrapping into a wall.
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsetsDirectional.symmetric(horizontal: SpaceTokens.s4),
             child: Row(
               children: [
-                _Chip(
-                  label: l.transactions_allAccounts,
-                  selected: _query.accountId == null,
-                  onTap: () => _filter(_query.copyWith(accountId: () => null)),
-                ),
-                for (final a in accounts)
-                  _Chip(
-                    label: a.label,
-                    selected: _query.accountId == a.id,
-                    onTap: () => _filter(_query.copyWith(accountId: () => a.id)),
+                _Gap(
+                  FilterChip(
+                    label: Text(
+                      unfiled == null
+                          ? l.transactions_needsCategoryFilter
+                          : l.transactions_filter_needsCategory('$unfiled'),
+                    ),
+                    selected: _query.uncategorised,
+                    onSelected: _toggleUncategorised,
                   ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(SpaceTokens.s4, 0, SpaceTokens.s4, 0),
-            child: Wrap(
-              spacing: SpaceTokens.s2,
-              children: [
-                FilterChip(
-                  label: Text(l.transactions_needsCategoryFilter),
-                  selected: _query.uncategorised,
-                  onSelected: (on) => _filter(
-                    _query.copyWith(uncategorised: on, categoryId: on ? () => null : null),
+                ),
+                _Gap(
+                  _MenuChip(
+                    label: selected?.label ?? l.transactions_allAccounts,
+                    active: selected != null,
+                    items: [
+                      (null, l.transactions_allAccounts),
+                      for (final a in accounts) (a.id, a.label),
+                    ],
+                    onPicked: (id) => _filter(_query.copyWith(accountId: () => id)),
+                  ),
+                ),
+                _Gap(
+                  ActionChip(
+                    avatar: const Icon(Icons.calendar_month_outlined, size: SizeTokens.chipIcon),
+                    label: Text(
+                      month != null
+                          ? DateFormat.yMMMM(context.localeName).format(month.forPicker)
+                          : _query.from == null && _query.to == null
+                          ? l.transactions_filter_anyTime
+                          : [
+                              if (_query.from case final CalendarDate from) context.date(from),
+                              if (_query.to case final CalendarDate to) context.date(to),
+                            ].join(' – '),
+                    ),
+                    onPressed: _chooseMonth,
+                  ),
+                ),
+                _Gap(
+                  ActionChip(
+                    avatar: Icon(
+                      _query.categoryId != null || _query.tagId != null
+                          ? Icons.filter_alt
+                          : Icons.filter_alt_outlined,
+                      size: SizeTokens.chipIcon,
+                    ),
+                    label: Text(l.transactions_filter_more),
+                    onPressed: () => _openFilters(categories),
                   ),
                 ),
                 // The tag being totalled, named so the total below it reads as what it is.
                 if (_query.tagId case final String tagId)
-                  InputChip(
-                    label: Text(
-                      l.transactions_phone_tagChosen(
-                        ref.watch(tagsProvider).data?.byId(tagId)?.name ?? l.transactions_tags,
+                  _Gap(
+                    InputChip(
+                      label: Text(
+                        l.transactions_phone_tagChosen(
+                          ref.watch(tagsProvider).data?.byId(tagId)?.name ?? l.transactions_tags,
+                        ),
                       ),
+                      deleteButtonTooltipMessage: l.transactions_allTags,
+                      onDeleted: () => _filter(_query.copyWith(tagId: () => null)),
                     ),
-                    deleteButtonTooltipMessage: l.transactions_allTags,
-                    onDeleted: () => _filter(_query.copyWith(tagId: () => null)),
                   ),
-                if (_query.filtered)
-                  ActionChip(
-                    label: Text(l.transactions_clearFilters),
-                    onPressed: () {
-                      _search.clear();
-                      _filter(const LedgerQuery());
-                    },
+                if (!isDefault)
+                  _Gap(
+                    ActionChip(
+                      label: Text(l.transactions_clearFilters),
+                      onPressed: () {
+                        _search.clear();
+                        _filter(_monthQuery(today));
+                      },
+                    ),
                   ),
               ],
             ),
@@ -406,31 +537,345 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
           if (selected != null) _BalanceCard(account: selected),
           if (_notice != null) Gutter(child: NoticeBanner(text: _notice!, success: true)),
           if (_actionError != null) Gutter(child: NoticeBanner(text: _actionError!)),
+          // Spending with no category, said once above the list: the chip is the way in.
+          if (canWrite && !_query.uncategorised && (unfiled ?? 0) > 0)
+            _OwlNote(count: unfiled!, onTap: () => _toggleUncategorised(true)),
           // No standing "you're offline" banner: the stale label says the copy is old, and the
           // needs-a-connection sentence appears when a write is attempted (_actionError).
           SnapshotView<Ledger>(
-            snapshot: ledger,
+            snapshot: first,
             onRetry: () => ref.read(ledgerProvider(_query).notifier).refresh(),
-            builder: (context, page, stale) => _LedgerBody(
-              waitingIds: ref.watch(bankPairsProvider).data?.waitingIds ?? const {},
-              page: page,
-              stale: stale,
-              query: _query,
-              tagName: _query.tagId == null
-                  ? null
-                  : ref.watch(tagsProvider).data?.byId(_query.tagId)?.name,
-              canWrite: canWrite,
-              noAccounts: accountsSnapshot.hasData && accounts.isEmpty,
-              onRow: canWrite
-                  ? (row) => _rowActions(row, accounts, categories, page.content)
-                  : null,
-              onMarkCleared: canWrite
-                  ? (row) => _run(
-                      () => ref.read(transactionsWriterProvider).markCleared(row),
-                      context.l10n.transactions_markClearedDone,
-                    )
-                  : null,
-              onPage: (index) => _filter(_query.copyWith(page: index)),
+            builder: (context, page, stale) {
+              final later = [
+                for (var i = 1; i < _pages; i++)
+                  ref.watch(ledgerProvider(_query.copyWith(page: i))),
+              ];
+              final rows = [...page.content, for (final more in later) ...?more.data?.content];
+              final last = later.isEmpty ? page : later.last.data;
+              final loadingMore = later.isNotEmpty && later.last.data == null;
+              // Nothing in this month: has the household ever recorded anything?
+              final never =
+                  rows.isEmpty &&
+                  isDefault &&
+                  ref.watch(ledgerProvider(const LedgerQuery())).data?.totalElements == 0;
+              final bank = ref.watch(bankStatusProvider).data;
+              return _Timeline(
+                rows: rows,
+                stale: stale,
+                signals: signals,
+                today: today,
+                showAccount: _query.accountId == null,
+                noAccounts: accountsSnapshot.hasData && accounts.isEmpty,
+                never: never,
+                filtered: !isDefault,
+                canWrite: canWrite && open.isNotEmpty,
+                usesBanks: bank != null && bank.configured && bank.enabled,
+                tagTotal: _query.tagId == null
+                    ? null
+                    : (page.tagTotal, ref.watch(tagsProvider).data?.byId(_query.tagId)?.name),
+                hasMore: last != null && last.page + 1 < last.totalPages,
+                loadingMore: loadingMore,
+                endMonth: month,
+                onMore: () => setState(() => _pages++),
+                onEarlier: month == null
+                    ? null
+                    : () {
+                        final (from, to) = monthOf(
+                          CalendarDate(month.year, month.month, 1).addDays(-1),
+                        );
+                        _filter(_query.copyWith(from: () => from, to: () => to));
+                      },
+                onAdd: online ? addSpending : null,
+                onLinkBank: () => context.go('/more/bank'),
+                onImport: () => context.go('/more/import'),
+                onRow: (row, partner) => _open(row, partner, accounts, categories, rows),
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+enum _Menu { move, payCard, importFile }
+
+class _Gap extends StatelessWidget {
+  const _Gap(this.child);
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsetsDirectional.only(end: SpaceTokens.s2),
+    child: child,
+  );
+}
+
+/// A chip that opens a short list: the account filter.
+class _MenuChip extends StatelessWidget {
+  const _MenuChip({
+    required this.label,
+    required this.active,
+    required this.items,
+    required this.onPicked,
+  });
+
+  final String label;
+  final bool active;
+  final List<(String?, String)> items;
+  final ValueChanged<String?> onPicked;
+
+  @override
+  Widget build(BuildContext context) => PopupMenuButton<String?>(
+    tooltip: label,
+    onSelected: onPicked,
+    itemBuilder: (_) => [
+      for (final (id, name) in items) PopupMenuItem<String?>(value: id, child: Text(name)),
+    ],
+    child: IgnorePointer(
+      child: FilterChip(
+        label: Text(label),
+        selected: active,
+        showCheckmark: false,
+        avatar: const Icon(Icons.expand_more, size: SizeTokens.chipIcon),
+        onSelected: (_) {},
+      ),
+    ),
+  );
+}
+
+/// "N transactions need a category": said once, and a tap stands in the queue.
+class _OwlNote extends StatelessWidget {
+  const _OwlNote({required this.count, required this.onTap});
+
+  final int count;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final text = Theme.of(context).textTheme;
+    final c = context.colors;
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        SpaceTokens.s4,
+        SpaceTokens.s3,
+        SpaceTokens.s4,
+        0,
+      ),
+      child: Material(
+        color: c.brandSofter,
+        borderRadius: BorderRadius.circular(RadiusTokens.lg),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(RadiusTokens.lg),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsetsDirectional.all(SpaceTokens.s4),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  count == 1 ? l.transactions_owl_titleOne : l.transactions_owl_title('$count'),
+                  style: text.titleSmall,
+                ),
+                const SizedBox(height: SpaceTokens.s1),
+                Text(l.transactions_owl_body, style: text.bodyMedium?.copyWith(color: c.ink2)),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The days, each a card of rows, and what is said under them.
+class _Timeline extends StatelessWidget {
+  const _Timeline({
+    required this.rows,
+    required this.stale,
+    required this.signals,
+    required this.today,
+    required this.showAccount,
+    required this.noAccounts,
+    required this.never,
+    required this.filtered,
+    required this.canWrite,
+    required this.usesBanks,
+    required this.tagTotal,
+    required this.hasMore,
+    required this.loadingMore,
+    required this.endMonth,
+    required this.onMore,
+    required this.onEarlier,
+    required this.onAdd,
+    required this.onLinkBank,
+    required this.onImport,
+    required this.onRow,
+  });
+
+  final List<Transaction> rows;
+  final Widget? stale;
+  final RowSignals signals;
+  final CalendarDate today;
+  final bool showAccount;
+  final bool noAccounts;
+  final bool never;
+  final bool filtered;
+  final bool canWrite;
+  final bool usesBanks;
+
+  /// The tag's total across every page (rule 22) and its name, when a tag is filtered.
+  final (Money?, String?)? tagTotal;
+  final bool hasMore;
+  final bool loadingMore;
+  final CalendarDate? endMonth;
+  final VoidCallback onMore;
+  final VoidCallback? onEarlier;
+  final VoidCallback? onAdd;
+  final VoidCallback onLinkBank;
+  final VoidCallback onImport;
+  final void Function(Transaction row, Transaction? partner) onRow;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final c = context.colors;
+    final text = Theme.of(context).textTheme;
+    final days = timelineDays(rows, collapse: showAccount);
+
+    Transaction? partnerOf(Transaction row) {
+      final group = row.transferGroupId;
+      if (group == null) return null;
+      for (final other in rows) {
+        if (other.id != row.id && other.transferGroupId == group) return other;
+      }
+      return null;
+    }
+
+    if (rows.isEmpty) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (stale != null) Gutter(child: stale!),
+          if (noAccounts)
+            Lede(l.transactions_noAccountsBody)
+          else if (never) ...[
+            Gutter(child: Text(l.transactions_emptyTitle, style: text.titleLarge)),
+            Lede(canWrite ? l.transactions_emptyLede : l.transactions_emptyReadOnly),
+            if (canWrite)
+              Gutter(
+                child: Wrap(
+                  spacing: SpaceTokens.s2,
+                  runSpacing: SpaceTokens.s2,
+                  children: [
+                    FilledButton(onPressed: onAdd, child: Text(l.transactions_addSpending)),
+                    if (usesBanks)
+                      OutlinedButton(onPressed: onLinkBank, child: Text(l.transactions_linkBank)),
+                    OutlinedButton(onPressed: onImport, child: Text(l.transactions_importFile)),
+                  ],
+                ),
+              ),
+          ] else
+            Lede(filtered ? l.transactions_nothingMatches : l.transactions_emptyBody),
+          if (endMonth != null && onEarlier != null && !never)
+            _EndLine(month: endMonth!, onEarlier: onEarlier!),
+        ],
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (stale != null) Gutter(child: stale!),
+        for (final day in days) ...[
+          Overline(dayHeading(context, day.date, today)),
+          Padding(
+            padding: const EdgeInsetsDirectional.symmetric(horizontal: SpaceTokens.s4),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: c.surface,
+                borderRadius: BorderRadius.circular(RadiusTokens.lg),
+                border: Border.all(color: c.line),
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(RadiusTokens.lg),
+                child: Column(
+                  children: [
+                    for (var i = 0; i < day.items.length; i++) ...[
+                      if (i > 0) Divider(height: 1, thickness: 1, color: c.line),
+                      LedgerRow(
+                        item: day.items[i],
+                        signals: signals,
+                        showAccount: showAccount,
+                        today: today,
+                        onTap: () {
+                          final row = day.items[i].opens;
+                          onRow(row, partnerOf(row));
+                        },
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+        if (tagTotal case (final total, final name))
+          Gutter(
+            child: total == null
+                ? Text(
+                    l.transactions_tagMixedCurrencies,
+                    style: text.bodySmall?.copyWith(color: c.muted),
+                  )
+                : Text(
+                    '${l.transactions_tagTotal(name ?? l.transactions_tags)} ${context.money(total)}',
+                    style: text.titleSmall,
+                  ),
+          ),
+        if (hasMore || loadingMore)
+          Gutter(
+            child: Center(
+              child: loadingMore
+                  ? const CircularProgressIndicator()
+                  : OutlinedButton(onPressed: onMore, child: Text(l.transactions_showMore)),
+            ),
+          )
+        else if (endMonth != null && onEarlier != null)
+          _EndLine(month: endMonth!, onEarlier: onEarlier!),
+        // Room for the FAB over the last row.
+        const SizedBox(height: SpaceTokens.s14 + SpaceTokens.s8),
+      ],
+    );
+  }
+}
+
+/// "That's everything since Aug 1." and the way to the month before.
+class _EndLine extends StatelessWidget {
+  const _EndLine({required this.month, required this.onEarlier});
+
+  final CalendarDate month;
+  final VoidCallback onEarlier;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final earlier = CalendarDate(month.year, month.month, 1).addDays(-1);
+    return Gutter(
+      child: Column(
+        children: [
+          Text(
+            l.transactions_endSince(context.date(month)),
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.colors.muted),
+          ),
+          TextButton(
+            onPressed: onEarlier,
+            child: Text(
+              l.transactions_showMonth(
+                DateFormat.MMMM(context.localeName).format(earlier.forPicker),
+              ),
             ),
           ),
         ],
@@ -439,29 +884,57 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
   }
 }
 
-/// The offline check outside a build, for an action begun from a callback.
-bool canWriteNowFrom(WidgetRef ref) => ref.read(reachabilityProvider).canWrite;
+final class _MonthChoice {
+  const _MonthChoice(this.month);
 
-class _Chip extends StatelessWidget {
-  const _Chip({required this.label, required this.selected, required this.onTap});
+  /// Null for any time.
+  final CalendarDate? month;
+}
 
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
+/// The last twelve months, and any time.
+class _MonthSheet extends StatelessWidget {
+  const _MonthSheet({required this.today, required this.current});
+
+  final CalendarDate today;
+  final CalendarDate? current;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsetsDirectional.only(end: SpaceTokens.s2),
-    child: ChoiceChip(
-      label: Text(label),
-      selected: selected,
-      showCheckmark: false,
-      labelStyle: Theme.of(context).textTheme.labelLarge
-          ?.copyWith(color: selected ? context.colors.bg : context.colors.text),
-      onSelected: (_) => onTap(),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final months = [
+      for (var i = 0; i < 12; i++)
+        CalendarDate(
+          DateTime.utc(today.year, today.month - i).year,
+          DateTime.utc(today.year, today.month - i).month,
+          1,
+        ),
+    ];
+    return SafeArea(
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final m in months)
+              ListTile(
+                selected: current == m,
+                title: Text(DateFormat.yMMMM(context.localeName).format(m.forPicker)),
+                onTap: () => Navigator.of(context).pop(_MonthChoice(m)),
+              ),
+            ListTile(
+              selected: current == null,
+              title: Text(l.transactions_filter_anyTime),
+              onTap: () => Navigator.of(context).pop(const _MonthChoice(null)),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
+
+/// The offline check outside a build, for an action begun from a callback.
+bool canWriteNowFrom(WidgetRef ref) => ref.read(reachabilityProvider).canWrite;
 
 /// The chosen account's balance — the server's figure, refreshed after every write.
 class _BalanceCard extends StatelessWidget {
@@ -503,248 +976,15 @@ class _BalanceCard extends StatelessWidget {
   }
 }
 
-class _LedgerBody extends StatelessWidget {
-  const _LedgerBody({
-    required this.page,
-    required this.stale,
-    required this.query,
-    required this.tagName,
-    required this.canWrite,
-    required this.noAccounts,
-    required this.onRow,
-    required this.onMarkCleared,
-    required this.onPage,
-    this.waitingIds = const {},
-  });
-
-  /// Card payments waiting for the bank's side (ADR-0082).
-  final Set<String> waitingIds;
-
-  final Ledger page;
-  final Widget? stale;
-  final LedgerQuery query;
-
-  /// The filtered tag's name, for its total's sentence; null while not known.
-  final String? tagName;
-  final bool canWrite;
-  final bool noAccounts;
-  final void Function(Transaction row)? onRow;
-  final void Function(Transaction row)? onMarkCleared;
-  final void Function(int page) onPage;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final text = Theme.of(context).textTheme;
-    final muted = context.colors.muted;
-    final rows = page.content;
-    final waitingIds = this.waitingIds;
-    final days = <CalendarDate, List<Transaction>>{};
-    for (final row in rows) {
-      days.putIfAbsent(row.date, () => []).add(row);
-    }
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (stale != null) Gutter(child: stale!),
-        if (rows.isEmpty)
-          Lede(
-            query.filtered
-                ? l.transactions_noMatches
-                : noAccounts
-                ? l.transactions_noAccountsBody
-                : canWrite
-                ? l.transactions_emptyBody
-                : '${l.transactions_emptyBody} ${l.transactions_emptyReadOnly}',
-          ),
-        for (final day in days.entries) ...[
-          Overline(day.key.heading(context.localeName)),
-          for (var i = 0; i < day.value.length; i++)
-            LedgerRow(
-              transaction: day.value[i],
-              waiting: waitingIds.contains(day.value[i].id),
-              showAccount: query.accountId == null,
-              first: i == 0,
-              last: i == day.value.length - 1,
-              onTap: onRow == null ? null : () => onRow!(day.value[i]),
-              onMarkCleared:
-                  onMarkCleared == null || day.value[i].status != TransactionStatus.pending
-                  ? null
-                  : () => onMarkCleared!(day.value[i]),
-            ),
-        ],
-        if (rows.isNotEmpty)
-          Gutter(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l.transactions_showing('${rows.length}', '${page.totalElements}'),
-                  style: text.bodySmall?.copyWith(color: muted),
-                ),
-                if (page.pageTotal != null)
-                  Text(
-                    '${l.transactions_pageTotal} ${context.money(page.pageTotal!)}',
-                    style: text.bodyMedium,
-                  )
-                else
-                  Text(
-                    l.transactions_mixedCurrencies,
-                    style: text.bodySmall?.copyWith(color: muted),
-                  ),
-                // Across every page, by the server: what the tag came to (rule 22).
-                if (query.tagId != null)
-                  if (page.tagTotal case final Money total)
-                    Text(
-                      '${l.transactions_tagTotal(tagName ?? l.transactions_tags)} '
-                      '${context.money(total)}',
-                      style: text.titleSmall,
-                    )
-                  else
-                    Text(
-                      l.transactions_tagMixedCurrencies,
-                      style: text.bodySmall?.copyWith(color: muted),
-                    ),
-              ],
-            ),
-          ),
-        if (page.totalPages > 1)
-          Gutter(
-            // A Wrap, so at large text the pager moves onto two lines instead of overflowing.
-            child: Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: SpaceTokens.s2,
-              runSpacing: SpaceTokens.s2,
-              children: [
-                OutlinedButton(
-                  onPressed: page.page == 0 ? null : () => onPage(page.page - 1),
-                  child: Text(l.common_previous),
-                ),
-                Text(l.transactions_pageOf('${page.page + 1}', '${page.totalPages}')),
-                OutlinedButton(
-                  onPressed: page.page + 1 >= page.totalPages ? null : () => onPage(page.page + 1),
-                  child: Text(l.common_next),
-                ),
-              ],
-            ),
-          ),
-      ],
-    );
-  }
-}
-
-enum _RowAction {
-  categorise,
-  moveInvestment,
-  unfileInvestment,
-  putInEnvelope,
-  linkToPlan,
-  edit,
-  pair,
-  delete,
-  editTransfer,
-  split,
-  deleteTransfer,
-  editNote,
-}
-
-class _RowActionsSheet extends StatelessWidget {
-  const _RowActionsSheet({
-    required this.row,
-    required this.online,
-    required this.canPutInEnvelope,
-    required this.canLinkToPlan,
-  });
-
-  final Transaction row;
-  final bool online;
-  final bool canPutInEnvelope;
-  final bool canLinkToPlan;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final transferId = row.actionableTransferId;
-    Widget action(_RowAction value, IconData icon, String label, {bool danger = false}) => ListTile(
-      enabled: online,
-      leading: Icon(icon, color: danger ? context.colors.negative : null),
-      title: Text(label, style: danger ? TextStyle(color: context.colors.negative) : null),
-      onTap: () => Navigator.of(context).pop(value),
-    );
-
-    return SafeArea(
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Gutter(
-              child: Semantics(
-                header: true,
-                child: Text(
-                  l.transactions_actionsFor(rowTitle(context, row)),
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-              ),
-            ),
-            if (row.transfer && transferId == null)
-              Lede(l.transactions_transferPairOnly)
-            else if (row.balanceCorrection) ...[
-              // Fixed by the server (`409 balance-correction-fixed`): a note, or take it back.
-              action(_RowAction.editNote, Icons.edit_outlined, l.common_edit),
-              action(_RowAction.delete, Icons.delete_outline, l.common_delete, danger: true),
-            ] else if (row.transfer) ...[
-              action(_RowAction.editTransfer, Icons.edit_outlined, l.common_edit),
-              action(_RowAction.split, Icons.call_split, l.transactions_split),
-              action(
-                _RowAction.deleteTransfer,
-                Icons.delete_outline,
-                l.common_delete,
-                danger: true,
-              ),
-            ] else ...[
-              // A split's missing category is in a line: the fix is Edit, which opens the lines.
-              if (row.needsCategory && !row.isSplit)
-                action(_RowAction.categorise, Icons.category_outlined, l.transactions_categorise),
-              if (canPutInEnvelope)
-                action(_RowAction.putInEnvelope, Icons.mail_outline, l.transactions_putInEnvelope),
-              // #161: money moved to or from an investment is not spending or income.
-              if (row.canMoveToInvestment)
-                action(
-                  _RowAction.moveInvestment,
-                  Icons.savings_outlined,
-                  row.outgoing ? l.moves_field_movedTo : l.moves_field_cameFrom,
-                ),
-              if (row.investment case final InvestmentChip moved when !moved.recordedTransaction)
-                action(_RowAction.unfileInvestment, Icons.undo, l.moves_notAMove),
-              if (canLinkToPlan)
-                action(
-                  _RowAction.linkToPlan,
-                  Icons.event_available_outlined,
-                  planLinkActionLabel(context, row),
-                ),
-              action(_RowAction.edit, Icons.edit_outlined, l.common_edit),
-              // A split row is never half of a transfer (rule 15).
-              if (!row.isSplit) action(_RowAction.pair, Icons.link, l.transactions_pair),
-              action(_RowAction.delete, Icons.delete_outline, l.common_delete, danger: true),
-            ],
-            if (!online) const Gutter(child: OfflineNote()),
-            const SizedBox(height: SpaceTokens.s4),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Category, dates, and the clear button: the filters the web shows inline, in a sheet.
+/// More: category, tag and dates, the filters the web keeps under More, in a sheet.
 class _FilterSheet extends ConsumerStatefulWidget {
-  const _FilterSheet({required this.query, required this.categories});
+  const _FilterSheet({required this.query, required this.categories, required this.cleared});
 
   final LedgerQuery query;
   final List<Category> categories;
+
+  /// What Clear filters goes back to: this month.
+  final LedgerQuery cleared;
 
   @override
   ConsumerState<_FilterSheet> createState() => _FilterSheetState();
@@ -861,7 +1101,7 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
               child: Text(l.common_done),
             ),
             TextButton(
-              onPressed: () => Navigator.of(context).pop(const LedgerQuery()),
+              onPressed: () => Navigator.of(context).pop(widget.cleared),
               child: Text(l.transactions_clearFilters),
             ),
           ],
