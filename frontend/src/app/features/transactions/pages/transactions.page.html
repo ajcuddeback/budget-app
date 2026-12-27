@@ -82,7 +82,7 @@
         id="filter-search"
         class="input filter-search"
         type="search"
-        [placeholder]="'transactions.filter.searchPlaceholder' | t"
+        [placeholder]="'transactions.searchPlaceholder' | t"
         [value]="filterSearch()"
         (change)="setSearch($any($event.target).value)"
       />
@@ -234,7 +234,7 @@
             <button type="button" class="btn btn-secondary pill" [disabled]="loadingMore()" (click)="showMore()">
               {{ 'transactions.showMore' | t }}
             </button>
-          } @else if (filterFrom() !== '' && filterTo() === '') {
+          } @else if (filterMonth() !== '') {
             <p class="ledger-end">{{ 'transactions.endSince' | t: { date: (filterFrom() | dateOnly) } }}</p>
             <button type="button" class="btn btn-secondary pill" (click)="showEarlierMonth()">
               {{ 'transactions.showMonth' | t: { month: earlierMonthName() } }}
@@ -256,7 +256,7 @@
             [busy]="busyId() === row.id"
             [matching]="planTarget() !== null"
             (closed)="closePanel()"
-            (back)="closePlanLink()"
+            (back)="backFromMatch()"
             (editRequested)="openEdit($event)"
             (categoriseRequested)="openEdit($event)"
             (markClearedRequested)="markCleared($event)"

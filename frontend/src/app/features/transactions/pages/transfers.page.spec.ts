@@ -247,8 +247,29 @@ describe('TransactionsPage — transfers', () => {
     );
   }
 
-  function rows(fixture: ComponentFixture<TransactionsPage>): HTMLElement[] {
-    return Array.from(root(fixture).querySelectorAll<HTMLElement>('.ledger-row'));
+  /** The timeline's rows: each one button, named by what it is first. */
+  function rows(fixture: ComponentFixture<TransactionsPage>): HTMLButtonElement[] {
+    return Array.from(
+      root(fixture).querySelectorAll<HTMLButtonElement>('app-transaction-list button'),
+    );
+  }
+
+  /** Opens the detail panel on a row by the start of its accessible name. */
+  async function openRow(
+    fixture: ComponentFixture<TransactionsPage>,
+    name: string,
+  ): Promise<HTMLElement> {
+    const row = rows(fixture).find((button) => button.getAttribute('aria-label')?.startsWith(name));
+    if (!row) {
+      throw new Error(`no row named ${name}`);
+    }
+    row.click();
+    await settle(fixture);
+    const panel = root(fixture).querySelector<HTMLElement>('[role="complementary"]');
+    if (!panel) {
+      throw new Error(`the panel did not open on ${name}`);
+    }
+    return panel;
   }
 
   function fill(
@@ -272,11 +293,11 @@ describe('TransactionsPage — transfers', () => {
 
   // ------------------------------------------------------------------- reaching the sheet
 
-  it('offers Move money on the ledger, next to recording a transaction', async () => {
+  it('offers Move money on the ledger, next to Add spending', async () => {
     const fixture = await render();
 
     expect(buttonNamedOrNull(root(fixture), /Move money/)).not.toBeNull();
-    expect(buttonNamedOrNull(root(fixture), /Record a transaction/)).not.toBeNull();
+    expect(buttonNamedOrNull(root(fixture), /Add spending/)).not.toBeNull();
   });
 
   it('does not offer Move money when there is only one account to move between', async () => {
@@ -284,7 +305,7 @@ describe('TransactionsPage — transfers', () => {
 
     // A transfer from an account to itself is two rows that cancel out, and is refused.
     expect(buttonNamedOrNull(root(fixture), /Move money/)).toBeNull();
-    expect(buttonNamedOrNull(root(fixture), /Record a transaction/)).not.toBeNull();
+    expect(buttonNamedOrNull(root(fixture), /Add spending/)).not.toBeNull();
   });
 
   // ------------------------------------------------------------------- why no category
@@ -503,20 +524,33 @@ describe('TransactionsPage — transfers', () => {
 
   // --------------------------------------------------------------- the row in the ledger
 
-  it('reads a transfer row as a transfer rather than as a payee-less spend', async () => {
+  it('reads a transfer as money moved between accounts, never as a payee-less spend', async () => {
     const fixture = await render();
-    const [out, into] = rows(fixture);
 
-    expect(out.textContent).toContain('Transfer out');
-    expect(into.textContent).toContain('Transfer in');
-    expect(out.textContent).toContain('Between your accounts');
+    // Both legs on the page are one row, named for where the money went and from where.
+    const [moved, shop] = rows(fixture);
+    expect(rows(fixture)).toHaveLength(2);
+    expect(moved.getAttribute('aria-label')).toBe('Moved to Savings, £200.00, Current → Savings');
+    expect(moved.textContent).toContain('Between your accounts');
     // "Needs a category" would be an unanswerable task: a transfer can never have one.
-    expect(out.querySelector('.needs-category')).toBeNull();
-    expect(out.textContent).not.toContain('No payee');
-    // Both halves are in the ledger, each in its own account: a balance that moved for no
-    // visible reason is a bug report.
-    expect(out.textContent).toContain('Current');
-    expect(into.textContent).toContain('Savings');
+    expect(moved.textContent).not.toContain('Needs a category');
+    expect(moved.textContent).not.toContain('No payee');
+    expect(shop.getAttribute('aria-label')).toMatch(/^Tesco,/);
+  });
+
+  it('splits the transfer back into its two signed legs when the ledger is one account', async () => {
+    const fixture = await render();
+
+    const filter = root(fixture).querySelector<HTMLSelectElement>('#filter-account')!;
+    filter.value = 'a1';
+    filter.dispatchEvent(new Event('change'));
+    await settle(fixture);
+
+    // The mock answers both legs whatever the filter: what is tested is how they are drawn.
+    const names = rows(fixture).map((row) => row.getAttribute('aria-label') ?? '');
+    expect(names.filter((name) => name.startsWith('Transfer out'))).toHaveLength(1);
+    expect(names.filter((name) => name.startsWith('Transfer in'))).toHaveLength(1);
+    expect(names.some((name) => name.startsWith('Moved to'))).toBe(false);
   });
 
   it('edits the transfer from either row, never the leg', async () => {
@@ -524,7 +558,12 @@ describe('TransactionsPage — transfers', () => {
     transfers.get.mockReturnValue(of(SAME_CURRENCY));
     transfers.update.mockReturnValue(of({ ...SAME_CURRENCY, sent: '250.0000', version: 4 }));
 
-    buttonNamed(rows(fixture)[1], /Edit/).click();
+    // The incoming leg, opened on its own with the ledger narrowed to its account.
+    const filter = root(fixture).querySelector<HTMLSelectElement>('#filter-account')!;
+    filter.value = 'a2';
+    filter.dispatchEvent(new Event('change'));
+    await settle(fixture);
+    buttonNamed(await openRow(fixture, 'Transfer in'), /^\s*Edit\s*$/).click();
     await settle(fixture);
 
     // The pair is fetched by its group id — the row's own id names a leg, which cannot be edited.
@@ -545,7 +584,7 @@ describe('TransactionsPage — transfers', () => {
     const fixture = await render();
     transfers.get.mockReturnValue(of(SAME_CURRENCY));
 
-    buttonNamed(rows(fixture)[0], /Edit/).click();
+    buttonNamed(await openRow(fixture, 'Moved to'), /^\s*Edit\s*$/).click();
     await settle(fixture);
 
     const dialog = root(fixture).querySelector<HTMLElement>('dialog')!;
@@ -566,7 +605,7 @@ describe('TransactionsPage — transfers', () => {
     const fixture = await render();
     transfers.get.mockReturnValue(of(CROSS_CURRENCY));
 
-    buttonNamed(rows(fixture)[0], /Edit/).click();
+    buttonNamed(await openRow(fixture, 'Moved to'), /^\s*Edit\s*$/).click();
     await settle(fixture);
 
     const dialog = root(fixture).querySelector<HTMLElement>('dialog')!;
@@ -585,7 +624,7 @@ describe('TransactionsPage — transfers', () => {
     transfers.get.mockReturnValue(of(CROSS_CURRENCY));
     transfers.update.mockReturnValue(of({ ...CROSS_CURRENCY, received: '230.0000', version: 4 }));
 
-    buttonNamed(rows(fixture)[0], /Edit/).click();
+    buttonNamed(await openRow(fixture, 'Moved to'), /^\s*Edit\s*$/).click();
     await settle(fixture);
     fill(fixture, '#transfer-amount-received', '230.00');
     await settle(fixture);
@@ -601,7 +640,7 @@ describe('TransactionsPage — transfers', () => {
     const fixture = await render();
     transfers.remove.mockReturnValue(of(undefined));
 
-    buttonNamed(rows(fixture)[0], /Delete/).click();
+    buttonNamed(await openRow(fixture, 'Moved to'), /^\s*Delete\s*$/).click();
     await settle(fixture);
 
     const confirmation = root(fixture).querySelector('dialog');
@@ -621,7 +660,7 @@ describe('TransactionsPage — transfers', () => {
     transfers.remove.mockReturnValue(of(undefined));
     const listedBefore = accountsService.list.mock.calls.length;
 
-    buttonNamed(rows(fixture)[0], /Delete/).click();
+    buttonNamed(await openRow(fixture, 'Moved to'), /^\s*Delete\s*$/).click();
     await settle(fixture);
     root(fixture).querySelector<HTMLButtonElement>('dialog .btn-danger')!.click();
     await settle(fixture);
@@ -637,13 +676,15 @@ describe('TransactionsPage — transfers', () => {
     // transfer chosen by guesswork, and a leg cannot be written to alone.
     const unnamed: Transaction = { ...LEG_OUT, transferGroupId: null };
     const fixture = await render({ transactions: [unnamed, SHOP] });
-    const transferRow = rows(fixture)[0];
 
-    expect(buttonNamedOrNull(transferRow, /Edit/)).toBeNull();
-    expect(buttonNamedOrNull(transferRow, /Delete/)).toBeNull();
-    expect(transferRow.textContent).toContain('Both halves of a transfer change together');
+    const panel = await openRow(fixture, 'Transfer out');
+    expect(buttonNamedOrNull(panel, /Edit/)).toBeNull();
+    expect(buttonNamedOrNull(panel, /Delete/)).toBeNull();
+    expect(panel.textContent).toContain('Both halves of a transfer change together');
     // An ordinary row is untouched by any of this.
-    expect(buttonNamedOrNull(rows(fixture)[1], /Edit/)).not.toBeNull();
+    expect(
+      buttonNamedOrNull(await openRow(fixture, 'Tesco'), /Split, tags or a note/),
+    ).not.toBeNull();
   });
 
   // ------------------------------------------------------------------------- when it fails
@@ -692,7 +733,7 @@ describe('TransactionsPage — transfers', () => {
     const fixture = await render();
     transfers.get.mockReturnValue(of(SAME_CURRENCY));
 
-    buttonNamed(rows(fixture)[0], /Edit/).click();
+    buttonNamed(await openRow(fixture, 'Moved to'), /^\s*Edit\s*$/).click();
     await settle(fixture);
     buttonNamed(root(fixture), /^\s*Save\s*$/).click();
     await settle(fixture);
@@ -707,15 +748,16 @@ describe('TransactionsPage — transfers', () => {
   it('offers a viewer the transfer and no write control at all', async () => {
     const fixture = await render({ role: 'VIEWER' });
 
-    // Both halves, both figures, read-only.
-    expect(rows(fixture)).toHaveLength(3);
-    expect(text(fixture)).toContain('Transfer out');
+    // The transfer, its figure, read-only.
+    expect(rows(fixture)).toHaveLength(2);
+    expect(text(fixture)).toContain('Moved to Savings');
     expect(text(fixture)).toContain('£200.00');
 
     expect(buttonNamedOrNull(root(fixture), /Move money/)).toBeNull();
-    expect(buttonNamedOrNull(root(fixture), /Record a transaction/)).toBeNull();
-    expect(buttonNamedOrNull(root(fixture), /Edit/)).toBeNull();
-    expect(buttonNamedOrNull(root(fixture), /Delete/)).toBeNull();
-    expect(root(fixture).querySelectorAll('.row-actions')).toHaveLength(0);
+    expect(buttonNamedOrNull(root(fixture), /Add spending/)).toBeNull();
+    const panel = await openRow(fixture, 'Moved to');
+    expect(buttonNamedOrNull(panel, /Edit/)).toBeNull();
+    expect(buttonNamedOrNull(panel, /Delete/)).toBeNull();
+    expect(buttonNamedOrNull(panel, /Split into two rows/)).toBeNull();
   });
 });

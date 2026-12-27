@@ -10,6 +10,7 @@
               class="tl-row"
               [class.is-selected]="selectedId() === item.out.id || selectedId() === item.in.id"
               [attr.aria-label]="transferLabel(item.out, item.in)"
+              [attr.data-row-id]="item.out.id"
               (click)="opened.emit(item.out)"
             >
               <span class="tl-avatar is-transfer" aria-hidden="true"></span>
@@ -38,6 +39,7 @@
               class="tl-row"
               [class.is-selected]="selectedId() === row.id"
               [attr.aria-label]="rowLabel(row, chip)"
+              [attr.data-row-id]="row.id"
               (click)="opened.emit(row)"
             >
               <span

@@ -5,6 +5,9 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
+  Injector,
+  afterNextRender,
   computed,
   inject,
   signal,
@@ -147,6 +150,8 @@ const FORM_PLAN_DEBOUNCE_MS = 300;
   styleUrl: './transactions.page.css',
 })
 export class TransactionsPage {
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
   private readonly service = inject(TransactionsService);
   private readonly router = inject(Router);
   private readonly planLinks = inject(PlanLinkService);
@@ -199,10 +204,11 @@ export class TransactionsPage {
   protected readonly filterUncategorised = signal(
     inject(ActivatedRoute).snapshot.queryParamMap.get('filter') === 'uncategorised',
   );
-  /** The month in view by default: everything since the first of it (transactions.md). */
+  /** The month in view by default, first day to last (transactions.md). */
   private readonly monthStart = `${currentPeriod()}-01`;
+  private readonly monthEnd = lastDayOf(currentPeriod());
   protected readonly filterFrom = signal(this.monthStart);
-  protected readonly filterTo = signal('');
+  protected readonly filterTo = signal(this.monthEnd);
   protected readonly filterSearch = signal('');
   /** Only rows with this tag; the ledger then also says the tag's total across every page. */
   protected readonly filterTagId = signal('');
@@ -245,7 +251,7 @@ export class TransactionsPage {
       this.filterCategoryId() !== '' ||
       this.filterUncategorised() ||
       this.filterFrom() !== this.monthStart ||
-      this.filterTo() !== '' ||
+      this.filterTo() !== this.monthEnd ||
       this.filterSearch().trim() !== '' ||
       this.filterTagId() !== '',
   );
@@ -258,7 +264,7 @@ export class TransactionsPage {
       return '';
     }
     const month = from.slice(0, 7);
-    return to === '' || to === lastDayOf(month) ? month : '';
+    return to === lastDayOf(month) ? month : '';
   });
   protected readonly customDates = computed(
     () => this.filterMonth() === '' && (this.filterFrom() !== '' || this.filterTo() !== ''),
@@ -315,10 +321,32 @@ export class TransactionsPage {
     }
   }
 
+  /** Closes the panel and puts focus back on the row it was opened from (transactions.md). */
   protected closePanel(): void {
+    const id = this.selectedId();
     this.closePlanLink();
     this.selectedId.set(null);
     this.chosen.set(null);
+    if (id !== null) {
+      afterNextRender(
+        () => {
+          const row = this.host.nativeElement.querySelector<HTMLElement>(
+            `[data-row-id="${CSS.escape(id)}"]`,
+          );
+          row?.focus();
+        },
+        { injector: this.injector },
+      );
+    }
+  }
+
+  /**
+   * Back from Match to the panel: the candidates stay, so the match row keeps saying what the
+   * server suggested rather than "Nothing due near this date".
+   */
+  protected backFromMatch(): void {
+    this.planTarget.set(null);
+    this.planError.set(null);
   }
 
   protected openMatch(): void {
@@ -481,6 +509,7 @@ export class TransactionsPage {
     // A link that starts on a filter wants every row it matches, not only this month's.
     if (wanted || query.get('tagId') || this.filterUncategorised()) {
       this.filterFrom.set('');
+      this.filterTo.set('');
     }
     // `?tagId=`, from a tag's count on the Categories page. Scoped by the server like any filter.
     const tagged = query.get('tagId');
@@ -596,11 +625,11 @@ export class TransactionsPage {
    * part out; none of them is the ledger.
    */
   private async afterRead(first: Ledger): Promise<void> {
-    const unfiled = this.filterUncategorised()
-      ? Promise.resolve(first.totalElements)
-      : firstValueFrom(
-          this.service.list({ ...this.query(), categoryId: undefined, uncategorised: true, page: 0 }),
-        ).then((found) => found.totalElements, () => 0);
+    // The whole queue, whatever else is filtered: it is what the chip and the owl note count.
+    const unfiled = firstValueFrom(this.service.list({ uncategorised: true, page: 0 })).then(
+      (found) => found.totalElements,
+      () => 0,
+    );
     const everything =
       first.totalElements === 0 && !this.filtered()
         ? firstValueFrom(this.service.list({ page: 0 })).then(
@@ -659,11 +688,17 @@ export class TransactionsPage {
     await this.refilter();
   }
 
+  /** The work queue is every row with no category, so turning it on drops the dates too. */
   protected async toggleUncategorised(): Promise<void> {
     const next = !this.filterUncategorised();
     this.filterUncategorised.set(next);
     if (next) {
       this.filterCategoryId.set('');
+      this.filterFrom.set('');
+      this.filterTo.set('');
+    } else {
+      this.filterFrom.set(this.monthStart);
+      this.filterTo.set(this.monthEnd);
     }
     await this.refilter();
   }
@@ -673,14 +708,14 @@ export class TransactionsPage {
     await this.refilter();
   }
 
-  /** The month chip: that month from its first day; this month runs on to whatever is newest. */
+  /** The month chip: that month, first day to last. */
   protected async setMonth(value: string): Promise<void> {
     if (value === '') {
       this.filterFrom.set('');
       this.filterTo.set('');
     } else {
       this.filterFrom.set(`${value}-01`);
-      this.filterTo.set(value === currentPeriod() ? '' : lastDayOf(value));
+      this.filterTo.set(lastDayOf(value));
     }
     await this.refilter();
   }
@@ -705,7 +740,7 @@ export class TransactionsPage {
     this.filterCategoryId.set('');
     this.filterUncategorised.set(false);
     this.filterFrom.set(this.monthStart);
-    this.filterTo.set('');
+    this.filterTo.set(this.monthEnd);
     this.filterSearch.set('');
     this.filterTagId.set('');
     await this.refilter();

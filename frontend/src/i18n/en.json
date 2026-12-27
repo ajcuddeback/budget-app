@@ -3972,7 +3972,6 @@
   "transactions.owl.titleOne": "1 transaction needs a category",
   "transactions.owl.body": "Pick one. Budget Owl can remember the shop for next time.",
   "transactions.filter.needsCategory": "Needs a category · {count}",
-  "transactions.filter.searchPlaceholder": "Search payees and notes",
   "transactions.filter.more": "More",
   "transactions.filter.anyTime": "Any time",
   "transactions.addSpending": "Add spending",
@@ -4026,5 +4025,6 @@
   "transactions.add.more": "Category, note, tags or split",
   "transactions.add.suggestedBill": "Pays the {name} bill · Suggested",
   "transactions.add.suggestedIncome": "{name} paycheck · Suggested",
-  "transactions.add.change": "Change"
+  "transactions.add.change": "Change",
+  "transactions.searchPlaceholder": "Search payees and notes"
 }
