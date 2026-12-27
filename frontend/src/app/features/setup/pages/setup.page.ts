@@ -3,7 +3,6 @@ import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { ApiError, asApiError } from '../../../core/api-error';
 import { AuthService } from '../../../core/auth.service';
-import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
 import { SetupFormComponent } from '../components/setup-form.component';
 import { FirstUserRequest } from '../../../core/setup.models';
@@ -15,7 +14,7 @@ import { SetupService } from '../../../core/setup.service';
  */
 @Component({
   selector: 'app-setup-page',
-  imports: [SetupFormComponent, ErrorAlertComponent, TranslatePipe],
+  imports: [SetupFormComponent, ErrorAlertComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './setup.page.html',
 })

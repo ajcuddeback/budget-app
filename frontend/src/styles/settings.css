@@ -1,0 +1,251 @@
+/* Settings, Sign in and first run (warm redesign, phase 7: authentication-and-households.md and
+ * admin-console.md, "Redesign (A)"). Two shapes shared by those screens:
+ *
+ * - The settings card: rows of a label, one hint line and a control. Two columns of cards from
+ *   64 rem, one below.
+ * - The sign-in card: one centred card on the page, used by Sign in, first-run setup and joining.
+ */
+
+/* ---- settings cards ---------------------------------------------------------------------- */
+
+.settings-grid {
+  display: grid;
+  gap: var(--space-5);
+  align-items: start;
+}
+
+@media (min-width: 64rem) {
+  .settings-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .settings-grid > .is-wide {
+    grid-column: 1 / -1;
+  }
+}
+
+.settings-column {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.settings-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.setting {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+  padding-block: var(--space-4);
+  border-block-end: 1px solid var(--line);
+}
+
+.setting:first-child {
+  padding-block-start: 0;
+}
+
+.setting:last-child {
+  padding-block-end: 0;
+  border-block-end: 0;
+}
+
+.setting-text {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  flex: 1 1 12rem;
+}
+
+.setting-label {
+  font-weight: var(--weight-bold);
+  font-size: var(--text-body);
+  overflow-wrap: anywhere;
+}
+
+.setting-hint {
+  font-size: var(--text-small);
+  color: var(--ink-3);
+  overflow-wrap: anywhere;
+}
+
+.setting-control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.setting-control .input {
+  min-inline-size: 12rem;
+}
+
+/* A row that is itself a link to another page: the whole row is the target. */
+a.setting-link {
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+}
+
+a.setting-link:hover .setting-label {
+  color: var(--brand);
+}
+
+/* A choice of two or three, drawn as one pill track: Light / Dark / Match device, and Admin's
+   Invite only / Anyone. Real radio buttons, so the arrow keys and a screen reader work as usual. */
+.segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  margin: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--surface-sunk);
+}
+
+.segmented label {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--touch);
+  padding-inline: var(--space-4);
+  border-radius: var(--radius-pill);
+  font-weight: var(--weight-medium);
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: background-color var(--dur-base) var(--ease-out);
+}
+
+.segmented input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.segmented label:has(input:checked) {
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: var(--weight-bold);
+  box-shadow: var(--shadow-1);
+}
+
+.segmented label:has(input:focus-visible) {
+  box-shadow: var(--focus-ring);
+}
+
+.segmented label:has(input:disabled) {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+/* A status chip on a settings row: a role, Instance admin, an account's status. Words always; the
+   tint is never the only cue. */
+.role-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-block-size: var(--chip-h);
+  padding-inline: var(--chip-pad-x);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-small);
+  font-weight: var(--weight-bold);
+  white-space: nowrap;
+  background: var(--surface-sunk);
+  color: var(--ink-2);
+}
+
+.role-chip.is-owner,
+.role-chip.is-positive {
+  background: var(--positive-soft);
+  color: var(--positive);
+}
+
+.role-chip.is-member,
+.role-chip.is-brand {
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+
+.role-chip.is-warning {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+/* ---- the sign-in card -------------------------------------------------------------------- */
+
+.auth-shell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-5);
+  padding-block: var(--space-6);
+}
+
+.auth-mark {
+  inline-size: var(--owl-sm);
+  block-size: var(--owl-sm);
+  border-radius: var(--radius-sm);
+}
+
+.auth-card {
+  inline-size: 100%;
+  max-inline-size: 26rem;
+  padding: var(--space-8) var(--space-6);
+  background: var(--surface);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--ring-card), var(--shadow-2);
+}
+
+.auth-card .page-title {
+  text-align: center;
+}
+
+.auth-card .page-lede {
+  text-align: center;
+  margin-block-end: var(--space-6);
+  color: var(--ink-2);
+}
+
+.auth-card .input {
+  min-block-size: var(--touch-lg);
+  border-color: var(--line-strong);
+  background: var(--surface);
+}
+
+.auth-card .btn-block {
+  inline-size: 100%;
+  min-block-size: var(--touch-lg);
+}
+
+.auth-step {
+  margin: 0 0 var(--space-2);
+  text-align: center;
+  font-size: var(--text-small);
+  font-weight: var(--weight-bold);
+  color: var(--ink-3);
+}
+
+.auth-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  margin: var(--space-6) 0 0;
+  font-size: var(--text-small);
+  color: var(--ink-3);
+  text-align: center;
+}
+
+.auth-actions {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.auth-actions > .btn {
+  flex: 1 1 0;
+  min-block-size: var(--touch-lg);
+}

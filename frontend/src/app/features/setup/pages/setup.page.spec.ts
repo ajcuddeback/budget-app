@@ -40,39 +40,114 @@ describe('SetupPage', () => {
     return fixture;
   }
 
-  function fill(root: HTMLElement): void {
+  /** Walks the three steps to the summary, filling each one. */
+  async function fill(fixture: Awaited<ReturnType<typeof render>>): Promise<void> {
+    const root: HTMLElement = fixture.nativeElement;
     typeInto(root, '#setup-name', ' Alex Rivera ');
     typeInto(root, '#setup-email', ' alex@example.test ');
     typeInto(root, '#setup-password', 'a long fixture passphrase');
+    buttonNamed(root, 'Continue').click();
+    await settle(fixture);
     typeInto(root, '#setup-household', 'Rivera Household');
+    buttonNamed(root, 'Continue').click();
+    await settle(fixture);
   }
 
-  it('tells the operator what the operator can see', async () => {
+  function heading(root: HTMLElement): string {
+    return root.querySelector('h1')?.textContent?.trim() ?? '';
+  }
+
+  it('walks three steps and sends nothing until the last one', async () => {
     const fixture = await render();
+    const root: HTMLElement = fixture.nativeElement;
+
+    expect(root.textContent).toContain('Step 1 of 3');
+    expect(heading(root)).toBe("Let's get you set up");
+
+    await fill(fixture);
+
+    expect(root.textContent).toContain('Step 3 of 3');
+    expect(heading(root)).toBe('Ready when you are');
+    expect(root.textContent).toContain('Rivera Household');
+    expect(root.textContent).toContain('US Dollar');
+    expect(root.textContent).toContain("You'll be its owner and this server's admin.");
+    expect(createFirstUser).not.toHaveBeenCalled();
+  });
+
+  it('tells the operator what the operator can see, before anything is created', async () => {
+    const fixture = await render();
+
+    await fill(fixture);
 
     expect(fixture.nativeElement.textContent).toContain(
       'you can see everything your household records',
     );
   });
 
-  it('does not submit an incomplete form, and says what is missing', async () => {
+  it('does not move on from an incomplete step, and says what is missing', async () => {
     const fixture = await render();
+    const root: HTMLElement = fixture.nativeElement;
 
-    buttonNamed(fixture.nativeElement, 'Create account').click();
+    buttonNamed(root, 'Continue').click();
     await settle(fixture);
 
+    expect(heading(root)).toBe("Let's get you set up");
+    expect(root.querySelectorAll('.field-error').length).toBe(3);
+
+    typeInto(root, '#setup-name', 'Alex');
+    typeInto(root, '#setup-email', 'alex@example.test');
+    typeInto(root, '#setup-password', 'short');
+    buttonNamed(root, 'Continue').click();
+    await settle(fixture);
+    expect(heading(root)).toBe("Let's get you set up");
+
+    typeInto(root, '#setup-password', 'a long fixture passphrase');
+    buttonNamed(root, 'Continue').click();
+    await settle(fixture);
+    buttonNamed(root, 'Continue').click();
+    await settle(fixture);
+
+    expect(heading(root)).toBe('Name your household');
+    expect(root.querySelector('#setup-household-error')?.textContent).toContain('required');
     expect(createFirstUser).not.toHaveBeenCalled();
-    expect(fixture.nativeElement.querySelectorAll('.field-error').length).toBeGreaterThanOrEqual(4);
+  });
+
+  it('goes back without losing what was typed', async () => {
+    const fixture = await render();
+    const root: HTMLElement = fixture.nativeElement;
+    await fill(fixture);
+
+    buttonNamed(root, 'Back').click();
+    await settle(fixture);
+    expect((root.querySelector('#setup-household') as HTMLInputElement).value).toBe(
+      'Rivera Household',
+    );
+    buttonNamed(root, 'Back').click();
+    await settle(fixture);
+
+    expect((root.querySelector('#setup-name') as HTMLInputElement).value).toBe(' Alex Rivera ');
+    expect(root.querySelector('button[type=button]')).toBeNull();
+  });
+
+  it('moves focus to each new step', async () => {
+    const fixture = await render();
+    document.body.appendChild(fixture.nativeElement);
+
+    await fill(fixture);
+
+    expect(document.activeElement?.textContent?.trim()).toBe('Ready when you are');
+    fixture.nativeElement.remove();
   });
 
   it('creates the account with trimmed values, signs in with the same credentials, and goes home', async () => {
     const fixture = await render();
     createFirstUser.mockReturnValue(of({}));
-    fill(fixture.nativeElement);
+    await fill(fixture);
 
-    buttonNamed(fixture.nativeElement, 'Create account').click();
+    buttonNamed(fixture.nativeElement, 'Create my household').click();
     await settle(fixture);
 
+    expect(createFirstUser).toHaveBeenCalledTimes(1);
     expect(createFirstUser).toHaveBeenCalledWith({
       email: 'alex@example.test',
       displayName: 'Alex Rivera',
@@ -88,9 +163,9 @@ describe('SetupPage', () => {
     const fixture = await render();
     createFirstUser.mockReturnValue(of({}));
     auth.login.mockRejectedValue(apiError(429, 'rate-limited'));
-    fill(fixture.nativeElement);
+    await fill(fixture);
 
-    buttonNamed(fixture.nativeElement, 'Create account').click();
+    buttonNamed(fixture.nativeElement, 'Create my household').click();
     await settle(fixture);
 
     expect(router.navigate).toHaveBeenCalledWith(['/login'], {
@@ -103,24 +178,24 @@ describe('SetupPage', () => {
     createFirstUser.mockReturnValue(
       throwError(() => apiError(400, 'password-unacceptable', { reason: 'breached' })),
     );
-    fill(fixture.nativeElement);
+    await fill(fixture);
 
-    buttonNamed(fixture.nativeElement, 'Create account').click();
+    buttonNamed(fixture.nativeElement, 'Create my household').click();
     await settle(fixture);
 
     expect(fixture.nativeElement.querySelector('[role=alert]').textContent).toContain(
       'commonly used passwords',
     );
-    expect(buttonNamed(fixture.nativeElement, 'Create account').disabled).toBe(false);
+    expect(buttonNamed(fixture.nativeElement, 'Create my household').disabled).toBe(false);
     expect(auth.login).not.toHaveBeenCalled();
   });
 
   it('says so when setup has already been done', async () => {
     const fixture = await render();
     createFirstUser.mockReturnValue(throwError(() => apiError(409, 'setup-already-complete')));
-    fill(fixture.nativeElement);
+    await fill(fixture);
 
-    buttonNamed(fixture.nativeElement, 'Create account').click();
+    buttonNamed(fixture.nativeElement, 'Create my household').click();
     await settle(fixture);
 
     expect(fixture.nativeElement.querySelector('[role=alert]').textContent).toContain(
@@ -131,11 +206,11 @@ describe('SetupPage', () => {
   it('cannot be submitted twice while the first request is in flight', async () => {
     const fixture = await render();
     createFirstUser.mockReturnValue(new (await import('rxjs')).Subject());
-    fill(fixture.nativeElement);
+    await fill(fixture);
 
-    buttonNamed(fixture.nativeElement, 'Create account').click();
+    buttonNamed(fixture.nativeElement, 'Create my household').click();
     await settle(fixture);
-    const busy = buttonNamed(fixture.nativeElement, 'Creating account');
+    const busy = buttonNamed(fixture.nativeElement, 'Creating your household');
     busy.click();
     fixture.nativeElement.querySelector('form').dispatchEvent(new Event('submit'));
 

@@ -32,9 +32,7 @@
     <app-field-error [control]="form.controls.password" errorId="login-password-error" />
   </div>
 
-  <div>
-    <button type="submit" class="btn btn-primary" [disabled]="busy()">
-      {{ (busy() ? 'login.signingIn' : 'login.signIn') | t }}
-    </button>
-  </div>
+  <button type="submit" class="btn btn-primary btn-block" [disabled]="busy()">
+    {{ (busy() ? 'login.signingIn' : 'login.signIn') | t }}
+  </button>
 </form>

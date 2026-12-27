@@ -1,3 +1,4 @@
+import { DOCUMENT } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -38,6 +39,9 @@ export class LoginPage {
     inject(ActivatedRoute).queryParamMap.pipe(map((params) => params.get('reason'))),
     { initialValue: null },
   );
+
+  /** The address this browser reached the server on, so a household with two instances can tell. */
+  protected readonly host = inject(DOCUMENT).location.host;
 
   protected readonly busy = signal(false);
   protected readonly error = signal<ApiError | null>(null);
