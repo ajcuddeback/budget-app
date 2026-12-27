@@ -30,6 +30,7 @@ import 'package:budget_owl/features/needs_you/domain/needs_you.dart';
 import 'package:budget_owl/features/needs_you/presentation/answer_note.dart';
 import 'package:budget_owl/features/transactions/data/plan_link_repository.dart';
 import 'package:budget_owl/features/transactions/data/transactions_repository.dart';
+import 'package:budget_owl/features/transactions/domain/plan_link.dart' show RecordedCandidates;
 import 'package:budget_owl/features/transactions/presentation/ledger_focus.dart';
 import 'package:budget_owl/shared/widgets/bo_icon.dart';
 import 'package:budget_owl/shared/widgets/inbox.dart';
@@ -176,14 +177,27 @@ class KeptByHandSection extends ConsumerStatefulWidget {
 
 class _KeptByHandSectionState extends ConsumerState<KeptByHandSection>
     with _Answering<KeptByHandSection> {
+  /// A payment already recorded for this date, which Mark paid offers first (#115), or null when
+  /// there is none or the server has no such check (a release behind). A read that failed throws,
+  /// so the answer is refused and nothing is recorded: a one-tap record past a failed check could
+  /// count the same payment twice. The web refuses the same way.
+  Future<RecordedCandidates?> _recorded(String billId, CalendarDate dueDate) async {
+    final api = ref.read(planLinkApiProvider);
+    if (!ref.read(planLinkSupportProvider).billPicker) return null;
+    try {
+      return await api.billTransactions(billId, dueDate.iso);
+    } on AppError catch (error) {
+      if (isNoSuchRoute(error)) return null;
+      rethrow;
+    }
+  }
+
   Future<void> _paid(KeptBill item) => answer(() async {
     final l = context.l10n;
     final KeptBill(:bill, :occurrence, :account) = item;
     final sheet = !keptOneTap(item)
         ? MarkPaidSheet(bill: bill, occurrence: occurrence)
-        : switch (await ref
-              .read(planLinkApiProvider)
-              .tryBillTransactions(bill.id, occurrence.dueDate)) {
+        : switch (await _recorded(bill.id, occurrence.dueDate)) {
             final recorded? when recorded.suggested != null => MarkPaidSheet(
               bill: bill,
               occurrence: occurrence,

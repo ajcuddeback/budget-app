@@ -330,6 +330,30 @@ void main() {
       expect(find.text(r'$2,220.00'), findsOneWidget);
     });
 
+    testWidgets("It's paid records nothing when the check for a payment already recorded fails", (
+      tester,
+    ) async {
+      final writes = <String>[];
+      await open(
+        tester,
+        intercept: (method, uri, body) {
+          if (method != 'GET') writes.add('$method ${uri.path}');
+          // The server has the check, and this time it fails: the payment may already be there.
+          if (uri.path.endsWith('/transaction-candidates')) {
+            return (status: 500, body: {'code': 'internal-error'});
+          }
+          return null;
+        },
+        transform: electricityByHand,
+      );
+
+      await tapVisible(tester, keptAnswer("It's paid"));
+
+      expect(writes, isEmpty);
+      expect(find.text('Electricity marked paid.'), findsNothing);
+      expect(find.byKey(const ValueKey('kept-bil-0003:2026-08-18')), findsOneWidget);
+    });
+
     testWidgets('Undo re-reads the occurrence and forgets only the payment it recorded', (
       tester,
     ) async {
