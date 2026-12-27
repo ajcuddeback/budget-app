@@ -70,10 +70,16 @@ void main() {
       ..refusals['/answer'] = problem(409, 'bank-match-stale');
     await bankPhone(tester, shape);
     await openBank(tester);
-    await tapVisible(tester, find.text('Skip'));
+    await tapVisible(tester, find.text('Skip for good'));
     expect(shape.writes, isEmpty);
-    await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Skip')));
-    await settle(tester);
+    expect(find.bySemanticsLabel('Skip this for good?'), findsOneWidget);
+    await tapVisible(tester, find.text('Cancel'));
+    expect(find.text('Yes, skip it'), findsNothing);
+    expect(shape.writes, isEmpty);
+
+    await tapVisible(tester, find.text('Skip for good'));
+    await tapVisible(tester, find.text('Yes, skip it'));
+    expect(shape.writes.single.$2, {'answer': 'SKIP', 'matchToken': 'token-of-q-1'});
     await revealIn(tester, find.text('The bank rows changed. Check your choice and try again.'));
   });
 

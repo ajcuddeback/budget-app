@@ -4,6 +4,7 @@ import 'package:budget_owl/core/cache/cache_key_store.dart';
 import 'package:budget_owl/core/config/environment.dart';
 import 'package:budget_owl/core/http/api_client.dart' show debugLogFailure;
 import 'package:budget_owl/core/http/http_adapter.dart';
+import 'package:budget_owl/core/session/kept_later.dart';
 import 'package:budget_owl/core/session/last_account.dart';
 import 'package:budget_owl/core/session/server_store.dart';
 import 'package:budget_owl/core/storage/temp_files.dart';
@@ -115,7 +116,9 @@ final localStateProvider = Provider<LocalState>(
       );
     },
     forgetChoices: () async {
-      await forgetLastAccounts(await ref.read(supportDirectoryProvider.future));
+      final support = await ref.read(supportDirectoryProvider.future);
+      await forgetLastAccounts(support);
+      await forgetKeptLater(support);
     },
   ),
 );

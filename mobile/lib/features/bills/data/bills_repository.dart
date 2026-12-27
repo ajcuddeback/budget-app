@@ -174,8 +174,9 @@ final class BillsWriter {
 
   /// Records a status against one occurrence, addressed by **its own due date** — keying on the
   /// month would cap a weekly bill at one settled payment out of four or five.
-  Future<void> record(String billId, CalendarDate dueDate, Map<String, Object?> body) async {
-    await _write('PUT', _occurrence(billId, dueDate), body, true);
+  /// Returns the occurrence as the server now holds it.
+  Future<JsonMap?> record(String billId, CalendarDate dueDate, Map<String, Object?> body) async {
+    final recorded = await _write('PUT', _occurrence(billId, dueDate), body, true);
     // A payment recorded against the bill's debt moved that debt's balance, history and plan (#127).
     if (body['recordDebtPayment'] == true) {
       _ref
@@ -186,11 +187,12 @@ final class BillsWriter {
         ..invalidate(debtScheduleProvider)
         ..invalidate(planHistoryProvider);
     }
+    return recorded;
   }
 
   /// One-tap "I paid it", dated by the phone's own calendar as it is at the tap and **recorded in
   /// [paidFromAccountId]** (#115): Mark paid on Budget means money moved.
-  Future<void> markPaid(
+  Future<JsonMap?> markPaid(
     String billId,
     CalendarDate dueDate, {
     required String paidFromAccountId,
@@ -244,6 +246,27 @@ final class BillsWriter {
   /// Forgets what was recorded, so the date reads as its projection again. **Not** marking it due.
   Future<void> forget(String billId, CalendarDate dueDate) =>
       _write('DELETE', _occurrence(billId, dueDate));
+
+  /// Forgets a payment this phone recorded, but only while it is still that payment: the
+  /// occurrence is re-read and left alone, returning false, unless it is still `PAID` with the
+  /// [recorded] occurrence's transaction and account. Someone may have relinked or re-recorded it
+  /// since, and Undo must never take away what they did.
+  Future<bool> forgetIfUnchanged(String billId, CalendarDate dueDate, JsonMap? recorded) async {
+    final api = _ref.read(apiClientProvider);
+    if (api == null) throw const AppError.unexpected();
+    final now = Bill.fromJson(
+      await api.getJson(_bill(billId), query: {'period': YearMonth.of(dueDate).wire}),
+    ).occurrences.where((o) => o.dueDate == dueDate).firstOrNull;
+    final unchanged =
+        recorded != null &&
+        now != null &&
+        now.status == OccurrenceStatus.paid &&
+        now.transactionId != null &&
+        now.transactionId == recorded.stringOrNull('transactionId') &&
+        now.paidFromAccountId == recorded.stringOrNull('paidFromAccountId');
+    if (unchanged) await forget(billId, dueDate);
+    return unchanged;
+  }
 
   /// Returns the new bill's id, for a step that follows it ("Looks like a bill", #98).
   Future<String?> createBill(BillForm form) async =>
