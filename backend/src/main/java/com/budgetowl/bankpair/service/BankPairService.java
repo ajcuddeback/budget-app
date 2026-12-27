@@ -108,6 +108,12 @@ public class BankPairService {
 
     public record Overview(List<Notice> paired, List<Question> questions, List<Waiting> waiting) {}
 
+    /**
+     * What {@link #overview} lists, counted as a client counts it: its {@code questions}, and the
+     * {@code waiting} rows in the {@code ASK} state (0.9.0, "Needs you"'s summary).
+     */
+    public record QuestionCounts(int questions, int asks) {}
+
     /** What an answer did: the transfer it made, for {@link Answer#PAIR}. */
     public record Answered(Answer answer, UUID transferGroupId) {}
 
@@ -327,6 +333,24 @@ public class BankPairService {
         return Math.toIntExact(
                 Math.min(MAXIMUM_LISTED, outcome.questions().size())
                         + Math.min(MAXIMUM_LISTED, asks));
+    }
+
+    /**
+     * {@link #overview}'s questions and card-payment asks, counted from the same matcher outcome
+     * and cut at the same {@code MAXIMUM_LISTED} before counting, so the figure is exactly what the
+     * list shows. Any member; writes nothing.
+     */
+    @Transactional(readOnly = true)
+    public QuestionCounts counts(UUID actorId) {
+        UUID householdId = memberships.requireMembership(actorId).household().id();
+        Outcome outcome = snapshot(householdId).outcome();
+        long asks =
+                outcome.waiting().stream()
+                        .limit(MAXIMUM_LISTED)
+                        .filter(one -> one.state() == PairMatcher.Waiting.ASK)
+                        .count();
+        return new QuestionCounts(
+                Math.min(MAXIMUM_LISTED, outcome.questions().size()), Math.toIntExact(asks));
     }
 
     // ------------------------------------------------------------------------------- writing

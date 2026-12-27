@@ -1595,6 +1595,60 @@ class DemoFixtureIT extends ApiTestBase {
     }
 
     /**
+     * "Needs you"'s summary counts exactly what the reads behind the page list, and each day
+     * header's total is that day's rows added up to the cent, on the demo household's own ledger
+     * (0.9.0, the redesign's API gaps 2 and 5). Not a fixture: the figures are checked against the
+     * application's own reads, so nothing here needs regenerating.
+     */
+    @Test
+    void needs_you_and_the_day_totals_agree_with_the_reads_on_the_demo_household() {
+        clock.moveTo(Instant.now());
+        Household household = seedDemoHousehold();
+        seedTheDemoLedger(household);
+        clock.moveTo(DEMO_TODAY);
+        ApiClient owner = household.owner();
+
+        JsonNode summary =
+                NeedsYouCounts.assertSummaryMatchesReads(
+                        household.viewer(),
+                        DEMO_TODAY.atZone(ZoneOffset.UTC).toLocalDate().toString());
+        assertThat(summary.get("uncategorised").asLong())
+                .as("the demo ledger has rows waiting for a category")
+                .isPositive();
+
+        Map<String, java.math.BigDecimal> byDay = new TreeMap<>();
+        int pages = 0;
+        for (int page = 0; ; page++) {
+            JsonNode found =
+                    MobileRecorder.JSON.readTree(
+                            owner.get("/api/transactions?size=200&page=" + page).body());
+            if (found.get("content").isEmpty()) {
+                break;
+            }
+            pages++;
+            for (JsonNode row : found.get("content")) {
+                byDay.merge(
+                        row.get("date").asString(),
+                        new java.math.BigDecimal(row.get("amount").asString()),
+                        java.math.BigDecimal::add);
+            }
+        }
+        assertThat(pages).isPositive();
+        // A small page splits days across pages; each still carries its whole day.
+        for (int page = 0; page < 4; page++) {
+            JsonNode found =
+                    MobileRecorder.JSON.readTree(
+                            owner.get("/api/transactions?size=7&page=" + page).body());
+            for (JsonNode day : found.get("dayTotals")) {
+                assertThat(day.get("currency").asString()).isEqualTo("USD");
+                assertThat(new java.math.BigDecimal(day.get("total").asString()))
+                        .as(day.get("date").asString())
+                        .isEqualByComparingTo(byDay.get(day.get("date").asString()));
+            }
+        }
+    }
+
+    /**
      * The two Insights states the demo household cannot have, from a household of their own so the
      * demo figures cannot be perturbed: nothing recorded at all, and money in two currencies.
      */

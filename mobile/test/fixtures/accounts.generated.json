@@ -534,7 +534,24 @@
       "totalElements" : 4,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-09",
+        "total" : "-41.2000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-03",
+        "total" : "-86.4000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-01",
+        "total" : "3200.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-15",
+        "total" : "-310.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "accounts",
@@ -1357,7 +1374,24 @@
       "totalElements" : 4,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-09",
+        "total" : "-41.2000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-03",
+        "total" : "-86.4000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-01",
+        "total" : "3200.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-15",
+        "total" : "-310.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "accounts-viewer",
@@ -2208,7 +2242,24 @@
       "totalElements" : 4,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-09",
+        "total" : "-41.2000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-03",
+        "total" : "-86.4000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-01",
+        "total" : "3200.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-15",
+        "total" : "-310.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "account-added",
@@ -3037,7 +3088,24 @@
       "totalElements" : 4,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-09",
+        "total" : "-41.2000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-03",
+        "total" : "-86.4000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-01",
+        "total" : "3200.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-15",
+        "total" : "-310.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "account-edited",
@@ -3862,7 +3930,24 @@
       "totalElements" : 4,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-09",
+        "total" : "-41.2000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-03",
+        "total" : "-86.4000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-01",
+        "total" : "3200.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-15",
+        "total" : "-310.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "account-archived",
@@ -4687,7 +4772,24 @@
       "totalElements" : 4,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-09",
+        "total" : "-41.2000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-03",
+        "total" : "-86.4000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-01",
+        "total" : "3200.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-15",
+        "total" : "-310.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "account-unarchived",
@@ -5478,7 +5580,24 @@
       "totalElements" : 4,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-09",
+        "total" : "-41.2000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-03",
+        "total" : "-86.4000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-01",
+        "total" : "3200.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-15",
+        "total" : "-310.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "account-deleted",
@@ -6280,7 +6399,24 @@
       "totalElements" : 4,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-09",
+        "total" : "-41.2000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-03",
+        "total" : "-86.4000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-01",
+        "total" : "3200.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-15",
+        "total" : "-310.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "account-conflict",
@@ -7117,7 +7253,24 @@
       "totalElements" : 4,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-09",
+        "total" : "-41.2000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-03",
+        "total" : "-86.4000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-01",
+        "total" : "3200.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-15",
+        "total" : "-310.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "account-overwritten",
