@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:budget_owl/app.dart' show noRetry;
 import 'package:budget_owl/core/session/last_account.dart';
 import 'package:budget_owl/core/session/session.dart';
+import 'package:budget_owl/features/envelopes/presentation/budget_cards.dart';
 import 'package:budget_owl/l10n/gen/app_localizations_en.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -70,9 +71,10 @@ void main() {
     ) async {
       final (server, phone, _) = await open(tester, 'envelopes', 'money-flow');
       await envelopes(tester);
-      expect(find.text(l.envelopes_lede), findsOneWidget);
+      expect(find.text(l.budget_lede), findsOneWidget);
 
-      await tapVisible(tester, below(tester, find.text(l.envelopes_logSpend), 'Groceries'));
+      await tapVisible(tester, find.widgetWithText(EnvelopeCard, 'Groceries'));
+      await tap(tester, l.envelopes_logSpend);
       // Nothing remembered yet: "Not from an account" is the default, and always offered.
       expect(find.text(l.envelopes_paidWith), findsOneWidget);
       expect(find.text(l.moneyFlow_notFromAnAccount), findsOneWidget);
@@ -88,7 +90,8 @@ void main() {
         ownerId('envelopes', 'money-flow'): {'envelope-entry': 'acc-everyday-checking'},
       });
 
-      await tapVisible(tester, below(tester, find.text(l.envelopes_logSpend), 'Groceries'));
+      // The log stays open after a spend: Log spend again, from it.
+      await tap(tester, l.envelopes_logSpend);
       expect(find.text(everyday), findsOneWidget, reason: 'the account used last');
       expect(find.text(l.moneyFlow_notFromAnAccount), findsNothing);
     });
@@ -96,7 +99,7 @@ void main() {
     testWidgets('"Paid from" on the entry opens its transaction in the ledger', (tester) async {
       final (server, _, _) = await open(tester, 'envelopes', 'paid-with');
       await envelopes(tester);
-      await tap(tester, l.envelopes_showLog('4'));
+      await tapVisible(tester, find.widgetWithText(EnvelopeCard, 'Groceries'));
 
       await tapVisible(
         tester,
@@ -119,7 +122,7 @@ void main() {
         'transaction too; one only linked keeps it', (tester) async {
       final (server, _, _) = await open(tester, 'envelopes', 'paid-with');
       await envelopes(tester);
-      await tap(tester, l.envelopes_showLog('4'));
+      await tapVisible(tester, find.widgetWithText(EnvelopeCard, 'Groceries'));
 
       await tap(tester, r'$12.50');
       await tap(tester, 'Edit');
