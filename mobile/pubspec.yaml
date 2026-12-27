@@ -33,6 +33,10 @@ dependencies:
     sdk: flutter
   flutter_riverpod: ^3.5.0
   flutter_secure_storage: ^11.2.0
+  # The design's icons and owl (flutter.dev): the same SVG files the web draws, bundled by
+  # tools/icons.mjs and parsed on the phone (lib/shared/widgets/bo_icon.dart). No network loader
+  # is used. Owner decision, docs/plans/redesign-a.md.
+  flutter_svg: ^2.6.0
   go_router: ^18.1.4
   intl: ^0.20.3
   material_ui: ^1.1.0
@@ -67,6 +71,10 @@ hooks:
 flutter:
   uses-material-design: true
   generate: true
+  # Copied from design/icons and design/owl by tools/icons.mjs, never edited here.
+  assets:
+    - assets/icons/
+    - assets/owl/
   # Bundled from design/fonts by tools/mobile-tokens.sh, never fetched (non-negotiable 9). Each
   # web subset is its own family; lib/core/theme/app_theme.dart lists the -ext one as a fallback.
   fonts:
