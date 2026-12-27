@@ -130,7 +130,7 @@ import { Envelope } from '../data/envelope.models';
       font-family: var(--font-display);
       font-size: var(--text-heading);
       font-weight: var(--weight-display);
-      overflow-wrap: anywhere;
+      overflow-wrap: break-word;
     }
 
     .figure {

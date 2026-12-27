@@ -20,7 +20,8 @@
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* Three across on a desktop, one beside the open log or on a phone. */
+  grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
   gap: var(--space-5);
   margin: 0;
   padding: 0;
@@ -71,7 +72,7 @@
 
 .pair {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
   gap: var(--space-5);
   align-items: start;
 }
@@ -140,22 +141,5 @@
     grid-template-columns: minmax(0, 1fr) auto;
     gap: var(--space-5);
     align-items: start;
-  }
-
-  .has-panel .grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 64rem) {
-  .grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 48rem) {
-  .grid,
-  .pair {
-    grid-template-columns: minmax(0, 1fr);
   }
 }

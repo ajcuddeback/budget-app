@@ -114,11 +114,17 @@ import { unpaidBills } from '../data/budget';
     .meta {
       grid-row: 2;
       grid-column: 2;
-      display: inline-flex;
+      display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: var(--space-2);
+      gap: var(--space-1) var(--space-2);
       font-size: var(--text-small);
       color: var(--ink-3);
+    }
+
+    .meta app-chip {
+      flex: none;
+      white-space: nowrap;
     }
 
     .amount {

@@ -20,10 +20,10 @@ import { daysToGo, stillFreeFigure, stillFreeSegments } from '../data/budget';
     @let figure = free();
     <div class="layout">
       <h2 class="figure-heading" [class.is-over]="figure.over">
-        <span class="label">{{
-          (figure.over ? 'budget.free.overLabel' : 'budget.free.label') | t
-        }}</span>
-        <span class="visually-hidden">: </span>
+        <span class="label"
+          >{{ (figure.over ? 'budget.free.overLabel' : 'budget.free.label') | t
+          }}<span class="visually-hidden">:</span></span
+        >
         <span class="figure">
           @if (figure.over) {
             <app-icon name="alert" />
@@ -201,6 +201,7 @@ import { daysToGo, stillFreeFigure, stillFreeSegments } from '../data/budget';
       background: var(--negative);
     }
     .tone-free {
+      min-inline-size: var(--space-3);
       background: transparent;
       box-shadow: inset 0 0 0 var(--jar-edge) var(--line-strong);
     }
