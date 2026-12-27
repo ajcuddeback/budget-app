@@ -14,7 +14,9 @@ import com.budgetowl.bank.persistence.BankConnectionRepository;
 import com.budgetowl.bank.persistence.BankFeedStore;
 import com.budgetowl.bank.persistence.BankInvestmentLinkRepository;
 import com.budgetowl.bank.persistence.BankLoanLinkRepository;
+import com.budgetowl.bank.persistence.BankPendingStore;
 import com.budgetowl.bank.persistence.PendingMatchRepository;
+import com.budgetowl.common.BankCheck;
 import com.budgetowl.common.ErrorCode;
 import com.budgetowl.debt.domain.Debt;
 import com.budgetowl.debt.persistence.DebtRepository;
@@ -36,6 +38,8 @@ import org.springframework.transaction.annotation.Transactional;
 /** Builds what a connection looks like now. Never calls the provider (rule 2). */
 @Service
 public class ConnectionViews {
+
+    private final BankPendingStore pending;
 
     private final BankConnectionRepository connections;
     private final BankAccountLinkRepository links;
@@ -66,7 +70,9 @@ public class ConnectionViews {
             BankLoanLinkRepository loanLinks,
             DebtRepository debts,
             ConnectionState state,
+            BankPendingStore pending,
             Clock clock) {
+        this.pending = pending;
         this.state = state;
         this.loanLinks = loanLinks;
         this.debts = debts;
@@ -102,6 +108,10 @@ public class ConnectionViews {
                     .forEach(account -> named.put(account.id(), account));
         }
         Map<UUID, Integer> unreadable = feed.rejectedByLink(householdId);
+        Map<UUID, BankPendingStore.Summary> pendingByLink =
+                pending.summaries(householdId, own.stream().map(BankAccountLink::id).toList());
+        // Once per connection: it unseals the secret (rule 33b).
+        BankCheck check = own.isEmpty() ? null : state.check(connection, clock.instant());
         List<BankViews.Link> views = new ArrayList<>();
         int open = 0;
         for (BankAccountLink link : own) {
@@ -121,7 +131,16 @@ public class ConnectionViews {
                             link.bankBalance(account.currency()).orElse(null),
                             link.balanceAt(),
                             unreadable.getOrDefault(link.id(), 0),
-                            questions));
+                            questions,
+                            link.leftOutRows(),
+                            pendingByLink
+                                    .getOrDefault(link.id(), BankPendingStore.Summary.NONE)
+                                    .count(),
+                            check.quietSince(
+                                            link.balanceAt() != null
+                                                    ? link.balanceAt()
+                                                    : link.watermark().orElse(null))
+                                    .orElse(null)));
         }
         List<BankViews.InvestmentLink> investments = new ArrayList<>();
         for (BankInvestmentLink link :
