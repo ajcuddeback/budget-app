@@ -8,6 +8,9 @@ import 'package:budget_owl/features/transactions/data/plan_link_repository.dart'
 import 'package:budget_owl/features/transactions/domain/plan_link.dart';
 import 'package:budget_owl/features/transactions/domain/transaction.dart';
 import 'package:budget_owl/features/transactions/presentation/ledger_row.dart';
+import 'package:budget_owl/shared/widgets/bo_icons.g.dart';
+import 'package:budget_owl/shared/widgets/payee_avatar.dart';
+import 'package:budget_owl/shared/widgets/sheet.dart';
 import 'package:budget_owl/shared/widgets/status.dart' show OfflineNote;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -42,28 +45,20 @@ Future<RowAction?> showTransactionDetail(
   required bool online,
   required String baseCurrency,
   required bool planLinks,
-}) => showModalBottomSheet<RowAction>(
-  context: context,
-  useRootNavigator: true,
-  isScrollControlled: true,
-  showDragHandle: true,
-  shape: const RoundedRectangleBorder(
-    borderRadius: BorderRadius.vertical(top: Radius.circular(RadiusTokens.xl)),
-  ),
-  builder: (_) => DraggableScrollableSheet(
-    expand: false,
-    maxChildSize: 0.92,
-    initialChildSize: 0.7,
-    builder: (context, scroll) => TransactionDetailSheet(
-      row: row,
-      partner: partner,
-      account: account,
-      canWrite: canWrite,
-      online: online,
-      baseCurrency: baseCurrency,
-      planLinks: planLinks,
-      scroll: scroll,
-    ),
+}) => showBoSheet<RowAction>(
+  // Over the bottom navigation, as every sheet from the ledger is.
+  Navigator.of(context, rootNavigator: true).context,
+  label: row.payeeName ?? row.accountName,
+  initialHeight: 0.7,
+  builder: (context, scroll) => TransactionDetailSheet(
+    row: row,
+    partner: partner,
+    account: account,
+    canWrite: canWrite,
+    online: online,
+    baseCurrency: baseCurrency,
+    planLinks: planLinks,
+    scroll: scroll,
   ),
 );
 
@@ -213,17 +208,23 @@ class _TransactionDetailSheetState extends ConsumerState<TransactionDetailSheet>
           SpaceTokens.s5,
         ),
         children: [
-          ExcludeSemantics(
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: Container(
-                width: SizeTokens.avatarLg,
-                height: SizeTokens.avatarLg,
-                decoration: BoxDecoration(
-                  color: c.surfaceSunk,
-                  borderRadius: BorderRadius.circular(RadiusTokens.md),
-                ),
-              ),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: PayeeAvatar(
+              name: title,
+              size: AvatarSize.lg,
+              category: row.categoryName,
+              parentCategory: row.categoryParentName,
+              icon: row.transfer
+                  ? BoIcons.repeat
+                  : row.balanceCorrection
+                  ? BoIcons.pencil
+                  : null,
+              source: row.transfer || row.balanceCorrection
+                  ? null
+                  : row.synced
+                  ? AvatarSource.bank
+                  : AvatarSource.hand,
             ),
           ),
           const SizedBox(height: SpaceTokens.s2),

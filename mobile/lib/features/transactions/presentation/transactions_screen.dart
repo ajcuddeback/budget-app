@@ -35,6 +35,7 @@ import 'package:budget_owl/features/transactions/presentation/put_in_envelope_sh
 import 'package:budget_owl/features/transactions/presentation/transaction_detail_sheet.dart';
 import 'package:budget_owl/features/transactions/presentation/transaction_sheet.dart';
 import 'package:budget_owl/features/transactions/presentation/transfer_sheet.dart';
+import 'package:budget_owl/shared/widgets/owl_note.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart' show openSheet;
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
@@ -645,7 +646,7 @@ class _MenuChip extends StatelessWidget {
   );
 }
 
-/// "N transactions need a category": said once, and a tap stands in the queue.
+/// "N transactions need a category": the owl's one note on this screen, and the way into the queue.
 class _OwlNote extends StatelessWidget {
   const _OwlNote({required this.count, required this.onTap});
 
@@ -655,8 +656,6 @@ class _OwlNote extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final text = Theme.of(context).textTheme;
-    final c = context.colors;
     return Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(
         SpaceTokens.s4,
@@ -664,27 +663,11 @@ class _OwlNote extends StatelessWidget {
         SpaceTokens.s4,
         0,
       ),
-      child: Material(
-        color: c.brandSofter,
-        borderRadius: BorderRadius.circular(RadiusTokens.lg),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(RadiusTokens.lg),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsetsDirectional.all(SpaceTokens.s4),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  count == 1 ? l.transactions_owl_titleOne : l.transactions_owl_title('$count'),
-                  style: text.titleSmall,
-                ),
-                const SizedBox(height: SpaceTokens.s1),
-                Text(l.transactions_owl_body, style: text.bodyMedium?.copyWith(color: c.ink2)),
-              ],
-            ),
-          ),
-        ),
+      child: OwlNote(
+        tone: OwlNoteTone.brand,
+        title: count == 1 ? l.transactions_owl_titleOne : l.transactions_owl_title('$count'),
+        text: l.transactions_owl_body,
+        actions: [OutlinedButton(onPressed: onTap, child: Text(l.transactions_owl_show))],
       ),
     );
   }

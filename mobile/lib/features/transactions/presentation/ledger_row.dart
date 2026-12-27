@@ -5,6 +5,9 @@ import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/transactions/domain/timeline.dart';
 import 'package:budget_owl/features/transactions/domain/transaction.dart';
 import 'package:budget_owl/l10n/gen/app_localizations.dart';
+import 'package:budget_owl/shared/widgets/bo_icons.g.dart';
+import 'package:budget_owl/shared/widgets/payee_avatar.dart';
+import 'package:budget_owl/shared/widgets/status_chip.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// What a row says where a payee's name goes.
@@ -142,7 +145,7 @@ class LedgerRow extends StatelessWidget {
         if (chip != null)
           Padding(
             padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s1),
-            child: _Chip(chip: chip),
+            child: StatusChip(tone: chip.kind.tone, label: chipText(l, chip), icon: chip.kind.icon),
           ),
         if (facts.isNotEmpty || tags.isNotEmpty)
           Padding(
@@ -173,17 +176,24 @@ class LedgerRow extends StatelessWidget {
         if (under != null) Text(under, style: text.bodySmall?.copyWith(color: c.ink3)),
       ],
     );
-    // A neutral square until the shared avatar lands; decorative either way.
-    final avatar = ExcludeSemantics(
-      child: Container(
-        width: SizeTokens.avatarMd,
-        height: SizeTokens.avatarMd,
-        decoration: BoxDecoration(
-          color: c.surfaceSunk,
-          borderRadius: BorderRadius.circular(RadiusTokens.sm),
-        ),
+    final avatar = switch (item) {
+      TransferItem(:final into) => PayeeAvatar(name: into.accountName, icon: BoIcons.repeat),
+      RowItem(:final row) => PayeeAvatar(
+        name: title,
+        category: row.categoryName,
+        parentCategory: row.categoryParentName,
+        icon: row.transfer
+            ? BoIcons.repeat
+            : row.balanceCorrection
+            ? BoIcons.pencil
+            : null,
+        source: row.transfer || row.balanceCorrection
+            ? null
+            : row.synced
+            ? AvatarSource.bank
+            : AvatarSource.hand,
       ),
-    );
+    };
 
     return Semantics(
       button: true,
@@ -224,37 +234,6 @@ class LedgerRow extends StatelessWidget {
                   ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _Chip extends StatelessWidget {
-  const _Chip({required this.chip});
-
-  final RowChip chip;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    final (background, foreground) = switch (chip.kind.tone) {
-      ChipTone.accent => (c.accentSoft, c.accentInk),
-      ChipTone.warning => (c.warningSoft, c.warning),
-      ChipTone.positive => (c.positiveSoft, c.positive),
-      ChipTone.brand => (c.brandSoft, c.brand),
-    };
-    return Container(
-      constraints: const BoxConstraints(minHeight: SizeTokens.chipH),
-      padding: const EdgeInsetsDirectional.symmetric(horizontal: SizeTokens.chipPadX),
-      alignment: AlignmentDirectional.centerStart,
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(RadiusTokens.pill),
-      ),
-      child: Text(
-        chipText(context.l10n, chip),
-        style: Theme.of(context).textTheme.labelMedium
-            ?.copyWith(color: foreground, fontWeight: FontWeight.w600),
       ),
     );
   }

@@ -1,6 +1,7 @@
 import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/features/transactions/domain/timeline.dart';
 import 'package:budget_owl/features/transactions/domain/transaction.dart';
+import 'package:budget_owl/shared/widgets/status_chip.dart' show ChipTone;
 import 'package:flutter_test/flutter_test.dart';
 
 /// A ledger row as the server sends it, with [extra] laid over an ordinary filed purchase.

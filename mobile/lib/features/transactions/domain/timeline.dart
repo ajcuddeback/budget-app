@@ -5,6 +5,8 @@ import 'package:budget_owl/features/bank/domain/bank_pairs.dart';
 import 'package:budget_owl/features/bills/data/statement_names.dart'
     show BillAsk, BillMark, BillMatchInbox;
 import 'package:budget_owl/features/transactions/domain/transaction.dart';
+import 'package:budget_owl/shared/widgets/bo_icons.g.dart';
+import 'package:budget_owl/shared/widgets/status_chip.dart' show ChipTone;
 
 /// The redesigned ledger's rules, the web's `timeline.ts` in Dart (transactions.md, *Redesign
 /// (A)*): one chip per row, rows grouped by day, and a transfer whose two legs are both on the page
@@ -84,6 +86,15 @@ enum ChipKind {
   movedTo,
   cameFrom;
 
+  /// The icon beside the words: the tone's own, except for the four that say what kind of thing.
+  BoIcons? get icon => switch (this) {
+    needsCategory => BoIcons.tag,
+    envelope => BoIcons.jar,
+    split => BoIcons.split,
+    setAside || movedTo || cameFrom => BoIcons.target,
+    _ => null,
+  };
+
   ChipTone get tone => switch (this) {
     isItBill || whichBill || alreadyTyped || whichAccount || needsCategory => ChipTone.accent,
     waiting => ChipTone.warning,
@@ -91,8 +102,6 @@ enum ChipKind {
     envelope || setAside || split || movedTo || cameFrom => ChipTone.brand,
   };
 }
-
-enum ChipTone { accent, warning, positive, brand }
 
 final class RowChip {
   const RowChip(this.kind, {this.name, this.more = 0});
