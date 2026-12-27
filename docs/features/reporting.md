@@ -483,7 +483,12 @@ desktop the two category cards sit side by side at 48rem.
    months"* from `completeMonths`) and *August so far* (this month's `spending` from report 2, with
    *"July: $1,943.10 in all"* from its `comparedSpending`). *Average spent a month* and *Average
    coming in* appear only when the server sends `averageSpending` / `averageIncome` (API gap 9); the
-   client never averages. No `averageKept`, no tile.
+   client never averages. No `averageKept`, no tile. **Side by side when two fit, stacked when
+   not**, the same rule on both clients: a tile needs at least 10 rem (160 logical pixels times
+   the text scale on the phone), so a 390 px phone at normal text size shows two to a row, and a
+   narrow screen or large text shows one under another (web: `repeat(auto-fit, minmax(min(10rem,
+   100%), 1fr))`; phone: `_TileGrid`). A long figure shrinks to fit its tile on the phone rather
+   than being cut off.
 3. **Coming in and going out**: a bar pair per month, `income` in `--chart-1` and `spending` in
    `--chart-2`. The month the server calls not `complete` is hatched in its own colours, and the
    legend says *"August isn't finished yet."* A month where refunds beat spending stands at zero and

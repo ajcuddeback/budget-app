@@ -25,7 +25,8 @@ Everyone in your household can read this page, whatever their role.
 
    ![The Insights page: the 6 months and 12 months buttons, two figures at the top, the Coming in and going out card, then the Where August went and Compared with June cards side by side.](../images/see-where-your-money-went--page.png)
 
-   On a phone the cards sit one under the other.
+   On a phone the cards sit one under the other. The two figures at the top sit side by side when
+   there's room, and one under the other on a small screen or with large text.
 
 2. Read the two figures at the top.
 

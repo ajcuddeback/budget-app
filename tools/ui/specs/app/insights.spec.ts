@@ -64,6 +64,22 @@ test.describe('insights, as an owner', () => {
     ui.noErrors();
   });
 
+  // redesign-a.md, decision 10: side by side when two fit (10 rem each), stacked when not, as the
+  // phone app does. Both projects (1440 and Pixel 7's 412) fit two; a 320-wide window does not.
+  test('puts the tiles side by side when two fit, and one under another when not', async ({
+    page,
+  }) => {
+    await open(page);
+    const kept = page.getByTestId('insights-tile-kept');
+    const soFar = page.getByTestId('insights-tile-so-far');
+    const top = async (tile: typeof kept) => (await tile.boundingBox())?.y ?? Number.NaN;
+
+    expect(await top(soFar)).toBe(await top(kept));
+
+    await page.setViewportSize({ width: 320, height: 800 });
+    await expect.poll(async () => (await top(soFar)) > (await top(kept))).toBe(true);
+  });
+
   test('keeps the bars out of the accessibility tree, and says the colours in words', async ({
     page,
     ui,

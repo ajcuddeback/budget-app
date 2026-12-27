@@ -66,11 +66,15 @@ void main() {
     String who = 'owner',
     FakeSharer? sharer,
     Directory? temporary,
+    double textScale = 1,
+    Size size = const Size(390, 844),
   }) async {
     final server = FixtureServer.load(file, state: state);
     await pumpApp(
       tester,
       TestPhone(server: server, temporaryDirectory: temporary)..signedIn(who),
+      textScale: textScale,
+      size: size,
       overrides: [if (sharer != null) fileSharerProvider.overrideWithValue(sharer)],
     );
     await tester.tap(find.text('More'));
@@ -116,6 +120,33 @@ void main() {
       // A server without API gap 9 sends no averages of spending or income: no such tile.
       expect(find.text('Average spent a month'), findsNothing);
       expect(find.text('Average coming in'), findsNothing);
+    });
+
+    // The lead's decision (redesign-a.md, decision 10): two to a row when two fit at this width
+    // and text size, one under another when not. The same 10 rem rule as the web's grid.
+    group('the tiles sit side by side only when two fit', () {
+      double topOf(WidgetTester tester, String label) => tester.getTopLeft(find.text(label)).dy;
+
+      testWidgets('side by side on a 390-wide phone at normal text size', (tester) async {
+        await openInsights(tester);
+        expect(topOf(tester, 'Kept a month, on average'), topOf(tester, 'August so far'));
+      });
+
+      testWidgets('one under another at large text', (tester) async {
+        await openInsights(tester, textScale: 2);
+        expect(
+          topOf(tester, 'August so far'),
+          greaterThan(topOf(tester, 'Kept a month, on average')),
+        );
+      });
+
+      testWidgets('one under another on a narrow screen', (tester) async {
+        await openInsights(tester, size: const Size(320, 700));
+        expect(
+          topOf(tester, 'August so far'),
+          greaterThan(topOf(tester, 'Kept a month, on average')),
+        );
+      });
     });
 
     testWidgets('the bars say which month is not finished, and the table has the figures', (

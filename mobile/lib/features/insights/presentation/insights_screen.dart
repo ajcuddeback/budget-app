@@ -152,7 +152,9 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                   if (empty)
                     _Card(children: [_Note(l.insights_empty)])
                   else ...[
-                    ..._tiles(context, figures, spending.data?.of(currency), spending.data),
+                    _TileGrid(
+                      tiles: _tiles(context, figures, spending.data?.of(currency), spending.data),
+                    ),
                     _chartCard(context, report, figures),
                     _whereCard(context, spending, currency),
                     ?_comparedCard(context, compared.data, currency),
@@ -257,7 +259,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
 
   /// One figure each, all the server's. The two averages appear only once the server sends them
   /// (API gap 9): the screen never averages a figure itself.
-  List<Widget> _tiles(
+  List<_Tile> _tiles(
     BuildContext context,
     CurrencyIncome figures,
     CurrencySpending? month,
@@ -484,6 +486,56 @@ int shareFlex(Decimal share) {
   return whole.clamp(0, 10000);
 }
 
+/// The tiles two to a row when two fit at this width and text size, one under another when they
+/// do not (a narrow phone, or large text). The same rule as the web's `.tiles` grid: a tile needs
+/// at least [minTileWidth] logical pixels, scaled with the text.
+class _TileGrid extends StatelessWidget {
+  const _TileGrid({required this.tiles});
+
+  final List<_Tile> tiles;
+
+  /// 10 rem, the web's `minmax(min(10rem, 100%), 1fr)`.
+  static const double minTileWidth = 160;
+
+  @override
+  Widget build(BuildContext context) {
+    if (tiles.isEmpty) return const SizedBox.shrink();
+    final scale = MediaQuery.textScalerOf(context).scale(1);
+    return Gutter(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final each = (constraints.maxWidth - SpaceTokens.s4) / 2;
+          final paired = each >= minTileWidth * scale;
+          if (!paired) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: SpaceTokens.s4,
+              children: tiles,
+            );
+          }
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: SpaceTokens.s4,
+            children: [
+              for (var i = 0; i < tiles.length; i += 2)
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: SpaceTokens.s4,
+                    children: [
+                      Expanded(child: tiles[i]),
+                      if (i + 1 < tiles.length) Expanded(child: tiles[i + 1]),
+                    ],
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
 class _Tile extends StatelessWidget {
   const _Tile({required this.label, required this.figure, required this.note});
 
@@ -495,12 +547,25 @@ class _Tile extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final muted = context.colors.ink2;
-    return _Card(
-      children: [
-        Text(label, style: text.labelLarge?.copyWith(color: muted)),
-        Text(figure, textDirection: context.amountDirection, style: text.headlineSmall),
-        Text(note, style: text.bodySmall?.copyWith(color: muted)),
-      ],
+    return Card(
+      margin: EdgeInsetsDirectional.zero,
+      child: Padding(
+        padding: const EdgeInsetsDirectional.all(SpaceTokens.s4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: SpaceTokens.s1,
+          children: [
+            Text(label, style: text.labelLarge?.copyWith(color: muted)),
+            // A figure is one word: shrink a very long one rather than cut it off.
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(figure, textDirection: context.amountDirection, style: text.headlineSmall),
+            ),
+            Text(note, style: text.bodySmall?.copyWith(color: muted)),
+          ],
+        ),
+      ),
     );
   }
 }
