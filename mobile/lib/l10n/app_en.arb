@@ -8,10 +8,6 @@
   "@accounts_add": {
     "description": "Web en.json \"accounts.add\"."
   },
-  "accounts_addFirst": "Add your first account",
-  "@accounts_addFirst": {
-    "description": "Web en.json \"accounts.addFirst\"."
-  },
   "accounts_addTitle": "Add an account",
   "@accounts_addTitle": {
     "description": "Web en.json \"accounts.addTitle\"."
@@ -345,10 +341,6 @@
   "@accounts_empty_title": {
     "description": "Web en.json \"accounts.empty.title\"."
   },
-  "accounts_emptyBody": "An account is a place money sits: current, savings, card or cash. Add yours to start.",
-  "@accounts_emptyBody": {
-    "description": "Web en.json \"accounts.emptyBody\"."
-  },
   "accounts_emptyReadOnly": "Your role in this household is read-only, so someone else will need to add them.",
   "@accounts_emptyReadOnly": {
     "description": "Web en.json \"accounts.emptyReadOnly\"."
@@ -380,10 +372,6 @@
   "accounts_groupFailed": "Couldn't load this part. Try again.",
   "@accounts_groupFailed": {
     "description": "Web en.json \"accounts.groupFailed\"."
-  },
-  "accounts_groupTotal": "Total",
-  "@accounts_groupTotal": {
-    "description": "Web en.json \"accounts.groupTotal\"."
   },
   "accounts_hand_cardOwe": "Credit card · you owe {amount}",
   "@accounts_hand_cardOwe": {
@@ -708,14 +696,6 @@
   "accounts_statementDay": "Statement day",
   "@accounts_statementDay": {
     "description": "Web en.json \"accounts.statementDay\"."
-  },
-  "accounts_subtotal": "Subtotal",
-  "@accounts_subtotal": {
-    "description": "Web en.json \"accounts.subtotal\"."
-  },
-  "accounts_subtotalUnavailable": "Subtotal unavailable",
-  "@accounts_subtotalUnavailable": {
-    "description": "Web en.json \"accounts.subtotalUnavailable\"."
   },
   "accounts_title": "Accounts",
   "@accounts_title": {
@@ -6497,10 +6477,6 @@
   "@bills_income_fromWhenHint": {
     "description": "Web en.json \"bills.income.fromWhenHint\"."
   },
-  "bills_income_heading": "Income",
-  "@bills_income_heading": {
-    "description": "Web en.json \"bills.income.heading\"."
-  },
   "bills_income_hourlyRate": "Take-home per hour",
   "@bills_income_hourlyRate": {
     "description": "Web en.json \"bills.income.hourlyRate\"."
@@ -6602,10 +6578,6 @@
   "@bills_income_plannedLabel": {
     "description": "Web en.json \"bills.income.plannedLabel\"."
   },
-  "bills_income_plannedTag": "Planned",
-  "@bills_income_plannedTag": {
-    "description": "Web en.json \"bills.income.plannedTag\"."
-  },
   "bills_income_range": "{low} to {high}",
   "@bills_income_range": {
     "description": "Web en.json \"bills.income.range\".",
@@ -6654,14 +6626,6 @@
   "bills_income_receivedDone": "Paycheck marked received.",
   "@bills_income_receivedDone": {
     "description": "Web en.json \"bills.income.receivedDone\"."
-  },
-  "bills_income_receivedLabel": "Received",
-  "@bills_income_receivedLabel": {
-    "description": "Web en.json \"bills.income.receivedLabel\"."
-  },
-  "bills_income_receivedTag": "Received",
-  "@bills_income_receivedTag": {
-    "description": "Web en.json \"bills.income.receivedTag\"."
   },
   "bills_income_recordDepositFirst": "Record the deposit in Transactions first, then come back and link it.",
   "@bills_income_recordDepositFirst": {
@@ -6873,10 +6837,6 @@
   "@bills_month": {
     "description": "Web en.json \"bills.month\"."
   },
-  "bills_moreActions": "Correct this",
-  "@bills_moreActions": {
-    "description": "Web en.json \"bills.moreActions\"."
-  },
   "bills_name": "Name",
   "@bills_name": {
     "description": "Web en.json \"bills.name\"."
@@ -6885,21 +6845,9 @@
   "@bills_nameHint": {
     "description": "Web en.json \"bills.nameHint\"."
   },
-  "bills_nextMonth": "Next month",
-  "@bills_nextMonth": {
-    "description": "Web en.json \"bills.nextMonth\"."
-  },
   "bills_noCategory": "No category",
   "@bills_noCategory": {
     "description": "Web en.json \"bills.noCategory\"."
-  },
-  "bills_noneIrregular": "No set date, so nothing is due. Record a payment when one happens.",
-  "@bills_noneIrregular": {
-    "description": "Web en.json \"bills.noneIrregular\"."
-  },
-  "bills_noneThisMonth": "Nothing due this month.",
-  "@bills_noneThisMonth": {
-    "description": "Web en.json \"bills.noneThisMonth\"."
   },
   "bills_notCounted": "not counted this month",
   "@bills_notCounted": {
@@ -7008,18 +6956,6 @@
   "bills_paidDate": "Date paid",
   "@bills_paidDate": {
     "description": "Web en.json \"bills.paidDate\"."
-  },
-  "bills_paidFold": "Paid ({count}) · {amount}",
-  "@bills_paidFold": {
-    "description": "Web en.json \"bills.paidFold\".",
-    "placeholders": {
-      "count": {
-        "type": "String"
-      },
-      "amount": {
-        "type": "String"
-      }
-    }
   },
   "bills_paidFrom": "Paid from",
   "@bills_paidFrom": {
@@ -7177,10 +7113,6 @@
   "bills_phone_useDepositNone": "No unlinked deposits near this date.",
   "@bills_phone_useDepositNone": {
     "description": "Mobile only (l10n/mobile.en.json \"bills.phone.useDepositNone\")."
-  },
-  "bills_previousMonth": "Previous month",
-  "@bills_previousMonth": {
-    "description": "Web en.json \"bills.previousMonth\"."
   },
   "bills_recordIt": "Record it",
   "@bills_recordIt": {

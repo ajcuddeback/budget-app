@@ -16,9 +16,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accounts_add => 'Add an account';
 
   @override
-  String get accounts_addFirst => 'Add your first account';
-
-  @override
   String get accounts_addTitle => 'Add an account';
 
   @override
@@ -241,10 +238,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accounts_empty_title => 'No accounts yet';
 
   @override
-  String get accounts_emptyBody =>
-      'An account is a place money sits: current, savings, card or cash. Add yours to start.';
-
-  @override
   String get accounts_emptyReadOnly =>
       'Your role in this household is read-only, so someone else will need to add them.';
 
@@ -268,9 +261,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accounts_groupFailed => 'Couldn\'t load this part. Try again.';
-
-  @override
-  String get accounts_groupTotal => 'Total';
 
   @override
   String accounts_hand_cardOwe(String amount) {
@@ -481,12 +471,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accounts_statementDay => 'Statement day';
-
-  @override
-  String get accounts_subtotal => 'Subtotal';
-
-  @override
-  String get accounts_subtotalUnavailable => 'Subtotal unavailable';
 
   @override
   String get accounts_title => 'Accounts';
@@ -4303,9 +4287,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_income_fromWhenHint => 'Paychecks before it keep the pay they had.';
 
   @override
-  String get bills_income_heading => 'Income';
-
-  @override
   String get bills_income_hourlyRate => 'Take-home per hour';
 
   @override
@@ -4374,9 +4355,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_income_plannedLabel => 'Planned';
 
   @override
-  String get bills_income_plannedTag => 'Planned';
-
-  @override
   String bills_income_range(String low, String high) {
     return '$low to $high';
   }
@@ -4403,12 +4381,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bills_income_receivedDone => 'Paycheck marked received.';
-
-  @override
-  String get bills_income_receivedLabel => 'Received';
-
-  @override
-  String get bills_income_receivedTag => 'Received';
 
   @override
   String get bills_income_recordDepositFirst =>
@@ -4550,26 +4522,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_month => 'Month';
 
   @override
-  String get bills_moreActions => 'Correct this';
-
-  @override
   String get bills_name => 'Name';
 
   @override
   String get bills_nameHint => 'What you would call it out loud — “Rent”, “Phone”.';
 
   @override
-  String get bills_nextMonth => 'Next month';
-
-  @override
   String get bills_noCategory => 'No category';
-
-  @override
-  String get bills_noneIrregular =>
-      'No set date, so nothing is due. Record a payment when one happens.';
-
-  @override
-  String get bills_noneThisMonth => 'Nothing due this month.';
 
   @override
   String get bills_notCounted => 'not counted this month';
@@ -4647,11 +4606,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bills_paidDate => 'Date paid';
-
-  @override
-  String bills_paidFold(String count, String amount) {
-    return 'Paid ($count) · $amount';
-  }
 
   @override
   String get bills_paidFrom => 'Paid from';
@@ -4752,9 +4706,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bills_phone_useDepositNone => 'No unlinked deposits near this date.';
-
-  @override
-  String get bills_previousMonth => 'Previous month';
 
   @override
   String get bills_recordIt => 'Record it';

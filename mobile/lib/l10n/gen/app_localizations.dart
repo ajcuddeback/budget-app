@@ -104,12 +104,6 @@ abstract class AppLocalizations {
   /// **'Add an account'**
   String get accounts_add;
 
-  /// Web en.json "accounts.addFirst".
-  ///
-  /// In en, this message translates to:
-  /// **'Add your first account'**
-  String get accounts_addFirst;
-
   /// Web en.json "accounts.addTitle".
   ///
   /// In en, this message translates to:
@@ -464,12 +458,6 @@ abstract class AppLocalizations {
   /// **'No accounts yet'**
   String get accounts_empty_title;
 
-  /// Web en.json "accounts.emptyBody".
-  ///
-  /// In en, this message translates to:
-  /// **'An account is a place money sits: current, savings, card or cash. Add yours to start.'**
-  String get accounts_emptyBody;
-
   /// Web en.json "accounts.emptyReadOnly".
   ///
   /// In en, this message translates to:
@@ -517,12 +505,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t load this part. Try again.'**
   String get accounts_groupFailed;
-
-  /// Web en.json "accounts.groupTotal".
-  ///
-  /// In en, this message translates to:
-  /// **'Total'**
-  String get accounts_groupTotal;
 
   /// Web en.json "accounts.hand.cardOwe".
   ///
@@ -877,18 +859,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Statement day'**
   String get accounts_statementDay;
-
-  /// Web en.json "accounts.subtotal".
-  ///
-  /// In en, this message translates to:
-  /// **'Subtotal'**
-  String get accounts_subtotal;
-
-  /// Web en.json "accounts.subtotalUnavailable".
-  ///
-  /// In en, this message translates to:
-  /// **'Subtotal unavailable'**
-  String get accounts_subtotalUnavailable;
 
   /// Web en.json "accounts.title".
   ///
@@ -7244,12 +7214,6 @@ abstract class AppLocalizations {
   /// **'Paychecks before it keep the pay they had.'**
   String get bills_income_fromWhenHint;
 
-  /// Web en.json "bills.income.heading".
-  ///
-  /// In en, this message translates to:
-  /// **'Income'**
-  String get bills_income_heading;
-
   /// Web en.json "bills.income.hourlyRate".
   ///
   /// In en, this message translates to:
@@ -7370,12 +7334,6 @@ abstract class AppLocalizations {
   /// **'Planned'**
   String get bills_income_plannedLabel;
 
-  /// Web en.json "bills.income.plannedTag".
-  ///
-  /// In en, this message translates to:
-  /// **'Planned'**
-  String get bills_income_plannedTag;
-
   /// Web en.json "bills.income.range".
   ///
   /// In en, this message translates to:
@@ -7417,18 +7375,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Paycheck marked received.'**
   String get bills_income_receivedDone;
-
-  /// Web en.json "bills.income.receivedLabel".
-  ///
-  /// In en, this message translates to:
-  /// **'Received'**
-  String get bills_income_receivedLabel;
-
-  /// Web en.json "bills.income.receivedTag".
-  ///
-  /// In en, this message translates to:
-  /// **'Received'**
-  String get bills_income_receivedTag;
 
   /// Web en.json "bills.income.recordDepositFirst".
   ///
@@ -7664,12 +7610,6 @@ abstract class AppLocalizations {
   /// **'Month'**
   String get bills_month;
 
-  /// Web en.json "bills.moreActions".
-  ///
-  /// In en, this message translates to:
-  /// **'Correct this'**
-  String get bills_moreActions;
-
   /// Web en.json "bills.name".
   ///
   /// In en, this message translates to:
@@ -7682,29 +7622,11 @@ abstract class AppLocalizations {
   /// **'What you would call it out loud — “Rent”, “Phone”.'**
   String get bills_nameHint;
 
-  /// Web en.json "bills.nextMonth".
-  ///
-  /// In en, this message translates to:
-  /// **'Next month'**
-  String get bills_nextMonth;
-
   /// Web en.json "bills.noCategory".
   ///
   /// In en, this message translates to:
   /// **'No category'**
   String get bills_noCategory;
-
-  /// Web en.json "bills.noneIrregular".
-  ///
-  /// In en, this message translates to:
-  /// **'No set date, so nothing is due. Record a payment when one happens.'**
-  String get bills_noneIrregular;
-
-  /// Web en.json "bills.noneThisMonth".
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing due this month.'**
-  String get bills_noneThisMonth;
 
   /// Web en.json "bills.notCounted".
   ///
@@ -7837,12 +7759,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Date paid'**
   String get bills_paidDate;
-
-  /// Web en.json "bills.paidFold".
-  ///
-  /// In en, this message translates to:
-  /// **'Paid ({count}) · {amount}'**
-  String bills_paidFold(String count, String amount);
 
   /// Web en.json "bills.paidFrom".
   ///
@@ -7999,12 +7915,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No unlinked deposits near this date.'**
   String get bills_phone_useDepositNone;
-
-  /// Web en.json "bills.previousMonth".
-  ///
-  /// In en, this message translates to:
-  /// **'Previous month'**
-  String get bills_previousMonth;
 
   /// Web en.json "bills.recordIt".
   ///
