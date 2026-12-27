@@ -13,6 +13,10 @@ import 'package:meta/meta.dart';
 /// The levels, most severe first, as the API names them.
 const List<String> logLevels = ['ERROR', 'WARN', 'INFO', 'DEBUG', 'TRACE'];
 
+/// What a level can be set to: Info (normal), or more detail for a while. Never quieter than Info —
+/// the server refuses Warn and Error, so nobody can quieten the lines that say what they did.
+const List<String> settableLogLevels = ['INFO', 'DEBUG', 'TRACE'];
+
 /// The areas the list filters by, in rule 4's order.
 const List<String> logFilterAreas = [
   'BANK_SYNC',
@@ -158,6 +162,48 @@ final class LogStorage {
   final int droppedSinceStart;
 }
 
+/// One change to logging (logs.md rule 10): who raised a level, changed how long logs are kept, or
+/// downloaded them. The server keeps these apart from the log, for a year.
+final class LogChange {
+  const LogChange({
+    required this.occurredAt,
+    required this.action,
+    required this.byYou,
+    this.actorName,
+    this.area,
+    this.level,
+    this.retentionDays,
+    this.format,
+  });
+
+  factory LogChange.fromJson(JsonMap json) => LogChange(
+    occurredAt: DateTime.parse(json.string('occurredAt')),
+    action: json.string('action'),
+    byYou: json['byYou'] == true,
+    actorName: json.stringOrNull('actorName'),
+    area: json.stringOrNull('area'),
+    level: json.stringOrNull('level'),
+    retentionDays: switch (json['retentionDays']) {
+      final int days => days,
+      _ => null,
+    },
+    format: json.stringOrNull('format'),
+  );
+
+  final DateTime occurredAt;
+
+  /// `LOG_LEVEL_CHANGED`, `LOG_RETENTION_CHANGED` or `LOGS_DOWNLOADED`; a newer server may add one.
+  final String action;
+  final bool byYou;
+
+  /// The account's name, or null once the account is gone.
+  final String? actorName;
+  final String? area;
+  final String? level;
+  final int? retentionDays;
+  final String? format;
+}
+
 /// `GET /api/admin/logs/settings`. Bounds the server leaves out read as logs.md states them, so a
 /// shape a release apart still works.
 final class LogSettings {
@@ -171,6 +217,7 @@ final class LogSettings {
     required this.maxDebugDurationHours,
     required this.storage,
     required this.version,
+    this.changes = const [],
   });
 
   factory LogSettings.fromJson(JsonMap json) {
@@ -191,6 +238,7 @@ final class LogSettings {
       maxDebugDurationHours: json.integerOr('maxDebugDurationHours', fallback: 72),
       storage: LogStorage.fromJson(json.object('storage')),
       version: json.integer('version'),
+      changes: [for (final change in json.objectsOrEmpty('changes')) LogChange.fromJson(change)],
     );
   }
 
@@ -207,6 +255,9 @@ final class LogSettings {
 
   /// Sent back with a retention change; another one is `409 stale-version`.
   final int version;
+
+  /// The newest changes to logging, newest first; none from a server that sends no list.
+  final List<LogChange> changes;
 }
 
 /// The Time filter's choices, shortest first.
@@ -386,5 +437,30 @@ String logWindowName(AppLocalizations l, LogWindow window) => switch (window) {
 };
 
 bool isSevere(String level) => level == 'ERROR' || level == 'WARN';
+
+/// What a change did, in words: "Bank sync set to Debug". An action or a shape this app does not
+/// know still says something.
+String logChangeText(AppLocalizations l, LogChange change) {
+  final area = change.area;
+  final level = change.level;
+  final days = change.retentionDays;
+  return switch (change.action) {
+    'LOG_LEVEL_CHANGED' when area != null && level == 'INFO' => l.logs_changes_levelNormal(
+      logAreaName(l, area),
+    ),
+    'LOG_LEVEL_CHANGED' when area != null && level != null => l.logs_changes_level(
+      logAreaName(l, area),
+      logLevelName(l, level),
+    ),
+    'LOG_RETENTION_CHANGED' when days != null => l.logs_changes_retention('$days'),
+    'LOGS_DOWNLOADED' when change.format == 'JSON' => l.logs_changes_downloadJson,
+    'LOGS_DOWNLOADED' => l.logs_changes_downloadText,
+    _ => l.logs_changes_other,
+  };
+}
+
+/// Who made a change: "You", their name, or "A removed account".
+String logChangeWho(AppLocalizations l, LogChange change) =>
+    change.byYou ? l.logs_changes_you : (change.actorName ?? l.logs_changes_gone);
 
 DateTime? _instant(String? wire) => wire == null ? null : DateTime.parse(wire);

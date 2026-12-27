@@ -19771,6 +19771,84 @@ abstract class AppLocalizations {
   /// **'Back to Admin'**
   String get logs_back;
 
+  /// Web en.json "logs.changes.by".
+  ///
+  /// In en, this message translates to:
+  /// **'{who} · {time}'**
+  String logs_changes_by(String who, String time);
+
+  /// Web en.json "logs.changes.downloadJson".
+  ///
+  /// In en, this message translates to:
+  /// **'Downloaded as a JSON file'**
+  String get logs_changes_downloadJson;
+
+  /// Web en.json "logs.changes.downloadText".
+  ///
+  /// In en, this message translates to:
+  /// **'Downloaded as a text file'**
+  String get logs_changes_downloadText;
+
+  /// Web en.json "logs.changes.empty".
+  ///
+  /// In en, this message translates to:
+  /// **'No changes yet.'**
+  String get logs_changes_empty;
+
+  /// Web en.json "logs.changes.gone".
+  ///
+  /// In en, this message translates to:
+  /// **'A removed account'**
+  String get logs_changes_gone;
+
+  /// Web en.json "logs.changes.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Changes to logging'**
+  String get logs_changes_heading;
+
+  /// Web en.json "logs.changes.lede".
+  ///
+  /// In en, this message translates to:
+  /// **'Who changed these settings or downloaded the logs. Kept for a year, whatever is set above.'**
+  String get logs_changes_lede;
+
+  /// Web en.json "logs.changes.level".
+  ///
+  /// In en, this message translates to:
+  /// **'{area} set to {level}'**
+  String logs_changes_level(String area, String level);
+
+  /// Web en.json "logs.changes.levelNormal".
+  ///
+  /// In en, this message translates to:
+  /// **'{area} back to normal'**
+  String logs_changes_levelNormal(String area);
+
+  /// Web en.json "logs.changes.other".
+  ///
+  /// In en, this message translates to:
+  /// **'A change to logging'**
+  String get logs_changes_other;
+
+  /// Web en.json "logs.changes.retention".
+  ///
+  /// In en, this message translates to:
+  /// **'Logs kept for {days} days'**
+  String logs_changes_retention(String days);
+
+  /// Web en.json "logs.changes.you".
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get logs_changes_you;
+
+  /// Web en.json "logs.download.busy".
+  ///
+  /// In en, this message translates to:
+  /// **'Another download is still running. Try again in a moment.'**
+  String get logs_download_busy;
+
   /// Web en.json "logs.download.failed".
   ///
   /// In en, this message translates to:

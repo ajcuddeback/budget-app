@@ -18322,6 +18322,84 @@
   "@logs_back": {
     "description": "Web en.json \"logs.back\"."
   },
+  "logs_changes_by": "{who} · {time}",
+  "@logs_changes_by": {
+    "description": "Web en.json \"logs.changes.by\".",
+    "placeholders": {
+      "who": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "logs_changes_downloadJson": "Downloaded as a JSON file",
+  "@logs_changes_downloadJson": {
+    "description": "Web en.json \"logs.changes.downloadJson\"."
+  },
+  "logs_changes_downloadText": "Downloaded as a text file",
+  "@logs_changes_downloadText": {
+    "description": "Web en.json \"logs.changes.downloadText\"."
+  },
+  "logs_changes_empty": "No changes yet.",
+  "@logs_changes_empty": {
+    "description": "Web en.json \"logs.changes.empty\"."
+  },
+  "logs_changes_gone": "A removed account",
+  "@logs_changes_gone": {
+    "description": "Web en.json \"logs.changes.gone\"."
+  },
+  "logs_changes_heading": "Changes to logging",
+  "@logs_changes_heading": {
+    "description": "Web en.json \"logs.changes.heading\"."
+  },
+  "logs_changes_lede": "Who changed these settings or downloaded the logs. Kept for a year, whatever is set above.",
+  "@logs_changes_lede": {
+    "description": "Web en.json \"logs.changes.lede\"."
+  },
+  "logs_changes_level": "{area} set to {level}",
+  "@logs_changes_level": {
+    "description": "Web en.json \"logs.changes.level\".",
+    "placeholders": {
+      "area": {
+        "type": "String"
+      },
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "logs_changes_levelNormal": "{area} back to normal",
+  "@logs_changes_levelNormal": {
+    "description": "Web en.json \"logs.changes.levelNormal\".",
+    "placeholders": {
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "logs_changes_other": "A change to logging",
+  "@logs_changes_other": {
+    "description": "Web en.json \"logs.changes.other\"."
+  },
+  "logs_changes_retention": "Logs kept for {days} days",
+  "@logs_changes_retention": {
+    "description": "Web en.json \"logs.changes.retention\".",
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "logs_changes_you": "You",
+  "@logs_changes_you": {
+    "description": "Web en.json \"logs.changes.you\"."
+  },
+  "logs_download_busy": "Another download is still running. Try again in a moment.",
+  "@logs_download_busy": {
+    "description": "Web en.json \"logs.download.busy\"."
+  },
   "logs_download_failed": "Couldn't download the logs. Try again.",
   "@logs_download_failed": {
     "description": "Web en.json \"logs.download.failed\"."

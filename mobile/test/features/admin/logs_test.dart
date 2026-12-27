@@ -289,6 +289,18 @@ void main() {
     expect(find.text('Only the newest 5,000 entries were included.'), findsOneWidget);
   });
 
+  testWidgets('a download while another runs says so, and nothing is shared', (tester) async {
+    final sharer = _Sharer(ShareOutcome.shared);
+    final (_, _, _) = await openLogs(tester, shape: LogsShape()..exportBusy = true, sharer: sharer);
+
+    await tapVisible(tester, find.widgetWithText(TextButton, 'Download'));
+    await download(tester, 'Text file');
+
+    expect(sharer.shared, isEmpty);
+    expect(find.text('Another download is still running. Try again in a moment.'), findsOneWidget);
+    expect(find.text("Couldn't download the logs. Try again."), findsNothing);
+  });
+
   group('Log settings', () {
     Future<(FixtureServer, LogsShape)> openSettings(WidgetTester tester, {LogsShape? shape}) async {
       final (server, _, logs) = await openLogs(tester, shape: shape);
@@ -332,6 +344,47 @@ void main() {
 
       expect(logs.writes.last.path, '/api/admin/logs/levels/BANK_SYNC');
       expect(logs.writes.last.body, {'level': 'INFO'});
+    });
+
+    testWidgets('a level is Info, Debug or Trace: nothing quieter than Info is offered', (
+      tester,
+    ) async {
+      await openSettings(tester);
+
+      final bank = find.byKey(const ValueKey('level-BANK_SYNC'));
+      await tapVisible(tester, find.descendant(of: bank, matching: find.text('Info')).last);
+      expect(find.text('Debug'), findsWidgets);
+      expect(find.text('Trace'), findsWidgets);
+      expect(find.text('Warning'), findsNothing);
+      expect(find.text('Error'), findsNothing);
+    });
+
+    testWidgets('the changes to logging: what, who and when, newest first', (tester) async {
+      await openSettings(tester);
+
+      await revealIn(tester, find.text('Changes to logging'));
+      final level = find.text('Imports set to Debug');
+      final download = find.text('Downloaded as a text file');
+      final retention = find.text('Logs kept for 14 days');
+      await revealIn(tester, retention);
+      expect(level, findsOneWidget);
+      expect(download, findsOneWidget);
+      expect(retention, findsOneWidget);
+      expect(tester.getTopLeft(level).dy, lessThan(tester.getTopLeft(download).dy));
+      expect(tester.getTopLeft(download).dy, lessThan(tester.getTopLeft(retention).dy));
+      expect(find.textContaining('You · Aug 20'), findsOneWidget);
+      expect(find.textContaining('A removed account · Aug 12'), findsOneWidget);
+    });
+
+    testWidgets('no changes yet says so, and a server that sends no list is read as none', (
+      tester,
+    ) async {
+      final shape = LogsShape();
+      shape.settings = {...shape.settings}..remove('changes');
+      await openSettings(tester, shape: shape);
+
+      await revealIn(tester, find.text('No changes yet.'));
+      expect(find.text('No changes yet.'), findsOneWidget);
     });
 
     testWidgets('retention is saved with its version', (tester) async {
@@ -428,6 +481,30 @@ void main() {
 
     test('Log clean-up is a job System health can name', () {
       expect(jobName(l, 'LOG_PURGE'), 'Log clean-up');
+    });
+
+    test('a change to logging says what it did, and one it does not know still says something', () {
+      LogChange change(Map<String, Object?> json) =>
+          LogChange.fromJson({'occurredAt': '2026-08-20T10:30:00Z', 'byYou': false, ...json});
+
+      expect(
+        logChangeText(l, change({'action': 'LOG_LEVEL_CHANGED', 'area': 'AUTH', 'level': 'INFO'})),
+        'Sign-in and accounts back to normal',
+      );
+      expect(
+        logChangeText(l, change({'action': 'LOG_LEVEL_CHANGED', 'area': 'APP', 'level': 'TRACE'})),
+        'The whole app set to Trace',
+      );
+      expect(
+        logChangeText(l, change({'action': 'LOGS_DOWNLOADED', 'format': 'JSON'})),
+        'Downloaded as a JSON file',
+      );
+      expect(logChangeText(l, change({'action': 'LOG_RETENTION_CHANGED'})), 'A change to logging');
+      expect(logChangeText(l, change({'action': 'SOMETHING_NEWER'})), 'A change to logging');
+      expect(logChangeWho(l, change({'action': 'X', 'actorName': 'Grace'})), 'Grace');
+      expect(logChangeWho(l, change({'action': 'X'})), 'A removed account');
+      expect(logChangeWho(l, change({'action': 'X', 'byYou': true, 'actorName': 'Ada'})), 'You');
+      expect(settableLogLevels, ['INFO', 'DEBUG', 'TRACE']);
     });
 
     test('a page reads its rows, and whether there is a newer or older one', () {

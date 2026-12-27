@@ -12027,6 +12027,54 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logs_back => 'Back to Admin';
 
   @override
+  String logs_changes_by(String who, String time) {
+    return '$who · $time';
+  }
+
+  @override
+  String get logs_changes_downloadJson => 'Downloaded as a JSON file';
+
+  @override
+  String get logs_changes_downloadText => 'Downloaded as a text file';
+
+  @override
+  String get logs_changes_empty => 'No changes yet.';
+
+  @override
+  String get logs_changes_gone => 'A removed account';
+
+  @override
+  String get logs_changes_heading => 'Changes to logging';
+
+  @override
+  String get logs_changes_lede =>
+      'Who changed these settings or downloaded the logs. Kept for a year, whatever is set above.';
+
+  @override
+  String logs_changes_level(String area, String level) {
+    return '$area set to $level';
+  }
+
+  @override
+  String logs_changes_levelNormal(String area) {
+    return '$area back to normal';
+  }
+
+  @override
+  String get logs_changes_other => 'A change to logging';
+
+  @override
+  String logs_changes_retention(String days) {
+    return 'Logs kept for $days days';
+  }
+
+  @override
+  String get logs_changes_you => 'You';
+
+  @override
+  String get logs_download_busy => 'Another download is still running. Try again in a moment.';
+
+  @override
   String get logs_download_failed => 'Couldn\'t download the logs. Try again.';
 
   @override

@@ -21,6 +21,9 @@ final class LogsShape {
   String exportBody = '2026-08-20T11:58:00Z INFO  BANK_SYNC bank sync link done fetched=3\n';
   bool exportTruncated = false;
 
+  /// Answers the download with `409 log-export-busy` while set: another is still running.
+  bool exportBusy = false;
+
   final List<Uri> listQueries = [];
   final List<Uri> exportQueries = [];
   final List<({String method, String path, Object? body})> writes = [];
@@ -32,6 +35,13 @@ final class LogsShape {
       ..interceptText = (method, uri) {
         if (method != 'GET' || uri.path != '/api/admin/logs/export') return null;
         exportQueries.add(uri);
+        if (exportBusy) {
+          return (
+            status: 409,
+            body: '{"code":"log-export-busy"}',
+            headers: {'content-type': 'application/problem+json'},
+          );
+        }
         return (
           status: 200,
           body: exportBody,
@@ -199,4 +209,40 @@ Map<String, Object?> sampleSettings() => {
     'droppedSinceStart': 0,
   },
   'version': 0,
+  // Who changed logging, newest first: the server keeps these a year, apart from the log.
+  'changes': [
+    {
+      'occurredAt': '2026-08-20T10:30:00Z',
+      'action': 'LOG_LEVEL_CHANGED',
+      'actorName': 'Ada',
+      'byYou': true,
+      'area': 'IMPORTS',
+      'level': 'DEBUG',
+      'expiresAt': '2026-08-20T14:30:00Z',
+      'retentionDays': null,
+      'format': null,
+    },
+    {
+      'occurredAt': '2026-08-19T17:05:00Z',
+      'action': 'LOGS_DOWNLOADED',
+      'actorName': 'Ada',
+      'byYou': true,
+      'area': null,
+      'level': null,
+      'expiresAt': null,
+      'retentionDays': null,
+      'format': 'TEXT',
+    },
+    {
+      'occurredAt': '2026-08-12T09:15:00Z',
+      'action': 'LOG_RETENTION_CHANGED',
+      'actorName': null,
+      'byYou': false,
+      'area': null,
+      'level': null,
+      'expiresAt': null,
+      'retentionDays': 14,
+      'format': null,
+    },
+  ],
 };

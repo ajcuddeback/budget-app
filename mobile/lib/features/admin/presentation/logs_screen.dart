@@ -488,7 +488,14 @@ class _DownloadSheetState extends ConsumerState<_DownloadSheet> {
       });
     } on AppError catch (error) {
       if (mounted) {
-        setState(() => _failure = error.isConnectivity ? l.error_network : l.logs_download_failed);
+        setState(
+          () => _failure = error.isConnectivity
+              ? l.error_network
+              // Another download still running on the server: one at a time per instance.
+              : error.status == 409
+              ? l.logs_download_busy
+              : l.logs_download_failed,
+        );
       }
     } on Object {
       // A file that could not be written, or a sheet that could not open: nothing was shared.

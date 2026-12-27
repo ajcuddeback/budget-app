@@ -21,7 +21,8 @@ import 'package:intl/intl.dart' show DateFormat, NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
 /// Log settings (logs.md, UI): **Detail** — the app overall and each area, with its level and,
-/// for Debug and Trace, how long; **Keep logs for** N days; and **Storage**.
+/// for Debug and Trace, how long; **Keep logs for** N days; **Storage**; and **Changes to
+/// logging** — who changed these or downloaded the logs, kept a year by the server.
 ///
 /// The writes are sent only when the last request reached the server, never queued, and the
 /// server re-checks that the caller is the instance administrator on every one.
@@ -66,6 +67,7 @@ class LogSettingsScreen extends ConsumerWidget {
                   ),
                   _Retention(settings: settings),
                   _Storage(storage: settings.storage),
+                  _Changes(changes: settings.changes),
                 ],
               ),
             ),
@@ -173,9 +175,10 @@ class _LevelRowState extends ConsumerState<_LevelRow> {
         const SizedBox(height: SpaceTokens.s3),
         ChoiceField(
           label: l.logs_settings_detail_levelFor(area),
-          value: logLevels.contains(_level) ? _level : null,
+          // Info, Debug and Trace: never quieter than Info, which the server refuses.
+          value: settableLogLevels.contains(_level) ? _level : null,
           choices: [
-            for (final level in logLevels)
+            for (final level in settableLogLevels)
               (value: level, label: logLevelName(l, level), ltr: false),
           ],
           onChanged: _busy
@@ -403,6 +406,43 @@ class _Storage extends StatelessWidget {
         _Fact(l.logs_settings_storage_maxRows, numbers.format(storage.maxRows)),
         if (storage.droppedSinceStart > 0)
           _Fact(l.logs_settings_storage_dropped, numbers.format(storage.droppedSinceStart)),
+      ],
+    );
+  }
+}
+
+/// Who raised a level, changed how long logs are kept, or downloaded them; newest first. Kept by the
+/// server for a year, apart from the log itself, so it is here whatever the settings above say.
+class _Changes extends StatelessWidget {
+  const _Changes({required this.changes});
+
+  final List<LogChange> changes;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final text = Theme.of(context).textTheme;
+    final when = DateFormat.MMMd(context.localeName).add_jm();
+    return SectionCard(
+      title: l.logs_changes_heading,
+      children: [
+        Hint(l.logs_changes_lede),
+        if (changes.isEmpty)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s3),
+            child: Text(
+              l.logs_changes_empty,
+              style: text.bodyMedium?.copyWith(color: context.colors.muted),
+            ),
+          ),
+        for (final change in changes) ...[
+          const Divider(height: SpaceTokens.s6),
+          Text(logChangeText(l, change), style: text.bodyLarge),
+          Text(
+            l.logs_changes_by(logChangeWho(l, change), when.format(change.occurredAt.toLocal())),
+            style: text.bodySmall?.copyWith(color: context.colors.muted),
+          ),
+        ],
       ],
     );
   }
