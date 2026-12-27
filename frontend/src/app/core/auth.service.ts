@@ -110,7 +110,7 @@ export class AuthService {
   async passwordChanged(): Promise<void> {
     this.current.set(null);
     await this.i18n.use(null);
-    await this.router.navigate(['/login'], { queryParams: { reason: 'password' } });
+    await this.router.navigate(['/login'], { queryParams: { reason: 'password-changed' } });
   }
 
   private async adopt(user: CurrentUser): Promise<void> {

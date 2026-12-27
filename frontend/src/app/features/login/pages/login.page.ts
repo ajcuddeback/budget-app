@@ -23,7 +23,7 @@ const NOTICES: Readonly<Record<string, MessageKey>> = {
   expired: 'login.notice.expired',
   created: 'login.notice.created',
   joined: 'login.notice.joined',
-  password: 'login.notice.password',
+  'password-changed': 'login.notice.password',
 };
 
 @Component({

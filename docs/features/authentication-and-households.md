@@ -586,7 +586,7 @@ CSRF, error and i18n plumbing in `core/`.
 | Route | Screen | Notes |
 |---|---|---|
 | `/setup` | First-run setup | Only while `GET /api/setup/status` says the instance is fresh. Creates the user, then signs in with the same credentials (the server hands out none). Tells the *operator* they can see everything the household records. |
-| `/login` | Sign in | Email + password. A fresh instance is sent to `/setup`. `?reason=expired\|created\|joined` shows a note. One sentence for every bad credential; a `429` says how long to wait. |
+| `/login` | Sign in | Email + password. A fresh instance is sent to `/setup`. `?reason=expired\|created\|joined\|password-changed` shows a note. One sentence for every bad credential; a `429` says how long to wait. |
 | `/join/:token` | Accept an invitation | **Public.** Carries the join-time disclosure. See below. |
 | `/household` | Household settings | Owner: rename, base currency, invite, change roles, remove. Member/viewer: read-only, and may leave. The only owner is told why they cannot leave. A user with no membership sees "you are not part of a household yet" — never an error. |
 | `/devices` | Logged-in devices | Browsers (summarised as "Chrome on Linux") and phones, each revocable. Signing out the browser in use asks first. An owner also gets **Household devices**: every other member under their name and role, each device revocable without a prompt (their own devices are the first list, not repeated). |

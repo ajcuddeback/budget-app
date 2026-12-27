@@ -59,7 +59,7 @@ test.describe('own preferences', () => {
     expect(await ui.a11y('preferences, password')).toBe(0);
     await page.getByRole('button', { name: 'Change password' }).click();
 
-    await expect(page).toHaveURL(/\/login\?reason=password$/);
+    await expect(page).toHaveURL(/\/login\?reason=password-changed$/);
     const sent = calls.filter((c) => c.method === 'POST' && c.path === '/api/auth/password');
     expect(sent).toHaveLength(1);
     expect(calls.some((c) => c.path === '/api/auth/logout')).toBe(false);

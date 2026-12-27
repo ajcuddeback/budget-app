@@ -103,7 +103,7 @@ describe('LoginPage', () => {
     ['expired', 'Your session ended. Sign in again to continue.'],
     ['created', 'Your account is ready. Sign in to continue.'],
     ['joined', 'You have joined the household. Sign in to continue.'],
-    ['password', 'Password changed. Sign in again with the new one.'],
+    ['password-changed', 'Password changed. Sign in again with the new one.'],
   ])('explains why the visitor is here when the reason is %s', async (reason, sentence) => {
     const fixture = await render(`/login?reason=${reason}`);
 

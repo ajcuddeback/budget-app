@@ -177,7 +177,7 @@ describe('AuthService', () => {
     http.expectNone('/api/auth/logout');
     expect(auth.isAuthenticated()).toBe(false);
     expect(router.navigate).toHaveBeenCalledWith(['/login'], {
-      queryParams: { reason: 'password' },
+      queryParams: { reason: 'password-changed' },
     });
   });
 });

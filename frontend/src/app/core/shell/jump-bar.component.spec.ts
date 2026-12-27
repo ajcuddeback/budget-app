@@ -38,9 +38,14 @@ describe('JumpBarComponent', () => {
     navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     // The test DOM has no media queries; the jump bar is a desktop one.
     vi.stubGlobal('matchMedia', (query: string) => ({ matches: true, media: query }));
+    // Nor scrolling: the arrows keep the active row in view, which jsdom cannot do.
+    Element.prototype.scrollIntoView = vi.fn();
   });
 
-  afterEach(() => vi.unstubAllGlobals());
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    delete (Element.prototype as Partial<Element>).scrollIntoView;
+  });
 
   async function open(role: HouseholdRole = 'OWNER', admin = false) {
     signIn(role, admin);

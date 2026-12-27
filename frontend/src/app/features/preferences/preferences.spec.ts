@@ -338,9 +338,9 @@ describe('PreferencesPage', () => {
       expect(
         (fixture.nativeElement.querySelector('#password-current') as HTMLInputElement).value,
       ).toBe('');
-      expect(
-        (fixture.nativeElement.querySelector('#password-new') as HTMLInputElement).value,
-      ).toBe('');
+      expect((fixture.nativeElement.querySelector('#password-new') as HTMLInputElement).value).toBe(
+        '',
+      );
       expect(auth.passwordChanged).not.toHaveBeenCalled();
       expect(auth.sessionEnded).not.toHaveBeenCalled();
     });
