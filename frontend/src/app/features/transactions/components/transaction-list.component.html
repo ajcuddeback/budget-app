@@ -1,6 +1,15 @@
 @for (day of days(); track day.date) {
   <section class="day" [attr.aria-labelledby]="'day-' + day.date">
-    <h2 class="day-head" [id]="'day-' + day.date">{{ dayHeading(day.date) }}</h2>
+    <div class="day-head">
+      <h2 class="day-title" [id]="'day-' + day.date">{{ dayHeading(day.date) }}</h2>
+      @if (dayTotals().get(day.date); as figure) {
+        <!-- The server's figure for the whole day, across pages: never added up here. -->
+        <p class="day-total">
+          <span class="visually-hidden">{{ 'transactions.dayTotal' | t }}</span>
+          {{ dayTotalSign(figure) }}{{ figure.total | money: figure.currency }}
+        </p>
+      }
+    </div>
     <ul class="day-card">
       @for (item of day.items; track itemId(item)) {
         <li>

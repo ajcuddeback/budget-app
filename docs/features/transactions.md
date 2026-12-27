@@ -546,8 +546,9 @@ in a **⋯** menu in the app bar. A `VIEWER` sees none of them.
 
 A search field (*"Search payees and notes"*, `search`) and chips: **Needs a category · 3**
 (`uncategorised=true`; the count is that query's `totalElements`), **From your bank** and **Typed by
-hand** (need `source=BANK|HAND`, an API gap: until it lands, the two chips are not drawn), **All
-accounts** (`accountId`), the month (`from`/`to`; default the current month), and **More** (category,
+hand** (`source=BANK|HAND`, one at a time, pressing the one on turns it off; `?source=BANK|HAND`
+opens on it; **Clear filters** clears it; not drawn on a server that sends no `dayTotals`, which would
+ignore `source`), **All accounts** (`accountId`), the month (`from`/`to`; default the current month), and **More** (category,
 tag). An active chip is `--brand-soft` with `--brand` text and a check. No results: *"Nothing matches
 these filters."* and **Clear filters**.
 
@@ -562,8 +563,10 @@ the Needs a category filter. Hidden at zero.
 `GET /api/transactions` with the filters, newest first, paged as today. Rows are grouped **by `date`**
 under a day header (`--text-small`, `--weight-bold`): *"Today · Thursday, Aug 20"*, *"Yesterday ·
 Wednesday, Aug 19"*, then *"Tuesday, Aug 18"*. Each day's rows sit on one `--surface` card
-(`--radius-lg`, `--shadow-1`), divided by `--line`. **No day total** until the ledger sends one
-(`dayTotals`, an API gap); the client does not add rows up. At the end: *"That's everything since
+(`--radius-lg`, `--shadow-1`), divided by `--line`. The header's right end is the **day total** from the envelope's `dayTotals`,
+matched by date and signed as a row is (*−$92.15*, *+$1,750.00*), read as *"Total for the day"*. A
+mixed-currency day (`null`) or an older server (no `dayTotals`) draws none; the client never adds
+rows up. At the end: *"That's everything since
 August 1."* and **Show July** (adds the month before to what is shown: `from` moves back a month, `to` stays, and the end line keeps offering the month before that), or **Show more** while pages remain.
 
 **A row** (at least `--touch-lg` tall, the whole row one button that opens the panel):
@@ -612,9 +615,13 @@ The same content in both. Read from the row and `GET /api/transactions/{id}`.
      pending, *"The amount may change when it clears."*
    - not `synced`: `--by-hand-soft`, pencil icon, *"Typed by hand."*
 3. **What was it?** Up to two category chips the payee was filed under before, then **Other…** (the
-   category picker). The two chips need the payee's recent categories (an API gap: a `payeeId`
-   filter on `GET /api/transactions`); until then only **Other…** shows. **Always file {payee}
-   here** is a switch; on save it creates a rule (`POST /api/rules`, ADR-0076: new rows only).
+   category picker). The chips come from `GET /api/transactions?payeeId=<row.payeeId>&size=20`, read when the panel
+   opens on the row: the distinct categories of the payee's other rows, newest first, never the
+   row's current one, named from the category list (an archived one is skipped). Picking one sends
+   the edit form's own write, `PATCH {version, categoryId}`, so a synced row's amount, date and
+   account are never sent. None for a row with no payee, a split row or one moved to an investment,
+   and none for a `VIEWER`. **Always file {payee} here** is a switch; on save it creates a rule
+   (`POST /api/rules`, ADR-0076: new rows only). *Deferred.*
 4. **Put in an envelope** · *"Groceries has $116.70 left"* (that month's envelope for the row's
    category, from `GET /api/envelopes?period=`, `remaining`), else *"Choose an envelope"*. Opens the
    existing put-in-envelope list. Hidden for money in and other currencies (unchanged rule).
@@ -729,9 +736,9 @@ before the redesign; nothing on the server changed.
   | Transfer leg: Edit, Split, Delete | the panel's transfer box; a correction's Edit and Delete in its box |
 
   Moved to an investment / *Not a move* stay as panel rows on the phone, as before.
-- **API gaps, with the plan's fallbacks:** no day total (`dayTotals`), no *From your bank* /
-  *Typed by hand* chips (`source`), and *What was it?* offers only **Other…** (`payeeId`). **Always
-  file {payee} here** is deferred with the two category chips: Edit keeps its *Create a rule from
+- **API gaps 4 to 6 are built on the web** (0.9.0, "Source, payee and day totals" above): the day
+  total on each day header, the *From your bank* / *Typed by hand* chips, and *What was it?*'s two
+  category chips. Only **Always file {payee} here** is deferred: Edit keeps its *Create a rule from
   this row* link, which does the same through `POST /api/rules`.
 - **Match's *Or a debt payment* group is not built yet.** Edit's existing *Match to a bill or debt*
   (MatchToBill) still records a debt payment against a row.

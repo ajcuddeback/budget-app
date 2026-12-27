@@ -15,6 +15,19 @@ import {
   transferGroupIdOf,
 } from '../data/transaction.models';
 
+/** A category the payee was filed under before, offered as a chip in *What was it?*. */
+export interface PayeeCategory {
+  readonly id: string;
+  /** The name as the picker says it: `Bills → Utilities` for a child. */
+  readonly label: string;
+}
+
+/** A *What was it?* chip was picked: file the row under that category. */
+export interface CategoryPick {
+  readonly transaction: Transaction;
+  readonly categoryId: string;
+}
+
 /**
  * One transaction, and everything that can be done with it (transactions.md, *Redesign (A)*, "The
  * detail panel"). The page draws it as a side panel from 64 rem and as a bottom sheet below.
@@ -45,10 +58,13 @@ export class DetailPanelComponent {
   readonly busy = input(false);
   /** Match is open: the projected question replaces the rows. */
   readonly matching = input(false);
+  /** Up to two categories this payee was filed under before, for a writer; `[]` for none. */
+  readonly payeeCategories = input<readonly PayeeCategory[]>([]);
 
   readonly back = output<void>();
   readonly editRequested = output<Transaction>();
   readonly categoriseRequested = output<Transaction>();
+  readonly categoryPicked = output<CategoryPick>();
   readonly putInEnvelopeRequested = output<Transaction>();
   readonly matchRequested = output<Transaction>();
   readonly markClearedRequested = output<Transaction>();
@@ -114,6 +130,15 @@ export class DetailPanelComponent {
         })
       : row.categoryName;
   });
+
+  /** The payee's earlier categories as chips: a writer's, on a row that has a payee. */
+  protected readonly categoryChips = computed(() =>
+    this.canWrite() && this.row().payeeId ? this.payeeCategories() : [],
+  );
+
+  protected pickCategory(categoryId: string): void {
+    this.categoryPicked.emit({ transaction: this.row(), categoryId });
+  }
 
   /** "Put in an envelope" is for spending that fulfils nothing yet, in the envelopes' currency. */
   protected readonly envelopeOffered = computed(() => {

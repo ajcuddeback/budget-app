@@ -499,6 +499,8 @@ export type ApiCall = {
   headers?: Record<string, string>;
   /** The parsed JSON body, when there was one. Fixture traffic only; never real credentials. */
   body?: unknown;
+  /** The query string's parameters, for asserting which filter a read asked for. */
+  query?: Record<string, string>;
 };
 
 /** Who the mocked session belongs to. `anonymous` answers 401 to `/api/auth/me`. */
@@ -1369,7 +1371,13 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
     const url = new URL(route.request().url());
     const method = route.request().method();
     const body = readBody(route);
-    calls.push({ method, path: url.pathname, headers: route.request().headers(), body });
+    calls.push({
+      method,
+      path: url.pathname,
+      headers: route.request().headers(),
+      body,
+      query: Object.fromEntries(url.searchParams),
+    });
 
     const at = `${method} ${url.pathname}`;
     const field = (name: string): unknown =>
@@ -2410,6 +2418,9 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       const to = url.searchParams.get('to');
       const search = (url.searchParams.get('search') ?? '').toLowerCase();
       const tagId = url.searchParams.get('tagId');
+      // 0.9.0: where the row came from (a bank sync, or anything else) and one payee's rows.
+      const source = url.searchParams.get('source');
+      const payeeId = url.searchParams.get('payeeId');
 
       // A recorded correction has the fixture rows' shape; the cast keeps their field types.
       const rows = [
@@ -2426,6 +2437,10 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         if (uncategorised && (!needs || one.transfer)) return false;
         if (categoryId && !lines.some((line) => line.categoryId === categoryId)) return false;
         if (tagId && !tagsOfRow(one).some((tag) => tag.id === tagId)) return false;
+        const synced = (one as { synced?: boolean }).synced === true;
+        if (source === 'BANK' && !synced) return false;
+        if (source === 'HAND' && synced) return false;
+        if (payeeId && one.payeeId !== payeeId) return false;
         if (from && one.date < from) return false;
         if (to && one.date > to) return false;
         if (search) {
@@ -2454,11 +2469,27 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
           }
         : {};
 
+      // One per day, newest first, every matching row of that day summed in cents; a day in two
+      // currencies carries nulls, never a converted figure (the server's rule, ADR-0022).
+      const days = [...new Set(rows.map((one) => one.date))];
+      const dayTotals = days.map((date) => {
+        const ofDay = rows.filter((one) => one.date === date);
+        const kinds = new Set(ofDay.map((one) => one.currency));
+        return kinds.size === 1
+          ? {
+              date,
+              total: fromCents(ofDay.reduce((sum, one) => sum + cents(one.amount), 0n)),
+              currency: [...kinds][0],
+            }
+          : { date, total: null, currency: null };
+      });
+
       return json(route, 200, {
         content: rows,
         pageTotal: total,
         pageTotalCurrency: currencies.size === 1 ? [...currencies][0] : null,
         ...tagTotals,
+        dayTotals,
         page: 0,
         size: 50,
         totalElements: rows.length,

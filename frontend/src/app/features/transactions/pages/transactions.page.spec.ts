@@ -116,6 +116,7 @@ describe('TransactionsPage', () => {
     remove: vi.fn(),
     suggestPayees: vi.fn(),
     duplicates: vi.fn(),
+    payeeHistory: vi.fn(),
   };
   const planLinks = {
     candidates: vi.fn(),
@@ -188,6 +189,10 @@ describe('TransactionsPage', () => {
       list?: (query: LedgerQuery) => Ledger;
       /** What `GET /api/transactions/{id}` answers, for a `?transaction=` link. */
       get?: Transaction;
+      /** The household's categories; Groceries alone unless given. */
+      categories?: readonly Category[];
+      /** What `GET /api/transactions?payeeId=` answers for the panel's chips; nothing unless given. */
+      payeeHistory?: readonly Transaction[];
     } = {},
   ): Promise<ComponentFixture<TransactionsPage>> {
     auth = fakeAuth({
@@ -215,6 +220,9 @@ describe('TransactionsPage', () => {
       service.list.mockImplementation((query: LedgerQuery) => of(answer(query)));
     }
     service.suggestPayees.mockReturnValue(of([]));
+    service.payeeHistory.mockReturnValue(
+      options.payeeHistory ? of(ledger(options.payeeHistory)) : throwError(() => apiError(404)),
+    );
     accountsService.list.mockReturnValue(
       of({
         content: [...(options.accounts ?? [CURRENT])],
@@ -225,7 +233,13 @@ describe('TransactionsPage', () => {
       }),
     );
     categoriesService.list.mockReturnValue(
-      of({ content: [GROCERIES], page: 0, size: 200, totalElements: 1, totalPages: 1 }),
+      of({
+        content: [...(options.categories ?? [GROCERIES])],
+        page: 0,
+        size: 200,
+        totalElements: 1,
+        totalPages: 1,
+      }),
     );
 
     TestBed.configureTestingModule({
@@ -1922,6 +1936,191 @@ describe('TransactionsPage', () => {
       const panel = await openRow(fixture, 'Tesco');
       expect(() => buttonNamed(panel, /Split, tags or a note/)).toThrow();
       expect(panel.textContent).toContain('2 parts · 1 tag');
+    });
+  });
+  describe('day totals, source chips and payee chips (0.9.0)', () => {
+    const dayTotal = (fixture: ComponentFixture<TransactionsPage>, date: string) =>
+      root(fixture).querySelector<HTMLElement>(`section[aria-labelledby="day-${date}"] .day-total`);
+
+    it("draws the server's total on each day header, signed as a row is", async () => {
+      const fixture = await render({
+        ledgerOverrides: {
+          dayTotals: [
+            { date: '2026-11-12', total: '-9.9900', currency: 'GBP' },
+            { date: '2026-11-11', total: '120.0000', currency: 'GBP' },
+          ],
+        },
+      });
+
+      expect(dayTotal(fixture, '2026-11-12')?.textContent).toContain('-£9.99');
+      expect(dayTotal(fixture, '2026-11-11')?.textContent).toContain('+£120.00');
+      // Read with its words: a figure after a heading is otherwise only a number.
+      expect(dayTotal(fixture, '2026-11-11')?.textContent).toContain('Total for the day');
+    });
+
+    it('draws no total for a mixed-currency day, nor for a day the server says nothing of', async () => {
+      const fixture = await render({
+        ledgerOverrides: {
+          dayTotals: [{ date: '2026-11-12', total: null, currency: null }],
+        },
+      });
+
+      expect(dayTotal(fixture, '2026-11-12')).toBeNull();
+      expect(dayTotal(fixture, '2026-11-11')).toBeNull();
+    });
+
+    it('draws no total and no source chips on an older server with no dayTotals', async () => {
+      const fixture = await render();
+
+      expect(root(fixture).querySelector('.day-total')).toBeNull();
+      expect(() => buttonNamed(root(fixture), 'From your bank')).toThrow();
+      expect(() => buttonNamed(root(fixture), 'Typed by hand')).toThrow();
+    });
+
+    it('asks for source=BANK, then HAND instead, and neither once cleared', async () => {
+      const fixture = await render({ ledgerOverrides: { dayTotals: [] } });
+      const bank = () => buttonNamed(root(fixture), 'From your bank');
+      const hand = () => buttonNamed(root(fixture), 'Typed by hand');
+      expect(bank().getAttribute('aria-pressed')).toBe('false');
+
+      service.list.mockClear();
+      bank().click();
+      await settle(fixture);
+      expect(service.list).toHaveBeenCalledWith(
+        expect.objectContaining({ source: 'BANK', page: 0 }),
+      );
+      expect(bank().getAttribute('aria-pressed')).toBe('true');
+
+      service.list.mockClear();
+      hand().click();
+      await settle(fixture);
+      expect(service.list).toHaveBeenCalledWith(
+        expect.objectContaining({ source: 'HAND', page: 0 }),
+      );
+      expect(bank().getAttribute('aria-pressed')).toBe('false');
+      expect(hand().getAttribute('aria-pressed')).toBe('true');
+
+      service.list.mockClear();
+      buttonNamed(root(fixture), 'Clear filters').click();
+      await settle(fixture);
+      const ledgerReads = service.list.mock.calls
+        .map(([query]) => query as LedgerQuery)
+        .filter((query) => !query.uncategorised);
+      expect(ledgerReads.length).toBeGreaterThan(0);
+      for (const query of ledgerReads) {
+        expect(query.source).toBeUndefined();
+      }
+      expect(hand().getAttribute('aria-pressed')).toBe('false');
+    });
+
+    it('turns a source chip off when it is pressed again', async () => {
+      const fixture = await render({ ledgerOverrides: { dayTotals: [] } });
+      buttonNamed(root(fixture), 'From your bank').click();
+      await settle(fixture);
+      service.list.mockClear();
+
+      buttonNamed(root(fixture), 'From your bank').click();
+      await settle(fixture);
+
+      expect(service.list.mock.calls[0][0].source).toBeUndefined();
+    });
+
+    it('opens on the chip a ?source= link names', async () => {
+      const fixture = await render({
+        query: { source: 'HAND' },
+        ledgerOverrides: { dayTotals: [] },
+      });
+
+      expect(service.list).toHaveBeenCalledWith(expect.objectContaining({ source: 'HAND' }));
+      expect(buttonNamed(root(fixture), 'Typed by hand').getAttribute('aria-pressed')).toBe('true');
+    });
+
+    describe("What was it? from the payee's earlier categories", () => {
+      const category = (id: string, name: string): Category => ({ ...GROCERIES, id, name });
+      const CATEGORIES = [
+        GROCERIES,
+        category('c4', 'Household'),
+        category('c5', 'Eating out'),
+        category('c6', 'Gifts'),
+      ];
+      const earlier = (id: string, categoryId: string | null): Transaction => ({
+        ...SHOP,
+        id,
+        categoryId,
+      });
+      // Newest first, as the server sends them: the row itself, its current category, a split.
+      const HISTORY = [
+        SHOP,
+        earlier('h1', 'c3'),
+        earlier('h2', 'c4'),
+        earlier('h3', null),
+        earlier('h4', 'c4'),
+        earlier('h5', 'c5'),
+        earlier('h6', 'c6'),
+      ];
+      const picks = (panel: HTMLElement) =>
+        Array.from(panel.querySelectorAll<HTMLButtonElement>('.pick-chip')).map((button) =>
+          (button.textContent ?? '').trim(),
+        );
+
+      it('offers the newest two, not the current one, then Other…', async () => {
+        const fixture = await render({ categories: CATEGORIES, payeeHistory: HISTORY });
+
+        const panel = await openRow(fixture, 'Tesco');
+
+        expect(service.payeeHistory).toHaveBeenCalledWith('p1');
+        expect(picks(panel)).toEqual(['Household', 'Eating out', 'Other…']);
+      });
+
+      it('asks nothing and offers only Other… for a row with no payee', async () => {
+        const fixture = await render({ categories: CATEGORIES, payeeHistory: HISTORY });
+
+        const panel = await openRow(fixture, 'No payee');
+
+        expect(service.payeeHistory).not.toHaveBeenCalled();
+        expect(picks(panel)).toEqual([]);
+        expect(buttonNamed(panel, /What was it\?/).textContent).toContain('Other…');
+      });
+
+      it('offers a viewer no chips and asks nothing', async () => {
+        const fixture = await render({
+          role: 'VIEWER',
+          categories: CATEGORIES,
+          payeeHistory: HISTORY,
+        });
+
+        const panel = await openRow(fixture, 'Tesco');
+
+        expect(service.payeeHistory).not.toHaveBeenCalled();
+        expect(panel.querySelectorAll('button.pick-chip, button.panel-row')).toHaveLength(0);
+        expect(panel.textContent).toContain('Groceries');
+      });
+
+      it("files the row with the edit form's own write: the version and the category only", async () => {
+        const SYNCED: Transaction = { ...SHOP, synced: true };
+        const fixture = await render({
+          transactions: [SYNCED],
+          categories: CATEGORIES,
+          payeeHistory: HISTORY,
+        });
+        service.update.mockReturnValue(of({ ...SYNCED, categoryId: 'c4', version: 3 }));
+
+        buttonNamed(await openRow(fixture, 'Tesco'), 'Household').click();
+        await settle(fixture);
+
+        // A synced row's amount, date and account stay the bank's: nothing else is sent.
+        expect(service.update).toHaveBeenCalledWith('t1', { version: 2, categoryId: 'c4' });
+        expect(text(fixture)).toContain('Transaction saved.');
+      });
+
+      it('offers only Other… when the history cannot be read', async () => {
+        const fixture = await render({ categories: CATEGORIES });
+
+        const panel = await openRow(fixture, 'Tesco');
+
+        expect(picks(panel)).toEqual([]);
+        expect(buttonNamed(panel, /What was it\?/)).toBeTruthy();
+      });
     });
   });
 });

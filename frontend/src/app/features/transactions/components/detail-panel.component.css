@@ -122,3 +122,52 @@ button.panel-row:focus-visible {
   display: flex;
   justify-content: flex-start;
 }
+
+/* *What was it?* with the payee's earlier categories: the chips sit under the row's two lines. */
+.panel-row-picks {
+  grid-template-areas:
+    'label'
+    'value'
+    'picks';
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.panel-picks {
+  grid-area: picks;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block-start: var(--space-2);
+}
+
+.pick-chip {
+  display: inline-flex;
+  align-items: center;
+  max-inline-size: 100%;
+  min-block-size: var(--touch);
+  padding: 0 var(--chip-pad-x);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-small);
+  font-weight: var(--weight-medium);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.pick-chip:hover:not(:disabled) {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+
+.pick-chip:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.pick-chip:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}

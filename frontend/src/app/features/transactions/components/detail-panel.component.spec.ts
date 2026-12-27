@@ -7,7 +7,7 @@ import { Account } from '../../accounts/data/account.models';
 import { Envelope } from '../../envelopes/data/envelope.models';
 import { PlanCandidates } from '../data/plan-link.models';
 import { Transaction } from '../data/transaction.models';
-import { DetailPanelComponent } from './detail-panel.component';
+import { DetailPanelComponent, PayeeCategory } from './detail-panel.component';
 
 /**
  * The panel holds every action a row used to carry (transactions.md, *Redesign (A)*, "The detail
@@ -121,6 +121,7 @@ type Output =
   | 'back'
   | 'editRequested'
   | 'categoriseRequested'
+  | 'categoryPicked'
   | 'putInEnvelopeRequested'
   | 'matchRequested'
   | 'markClearedRequested'
@@ -134,6 +135,7 @@ const OUTPUTS: readonly Output[] = [
   'back',
   'editRequested',
   'categoriseRequested',
+  'categoryPicked',
   'putInEnvelopeRequested',
   'matchRequested',
   'markClearedRequested',
@@ -161,6 +163,7 @@ async function render(
     envelopes?: readonly Envelope[];
     candidates?: PlanCandidates | null;
     partner?: Transaction | null;
+    payeeCategories?: readonly PayeeCategory[];
   } = {},
 ): Promise<Rendered> {
   TestBed.configureTestingModule({});
@@ -173,6 +176,7 @@ async function render(
   fixture.componentRef.setInput('envelopeCurrency', 'GBP');
   fixture.componentRef.setInput('candidates', options.candidates ?? null);
   fixture.componentRef.setInput('partner', options.partner ?? null);
+  fixture.componentRef.setInput('payeeCategories', options.payeeCategories ?? []);
   const emitted: Rendered['emitted'] = [];
   const panel = fixture.componentInstance;
   for (const output of OUTPUTS) {
@@ -479,5 +483,34 @@ describe('DetailPanelComponent: Match inside the panel', () => {
     await settle(fixture);
 
     expect(fixture.componentInstance.backs).toBe(1);
+  });
+});
+
+describe("DetailPanelComponent: What was it? with the payee's earlier categories", () => {
+  const EARLIER: readonly PayeeCategory[] = [
+    { id: 'c4', label: 'Household' },
+    { id: 'c5', label: 'Bills → Utilities' },
+  ];
+
+  it('offers each as a button, then Other…, and reports the one picked with the row', async () => {
+    const { buttonNames, press, emitted } = await render(SHOP, { payeeCategories: EARLIER });
+
+    expect(buttonNames().slice(0, 3)).toEqual(['Household', 'Bills → Utilities', 'Other…']);
+    await press('Household');
+    expect(emitted).toEqual([
+      { output: 'categoryPicked', value: { transaction: SHOP, categoryId: 'c4' } },
+    ]);
+    await press('Other…');
+    expect(emitted.at(-1)).toEqual({ output: 'categoriseRequested', value: SHOP });
+  });
+
+  it('draws none on a row with no payee, or for a viewer', async () => {
+    const unnamed = await render({ ...SHOP, payeeId: null }, { payeeCategories: EARLIER });
+    expect(unnamed.root.querySelector('.pick-chip')).toBeNull();
+    TestBed.resetTestingModule();
+
+    const viewer = await render(SHOP, { canWrite: false, payeeCategories: EARLIER });
+    expect(viewer.root.querySelector('.pick-chip')).toBeNull();
+    expect(viewer.root.textContent).toContain('Groceries');
   });
 });

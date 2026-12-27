@@ -74,9 +74,15 @@ export async function openRow(page: Page, said: string | RegExp): Promise<Locato
   return panel;
 }
 
-/** One of the panel's rows a writer can press, by its label ("What was it?", "Put in an envelope"). */
+/**
+ * One of the panel's rows a writer can press, by its label ("What was it?", "Put in an envelope").
+ * A row that offers picks first (*What was it?* with the payee's earlier categories) is a group of
+ * buttons named by its label; its own action, **Other…**, is the last of them.
+ */
 export function panelRow(panel: Locator, label: string): Locator {
-  return panel.getByRole('button', { name: new RegExp(`^${escapeRegExp(label)}`) });
+  return panel
+    .getByRole('button', { name: new RegExp(`^${escapeRegExp(label)}`) })
+    .or(panel.getByRole('group', { name: label, exact: true }).getByRole('button').last());
 }
 
 /**

@@ -113,6 +113,31 @@
               : ('transactions.needsCategoryFilter' | t)
           }}
         </button>
+        @if (sourceAvailable()) {
+          <!-- Where the row came from, the line the row's own badge draws. One at a time. -->
+          <button
+            type="button"
+            class="filter-chip"
+            [attr.aria-pressed]="filterSource() === 'BANK'"
+            (click)="toggleSource('BANK')"
+          >
+            @if (filterSource() === 'BANK') {
+              <span aria-hidden="true">✓</span>
+            }
+            {{ 'transactions.filter.fromBank' | t }}
+          </button>
+          <button
+            type="button"
+            class="filter-chip"
+            [attr.aria-pressed]="filterSource() === 'HAND'"
+            (click)="toggleSource('HAND')"
+          >
+            @if (filterSource() === 'HAND') {
+              <span aria-hidden="true">✓</span>
+            }
+            {{ 'transactions.filter.byHand' | t }}
+          </button>
+        }
         <label class="visually-hidden" for="filter-account">{{ 'transactions.account' | t }}</label>
         <select
           id="filter-account"
@@ -255,6 +280,7 @@
             [signals]="signals()"
             [showAccount]="showAccountColumn()"
             [selectedId]="selected()?.id ?? null"
+            [dayTotals]="dayTotals()"
             (opened)="select($event)"
           />
         }
@@ -303,9 +329,11 @@
             [candidates]="planCandidates()"
             [busy]="busyId() === row.id"
             [matching]="planTarget() !== null"
+            [payeeCategories]="payeeCategories()"
             (back)="backFromMatch()"
             (editRequested)="openEdit($event)"
             (categoriseRequested)="openEdit($event)"
+            (categoryPicked)="pickCategory($event)"
             (markClearedRequested)="markCleared($event)"
             (putInEnvelopeRequested)="openPutInEnvelope($event)"
             (matchRequested)="openMatch()"

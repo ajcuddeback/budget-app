@@ -5,6 +5,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, output } f
 import { MoneyPipe } from '../../../core/i18n/format.pipes';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
+import { compareAmounts } from '../../../core/money';
 import { currentDate, shiftDate } from '../../../core/period';
 import {
   NO_SIGNALS,
@@ -19,13 +20,19 @@ import {
 } from '../data/timeline';
 import { Transaction, tagsOf } from '../data/transaction.models';
 
+/** A day's total as the server sent it: a signed decimal string and its currency. */
+export interface DayFigure {
+  readonly total: string;
+  readonly currency: string;
+}
+
 /**
  * The ledger as a day-grouped timeline (transactions.md, *Redesign (A)*).
  *
  * Presentational: every row is one button that reports which transaction was chosen; what can be
  * done with it lives in the detail panel. Three rules are visible here and are not incidental:
  *
- * - **Amounts are never summed.** There is no day total until the server sends one.
+ * - **Amounts are never summed.** A day's total is the server's (`dayTotals`), or there is none.
  * - **One chip per row**, the first rung of {@link rowChip} that applies.
  * - **A transfer is one row** when both legs are on the page and the list is not narrowed to one
  *   account; otherwise each leg shows alone with its sign.
@@ -45,6 +52,8 @@ export class TransactionListComponent {
   /** With one account in view the account name is noise, and the legs of a transfer stay apart. */
   readonly showAccount = input(true);
   readonly selectedId = input<string | null>(null);
+  /** The server's day totals by date; a day with none (mixed currencies, older server) draws none. */
+  readonly dayTotals = input<ReadonlyMap<string, DayFigure>>(new Map());
 
   readonly opened = output<Transaction>();
 
@@ -59,6 +68,11 @@ export class TransactionListComponent {
     return word === null
       ? shown
       : this.i18n.t('transactions.dayHeading', { word: this.i18n.t(word), date: shown });
+  }
+
+  /** Money in on the day reads `+`, as a row's does; out keeps its minus; zero has no sign. */
+  protected dayTotalSign(figure: DayFigure): string {
+    return compareAmounts(figure.total, '0') === 1 ? '+' : '';
   }
 
   protected itemId(item: TimelineItem): string {

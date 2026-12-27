@@ -25,8 +25,8 @@ import { expect, test } from '../../helpers/ui-test.js';
  *   uncategorised row as a blank cell.
  * - **An amount keeps every digit it was given** (ADR-0006). The figure on screen is formatted from
  *   a string, and no screen in this app parses one into a number.
- * - **Nothing is summed on the client** (ADR-0022). The ledger draws no page or day total; the
- *   only total is a tag's, which is the server's (splits-and-tags.spec.ts).
+ * - **Nothing is summed on the client** (ADR-0022). The day totals are the server's `dayTotals`,
+ *   and a tag's total is the server's too (splits-and-tags.spec.ts); there is no page total.
  * - **A VIEWER is offered nothing to click** but the rows themselves, whose panel holds facts as
  *   text. The server refuses them anyway; the UI's job is not to offer a button that is going to
  *   be refused.
@@ -256,7 +256,10 @@ test.describe('the ledger, as an owner', () => {
     await expect(panel.getByRole('heading', { name: 'Greenfield Market' })).toBeVisible();
     await expect(panel.getByText('-$92.15')).toBeVisible();
     await expect(panel.getByText('Typed by hand.')).toBeVisible();
-    await expect(panelRow(panel, 'What was it?')).toContainText('Needs a category');
+    // Greenfield Market was filed under Groceries before: one tap, then Other… for the rest.
+    const whatWasIt = panel.getByRole('group', { name: 'What was it?' });
+    await expect(whatWasIt).toContainText('Needs a category');
+    await expect(whatWasIt.getByRole('button')).toHaveText(['Groceries', 'Other…']);
     await expect(panelRow(panel, 'Put in an envelope')).toBeVisible();
     await expect(panelRow(panel, 'Match to a bill or debt')).toBeVisible();
     await expect(panelRow(panel, 'Split, tags or a note')).toBeVisible();
@@ -419,6 +422,69 @@ test.describe('the ledger, as an owner', () => {
       calls.some((call) => call.method === 'DELETE' && call.path === '/api/transactions/txn-0010'),
     ).toBe(true);
     await expect(detailPanel(page)).toHaveCount(0);
+    ui.noErrors();
+  });
+
+  test("a day header says the server's total for the day", async ({ page, ui }) => {
+    await openLedger(page);
+
+    // Today has the one grocery row; the total is the server's figure, not the rows added here.
+    const today = ledger(page).getByRole('region', { name: /^Today/ });
+    await expect(today.locator('.day-total')).toHaveText(/Total for the day\s*-\$92\.15/);
+    ui.noErrors();
+  });
+
+  test('From your bank and Typed by hand ask for source, one at a time, and clear', async ({
+    page,
+    ui,
+  }) => {
+    await openLedger(page);
+    const filters = page.getByRole('form', { name: 'Narrow the list' });
+    const bank = filters.getByRole('button', { name: 'From your bank' });
+    const hand = filters.getByRole('button', { name: 'Typed by hand' });
+
+    await hand.click();
+    await expect(hand).toHaveAttribute('aria-pressed', 'true');
+    await expect(ledgerRow(page, PENDING_GROCERIES)).toBeVisible();
+    expect(
+      calls.some((call) => call.path === '/api/transactions' && call.query?.['source'] === 'HAND'),
+    ).toBe(true);
+    await ui.shot('transactions-filter-by-hand');
+
+    await bank.click();
+    await expect(bank).toHaveAttribute('aria-pressed', 'true');
+    await expect(hand).toHaveAttribute('aria-pressed', 'false');
+    // No fixture row came from a bank: the filter says so rather than looking empty.
+    await expect(page.getByText('Nothing matches these filters.')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Clear filters' }).first().click();
+    await expect(bank).toHaveAttribute('aria-pressed', 'false');
+    await expect(ledgerRow(page, PENDING_GROCERIES)).toBeVisible();
+    ui.noErrors();
+  });
+
+  test("What was it? files the row under the payee's earlier category in one tap", async ({
+    page,
+    ui,
+  }) => {
+    await openLedger(page);
+
+    const panel = await openRow(page, PENDING_GROCERIES);
+    await panel
+      .getByRole('group', { name: 'What was it?' })
+      .getByRole('button', { name: 'Groceries' })
+      .click();
+
+    await expect(page.getByRole('status').filter({ hasText: 'Transaction saved.' })).toBeVisible();
+    const history = calls.find(
+      (call) => call.path === '/api/transactions' && call.query?.['payeeId'] === 'pay-0003',
+    );
+    expect(history).toBeDefined();
+    const patch = calls.find(
+      (call) => call.method === 'PATCH' && call.path === '/api/transactions/txn-0010',
+    );
+    // The edit form's own write when only the category changes: nothing else is sent.
+    expect(patch?.body).toEqual({ version: 0, categoryId: 'cat-0006' });
     ui.noErrors();
   });
 

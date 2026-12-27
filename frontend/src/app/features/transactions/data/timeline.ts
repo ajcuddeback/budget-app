@@ -2,7 +2,7 @@ import { MessageKey } from '../../../core/i18n/messages';
 import { BankPairOverview } from '../../bank/data/bank-pairs.models';
 import { BankQuestion } from '../../bank/data/bank.models';
 import { BillMatchInbox } from '../../bills/data/statement-names';
-import { Transaction, isSplit, splitsOf, transferGroupIdOf } from './transaction.models';
+import { DayTotal, Transaction, isSplit, splitsOf, transferGroupIdOf } from './transaction.models';
 
 /**
  * The redesigned ledger's rules, kept out of the templates so each is tested once
@@ -261,4 +261,55 @@ export function isOutgoing(row: Transaction): boolean {
 /** A transaction's amount with its sign dropped, for a transfer that is drawn as moved. */
 export function unsigned(amount: string): string {
   return amount.trimStart().replace(/^[-+]/, '');
+}
+
+/**
+ * The days' totals the server sent, by date, for the day headers: only the days with a figure. A
+ * mixed-currency day (`null`) and a day the server said nothing of are absent, so they draw nothing.
+ * Later pages repeat a day split across them with the same figure, so the last one simply wins.
+ */
+export function dayTotalsByDate(
+  totals: readonly DayTotal[],
+): ReadonlyMap<string, { readonly total: string; readonly currency: string }> {
+  const byDate = new Map<string, { total: string; currency: string }>();
+  for (const day of totals) {
+    if (day.total !== null && day.currency !== null) {
+      byDate.set(day.date, { total: day.total, currency: day.currency });
+    }
+  }
+  return byDate;
+}
+
+/** How many of a payee's earlier categories *What was it?* offers before **Other…**. */
+export const PAYEE_CATEGORIES_SHOWN = 2;
+
+/**
+ * The categories a payee was filed under before, newest first and each once, for the panel's
+ * *What was it?* chips: from the payee's other rows only, never the row's own current category.
+ * `known` is the categories the picker may offer, so an archived or unknown one is skipped rather
+ * than taking a place.
+ */
+export function payeeCategoryIds(
+  history: readonly Transaction[],
+  row: Transaction,
+  known: ReadonlySet<string>,
+): string[] {
+  const ids: string[] = [];
+  for (const other of history) {
+    const id = other.categoryId;
+    if (
+      other.id === row.id ||
+      id === null ||
+      id === row.categoryId ||
+      ids.includes(id) ||
+      !known.has(id)
+    ) {
+      continue;
+    }
+    ids.push(id);
+    if (ids.length === PAYEE_CATEGORIES_SHOWN) {
+      break;
+    }
+  }
+  return ids;
 }

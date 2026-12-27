@@ -120,7 +120,35 @@
     <ul class="panel-rows">
       @if (categoryShown(); as category) {
         <li>
-          @if (canWrite()) {
+          @if (categoryChips().length > 0) {
+            <!-- The payee's earlier categories, one tap each, then the picker (Other…). -->
+            <div class="panel-row panel-row-picks" role="group" aria-labelledby="panel-what">
+              <span class="panel-row-label" id="panel-what">{{
+                'transactions.panel.whatWasIt' | t
+              }}</span>
+              <span class="panel-row-value">{{ category }}</span>
+              <div class="panel-picks">
+                @for (pick of categoryChips(); track pick.id) {
+                  <button
+                    type="button"
+                    class="pick-chip"
+                    [disabled]="busy()"
+                    (click)="pickCategory(pick.id)"
+                  >
+                    <bdi dir="auto">{{ pick.label }}</bdi>
+                  </button>
+                }
+                <button
+                  type="button"
+                  class="pick-chip"
+                  [disabled]="busy()"
+                  (click)="categoriseRequested.emit(row())"
+                >
+                  {{ 'transactions.panel.other' | t }}
+                </button>
+              </div>
+            </div>
+          } @else if (canWrite()) {
             <button
               type="button"
               class="panel-row"

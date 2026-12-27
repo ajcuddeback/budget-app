@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { NO_SIGNALS, RowSignals, dayWord, rowChip, signalsFrom, timelineDays } from './timeline';
+import {
+  NO_SIGNALS,
+  RowSignals,
+  dayTotalsByDate,
+  dayWord,
+  payeeCategoryIds,
+  rowChip,
+  signalsFrom,
+  timelineDays,
+} from './timeline';
 import { Transaction } from './transaction.models';
 
 const ROW: Transaction = {
@@ -257,5 +266,45 @@ describe('signalsFrom', () => {
     expect([...joined.pairQuestions]).toEqual(['p1']);
     expect([...joined.waiting]).toEqual(['w1']);
     expect([...joined.matched]).toEqual(['k1']);
+  });
+});
+
+describe("dayTotalsByDate: the server's figure per day, never one worked out here", () => {
+  it('keeps each day with a figure and drops a mixed-currency day', () => {
+    const byDate = dayTotalsByDate([
+      { date: '2026-08-20', total: '-92.1500', currency: 'USD' },
+      { date: '2026-08-19', total: null, currency: null },
+    ]);
+    expect(byDate.get('2026-08-20')).toEqual({ total: '-92.1500', currency: 'USD' });
+    expect(byDate.has('2026-08-19')).toBe(false);
+  });
+
+  it('is empty for an empty page', () => {
+    expect(dayTotalsByDate([]).size).toBe(0);
+  });
+});
+
+describe('payeeCategoryIds: what the payee was filed under before', () => {
+  const MINE: Transaction = { ...FILED, id: 'mine', payeeId: 'p1', categoryId: 'c1' };
+  const known = new Set(['c1', 'c2', 'c3', 'c4']);
+  const at = (id: string, categoryId: string | null): Transaction => ({
+    ...MINE,
+    id,
+    categoryId,
+  });
+
+  it('takes the newest two distinct categories of the other rows', () => {
+    const history = [at('mine', 'c4'), at('a', 'c2'), at('b', 'c2'), at('c', null), at('d', 'c3')];
+    expect(payeeCategoryIds(history, MINE, known)).toEqual(['c2', 'c3']);
+  });
+
+  it("never offers the row's own current category, nor the row itself", () => {
+    const history = [at('mine', 'c4'), at('a', 'c1')];
+    expect(payeeCategoryIds(history, MINE, known)).toEqual([]);
+  });
+
+  it('skips a category the picker does not offer (archived), without losing a place', () => {
+    const history = [at('a', 'gone'), at('b', 'c2'), at('c', 'c3')];
+    expect(payeeCategoryIds(history, MINE, known)).toEqual(['c2', 'c3']);
   });
 });
