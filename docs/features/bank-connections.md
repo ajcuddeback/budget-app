@@ -576,12 +576,13 @@ on `POST /api/transfers`.
     clients. A household with no link sees no such line.
 33d. **New rows from the bank are marked** (#184). A row is filed under the date the bank gave it,
     so a charge the bank sends late lands below rows a person has already seen, and *What's left*
-    moves with nothing new in sight. So: a synced row (`sfin1:`) **created** after a member last
-    looked shows a small **New** marker in Transactions, to that member only. The mark is per member
+    moves with nothing new in sight. So: a row a sync **wrote** (rule 21's record, `written`) after a
+    member last looked shows a small **New** marker in Transactions, to that member only; each ledger
+    row says so itself (`newFromBank: true`). The mark is per member
     and household (`household_members.bank_rows_seen_at`; a member who never looked has seen what
     was there when they joined). Transactions moves it forward once it has shown New rows
     (`PUT /api/bank-rows/seen` with the newest one's `createdAt`); it never moves back, nor past the
-    server's now. A row adopted by *Same one* keeps its own creation time, so it is never New. The
+    server's now. A row adopted by *Same one* was typed by a person, so it is never New. The
     ledger takes `?newFromBank=true` for "only these", and says from when (`newFromBankSince`).
 33e. **Rows left out by sync-from are counted** (#184). Rows the bank sent dated before a link's
     sync-from, that are not already in the ledger, are counted on the link (`left_out_rows`), counts
@@ -1220,6 +1221,14 @@ The security tests are in the table under *Security considerations*. Also:
   round, the gap's figures and lists, `404`s); web `bank.spec.ts`; phone `bank_questions_test.dart`
   and `bank_account_test.dart`.
 - A held row changes no balance until answered; each answer's balance effect.
+- Pending, New, left out and quiet (#184): `SimpleFinParserTest` (pending kept apart, dated,
+  checked, dropped not rejected, bounded, cleaned; posted rows unchanged; a bad pending value
+  rejected), `BankCheckTest` (quiet on a fixed clock, its 36-hour edge, never while failing) and
+  `BankPendingIT` (replaced each sync, posted once with an empty set, never in a balance, another
+  currency, unlink and disconnect, `BAD_PENDING` stored, the gap with pending, the late row behind
+  the watermark written and New, the seen mark per member and capped at now, Same one never New,
+  left-out counts, a quiet bank that is not failing, another household, a viewer);
+  `BankPendingUpgradeIT` upgrades demo-shaped data across V97.
 - No key, no connection, or the switch off: no outbound call (`BankSwitchIT`).
 - Migrations are tested on the demo fixtures; V84's backfill with and without a connection
   (`BankConnectionsSwitchUpgradeIT`). The key file's rules are `ConnectionsKeyFileTest`; the

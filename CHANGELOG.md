@@ -11,6 +11,24 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+## [0.8.2] - 2026-12-27
+
+### What's new
+
+- **See charges still pending at your bank.** A linked account or card lists them, and never counts them until they post. (#184)
+- **New transactions from your bank are marked New**, and the account says how many came in and which day they were filed under. (#184)
+- **Know when your bank has gone quiet.** If it sends nothing new for a day and a half, the account and Bank connections say so. (#184)
+
+### Fixed
+
+- **"Why they differ" counts pending charges**, and "Use the bank's balance" warns you before it would count them twice. (#184)
+- **Bank rows left out by Sync from are counted**, so the account tells "nothing new yet" apart from "left out". (#184)
+- **One unreadable row from your bank no longer stops the rest of a sync.** (#184)
+
+### Upgrading
+
+- **Your next sync fills in pending charges.** Nothing already in your transactions is marked New. (#184)
+
 ## [0.8.1] - 2026-12-26
 
 ### What's new
