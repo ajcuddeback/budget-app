@@ -73,3 +73,17 @@ Future<AppError?> refusal(Future<Object?> Function() write) async {
 
 /// The sentence a person is shown for [error], in English.
 String english(AppError error) => errorText(AppLocalizationsEn(), error, 'en_US');
+
+/// The switch of Admin's Optional features row [name] (Redesign (A)): it carries the row's name.
+Finder featureSwitch(String name) => find.descendant(
+  of: find.byWidgetPredicate((w) => w is Semantics && w.properties.label == name),
+  matching: find.byType(Switch),
+);
+
+/// Preferences → Reminders and calendars → Calendar feed (Redesign (A): its own page).
+Future<void> openCalendarFeed(WidgetTester tester) =>
+    tapVisible(tester, find.byTooltip('Calendar feed'));
+
+/// Preferences → Reminders and calendars → Notifications.
+Future<void> openNotifications(WidgetTester tester) =>
+    tapVisible(tester, find.byTooltip('Notifications'));

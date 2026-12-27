@@ -122,7 +122,7 @@ void main() {
       expect(switchFor('Offer sign-in with an email address and a password'), findsNothing);
       // The provider is off: none of its fields, and so no secret field at all.
       expect(find.widgetWithText(TextFormField, 'Client secret'), findsNothing);
-      await revealIn(tester, find.text('Administrator').last);
+      await revealIn(tester, find.text('Instance admin').last);
       expect(find.text('Active'), findsNWidgets(3));
       expect(writes(server), isEmpty);
     });
@@ -144,7 +144,7 @@ void main() {
         find.text('Needs your own free Tiingo API key in BUDGETOWL_SECURITY_PRICES_API_KEY.'),
         findsOneWidget,
       );
-      expect(find.text('Turn on investment prices'), findsNothing);
+      expect(featureSwitch('Investment prices'), findsNothing);
       expect(writes(server), isEmpty);
     });
 
@@ -166,7 +166,7 @@ void main() {
           findsOneWidget,
         );
         expect(find.text('www.fhfa.gov sees your server’s IP address.'), findsOneWidget);
-        expect(find.text('Turn on the house price index'), findsOneWidget);
+        expect(featureSwitch('House price index'), findsOneWidget);
         expect(writes(server), isEmpty);
       },
     );
@@ -184,7 +184,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.textContaining('Only the VIN is sent.'), findsOneWidget);
-      await revealIn(tester, find.text('Turn on VIN lookup'));
+      await revealIn(tester, featureSwitch('VIN lookup'));
       expect(writes(server), isEmpty);
     });
 
@@ -193,7 +193,7 @@ void main() {
     ) async {
       final (server, _) = await openConsole(tester);
 
-      await tapVisible(tester, switchFor('Let anyone create an account'));
+      await tapVisible(tester, find.text('Anyone'));
       expect(find.textContaining('Saving now will open registration.'), findsOneWidget);
       await save(tester);
 
@@ -218,7 +218,7 @@ void main() {
       tester,
     ) async {
       final (server, _) = await openConsole(tester);
-      await tapVisible(tester, switchFor('Let anyone create an account'));
+      await tapVisible(tester, find.text('Anyone'));
       await save(tester);
       final body = recorded('registration-open', then: 'oidc-on');
 
@@ -312,7 +312,7 @@ void main() {
       expect(server.state, 'admin-conflict');
       expect(find.textContaining('Somebody else saved first'), findsOneWidget);
       // Names only — one of these fields is a secret.
-      expect(find.textContaining('•  Registration'), findsOneWidget);
+      expect(find.textContaining('•  New sign-ups'), findsOneWidget);
       expect(drawn('placeholder'), findsNothing);
       expect(
         tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Save')).onPressed,

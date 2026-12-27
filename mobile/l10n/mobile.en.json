@@ -87,13 +87,6 @@
   "devices.thisPhone": "This phone",
   "devices.confirmHeadingPhone": "Sign out of this phone?",
   "devices.confirmMessagePhone": "This is this phone. You'll be signed out and its Budget Owl data erased.",
-  "preferences.localeHintPhone": "Saved with your membership. This app is English-only for now, whatever you choose.",
-  "preferences.themeHeading": "Appearance",
-  "preferences.theme": "Theme",
-  "preferences.themeSystem": "Automatic",
-  "preferences.themeLight": "Light",
-  "preferences.themeDark": "Dark",
-  "preferences.themeHint": "Automatic follows this phone. Your choice stays on this phone, never sent to your server.",
   "preferences.cardReminders": "Card reminders",
   "preferences.cardRemindersHint": "Reminds you once when a card charge is unpaid for 5 days. This phone only.",
   "preferences.serverNotifications": "Bills, debts and bank sync",
@@ -173,5 +166,12 @@
   "health.megabytes": "{count} MB",
   "health.gigabytes": "{count} GB",
   "health.terabytes": "{count} TB",
-  "health.open": "Storage, backups and background jobs"
+  "health.open": "Storage, backups and background jobs",
+  "admin.tiles.today": "Today, {time}",
+  "setup.titlePhone": "Set up Budget Owl",
+  "setup.ledePhone": "This instance is new. Create the first account — it becomes the owner of your household.",
+  "preferences.devicesSummaryPhone.none": "Only this phone",
+  "preferences.devicesSummaryPhone.one": "This phone and 1 more",
+  "preferences.devicesSummaryPhone.many": "This phone and {count} more",
+  "preferences.localeHintPhone": "Saved with your membership. This app is English-only for now, whatever you choose."
 }

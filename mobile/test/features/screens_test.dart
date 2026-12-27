@@ -104,9 +104,9 @@ void main() {
       find.widgetWithText(TextFormField, 'Household name'),
       body['householdName']! as String,
     );
-    await revealIn(tester, find.widgetWithText(TextFormField, 'Base currency'));
-    await tester.enterText(find.widgetWithText(TextFormField, 'Base currency'), 'usd');
-    await tapVisible(tester, find.widgetWithText(FilledButton, 'Create account'));
+    await revealIn(tester, find.widgetWithText(TextFormField, 'Main currency'));
+    await tester.enterText(find.widgetWithText(TextFormField, 'Main currency'), 'usd');
+    await tapVisible(tester, find.widgetWithText(FilledButton, 'Create my household'));
 
     expect(server.served, contains('POST /api/setup/first-user'));
     expect(find.text('No accounts yet'), findsOneWidget);

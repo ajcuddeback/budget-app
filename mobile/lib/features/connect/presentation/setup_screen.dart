@@ -3,6 +3,7 @@ import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/l10n/l10n.dart';
 import 'package:budget_owl/core/platform/device_label.dart';
 import 'package:budget_owl/core/session/session.dart';
+import 'package:budget_owl/features/connect/presentation/auth_card.dart';
 import 'package:budget_owl/features/connect/presentation/back_to_connect.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
@@ -88,15 +89,15 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final error = _error;
-    return Screen(
+    return AuthCard(
       leading: const BackToConnect(),
-      title: l.setup_title,
+      title: l.setup_titlePhone,
       body: Form(
         key: _form,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Lede(l.setup_lede),
+            Lede(l.setup_ledePhone),
             Gutter(child: NoticeBanner(text: l.setup_operatorNote)),
             Gutter(
               child: TextFormField(

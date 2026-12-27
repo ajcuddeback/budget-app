@@ -284,8 +284,20 @@ final class FixtureServer implements HttpClientAdapter {
     // them. Unset, the list answers 404 as a server a release behind does: not a miss, and the phone
     // offers neither Split nor Tags.
     final tagsRead = options.method == 'GET' && uri.path == '/api/tags';
+    // Redesign (A), phase 7: Admin's status tiles read System health on opening, and Preferences
+    // summarises the devices list. Most recordings predate both reads (health is recorded in four
+    // household states, devices only in the demo story); elsewhere they answer 404, not a miss,
+    // and the tile says it couldn't check, the row shows no summary. A test may [intercept] them.
+    final redesignRead =
+        options.method == 'GET' &&
+        (uri.path == '/api/admin/health' || uri.path == '/api/auth/devices');
     if (match == null &&
-        (planLinkRead || cashBackRead || houseIndexRead || rulesRead || tagsRead)) {
+        (planLinkRead ||
+            cashBackRead ||
+            houseIndexRead ||
+            rulesRead ||
+            tagsRead ||
+            redesignRead)) {
       // The shape ApiExceptionHandler gives a route that does not exist (NoResourceFoundException):
       // code request-rejected. A missing resource is code not-found, which is a different answer.
       return ResponseBody.fromString(

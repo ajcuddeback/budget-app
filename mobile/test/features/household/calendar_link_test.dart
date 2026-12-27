@@ -16,8 +16,9 @@ void main() {
     tester,
   ) async {
     await openFromMore(tester, 'Preferences', who: 'viewer');
+    await openCalendarFeed(tester);
 
-    await revealIn(tester, find.text('Calendar link'));
+    await revealIn(tester, find.text('Calendar link').last);
     expect(find.textContaining('hasn’t turned calendar links on'), findsWidgets);
     expect(find.widgetWithText(FilledButton, 'Make a calendar link'), findsNothing);
   });
@@ -31,6 +32,7 @@ void main() {
       state: 'calendar-on',
       who: 'viewer',
     );
+    await openCalendarFeed(tester);
     expect(find.textContaining('Anyone who has the link can see what it shows'), findsOneWidget);
     expect(find.textContaining('Google, Apple or Microsoft keep a copy'), findsOneWidget);
 
@@ -66,6 +68,7 @@ void main() {
     await pumpApp(tester, phone);
     await tapVisible(tester, find.text('More').last);
     await tapVisible(tester, find.text('Preferences').last);
+    await openCalendarFeed(tester);
 
     await revealIn(tester, find.byKey(const ValueKey('calendar-plain-http')));
     expect(find.textContaining('fetch this link unencrypted'), findsOneWidget);
@@ -74,6 +77,7 @@ void main() {
 
   testWidgets('an https server gets no such warning', (tester) async {
     await openFromMore(tester, 'Preferences', state: 'calendar-on', who: 'viewer');
+    await openCalendarFeed(tester);
 
     await revealIn(tester, find.text('Make a calendar link'));
     expect(find.byKey(const ValueKey('calendar-plain-http')), findsNothing);
@@ -86,7 +90,7 @@ void main() {
     expect(find.text('Off. No calendar link works.'), findsOneWidget);
     expect(find.textContaining('Turning this off ends every link'), findsOneWidget);
 
-    await tapVisible(tester, find.widgetWithText(FilledButton, 'Turn on calendar links'));
+    await tapVisible(tester, featureSwitch('Calendar links'));
 
     expect(writes(server), ['PATCH /api/admin/settings']);
     expect(server.state, 'calendar-on');

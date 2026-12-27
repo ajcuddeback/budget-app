@@ -1,33 +1,45 @@
+import 'dart:async';
+
+import 'package:budget_owl/core/config/app_version.dart';
 import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/l10n/l10n.dart';
 import 'package:budget_owl/core/platform/reminders.dart';
 import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/features/calendar/presentation/calendar_link_section.dart';
+import 'package:budget_owl/features/devices/data/devices.dart';
 import 'package:budget_owl/features/household/data/household_repository.dart';
 import 'package:budget_owl/features/household/domain/currencies.dart';
 import 'package:budget_owl/features/household/presentation/section_card.dart';
 import 'package:budget_owl/features/preferences/data/card_reminders_choice.dart';
 import 'package:budget_owl/features/preferences/data/theme_choice.dart';
 import 'package:budget_owl/features/preferences/domain/locales.dart';
+import 'package:budget_owl/features/preferences/presentation/password_sheet.dart';
+import 'package:budget_owl/features/preferences/presentation/settings_tabs.dart';
+import 'package:budget_owl/l10n/gen/app_localizations.dart';
+import 'package:budget_owl/shared/widgets/bo_icon.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The member's own preferences (authentication-and-households.md, `/preferences`).
+/// The member's own preferences (authentication-and-households.md, `/preferences`, and its
+/// *Redesign (A)* section): rows in four cards, each a label, one hint line and a control.
 ///
-/// - **Display currency and language** are the member's, saved with `PATCH …/members/me`, so they
-///   follow the member to the web. They change what *this member* sees, never what is recorded.
-///   "Follow the household" and "Follow this device" are sent as `null`. A `VIEWER` may save them:
-///   they are self-scoped.
-/// - **The theme** is the web's light/dark override, kept on this phone only and applied at once.
-///   It needs no connection and is never sent anywhere.
-/// - **Notifications** are one card with two rows. **Card reminders** are this phone's own
-///   (money-flow.md, "Card reminders"; ADR-0080): on by default, off here or when notifications
-///   were refused, never offered to a `VIEWER`. **Bills, debts and bank sync** opens the server's
-///   notifications (notifications.md; ADR-0074), the member's own, a `VIEWER` included.
+/// - **Look and language.** The theme is kept on this phone only and applied at once; it needs no
+///   connection and is never sent. Language and display currency are the member's, saved with
+///   `PATCH …/members/me`, so they follow the member to the web. "Follow the household" and
+///   "Follow this device" are sent as `null`. A `VIEWER` may save them: they are self-scoped.
+/// - **Privacy and sign-in.** *Password* opens the change form (`POST /api/auth/password`), after
+///   which the phone signs out by the ordinary sign-out (the server has revoked its token).
+///   *Signed-in devices* summarises `GET /api/auth/devices` and opens Devices. *Sign out* is More's
+///   sign-out, unchanged.
+/// - **Reminders and calendars.** Card reminders are this phone's own (ADR-0080): on by default,
+///   never offered to a `VIEWER`. The server's notifications and the calendar link open their pages.
+/// - **About.** This app's version and What's new; where the data lives.
+///
+/// Not drawn, because nothing is built behind them: *Week starts on*, *Hide amounts on open*,
+/// *Changed … ago* and *Updated … ago* (the spec's cut rows).
 class PreferencesScreen extends ConsumerStatefulWidget {
   const PreferencesScreen({super.key});
 
@@ -90,60 +102,88 @@ class _PreferencesScreenState extends ConsumerState<PreferencesScreen> {
     await ref.read(cardRemindersChoiceProvider.notifier).choose(on: on && allowed);
   }
 
+  /// More's sign-out, word for word and call for call: confirmed, then the session's sign-out.
+  Future<void> _signOut() async {
+    final l = context.l10n;
+    final confirmed = await confirmAction(
+      context,
+      heading: l.more_signOutHeading,
+      message: l.more_signOutMessage,
+      action: l.nav_signOut,
+      destructive: true,
+    );
+    if (confirmed) await ref.read(sessionProvider.notifier).signOut();
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final membership = ref.watch(signedInProvider)?.membership;
+    final session = ref.watch(signedInProvider);
+    final membership = session?.membership;
     final online = canWriteNow(ref);
-    final theme = ref.watch(themeChoiceProvider);
-    final reminders = ref.watch(cardRemindersChoiceProvider);
     final error = _error;
-    const gap = SizedBox(height: SpaceTokens.s3);
+    const gap = SizedBox(height: SpaceTokens.s2);
     return Screen(
-      title: l.preferences_title,
+      title: l.settings_title,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Lede(l.preferences_lede),
-          if (membership != null)
-            SectionCard(
-              title: l.preferences_heading,
-              children: [
+          const SettingsTabs(current: SettingsTab.preferences),
+          if (session != null) Lede(l.preferences_lede(session.user.displayName)),
+          SettingsCard(
+            title: l.preferences_look_heading,
+            children: [
+              SettingsRow(
+                label: l.preferences_theme,
+                hint: l.preferences_themeHint,
+                below: const _ThemeChoice(),
+              ),
+              if (membership != null) ...[
                 if (error != null) ...[
                   NoticeBanner(text: writeErrorText(context, ref, error)),
                   gap,
                 ],
                 if (_saved) ...[NoticeBanner(text: l.preferences_saved, success: true), gap],
-                ChoiceField(
-                  key: ValueKey('currency-$_formRevision'),
-                  value: _currency,
-                  label: l.preferences_currency,
-                  hint: l.preferences_currencyHint,
-                  choices: [
-                    (
-                      value: '',
-                      label: l.preferences_followHousehold(membership.baseCurrency),
-                      ltr: false,
-                    ),
-                    for (final code in currencyChoices(_currency))
-                      (value: code, label: currencyLabel(code, context.localeName), ltr: true),
-                  ],
-                  onChanged: (value) => setState(() => _currency = value ?? ''),
-                ),
-                gap,
-                ChoiceField(
-                  key: ValueKey('locale-$_formRevision'),
-                  value: _locale,
+                SettingsRow(
                   label: l.preferences_locale,
+                  // Not the web's "Dates and numbers follow it": this app does not format by the
+                  // member's locale yet, so it says what is true here.
                   hint: l.preferences_localeHintPhone,
-                  choices: [
-                    (value: '', label: l.preferences_followDevice, ltr: false),
-                    for (final tag in localeChoices(_locale))
-                      (value: tag, label: localeLabel(tag), ltr: false),
-                  ],
-                  onChanged: (value) => setState(() => _locale = value ?? ''),
+                  below: ChoiceField(
+                    key: ValueKey('locale-$_formRevision'),
+                    value: _locale,
+                    label: l.preferences_locale,
+                    showLabel: false,
+                    choices: [
+                      (value: '', label: l.preferences_followDevice, ltr: false),
+                      for (final tag in localeChoices(_locale))
+                        (value: tag, label: localeLabel(tag), ltr: false),
+                    ],
+                    onChanged: (value) => setState(() => _locale = value ?? ''),
+                  ),
                 ),
-                gap,
+                SettingsRow(
+                  label: l.preferences_currency,
+                  hint: l.preferences_currencyHint(
+                    currencyLabel(membership.baseCurrency, context.localeName),
+                  ),
+                  below: ChoiceField(
+                    key: ValueKey('currency-$_formRevision'),
+                    value: _currency,
+                    label: l.preferences_currency,
+                    showLabel: false,
+                    choices: [
+                      (
+                        value: '',
+                        label: l.preferences_followHousehold(membership.baseCurrency),
+                        ltr: false,
+                      ),
+                      for (final code in currencyChoices(_currency))
+                        (value: code, label: currencyLabel(code, context.localeName), ltr: true),
+                    ],
+                    onChanged: (value) => setState(() => _currency = value ?? ''),
+                  ),
+                ),
                 Align(
                   alignment: AlignmentDirectional.centerStart,
                   child: FilledButton(
@@ -153,62 +193,149 @@ class _PreferencesScreenState extends ConsumerState<PreferencesScreen> {
                 ),
                 const OfflineNote(),
               ],
-            ),
-          // One place for everything that nudges the member. Card reminders are shown by this phone
-          // itself and need no setup (ADR-0080); the rest are sent by the server to the member's own
-          // ntfy or webhook (ADR-0074). Different things, so each row names what it covers.
+            ],
+          ),
+          SettingsCard(
+            title: l.preferences_privacy_heading,
+            children: [
+              SettingsRow(
+                label: l.preferences_password,
+                control: OutlinedButton(
+                  onPressed: online ? () => unawaited(showPasswordSheet(context)) : null,
+                  child: Text(l.preferences_passwordChange),
+                ),
+              ),
+              SettingsRow(
+                label: l.preferences_devices,
+                hint: _devicesSummary(l, ref.watch(devicesProvider).data),
+                control: OutlinedButton(
+                  onPressed: () => context.go('/more/devices'),
+                  child: Text(l.preferences_devicesReview),
+                ),
+              ),
+              SettingsRow(
+                label: l.preferences_signOut,
+                hint: l.preferences_signOutHint,
+                control: OutlinedButton(
+                  onPressed: () => unawaited(_signOut()),
+                  child: Text(l.nav_signOut),
+                ),
+              ),
+            ],
+          ),
           if (membership != null)
-            SectionCard(
-              title: l.notifications_heading,
+            SettingsCard(
+              title: l.preferences_reminders_heading,
               children: [
                 // A VIEWER pays no card, so is never reminded to (money-flow.md, "Card reminders").
-                if (membership.role.canWrite && reminders != null) ...[
-                  SwitchListTile(
-                    contentPadding: EdgeInsetsDirectional.zero,
-                    title: Text(l.preferences_cardReminders),
-                    subtitle: Text(l.preferences_cardRemindersHint),
-                    value: reminders,
-                    onChanged: (on) => _setReminders(on: on),
+                if (membership.role.canWrite) ?_cardReminders(context),
+                SettingsRow(
+                  label: l.notifications_heading,
+                  hint: l.notifications_lede,
+                  control: _OpenButton(
+                    label: l.notifications_heading,
+                    onPressed: () => context.go('/more/preferences/notifications'),
                   ),
-                  if (_remindersBlocked) NoticeBanner(text: l.preferences_cardRemindersBlocked),
-                  gap,
-                ],
-                ListTile(
-                  contentPadding: EdgeInsetsDirectional.zero,
-                  title: Text(l.preferences_serverNotifications),
-                  subtitle: Text(l.preferences_serverNotificationsHint),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => context.go('/more/preferences/notifications'),
+                ),
+                SettingsRow(
+                  label: l.preferences_calendar,
+                  hint: l.preferences_calendarHint,
+                  control: _OpenButton(
+                    label: l.preferences_calendar,
+                    onPressed: () => context.go('/more/preferences/calendar'),
+                  ),
                 ),
               ],
             ),
-          // A member's own private calendar link (ADR-0075), as on the web's Preferences.
-          if (membership != null) const CalendarLinkSection(),
-          SectionCard(
-            title: l.preferences_themeHeading,
+          SettingsCard(
+            title: l.preferences_about_heading,
             children: [
-              Semantics(
-                label: l.preferences_theme,
-                child: SegmentedButton<ThemeChoice>(
-                  segments: [
-                    ButtonSegment(
-                      value: ThemeChoice.system,
-                      label: Text(l.preferences_themeSystem),
-                    ),
-                    ButtonSegment(value: ThemeChoice.light, label: Text(l.preferences_themeLight)),
-                    ButtonSegment(value: ThemeChoice.dark, label: Text(l.preferences_themeDark)),
-                  ],
-                  selected: {theme},
-                  showSelectedIcon: false,
-                  onSelectionChanged: (chosen) =>
-                      ref.read(themeChoiceProvider.notifier).choose(chosen.first),
+              SettingsRow(
+                label: l.preferences_version(appVersion),
+                control: OutlinedButton(
+                  onPressed: () => context.go('/more/whats-new'),
+                  child: Text(l.nav_whatsNew),
                 ),
               ),
-              Hint(l.preferences_themeHint),
+              SettingsRow(label: l.preferences_yourData, hint: l.preferences_yourDataHint),
             ],
           ),
         ],
       ),
     );
   }
+
+  Widget? _cardReminders(BuildContext context) {
+    final l = context.l10n;
+    final reminders = ref.watch(cardRemindersChoiceProvider);
+    if (reminders == null) return null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SettingsRow(
+          label: l.preferences_cardReminders,
+          hint: l.preferences_cardRemindersHint,
+          control: Switch(
+            value: reminders,
+            onChanged: (on) => _setReminders(on: on),
+          ),
+        ),
+        if (_remindersBlocked) NoticeBanner(text: l.preferences_cardRemindersBlocked),
+      ],
+    );
+  }
+}
+
+/// "This phone and 2 more", from `GET /api/auth/devices`: the ones that are not this phone.
+/// Nothing until the list has been read; the row's **Review** opens it either way.
+String? _devicesSummary(AppLocalizations l, List<Device>? devices) {
+  if (devices == null) return null;
+  final others = devices.where((d) => !d.current).length;
+  return switch (others) {
+    0 => l.preferences_devicesSummaryPhone_none,
+    1 => l.preferences_devicesSummaryPhone_one,
+    _ => l.preferences_devicesSummaryPhone_many('$others'),
+  };
+}
+
+/// Light, Dark, Match device: on this phone only, applied at once.
+class _ThemeChoice extends ConsumerWidget {
+  const _ThemeChoice();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    return Semantics(
+      label: l.preferences_theme,
+      child: SegmentedButton<ThemeChoice>(
+        segments: [
+          ButtonSegment(value: ThemeChoice.light, label: Text(l.preferences_theme_light)),
+          ButtonSegment(value: ThemeChoice.dark, label: Text(l.preferences_theme_dark)),
+          ButtonSegment(value: ThemeChoice.system, label: Text(l.preferences_theme_system)),
+        ],
+        selected: {ref.watch(themeChoiceProvider)},
+        showSelectedIcon: false,
+        onSelectionChanged: (chosen) => ref.read(themeChoiceProvider.notifier).choose(chosen.first),
+      ),
+    );
+  }
+}
+
+/// A row's way into its own page: a chevron that says where it goes to a screen reader.
+class _OpenButton extends StatelessWidget {
+  const _OpenButton({required this.label, required this.onPressed});
+
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    tooltip: label,
+    onPressed: onPressed,
+    // The design's chevron, turned to point onward in a right-to-left layout.
+    icon: Transform.flip(
+      flipX: Directionality.of(context) == TextDirection.rtl,
+      child: const BoIcon(BoIcons.chevR, size: 20),
+    ),
+  );
 }

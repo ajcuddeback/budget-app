@@ -90,11 +90,11 @@ void main() {
     ]) {
       await tester.enterText(find.widgetWithText(TextFormField, label), body[key]! as String);
     }
-    await revealIn(tester, find.widgetWithText(TextFormField, 'Base currency'));
-    await tester.enterText(find.widgetWithText(TextFormField, 'Base currency'), 'usd');
+    await revealIn(tester, find.widgetWithText(TextFormField, 'Main currency'));
+    await tester.enterText(find.widgetWithText(TextFormField, 'Main currency'), 'usd');
 
     answer();
-    await tapVisible(tester, find.widgetWithText(FilledButton, 'Create account'));
+    await tapVisible(tester, find.widgetWithText(FilledButton, 'Create my household'));
     await settleUntil(
       tester,
       () => phone.store.values.containsKey('budget_owl.bearer_token'),

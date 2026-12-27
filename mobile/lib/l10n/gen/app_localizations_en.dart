@@ -370,17 +370,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get admin_accountsEmpty => 'Nobody can sign in.';
 
   @override
-  String get admin_accountsHeading => 'Accounts';
+  String get admin_accountsFooter => 'Admins manage accounts, never household money.';
 
   @override
-  String get admin_accountsLede =>
-      'Everybody who can sign in here. Read-only: this screen can\'t suspend or remove accounts.';
+  String get admin_accountsHeading => 'People on this server';
 
   @override
   String get admin_administratorLabel => 'Administrator';
 
   @override
-  String get admin_administratorTag => 'Administrator';
+  String get admin_administratorTag => 'Instance admin';
 
   @override
   String get admin_bankConnections_heading => 'Bank connections';
@@ -465,6 +464,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'This server sends nothing. Turning this off ends every link for good.';
 
   @override
+  String get admin_column_email => 'Email';
+
+  @override
+  String get admin_column_joined => 'Joined';
+
+  @override
+  String get admin_column_name => 'Name';
+
+  @override
   String get admin_conflictChanged => 'What changed:';
 
   @override
@@ -477,6 +485,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get admin_conflictTitle => 'Somebody else saved first';
+
+  @override
+  String get admin_features_heading => 'Optional features';
+
+  @override
+  String get admin_features_lede => 'All off by default. Each says what it sends.';
 
   @override
   String get admin_field_oidcClientId => 'Client ID';
@@ -497,7 +511,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get admin_field_passwordLoginEnabled => 'Email and password sign-in';
 
   @override
-  String get admin_field_registrationOpen => 'Registration';
+  String get admin_field_registrationOpen => 'New sign-ups';
 
   @override
   String get admin_health_heading => 'System health';
@@ -559,19 +573,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Off, nothing is downloaded. Homes keep their last estimate, with its date.';
 
   @override
-  String get admin_instanceHeading => 'This instance';
-
-  @override
-  String admin_joined(String date) {
-    return 'Joined $date';
-  }
+  String get admin_instanceHeading => 'This server';
 
   @override
   String get admin_keepMine => 'Save my changes anyway';
 
   @override
-  String get admin_lede =>
-      'Who can sign in to this server, and how. Everything else is done on the machine.';
+  String get admin_lede => 'This server. Only instance admins see this.';
 
   @override
   String get admin_metalPrices_heading => 'Live metal prices';
@@ -772,17 +780,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get admin_passwordSwitch => 'Offer sign-in with an email address and a password';
 
   @override
+  String get admin_registrationClosed => 'Invite only';
+
+  @override
   String get admin_registrationConsequence =>
       'Anyone who can reach this server can make an account. Keep it closed and invite.';
 
   @override
-  String get admin_registrationLegend => 'Registration';
+  String get admin_registrationHint => 'Who can create an account here.';
+
+  @override
+  String get admin_registrationLegend => 'New sign-ups';
+
+  @override
+  String get admin_registrationOpen => 'Anyone';
 
   @override
   String get admin_registrationOpening => 'Saving now will open registration.';
-
-  @override
-  String get admin_registrationSwitch => 'Let anyone create an account';
 
   @override
   String get admin_saved => 'Saved.';
@@ -852,13 +866,34 @@ class AppLocalizationsEn extends AppLocalizations {
       'Off, nothing is sent. Prices already stored stay, with their dates.';
 
   @override
+  String get admin_sends_bankConnections => 'SimpleFIN, with each household\'s own account.';
+
+  @override
+  String get admin_sends_calendarFeeds => 'A private link for each member\'s calendar app.';
+
+  @override
+  String get admin_sends_housePriceIndex => 'Downloads a public file. Sends nothing about you.';
+
+  @override
+  String get admin_sends_metalPrices => 'Sends only the metal names.';
+
+  @override
+  String get admin_sends_notifications => 'Each member chooses where theirs go.';
+
+  @override
+  String get admin_sends_securityPrices => 'Sends only the ticker symbols.';
+
+  @override
+  String get admin_sends_vinLookup => 'Sends only the VIN, to the US government\'s decoder.';
+
+  @override
   String get admin_setupLabel => 'Set up';
 
   @override
   String get admin_setupUnrecorded => 'Not recorded';
 
   @override
-  String get admin_signingInHeading => 'Signing in';
+  String get admin_signingInHeading => 'Sign-ups and sign-in';
 
   @override
   String get admin_status_ACTIVE => 'Active';
@@ -868,6 +903,42 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get admin_status_unknown => 'Unknown status';
+
+  @override
+  String get admin_tile_backup => 'Last backup';
+
+  @override
+  String get admin_tile_checking => 'Checking…';
+
+  @override
+  String get admin_tile_health => 'Health';
+
+  @override
+  String get admin_tile_healthy => 'Healthy';
+
+  @override
+  String admin_tile_lookAt_many(String count) {
+    return '$count things to look at';
+  }
+
+  @override
+  String get admin_tile_lookAt_one => '1 thing to look at';
+
+  @override
+  String get admin_tile_noBackup => 'No backup yet';
+
+  @override
+  String get admin_tile_unknown => 'Couldn\'t check';
+
+  @override
+  String admin_tile_version(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String admin_tiles_today(String time) {
+    return 'Today, $time';
+  }
 
   @override
   String get admin_timeZone_choose => 'Choose a time zone';
@@ -899,9 +970,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get admin_timeZone_search => 'Search time zones';
-
-  @override
-  String get admin_title => 'Administration';
 
   @override
   String get admin_useLatest => 'Take the latest';
@@ -10744,30 +10812,40 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get household_baseCurrency => 'Base currency';
+  String get household_baseCurrency => 'Main currency';
 
   @override
-  String get household_baseCurrencyHint =>
-      'Totals are shown in this currency unless a member chooses another in their preferences.';
+  String get household_baseCurrencyFieldHint =>
+      'Totals use it. Accounts can still be in other currencies.';
 
   @override
-  String get household_detailsHeading => 'Details';
+  String household_baseCurrencyHint(String currency) {
+    return '$currency. Totals use it.';
+  }
 
   @override
-  String get household_lede =>
-      'The household is the shared pot of money everyone here sees. This instance holds one.';
+  String get household_change => 'Change';
 
   @override
-  String get household_name => 'Household name';
+  String get household_detailsHeading => 'Household';
+
+  @override
+  String get household_name => 'Name';
 
   @override
   String get household_ownerOnlyEdit => 'Only an owner can change these.';
 
   @override
-  String get household_saved => 'Household saved.';
+  String get household_rename => 'Rename';
 
   @override
-  String get household_title => 'Household';
+  String get household_roles_heading => 'Who can do what';
+
+  @override
+  String get household_rulesLink => 'Rules for new rows';
+
+  @override
+  String get household_saved => 'Household saved.';
 
   @override
   String get import_account => 'Account';
@@ -11945,6 +12023,44 @@ class AppLocalizationsEn extends AppLocalizations {
   String get join_unusableTitle => 'This invitation cannot be used';
 
   @override
+  String get jump_actions => 'Do';
+
+  @override
+  String get jump_bill => 'Add a bill';
+
+  @override
+  String get jump_checkIn => 'Start check-in';
+
+  @override
+  String get jump_envelope => 'New envelope';
+
+  @override
+  String get jump_label => 'Search or jump to';
+
+  @override
+  String get jump_move => 'Move money';
+
+  @override
+  String get jump_none => 'Nothing matches.';
+
+  @override
+  String get jump_open => 'Search or jump to…';
+
+  @override
+  String get jump_payCard => 'Pay a card';
+
+  @override
+  String jump_payeeHint(String payee) {
+    return 'Transactions from $payee';
+  }
+
+  @override
+  String get jump_payees => 'Payees';
+
+  @override
+  String get jump_places => 'Jump to';
+
+  @override
   String get login_deviceLabel => 'Name for this phone';
 
   @override
@@ -11955,12 +12071,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get login_email => 'Email address';
 
   @override
-  String get login_heading => 'Your account';
-
-  @override
-  String get login_lede => 'Welcome back. Sign in to see your household\'s budget.';
-
-  @override
   String get login_notice_created => 'Your account is ready. Sign in to continue.';
 
   @override
@@ -11968,6 +12078,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get login_notice_joined => 'You have joined the household. Sign in to continue.';
+
+  @override
+  String get login_notice_password => 'Password changed. Sign in again with the new one.';
 
   @override
   String get login_password => 'Password';
@@ -11988,17 +12101,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get login_signingIn => 'Signing in…';
 
   @override
-  String get login_title => 'Sign in';
+  String members_count_many(String count) {
+    return '$count people';
+  }
 
   @override
-  String get members_heading => 'Members';
+  String get members_count_one => '1 person';
+
+  @override
+  String get members_heading => 'People';
 
   @override
   String get members_invite => 'Invite someone';
 
   @override
   String members_joined(String date) {
-    return 'Joined $date';
+    return 'joined $date';
   }
 
   @override
@@ -12030,8 +12148,26 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String members_seesBoth(String currency, String language) {
+    return 'Sees $currency, in $language';
+  }
+
+  @override
+  String members_seesCurrency(String currency) {
+    return 'Sees $currency';
+  }
+
+  @override
+  String members_seesLanguage(String language) {
+    return 'Sees it in $language';
+  }
+
+  @override
   String get members_soleOwner =>
       'You are the only owner. Make someone else an owner before you can leave.';
+
+  @override
+  String get members_you => '(you)';
 
   @override
   String moneyFlow_from(String account) {
@@ -12691,6 +12827,45 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pairing_title => 'Pair this with the other half of a transfer';
+
+  @override
+  String get password_current => 'Current password';
+
+  @override
+  String get password_new => 'New password';
+
+  @override
+  String get password_save => 'Change password';
+
+  @override
+  String get password_saving => 'Changing password…';
+
+  @override
+  String get password_signsOut => 'Changing it signs you out everywhere, here too.';
+
+  @override
+  String get place_accounts => 'Accounts';
+
+  @override
+  String get place_budget => 'Budget';
+
+  @override
+  String get place_checkIn => 'Check-in';
+
+  @override
+  String get place_home => 'Home';
+
+  @override
+  String get place_needsYou => 'Needs you';
+
+  @override
+  String get place_plans => 'Plans';
+
+  @override
+  String get place_settings => 'Settings';
+
+  @override
+  String get place_transactions => 'Transactions';
 
   @override
   String planLink_alreadyLogged(String amount, String date) {
@@ -13673,6 +13848,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planner_viewer => 'You can look, not change.';
 
   @override
+  String get preferences_about_heading => 'About';
+
+  @override
+  String get preferences_back => 'Back to Preferences';
+
+  @override
+  String get preferences_calendar => 'Calendar feed';
+
+  @override
+  String get preferences_calendarHint => 'Bills and paydays in your own calendar app.';
+
+  @override
   String get preferences_cardReminders => 'Card reminders';
 
   @override
@@ -13687,8 +13874,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get preferences_currency => 'Show amounts in';
 
   @override
-  String get preferences_currencyHint =>
-      'Each account keeps its own currency; this is the one totals are shown in for you.';
+  String preferences_currencyHint(String currency) {
+    return 'Your household uses $currency.';
+  }
+
+  @override
+  String get preferences_devices => 'Signed-in devices';
+
+  @override
+  String get preferences_devicesOnlyThis => 'Only this browser';
+
+  @override
+  String get preferences_devicesReview => 'Review';
+
+  @override
+  String preferences_devicesSummary_many(String count) {
+    return 'This browser and $count more';
+  }
+
+  @override
+  String get preferences_devicesSummary_one => 'This browser and 1 more';
+
+  @override
+  String preferences_devicesSummaryPhone_many(String count) {
+    return 'This phone and $count more';
+  }
+
+  @override
+  String get preferences_devicesSummaryPhone_none => 'Only this phone';
+
+  @override
+  String get preferences_devicesSummaryPhone_one => 'This phone and 1 more';
 
   @override
   String get preferences_followDevice => 'Follow this device';
@@ -13699,21 +13915,34 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get preferences_heading => 'Display';
+  String preferences_lede(String name) {
+    return 'Just for you, $name. Others in your household choose their own.';
+  }
 
   @override
-  String get preferences_lede => 'Yours alone. They change what you see, never what is recorded.';
+  String get preferences_locale => 'Language';
 
   @override
-  String get preferences_locale => 'Language and number format';
-
-  @override
-  String get preferences_localeHint =>
-      'Text uses this language where translated, English otherwise. Dates and numbers follow it.';
+  String get preferences_localeHint => 'Dates and numbers follow it.';
 
   @override
   String get preferences_localeHintPhone =>
       'Saved with your membership. This app is English-only for now, whatever you choose.';
+
+  @override
+  String get preferences_look_heading => 'Look and language';
+
+  @override
+  String get preferences_password => 'Password';
+
+  @override
+  String get preferences_passwordChange => 'Change';
+
+  @override
+  String get preferences_privacy_heading => 'Privacy and sign-in';
+
+  @override
+  String get preferences_reminders_heading => 'Reminders and calendars';
 
   @override
   String get preferences_saved => 'Preferences saved.';
@@ -13726,26 +13955,36 @@ class AppLocalizationsEn extends AppLocalizations {
       'Sent by your Budget Owl server to your own ntfy or a webhook, once you set it up.';
 
   @override
+  String get preferences_signOut => 'Sign out';
+
+  @override
+  String get preferences_signOutHint => 'On this device only.';
+
+  @override
   String get preferences_theme => 'Theme';
 
   @override
-  String get preferences_themeDark => 'Dark';
+  String get preferences_theme_dark => 'Dark';
 
   @override
-  String get preferences_themeHeading => 'Appearance';
+  String get preferences_theme_light => 'Light';
 
   @override
-  String get preferences_themeHint =>
-      'Automatic follows this phone. Your choice stays on this phone, never sent to your server.';
+  String get preferences_theme_system => 'Match device';
 
   @override
-  String get preferences_themeLight => 'Light';
+  String get preferences_themeHint => 'Dark is easier at night.';
 
   @override
-  String get preferences_themeSystem => 'Automatic';
+  String preferences_version(String version) {
+    return 'Budget Owl $version';
+  }
 
   @override
-  String get preferences_title => 'Your preferences';
+  String get preferences_yourData => 'Your data';
+
+  @override
+  String get preferences_yourDataHint => 'Stored on your server only.';
 
   @override
   String get privacy_hidden => 'Budget Owl is hidden while the app is in the background.';
@@ -13768,16 +14007,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get role_MEMBER_description => 'can see and change the household\'s money';
 
   @override
+  String get role_MEMBER_fact => 'Add, change and pay.';
+
+  @override
   String get role_OWNER => 'Owner';
 
   @override
   String get role_OWNER_description => 'everything, including inviting and removing people';
 
   @override
+  String get role_OWNER_fact => 'Everything, plus people.';
+
+  @override
   String get role_VIEWER => 'Viewer';
 
   @override
   String get role_VIEWER_description => 'can see the household\'s money, but not change it';
+
+  @override
+  String get role_VIEWER_fact => 'Sees it all, changes nothing.';
 
   @override
   String get rules_add => 'Add a rule';
@@ -14000,20 +14248,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rules_updated => 'Rule saved.';
 
   @override
-  String get setup_accountHeading => 'Your account';
+  String get settings_title => 'Settings';
 
   @override
-  String get setup_baseCurrency => 'Base currency';
+  String get setup_back => 'Back';
+
+  @override
+  String get setup_baseCurrency => 'Main currency';
 
   @override
   String get setup_baseCurrencyHint =>
-      'The currency totals are shown in by default. Each member can choose to see another.';
+      'Totals use this. Accounts can still be in other currencies.';
 
   @override
-  String get setup_create => 'Create account';
+  String get setup_continue => 'Continue';
 
   @override
-  String get setup_creating => 'Creating account…';
+  String get setup_create => 'Create my household';
+
+  @override
+  String get setup_creating => 'Creating your household…';
 
   @override
   String get setup_email => 'Email address';
@@ -14022,7 +14276,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get setup_householdName => 'Household name';
 
   @override
-  String get setup_lede =>
+  String get setup_ledePhone =>
       'This instance is new. Create the first account — it becomes the owner of your household.';
 
   @override
@@ -14041,11 +14295,119 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get setup_title => 'Set up Budget Owl';
+  String setup_step(String step, String total) {
+    return 'Step $step of $total';
+  }
+
+  @override
+  String get setup_step1 => 'Let\'s get you set up';
+
+  @override
+  String get setup_step2 => 'Name your household';
+
+  @override
+  String get setup_step2Lede => 'The people you budget with. You can invite them next.';
+
+  @override
+  String get setup_step3 => 'Ready when you are';
+
+  @override
+  String get setup_titlePhone => 'Set up Budget Owl';
+
+  @override
+  String get setup_youOwn => 'You\'ll be its owner and this server\'s admin.';
+
+  @override
+  String get shell_addSpending => 'Add spending';
+
+  @override
+  String shell_checkInDue(String day) {
+    return 'Due $day';
+  }
+
+  @override
+  String get shell_close => 'Close menu';
+
+  @override
+  String get shell_everyWeek => 'Every week';
+
+  @override
+  String get shell_lookDark => 'Dark look';
+
+  @override
+  String get shell_lookLight => 'Light look';
+
+  @override
+  String shell_memberMenu(String name, String household) {
+    return '$name, $household';
+  }
+
+  @override
+  String shell_needsYouCount(String count) {
+    return 'Needs you, $count';
+  }
+
+  @override
+  String get shell_places => 'Places';
+
+  @override
+  String shell_tabs(String place) {
+    return '$place pages';
+  }
+
+  @override
+  String get signIn_footer => 'Your data stays on this server.';
+
+  @override
+  String get signIn_welcome => 'Welcome back';
+
+  @override
+  String signIn_where(String host) {
+    return 'Sign in to Budget Owl on $host';
+  }
 
   @override
   String get signOut_incomplete =>
       'This phone couldn\'t finish signing out. Try again, or remove Budget Owl from the phone.';
+
+  @override
+  String get tab_accounts => 'Accounts';
+
+  @override
+  String get tab_admin => 'Admin';
+
+  @override
+  String get tab_assets => 'Things you own';
+
+  @override
+  String get tab_banks => 'Banks';
+
+  @override
+  String get tab_bills => 'Bills & income';
+
+  @override
+  String get tab_debtPlan => 'Debt plan';
+
+  @override
+  String get tab_goals => 'Goals';
+
+  @override
+  String get tab_household => 'Household';
+
+  @override
+  String get tab_insights => 'Insights';
+
+  @override
+  String get tab_netWorth => 'Net worth';
+
+  @override
+  String get tab_planner => 'What if…';
+
+  @override
+  String get tab_preferences => 'Preferences';
+
+  @override
+  String get tab_thisMonth => 'This month';
 
   @override
   String tags_count(String count) {
@@ -14327,6 +14689,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get title_bills => 'Budget';
 
   @override
+  String get title_calendar => 'Calendar feed';
+
+  @override
   String get title_card => 'Card';
 
   @override
@@ -14373,6 +14738,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get title_netWorth => 'Net worth';
+
+  @override
+  String get title_notifications => 'Notifications';
 
   @override
   String get title_planner => 'Planner';

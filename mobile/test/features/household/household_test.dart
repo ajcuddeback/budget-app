@@ -27,15 +27,17 @@ void main() {
     testWidgets('sees the household, every member and every control but their own', (tester) async {
       final (server, _) = await openHousehold(tester);
 
-      expect(find.text('Rivera Household'), findsOneWidget);
+      expect(find.text('Rivera Household · USD'), findsOneWidget);
       expect(find.text('Invite someone'), findsOneWidget);
-      expect(find.text('Save'), findsOneWidget);
-      for (final name in ['Ada', 'Grace', 'Alan']) {
+      expect(find.widgetWithText(OutlinedButton, 'Rename'), findsOneWidget);
+      expect(find.widgetWithText(OutlinedButton, 'Change'), findsOneWidget);
+      expect(find.text('Ada (you)'), findsOneWidget);
+      for (final name in ['Grace', 'Alan']) {
         expect(find.text(name), findsOneWidget);
       }
-      expect(find.text('You'), findsOneWidget);
-      // Grace and Alan each get a role picker and Remove; Ada, the only owner, gets neither.
-      expect(find.byType(DropdownButton<Role>), findsNWidgets(2));
+      expect(find.text('3 people'), findsOneWidget);
+      // Grace and Alan each get a role menu and Remove; Ada, the only owner, gets neither.
+      expect(find.byType(PopupMenuButton<Role>), findsNWidgets(2));
       expect(find.widgetWithText(OutlinedButton, 'Remove'), findsNWidgets(2));
       expect(find.widgetWithText(OutlinedButton, 'Leave'), findsNothing);
       expect(
@@ -57,11 +59,10 @@ void main() {
         then: 'renamed',
       );
 
-      await tester.enterText(find.widgetWithText(TextFormField, 'Household name'), 'x');
-      await tester.enterText(
-        find.widgetWithText(TextFormField, 'Household name'),
-        body['name']! as String,
-      );
+      // Rename and Change open the same form: name and main currency, sent together.
+      await tapVisible(tester, find.widgetWithText(OutlinedButton, 'Rename'));
+      await tester.enterText(find.widgetWithText(TextFormField, 'Name'), 'x');
+      await tester.enterText(find.widgetWithText(TextFormField, 'Name'), body['name']! as String);
       await pickFromMenu(tester, open: find.text(r'USD · $').last, item: 'EUR · €');
       await tapVisible(tester, find.widgetWithText(FilledButton, 'Save'));
 
@@ -78,7 +79,8 @@ void main() {
     testWidgets('a blank name is refused before anything is sent', (tester) async {
       final (server, _) = await openHousehold(tester);
 
-      await tester.enterText(find.widgetWithText(TextFormField, 'Household name'), '   ');
+      await tapVisible(tester, find.widgetWithText(OutlinedButton, 'Rename'));
+      await tester.enterText(find.widgetWithText(TextFormField, 'Name'), '   ');
       await tapVisible(tester, find.widgetWithText(FilledButton, 'Save'));
 
       expect(find.text('This field is required.'), findsOneWidget);
@@ -88,7 +90,7 @@ void main() {
     testWidgets('changes a role by choosing it, sending only the role', (tester) async {
       final (server, _) = await openHousehold(tester);
 
-      await tapVisible(tester, find.byType(DropdownButton<Role>).first);
+      await tapVisible(tester, find.byType(PopupMenuButton<Role>).first);
       await tapVisible(tester, find.text('Owner').last);
 
       expect(writes(server), ['PATCH /api/households/current/members/mem-grace']);
@@ -318,7 +320,9 @@ void main() {
       expect(find.text('Invite someone'), findsNothing);
       expect(find.text('Save'), findsNothing);
       expect(find.byType(TextFormField), findsNothing);
-      expect(find.byType(DropdownButton<Role>), findsNothing);
+      expect(find.byType(PopupMenuButton<Role>), findsNothing);
+      expect(find.text('Rename'), findsNothing);
+      expect(find.text('Change'), findsNothing);
       expect(find.text('Remove'), findsNothing);
       expect(find.widgetWithText(OutlinedButton, 'Leave'), findsOneWidget);
       expect(writes(server), isEmpty);
@@ -352,9 +356,9 @@ void main() {
     ) async {
       // Grace's phone read the household while she was an owner; she was demoted since.
       final (server, _) = await openHousehold(tester, state: 'grace-demoted', who: 'member');
-      expect(find.byType(DropdownButton<Role>), findsNWidgets(2));
+      expect(find.byType(PopupMenuButton<Role>), findsNWidgets(2));
 
-      await tapVisible(tester, find.byType(DropdownButton<Role>).last);
+      await tapVisible(tester, find.byType(PopupMenuButton<Role>).last);
       await tapVisible(tester, find.text('Member').last);
 
       expect(writes(server), ['PATCH /api/households/current/members/mem-alan']);
@@ -393,7 +397,7 @@ void main() {
       expect(find.textContaining('Changes are off until the server confirms'), findsOneWidget);
       expect(find.text("You're offline — this needs a connection"), findsNothing);
       expect(
-        tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Save')).onPressed,
+        tester.widget<OutlinedButton>(find.widgetWithText(OutlinedButton, 'Rename')).onPressed,
         isNull,
       );
       final refused = await tester.runAsync(
@@ -415,10 +419,12 @@ void main() {
       await settle(tester);
 
       expect(find.text("You're offline — this needs a connection"), findsOneWidget);
-      expect(
-        tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Save')).onPressed,
-        isNull,
-      );
+      for (final edit in ['Rename', 'Change']) {
+        expect(
+          tester.widget<OutlinedButton>(find.widgetWithText(OutlinedButton, edit)).onPressed,
+          isNull,
+        );
+      }
       expect(
         tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Invite someone')).onPressed,
         isNull,
@@ -428,10 +434,10 @@ void main() {
       )) {
         expect(remove.onPressed, isNull);
       }
-      for (final picker in tester.widgetList<DropdownButton<Role>>(
-        find.byType(DropdownButton<Role>),
+      for (final picker in tester.widgetList<PopupMenuButton<Role>>(
+        find.byType(PopupMenuButton<Role>),
       )) {
-        expect(picker.onChanged, isNull);
+        expect(picker.enabled, isFalse);
       }
 
       // The writer refuses on its own as well: the disabled control is not the only guard.

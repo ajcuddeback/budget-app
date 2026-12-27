@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 
 import '../../support/fixture_server.dart';
 import '../../support/harness.dart';
+import '../household/helpers.dart' show featureSwitch;
 
 /// Admin → Bank connections on the phone (#158, ADR-0077): the same switch as the web's, saying
 /// what the server would ask and where the key comes from, and offering no switch without a key.
@@ -52,7 +52,7 @@ void main() {
   ) async {
     await open(tester, settings(enabled: false));
 
-    await revealIn(tester, find.text('Turn on bank connections'));
+    await revealIn(tester, featureSwitch('Bank connections'));
     expect(find.text('Bank connections'), findsWidgets);
     expect(find.text('Off. This server asks no bank for anything.'), findsOneWidget);
     expect(
@@ -69,12 +69,12 @@ void main() {
     final answer = settings(enabled: false);
     final (_, sent) = await open(tester, answer);
 
-    await tapVisible(tester, find.widgetWithText(FilledButton, 'Turn on bank connections'));
+    await tapVisible(tester, featureSwitch('Bank connections'));
 
     expect(sent, [
       {'bankConnectionsEnabled': true, 'version': answer['version']},
     ]);
-    await revealIn(tester, find.text('Turn off bank connections'));
+    await revealIn(tester, featureSwitch('Bank connections'));
     expect(
       find.text('Bank connections are on. Owners link banks on the Banks page.'),
       findsOneWidget,
@@ -86,12 +86,12 @@ void main() {
     final (_, sent) = await open(tester, answer);
 
     await revealIn(tester, find.textContaining('Connections and synced transactions stay'));
-    await tapVisible(tester, find.widgetWithText(OutlinedButton, 'Turn off bank connections'));
+    await tapVisible(tester, featureSwitch('Bank connections'));
 
     expect(sent, [
       {'bankConnectionsEnabled': false, 'version': answer['version']},
     ]);
-    await revealIn(tester, find.text('Turn on bank connections'));
+    await revealIn(tester, featureSwitch('Bank connections'));
     expect(
       find.text('Bank connections are off. No bank is asked for anything more.'),
       findsOneWidget,
@@ -105,7 +105,7 @@ void main() {
     // Bank connections come after notifications, which need the same key and say the same.
     await revealIn(tester, find.text(why).last);
     expect(find.text(why), findsNWidgets(2));
-    expect(find.text('Turn on bank connections'), findsNothing);
+    expect(featureSwitch('Bank connections'), findsNothing);
   });
 
   testWidgets('explains a refusal and shows what the server now says', (tester) async {
@@ -115,7 +115,7 @@ void main() {
       onPatch: (status: 422, body: {'code': 'bank-connections-no-key'}),
     );
 
-    await tapVisible(tester, find.widgetWithText(FilledButton, 'Turn on bank connections'));
+    await tapVisible(tester, featureSwitch('Bank connections'));
 
     expect(sent, hasLength(1));
     await revealIn(tester, find.textContaining('Bank connections need the server’s key first.'));
@@ -143,7 +143,6 @@ void main() {
     }..remove('bankConnectionsEnabled');
     await open(tester, old);
 
-    expect(find.text('Turn on bank connections'), findsNothing);
-    expect(find.text('Turn off bank connections'), findsNothing);
+    expect(featureSwitch('Bank connections'), findsNothing);
   });
 }

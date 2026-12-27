@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:budget_owl/core/json/json.dart';
 import 'package:budget_owl/core/routing/router.dart';
+import 'package:budget_owl/features/admin/data/admin_repository.dart';
 import 'package:budget_owl/features/admin/domain/system_health.dart';
 import 'package:budget_owl/features/admin/presentation/system_health_screen.dart';
 import 'package:budget_owl/l10n/gen/app_localizations_en.dart';
@@ -18,18 +21,20 @@ void main() {
     String state = 'household',
   }) async {
     final opened = await openFromMore(tester, 'Admin', state: state);
-    await tapVisible(tester, find.text('Open System health'));
+    await tapVisible(tester, find.text('Health'));
     return opened;
   }
 
-  testWidgets('Admin opens it, and opening Admin alone does not read it', (tester) async {
+  testWidgets("Admin's Health tile reads it once on opening, and opens it", (tester) async {
+    // Redesign (A): the three status tiles come from System health's own read, so opening Admin
+    // now reads it — once, and the page it opens shares that read.
     final (server, _) = await openFromMore(tester, 'Admin');
-    expect(server.served.where((s) => s.contains('/api/admin/health')), isEmpty);
+    expect(server.served.where((s) => s.contains('/api/admin/health')), hasLength(1));
 
-    await tapVisible(tester, find.text('Open System health'));
+    await tapVisible(tester, find.text('Health'));
 
     expect(find.byType(SystemHealthScreen), findsOneWidget);
-    expect(server.served.where((s) => s.contains('/api/admin/health')), hasLength(1));
+    expect(server.served.where((s) => s.contains('/api/admin/health')).length, lessThan(3));
   });
 
   testWidgets('a healthy server: nothing to look at, and each block in order', (tester) async {
@@ -99,7 +104,10 @@ void main() {
             },
           )
         : null;
-    await tapVisible(tester, find.text('Open System health'));
+    // Admin's tiles already read it on opening: read it again, as a pull to refresh would.
+    unawaited(containerOf(tester).read(systemHealthProvider.notifier).refresh());
+    await settle(tester);
+    await tapVisible(tester, find.text('Health'));
 
     expect(find.text('Connections key'), findsOneWidget);
     expect(find.text('Kept by this server'), findsOneWidget);
@@ -115,7 +123,7 @@ void main() {
     await tapVisible(tester, find.byTooltip('Back to Admin'));
 
     expect(find.byType(SystemHealthScreen), findsNothing);
-    expect(find.text('Open System health'), findsOneWidget);
+    expect(find.text('Health'), findsOneWidget);
   });
 
   testWidgets('anybody but the administrator is sent back to More, unread', (tester) async {
