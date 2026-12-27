@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { ChipComponent } from '../../../shared/components/chip.component';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { MessageKey, MessageParams } from '../../../core/i18n/messages';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
@@ -22,7 +23,7 @@ interface Said {
  */
 @Component({
   selector: 'app-goals-debt-card',
-  imports: [RouterLink, TranslatePipe],
+  imports: [ChipComponent, RouterLink, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (goals().length === 0) {
@@ -35,7 +36,7 @@ interface Said {
               <span class="row-head">
                 <span class="row-title" dir="auto">{{ goal.name }}</span>
                 @if (goal.reached) {
-                  <span class="chip chip-positive">✓ {{ 'home.goalsDebt.reached' | t }}</span>
+                  <app-chip tone="positive" icon="check">{{ 'home.goalsDebt.reached' | t }}</app-chip>
                 }
               </span>
               <span class="row-sub">{{ line(goal) }}</span>
@@ -90,15 +91,6 @@ interface Said {
     }
     .row {
       padding-block: var(--space-3);
-    }
-    .chip {
-      padding-inline: var(--chip-pad-x);
-      border-radius: var(--radius-pill);
-      font-size: var(--text-small);
-    }
-    .chip-positive {
-      background: var(--positive-soft);
-      color: var(--positive);
     }
     .bar {
       display: block;

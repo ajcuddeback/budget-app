@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { MoneyPipe } from '../../../core/i18n/format.pipes';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
+import { JarComponent } from '../../../shared/components/jar.component';
 import { amountFraction } from '../../../core/money';
 import { isNegative } from '../../bills/data/bills.models';
 import { Envelope, EnvelopePage } from '../../envelopes/data/envelope.models';
@@ -15,7 +16,7 @@ const MOST = 4;
  */
 @Component({
   selector: 'app-envelopes-card',
-  imports: [MoneyPipe, TranslatePipe],
+  imports: [JarComponent, MoneyPipe, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (lowest().length === 0) {
@@ -24,9 +25,7 @@ const MOST = 4;
       <ul class="jars">
         @for (envelope of lowest(); track envelope.id) {
           <li class="jar-tile">
-            <span class="jar" aria-hidden="true">
-              <span class="jar-fill" [style.block-size.%]="envelope.fill"></span>
-            </span>
+            <app-jar size="sm" [remaining]="envelope.remaining" [amount]="envelope.amount" />
             <span class="name" dir="auto">{{ envelope.name }}</span>
             @if (envelope.overBy; as overBy) {
               <span class="figure is-over">
@@ -63,21 +62,6 @@ const MOST = 4;
       gap: var(--space-1);
       text-align: center;
     }
-    .jar {
-      position: relative;
-      display: block;
-      inline-size: var(--jar-sm-w);
-      block-size: var(--jar-sm-h);
-      overflow: hidden;
-      border-radius: var(--radius-md);
-      background: var(--bar-track);
-    }
-    .jar-fill {
-      position: absolute;
-      inset-inline: 0;
-      inset-block-end: 0;
-      background: var(--jar-fill);
-    }
     .name {
       font-weight: var(--weight-medium);
       overflow-wrap: anywhere;
@@ -108,10 +92,9 @@ export class EnvelopesCardComponent {
           a.envelope.name.localeCompare(b.envelope.name),
       )
       .slice(0, MOST)
-      .map(({ envelope, share }) => ({
+      .map(({ envelope }) => ({
         ...envelope,
         overBy: overBy(envelope),
-        fill: Math.round(Math.min(1, Math.max(0, share ?? 0)) * 100),
       })),
   );
 }

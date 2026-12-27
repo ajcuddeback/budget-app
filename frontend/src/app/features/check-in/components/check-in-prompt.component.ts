@@ -4,6 +4,7 @@ import { firstValueFrom } from 'rxjs';
 import { AuthService } from '../../../core/auth.service';
 import { MessageKey } from '../../../core/i18n/messages';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
+import { IconComponent } from '../../../shared/components/icon.component';
 import { Week } from '../data/check-in.models';
 import { CheckInService } from '../data/check-in.service';
 import { Said } from '../data/check-in-text';
@@ -21,12 +22,12 @@ import { StatementNamesService } from '../../bills/data/statement-names';
  */
 @Component({
   selector: 'app-check-in-prompt',
-  imports: [RouterLink, TranslatePipe],
+  imports: [IconComponent, RouterLink, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (shown(); as week) {
       <aside class="check-in-line" [attr.aria-label]="'checkIn.prompt.label' | t">
-        <span class="icon" aria-hidden="true">✓</span>
+        <span class="icon"><app-icon name="check-cal" /></span>
         <div class="text">
           <p class="title">
             {{ (week.status === 'COMPLETED' ? 'home.checkIn.titleDone' : 'home.checkIn.title') | t }}

@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
+import { AvatarComponent } from '../../../shared/components/avatar.component';
+import { ChipComponent } from '../../../shared/components/chip.component';
 import { InboxAction, InboxItemComponent } from '../../../shared/components/inbox-item.component';
 import { KeptByHand, keptKey } from '../data/kept-by-hand';
 
@@ -15,7 +17,7 @@ export interface KeptAnswer {
  */
 @Component({
   selector: 'app-kept-by-hand-list',
-  imports: [InboxItemComponent, TranslatePipe],
+  imports: [AvatarComponent, ChipComponent, InboxItemComponent, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ul class="inbox">
@@ -30,9 +32,16 @@ export interface KeptAnswer {
         [busy]="busy()"
         (acted)="answered.emit({ item, paid: $event === 'paid' })"
       >
-        <p class="chip chip-by-hand small" dir="auto">
+        <app-avatar
+          inboxLead
+          source="hand"
+          [name]="item.bill.name"
+          [category]="item.bill.categoryName"
+          [parentCategory]="item.bill.categoryParentName"
+        />
+        <app-chip class="kept-chip" tone="by-hand" icon="pencil">
           {{ 'needsYou.kept.chip' | t: { bill: item.bill.name } }}
-        </p>
+        </app-chip>
       </li>
       }
     </ul>
@@ -43,13 +52,10 @@ export interface KeptAnswer {
       padding: 0;
       list-style: none;
     }
-    .chip {
+    /* Above the question, as the design shows it; projected into the item's own column. */
+    .kept-chip {
+      order: -1;
       align-self: flex-start;
-      margin: 0;
-      padding-inline: var(--chip-pad-x);
-      border-radius: var(--radius-pill);
-      background: var(--by-hand-soft);
-      color: var(--by-hand);
     }
   `,
 })

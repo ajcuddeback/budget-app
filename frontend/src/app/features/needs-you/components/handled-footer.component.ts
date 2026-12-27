@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { currentDate } from '../../../core/period';
+import { IconComponent } from '../../../shared/components/icon.component';
 
 /**
  * "Everything else is handled." (recommendation 3), with the last bank check and, once the server
@@ -9,11 +10,11 @@ import { currentDate } from '../../../core/period';
  */
 @Component({
   selector: 'app-handled-footer',
-  imports: [TranslatePipe],
+  imports: [IconComponent, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="handled" [class.short]="short()">
-      <span class="tick" aria-hidden="true">✓</span>
+      <span class="tick"><app-icon name="check" /></span>
       <div>
         <p class="handled-title">{{ 'needsYou.handled' | t }}</p>
         @if (checked(); as said) {
@@ -52,7 +53,6 @@ import { currentDate } from '../../../core/period';
       border-radius: var(--radius-pill);
       background: var(--positive-soft);
       color: var(--positive);
-      font-weight: var(--weight-bold);
     }
   `,
 })

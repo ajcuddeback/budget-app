@@ -10,13 +10,6 @@
   max-inline-size: var(--content-max);
 }
 
-.hero {
-  padding: var(--space-8);
-  border-radius: var(--radius-xl);
-  background: var(--surface);
-  box-shadow: var(--shadow-2), var(--ring-card);
-}
-
 .setup-line {
   display: flex;
   flex-wrap: wrap;
@@ -48,12 +41,6 @@
   font-size: var(--text-small);
   font-weight: var(--weight-bold);
   font-variant-numeric: var(--numeric);
-}
-
-@media (max-width: 47.99rem) {
-  .hero {
-    padding: var(--space-5);
-  }
 }
 
 @media (min-width: 48rem) {

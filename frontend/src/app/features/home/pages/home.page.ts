@@ -42,6 +42,7 @@ import { AccountsCardComponent } from '../components/accounts-card.component';
 import { COMING_UP_DAYS, ComingUpCardComponent } from '../components/coming-up-card.component';
 import { EnvelopesCardComponent } from '../components/envelopes-card.component';
 import { GoalsDebtCardComponent } from '../components/goals-debt-card.component';
+import { HeroComponent } from '../../../shared/components/hero.component';
 import { HomeHeroComponent } from '../components/hero.component';
 import { CardState, HomeCardComponent } from '../components/home-card.component';
 import { MatchedLineComponent } from '../components/matched-line.component';
@@ -69,6 +70,7 @@ const NEEDS_YOU_ON_HOME = 3;
     EnvelopesCardComponent,
     GoalsDebtCardComponent,
     HandledFooterComponent,
+    HeroComponent,
     HomeCardComponent,
     HomeHeroComponent,
     HomeWelcomeComponent,

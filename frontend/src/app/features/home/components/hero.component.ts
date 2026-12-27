@@ -5,6 +5,7 @@ import { MoneyPipe } from '../../../core/i18n/format.pipes';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { sameAmount } from '../../../core/money';
 import { HelpToggleComponent } from '../../../shared/components/help-toggle.component';
+import { IconComponent } from '../../../shared/components/icon.component';
 import { PeriodSummary } from '../../bills/data/bills.models';
 import { CardState } from './home-card.component';
 import { HeroCase, daysLeft, greetingKey, heroCase, nothingPlanned } from '../data/hero';
@@ -24,7 +25,7 @@ const MARK = '\u0000';
  */
 @Component({
   selector: 'app-home-hero',
-  imports: [HelpToggleComponent, MoneyPipe, RouterLink, TranslatePipe],
+  imports: [HelpToggleComponent, IconComponent, MoneyPipe, RouterLink, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <p class="greeting">{{ greeting() }}</p>
@@ -45,7 +46,7 @@ const MARK = '\u0000';
           @let said = sentence();
           <h1 class="sentence" [class]="'is-' + kind()">
             @if (kind() === 'over') {
-              <span class="alert-mark" aria-hidden="true">!</span>
+              <app-icon class="alert-mark" name="alert" />
             }
             {{ said.before }}
             @if (said.amount) {
@@ -126,8 +127,7 @@ const MARK = '\u0000';
       color: var(--negative);
     }
     .alert-mark {
-      font-family: var(--font-body);
-      font-weight: var(--weight-bold);
+      vertical-align: middle;
     }
     .sentence-shape {
       block-size: calc(var(--text-hero-sentence) * 2.4);

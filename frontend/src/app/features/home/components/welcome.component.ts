@@ -2,6 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { RouterLink } from '@angular/router';
 import { MessageKey } from '../../../core/i18n/messages';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
+import { ChipComponent } from '../../../shared/components/chip.component';
+import { IconComponent } from '../../../shared/components/icon.component';
 
 /** Which of the three set-up steps are done, each from its own read being non-empty. */
 export interface SetupSteps {
@@ -30,7 +32,7 @@ interface Step {
  */
 @Component({
   selector: 'app-home-welcome',
-  imports: [RouterLink, TranslatePipe],
+  imports: [ChipComponent, IconComponent, RouterLink, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="card welcome" aria-labelledby="home-welcome">
@@ -46,12 +48,18 @@ interface Step {
       <ol class="steps">
         @for (step of list(); track step.number) {
           <li class="card step" [class.done]="step.done">
-            <span class="number" aria-hidden="true">{{ step.done ? '✓' : step.number }}</span>
+            <span class="number" aria-hidden="true">
+              @if (step.done) {
+                <app-icon name="check" />
+              } @else {
+                {{ step.number }}
+              }
+            </span>
             <div class="step-body">
               <h2 class="card-title">{{ step.title | t }}</h2>
               <p class="muted">{{ step.detail | t }}</p>
               @if (step.done) {
-                <p class="chip">{{ 'home.welcome.stepDone' | t }}</p>
+                <app-chip class="lead" tone="positive" icon="check">{{ 'home.welcome.stepDone' | t }}</app-chip>
               } @else {
                 <div class="cluster">
                   @for (link of step.links; track link.label; let first = $first) {
@@ -76,7 +84,7 @@ interface Step {
       </ol>
     }
     <div class="private">
-      <span aria-hidden="true">🔒</span>
+      <app-icon class="lock" name="lock" />
       <div>
         <p>{{ 'home.welcome.private' | t }}</p>
         <p class="small muted">{{ 'home.welcome.privateDetail' | t }}</p>
@@ -138,13 +146,12 @@ interface Step {
       background: var(--positive-soft);
       color: var(--positive);
     }
-    .chip {
+    .lead {
       align-self: flex-start;
-      padding-inline: var(--chip-pad-x);
-      border-radius: var(--radius-pill);
-      background: var(--positive-soft);
-      color: var(--positive);
-      font-size: var(--text-small);
+    }
+    .lock {
+      flex: none;
+      color: var(--brand);
     }
     .private {
       display: flex;

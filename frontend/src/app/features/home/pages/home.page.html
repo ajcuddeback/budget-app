@@ -14,7 +14,7 @@
   <div class="home">
     <app-whats-new-notice />
 
-    <section class="hero">
+    <app-hero owl="calm">
       <app-home-hero
         [summary]="summary.hasValue() ? summary.value() : null"
         [state]="summaryState()"
@@ -25,7 +25,7 @@
         [canWrite]="canWrite()"
         (retry)="summary.reload()"
       />
-    </section>
+    </app-hero>
 
     @if (setup(); as set) {
       <p class="setup-line">

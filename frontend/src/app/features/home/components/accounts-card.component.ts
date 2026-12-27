@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { ChipComponent } from '../../../shared/components/chip.component';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { MoneyPipe } from '../../../core/i18n/format.pipes';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
@@ -19,7 +20,7 @@ const MOST = 6;
  */
 @Component({
   selector: 'app-accounts-card',
-  imports: [MoneyPipe, RouterLink, TranslatePipe],
+  imports: [ChipComponent, MoneyPipe, RouterLink, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (shown().length === 0) {
@@ -35,9 +36,12 @@ const MOST = 6;
                   <span class="digits">•{{ digits }}</span>
                 }
               </span>
-              <span class="chip" [class.bank]="account.bank" [class.hand]="!account.bank">
+              <app-chip
+                [tone]="account.bank ? 'bank' : 'by-hand'"
+                [icon]="account.bank ? 'link' : 'pencil'"
+              >
                 {{ source(account) }}
-              </span>
+              </app-chip>
             </span>
             <span class="amount">
               {{ account.balance | money: account.currency }}
@@ -76,19 +80,6 @@ const MOST = 6;
       font-weight: var(--weight-regular);
       color: var(--ink-3);
       margin-inline-start: var(--space-2);
-    }
-    .chip {
-      padding-inline: var(--chip-pad-x);
-      border-radius: var(--radius-pill);
-      font-size: var(--text-small);
-    }
-    .chip.bank {
-      background: var(--bank-soft);
-      color: var(--bank);
-    }
-    .chip.hand {
-      background: var(--by-hand-soft);
-      color: var(--by-hand);
     }
     .amount {
       font-variant-numeric: var(--numeric);

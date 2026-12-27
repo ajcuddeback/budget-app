@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, signal } f
 import { RouterLink } from '@angular/router';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
+import { IconComponent } from '../../../shared/components/icon.component';
 import { NeedsYouStore } from '../../needs-you/data/needs-you.store';
 
 /**
@@ -12,11 +13,12 @@ import { NeedsYouStore } from '../../needs-you/data/needs-you.store';
  */
 @Component({
   selector: 'app-matched-line',
-  imports: [RouterLink, TranslatePipe],
+  imports: [IconComponent, RouterLink, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (count() > 0) {
       <div class="matched-line" role="status">
+        <app-icon class="owl" name="owl-wink" />
         <div class="text">
           <p class="title">{{ title() }}</p>
           @if (names(); as said) {
@@ -51,6 +53,10 @@ import { NeedsYouStore } from '../../needs-you/data/needs-you.store';
       border-radius: var(--radius-lg);
       background: var(--surface);
       box-shadow: var(--shadow-1), var(--ring-card);
+    }
+    .owl {
+      flex: none;
+      font-size: var(--owl-sm);
     }
     .text {
       flex: 1 1 12rem;

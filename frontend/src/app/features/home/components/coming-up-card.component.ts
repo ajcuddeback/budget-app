@@ -2,6 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { daysBetween, shiftDate } from '../../../core/period';
+import { AvatarComponent } from '../../../shared/components/avatar.component';
+import { ChipComponent } from '../../../shared/components/chip.component';
 import { PayLinkComponent } from '../../../shared/components/pay-link.component';
 import { Bill, IncomeSource } from '../../bills/data/bills.models';
 
@@ -20,6 +22,8 @@ export interface ComingUp {
   overdue: boolean;
   /** The account a paycheck goes into. */
   account: string | null;
+  category: string | null;
+  parentCategory: string | null;
   payAtUrl: string | null;
   payAtHost: string | null;
 }
@@ -39,7 +43,7 @@ interface Row extends ComingUp {
  */
 @Component({
   selector: 'app-coming-up-card',
-  imports: [TranslatePipe, PayLinkComponent],
+  imports: [AvatarComponent, ChipComponent, PayLinkComponent, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (rows().length === 0) {
@@ -48,9 +52,16 @@ interface Row extends ComingUp {
       <ul class="rows">
         @for (row of rows(); track row.key) {
           <li class="row">
-            <span class="icon" [class.pay]="row.kind === 'pay'" aria-hidden="true">
-              {{ row.kind === 'pay' ? '+' : '·' }}
-            </span>
+            @if (row.kind === 'pay') {
+              <app-avatar size="sm" icon="briefcase" [name]="row.name" />
+            } @else {
+              <app-avatar
+                size="sm"
+                [name]="row.name"
+                [category]="row.category"
+                [parentCategory]="row.parentCategory"
+              />
+            }
             <div class="row-main">
               <span class="row-title" dir="auto">{{ row.name }}</span>
               <span class="row-sub">{{ row.meta }}</span>
@@ -62,7 +73,7 @@ interface Row extends ComingUp {
             </div>
             <div class="cluster figure">
               @if (row.overdue) {
-                <span class="tag tag-negative">{{ 'home.comingUp.overdue' | t }}</span>
+                <app-chip tone="negative" icon="alert">{{ 'home.comingUp.overdue' | t }}</app-chip>
               }
               <span class="amount" [class.in]="row.kind === 'pay'">{{ row.shown }}</span>
             </div>
@@ -78,20 +89,6 @@ interface Row extends ComingUp {
     }
     .row-main {
       flex: 1 1 10rem;
-    }
-    .icon {
-      display: inline-grid;
-      place-items: center;
-      flex: none;
-      inline-size: var(--avatar-sm);
-      block-size: var(--avatar-sm);
-      border-radius: var(--radius-sm);
-      background: var(--surface-sunk);
-      color: var(--ink-2);
-    }
-    .icon.pay {
-      background: var(--positive-soft);
-      color: var(--positive);
     }
     .amount {
       font-variant-numeric: var(--numeric);
@@ -156,6 +153,8 @@ export function comingUp(
           currency: bill.currency,
           overdue: occurrence.overdue,
           account: null,
+          category: bill.categoryName,
+          parentCategory: bill.categoryParentName,
           payAtUrl: bill.payAtUrl ?? null,
           payAtHost: bill.payAtHost ?? null,
         });
@@ -174,6 +173,8 @@ export function comingUp(
           currency: paycheck.currency,
           overdue: false,
           account: source.accountName,
+          category: null,
+          parentCategory: null,
           payAtUrl: null,
           payAtHost: null,
         });

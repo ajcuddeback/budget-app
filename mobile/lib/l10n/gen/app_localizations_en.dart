@@ -2438,7 +2438,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bank_answer_SAME => 'Same one';
 
   @override
-  String get bank_answer_SKIP => 'Skip';
+  String get bank_answer_SKIP => 'Skip for good';
 
   @override
   String get bank_answer_after_NEW => 'Keep both';
@@ -3238,6 +3238,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bank_question_recorded => 'You recorded';
+
+  @override
+  String get bank_question_skipAsk => 'Skip this for good?';
+
+  @override
+  String get bank_question_skipConfirm => 'Yes, skip it';
 
   @override
   String get bank_question_skipHint => 'Skip keeps the bank row out for good.';
@@ -10588,6 +10594,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get home_accounts_heading => 'Accounts';
 
   @override
+  String home_allCount(String count) {
+    return 'All $count';
+  }
+
+  @override
   String get home_checkIn_title => 'Weekly check-in · due Sunday';
 
   @override
@@ -10665,11 +10676,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String home_envelopes_all(String count) {
     return 'All envelopes ($count)';
-  }
-
-  @override
-  String home_envelopes_allCount(String count) {
-    return 'All $count';
   }
 
   @override
@@ -12184,6 +12190,44 @@ class AppLocalizationsEn extends AppLocalizations {
   String get join_unusableTitle => 'This invitation cannot be used';
 
   @override
+  String get jump_actions => 'Do';
+
+  @override
+  String get jump_bill => 'Add a bill';
+
+  @override
+  String get jump_checkIn => 'Start check-in';
+
+  @override
+  String get jump_envelope => 'New envelope';
+
+  @override
+  String get jump_label => 'Search or jump to';
+
+  @override
+  String get jump_move => 'Move money';
+
+  @override
+  String get jump_none => 'Nothing matches.';
+
+  @override
+  String get jump_open => 'Search or jump to…';
+
+  @override
+  String get jump_payCard => 'Pay a card';
+
+  @override
+  String jump_payeeHint(String payee) {
+    return 'Transactions from $payee';
+  }
+
+  @override
+  String get jump_payees => 'Payees';
+
+  @override
+  String get jump_places => 'Jump to';
+
+  @override
   String get login_deviceLabel => 'Name for this phone';
 
   @override
@@ -12617,11 +12661,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get needsYou_kept_paid => 'It\'s paid';
-
-  @override
-  String needsYou_kept_recorded(String bill) {
-    return '$bill looks already recorded. Pick it on Bills & income.';
-  }
 
   @override
   String needsYou_kept_title(String amount) {
@@ -13156,6 +13195,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pairing_title => 'Pair this with the other half of a transfer';
+
+  @override
+  String get place_accounts => 'Accounts';
+
+  @override
+  String get place_budget => 'Budget';
+
+  @override
+  String get place_checkIn => 'Check-in';
+
+  @override
+  String get place_home => 'Home';
+
+  @override
+  String get place_needsYou => 'Needs you';
+
+  @override
+  String get place_plans => 'Plans';
+
+  @override
+  String get place_settings => 'Settings';
+
+  @override
+  String get place_transactions => 'Transactions';
 
   @override
   String planLink_alreadyLogged(String amount, String date) {
@@ -14509,8 +14572,85 @@ class AppLocalizationsEn extends AppLocalizations {
   String get setup_title => 'Set up Budget Owl';
 
   @override
+  String get shell_addSpending => 'Add spending';
+
+  @override
+  String shell_checkInDue(String day) {
+    return 'Due $day';
+  }
+
+  @override
+  String get shell_close => 'Close menu';
+
+  @override
+  String get shell_everyWeek => 'Every week';
+
+  @override
+  String get shell_lookDark => 'Dark look';
+
+  @override
+  String get shell_lookLight => 'Light look';
+
+  @override
+  String shell_memberMenu(String name, String household) {
+    return '$name, $household';
+  }
+
+  @override
+  String shell_needsYouCount(String count) {
+    return 'Needs you, $count';
+  }
+
+  @override
+  String get shell_places => 'Places';
+
+  @override
+  String shell_tabs(String place) {
+    return '$place pages';
+  }
+
+  @override
   String get signOut_incomplete =>
       'This phone couldn\'t finish signing out. Try again, or remove Budget Owl from the phone.';
+
+  @override
+  String get tab_accounts => 'Accounts';
+
+  @override
+  String get tab_admin => 'Admin';
+
+  @override
+  String get tab_assets => 'Things you own';
+
+  @override
+  String get tab_banks => 'Banks';
+
+  @override
+  String get tab_bills => 'Bills & income';
+
+  @override
+  String get tab_debtPlan => 'Debt plan';
+
+  @override
+  String get tab_goals => 'Goals';
+
+  @override
+  String get tab_household => 'Household';
+
+  @override
+  String get tab_insights => 'Insights';
+
+  @override
+  String get tab_netWorth => 'Net worth';
+
+  @override
+  String get tab_planner => 'What if…';
+
+  @override
+  String get tab_preferences => 'Preferences';
+
+  @override
+  String get tab_thisMonth => 'This month';
 
   @override
   String tags_count(String count) {
