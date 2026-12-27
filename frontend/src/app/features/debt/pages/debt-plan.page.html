@@ -59,7 +59,7 @@
       </section>
     } @else {
       @if (planCard(); as card) {
-        <section class="card plan-card" aria-labelledby="debt-plan-heading">
+        <app-hero class="plan-card" role="region" aria-labelledby="debt-plan-heading">
           <p class="plan-kicker">{{ 'debt.plan.onThisPlan' | t }}</p>
           @if (card.debtFree; as said) {
             <h2 class="plan-sentence" id="debt-plan-heading">{{ said.key | t: said.params }}</h2>
@@ -91,7 +91,7 @@
                 <dd>
                   <span class="figure-amount">{{ figure.amount | money: figure.currency }}</span>
                   @if (figure.estimate) {
-                    <span class="tag tag-warning">{{ 'debt.chip.estimate' | t }}</span>
+                    <app-chip tone="warning">{{ 'debt.chip.estimate' | t }}</app-chip>
                     <app-help-toggle key="debt.plan.help" />
                   }
                 </dd>
@@ -101,7 +101,7 @@
           @if (card.otherCurrencies; as said) {
             <p class="plan-note">{{ said.key | t: said.params }}</p>
           }
-        </section>
+        </app-hero>
       }
 
       <div class="plan-grid">
@@ -264,11 +264,11 @@
                         <a class="rung-name" [routerLink]="['/debt-plan', row.id]">{{
                           row.name
                         }}</a>
-                        <span [class]="'tag tag-' + row.chip.tone">{{
+                        <app-chip [tone]="row.chip.tone">{{
                           row.chip.said.key | t: row.chip.said.params
-                        }}</span>
+                        }}</app-chip>
                         @if (row.rateSolved) {
-                          <span class="tag tag-warning">{{ 'debt.source.SOLVED' | t }}</span>
+                          <app-chip tone="warning">{{ 'debt.source.SOLVED' | t }}</app-chip>
                         }
                       </h3>
                       <p class="rung-meta">{{ row.meta.key | t: row.meta.params }}</p>
@@ -388,7 +388,7 @@
               }
             </div>
             @if (extras().length > 0) {
-              <ul class="extras">
+              <ul class="extras" aria-labelledby="debt-extras-heading">
                 @for (extra of extras(); track extra.id) {
                   <li class="extra">
                     <p class="extra-title">{{ extra.title.key | t: extra.title.params }}</p>
@@ -401,7 +401,7 @@
                     }
                     @if (extra.notNeeded) {
                       <p class="extra-meta">
-                        <span class="tag tag-neutral">{{ 'plannedExtra.notNeeded' | t }}</span>
+                        <app-chip tone="info">{{ 'plannedExtra.notNeeded' | t }}</app-chip>
                         {{ 'plannedExtra.notNeededNote' | t }}
                       </p>
                     }
@@ -538,7 +538,7 @@
                     <div class="interest-row">
                       <dt>{{ row.label | t }}</dt>
                       <dd>
-                        <span class="tag tag-warning">{{ 'debt.chip.estimate' | t }}</span>
+                        <app-chip tone="warning">{{ 'debt.chip.estimate' | t }}</app-chip>
                         <span class="figure-main">{{ row.amount | money: said.currency }}</span>
                       </dd>
                     </div>
@@ -601,7 +601,7 @@
                     <h4 class="compare-name">
                       {{ card.name }}
                       @if (card.selected) {
-                        <span class="tag tag-positive">{{ 'debt.selected' | t }}</span>
+                        <app-chip tone="positive">{{ 'debt.selected' | t }}</app-chip>
                       }
                     </h4>
                     <p class="compare-rationale">{{ card.rationale | t }}</p>

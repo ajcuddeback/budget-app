@@ -24,6 +24,8 @@ import {
   ChartSeries,
   LineChartComponent,
 } from '../../../shared/components/line-chart.component';
+import { ChipComponent } from '../../../shared/components/chip.component';
+import { HeroComponent } from '../../../shared/components/hero.component';
 import { HelpToggleComponent } from '../../../shared/components/help-toggle.component';
 import { NoHouseholdComponent } from '../../../shared/components/no-household.component';
 import { CardPaymentNoticeComponent } from '../../accounts/components/card-payment-notice.component';
@@ -347,6 +349,8 @@ const WHAT_IF_STEP = '50';
     NoHouseholdComponent,
     LineChartComponent,
     HelpToggleComponent,
+    ChipComponent,
+    HeroComponent,
     DebtDialogComponent,
     PlannedExtraDialogComponent,
     ConfirmDialogComponent,

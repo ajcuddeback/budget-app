@@ -538,7 +538,9 @@ describe('DebtPlanPage', () => {
     expect(text(fixture)).not.toContain('Confirmed 1');
     expect(text(fixture)).not.toContain('By hand');
     // The rung's chip says Estimate in words: one per figure that is ours, never dropped.
-    const chips = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('.rung .tag'));
+    const chips = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('.rung app-chip'),
+    );
     expect(chips.map((chip) => chip.textContent?.trim())).toEqual(['Estimate']);
   });
 
@@ -1792,7 +1794,9 @@ describe('DebtPlanPage', () => {
     const card = (fixture: ComponentFixture<DebtPlanPage>) =>
       root(fixture).querySelector('.plan-card')?.textContent?.replace(/\s+/g, ' ') ?? '';
     const chipsIn = (element: Element | null | undefined) =>
-      Array.from(element?.querySelectorAll('.tag') ?? []).map((chip) => chip.textContent?.trim());
+      Array.from(element?.querySelectorAll('app-chip') ?? []).map((chip) =>
+        chip.textContent?.trim(),
+      );
 
     it('says when the plan clears every debt, what is left and how much sooner', async () => {
       const fixture = await render({
