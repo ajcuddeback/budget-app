@@ -2018,6 +2018,8 @@ class DemoFixtureIT extends ApiTestBase {
                         "&uncategorised=true",
                         "&categoryId=" + demo.category("cat-0006"),
                         "&from=2026-08-01&to=2026-08-31",
+                        // Show July, under August: the month before is added to the one in view.
+                        "&from=2026-07-01&to=2026-08-31",
                         "&search=market")) {
             record.send(owner, "GET", LEDGER + filter, null);
         }
@@ -2404,6 +2406,24 @@ class DemoFixtureIT extends ApiTestBase {
         record.send(member, "GET", LEDGER, null);
         readTheRedesignedLedger(record, member);
         readHomeOnTheDemoDay(record, member, clock);
+
+        // ---- one account and nothing recorded yet: the phone ledger's "Nothing here yet". Last,
+        // so no state above sees the account.
+        clock.moveTo(DEMO_TODAY);
+        record.in("first-account");
+        record.send(
+                owner,
+                "POST",
+                "/api/accounts",
+                """
+                {"name":"Everyday Checking","type":"CHECKING","currency":"USD","openingBalance":"0.00"}
+                """);
+        record.send(owner, "GET", "/api/auth/me", null);
+        record.send(owner, "GET", ACCOUNTS, null);
+        record.send(owner, "GET", CATEGORIES, null);
+        record.send(owner, "GET", LEDGER, null);
+        readTheRedesignedLedger(record, owner);
+        readHomeOnTheDemoDay(record, owner, clock);
 
         compareOrWrite(
                 canonicaliseMobile(record.render("first run"), stable),

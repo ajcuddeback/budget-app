@@ -303,6 +303,7 @@ class MobilePlansFixtureIT extends ApiTestBase {
                 "DELETE",
                 "/api/charge-rules/" + plans.id("rul-0001"),
                 null);
+        DemoFixtureIT.readTheRedesignedLedger(record, owner);
         // A paycheck marked received for what really arrived, and the receipt undone (ADR-0044).
         String paycheck = income + plans.id("inc-0001") + "/paychecks/2026-08-14";
         billsStep(
@@ -314,6 +315,7 @@ class MobilePlansFixtureIT extends ApiTestBase {
                 paycheck,
                 "{\"receivedAmount\":\"1812.40\"}");
         billsStep(record, owner, "paycheck-received", "paycheck-undone", "DELETE", paycheck, null);
+        DemoFixtureIT.readTheRedesignedLedger(record, owner);
 
         // A phone still holding the phone bill as "plans" read it: somebody else's edit got there
         // first, so its PATCH is the 409 a stale version gets.
@@ -361,6 +363,7 @@ class MobilePlansFixtureIT extends ApiTestBase {
                         + "\",\"paidFromAccountId\":\""
                         + everyday
                         + "\"}");
+        DemoFixtureIT.readTheRedesignedLedger(record, owner);
 
         write(record, plans, "bills");
     }
@@ -1036,12 +1039,14 @@ class MobilePlansFixtureIT extends ApiTestBase {
 
         record.in("plans");
         readAssets(record, owner, plans, assets);
+        DemoFixtureIT.readTheRedesignedLedger(record, owner);
         // The car loan's page, whose equity line names the car that secures it.
         readDebtPlan(record, owner);
         readDebtDetails(record, owner, plans, List.of("deb-0002"));
 
         record.in("viewer");
         readAssets(record, phones.viewer(), plans, assets);
+        DemoFixtureIT.readTheRedesignedLedger(record, phones.viewer());
         record.send(
                 phones.viewer(),
                 "POST",

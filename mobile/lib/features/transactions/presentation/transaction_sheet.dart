@@ -806,17 +806,17 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
                 dateField,
                 gap,
                 ?planField,
-                Theme(
-                  data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-                  child: ExpansionTile(
-                    tilePadding: EdgeInsetsDirectional.zero,
-                    childrenPadding: EdgeInsetsDirectional.zero,
-                    expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
-                    // Open when something in it was already chosen, so nothing is hidden.
-                    initiallyExpanded: lines != null || _tags.isNotEmpty || _categoryId != null,
-                    title: Text('+ ${l.transactions_add_more}', style: text.labelLarge),
-                    children: [gap, category, ?tags, gap, note, gap, ...status],
-                  ),
+                ExpansionTile(
+                  // No divider lines above and below the fold, open or shut.
+                  shape: const Border(),
+                  collapsedShape: const Border(),
+                  tilePadding: EdgeInsetsDirectional.zero,
+                  childrenPadding: EdgeInsetsDirectional.zero,
+                  expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+                  // Open when something in it was already chosen, so nothing is hidden.
+                  initiallyExpanded: lines != null || _tags.isNotEmpty || _categoryId != null,
+                  title: Text('+ ${l.transactions_add_more}', style: text.labelLarge),
+                  children: [gap, category, ?tags, gap, note, gap, ...status],
                 ),
                 gap,
               ] else ...[

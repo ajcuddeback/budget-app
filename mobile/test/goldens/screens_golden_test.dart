@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../support/fixture_server.dart';
 import '../support/harness.dart';
+import '../support/ledger.dart';
 import 'golden_harness.dart';
 
 /// The mobile equivalent of tools/ui-check.sh (CLAUDE.md rule 8): every built screen rendered at
@@ -119,7 +120,7 @@ final List<Scenario> scenarios = [
 
   Scenario('transactions-account', bothThemes, (tester, v) async {
     final phone = await ledgerPhone(tester, v);
-    await tapText(tester, 'Everyday Checking •4417');
+    await filterAccount(tester, 'Everyday Checking •4417');
     return phone;
   }),
 
@@ -144,16 +145,16 @@ final List<Scenario> scenarios = [
     return phone;
   }),
 
+  // The row's detail sheet: where it came from, then a row for each thing to do.
   Scenario('transactions-row-actions', bothThemes, (tester, v) async {
     final phone = await ledgerPhone(tester, v);
-    await tapVisible(tester, find.text('Corner Kitchen').first);
+    await openRow(tester, 'Corner Kitchen');
     return phone;
   }),
 
   Scenario('transactions-stale-edit', bothThemes, (tester, v) async {
     final phone = await ledgerPhone(tester, v);
-    await tapVisible(tester, find.text('Greenfield Market').first);
-    await tapText(tester, 'Edit');
+    await editRow(tester, 'Greenfield Market');
     await revealIn(tester, find.widgetWithText(TextFormField, 'Note'));
     await tester.enterText(find.widgetWithText(TextFormField, 'Note'), 'weekly shop');
     await tapVisible(tester, find.widgetWithText(FilledButton, 'Save'));
@@ -165,27 +166,28 @@ final List<Scenario> scenarios = [
 
   Scenario('transaction-add', everyWay, (tester, v) async {
     final phone = await ledgerPhone(tester, v);
-    await tapVisible(tester, find.text('Record a transaction'));
+    await addSpending(tester);
     return phone;
   }),
 
   Scenario('transfer-add', bothThemes, (tester, v) async {
     final phone = await ledgerPhone(tester, v);
-    await tapText(tester, 'Move money');
+    await moreAction(tester, 'Move money');
     return phone;
   }),
 
   Scenario('transfer-edit-cross-currency', bothThemes, (tester, v) async {
     final phone = await ledgerPhone(tester, v, state: 'crossed');
-    await tapVisible(tester, find.text('Transfer in').first);
-    await tapText(tester, 'Edit');
+    // One row for both legs, unfiltered; its sheet offers Edit.
+    await tapVisible(tester, find.textContaining('Moved to').first);
+    await inSheet(tester, 'Edit');
     return phone;
   }),
 
   Scenario('pair', bothThemes, (tester, v) async {
     final phone = await ledgerPhone(tester, v);
-    await tapVisible(tester, find.text('Corner Kitchen').first);
-    await tapText(tester, 'This is a transfer…');
+    await openRow(tester, 'Corner Kitchen');
+    await inSheet(tester, 'This is a transfer…');
     return phone;
   }),
 

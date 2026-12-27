@@ -88,6 +88,16 @@ CalendarDate? wholeMonthOf(LedgerQuery query) {
   return to == last ? from : null;
 }
 
+/// The first month of [query] when its dates are whole months back to back (one or more), else
+/// null: what the end line names, and what **Show July** adds the month before to.
+CalendarDate? firstWholeMonthOf(LedgerQuery query) {
+  final from = query.from;
+  final to = query.to;
+  if (from == null || to == null || from.day != 1 || to.compareTo(from) < 0) return null;
+  final (_, last) = monthOf(to);
+  return to == last ? from : null;
+}
+
 class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
   late LedgerQuery _query = _monthQuery(_today);
   final _search = TextEditingController();
@@ -360,6 +370,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
       if (a.id == _query.accountId) selected = a;
     }
     final month = wholeMonthOf(_query);
+    final firstMonth = firstWholeMonthOf(_query);
     final isDefault = _query == _monthQuery(today);
 
     Future<void> addSpending() async => _said(
@@ -406,34 +417,36 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
         ref.read(accountsProvider.notifier).refresh(),
       ]),
       actions: [
-        PopupMenuButton<_Menu>(
-          tooltip: l.transactions_moreActions,
-          icon: const Icon(Icons.more_horiz),
-          onSelected: (choice) async {
-            if (choice == _Menu.importFile) {
-              context.go('/more/import');
-              return;
-            }
-            if (!online) {
-              setState(() => _actionError = writesOffNow(context, ref));
-              return;
-            }
-            switch (choice) {
-              case _Menu.move:
-                _said(await showTransferSheet(context, accounts: accounts));
-              case _Menu.payCard:
-                _said(await showPayACardSheet(context));
-              case _Menu.importFile:
-                break;
-            }
-          },
-          itemBuilder: (_) => [
-            if (canMove) PopupMenuItem(value: _Menu.move, child: Text(l.transfers_move)),
-            if (canPayCard) PopupMenuItem(value: _Menu.payCard, child: Text(l.cardPay_action)),
-            if (canWrite)
-              PopupMenuItem(value: _Menu.importFile, child: Text(l.transactions_importFile)),
-          ],
-        ),
+        // A VIEWER is offered none of the three, so no menu at all rather than an empty one.
+        if (canWrite)
+          PopupMenuButton<_Menu>(
+            tooltip: l.transactions_moreActions,
+            icon: const Icon(Icons.more_horiz),
+            onSelected: (choice) async {
+              if (choice == _Menu.importFile) {
+                context.go('/more/import');
+                return;
+              }
+              if (!online) {
+                setState(() => _actionError = writesOffNow(context, ref));
+                return;
+              }
+              switch (choice) {
+                case _Menu.move:
+                  _said(await showTransferSheet(context, accounts: accounts));
+                case _Menu.payCard:
+                  _said(await showPayACardSheet(context));
+                case _Menu.importFile:
+                  break;
+              }
+            },
+            itemBuilder: (_) => [
+              if (canMove) PopupMenuItem(value: _Menu.move, child: Text(l.transfers_move)),
+              if (canPayCard) PopupMenuItem(value: _Menu.payCard, child: Text(l.cardPay_action)),
+              if (canWrite)
+                PopupMenuItem(value: _Menu.importFile, child: Text(l.transactions_importFile)),
+            ],
+          ),
       ],
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -576,15 +589,16 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                     : (page.tagTotal, ref.watch(tagsProvider).data?.byId(_query.tagId)?.name),
                 hasMore: last != null && last.page + 1 < last.totalPages,
                 loadingMore: loadingMore,
-                endMonth: month,
+                endMonth: firstMonth,
                 onMore: () => setState(() => _pages++),
-                onEarlier: month == null
+                onEarlier: firstMonth == null
                     ? null
                     : () {
-                        final (from, to) = monthOf(
-                          CalendarDate(month.year, month.month, 1).addDays(-1),
+                        // Adds the month before to what is shown, as the web does.
+                        final (from, _) = monthOf(
+                          CalendarDate(firstMonth.year, firstMonth.month, 1).addDays(-1),
                         );
-                        _filter(_query.copyWith(from: () => from, to: () => to));
+                        _filter(_query.copyWith(from: () => from));
                       },
                 onAdd: online ? addSpending : null,
                 onLinkBank: () => context.go('/more/bank'),
@@ -639,7 +653,12 @@ class _MenuChip extends StatelessWidget {
         label: Text(label),
         selected: active,
         showCheckmark: false,
-        avatar: const Icon(Icons.expand_more, size: SizeTokens.chipIcon),
+        // On the selected fill the arrow takes the label's colour, or it vanishes into it.
+        avatar: Icon(
+          Icons.expand_more,
+          size: SizeTokens.chipIcon,
+          color: active ? context.colors.bg : null,
+        ),
         onSelected: (_) {},
       ),
     ),

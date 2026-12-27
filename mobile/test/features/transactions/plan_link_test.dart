@@ -9,11 +9,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../support/fixture_server.dart';
 import '../../support/harness.dart';
+import '../../support/ledger.dart';
 import '../../support/plan_link_shape.dart';
 
-/// "Is this a bill?" and "Is this a paycheck you expected?" (#112): asked after a recording and from
-/// a row, answered by `plan-candidates`, linked with `plan-link`. The routes are hand-written
-/// ([PlanLinkShape]); the ledger is the demo's recording.
+/// "Is this a bill?" and "Is this a paycheck you expected?" (#112): asked from a row's detail sheet
+/// (*Match to a bill or debt*), answered by `plan-candidates`, linked with `plan-link`. The routes
+/// are hand-written ([PlanLinkShape]); the ledger is the demo's recording.
 void main() {
   final l = AppLocalizationsEn();
   const greenfield = 'row-2026-08-20-acc-0001-out-92.15';
@@ -36,21 +37,21 @@ void main() {
     return (server, shape);
   }
 
-  Future<void> openRow(WidgetTester tester, String payee) =>
-      tapVisible(tester, find.text(payee).first);
+  /// The detail sheet's Match row, which opens the question in its own sheet.
+  Future<void> match(WidgetTester tester) => inSheet(tester, l.transactions_panel_match);
 
   /// Records the recorded coffee, as the journey does.
   Future<void> recordCoffee(WidgetTester tester) async {
-    await tester.ensureVisible(find.text('Everyday Checking •4417'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Everyday Checking •4417'));
-    await settle(tester);
-    await tester.tap(find.text('Record a transaction'));
-    await settle(tester);
-    await tester.enterText(find.widgetWithText(TextFormField, 'Amount'), '4.50');
-    await tester.enterText(find.widgetWithText(TextFormField, 'Who it was with'), 'Corner Kitchen');
+    await addSpending(tester);
+    await tester.enterText(find.widgetWithText(TextFormField, l.transactions_add_howMuch), '4.50');
+    await tester.enterText(
+      find.widgetWithText(TextFormField, l.transactions_add_where),
+      'Corner Kitchen',
+    );
     await tester.pump(const Duration(milliseconds: 400));
     await settle(tester);
+    await payWith(tester, 'Everyday Checking');
+    await openAddMore(tester);
     await tapVisible(tester, find.byType(DropdownButtonFormField<String?>).first);
     await settle(tester);
     await tester.tap(find.text('Eating Out').last);
@@ -262,9 +263,17 @@ void main() {
       );
       final (server, _) = await ledger(tester, shape, who: 'viewer', state: 'viewer');
 
-      expect(find.text('Record a transaction'), findsNothing);
+      expect(find.text(l.transactions_addSpending), findsNothing);
       await openRow(tester, 'Greenfield Market');
-      expect(find.text(l.planLink_open_bill), findsNothing);
+      // The row is a fact, with nothing to press.
+      expect(inDetail(find.text(l.transactions_panel_match)), findsOneWidget);
+      expect(
+        find.ancestor(
+          of: inDetail(find.text(l.transactions_panel_match)),
+          matching: find.byType(InkWell),
+        ),
+        findsNothing,
+      );
       expect(shape.asked, isEmpty);
       expect(writes(server), isEmpty);
     });
@@ -280,7 +289,7 @@ void main() {
       await ledger(tester, shape);
 
       await openRow(tester, 'Greenfield Market');
-      await tapVisible(tester, find.text(l.planLink_open_bill));
+      await match(tester);
 
       expect(find.text(l.planLink_billTitle), findsOneWidget);
       expect(
@@ -308,7 +317,7 @@ void main() {
       await ledger(tester, shape);
 
       await openRow(tester, 'Greenfield Market');
-      await tapVisible(tester, find.text(l.planLink_open_bill));
+      await match(tester);
 
       expect(find.text(l.planLink_alreadyLogged(r'$445.00', 'Aug 4, 2026')), findsOneWidget);
       await tapVisible(tester, find.widgetWithText(FilledButton, l.planLink_linkBill));
@@ -324,7 +333,7 @@ void main() {
       await ledger(tester, shape);
 
       await openRow(tester, 'Northwind Systems');
-      await tapVisible(tester, find.text(l.planLink_open_income));
+      await match(tester);
 
       expect(find.text(l.planLink_incomeTitle), findsOneWidget);
       expect(find.textContaining('Remember this for'), findsNothing);
@@ -346,7 +355,7 @@ void main() {
       await ledger(tester, shape);
 
       await openRow(tester, 'Northwind Systems');
-      await tapVisible(tester, find.text(l.planLink_open_income));
+      await match(tester);
 
       expect(find.text(l.planLink_receivedNoDeposit), findsOneWidget);
       await tapVisible(tester, find.widgetWithText(FilledButton, l.planLink_linkIncome));
@@ -362,7 +371,7 @@ void main() {
       await ledger(tester, shape);
 
       await openRow(tester, 'Northwind Systems');
-      await tapVisible(tester, find.text(l.planLink_open_income));
+      await match(tester);
 
       expect(find.text(l.planLink_receivedNoDeposit), findsNothing);
     });
@@ -393,11 +402,18 @@ void main() {
         },
       );
 
-      expect(find.text(l.transactions_fulfilsBill('Electricity')), findsOneWidget);
-      expect(find.text(l.transactions_fulfilsIncome('Northwind Systems')), findsOneWidget);
+      // Northwind is filed (Salary), so its one chip is what it fulfils. Greenfield has no
+      // category, which outranks it; its sheet says which bill it paid.
+      expect(find.text(l.transactions_chip_received('Northwind Systems')), findsOneWidget);
+      expect(find.text(l.transactions_needsCategory), findsWidgets);
 
       await openRow(tester, 'Greenfield Market');
-      await tapVisible(tester, find.text(l.planLink_open_linked));
+      expect(
+        inDetail(find.text(l.transactions_chip_paidBill('Electricity'))),
+        findsOneWidget,
+        reason: 'the Match row says what it is linked to',
+      );
+      await match(tester);
       expect(find.text(l.planLink_linkedTitle), findsOneWidget);
       expect(find.text(l.planLink_linkedBill('Electricity', 'Aug 18, 2026')), findsOneWidget);
 
@@ -431,7 +447,7 @@ void main() {
       );
 
       await openRow(tester, 'Northwind Systems');
-      await tapVisible(tester, find.text(l.planLink_open_linkedIncome));
+      await match(tester);
       expect(
         find.text(l.planLink_linkedIncome('Northwind Systems', 'Aug 1, 2026')),
         findsOneWidget,
@@ -466,7 +482,7 @@ void main() {
         );
 
         await openRow(tester, 'Greenfield Market');
-        await tapVisible(tester, find.text(l.planLink_open_linked));
+        await match(tester);
         await tapVisible(tester, find.widgetWithText(OutlinedButton, l.planLink_unlink));
 
         expect(find.text(sentence), findsOneWidget);
@@ -484,7 +500,7 @@ void main() {
       await ledger(tester, shape);
 
       await openRow(tester, 'Greenfield Market');
-      await tapVisible(tester, find.text(l.planLink_open_bill));
+      await match(tester);
       await tapVisible(tester, find.widgetWithText(FilledButton, l.planLink_linkBill));
 
       expect(find.text(l.planLink_conflict), findsOneWidget);
@@ -501,7 +517,7 @@ void main() {
       await ledger(tester, shape);
 
       await openRow(tester, 'Greenfield Market');
-      await tapVisible(tester, find.text(l.planLink_open_bill));
+      await match(tester);
 
       expect(find.text('That could not be found. It may have been removed.'), findsOneWidget);
       expect(find.text(l.planLink_none), findsNothing);
@@ -509,7 +525,7 @@ void main() {
 
       // Not switched off for the sign-in: another row still offers it, and it works.
       await openRow(tester, 'Northwind Systems');
-      await tapVisible(tester, find.text(l.planLink_open_income));
+      await match(tester);
       expect(find.text(l.planLink_incomeTitle), findsOneWidget);
     });
 
@@ -523,12 +539,12 @@ void main() {
       await openTab(tester, 'Transactions');
 
       await openRow(tester, 'Greenfield Market');
-      await tapVisible(tester, find.text(l.planLink_open_bill));
-      // Closed without an error banner, and the control is gone next time.
+      await match(tester);
+      // Closed without an error banner, and the row is gone next time.
       expect(find.text(l.error_generic), findsNothing);
       expect(find.text(l.planLink_billTitle), findsNothing);
       await openRow(tester, 'Greenfield Market');
-      expect(find.text(l.planLink_open_bill), findsNothing);
+      expect(inDetail(find.text(l.transactions_panel_match)), findsNothing);
     });
 
     test('only the no-such-route shape counts as an older server', () {
@@ -550,8 +566,9 @@ void main() {
     testWidgets('a transfer leg is offered no link', (tester) async {
       final shape = PlanLinkShape();
       await ledger(tester, shape);
-      await openRow(tester, l.transactions_transferOut);
-      expect(find.text(l.planLink_open_bill), findsNothing);
+      // Both legs are on the page, so the transfer is one row.
+      await openRow(tester, l.transactions_movedTo('Emergency Fund'));
+      expect(inDetail(find.text(l.transactions_panel_match)), findsNothing);
       expect(shape.asked, isEmpty);
     });
   });

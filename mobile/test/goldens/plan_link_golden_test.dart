@@ -1,12 +1,16 @@
+import 'package:budget_owl/l10n/gen/app_localizations_en.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/fixture_server.dart';
 import '../support/harness.dart';
+import '../support/ledger.dart';
 import '../support/overdue_week.dart';
 import '../support/plan_link_shape.dart';
 import 'golden_harness.dart';
 import 'plans_golden_helpers.dart' show below;
+
+final AppLocalizationsEn _l = AppLocalizationsEn();
 
 /// Attaching a recorded transaction to a bill or paycheck (#112): the question card, linked and
 /// unlinked, on the ledger and on Bills; and what #115 added: the entry form's "Pays a bill" field,
@@ -82,14 +86,11 @@ Future<TestPhone> _form(
   bool save = false,
 }) async {
   final phone = await _ledger(tester, v, shape);
-  await tester.ensureVisible(find.text('Everyday Checking •4417'));
-  await tester.pumpAndSettle();
-  await tester.tap(find.text('Everyday Checking •4417'));
-  await settle(tester);
-  await tester.tap(find.text('Record a transaction'));
-  await settle(tester);
-  await tester.enterText(find.widgetWithText(TextFormField, 'Amount'), '92.15');
-  await tester.enterText(find.widgetWithText(TextFormField, 'Who it was with'), 'Corner Kitchen');
+  // Add spending opens on the account the ledger is filtered to.
+  await filterAccount(tester, 'Everyday Checking •4417');
+  await addSpending(tester);
+  await tester.enterText(find.widgetWithText(TextFormField, 'How much?'), '92.15');
+  await tester.enterText(find.widgetWithText(TextFormField, 'Where?'), 'Corner Kitchen');
   await tester.pump(const Duration(seconds: 1));
   await settle(tester);
   final scrollable = find
@@ -173,16 +174,16 @@ final List<Scenario> scenarios = [
   // The question for an existing row, with every tag and both prompts (rule, debt).
   Scenario('plan-link-question', everyWay, (tester, v) async {
     final phone = await _ledger(tester, v, _question());
-    await tapVisible(tester, find.text('Greenfield Market').first);
-    await tapVisible(tester, find.text('Link to a bill'));
+    await openRow(tester, 'Greenfield Market');
+    await inSheet(tester, _l.transactions_panel_match);
     await tester.pumpAndSettle();
     return phone;
   }),
 
   Scenario('plan-link-income', bothThemes, (tester, v) async {
     final phone = await _ledger(tester, v, _question());
-    await tapVisible(tester, find.text('Northwind Systems').first);
-    await tapVisible(tester, find.text('Link to a paycheck'));
+    await openRow(tester, 'Northwind Systems');
+    await inSheet(tester, _l.transactions_panel_match);
     await tester.pumpAndSettle();
     return phone;
   }),
@@ -190,11 +191,10 @@ final List<Scenario> scenarios = [
   // A row a bill counts: the chip on the ledger.
   Scenario('plan-link-chips', [light, dark, large], (tester, v) async {
     final phone = await _ledger(tester, v, _question(), linked: true);
-    await revealIn(tester, find.text('Paycheck: Northwind Systems'));
-    await tester.drag(
-      find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).last,
-      const Offset(0, 260),
-    );
+    final chip = find.text(_l.transactions_chip_received('Northwind Systems'));
+    await revealIn(tester, chip);
+    // Mid-screen, clear of the Add spending button.
+    await Scrollable.ensureVisible(tester.element(chip), alignment: 0.5);
     await settle(tester);
     return phone;
   }),
@@ -207,8 +207,8 @@ final List<Scenario> scenarios = [
       PlanLinkShape(candidates: {greenfield: noQuestion(greenfield, 'ALREADY_PLANNED')}),
       linked: true,
     );
-    await tapVisible(tester, find.text('Greenfield Market').first);
-    await tapVisible(tester, find.text('See bill link'));
+    await openRow(tester, 'Greenfield Market');
+    await inSheet(tester, _l.transactions_panel_match);
     await tester.pumpAndSettle();
     return phone;
   }),

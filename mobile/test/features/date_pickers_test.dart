@@ -48,7 +48,10 @@ void main() {
     final phone = TestPhone(server: FixtureServer.load('demo', state: 'demo'))..signedIn('owner');
     await pumpApp(tester, phone);
     await openTab(tester, 'Transactions');
-    await tapVisible(tester, find.byTooltip(l.transactions_filterButton));
+    // Any time first: the ledger otherwise opens on this month, and From would open on its 1st.
+    await tapVisible(tester, find.widgetWithText(ActionChip, 'August 2026'));
+    await tapVisible(tester, find.text(l.transactions_filter_anyTime).last);
+    await tapVisible(tester, find.widgetWithText(ActionChip, l.transactions_filter_more));
 
     await tapVisible(tester, find.text(l.transactions_from));
 

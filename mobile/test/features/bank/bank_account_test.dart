@@ -1,9 +1,11 @@
+import 'package:budget_owl/shared/widgets/payee_avatar.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../support/bank_shape.dart';
 import '../../support/fixture_server.dart';
 import '../../support/harness.dart';
+import '../../support/ledger.dart';
 
 void main() {
   Future<FixtureServer> accounts(
@@ -171,10 +173,25 @@ void main() {
     expect(find.widgetWithText(TextButton, "Use the bank's balance"), findsNothing);
   });
 
-  testWidgets('a synced row is marked in the ledger', (tester) async {
+  testWidgets('a synced row is marked in the ledger, and its sheet says it came from the bank', (
+    tester,
+  ) async {
     await accounts(tester);
     await openTab(tester, 'Transactions');
-    expect(find.text('Synced'), findsOneWidget);
+    // The avatar's corner badge: a link for the bank's row, a pencil for every typed one.
+    expect(
+      find.byWidgetPredicate((w) => w is PayeeAvatar && w.source == AvatarSource.bank),
+      findsOneWidget,
+    );
+    expect(
+      find.byWidgetPredicate((w) => w is PayeeAvatar && w.source == AvatarSource.hand),
+      findsWidgets,
+    );
+
+    await openRow(tester, 'Greenfield Market');
+    expect(inDetail(find.text('From your bank.')), findsOneWidget);
+    expect(inDetail(find.textContaining('Checked Aug 20')), findsOneWidget);
+    expect(inDetail(find.text('Typed by hand.')), findsNothing);
   });
 
   testWidgets('deleting a linked account says to unlink it first, and goes there', (tester) async {

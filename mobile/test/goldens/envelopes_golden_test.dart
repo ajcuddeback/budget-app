@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../support/fixture_server.dart';
 import '../support/harness.dart';
+import '../support/ledger.dart';
 import 'golden_harness.dart';
 
 /// Envelopes (More → Envelopes), from `envelopes.generated.json` (MobileAccountsFixtureIT): light
@@ -89,23 +90,26 @@ final List<Scenario> scenarios = [
     return phone;
   }),
 
-  Scenario('transactions-chips', _sheet, (tester, v) {
-    return ledgerPhone(tester, v, file: 'envelopes', state: 'paid-with');
+  Scenario('transactions-chips', _sheet, (tester, v) async {
+    final phone = await ledgerPhone(tester, v, file: 'envelopes', state: 'paid-with');
+    // Large type pushes the rows below the owl note: bring the chips into view.
+    if (v.textScale > 1) await revealIn(tester, find.text('Corner Kitchen').first);
+    return phone;
   }),
 
   Scenario('transactions-put-in-envelope', _sheet, (tester, v) async {
     final phone = await ledgerPhone(tester, v, file: 'envelopes', state: 'paid-with');
-    await tapText(tester, 'Corner Kitchen');
-    await tapText(tester, 'Put in envelope');
+    await openRow(tester, 'Corner Kitchen');
+    await inSheet(tester, 'Put in an envelope');
     return phone;
   }),
 
   Scenario('transaction-add-envelope', _sheet, (tester, v) async {
     final phone = await ledgerPhone(tester, v, file: 'envelopes', state: 'put-in');
-    await tapText(tester, 'Record a transaction');
+    await addSpending(tester);
     // The sheet's own list, not a text field's horizontal scrollable.
     await tester.scrollUntilVisible(
-      find.text('Envelope'),
+      find.text('Which envelope?'),
       200,
       scrollable: find
           .byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down)

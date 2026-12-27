@@ -760,7 +760,7 @@ void main() {
         find.widgetWithText(OutlinedButton, l.bills_income_openTransactions),
       );
       expect(find.text(l.bills_income_recordDepositFirst), findsNothing);
-      expect(find.text('Record a transaction'), findsWidgets);
+      expect(find.text('Add spending'), findsWidgets);
       expect(s.puts, isEmpty);
     });
 

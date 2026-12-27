@@ -275,7 +275,15 @@ class _TransactionDetailSheetState extends ConsumerState<TransactionDetailSheet>
                     label: moved.contribution
                         ? l.moves_row_movedTo(moved.name)
                         : l.moves_row_cameFrom(moved.name),
-                    value: l.moves_notAMove,
+                    // "Not an investment move" is the way out, so it is said only where it is
+                    // offered: a row Add money wrote is undone from the investment.
+                    value: moved.recordedTransaction
+                        ? l.moves_field_recorded
+                        : write
+                        ? l.moves_notAMove
+                        : moved.contribution
+                        ? l.moves_field_movedTo
+                        : l.moves_field_cameFrom,
                     onTap: write && online && !moved.recordedTransaction
                         ? () => _pick(RowAction.unfileInvestment)
                         : null,

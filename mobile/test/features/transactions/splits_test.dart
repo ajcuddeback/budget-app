@@ -1,13 +1,16 @@
+import 'package:budget_owl/features/transactions/presentation/transaction_detail_sheet.dart';
 import 'package:budget_owl/l10n/gen/app_localizations_en.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../support/fixture_server.dart';
 import '../../support/harness.dart';
+import '../../support/ledger.dart';
 import '../../support/splits_shape.dart';
 
 /// Splits and tags on the phone (transactions.md, Splits and tags, UI): the entry form's **Split**
-/// and **Tags**, the ledger's split rows and tag chips, the **Tag** filter and its total. The
+/// and **Tags** (in *Add spending*'s fold), the ledger's split rows and tag chips, the **Tag** filter
+/// and its total. The
 /// ledger is the demo's recording; the #96 routes and rows are the contract's shapes, by hand.
 void main() {
   final l = AppLocalizationsEn();
@@ -41,19 +44,26 @@ void main() {
     return server;
   }
 
-  /// The transaction's amount at 0; a split's line n at n ("Amount 1").
-  Finder amountField([int index = 0]) => index == 0
-      ? find.widgetWithText(TextFormField, l.transactions_amount)
-      : find.widgetWithText(TextFormField, l.transactions_splitAmount('$index'));
+  /// The transaction's amount at 0 (*How much?* on Add spending, *Amount* on an edit); a split's
+  /// line n at n ("Amount 1").
+  Finder amountField([int index = 0]) {
+    if (index > 0) return find.widgetWithText(TextFormField, l.transactions_splitAmount('$index'));
+    final adding = find.widgetWithText(TextFormField, l.transactions_add_howMuch);
+    return adding.evaluate().isNotEmpty
+        ? adding
+        : find.widgetWithText(TextFormField, l.transactions_amount);
+  }
+
   Finder saveButton() => find.widgetWithText(FilledButton, l.common_save);
   bool saveEnabled(WidgetTester tester) =>
       tester.widget<FilledButton>(saveButton()).onPressed != null;
   Finder splitButton() => find.widgetWithText(OutlinedButton, l.transactions_splitStart);
   Finder tagsField() => find.widgetWithText(TextField, l.transactions_tags);
 
+  /// Add spending, with its fold open: Split and Tags are in it.
   Future<void> openAdd(WidgetTester tester) async {
-    await tester.tap(find.text(l.transactions_add));
-    await settle(tester);
+    await addSpending(tester);
+    await openAddMore(tester);
   }
 
   Future<void> type(WidgetTester tester, Finder field, String text) async {
@@ -353,11 +363,12 @@ void main() {
     ) async {
       await open(tester, rows: [splitRow()]);
 
-      expect(find.textContaining('Split · Groceries, Home +1'), findsOneWidget);
+      // The row's one chip: two names, then how many more.
+      expect(find.text(l.transactions_chip_splitMore('Groceries, Home', '1')), findsOneWidget);
       expect(find.widgetWithText(Container, 'vacation-2027'), findsWidgets);
     });
 
-    testWidgets('a split row with a line in Needs a category is fixed by Edit, not Categorise', (
+    testWidgets('a split row with a line in Needs a category is fixed by Edit, not What was it?', (
       tester,
     ) async {
       await open(
@@ -371,17 +382,20 @@ void main() {
           ),
         ],
       );
+      // The chip names the lines' categories; the line with none is not one.
+      expect(find.text(l.transactions_chip_split('Groceries')), findsOneWidget);
+
+      await openRow(tester, 'Harbour Hardware');
+
+      expect(inDetail(find.text(l.transactions_panel_extras)), findsOneWidget);
+      expect(inDetail(find.textContaining(l.transactions_panel_parts('2'))), findsOneWidget);
+      expect(inDetail(find.text(l.transactions_panel_whatWasIt)), findsNothing);
+      expect(inDetail(find.text(l.transactions_panel_putInEnvelope)), findsNothing);
       expect(
-        find.textContaining('Split · Groceries, ${l.transactions_needsCategory}'),
-        findsOneWidget,
+        inDetail(find.text(l.transactions_pair)),
+        findsNothing,
+        reason: 'never half of a transfer',
       );
-
-      await tapVisible(tester, find.text('Harbour Hardware'));
-
-      expect(find.text(l.common_edit), findsOneWidget);
-      expect(find.text(l.transactions_categorise), findsNothing);
-      expect(find.text(l.transactions_putInEnvelope), findsNothing);
-      expect(find.text(l.transactions_pair), findsNothing, reason: 'never half of a transfer');
     });
 
     testWidgets('an older server’s row (no splits, no tags) reads as it always did', (
@@ -389,10 +403,11 @@ void main() {
     ) async {
       await open(tester, supported: false);
 
-      // The demo's first row: no category, so it needs one, and Categorise fixes it.
-      await tapVisible(tester, find.text('Greenfield Market').first);
-      expect(find.text(l.transactions_categorise), findsOneWidget);
-      expect(find.text(l.transactions_pair), findsOneWidget);
+      // The demo's first row: no category, so it needs one, and What was it? fixes it.
+      expect(find.text(l.transactions_needsCategory), findsWidgets);
+      await openRow(tester, 'Greenfield Market');
+      expect(inDetail(find.text(l.transactions_panel_whatWasIt)), findsOneWidget);
+      expect(inDetail(find.text(l.transactions_pair)), findsOneWidget);
     });
 
     testWidgets('Edit opens the lines; untouched, Save sends nothing', (tester) async {
@@ -405,8 +420,7 @@ void main() {
           return null;
         },
       );
-      await tapVisible(tester, find.text('Harbour Hardware'));
-      await tapVisible(tester, find.text(l.common_edit));
+      await editRow(tester, 'Harbour Hardware');
 
       expect(find.text(l.transactions_splitLegend), findsOneWidget);
       expect(
@@ -436,8 +450,7 @@ void main() {
           return (status: 200, body: plainRow());
         },
       );
-      await tapVisible(tester, find.text('Harbour Hardware'));
-      await tapVisible(tester, find.text(l.common_edit));
+      await editRow(tester, 'Harbour Hardware');
       await type(tester, amountField(1), '60');
       await type(tester, amountField(2), '40');
       await tapVisible(tester, saveButton());
@@ -453,8 +466,7 @@ void main() {
       });
 
       patches.clear();
-      await tapVisible(tester, find.text('Harbour Hardware'));
-      await tapVisible(tester, find.text(l.common_edit));
+      await editRow(tester, 'Harbour Hardware');
       await tapVisible(tester, find.text(l.transactions_splitStop));
       await tapVisible(tester, saveButton());
 
@@ -464,11 +476,13 @@ void main() {
     testWidgets('a VIEWER sees the split and its tags, and no way to change them', (tester) async {
       await open(tester, who: 'viewer', state: 'viewer', rows: [splitRow()]);
 
-      expect(find.textContaining('Split · Groceries'), findsOneWidget);
-      await tester.tap(find.text('Harbour Hardware'));
-      await settle(tester);
-      expect(find.text(l.common_edit), findsNothing);
-      expect(find.text(l.transactions_add), findsNothing);
+      expect(find.text(l.transactions_chip_splitMore('Groceries, Home', '1')), findsOneWidget);
+      await openRow(tester, 'Harbour Hardware');
+      // The facts, and nothing to press.
+      expect(inDetail(find.textContaining(l.transactions_panel_parts('3'))), findsOneWidget);
+      expect(find.byType(TransactionDetailSheet), findsOneWidget);
+      expect(inDetail(find.byType(InkWell)), findsNothing);
+      expect(find.text(l.transactions_addSpending), findsNothing);
     });
   });
 
@@ -497,8 +511,7 @@ void main() {
           );
         },
       );
-      await tester.tap(find.byTooltip(l.transactions_filterButton));
-      await settle(tester);
+      await tapVisible(tester, find.widgetWithText(ActionChip, l.transactions_filter_more));
       await tapVisible(
         tester,
         find.widgetWithText(DropdownButtonFormField<String?>, l.transactions_tagFilter),
@@ -529,8 +542,7 @@ void main() {
 
     testWidgets('an older server: no Tag filter to offer', (tester) async {
       await open(tester, supported: false);
-      await tester.tap(find.byTooltip(l.transactions_filterButton));
-      await settle(tester);
+      await tapVisible(tester, find.widgetWithText(ActionChip, l.transactions_filter_more));
 
       expect(find.text(l.transactions_tagFilter), findsNothing);
     });

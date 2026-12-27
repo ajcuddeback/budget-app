@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../support/fixture_server.dart';
 import '../support/harness.dart';
+import '../support/ledger.dart';
 import '../support/pay_a_card_shape.dart';
 import '../support/planned_extras_shape.dart';
 import 'golden_harness.dart';
@@ -64,7 +65,7 @@ Future<TestPhone> _ledger(
 
 Future<TestPhone> _sheetOpen(WidgetTester tester, Variant v) async {
   final phone = await _ledger(tester, v);
-  await tapText(tester, 'Pay a card');
+  await moreAction(tester, 'Pay a card');
   return phone;
 }
 
@@ -74,7 +75,12 @@ Future<void> _chooseFrom(WidgetTester tester) async {
 }
 
 final List<Scenario> scenarios = [
-  const Scenario('transactions-pay-a-card', bothThemes, _ledger),
+  // Pay a card lives in the ledger's ⋯ menu, with Move money and Import a file.
+  Scenario('transactions-pay-a-card', bothThemes, (tester, v) async {
+    final phone = await _ledger(tester, v);
+    await openMoreMenu(tester);
+    return phone;
+  }),
 
   const Scenario('pay-a-card', _sheet, _sheetOpen),
 
@@ -111,7 +117,7 @@ final List<Scenario> scenarios = [
     final phone = TestPhone(server: server)..signedIn('owner');
     await pumpPhone(tester, v, phone);
     await openTab(tester, 'Transactions');
-    await tapText(tester, 'Pay a card');
+    await moreAction(tester, 'Pay a card');
     await _chooseFrom(tester);
     await tapVisible(tester, find.widgetWithText(FilledButton, 'Record payment'));
     return phone;
@@ -146,7 +152,7 @@ final List<Scenario> scenarios = [
     final phone = TestPhone(server: server)..signedIn('owner');
     await pumpPhone(tester, v, phone);
     await openTab(tester, 'Transactions');
-    await tapText(tester, 'Pay a card');
+    await moreAction(tester, 'Pay a card');
     await settle(tester);
     await tapVisible(tester, find.byType(CheckboxListTile));
     await revealIn(tester, find.text('How much of this payment counts toward it'));

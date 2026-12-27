@@ -18,8 +18,11 @@ final class DebtLinkShape {
 
   static const greenfield = 'row-2026-08-20-acc-0001-out-92.15';
 
+  /// The ledger's first read: the demo day's whole month.
+  static const _month = 'page=0&size=50&from=2026-08-01&to=2026-08-31';
+
   HistoryAnswer? call(String method, Uri uri, Object? body) {
-    if (method == 'GET' && uri.path == '/api/transactions' && uri.query == 'page=0&size=50') {
+    if (method == 'GET' && uri.path == '/api/transactions' && uri.query == _month) {
       return (status: 200, body: _ledger());
     }
     if (method == 'GET' && uri.path == '/api/debts') return (status: 200, body: _debts());
@@ -107,7 +110,7 @@ final class DebtLinkShape {
 
   Map<String, Object?> _ledger() {
     final page = Map<String, Object?>.of(
-      fixtureBody('demo', state: 'demo', path: '/api/transactions?page=0&size=50')!
+      fixtureBody('demo', state: 'demo', path: '/api/transactions?$_month')!
           as Map<String, Object?>,
     );
     page['content'] = [
@@ -124,6 +127,10 @@ final class DebtLinkShape {
         else if (linked && (row! as Map<String, Object?>)['id'] == greenfield)
           {
             ...row as Map<String, Object?>,
+            // Filed, as the August 12 shop at the same market is: otherwise its one chip is
+            // Needs a category, which outranks what it paid.
+            'categoryId': 'cat-0006',
+            'categoryName': 'Groceries',
             'debtPayment': {
               'debtId': 'deb-0002',
               'name': 'Car loan',

@@ -6,6 +6,7 @@ import '../support/card_bill_shape.dart';
 import '../support/debt_link_shape.dart';
 import '../support/fixture_server.dart';
 import '../support/harness.dart';
+import '../support/ledger.dart';
 import 'golden_harness.dart';
 import 'plans_golden_helpers.dart';
 
@@ -45,8 +46,8 @@ Future<TestPhone> _matchOpen(WidgetTester tester, Variant v) async {
   final phone = TestPhone(server: server)..signedIn('owner');
   await pumpPhone(tester, v, phone);
   await tapText(tester, 'Transactions');
-  await tapVisible(tester, find.text('Greenfield Market').first);
-  await tapText(tester, 'Edit');
+  // The row's detail sheet, then Split, tags or a note: the form.
+  await editRow(tester, 'Greenfield Market');
   final match = find.text('Match to a bill or debt');
   await _inForm(tester, match);
   await tester.tap(match);
