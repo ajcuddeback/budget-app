@@ -15,16 +15,17 @@ of them.
 
 1. Select **Accounts** in the menu across the top.
 
-   You'll see the **Accounts** screen, with **Your accounts** listing the ones you already have.
+   You'll see the **Accounts** screen. Your accounts are in up to three groups: **Linked to your
+   bank**, **Kept by hand** and **What you owe**.
 
 2. Select **Add an account**.
 
    ![The Accounts screen, with accounts grouped under Euro (EUR) and US Dollar (USD) and the Add an account button circled.](../images/add-an-account--accounts.png)
 
-   If this is your first account, the screen explains what an account is and the button says
-   **Add your first account** instead. It does the same thing.
+   If this is your first account, the screen says **No accounts yet** and the button sits under it.
+   It does the same thing.
 
-   ![The Accounts screen with no accounts yet, showing the Add your first account button circled.](../images/add-an-account--empty.png)
+   ![The Accounts screen with no accounts yet, showing the Add an account button circled.](../images/add-an-account--empty.png)
 
    Either way, a window called **Add an account** opens.
 
@@ -85,21 +86,17 @@ of them.
 Your new account appears in the list with its balance beside it. A balance you owe is shown with
 a minus in front of it, like **-$420.50**.
 
-**Accounts are grouped by type**, in the order **Current accounts**, **Savings**, **Credit cards**,
-**Cash** and **Investments**. Only the types you have appear, and within a group the accounts are
-in name order. When a type holds more than one account, its heading shows their **Total** — for
-credit cards that is what you owe across them, shown with a minus like the accounts themselves.
+**Where it appears.** An account you type in yourself is under **Kept by hand**, in name order,
+marked **By hand**. One that Budget Owl reads from your bank is under **Linked to your bank**. A card
+also says what you owe on it, like *"Credit card · you owe $420.50"*.
 
-**If all your accounts are in one currency**, there are no currency headings and no subtotal, only
-the type groups.
+**The figure for your currency.** A card at the side (at the top on a phone) shows **Accounts in
+USD**: what your accounts in your household's currency come to, and how many there are.
 
-![The Accounts screen for a household with one currency: three accounts under Current accounts, Savings and Credit cards, with no currency headings and no subtotal.](../images/add-an-account--one-currency.png)
+![The Accounts screen with the Accounts in USD card at the side.](../images/add-an-account--one-currency.png)
 
-**As soon as you have a second currency**, the accounts are grouped under a heading for each one
-— **Euro (EUR)**, **US Dollar (USD)** — and each group gets its own **Subtotal**, with the type
-groups inside it. Adding an
-account changes that subtotal: the card above brought the **US Dollar (USD)** subtotal down from
-$8,281.71 to $7,861.21.
+**An account in another currency** says so on its row, like *"Savings · in EUR, kept apart from USD
+totals"*, and the card names it: *"Berlin Savings is in another currency, so it's kept apart."*
 
 **There is no total across all your currencies, and that is deliberate.** Adding dollars to euros
 needs an exchange rate and a date, and the answer would be an estimate dressed up as a fact. Each
@@ -156,7 +153,7 @@ Your role in the household is **Viewer**, which can read everything here and cha
 screen shows the accounts and their balances with no buttons beside them. Ask an owner to make
 you a member — see [See who is in your household](manage-members.md).
 
-![The Accounts screen as a viewer: the accounts and subtotals, with no buttons.](../images/add-an-account--viewer.png)
+![The Accounts screen as a viewer: the accounts and their balances, with no buttons.](../images/add-an-account--viewer.png)
 
 **I cannot find the Opening balance box.**
 It is the last field in the window, below **Currency**. Scroll down inside the window — **Cancel**
@@ -164,7 +161,7 @@ and **Save account** stay pinned at the bottom while the fields scroll underneat
 
 **My credit card balance looks wrong — it is a minus.**
 That is right. You type what you owe, and the list shows it as a minus because it is money you
-owe. It brings the subtotal for that currency down, which is what you owe doing its job.
+owe. It brings the **Accounts in USD** figure down, which is what you owe doing its job.
 
 **My phone's keyboard has no minus key.**
 You don't need one. Choose **Below zero (overdrawn)**, or on a card **Card owes me**, beside the amount instead.

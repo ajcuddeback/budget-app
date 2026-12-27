@@ -43,6 +43,9 @@ a line above it says which day. If Budget Owl can't reach your bank, it says so 
 
 ![Car loan saying Checked with your bank today at 9:15 AM.](../images/track-a-loan-from-your-bank--debt.png)
 
+On **Accounts**, the loan is under **What you owe**, marked **Bank**. A debt you keep yourself is
+marked **By hand** with the date of its balance instead.
+
 No transactions come in from the loan's account. Your payments already come in from the account
 you pay from, so bringing in the loan's side too would count them twice.
 
