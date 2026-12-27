@@ -950,8 +950,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       ? DEMO_DEBT_SPLIT_ANSWERED
       : (DEMO_DEBT_DETAIL[id as keyof typeof DEMO_DEBT_DETAIL] ??
         DEMO_DEBT_STATE_DETAIL[id as keyof typeof DEMO_DEBT_STATE_DETAIL])) as
-      | { debt: Record<string, unknown> }
-      | undefined;
+      { debt: Record<string, unknown> } | undefined;
   /** A bill as the list reads it: today's row in force, and the next change already scheduled. */
   const billAsOfToday = <T extends { id: string }>(bill: T): T => {
     const rows = billTerms.get(bill.id);
@@ -1184,7 +1183,10 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
   const moveBalance = (accountId: string, by: bigint) => {
     const account = DEMO_ACCOUNTS.find((one) => one.id === accountId);
     if (account) {
-      correctedBalance.set(accountId, (correctedBalance.get(accountId) ?? cents(account.balance)) + by);
+      correctedBalance.set(
+        accountId,
+        (correctedBalance.get(accountId) ?? cents(account.balance)) + by,
+      );
     }
   };
   const withCorrectedBalance = <T extends { id: string; balance: string }>(row: T): T => {

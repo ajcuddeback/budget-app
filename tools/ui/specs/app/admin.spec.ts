@@ -1,7 +1,6 @@
 import { DEMO_INSTANCE_SETTINGS_OIDC } from '../../fixtures/demo-data.js';
 import { mockApi } from '../../helpers/mock-api.js';
 import { expect, test, type Page } from '../../helpers/ui-test.js';
-import { openMore } from '../../helpers/nav.js';
 
 /**
  * The operator's screen (docs/features/admin-console.md).
@@ -281,12 +280,11 @@ for (const theme of THEMES) {
       // The guard sends them Home, which reads the device's month; the fixtures are August's.
       await page.clock.setFixedTime(new Date('2026-08-20T12:00:00Z'));
       const calls = await mockApi(page, { session: 'member' });
-      await page.goto('/transactions');
+      await page.goto('/preferences');
 
-      const nav = page.getByRole('navigation', { name: 'Main' });
-      await openMore(page);
-      await expect(nav.getByRole('link', { name: 'Preferences' })).toBeVisible();
-      await expect(nav.getByRole('link', { name: 'Admin' })).toHaveCount(0);
+      const tabs = page.getByRole('navigation', { name: 'Settings pages' });
+      await expect(tabs.getByRole('link', { name: 'Preferences' })).toBeVisible();
+      await expect(tabs.getByRole('link', { name: 'Admin' })).toHaveCount(0);
       await ui.shot(`admin-nav-without-link-${theme}`);
 
       await page.goto('/admin');

@@ -22,7 +22,10 @@ async function start(page: Page, session: MockSession = 'owner', dark = false) {
     adjustBills: (bills) => {
       const cleaner = bills.find((bill) => bill.id === 'bil-0002');
       if (cleaner) {
-        Object.assign(cleaner, { paidFromAccountId: 'acc-0003', paidFromAccountName: 'Travel Card' });
+        Object.assign(cleaner, {
+          paidFromAccountId: 'acc-0003',
+          paidFromAccountName: 'Travel Card',
+        });
       }
     },
   });

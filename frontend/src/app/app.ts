@@ -73,6 +73,11 @@ export class App {
     { initialValue: this.router.url },
   );
   protected readonly place = computed(() => placeOf(this.url()));
+  /** A place the bottom bar has no item for: More stands for it. */
+  protected readonly inMore = computed(() => {
+    const place = this.place();
+    return place !== null && !BAR_PLACES.includes(place);
+  });
   protected readonly placeLabel = computed(() => {
     const place = this.place();
     return place === null ? 'app.name' : PLACES[place].label;

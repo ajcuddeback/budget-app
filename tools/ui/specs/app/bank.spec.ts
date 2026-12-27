@@ -516,11 +516,7 @@ test.describe('bank connections, other people and other servers', () => {
   test('rows a move left behind are listed with why', async ({ page, ui }) => {
     await start(page, { leftBehind: true });
     await page.goto('/bank-connections/bcn-1/accounts');
-    await page
-      .locator('app-bank-link-card')
-      .nth(0)
-      .getByLabel('Use it as')
-      .selectOption('LINK');
+    await page.locator('app-bank-link-card').nth(0).getByLabel('Use it as').selectOption('LINK');
     await page.getByRole('button', { name: 'Save links' }).click();
     await expect(
       page.getByRole('heading', { name: 'Some rows stayed where they were' }),

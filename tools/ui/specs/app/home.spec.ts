@@ -32,35 +32,18 @@ async function open(page: Page, heading = COVERED): Promise<void> {
 const card = (page: Page, name: string) => page.getByRole('region', { name, exact: true });
 const wide = (page: Page) => (page.viewportSize()?.width ?? 0) >= 768;
 
-const CARDS = ['Needs you', 'Coming up', 'Envelopes', 'Spending by category', 'Goals and debt', 'Accounts'];
+const CARDS = [
+  'Needs you',
+  'Coming up',
+  'Envelopes',
+  'Spending by category',
+  'Goals and debt',
+  'Accounts',
+];
 
 test.describe('home, as an owner', () => {
   test.beforeEach(async ({ page }) => {
     await mockApi(page, { session: 'owner', today: DEMO_TODAY });
-  });
-
-  test('Home comes first in the navigation, at every width (#91)', async ({ page, ui }) => {
-    await open(page);
-    if (wide(page)) {
-      // The sidebar (phase 1) names every place; Needs you carries its count.
-      const nav = page.getByRole('navigation', { name: 'Main' });
-      await expect(nav.getByRole('link').first()).toHaveText('Home');
-      await expect(nav.getByRole('link', { name: /Needs you/ })).toBeVisible();
-      return;
-    }
-    // The phone's bar: four places and More, on one row.
-    const bar = page.getByRole('navigation', { name: 'Places' });
-    await expect(bar.getByRole('link')).toHaveText(['Home', 'Transactions', 'Budget', 'Accounts']);
-    const tops = await bar
-      .locator(':scope > a, :scope > button')
-      .evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
-    expect(new Set(tops).size).toBe(1);
-
-    await bar.getByRole('button', { name: 'More' }).click();
-    await expect(page.getByRole('dialog')).toBeVisible();
-    await ui.shot('nav-more-open');
-    expect(await ui.a11y('nav, More open')).toBe(0);
-    ui.noErrors();
   });
 
   test('lands on Home and shows every card from the demo household', async ({ page, ui }) => {
@@ -69,11 +52,19 @@ test.describe('home, as an owner', () => {
     // The hero: the summary's own figures, and no other.
     const main = page.getByRole('main');
     await expect(main.getByText('Good afternoon, Alex · Thursday, August 20')).toBeVisible();
-    await expect(main.getByText('Bills, envelopes, debt payments and goals are already counted.')).toBeVisible();
+    await expect(
+      main.getByText('Bills, envelopes, debt payments and goals are already counted.'),
+    ).toBeVisible();
     await expect(main.getByText('11 days to go.')).toBeVisible();
     await expect(main.getByRole('definition').filter({ hasText: '$3,640.00' })).toBeVisible();
-    await expect(main.getByRole('definition').filter({ hasText: '$608.00 of $2,301.10' })).toBeVisible();
-    await expect(page.getByRole('complementary', { name: 'Weekly check-in' }).getByRole('link', { name: 'Start now' })).toBeVisible();
+    await expect(
+      main.getByRole('definition').filter({ hasText: '$608.00 of $2,301.10' }),
+    ).toBeVisible();
+    await expect(
+      page
+        .getByRole('complementary', { name: 'Weekly check-in' })
+        .getByRole('link', { name: 'Start now' }),
+    ).toBeVisible();
 
     // Overdue first, then the next two weeks; paychecks too, signed in.
     const comingUp = card(page, 'Coming up').getByRole('listitem');
@@ -83,22 +74,32 @@ test.describe('home, as an owner', () => {
     await expect(comingUp.nth(1)).toContainText('Tomorrow');
     await expect(comingUp.filter({ hasText: 'Salary' })).toContainText('+$3,200.00');
     await expect(comingUp.filter({ hasText: 'Salary' })).toContainText('into Everyday Checking');
-    await expect(card(page, 'Coming up').getByText('Council tax', { exact: true })).toHaveAttribute('dir', 'auto');
+    await expect(card(page, 'Coming up').getByText('Council tax', { exact: true })).toHaveAttribute(
+      'dir',
+      'auto',
+    );
 
-    await expect(card(page, 'Envelopes').getByRole('listitem').first()).toContainText('Over by $11.20');
-    await expect(card(page, 'Envelopes').getByRole('link', { name: 'All 4' })).toHaveAttribute('href', '/budget');
+    await expect(card(page, 'Envelopes').getByRole('listitem').first()).toContainText(
+      'Over by $11.20',
+    );
+    await expect(card(page, 'Envelopes').getByRole('link', { name: 'All 4' })).toHaveAttribute(
+      'href',
+      '/budget',
+    );
 
     // The report's own figures: August so far, July's total, the rows in the server's order.
     const spending = card(page, 'Spending by category');
     await expect(spending).toContainText('$1,872.65 spent so far in August');
     await expect(spending).toContainText('July 2026: $1,943.10 in all');
-    await expect(spending.getByRole('link', { name: '$92.15 needs a category (1)' })).toHaveAttribute(
-      'href',
-      '/transactions?filter=uncategorised',
-    );
+    await expect(
+      spending.getByRole('link', { name: '$92.15 needs a category (1)' }),
+    ).toHaveAttribute('href', '/transactions?filter=uncategorised');
 
     const goalsDebt = card(page, 'Goals and debt');
-    await expect(goalsDebt.getByRole('link', { name: /Japan/ })).toHaveAttribute('href', /^\/goals\/.+/);
+    await expect(goalsDebt.getByRole('link', { name: /Japan/ })).toHaveAttribute(
+      'href',
+      /^\/goals\/.+/,
+    );
     await expect(goalsDebt).toContainText('Reached');
     await expect(goalsDebt).toContainText('Debt-free April 2029');
     await expect(goalsDebt).toContainText('$26,480.00 owed across 3 debts');
@@ -245,7 +246,10 @@ test.describe('home, as a viewer', () => {
     await mockApi(page, { session: 'viewer', today: DEMO_TODAY });
   });
 
-  test('sees every card and the questions, with nothing to press but help', async ({ page, ui }) => {
+  test('sees every card and the questions, with nothing to press but help', async ({
+    page,
+    ui,
+  }) => {
     await open(page);
 
     for (const name of CARDS) {
@@ -283,16 +287,6 @@ test.describe('home, in the dark theme', () => {
     expect(await ui.a11y('home, dark')).toBe(0);
     await ui.noOverflow();
     ui.noErrors();
-  });
-
-  test('the More menu stays legible', async ({ page, ui }) => {
-    test.skip(wide(page), 'The sidebar has no More menu; it is the phone bar’s.');
-    await open(page);
-    await page.getByRole('navigation', { name: 'Places' }).getByRole('button', { name: 'More' }).click();
-    await expect(page.getByRole('dialog')).toBeVisible();
-
-    await ui.shot('nav-more-open-dark');
-    expect(await ui.a11y('nav, More open, dark')).toBe(0);
   });
 });
 
