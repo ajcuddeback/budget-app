@@ -81,11 +81,22 @@ public final class AccountResponses {
             BigDecimal difference,
             int openQuestions,
             Instant lastSyncedAt,
-            boolean checkFailing) {
+            boolean checkFailing,
+            int pendingCount,
+            BigDecimal pendingTotal,
+            NewRowsResponse newRows,
+            int leftOutRows,
+            LocalDate syncFrom,
+            String bankName,
+            Instant quietSince) {
 
         @Override
         public String toString() {
             return "BankResponse[redacted]";
         }
     }
+
+    /** Rows a sync wrote that the caller has not looked at yet (#184, rule 33d). */
+    public record NewRowsResponse(
+            int count, LocalDate earliest, LocalDate latest, boolean buried) {}
 }

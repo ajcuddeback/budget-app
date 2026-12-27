@@ -87,6 +87,8 @@ public class TransactionController {
      * @param search matched case-insensitively against the note and the payee's name
      * @param tagId only the rows carrying this tag, and then the envelope carries their total
      *     ({@code tagTotal}) across every page; another household's tag is {@code 404}
+     * @param newFromBank only the rows a bank sync wrote since the caller last looked (#184); the
+     *     envelope's {@code newFromBankSince} says from when, for the New marker
      */
     @GetMapping
     LedgerResponse list(
@@ -100,6 +102,7 @@ public class TransactionController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
                     LocalDate to,
             @RequestParam(required = false) String search,
+            @RequestParam(defaultValue = "false") boolean newFromBank,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "50") int size) {
 
@@ -107,7 +110,14 @@ public class TransactionController {
                 transactions.list(
                         caller.userId(),
                         new LedgerFilter(
-                                accountId, categoryId, uncategorised, tagId, from, to, search),
+                                accountId,
+                                categoryId,
+                                uncategorised,
+                                tagId,
+                                from,
+                                to,
+                                search,
+                                newFromBank),
                         page,
                         size);
 
@@ -120,7 +130,8 @@ public class TransactionController {
                 found.totalElements(),
                 found.totalPages(),
                 found.tagTotal() == null ? null : found.tagTotal().amount(),
-                found.tagTotal() == null ? null : found.tagTotal().currency().getCurrencyCode());
+                found.tagTotal() == null ? null : found.tagTotal().currency().getCurrencyCode(),
+                found.newFromBankSince());
     }
 
     /** {@code OWNER} or {@code MEMBER}, enforced in the service. */

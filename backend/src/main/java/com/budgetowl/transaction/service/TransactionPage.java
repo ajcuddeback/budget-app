@@ -1,6 +1,7 @@
 package com.budgetowl.transaction.service;
 
 import com.budgetowl.common.Money;
+import java.time.Instant;
 import java.util.List;
 
 /**
@@ -12,6 +13,7 @@ import java.util.List;
  *     ledger always has one currency, which is the case the total is for
  * @param tagTotal with a tag filter (#96), every matching row on every page summed; null without
  *     one, when nothing matched, or when the rows mix currencies, for the reason above
+ * @param newFromBankSince synced rows created after this are New to the caller (#184, rule 33d)
  */
 public record TransactionPage(
         List<TransactionView> transactions,
@@ -20,4 +22,5 @@ public record TransactionPage(
         int size,
         long totalElements,
         int totalPages,
-        Money tagTotal) {}
+        Money tagTotal,
+        Instant newFromBankSince) {}

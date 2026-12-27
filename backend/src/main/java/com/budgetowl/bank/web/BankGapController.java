@@ -37,7 +37,9 @@ public class BankGapController {
             int openQuestions,
             GroupResponse notAtBank,
             GroupResponse later,
-            BigDecimal unexplained) {
+            BigDecimal unexplained,
+            PendingGroupResponse pendingAtBank,
+            BigDecimal unexplainedAfterPending) {
 
         static GapResponse of(BankGapService.Gap gap) {
             return new GapResponse(
@@ -50,7 +52,9 @@ public class BankGapController {
                     gap.openQuestions(),
                     GroupResponse.of(gap.notAtBank()),
                     GroupResponse.of(gap.later()),
-                    gap.unexplained().amount());
+                    gap.unexplained().amount(),
+                    PendingGroupResponse.of(gap.pendingAtBank()),
+                    gap.unexplainedAfterPending().amount());
         }
 
         @Override
@@ -87,6 +91,35 @@ public class BankGapController {
         @Override
         public String toString() {
             return "EntryResponse[" + transactionId + "]";
+        }
+    }
+
+    /** Charges pending at the bank (#184): shown, never counted. Newest first, at most 25. */
+    record PendingGroupResponse(long count, BigDecimal total, List<PendingEntryResponse> entries) {
+
+        static PendingGroupResponse of(BankGapService.PendingGroup group) {
+            return new PendingGroupResponse(
+                    group.count(),
+                    group.total().amount(),
+                    group.entries().stream().map(PendingEntryResponse::of).toList());
+        }
+
+        @Override
+        public String toString() {
+            return "PendingGroupResponse[" + count + "]";
+        }
+    }
+
+    record PendingEntryResponse(LocalDate date, BigDecimal amount, String payeeName) {
+
+        static PendingEntryResponse of(BankGapService.PendingEntry entry) {
+            return new PendingEntryResponse(
+                    entry.date(), entry.amount().amount(), entry.payeeName());
+        }
+
+        @Override
+        public String toString() {
+            return "PendingEntryResponse[redacted]";
         }
     }
 }

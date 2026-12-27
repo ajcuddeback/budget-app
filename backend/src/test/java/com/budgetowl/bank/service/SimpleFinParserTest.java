@@ -165,15 +165,121 @@ class SimpleFinParserTest {
     }
 
     @Test
-    void dropsPendingRowsWithoutCountingThem() throws Exception {
+    void keepsPendingRowsApartAndLeavesPostedRowsAsTheyWere() throws Exception {
+        long transacted = POSTED - 7200;
         ProviderAccount account =
                 only(
-                        "{\"id\":\"p\",\"amount\":\"1\",\"posted\":0,\"pending\":true}",
+                        "{\"id\":\"p\",\"amount\":\"-23.31\",\"posted\":0,\"transacted_at\":"
+                                + transacted
+                                + ",\"payee\":\"Walmart.com\",\"description\":\"WAL-MART\""
+                                + ",\"pending\":true}",
                         "{\"id\":\"n\",\"amount\":\"1\",\"posted\":"
+                                + POSTED
+                                + ",\"pending\":false}",
+                        "{\"id\":\"m\",\"amount\":\"2\",\"posted\":" + POSTED + "}");
+
+        assertThat(account.transactions())
+                .extracting(ProviderTransaction::id)
+                .containsExactly("n", "m");
+        assertThat(account.rejected()).isEmpty();
+        assertThat(account.pending())
+                .containsExactly(
+                        new ProviderTransaction(
+                                "p",
+                                Instant.ofEpochSecond(transacted),
+                                Money.of("-23.31", "USD"),
+                                "Walmart.com",
+                                "WAL-MART",
+                                ""));
+    }
+
+    @Test
+    void aPendingRowIsDatedByPostedWhenTheBankGivesOne() throws Exception {
+        ProviderAccount account =
+                only(
+                        "{\"id\":\"p\",\"amount\":\"-5\",\"posted\":"
+                                + POSTED
+                                + ",\"transacted_at\":1,\"pending\":true}");
+
+        assertThat(account.pending())
+                .extracting(ProviderTransaction::postedAt)
+                .containsExactly(Instant.ofEpochSecond(POSTED));
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+            strings = {
+                // No date at all, a bad amount, a zero, no id, a future date.
+                "{\"id\":\"p\",\"amount\":\"-1\",\"posted\":0,\"pending\":true}",
+                "{\"id\":\"p\",\"amount\":\"-1.23456\",\"posted\":POSTED,\"pending\":true}",
+                "{\"id\":\"p\",\"amount\":-1,\"posted\":POSTED,\"pending\":true}",
+                "{\"id\":\"p\",\"amount\":\"0.00\",\"posted\":POSTED,\"pending\":true}",
+                "{\"amount\":\"-1\",\"posted\":POSTED,\"pending\":true}",
+                "{\"id\":\"p\",\"amount\":\"-1\",\"posted\":99999999999,\"pending\":true}"
+            })
+    void aPendingRowThatFailsTheChecksIsDroppedNotListedAsUnreadable(String row) throws Exception {
+        ProviderAccount account = only(row.replace("POSTED", Long.toString(POSTED)));
+
+        assertThat(account.pending()).isEmpty();
+        assertThat(account.transactions()).isEmpty();
+        // Nobody should type a pending charge by hand: it is checked again once it posts.
+        assertThat(account.rejected()).isEmpty();
+    }
+
+    @Test
+    void aPendingRowTheSameAnswerSendsAsPostedHasPosted() throws Exception {
+        ProviderAccount account =
+                only(
+                        "{\"id\":\"t1\",\"amount\":\"-9\",\"posted\":"
+                                + POSTED
+                                + ",\"pending\":true}",
+                        "{\"id\":\"t1\",\"amount\":\"-9\",\"posted\":"
                                 + POSTED
                                 + ",\"pending\":false}");
 
-        assertThat(account.transactions()).extracting(ProviderTransaction::id).containsExactly("n");
+        assertThat(account.transactions())
+                .extracting(ProviderTransaction::id)
+                .containsExactly("t1");
+        assertThat(account.pending()).isEmpty();
+        assertThat(account.rejected()).isEmpty();
+    }
+
+    @Test
+    void theSamePendingIdTwiceIsKeptOnce() throws Exception {
+        String pending =
+                "{\"id\":\"p\",\"amount\":\"-9\",\"posted\":" + POSTED + ",\"pending\":true}";
+
+        assertThat(only(pending, pending).pending()).hasSize(1);
+    }
+
+    @Test
+    void pendingTextIsCleanedAndCutLikeAnyDisplayText() throws Exception {
+        ProviderAccount account =
+                only(
+                        "{\"id\":\"p\",\"amount\":\"-9\",\"posted\":"
+                                + POSTED
+                                + ",\"payee\":\"Shop\\u202e\\u0007  Two\",\"description\":\""
+                                + "x".repeat(SimpleFinParser.MAXIMUM_TEXT_LENGTH + 50)
+                                + "\",\"pending\":true}");
+
+        ProviderTransaction row = account.pending().getFirst();
+        assertThat(row.payee()).isEqualTo("Shop Two");
+        assertThat(row.description()).hasSize(SimpleFinParser.MAXIMUM_TEXT_LENGTH);
+    }
+
+    @Test
+    void pendingRowsAreBoundedPerAccount() throws Exception {
+        String rows =
+                IntStream.range(0, SimpleFinParser.MAXIMUM_PENDING + 25)
+                        .mapToObj(
+                                index ->
+                                        "{\"id\":\"p%d\",\"amount\":\"-1\",\"posted\":%d,\"pending\":true}"
+                                                .formatted(index, POSTED))
+                        .collect(Collectors.joining(","));
+
+        ProviderAccount account = only(rows);
+
+        assertThat(account.pending()).hasSize(SimpleFinParser.MAXIMUM_PENDING);
         assertThat(account.rejected()).isEmpty();
     }
 

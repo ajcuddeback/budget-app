@@ -79,6 +79,10 @@ public class BankAccountLink implements HouseholdOwned {
     @Column(name = "balance_at")
     private Instant balanceAt;
 
+    /** Rows the last sync returned dated before the sync-from (rule 8): a count only. */
+    @Column(name = "left_out_rows", nullable = false)
+    private int leftOutRows;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -123,6 +127,8 @@ public class BankAccountLink implements HouseholdOwned {
     public void syncFrom(LocalDate date) {
         if (date.isBefore(syncFrom)) {
             this.watermark = null;
+            // The next sync brings them in, or counts again what is still before the new date.
+            this.leftOutRows = 0;
         }
         this.syncFrom = date;
     }
@@ -148,6 +154,18 @@ public class BankAccountLink implements HouseholdOwned {
             this.watermark = through;
         }
         this.flag = null;
+    }
+
+    /** What the last full sync left out because of the sync-from date (rule 8). */
+    public void leftOut(int rows) {
+        if (rows < 0) {
+            throw new IllegalArgumentException("rows");
+        }
+        this.leftOutRows = rows;
+    }
+
+    public int leftOutRows() {
+        return leftOutRows;
     }
 
     public void succeededWithoutDate() {

@@ -91,7 +91,8 @@ public final class SimpleFinProvider implements BankDataProvider {
                         + window.start().getEpochSecond()
                         + "&end-date="
                         + window.end().getEpochSecond()
-                        + "&pending=0"
+                        // Pending rows too: shown apart, never ledgered (rule 18d, ADR-0087).
+                        + "&pending=1"
                         // Structured errors and connection names (SimpleFIN's developer guide).
                         + "&version=2";
         SimpleFinHttpClient.Answer answer =

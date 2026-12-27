@@ -26,6 +26,7 @@ import com.budgetowl.bank.persistence.BankConnectionRepository;
 import com.budgetowl.bank.persistence.BankFeedStore;
 import com.budgetowl.bank.persistence.BankInvestmentLinkRepository;
 import com.budgetowl.bank.persistence.BankLoanLinkRepository;
+import com.budgetowl.bank.persistence.BankPendingStore;
 import com.budgetowl.bank.persistence.BankRecords;
 import com.budgetowl.bank.persistence.PendingMatchRepository;
 import com.budgetowl.common.Money;
@@ -87,6 +88,7 @@ public class BankSyncWriter {
     private final AssetRepository assets;
     private final InvestmentBankService investments;
     private final ChangedAmountQuestions changedAmounts;
+    private final BankPendingStore pending;
     private final Clock clock;
 
     public BankSyncWriter(
@@ -106,6 +108,7 @@ public class BankSyncWriter {
             AssetRepository assets,
             InvestmentBankService investments,
             ChangedAmountQuestions changedAmounts,
+            BankPendingStore pending,
             Clock clock) {
         this.connections = connections;
         this.links = links;
@@ -123,6 +126,7 @@ public class BankSyncWriter {
         this.assets = assets;
         this.investments = investments;
         this.changedAmounts = changedAmounts;
+        this.pending = pending;
         this.clock = clock;
     }
 
@@ -377,6 +381,8 @@ public class BankSyncWriter {
         if (bank.currency().filter(account.currency()::equals).isEmpty()) {
             link.flagged(LinkFlag.CURRENCY_MISMATCH);
             link.forgetBankBalance();
+            // A figure in one currency must never be shown under another (rule 18b).
+            pending.clear(plan.householdId(), link.id());
             int refused = bank.transactions().size() + bank.rejected().size();
             return new Outcome(new SyncCounts(0, 0, 0, refused), true);
         }
@@ -396,6 +402,8 @@ public class BankSyncWriter {
             }
         }
         SyncCounts counts = process(link, account, bank, written);
+        link.leftOut(leftOut(link, account, bank));
+        replacePending(link, account, bank);
         // A bank that has gone stale reports an old balance date; the watermark waits with it.
         bank.balanceAt()
                 .ifPresentOrElse(
@@ -494,6 +502,58 @@ public class BankSyncWriter {
         }
         feed.remember(householdId, link.providerAccountHash(), remembered, true);
         return new SyncCounts(written.size(), skipped, resembling.size(), 0);
+    }
+
+    /**
+     * Rows the bank sent dated before the sync-from (rule 8), that are not in the ledger already: a
+     * count, so the account can say why nothing arrived. Not for an account opened with the bank's
+     * balance, whose earlier rows that balance already counts (rule 6).
+     */
+    private int leftOut(BankAccountLink link, Account account, ProviderAccount bank) {
+        if (link.cutoffAt().isPresent()) {
+            return 0;
+        }
+        List<String> before = new ArrayList<>();
+        for (ProviderTransaction row : bank.transactions()) {
+            if (LocalDate.ofInstant(row.postedAt(), clock.getZone()).isBefore(link.syncFrom())) {
+                before.add(BankKeys.transactionHash(row.id()));
+            }
+        }
+        if (before.isEmpty()) {
+            return 0;
+        }
+        int seen = feed.seen(account.householdId(), link.providerAccountHash(), before).size();
+        return before.size() - seen;
+    }
+
+    /**
+     * The link's pending rows become what the bank sent this time (rule 18d): one that posted is
+     * gone, and arrives as a posted row; one the bank dropped is gone too. Kept outside the ledger:
+     * nothing here moves a balance. A row already processed is never listed as pending again.
+     */
+    private void replacePending(BankAccountLink link, Account account, ProviderAccount bank) {
+        UUID householdId = account.householdId();
+        if (bank.pending().isEmpty()) {
+            pending.clear(householdId, link.id());
+            return;
+        }
+        List<String> hashes =
+                bank.pending().stream().map(row -> BankKeys.transactionHash(row.id())).toList();
+        Map<String, BankFeedStore.Seen> seen =
+                feed.seen(householdId, link.providerAccountHash(), hashes);
+        List<BankPendingStore.Row> rows = new ArrayList<>();
+        for (int index = 0; index < hashes.size(); index++) {
+            String hash = hashes.get(index);
+            if (seen.containsKey(hash)) {
+                continue;
+            }
+            ProviderTransaction row = bank.pending().get(index);
+            LocalDate date = LocalDate.ofInstant(row.postedAt(), clock.getZone());
+            BankRowWriter.Line line = line(account.id(), bank.id(), row, date);
+            rows.add(
+                    new BankPendingStore.Row(hash, date, line.amount(), line.payee(), line.note()));
+        }
+        pending.replace(householdId, link.id(), rows);
     }
 
     /** Posted on or after the sync-from date, and after the cutoff (rules 6, 8 and 18a). */
