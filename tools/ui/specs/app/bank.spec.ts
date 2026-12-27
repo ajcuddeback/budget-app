@@ -85,8 +85,10 @@ async function answer(page: Page, ui: Ui, tag: string) {
   await check(ui, `bank-questions-${tag}`);
   await page.getByRole('button', { name: 'Same one' }).click();
   await expect(page.getByText('Matched to your entry.')).toBeVisible();
-  await page.getByRole('button', { name: 'Skip' }).click();
-  await expect(page.getByText('Nothing needs an answer.')).toBeVisible();
+  // Skip is for good, so it asks once more.
+  await page.getByRole('button', { name: 'Skip for good' }).click();
+  await page.getByRole('button', { name: 'Yes, skip it' }).click();
+  await expect(page.getByText('Everything else is handled.')).toBeVisible();
 }
 
 async function difference(page: Page, ui: Ui, tag: string) {
@@ -170,7 +172,8 @@ async function afterwards(page: Page, ui: Ui, tag: string) {
   await page.getByRole('button', { name: "Keep yours, with the bank's details" }).click();
   await expect(page.getByText("Kept yours and removed the bank's copy.")).toBeVisible();
   await page.getByRole('button', { name: "Remove the bank's copy" }).click();
-  await expect(page.getByText('Nothing needs an answer.')).toBeVisible();
+  await page.getByRole('button', { name: 'Yes, skip it' }).click();
+  await expect(page.getByText('Everything else is handled.')).toBeVisible();
   expect(
     calls
       .filter((call) => call.path.endsWith('/answer'))

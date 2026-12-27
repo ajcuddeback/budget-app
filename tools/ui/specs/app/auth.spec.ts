@@ -52,7 +52,10 @@ test.describe('first-run setup', () => {
     await page.getByRole('button', { name: 'Create account' }).click();
 
     await expect(page).toHaveURL(/\/home$/);
-    await expect(page.getByRole('heading', { name: "What's left" })).toBeVisible();
+    // The mock then serves the demo household, so Home opens on its sentence.
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      "You're covered for August, with $25.90 still free.",
+    );
     await ui.shot('setup-done');
     ui.noErrors();
   });
