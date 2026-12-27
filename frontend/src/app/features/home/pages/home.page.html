@@ -111,12 +111,12 @@
         <app-home-card
           heading="home.envelopes.heading"
           headingId="home-envelopes-heading"
-          link="/envelopes"
+          link="/budget"
           [state]="envelopesState()"
           (retry)="envelopes.reload()"
         >
           @if (envelopes.hasValue()) {
-            <a card-aside class="link" routerLink="/envelopes">
+            <a card-aside class="link" routerLink="/budget">
               {{ 'home.allCount' | t: { count: envelopeCount(envelopes.value()) } }}
             </a>
           }

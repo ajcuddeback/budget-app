@@ -243,7 +243,7 @@ export class HomePage {
       return null;
     }
     return steps.plan
-      ? { done, to: '/envelopes', query: { add: 'this-month' } }
+      ? { done, to: '/budget', query: { add: 'this-month' } }
       : { done, to: '/bills', query: null };
   });
 

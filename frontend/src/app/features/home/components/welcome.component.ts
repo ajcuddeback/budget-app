@@ -193,7 +193,7 @@ export class HomeWelcomeComponent {
         title: 'home.welcome.envelopeTitle',
         detail: 'home.welcome.envelopeDetail',
         links: [
-          { label: 'home.welcome.addEnvelope', to: '/envelopes', query: { add: 'this-month' } },
+          { label: 'home.welcome.addEnvelope', to: '/budget', query: { add: 'this-month' } },
         ],
       },
     ];

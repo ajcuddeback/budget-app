@@ -1,8 +1,9 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import { Observable, catchError, firstValueFrom, forkJoin, map, of } from 'rxjs';
 import { ApiError, asApiError } from '../../../core/api-error';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { LastAccountService } from '../../../core/last-account.service';
+import { ShellState } from '../../../core/shell/shell-state.service';
 import { currentDate, shiftDate, shiftPeriod } from '../../../core/period';
 import { Account } from '../../accounts/data/account.models';
 import { AccountsService } from '../../accounts/data/accounts.service';
@@ -153,6 +154,18 @@ export class NeedsYouStore {
   /** The soonest next check, once the server sends one (an API gap until then). */
   readonly nextCheck = computed(() => soonest(this.connections().map((one) => one.nextSyncAt)));
   readonly banksInUse = computed(() => this.connections().length > 0);
+
+  constructor() {
+    // The shell's badge counts the bank's and the bills' questions from their stores; these too.
+    const shell = inject(ShellState);
+    effect(() => {
+      if (this.loaded()) {
+        shell.reportOtherQuestions(
+          this.kept().length + this.suggestions().length + this.waiting().uncategorised,
+        );
+      }
+    });
+  }
 
   async load(): Promise<void> {
     await Promise.all([

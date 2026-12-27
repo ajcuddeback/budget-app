@@ -1,97 +1,187 @@
 import {
-  Component,
   ChangeDetectionStrategy,
-  ElementRef,
+  Component,
   computed,
   effect,
   inject,
   signal,
   viewChild,
 } from '@angular/core';
-import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { filter } from 'rxjs';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NgTemplateOutlet } from '@angular/common';
+import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
+import { filter, map } from 'rxjs';
 import { AuthService } from './core/auth.service';
+import { I18nService } from './core/i18n/i18n.service';
 import { TranslatePipe } from './core/i18n/t.pipe';
+import { JumpBarComponent } from './core/shell/jump-bar.component';
+import { ModalDirective } from './shared/components/modal.directive';
+import {
+  ADD_PLACES,
+  BAR_PLACES,
+  MAIN_PLACES,
+  PLACES,
+  WEEKLY_PLACES,
+  placeOf,
+  tabAt,
+  tabsFor,
+} from './core/shell/places';
+import { ShellState } from './core/shell/shell-state.service';
 import { ThemeService } from './core/theme.service';
-import { bankListed } from './features/bank/data/bank.models';
-import { BankService } from './features/bank/data/bank.service';
 
+/**
+ * The shell (mobile-app.md, "Redesign (A)"). From 64 rem a sidebar holds every place; below it an
+ * app bar and a bottom bar of Home, Transactions, Budget, Accounts and More, where More opens the
+ * same list as a drawer. Signed out, only the name and the look switch are shown.
+ */
 @Component({
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, TranslatePipe],
+  imports: [
+    RouterOutlet,
+    RouterLink,
+    NgTemplateOutlet,
+    TranslatePipe,
+    JumpBarComponent,
+    ModalDirective,
+  ],
   selector: 'app-root',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './app.css',
   templateUrl: './app.html',
   host: {
-    '(document:click)': 'closeMoreOutside($event)',
-    '(document:keydown.escape)': 'closeMore(true)',
+    '(document:click)': 'closeMemberOutside($event)',
+    '(document:keydown.escape)': 'closeMember(true)',
   },
 })
 export class App {
   private readonly theme = inject(ThemeService);
   private readonly auth = inject(AuthService);
-  private readonly bank = inject(BankService);
+  private readonly i18n = inject(I18nService);
+  private readonly router = inject(Router);
+  protected readonly shell = inject(ShellState);
 
   protected readonly signedIn = this.auth.isAuthenticated;
-  protected readonly instanceAdmin = this.auth.isInstanceAdmin;
-  private readonly more = viewChild<ElementRef<HTMLDetailsElement>>('more');
-  /**
-   * Banks is listed only where bank connections are in use (0.8.0): switched on in Admin, or
-   * already used. Read from the status call, again each time More opens, so flipping the switch
-   * shows on the next look. A server without bank connections, or any failure, lists nothing.
-   */
-  protected readonly banksListed = signal(false);
+  protected readonly places = PLACES;
+  protected readonly mainPlaces = MAIN_PLACES;
+  protected readonly barPlaces = BAR_PLACES;
+  protected readonly weeklyPlaces = WEEKLY_PLACES;
+
+  private readonly url = toSignal(
+    this.router.events.pipe(
+      filter((event) => event instanceof NavigationEnd),
+      map((event) => event.urlAfterRedirects),
+    ),
+    { initialValue: this.router.url },
+  );
+  protected readonly place = computed(() => placeOf(this.url()));
+  protected readonly placeLabel = computed(() => {
+    const place = this.place();
+    return place === null ? 'app.name' : PLACES[place].label;
+  });
+  /** The jump bar's key, as this keyboard labels it. */
+  protected readonly shortcut = /Mac|iPhone|iPad/.test(navigator.userAgent) ? '⌘K' : 'Ctrl K';
+
+  /** The current place's tabs, on a tab's own page only. */
+  protected readonly tabs = computed(() => {
+    const place = this.place();
+    if (place === null) {
+      return [];
+    }
+    const tabs = tabsFor(place, this.shell.audiences(this.auth.isInstanceAdmin()));
+    return tabAt(this.url(), tabs) ? tabs : [];
+  });
+  protected readonly currentPath = computed(() => this.url().split(/[?#]/)[0]);
+
+  protected readonly canWrite = computed(() => {
+    const role = this.auth.membership()?.role;
+    return role === 'OWNER' || role === 'MEMBER';
+  });
+  protected readonly showAdd = computed(() => {
+    const place = this.place();
+    return this.canWrite() && place !== null && ADD_PLACES.has(place);
+  });
+
+  protected readonly needsYouLabel = computed(() => {
+    const count = this.shell.needsYou();
+    return count > 0
+      ? this.i18n.t('shell.needsYouCount', { count })
+      : this.i18n.t('place.needsYou');
+  });
+  /** The check-in's due weekday, short (`Sun`), in the member's language. */
+  protected readonly checkInDay = computed(() => {
+    const due = this.shell.checkInDue();
+    return due === null ? null : this.i18n.formatWeekdayShort(due);
+  });
+
+  protected readonly memberName = computed(() => this.auth.user()?.displayName ?? '');
+  protected readonly householdName = computed(() => this.auth.membership()?.name ?? '');
+  // TODO(app-avatar): the shared monogram avatar replaces these initials once it lands.
+  protected readonly initials = computed(() =>
+    this.memberName()
+      .split(/[^\p{L}\p{N}]+/u)
+      .filter((word) => word !== '')
+      .slice(0, 2)
+      .map((word) => String.fromCodePoint(word.codePointAt(0) ?? 63).toLocaleUpperCase())
+      .join(''),
+  );
+  protected readonly lookLabel = computed(() =>
+    this.theme.mode() === 'dark' ? 'shell.lookLight' : 'shell.lookDark',
+  );
   protected readonly themeLabel = computed(() =>
     this.theme.mode() === 'dark' ? 'theme.toLight' : 'theme.toDark',
   );
 
+  protected readonly memberOpen = signal(false);
+  protected readonly drawerOpen = signal(false);
+  protected readonly jump = viewChild(JumpBarComponent);
+
   constructor() {
     effect(() => {
       if (this.signedIn()) {
-        this.readBankStatus();
+        void this.shell.refresh();
       } else {
-        this.banksListed.set(false);
+        this.shell.clear();
       }
     });
     // A single-page app never reloads, so after each navigation focus moves to the new page's
     // content — otherwise a keyboard or screen-reader user is left on the link they just used.
-    inject(Router)
-      .events.pipe(filter((event) => event instanceof NavigationEnd))
-      .subscribe(() => {
-        this.closeMore(false);
-        document.getElementById('main')?.focus({ preventScroll: true });
-      });
+    // Moving to another place reads the count and Banks' listing again, so an answer given or the
+    // bank switch flipped shows on the next look.
+    let last = this.place();
+    this.router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe(() => {
+      this.memberOpen.set(false);
+      this.closeDrawer();
+      if (last !== null && this.place() !== last && this.signedIn()) {
+        void this.shell.refreshCount();
+      }
+      last = this.place();
+      document.getElementById('main')?.focus({ preventScroll: true });
+    });
   }
 
-  /** Shuts the More menu; from the keyboard, focus goes back to the control that opened it. */
-  protected closeMore(refocus: boolean): void {
-    const more = this.more()?.nativeElement;
-    if (!more?.open) {
+  protected openDrawer(): void {
+    void this.shell.refreshCount();
+    this.drawerOpen.set(true);
+  }
+
+  protected closeDrawer(): void {
+    this.drawerOpen.set(false);
+  }
+
+  /** Shuts the member menu; from the keyboard, focus goes back to the button that opened it. */
+  protected closeMember(refocus: boolean): void {
+    if (!this.memberOpen()) {
       return;
     }
-    more.open = false;
+    this.memberOpen.set(false);
     if (refocus) {
-      more.querySelector('summary')?.focus();
+      document.getElementById('member-button')?.focus();
     }
   }
 
-  protected closeMoreOutside(event: Event): void {
-    if (!this.more()?.nativeElement.contains(event.target as Node)) {
-      this.closeMore(false);
+  protected closeMemberOutside(event: Event): void {
+    if (!(event.target instanceof Element && event.target.closest('.member'))) {
+      this.closeMember(false);
     }
-  }
-
-  protected moreToggled(): void {
-    if (this.more()?.nativeElement.open) {
-      this.readBankStatus();
-    }
-  }
-
-  private readBankStatus(): void {
-    this.bank.status().subscribe({
-      next: (status) => this.banksListed.set(bankListed(status)),
-      error: () => this.banksListed.set(false),
-    });
   }
 
   protected skipToMain(): void {
