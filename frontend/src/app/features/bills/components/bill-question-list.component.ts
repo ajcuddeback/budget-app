@@ -76,6 +76,7 @@ export interface CardPaymentAnswer {
           app-inbox-item
           [title]="title(ask)"
           [detail]="detail(ask)"
+          [note]="note(ask)"
           [actions]="actionsFor(ask)"
           [canAnswer]="canAnswer()"
           [busy]="busyId() !== null"
@@ -115,6 +116,7 @@ export interface CardPaymentAnswer {
           app-inbox-item
           [title]="cardTitle(ask)"
           [detail]="cardDetail(ask)"
+          [note]="'needsYou.note.cardExtra' | t"
           [actions]="cardActions()"
           [canAnswer]="canAnswer()"
           [busy]="busyId() !== null"
@@ -126,6 +128,7 @@ export interface CardPaymentAnswer {
           app-inbox-item
           [title]="claimTitle(ask)"
           [detail]="claimDetail(ask)"
+          [note]="'needsYou.note.claim' | t: { debt: ask.debtName }"
           [actions]="claimActions()"
           [canAnswer]="canAnswer()"
           [busy]="busyId() !== null"
@@ -137,6 +140,7 @@ export interface CardPaymentAnswer {
           app-inbox-item
           [title]="heldTitle(ask)"
           [detail]="heldDetail(ask)"
+          [note]="'needsYou.note.held' | t: { debt: ask.debtName }"
           [actions]="heldActions()"
           [canAnswer]="canAnswer()"
           [busy]="busyId() !== null"
@@ -148,6 +152,7 @@ export interface CardPaymentAnswer {
           app-inbox-item
           [title]="cardPaymentTitle(ask)"
           [detail]="cardPaymentDetail(ask)"
+          [note]="cardPaymentNote(ask)"
           [actions]="cardPaymentActions(ask)"
           [canAnswer]="canAnswer()"
           [busy]="busyId() !== null"
@@ -363,6 +368,23 @@ export class BillQuestionListComponent {
   /** "Count the extra?" is asked only with one bill and a date to mark it paid on. */
   protected countsExtra(ask: BillAsk): boolean {
     return !!ask.countExtra && ask.reason === 'OUT_OF_RANGE' && this.payable(ask).length === 1;
+  }
+
+  /** What the primary answer moves: the bill is marked paid by this charge, nothing new. */
+  protected note(ask: BillAsk): string {
+    const payable = this.payable(ask);
+    if (payable.length === 0) {
+      return this.i18n.t('needsYou.note.notThisBill');
+    }
+    return payable.length === 1
+      ? this.i18n.t('needsYou.note.billMark', { bill: payable[0].billName })
+      : this.i18n.t('needsYou.note.billChoose');
+  }
+
+  protected cardPaymentNote(ask: CardPaymentAsk): string {
+    return ask.cards.length === 1
+      ? this.i18n.t('needsYou.note.cardPaymentOne', { card: ask.cards[0].cardName })
+      : this.i18n.t('needsYou.note.cardPaymentMany');
   }
 
   protected title(ask: BillAsk): string {

@@ -59,6 +59,8 @@ export interface BankConnection {
   suspendReason: 'OWNER_LOST_ROLE' | 'RESTORED' | null;
   mine: boolean;
   lastSyncAt: string | null;
+  /** About when the next scheduled check runs. Absent from a server a release behind. */
+  nextSyncAt?: string | null;
   lastSuccessAt: string | null;
   /** SimpleFIN's own words. Rendered as text, never as markup. */
   messages: readonly string[];

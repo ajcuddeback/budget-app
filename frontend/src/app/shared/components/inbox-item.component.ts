@@ -36,13 +36,16 @@ let nextId = 0;
             [class.btn-primary]="action.primary"
             [class.btn-secondary]="!action.primary"
             [disabled]="busy()"
-            [attr.aria-describedby]="titleId"
+            [attr.aria-describedby]="action.primary && note() ? titleId + ' ' + noteId : titleId"
             (click)="acted.emit(action.id)"
           >
             {{ action.label }}
           </button>
         }
       </div>
+      @if (note(); as said) {
+        <p class="inbox-note small muted" [id]="noteId">{{ said }}</p>
+      }
     }
     <ng-content />
   `,
@@ -62,7 +65,8 @@ let nextId = 0;
       font-weight: 700;
       overflow-wrap: anywhere;
     }
-    .inbox-detail {
+    .inbox-detail,
+    .inbox-note {
       margin: 0;
       overflow-wrap: anywhere;
     }
@@ -71,6 +75,8 @@ let nextId = 0;
 export class InboxItemComponent {
   readonly title = input.required<string>();
   readonly detail = input<string | null>(null);
+  /** What the primary answer moves, in one line under the answers; read with that answer. */
+  readonly note = input<string | null>(null);
   /** At most two are shown. */
   readonly actions = input<readonly InboxAction[]>([]);
   readonly canAnswer = input(false);
@@ -79,4 +85,5 @@ export class InboxItemComponent {
   readonly acted = output<string>();
 
   protected readonly titleId = `inbox-item-${nextId++}`;
+  protected readonly noteId = `${this.titleId}-note`;
 }

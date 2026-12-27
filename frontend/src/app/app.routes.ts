@@ -35,6 +35,12 @@ export const routes: Routes = [
           import('./features/transactions/transactions.routes').then((m) => m.TRANSACTIONS_ROUTES),
       },
       {
+        path: 'needs-you',
+        title: 'needsYou.title',
+        loadComponent: () =>
+          import('./features/needs-you/pages/needs-you.page').then((m) => m.NeedsYouPage),
+      },
+      {
         path: 'check-in',
         title: 'title.checkIn',
         loadChildren: () =>

@@ -3728,7 +3728,7 @@
   "bank.question.amountHeld.OTHER": "Something else uses its amount, so it stays.",
   "bank.answer.SAME": "Same one",
   "bank.answer.NEW": "New one",
-  "bank.answer.SKIP": "Skip",
+  "bank.answer.SKIP": "Skip for good",
   "bank.answered.SAME": "Matched to your entry.",
   "bank.answered.NEW": "Added as a new transaction.",
   "bank.answered.SKIP": "Skipped. It won't be asked again.",
@@ -3990,7 +3990,6 @@
   "needsYou.kept.paid": "It's paid",
   "needsYou.kept.notYet": "Not yet",
   "needsYou.kept.done": "{bill} marked paid.",
-  "needsYou.kept.recorded": "{bill} looks already recorded. Pick it on Bills & income.",
   "needsYou.suggest.title": "{payee} looks like a {cadence} bill",
   "needsYou.suggest.detail": "{amount} · next about {date} · seen {count} times",
   "needsYou.suggest.add": "Add as a bill",
@@ -4063,5 +4062,7 @@
   "home.welcome.privateDetail": "Nothing is sent anywhere unless you switch it on.",
   "home.welcome.viewer": "Your household is still being set up.",
   "home.setup.line": "Set-up: {done} of 3 done",
-  "home.setup.continue": "Continue"
+  "home.setup.continue": "Continue",
+  "bank.question.skipAsk": "Skip this for good?",
+  "bank.question.skipConfirm": "Yes, skip it"
 }

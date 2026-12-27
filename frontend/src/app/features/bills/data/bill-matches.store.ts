@@ -55,6 +55,8 @@ export class BillMatchesStore {
   readonly busyId = signal<string | null>(null);
   /** What the last answer did, with its Undo; cleared by the next write. */
   readonly notice = signal<BillMatchNotice | null>(null);
+  /** Bumped by every answer that landed, so a page beside it can re-read what the answer moved. */
+  readonly answered = signal(0);
 
   readonly hasAnything = computed(() => this.asksTotal() > 0 || this.marked().length > 0);
 
@@ -205,6 +207,7 @@ export class BillMatchesStore {
     this.notice.set(null);
     try {
       const answer = await firstValueFrom(call(), { defaultValue: null });
+      this.answered.update((count) => count + 1);
       if (said) {
         this.notice.set(said(answer));
       }

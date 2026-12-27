@@ -225,6 +225,9 @@ export class BillsPage {
     ),
   );
 
+  /** `?suggest={payeeId}:{accountId}` from Needs you's *Add as a bill*: its form opens, filled in. */
+  private askedSuggestion = inject(ActivatedRoute).snapshot.queryParamMap.get('suggest');
+
   private readonly allBills = signal<readonly Bill[]>([]);
   private readonly allIncome = signal<readonly IncomeSource[]>([]);
   protected readonly summary = signal<PeriodSummary | null>(null);
@@ -646,6 +649,11 @@ export class BillsPage {
   private async loadSuggestions(): Promise<void> {
     const page = await firstValueFrom(this.bills.suggestions(this.today())).catch(() => null);
     this.suggestions.set(page?.content ?? []);
+    const asked = this.suggestions().find((one) => this.suggestionKey(one) === this.askedSuggestion);
+    this.askedSuggestion = null;
+    if (asked && this.canWrite()) {
+      this.addSuggested(asked);
+    }
   }
 
   protected suggestionKey(suggestion: BillSuggestion): string {
