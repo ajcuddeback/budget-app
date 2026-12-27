@@ -14,7 +14,7 @@ bill instead.
 
 ## Steps
 
-1. Select **More** in the menu across the top, then **Envelopes**.
+1. Select **Budget** in the menu on the left, then **This month**.
 
    ![The Envelopes screen for August 2026: each envelope leads with what is left, with the month and the totals above.](../images/set-up-an-envelope--list.png)
 

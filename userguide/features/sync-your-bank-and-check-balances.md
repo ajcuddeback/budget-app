@@ -24,7 +24,7 @@ asked Budget Owl to slow down."** instead.
 
 ## Sync now
 
-1. Select **More** in the menu across the top, then **Banks**.
+1. Select **Settings** in the menu on the left, then **Banks**.
 
 2. Select **Sync now**.
 
@@ -137,7 +137,7 @@ Nothing here changes your balance on its own.
 The same figures are under each linked account on **Accounts**, and on a card's page. Tap
 **Bank says … · Budget Owl says …** to open the same list, and tap an entry to open it in
 **Transactions**. **Use the bank's balance**, under the list, opens **Correct balance** filled in. **Sync now** is
-under **More**, then **Bank connections**, with its limit written below the buttons.
+under **More**, then **Banks**, with its limit written below the buttons.
 
 ![The app's Accounts tab with Bank says $3,650.00 · Budget Owl says $3,603.40 under Everyday Checking.](../images/sync-your-bank-and-check-balances--phone.png)
 

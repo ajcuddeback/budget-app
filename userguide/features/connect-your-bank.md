@@ -26,7 +26,7 @@ by another company, at [bridge.simplefin.org](https://bridge.simplefin.org).
 
 ## Steps
 
-1. Select **More** in the menu across the top, then **Banks**.
+1. Select **Settings** in the menu on the left, then **Banks**.
 
    You see **Bank connections**. The first time, there is a notice called **Before you connect**.
 
@@ -57,7 +57,7 @@ by another company, at [bridge.simplefin.org](https://bridge.simplefin.org).
 
 ## On the phone
 
-Open **More**, then **Bank connections**. It works the same, with two differences: there is no
+Open **More**, then **Banks**. It works the same, with two differences: there is no
 tick box, so you read the notice and tap **I understand**; then you tap **Connect your bank** to
 reach the token field.
 
@@ -65,7 +65,7 @@ reach the token field.
 
 ![The app's Connect your bank screen, with the setup token shown as dots and a Connect button.](../images/connect-your-bank--phone-token.png)
 
-If you don't see **Bank connections** under **More**, your server may need
+If you don't see **Banks** under **More**, your server may need
 [upgrading](../installing.md#upgrade).
 
 ## What you'll see

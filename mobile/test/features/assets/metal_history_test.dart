@@ -1,5 +1,6 @@
 import 'package:budget_owl/core/json/json.dart';
 import 'package:budget_owl/features/assets/domain/metal_history.dart';
+import 'package:budget_owl/features/assets/presentation/assets_screen.dart';
 import 'package:budget_owl/features/assets/presentation/metal_history_card.dart';
 import 'package:budget_owl/shared/widgets/months_line_chart.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -113,7 +114,7 @@ void main() {
       final phone = TestPhone(server: server)..signedIn(who);
       await pumpApp(tester, phone);
       await tapVisible(tester, find.text('More'));
-      await tapVisible(tester, find.text('Assets').last);
+      await tapVisible(tester, find.text('Things you own').last);
       return server;
     }
 
@@ -135,7 +136,13 @@ void main() {
       expect(charts.every((c) => c.scale == ChartScale.fit && c.series.length == 1), isTrue);
       expect(charts.map((c) => c.series.single.id), ['GOLD', 'SILVER']);
       // The range switch: one month is the chosen one.
-      final chips = tester.widgetList<ChoiceChip>(find.byType(ChoiceChip, skipOffstage: false));
+      final chips = tester.widgetList<ChoiceChip>(
+        // The card's range chips, not the Accounts tabs above the screen.
+        find.descendant(
+          of: find.byType(AssetsScreen, skipOffstage: false),
+          matching: find.byType(ChoiceChip, skipOffstage: false),
+        ),
+      );
       expect(
         [for (final c in chips) ((c.label as Text).data!, c.selected)],
         [
@@ -294,7 +301,13 @@ void main() {
 
       expect(metalRow('GOLD'), findsOneWidget);
       expect(find.text('Metals over time', skipOffstage: false), findsNothing);
-      expect(find.byType(ChoiceChip, skipOffstage: false), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byType(AssetsScreen, skipOffstage: false),
+          matching: find.byType(ChoiceChip, skipOffstage: false),
+        ),
+        findsNothing,
+      );
       expect(find.text('Try again', skipOffstage: false), findsNothing);
       expect(server.metalHistoryRanges, isEmpty);
       expect(server.misses, isEmpty);

@@ -14,7 +14,6 @@ import 'package:budget_owl/features/preferences/data/card_reminders_choice.dart'
 import 'package:budget_owl/features/preferences/data/theme_choice.dart';
 import 'package:budget_owl/features/preferences/domain/locales.dart';
 import 'package:budget_owl/features/preferences/presentation/password_sheet.dart';
-import 'package:budget_owl/features/preferences/presentation/settings_tabs.dart';
 import 'package:budget_owl/l10n/gen/app_localizations.dart';
 import 'package:budget_owl/shared/widgets/bo_icon.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
@@ -146,11 +145,10 @@ class _PreferencesScreenState extends ConsumerState<PreferencesScreen> {
     final error = _error;
     const gap = SizedBox(height: SpaceTokens.s2);
     return Screen(
-      title: l.settings_title,
+      title: l.nav_preferences,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SettingsTabs(current: SettingsTab.preferences),
           if (session != null) Lede(l.preferences_lede(session.user.displayName)),
           SettingsCard(
             title: l.preferences_look_heading,

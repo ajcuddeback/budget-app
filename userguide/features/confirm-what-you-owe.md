@@ -29,7 +29,7 @@ It's an assumption, which is exactly why it asks.
 
 ## Steps
 
-1. Select **More** in the menu across the top, then **Debt plan**.
+1. Select **Plans** in the menu on the left, then **Debt plan**.
 
 2. Select **Open** on the debt.
 

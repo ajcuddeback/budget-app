@@ -5,8 +5,8 @@ someone else's computer, you can sign it out from here, and it stops working str
 
 ## Steps
 
-1. Go to **Settings**. Under **Privacy and sign-in**, **Signed-in devices** says how many there
-   are, for example **This browser and 2 more**.
+1. Select **Settings** in the menu on the left. Under **Privacy and sign-in**, **Signed-in devices**
+   says how many there are, for example **This browser and 2 more**.
 
 2. Select **Review**.
 
@@ -45,7 +45,7 @@ If you are an **Owner** of the household, you can also see where everyone else i
 sign any of their devices out — for example, when someone loses their phone and asks you to.
 Members and viewers see only their own devices.
 
-1. Go to **Settings**, then select **Review** beside **Signed-in devices**.
+1. Select **Settings** in the menu on the left, then select **Review** beside **Signed-in devices**.
 
 2. Scroll down to **Household devices**.
 

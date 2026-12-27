@@ -22,7 +22,7 @@ if they are not in it at all. Every person you invite is told this before they j
 
 ## See who is in your household
 
-1. Go to **Settings**, then select the **Household** tab.
+1. Select **Settings** in the menu on the left, then select the **Household** tab.
 
    Under **People**, each person is listed with their initials, name, email address, the date they
    joined, and their role. You are marked **(you)**. If someone has chosen to see another currency
@@ -41,7 +41,7 @@ shown as a label.
 
 You need to be an owner.
 
-1. Go to **Settings**, then select the **Household** tab.
+1. Select **Settings** in the menu on the left, then select the **Household** tab.
 
 2. Find the person under **People**.
 
@@ -62,7 +62,7 @@ You cannot change your own role. There is no list under your name.
 
 You need to be an owner.
 
-1. Go to **Settings**, then select the **Household** tab.
+1. Select **Settings** in the menu on the left, then select the **Household** tab.
 
 2. Select **Remove** beside the person's name.
 
@@ -84,7 +84,7 @@ They will need a new link.
 
 You are asked to confirm, and you lose access straight away.
 
-1. Go to **Settings**, then select the **Household** tab.
+1. Select **Settings** in the menu on the left, then select the **Household** tab.
 
 2. Select **Leave** beside your own name.
 

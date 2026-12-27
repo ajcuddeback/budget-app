@@ -14,7 +14,7 @@ Owl** and created the very first account on it. That person, and only that perso
 
 ## Open the Admin screen
 
-1. Go to **Settings**.
+1. Select **Settings** in the menu on the left.
 
 2. Select the **Admin** tab, after **Preferences** and **Household**.
 

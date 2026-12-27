@@ -13,7 +13,6 @@ import 'package:budget_owl/features/household/domain/household.dart';
 import 'package:budget_owl/features/household/presentation/invite_sheet.dart';
 import 'package:budget_owl/features/household/presentation/section_card.dart';
 import 'package:budget_owl/features/preferences/domain/locales.dart';
-import 'package:budget_owl/features/preferences/presentation/settings_tabs.dart';
 import 'package:budget_owl/features/rules/presentation/rules_screen.dart';
 import 'package:budget_owl/l10n/gen/app_localizations.dart';
 import 'package:budget_owl/shared/widgets/bo_icon.dart';
@@ -142,12 +141,11 @@ class _HouseholdScreenState extends ConsumerState<HouseholdScreen> {
     final online = canWriteNow(ref);
     final isOwner = household.data?.role == Role.owner;
     return Screen(
-      title: l.settings_title,
+      title: l.nav_household,
       onRefresh: _refresh,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SettingsTabs(current: SettingsTab.household),
           SnapshotView(
             snapshot: household,
             onRetry: () => unawaited(ref.read(householdProvider.notifier).refresh()),

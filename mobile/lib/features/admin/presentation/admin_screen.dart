@@ -13,7 +13,6 @@ import 'package:budget_owl/features/admin/domain/settings_patch.dart';
 import 'package:budget_owl/features/admin/domain/system_health.dart';
 import 'package:budget_owl/features/admin/presentation/time_zone_sheet.dart';
 import 'package:budget_owl/features/household/presentation/section_card.dart';
-import 'package:budget_owl/features/preferences/presentation/settings_tabs.dart';
 import 'package:budget_owl/l10n/gen/app_localizations.dart';
 import 'package:budget_owl/shared/widgets/bo_icon.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart' show CardNote, Sentence;
@@ -292,12 +291,11 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
     final accounts = ref.watch(adminAccountsProvider);
     final myUserId = ref.watch(signedInProvider)?.user.id ?? '';
     return Screen(
-      title: l.settings_title,
+      title: l.nav_admin,
       onRefresh: _refresh,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SettingsTabs(current: SettingsTab.admin),
           Lede(l.admin_lede),
           SnapshotView(
             snapshot: instance,

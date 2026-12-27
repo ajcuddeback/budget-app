@@ -98,7 +98,7 @@ test.describe('sign in', () => {
     await page.getByRole('button', { name: 'Sign in' }).click();
 
     await expect(page).toHaveURL(/\/home$/);
-    await expect(page.getByRole('heading', { name: "What's left" })).toBeVisible();
+    await expect(page.getByRole('link', { name: /^Needs you/ }).first()).toBeVisible();
     ui.noErrors();
   });
 

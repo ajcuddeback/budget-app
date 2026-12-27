@@ -9,7 +9,7 @@ void main() {
   testWidgets('a server older than bank connections shows nothing new', (tester) async {
     await bankPhone(tester, null);
     await openTab(tester, 'More');
-    expect(find.text('Bank connections'), findsNothing);
+    expect(find.text('Banks'), findsNothing);
     await openTab(tester, 'Accounts');
     expect(find.textContaining('Bank balance'), findsNothing);
   });
@@ -20,7 +20,7 @@ void main() {
     // Switched off in Admin and never used here: nothing under More. Admin still has the switch.
     await bankPhone(tester, BankShape(enabled: false, acknowledged: false, connections: []));
     await openTab(tester, 'More');
-    expect(find.text('Bank connections'), findsNothing);
+    expect(find.text('Banks'), findsNothing);
     expect(find.text('Admin'), findsOneWidget);
   });
 
@@ -30,7 +30,7 @@ void main() {
       BankShape(enabled: false, acknowledged: false, questions: [question()]),
     );
     await openTab(tester, 'More');
-    expect(find.text('Bank connections'), findsOneWidget);
+    expect(find.text('Banks'), findsOneWidget);
   });
 
   testWidgets('with no usable key, says why in one sentence and offers only Disconnect', (

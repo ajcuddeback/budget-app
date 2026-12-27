@@ -8231,7 +8231,7 @@ abstract class AppLocalizations {
   /// Web en.json "bills.title".
   ///
   /// In en, this message translates to:
-  /// **'Budget'**
+  /// **'Bills & income'**
   String get bills_title;
 
   /// Web en.json "bills.tolerance".
@@ -20065,6 +20065,18 @@ abstract class AppLocalizations {
   /// **'You\'ll be signed out of {host} and local data erased. Household data stays on the server.'**
   String more_changeServerMessage(String host);
 
+  /// Mobile only (l10n/mobile.en.json "more.questionOne").
+  ///
+  /// In en, this message translates to:
+  /// **'1 question'**
+  String get more_questionOne;
+
+  /// Mobile only (l10n/mobile.en.json "more.questions").
+  ///
+  /// In en, this message translates to:
+  /// **'{count} questions'**
+  String more_questions(String count);
+
   /// Mobile only (l10n/mobile.en.json "more.server").
   ///
   /// In en, this message translates to:
@@ -20089,11 +20101,23 @@ abstract class AppLocalizations {
   /// **'This phone\'s Budget Owl data is erased. Household data stays on the server.'**
   String get more_signOutMessage;
 
+  /// Mobile only (l10n/mobile.en.json "more.thisServer").
+  ///
+  /// In en, this message translates to:
+  /// **'This server'**
+  String get more_thisServer;
+
   /// Mobile only (l10n/mobile.en.json "more.title").
   ///
   /// In en, this message translates to:
   /// **'More'**
   String get more_title;
+
+  /// Mobile only (l10n/mobile.en.json "more.yourMoney").
+  ///
+  /// In en, this message translates to:
+  /// **'Your money'**
+  String get more_yourMoney;
 
   /// Web en.json "moves.added".
   ///
@@ -24208,7 +24232,7 @@ abstract class AppLocalizations {
   /// Web en.json "title.bills".
   ///
   /// In en, this message translates to:
-  /// **'Budget'**
+  /// **'Bills & income'**
   String get title_bills;
 
   /// Web en.json "title.calendar".

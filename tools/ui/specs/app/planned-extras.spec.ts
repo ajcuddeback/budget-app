@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import { mockApi } from '../../helpers/mock-api.js';
 import { expect, test } from '../../helpers/ui-test.js';
+import { switchLook } from '../../helpers/nav.js';
 
 /**
  * Planned extra payments and Pay extra: `docs/features/debt-plan.md`, "Planned extra payments and
@@ -123,7 +124,7 @@ test.describe('a debt’s planned extras, as an owner', () => {
     await expect(page.getByText('In your plan adds your planned extras')).toBeVisible();
     await ui.shot('planned-extras-in-your-plan');
     expect(await ui.a11y('the debt chart, in your plan')).toBe(0);
-    await page.getByRole('button', { name: 'Switch to dark theme' }).click();
+    await switchLook(page);
     await ui.shot('planned-extras-in-your-plan-dark');
     expect(await ui.a11y('the debt chart, in your plan, dark')).toBe(0);
     await ui.noOverflow();

@@ -33,7 +33,7 @@ internet, that means anybody at all. A new account sees none of your money until
 it into a household, but it is an account on your server, it is there until you deal with it, and
 **People on this server** has no button for dealing with it.
 
-1. Go to **Settings**, then select the **Admin** tab.
+1. Select **Settings** in the menu on the left, then select the **Admin** tab.
 
 2. Under **New sign-ups**, select **Anyone**. It is set to **Invite only** until you change it.
 
@@ -76,7 +76,7 @@ your household sign in through it once.
 
 ### Stop offering email and password sign-in
 
-1. Go to **Settings**, then select the **Admin** tab.
+1. Select **Settings** in the menu on the left, then select the **Admin** tab.
 
 2. Under **Email and password**, clear **Offer sign-in with an email address and a password**.
 
@@ -101,7 +101,7 @@ in. You will need three things from that provider before you start: the address 
 configuration at, the identifier it issued for Budget Owl, and the secret that goes with that
 identifier.
 
-1. Go to **Settings**, then select the **Admin** tab.
+1. Select **Settings** in the menu on the left, then select the **Admin** tab.
 
 2. Under **Single sign-on**, tick **Offer sign-in through my provider**.
 
@@ -191,7 +191,7 @@ the screen without changing any of the three leaves everything alone.
 
 ## Turn single sign-on off
 
-1. Go to **Settings**, then select the **Admin** tab.
+1. Select **Settings** in the menu on the left, then select the **Admin** tab.
 
 2. Under **Single sign-on**, clear **Offer sign-in through my provider**.
 

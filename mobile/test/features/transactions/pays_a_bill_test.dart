@@ -34,7 +34,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Everyday Checking •4417'));
     await settle(tester);
-    await tester.tap(find.text('Record a transaction'));
+    await tester.tap(find.byTooltip('Add spending'));
     await settle(tester);
   }
 
@@ -308,7 +308,7 @@ void main() {
       final phone = TestPhone(server: server)..signedIn('owner');
       await pumpApp(tester, phone);
       await openTab(tester, 'Transactions');
-      await tapVisible(tester, find.text(l.transactions_add).last);
+      await tapVisible(tester, find.byTooltip(l.shell_addSpending));
       await tester.pump(const Duration(seconds: 1));
       await settle(tester);
 
@@ -565,7 +565,7 @@ void main() {
       final phone = TestPhone(server: server)..signedIn('viewer');
       await pumpApp(tester, phone);
       await openTab(tester, 'Transactions');
-      expect(find.text('Record a transaction'), findsNothing);
+      expect(find.byTooltip('Add spending'), findsNothing);
       expect(shape.formQueries, isEmpty);
     });
   });

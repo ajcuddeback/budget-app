@@ -24,7 +24,7 @@ with no buttons beside them.
 
 ## Archive an account
 
-1. Select **Accounts** in the menu across the top.
+1. Select **Accounts** in the menu on the left.
 
 2. Select **More actions** beside the account, then **Archive**.
 
@@ -76,7 +76,7 @@ To close the section again, select **Hide archived**.
 Deleting is permanent. If there is any chance you will want the account's history, archive it
 instead.
 
-1. Select **Accounts** in the menu across the top.
+1. Select **Accounts** in the menu on the left.
 
 2. Select **More actions** beside the account, then **Delete**. It's last in the menu, set apart.
 

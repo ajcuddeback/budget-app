@@ -25,7 +25,7 @@ as well, especially if you are not the person who runs the server.
 
 ## Steps
 
-1. Go to **Settings**, then select the **Household** tab.
+1. Select **Settings** in the menu on the left, then select the **Household** tab.
 
 2. Select **Invite someone**, at the top beside **Settings**.
 

@@ -1,4 +1,5 @@
 import 'package:budget_owl/core/routing/destinations.dart';
+import 'package:budget_owl/core/routing/shell.dart';
 import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/features/admin/presentation/system_health_screen.dart';
 import 'package:budget_owl/features/assets/presentation/asset_values_screen.dart';
@@ -16,7 +17,6 @@ import 'package:budget_owl/features/more/presentation/more_screen.dart';
 import 'package:budget_owl/features/planner/presentation/scenario_screen.dart';
 import 'package:budget_owl/features/preferences/presentation/calendar_feed_screen.dart';
 import 'package:budget_owl/features/preferences/presentation/notifications_screen.dart';
-import 'package:budget_owl/l10n/gen/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -32,6 +32,7 @@ abstract final class Routes {
   static const String home = '/home';
   static const String transactions = '/transactions';
   static const String checkIn = '/more/check-in';
+  static const String needsYou = '/more/needs-you';
   static const String more = '/more';
   static const String importStatement = '/more/import';
 
@@ -69,8 +70,8 @@ String? redirectFor(SessionState session, String location) {
   }
 }
 
-/// Detail screens, each a child of its More entry so the entry is beneath it and back returns to
-/// it. The id in the path is the server's id, never a slug: a slug would put a name in history.
+/// Detail screens, each a child of the page it opens from, so that page is beneath it and back
+/// returns to it. The id in the path is the server's id, never a slug: a slug would put a name in history.
 final Map<String, List<RouteBase>> _detailRoutes = {
   '/more/debt-plan': [
     GoRoute(
@@ -132,6 +133,16 @@ final Map<String, List<RouteBase>> _detailRoutes = {
   ],
 };
 
+/// A destination's screen, under its place's tabs when it is one of them.
+Widget _page(BuildContext context, Destination page) {
+  for (final MapEntry(key: place, value: tabs) in placeTabs.entries) {
+    if (tabs.contains(page)) {
+      return TabbedPage(place: place, current: page, child: page.screen(context));
+    }
+  }
+  return page.screen(context);
+}
+
 /// Re-runs [redirectFor] whenever the session changes.
 final class _SessionListenable extends ChangeNotifier {
   _SessionListenable(Ref ref) {
@@ -153,11 +164,20 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Routes.join, builder: (_, _) => const JoinScreen()),
       GoRoute(path: Routes.noHousehold, builder: (_, _) => const NoHouseholdScreen()),
       StatefulShellRoute.indexedStack(
-        builder: (context, state, shell) => _TabShell(shell: shell),
+        builder: (context, state, shell) => AppShell(shell: shell, location: state.uri.toString()),
         branches: [
-          for (final tab in tabs)
+          // Each bar place's pages share its branch, so moving between its tabs keeps its history;
+          // the paths are 0.8.0's, so every old link still opens (mobile-app.md, "Redesign (A)").
+          for (final (_, pages) in barBranches)
             StatefulShellBranch(
-              routes: [GoRoute(path: tab.path, builder: (context, _) => tab.screen(context))],
+              routes: [
+                for (final page in pages)
+                  GoRoute(
+                    path: page.path,
+                    builder: (context, _) => _page(context, page),
+                    routes: _detailRoutes[page.path] ?? const [],
+                  ),
+              ],
             ),
           StatefulShellBranch(
             routes: [
@@ -165,10 +185,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: Routes.more,
                 builder: (_, _) => const MoreScreen(),
                 routes: [
-                  for (final entry in moreEntries)
+                  for (final entry in moreDestinations)
                     GoRoute(
                       path: entry.path.substring('${Routes.more}/'.length),
-                      builder: (context, _) => entry.screen(context),
+                      builder: (context, _) => _page(context, entry),
                       routes: _detailRoutes[entry.path] ?? const [],
                     ),
                 ],
@@ -185,35 +205,3 @@ final routerProvider = Provider<GoRouter>((ref) {
   });
   return router;
 });
-
-/// The bottom navigation: Home, Transactions, Bills, Accounts, More.
-class _TabShell extends StatelessWidget {
-  const _TabShell({required this.shell});
-
-  final StatefulNavigationShell shell;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    return Scaffold(
-      body: shell,
-      // The labels are --text-micro, the smallest size in the scale; Material lets them grow to
-      // 1.3x, where "Transactions" no longer fits a fifth of a 390-wide phone and wraps. Held at
-      // the token's own size (0.8.0's 10 px labels reached 13 px at 1.3x). Phase 1 rebuilds this
-      // bar (docs/plans/redesign-a.md).
-      bottomNavigationBar: MediaQuery.withClampedTextScaling(
-        maxScaleFactor: 1,
-        child: NavigationBar(
-          selectedIndex: shell.currentIndex,
-          onDestinationSelected: (index) =>
-              shell.goBranch(index, initialLocation: index == shell.currentIndex),
-          destinations: [
-            for (final tab in tabs)
-              NavigationDestination(icon: Icon(tab.icon), label: tab.label(l)),
-            NavigationDestination(icon: const Icon(Icons.more_horiz), label: l.nav_more),
-          ],
-        ),
-      ),
-    );
-  }
-}

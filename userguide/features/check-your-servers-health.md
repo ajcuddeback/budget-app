@@ -13,7 +13,7 @@ account that sees the **Admin** tab in **Settings**. See
 
 ## Steps
 
-1. Go to **Settings**, then select the **Admin** tab.
+1. Select **Settings** in the menu on the left, then select the **Admin** tab.
 
    Three tiles sit at the top: **Health**, **Last backup** and **Version**. **Health** says
    **Healthy**, or how many things are worth a look.

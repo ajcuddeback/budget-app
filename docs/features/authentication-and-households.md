@@ -882,10 +882,10 @@ drawn. User guide: *your-display-settings*, *invite-someone*, *manage-members*, 
 
 ### As built (phone), where it differs from the text above
 
-- **Reached from More**, as before: *Preferences*, *Household*, *Devices* and *Admin* are still More's
-  rows (the phone's Settings place comes with its shell). Each page is titled *Settings* and draws the
-  place tabs (`PlaceTabs`); *Banks* shows where `GET /api/bank-connections/status` says connections
-  are in use, *Admin* for the administrator.
+- **Settings is a place in More** (the phone's shell, `mobile-app.md`): the shell draws its tabs,
+  *Preferences*, *Household*, *Banks* where connections are in use and *Admin* for the administrator,
+  above each page, and each page is titled by its tab rather than *Settings*, as the phone's other
+  tabbed places are.
 - **Language and Show amounts in save as they change**, as on the web: no Save button, a choice made
   during a save is sent once that save is done (the latest only), and offline both are disabled
   beside the offline note. *Language*'s hint is the phone's own (*"This app is English-only for

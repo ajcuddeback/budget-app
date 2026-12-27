@@ -6,7 +6,7 @@ household can read the same figures their own way.
 
 ## Steps
 
-1. Go to **Settings**.
+1. Select **Settings** in the menu on the left.
 
    **Preferences** opens first. Under **Look and language** are **Theme**, **Language** and
    **Show amounts in**.

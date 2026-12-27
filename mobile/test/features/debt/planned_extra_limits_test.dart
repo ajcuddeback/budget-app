@@ -106,7 +106,7 @@ void main() {
                 method == 'GET' && uri.path == '/api/debts' ? (status: 200, body: debts) : null;
         },
         on: (p) async {
-          await p.tap('Budget');
+          await p.openBills();
           await p.tap('Debt payments');
         },
       );
@@ -162,7 +162,7 @@ void main() {
             };
         },
         on: (p) async {
-          await p.tap('Budget');
+          await p.openBills();
           await p.tap('Debt payments');
         },
       );

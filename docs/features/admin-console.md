@@ -378,8 +378,8 @@ change is audited.
   calendar app."*, sits after *Notifications* (the switch existed; the mockup predates it). The page
   is two columns from 64 rem: features and sign-ups on the left, people and *This server* (the
   instance facts and the time zone) on the right; one column below that.
-- **As built (phone)**: the same rows, tiles and table words, reached from More → *Admin* under the
-  *Settings* title and tabs. The tiles read `GET /api/admin/health` when the screen opens and stack
+- **As built (phone)**: the same rows, tiles and table words, on the *Admin* tab of the phone's
+  Settings place. The tiles read `GET /api/admin/health` when the screen opens and stack
   one above another; the *Health* tile opens System health. Every switch and *New sign-ups* still
   saves through `PATCH /api/admin/settings` with the version, unchanged.
 - **Phone**: the admin screen under Settings, same rows. **Tests**: the tiles' states, no *Up to

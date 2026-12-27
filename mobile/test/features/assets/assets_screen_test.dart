@@ -16,7 +16,7 @@ void main() {
       file: 'assets',
       on: (p) async {
         await p.tap('More');
-        await p.tap('Assets');
+        await p.tap('Things you own');
       },
     );
 
@@ -58,7 +58,7 @@ void main() {
         prepare: fake.installOn,
         on: (p) async {
           await p.tap('More');
-          await p.tap('Assets');
+          await p.tap('Things you own');
           await tapVisible(tester, find.widgetWithText(Tab, 'Vehicles'));
         },
       );
@@ -77,7 +77,7 @@ void main() {
                 ValuesFake(unsupported: true).answer(method, uri, body),
           on: (p) async {
             await p.tap('More');
-            await p.tap('Assets');
+            await p.tap('Things you own');
             await tapVisible(tester, find.widgetWithText(Tab, 'Property'));
           },
         );

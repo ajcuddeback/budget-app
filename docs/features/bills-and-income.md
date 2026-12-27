@@ -1,7 +1,8 @@
 # Feature: Bills and income
 
-> The page is called **Budget** on screen (the web menu, the page title, the phone's tab). The routes
-> `/bills`, and `/budget` as an alias on the web, are unchanged, and so are the i18n keys.
+> From 0.9.0 this page is the **Bills & income** tab of the **Budget** place (mobile-app.md,
+> *Redesign (A)*). Its route `/bills` is unchanged; `/budget` now opens *This month*, the envelopes,
+> the place's first tab. The page's title is *Bills & income* too (`bills.title`, `title.bills`).
 
 - **Slice:** 7
 - **Status:** Shipped. **Amended by slice 10** — `left` lost a fourth term — and **by slice 11**,

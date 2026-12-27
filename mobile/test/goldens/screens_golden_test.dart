@@ -188,7 +188,7 @@ final List<Scenario> scenarios = [
 
   Scenario('transaction-add', everyWay, (tester, v) async {
     final phone = await ledgerPhone(tester, v);
-    await tapVisible(tester, find.text('Record a transaction'));
+    await tapVisible(tester, find.byTooltip('Add spending'));
     return phone;
   }),
 

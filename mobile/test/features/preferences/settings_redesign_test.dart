@@ -46,10 +46,12 @@ void main() {
       find.ancestor(of: find.text(title), matching: find.byType(SettingsCard)).first;
 
   group('Preferences', () {
-    testWidgets('rows in four cards, under Settings and its tabs, and no cut row', (tester) async {
+    testWidgets('rows in four cards, under the Settings tabs, and no cut row', (tester) async {
       await openFromMore(tester, 'Preferences', who: 'viewer');
 
-      expect(find.text('Settings'), findsOneWidget);
+      // The shell draws the place's tabs; the page is titled by its own tab.
+      expect(find.bySemanticsLabel('Settings pages'), findsOneWidget);
+      expect(find.widgetWithText(ChoiceChip, 'Household'), findsOneWidget);
       expect(find.textContaining('Just for you, Alan.'), findsOneWidget);
       for (final heading in [
         'Look and language',
