@@ -80,7 +80,9 @@ A Logback appender (`DatabaseLogAppender`, in `com.budgetowl.logs.service.captur
 root logger by `LogCaptureInstaller`) hands each event to a bounded in-memory queue (5,000 events)
 and returns. One
 background thread writes batches of up to 500 rows every second. If the queue is full, or more than
-200 events a second arrive, the event is **dropped and counted**; if the database refuses a batch,
+200 events a second arrive in a budget (one below Warn, one for Warn and above), the event is
+**dropped and counted**; the log's own audit lines (`com.budgetowl.logs`) are never limited, so a
+flood of refused requests cannot hide who changed a level; if the database refuses a batch,
 the batch is dropped and counted. The count since start is shown on the page. A log line is never
 worth a request waiting.
 
@@ -140,16 +142,28 @@ unit test:
   values;
 - `Bearer …` tokens;
 - anything shaped like a JWT (`eyJ….….…`);
-- `key=value` / `key: value` / `"key":"value"` where the key names a secret: password, passwd,
-  passphrase, secret (so `clientSecret`), token (any `…token`, so `setupToken`), api key, access key,
-  private key, credential, session id;
-- the same shapes where the key names a person or money: amount, balance, payee, description,
-  memo, email, display name, name;
-- long opaque runs: 40 or more characters of a base64/hex alphabet with a digit in them (a
-  SimpleFIN setup token is base64 of a URL);
+- `key=value` / `key: value` / `"key":"value"` / escaped `\"key\":\"value\"` where the key names
+  a secret, with any prefix or suffix: password, passwd, passphrase, secret (so `clientSecret`),
+  token (so `setupTokenHash`), api key, access key, private key, credential, session id, code
+  verifier. A quoted value goes to its closing quote (a passphrase with spaces goes whole), an
+  unquoted one to the next delimiter or the next `key=`;
+- the same shapes where the key names a person, an account or money, with any prefix or suffix:
+  amount (so `amountMinor`), balance, payee (so `payeeName`), description, memo, email, name (so
+  `firstName`, `accountName`), IBAN, account number, routing number, last four; and `pin`, `otp`,
+  `cvv`, `cvc` by their exact names;
+- long opaque runs: 40 or more characters of a base64/hex alphabet with a digit and a letter in
+  them (a SimpleFIN setup token is base64 of a URL);
 - email addresses;
-- an amount after a currency symbol (`$`, `€`, `£`, `¥`);
-- PostgreSQL's `Key (column)=(value)` detail, which quotes the row a constraint refused.
+- an amount with a currency symbol on either side or a code before it (`$12.34`, `45.00 €`,
+  `USD 12.34`);
+- PostgreSQL's `Failing row contains (…)`, anything after `Detail:`, and its `Key (column)=(value)`:
+  each quotes the row a constraint refused.
+
+A database exception (`SQLException`, the driver's, Hibernate's and Spring's data-access ones) keeps
+only its class and constraint name in the exception summary, never its message, and the JDBC URL
+sets `logServerErrorDetail=false` so the driver leaves the row out to begin with. Any cut made
+before redaction goes back to the last whitespace, so no half-token escapes a rule; each cause's
+message is redacted before it is cut.
 
 A bare number is not redacted (ids, counts and statuses look the same), so a handled exception's
 message such as `For input string: "1234.56"` can be stored; ADR-0090 records this as the known

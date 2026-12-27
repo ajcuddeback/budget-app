@@ -61,18 +61,36 @@ Before storing, `LogRedactor` scrubs the thread name, the message and the except
 - `Authorization`, `Proxy-Authorization`, `Cookie`, `Set-Cookie`, `X-XSRF-TOKEN` and `X-CSRF-TOKEN`
   values, to the end of the line;
 - `Bearer …` tokens, and anything shaped like a JWT;
-- `key=value`, `key: value` and `"key":"value"` where the key names a secret (password, passwd,
-  passphrase, secret, any `…token`, api key, access key, private key, credential, session id);
-- the same shapes where the key names a person or money (amount, balance, payee, description, memo,
-  email, display name, name);
-- PostgreSQL's `Key (column)=(value)` detail, which quotes the row a constraint refused;
-- email addresses, and an amount after a currency symbol (`$ € £ ¥`);
+- PostgreSQL's `Failing row contains (…)` and anything after `Detail:`, to the end of the line, and
+  its `Key (column)=(value)` detail: each quotes the row a constraint refused, which can hold a
+  plaintext password, a token, a name or an amount (gotchas.md);
+- `key=value`, `key: value`, `"key":"value"` and escaped `\"key\":\"value\"` where the key names
+  a secret, with any prefix or suffix (`newPassword`, `setupTokenHash`: password, passwd,
+  passphrase, secret, token, api key, access key, private key, credential, session id,
+  code verifier). A quoted value goes to its closing quote, so a passphrase with spaces goes whole;
+  an unquoted one to the next delimiter or the next `key=`;
+- the same shapes where the key names a person, an account or money, with any prefix or suffix
+  (`amountMinor`, `payeeName`, `accountNumber`: amount, balance, payee, description, memo, email,
+  name, IBAN, account number, routing number, last four), and `pin`, `otp`, `cvv`, `cvc` exactly;
+- email addresses, and an amount with a currency symbol on either side or a currency code before it
+  (`$12.34`, `45.00 €`, `USD 12.34`);
 - runs of 40 or more base64/hex-alphabet characters containing both a digit and a letter (keys,
   setup tokens, hashes). UUIDs and correlation ids are shorter and survive.
 
 Then each field is capped (cut with `…`): logger 200, thread 100, message 2,000, exception 4,000
 characters. The exception is never the whole trace: `ExceptionSummary` keeps at most 5 causes (class
-and message, each message at most 500 characters) and at most 12 frames from `com.budgetowl` code.
+and message, each message redacted and then cut to 500 characters) and at most 12 frames from
+`com.budgetowl` code. **A database exception keeps no message**, only its constraint's name: by
+class name (`SQLException`, `org.postgresql.`, Hibernate's and Spring's data-access exceptions),
+because its message can quote the row.
+
+**Redact before cutting.** A cut can leave half a URL or half a key that no rule recognises, so any
+cut made before redaction (the 3,000-character cap on the queued message, the 8,000 the redactor
+reads) goes back to the last whitespace; text with no whitespace is one token and is not kept.
+
+**And at the source.** The JDBC URL sets `logServerErrorDetail=false`, so the PostgreSQL driver
+leaves the refused row out of the exception's message in the first place; the constraint's name,
+which the error mapping reads, is unaffected.
 
 ### Levels
 
@@ -153,7 +171,15 @@ secret that slips into a log statement is not kept.
 
 - The log now lives in the database, and so in its backups. Retention and the row cap bound it; the
   redaction is a second line of defence, not a reason to log anything sensitive.
-- Events are dropped under a flood, by design. The page shows how many.
+- Events are dropped under a flood, by design. The page shows how many. There are separate budgets
+  of 200 a second below Warn and at Warn and above, and the log's own audit lines (`com.budgetowl.logs`)
+  are never limited, so a caller sending refused requests cannot crowd out who changed a level.
+  Such a caller can still fill the row cap and push older history out sooner; the console log is
+  unaffected.
+- A raised level is ended by a check every minute on every instance, on its own switch
+  (`budgetowl.logs.level-check-enabled`), separate from the purge. When that check cannot reach the
+  database it ends levels from what this instance last applied, so Debug never outlasts its time
+  because the database is down.
 - The redactor is greedy: a harmless value next to a word like `name=` or `token=` reads
   `[redacted]`.
 - The deny-list and the scopes are code: adding an area is a code change and a migration (the CHECK

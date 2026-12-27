@@ -108,8 +108,12 @@ class LogRedactorTest {
                 "ERROR: duplicate key value violates unique constraint \"uq_payees_name\""
                         + " Detail: Key (household_id, name)=(1b2c, Corner Shop) already exists.";
 
+        // The whole Detail goes: the Key rule is the fallback for a line without the label.
         assertThat(LogRedactor.redact(line))
                 .doesNotContain("Corner Shop")
+                .contains("uq_payees_name")
+                .contains("Detail: [redacted]");
+        assertThat(LogRedactor.redact("Key (household_id, name)=(1b2c, Corner Shop) exists"))
                 .contains("Key (household_id, name)=([redacted])");
     }
 
@@ -145,6 +149,91 @@ class LogRedactorTest {
         assertThat(LogRedactor.redact(line)).isEqualTo(line);
     }
 
+    @ParameterizedTest
+    @ValueSource(
+            strings = {
+                // What PostgreSQL quotes when a constraint refuses a row (gotchas.md).
+                "ERROR: violates check constraint \"ck_users_password_hash_encoded\"  Detail:"
+                        + " Failing row contains (0b5e, Ada Lovelace, -45.0000, Walmart)",
+                "Failing row contains (0b5e, Ada Lovelace, -45.0000, Walmart).",
+                "DETAIL: Failing row contains (Ada Lovelace, Walmart)",
+                // JSON, as an HTTP error body or a record's JSON.
+                "{\"amount\":\"1234.56\",\"payee\":\"Walmart\",\"name\":\"Ada Lovelace\"}",
+                // JSON inside a string, as a wrapped error body quotes it.
+                "body={\\\"payee\\\":\\\"Walmart\\\",\\\"name\\\":\\\"Ada Lovelace\\\"}",
+                // camelCase and compound keys, as a record's toString writes them.
+                "Txn[id=1, amountMinor=123456, payeeName=Walmart, accountName=Ada Lovelace]",
+                "firstName=Ada lastName=Lovelace",
+                "name=Ada Lovelace",
+                "accountNumber=12345678 routingNumber=021000021 lastFour=6789",
+                "iban=GB82WEST12345698765432",
+                "pin=1234 otp=987654",
+            })
+    void a_row_a_person_or_money_in_any_shape_is_removed(String line) {
+        String redacted = LogRedactor.redact(line);
+
+        assertThat(redacted)
+                .doesNotContain("Lovelace")
+                .doesNotContain("Walmart")
+                .doesNotContain("1234.56")
+                .doesNotContain("123456")
+                .doesNotContain("45.0000")
+                .doesNotContain("12345678")
+                .doesNotContain("6789")
+                .doesNotContain("GB82")
+                .doesNotContain("987654")
+                .doesNotContain("pin=1234");
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+            strings = {
+                "{\"password\":\"correct horse battery staple\"}",
+                "password = 'correct horse battery staple'",
+                "{\\\"password\\\":\\\"correct horse battery staple\\\"}",
+                "newPassword=correct horse battery staple",
+                "setupTokenHash: correct horse battery staple",
+                "code_verifier=correct horse battery staple",
+            })
+    void a_secret_with_spaces_or_in_escaped_json_is_removed_whole(String line) {
+        assertThat(LogRedactor.redact(line))
+                .contains(LogRedactor.REDACTED)
+                .doesNotContain("horse")
+                .doesNotContain("staple");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"USD 12.34", "45.00 €", "€45.00", "spent $1,204.50 on"})
+    void an_amount_with_a_currency_on_either_side_is_removed(String line) {
+        assertThat(LogRedactor.redact(line))
+                .contains("[amount]")
+                .doesNotContainPattern("\\d\\.\\d");
+    }
+
+    @Test
+    void the_lines_budget_owl_writes_itself_survive_the_new_rules() {
+        String[] lines = {
+            "request refused code=not-found correlationId=0f9c2d1e-aaaa-bbbb-cccc-111122223333",
+            "log level changed byUserId=0f9c2d1e-aaaa-bbbb-cccc-111122223333 area=DEBT level=WARN"
+                    + " expiresAt=null",
+            "bank sync link done runId=0f9c2d1e-aaaa-bbbb-cccc-111122223333 fetched=12 written=10"
+                    + " skipped=2 held=0 rejected=0",
+            "log purge done retentionDays=14 expired=10 overCap=0 maxRows=200000",
+        };
+        for (String line : lines) {
+            assertThat(LogRedactor.redact(line)).isEqualTo(line);
+        }
+    }
+
+    @Test
+    void a_cut_before_redacting_goes_back_to_a_word_and_keeps_no_half_token() {
+        assertThat(LogRedactor.cutBeforeRedacting("short", 10)).isEqualTo("short");
+        assertThat(LogRedactor.cutBeforeRedacting("one two https://u:secret@h", 15))
+                .isEqualTo("one two …");
+        assertThat(LogRedactor.cutBeforeRedacting("x".repeat(50), 10))
+                .isEqualTo(LogRedactor.REDACTED);
+    }
+
     @Test
     void a_null_or_empty_line_is_returned_as_it_was() {
         assertThat(LogRedactor.redact(null)).isNull();
@@ -153,9 +242,13 @@ class LogRedactorTest {
 
     @Test
     void a_huge_line_is_cut_before_any_pattern_sees_it() {
-        String huge = "x".repeat(LogRedactor.MAXIMUM_INPUT * 4);
+        String huge = "word ".repeat(LogRedactor.MAXIMUM_INPUT);
 
-        assertThat(LogRedactor.redact(huge)).hasSize(LogRedactor.MAXIMUM_INPUT);
+        assertThat(LogRedactor.redact(huge))
+                .hasSizeLessThanOrEqualTo(LogRedactor.MAXIMUM_INPUT + 2);
+        // One unbroken token that long is kept as nothing: no rule saw where it ended.
+        assertThat(LogRedactor.redact("x".repeat(LogRedactor.MAXIMUM_INPUT * 4)))
+                .isEqualTo(LogRedactor.REDACTED);
     }
 
     @Test

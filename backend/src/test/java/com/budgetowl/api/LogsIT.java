@@ -490,6 +490,42 @@ class LogsIT extends ApiTestBase {
     }
 
     @Test
+    void a_constraint_failure_a_library_logs_is_stored_without_the_row_it_refused() {
+        Household household = seedHousehold();
+        String marker = "probe-" + UUID.randomUUID().toString().substring(0, 8);
+        RuntimeException refused = null;
+        try {
+            // A plaintext password where a hash belongs: the row PostgreSQL quotes holds it.
+            jdbc.update(
+                    "INSERT INTO users (id, email, display_name, password_hash)"
+                            + " VALUES (gen_random_uuid(), 'grace@example.org', 'Grace Lovelace',"
+                            + " 'correct horse battery staple 42')");
+        } catch (RuntimeException failure) {
+            refused = failure;
+        }
+        assertThat(refused).as("the constraint refused the row").isNotNull();
+
+        // What Hibernate's SqlExceptionHelper and a servlet container's error log write.
+        LoggerFactory.getLogger("org.hibernate.orm.jdbc.error")
+                .warn("{} {}", marker, refused.getCause().getMessage());
+        LoggerFactory.getLogger("org.apache.catalina.core.StandardWrapperValve")
+                .error(marker + " servlet failed", refused);
+
+        ApiResponse found = awaitLine(household.owner(), marker);
+        awaitCount(household.owner(), marker, 2);
+        ApiResponse list = household.owner().get("/api/admin/logs?q=" + marker);
+        assertThat(list.body()).doesNotContain("horse").doesNotContain("Lovelace");
+        for (String id : ids(list.body())) {
+            assertThat(household.owner().get("/api/admin/logs/" + id).body())
+                    .doesNotContain("horse")
+                    .doesNotContain("staple")
+                    .doesNotContain("Lovelace")
+                    .doesNotContain("grace@example.org");
+        }
+        assertThat(found.status()).isEqualTo(200);
+    }
+
+    @Test
     void a_changed_level_and_retention_are_in_the_log_with_who_changed_them() {
         Household household = seedHousehold();
 
@@ -554,6 +590,33 @@ class LogsIT extends ApiTestBase {
             }
         }
         throw new AssertionError("no stored line matched " + q + ": " + last);
+    }
+
+    private void awaitCount(ApiClient admin, String q, long count) {
+        long deadline = System.nanoTime() + Duration.ofSeconds(15).toNanos();
+        while (System.nanoTime() < deadline) {
+            ApiResponse page = admin.get("/api/admin/logs?q=" + q);
+            if (page.status() == 200 && page.numberField("totalElements") >= count) {
+                return;
+            }
+            try {
+                Thread.sleep(200);
+            } catch (InterruptedException interrupted) {
+                Thread.currentThread().interrupt();
+                return;
+            }
+        }
+        throw new AssertionError("fewer than " + count + " lines matched " + q);
+    }
+
+    private static List<String> ids(String body) {
+        java.util.regex.Matcher matcher =
+                java.util.regex.Pattern.compile("\"id\":\"([0-9a-f-]{36})\"").matcher(body);
+        List<String> ids = new java.util.ArrayList<>();
+        while (matcher.find()) {
+            ids.add(matcher.group(1));
+        }
+        return ids;
     }
 
     private UUID row(Instant at, String level, String area, String message, String correlationId) {

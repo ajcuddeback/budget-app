@@ -98,7 +98,7 @@ class DatabaseLogAppenderTest {
         started(rows -> batches.add(List.copyOf(rows)), 5_000);
 
         appender.doAppend(event("asked https://u:secret-pass@bridge.example.org/x"));
-        appender.doAppend(event("y".repeat(10_000)));
+        appender.doAppend(event("yes ".repeat(2_500)));
         awaitStored(2);
 
         assertThat(stored().get(0).message())
@@ -204,6 +204,67 @@ class DatabaseLogAppenderTest {
         appender.doAppend(event("after the window"));
         awaitStored(DatabaseLogAppender.EVENTS_PER_SECOND + 1);
         assertThat(stored()).hasSize(DatabaseLogAppender.EVENTS_PER_SECOND + 1);
+    }
+
+    @Test
+    void a_flood_of_warnings_never_crowds_out_the_audit_lines_or_the_info_ones()
+            throws InterruptedException {
+        started(rows -> batches.add(List.copyOf(rows)), 5_000);
+        ch.qos.logback.classic.Logger audit =
+                context.getLogger("com.budgetowl.logs.service.LogSettingsService");
+
+        for (int i = 0; i < DatabaseLogAppender.EVENTS_PER_SECOND + 100; i++) {
+            appender.doAppend(
+                    new LoggingEvent("x", logger, Level.WARN, "refused " + i, null, null));
+        }
+        appender.doAppend(
+                new LoggingEvent("x", audit, Level.INFO, "log level changed area=APP", null, null));
+        appender.doAppend(event("an ordinary line"));
+        awaitStored(DatabaseLogAppender.EVENTS_PER_SECOND + 2);
+        Thread.sleep(100);
+
+        assertThat(stored()).hasSize(DatabaseLogAppender.EVENTS_PER_SECOND + 2);
+        assertThat(stored())
+                .extracting(LogRow::message)
+                .contains("log level changed area=APP", "an ordinary line");
+        assertThat(appender.droppedSinceStart()).isEqualTo(100);
+    }
+
+    @Test
+    void a_long_message_is_cut_at_a_word_so_a_secret_on_the_cut_is_not_half_kept()
+            throws InterruptedException {
+        started(rows -> batches.add(List.copyOf(rows)), 5_000);
+        String padding = "word ".repeat((DatabaseLogAppender.RAW_MESSAGE_CAP - 20) / 5);
+        String line = padding + "https://user1:s3cr3t-example-value@bridge.example.org/simplefin";
+
+        appender.doAppend(event(line));
+        awaitStored(1);
+
+        assertThat(stored().getFirst().message()).doesNotContain("s3cr3t").doesNotContain("user1");
+    }
+
+    @Test
+    void a_database_exception_keeps_its_constraint_and_never_its_row() throws InterruptedException {
+        started(rows -> batches.add(List.copyOf(rows)), 5_000);
+        java.sql.SQLException refused =
+                new java.sql.SQLException(
+                        "ERROR: new row for relation \"users\" violates check constraint"
+                                + " \"ck_users_password_hash_encoded\"\n  Detail: Failing row"
+                                + " contains (0b5e, Ada Lovelace, hunter2 horse staple, -45.0000).");
+        RuntimeException thrown =
+                new org.springframework.dao.DataIntegrityViolationException(
+                        "could not execute statement; Failing row contains (Ada, hunter2)",
+                        refused);
+
+        appender.doAppend(new LoggingEvent("x", logger, Level.ERROR, "save failed", thrown, null));
+        awaitStored(1);
+
+        String exception = stored().getFirst().exception();
+        assertThat(exception)
+                .contains("java.sql.SQLException: constraint ck_users_password_hash_encoded")
+                .doesNotContain("hunter2")
+                .doesNotContain("Lovelace")
+                .doesNotContain("45.0000");
     }
 
     @Test

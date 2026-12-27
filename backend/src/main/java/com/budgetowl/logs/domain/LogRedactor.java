@@ -29,6 +29,23 @@ public final class LogRedactor {
     private record Rule(Pattern pattern, String replacement) {}
 
     /**
+     * Between a key and its value: an optional (escaped) closing quote, then {@code :} or {@code
+     * =}.
+     */
+    private static final String SEPARATOR = "(\\\\?\"?\\s{0,4}[:=]\\s{0,4})";
+
+    /**
+     * A value: quoted to its closing quote (plain, escaped or single), else up to a delimiter, the
+     * line's end, or the next {@code key=} — so {@code name=Ada Lovelace} loses both words.
+     */
+    private static final String VALUE =
+            "(\\\\?\"[^\"\\\\\\r\\n]{0,4000}(?:\\\\?\")?|'[^'\\r\\n]{0,4000}'?"
+                    + "|[^\\s\",;&}\\]\\\\][^,;&}\\]\\r\\n\"\\\\]{0,500}?"
+                    + "(?=\\s{1,4}[A-Za-z_][A-Za-z0-9_.-]{0,40}\\s{0,4}[:=]|[,;&}\\]\\r\\n\"\\\\]|$)"
+                    // No end in sight within 500: at least the first word goes.
+                    + "|[^\\s\",;&}\\]\\\\]{1,500})";
+
+    /**
      * In order. The URL rule runs before the email rule, so {@code https://user:pass@host} loses
      * its user-info rather than being read as an address.
      */
@@ -54,33 +71,59 @@ public final class LogRedactor {
                                     "\\beyJ[A-Za-z0-9_-]{4,4000}\\.[A-Za-z0-9_-]{4,4000}"
                                             + "\\.?[A-Za-z0-9_-]{0,4000}"),
                             REDACTED),
-                    // key=value, key: value and "key":"value" where the key names a secret.
+                    // PostgreSQL's "Failing row contains (...)" and any "Detail:" line quote the
+                    // row a constraint refused: a password, a token, a name or an amount. The
+                    // whole rest of the line goes, before any other rule can leave part of it.
                     new Rule(
                             Pattern.compile(
-                                    "(?i)(\"?\\b[a-z0-9_.-]{0,40}(?:password|passwd|passphrase"
-                                            + "|secret|token|api[_-]?key|access[_-]?key"
-                                            + "|private[_-]?key|credential|session[_-]?id)s?\"?)"
-                                            + "(\\s{0,4}[:=]\\s{0,4}\"?)([^\\s\",;&}\\]]{1,4000})"),
-                            "$1$2" + REDACTED),
-                    // Fields that name a person or money, should one ever be logged as key=value.
+                                    "(?i)(Failing row contains\\s{0,4})\\([^\\r\\n]{0,4000}"),
+                            "$1(" + REDACTED + ")"),
                     new Rule(
-                            Pattern.compile(
-                                    "(?i)\\b(amount|balance|payee|description|memo|email"
-                                            + "|display[_-]?name|name)(\\s{0,4}[:=]\\s{0,4})"
-                                            + "(\"[^\"]{0,500}\"|[^\\s,;&}\\]]{1,500})"),
-                            "$1$2" + REDACTED),
+                            Pattern.compile("(?i)\\b(Detail:)[^\\r\\n]{0,4000}"), "$1 " + REDACTED),
                     // PostgreSQL's "Key (column)=(value)" quotes the row a constraint refused.
                     new Rule(
                             Pattern.compile("(Key \\([^)]{0,200}\\))=\\([^)]{0,2000}\\)"),
                             "$1=(" + REDACTED + ")"),
+                    // key=value, key: value, "key":"value" and \"key\":\"value\" (JSON inside
+                    // a string) where the key names a secret, with any prefix or suffix
+                    // (newPassword, setupTokenHash). A quoted value goes to its closing quote, an
+                    // unquoted one to the next delimiter or the next key=.
+                    new Rule(
+                            Pattern.compile(
+                                    "(?i)(\\b[a-z0-9_.-]{0,40}(?:password|passwd|passphrase"
+                                            + "|secret|token|api[_-]?key|access[_-]?key"
+                                            + "|private[_-]?key|credential|session[_-]?id"
+                                            + "|code[_-]?verifier)[a-z0-9_]{0,20})"
+                                            + SEPARATOR
+                                            + VALUE),
+                            "$1$2" + REDACTED),
+                    // Fields that name a person, an account or money, in the same shapes:
+                    // amount, amountMinor, payeeName, accountNumber, "name":"Ada Lovelace".
+                    new Rule(
+                            Pattern.compile(
+                                    "(?i)(\\b[a-z0-9_.-]{0,40}(?:amount|balance|payee|description"
+                                            + "|memo|email|name|iban|account[_-]?number"
+                                            + "|last[_-]?four|routing[_-]?number)[a-z0-9_]{0,20})"
+                                            + SEPARATOR
+                                            + VALUE),
+                            "$1$2" + REDACTED),
+                    // Short codes that are secrets only by their exact name.
+                    new Rule(
+                            Pattern.compile("(?i)(\\b(?:pin|otp|cvv|cvc))" + SEPARATOR + VALUE),
+                            "$1$2" + REDACTED),
                     new Rule(
                             Pattern.compile(
                                     "[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9-]{1,63}"
                                             + "(?:\\.[A-Za-z0-9-]{1,63}){0,8}\\.[A-Za-z]{2,24}"),
                             "[email]"),
-                    // An amount after a currency symbol.
+                    // An amount after a currency symbol or code, or before a symbol.
                     new Rule(
-                            Pattern.compile("[$€£¥]\\s?-?\\d[\\d,]{0,20}(?:\\.\\d{1,4})?"),
+                            Pattern.compile(
+                                    "(?:[$€£¥]|\\b(?:USD|EUR|GBP|CAD|AUD|NZD|CHF|JPY|MXN)\\s?)"
+                                            + "\\s?-?\\d[\\d,]{0,20}(?:\\.\\d{1,4})?"),
+                            "[amount]"),
+                    new Rule(
+                            Pattern.compile("-?\\b\\d[\\d,]{0,20}(?:\\.\\d{1,4})?\\s?[€£¥]"),
                             "[amount]"));
 
     /** A run of token characters long enough to be a key, a setup token or a hash. */
@@ -98,7 +141,7 @@ public final class LogRedactor {
         if (line == null || line.isEmpty()) {
             return line;
         }
-        String text = line.length() > MAXIMUM_INPUT ? line.substring(0, MAXIMUM_INPUT) : line;
+        String text = cutBeforeRedacting(line, MAXIMUM_INPUT);
         for (Rule rule : RULES) {
             text = rule.pattern().matcher(text).replaceAll(rule.replacement());
         }
@@ -122,6 +165,23 @@ public final class LogRedactor {
         }
         matcher.appendTail(out);
         return out.toString();
+    }
+
+    /**
+     * {@code text} cut to at most {@code maximum} characters <b>for redacting afterwards</b>: the
+     * cut goes back to the last whitespace, so no token is left half there. Half a URL or half a
+     * key no longer looks like one, and no rule would catch it. With no whitespace at all the whole
+     * text is one token, and none of it is kept.
+     */
+    public static String cutBeforeRedacting(String text, int maximum) {
+        if (text == null || text.length() <= maximum) {
+            return text;
+        }
+        int end = maximum;
+        while (end > 0 && !Character.isWhitespace(text.charAt(end))) {
+            end--;
+        }
+        return end == 0 ? REDACTED : text.substring(0, end) + " …";
     }
 
     /** {@code text} cut to {@code maximum} characters, ending in an ellipsis when it was cut. */

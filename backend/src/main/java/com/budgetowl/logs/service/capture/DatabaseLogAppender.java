@@ -1,7 +1,8 @@
 package com.budgetowl.logs.service.capture;
 
+import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.spi.ILoggingEvent;
-import ch.qos.logback.core.AppenderBase;
+import ch.qos.logback.core.UnsynchronizedAppenderBase;
 import com.budgetowl.logs.domain.CorrelationIds;
 import com.budgetowl.logs.domain.LogArea;
 import com.budgetowl.logs.domain.LogRedactor;
@@ -35,7 +36,7 @@ import org.slf4j.LoggerFactory;
  * <p>Redaction and the caps run on the writer thread, after the snapshot, so a request pays for
  * formatting its message and nothing more.
  */
-public final class DatabaseLogAppender extends AppenderBase<ILoggingEvent> {
+public final class DatabaseLogAppender extends UnsynchronizedAppenderBase<ILoggingEvent> {
 
     /** Events waiting to be written. Bounded, so a flood costs memory once and never again. */
     static final int QUEUE_CAPACITY = 5_000;
@@ -43,7 +44,13 @@ public final class DatabaseLogAppender extends AppenderBase<ILoggingEvent> {
     /** Rows in one insert. */
     static final int BATCH_SIZE = 500;
 
-    /** At most this many events a second are kept; the rest are counted as dropped. */
+    /** The log feature's own loggers: its audit lines are never rate-limited. */
+    static final String AUDIT_LOGGERS = "com.budgetowl.logs.";
+
+    /**
+     * At most this many events a second are kept in each budget (below Warn, and Warn and above);
+     * the rest are counted as dropped.
+     */
     static final int EVENTS_PER_SECOND = 200;
 
     /** A raw message is cut to this before it waits in the queue, bounding the queue's memory. */
@@ -69,8 +76,8 @@ public final class DatabaseLogAppender extends AppenderBase<ILoggingEvent> {
     private final BlockingQueue<Captured> queue;
     private final AtomicLong dropped = new AtomicLong();
     private final AtomicLong stored = new AtomicLong();
-    private final AtomicLong windowStart = new AtomicLong();
-    private final AtomicLong windowCount = new AtomicLong();
+    private final Window ordinary;
+    private final Window serious;
     private final long flushEveryMillis;
 
     private volatile Thread writer;
@@ -86,7 +93,8 @@ public final class DatabaseLogAppender extends AppenderBase<ILoggingEvent> {
         this.nanoTime = nanoTime;
         this.queue = new ArrayBlockingQueue<>(queueCapacity);
         this.flushEveryMillis = flushEveryMillis;
-        this.windowStart.set(nanoTime.getAsLong());
+        this.ordinary = new Window(nanoTime.getAsLong());
+        this.serious = new Window(nanoTime.getAsLong());
         setName("BUDGETOWL_DATABASE");
     }
 
@@ -137,7 +145,7 @@ public final class DatabaseLogAppender extends AppenderBase<ILoggingEvent> {
         if (Thread.currentThread() == writer || stopping) {
             return;
         }
-        if (!withinRate()) {
+        if (!withinRate(event)) {
             dropped.incrementAndGet();
             return;
         }
@@ -155,21 +163,44 @@ public final class DatabaseLogAppender extends AppenderBase<ILoggingEvent> {
         }
     }
 
-    /** A fixed one-second window: cheap, lock-free, and a burst can never exceed two windows. */
-    private boolean withinRate() {
-        long now = nanoTime.getAsLong();
-        long start = windowStart.get();
-        if (now - start >= SECOND && windowStart.compareAndSet(start, now)) {
-            windowCount.set(0);
+    /**
+     * Three budgets, so one kind of line cannot crowd out another: Info and below, Warn and above,
+     * and the log's own audit lines (who changed a level, who downloaded), which are never limited.
+     * A caller sending refused requests fills the Warn budget, not the audit trail's.
+     */
+    private boolean withinRate(ILoggingEvent event) {
+        String logger = event.getLoggerName();
+        if (logger != null && logger.startsWith(AUDIT_LOGGERS)) {
+            return true;
         }
-        return windowCount.incrementAndGet() <= EVENTS_PER_SECOND;
+        return event.getLevel().isGreaterOrEqual(Level.WARN)
+                ? serious.allows(nanoTime.getAsLong())
+                : ordinary.allows(nanoTime.getAsLong());
+    }
+
+    /** A fixed one-second window: cheap, lock-free, and a burst can never exceed two windows. */
+    private static final class Window {
+
+        private final AtomicLong start;
+        private final AtomicLong count = new AtomicLong();
+
+        Window(long now) {
+            this.start = new AtomicLong(now);
+        }
+
+        boolean allows(long now) {
+            long began = start.get();
+            if (now - began >= SECOND && start.compareAndSet(began, now)) {
+                count.set(0);
+            }
+            return count.incrementAndGet() <= EVENTS_PER_SECOND;
+        }
     }
 
     private static Captured capture(ILoggingEvent event) {
         String message = event.getFormattedMessage();
-        if (message != null && message.length() > RAW_MESSAGE_CAP) {
-            message = message.substring(0, RAW_MESSAGE_CAP);
-        }
+        // Cut at a word, never through a token: redaction runs on the writer thread, later.
+        message = LogRedactor.cutBeforeRedacting(message, RAW_MESSAGE_CAP);
         Map<String, String> mdc = event.getMDCPropertyMap();
         return new Captured(
                 event.getInstant(),

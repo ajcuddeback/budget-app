@@ -60,13 +60,66 @@ public class LogsConfig {
         }
     }
 
+    /**
+     * The level check, on its own switch and its own thread: turning the purge off must never leave
+     * Debug on for good. When the database cannot be read it ends levels from memory instead.
+     */
+    @Bean
+    @ConditionalOnBooleanProperty(
+            name = "budgetowl.logs.level-check-enabled",
+            matchIfMissing = true)
+    LevelCheck logLevelCheck(LogSettingsService settings) {
+        return new LevelCheck(settings);
+    }
+
+    static final class LevelCheck implements SmartInitializingSingleton, DisposableBean {
+
+        private final LogSettingsService settings;
+        private final ThreadPoolTaskScheduler scheduler = new ThreadPoolTaskScheduler();
+
+        LevelCheck(LogSettingsService settings) {
+            this.settings = settings;
+            scheduler.setPoolSize(1);
+            scheduler.setThreadNamePrefix("log-level-check-");
+        }
+
+        @Override
+        public void afterSingletonsInstantiated() {
+            scheduler.initialize();
+            scheduler.scheduleWithFixedDelay(
+                    this::check, Instant.now().plus(LEVEL_CHECK), LEVEL_CHECK);
+        }
+
+        void check() {
+            try {
+                settings.reconcile();
+            } catch (RuntimeException failure) {
+                LoggerFactory.getLogger(LogsConfig.class)
+                        .warn("log level check failed type={}", failure.getClass().getName());
+                try {
+                    settings.expireFromMemory();
+                } catch (RuntimeException alsoFailed) {
+                    LoggerFactory.getLogger(LogsConfig.class)
+                            .warn(
+                                    "log level expiry from memory failed type={}",
+                                    alsoFailed.getClass().getName());
+                }
+            }
+        }
+
+        @Override
+        public void destroy() {
+            scheduler.shutdown();
+        }
+    }
+
     @Configuration
     @ConditionalOnBooleanProperty(name = "budgetowl.logs.scheduler-enabled", matchIfMissing = true)
     static class Scheduler {
 
         @Bean
-        LogSchedule logSchedule(LogPurge purge, LogSettingsService settings) {
-            return new LogSchedule(purge, settings);
+        LogSchedule logSchedule(LogPurge purge) {
+            return new LogSchedule(purge);
         }
     }
 
@@ -75,12 +128,10 @@ public class LogsConfig {
         private static final Duration FIRST_PURGE = Duration.ofMinutes(2);
 
         private final LogPurge purge;
-        private final LogSettingsService settings;
         private final ThreadPoolTaskScheduler scheduler = new ThreadPoolTaskScheduler();
 
-        LogSchedule(LogPurge purge, LogSettingsService settings) {
+        LogSchedule(LogPurge purge) {
             this.purge = purge;
-            this.settings = settings;
             scheduler.setPoolSize(1);
             scheduler.setThreadNamePrefix("log-maintenance-");
         }
@@ -88,10 +139,6 @@ public class LogsConfig {
         @Override
         public void afterSingletonsInstantiated() {
             scheduler.initialize();
-            scheduler.scheduleWithFixedDelay(
-                    () -> quietly(settings::reconcile, "log level check"),
-                    Instant.now().plus(LEVEL_CHECK),
-                    LEVEL_CHECK);
             scheduler.scheduleWithFixedDelay(
                     () -> quietly(purge::purge, "log purge"),
                     Instant.now().plus(FIRST_PURGE),

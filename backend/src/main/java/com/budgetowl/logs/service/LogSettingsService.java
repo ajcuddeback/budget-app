@@ -14,6 +14,7 @@ import com.budgetowl.logs.service.capture.LogCaptureInstaller;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.List;
@@ -80,6 +81,9 @@ public class LogSettingsService {
     private final LogsProperties properties;
     private final ObjectProvider<LogCaptureInstaller> capture;
     private final Clock clock;
+
+    /** The levels this instance last applied, so they can end even when the database cannot. */
+    private volatile List<StoredLevel> applied = List.of();
 
     public LogSettingsService(
             AdministratorAccess administrator,
@@ -198,13 +202,46 @@ public class LogSettingsService {
     /** Reads what is stored, now committed, and sets the loggers to it. */
     private void applyStored() {
         Instant now = clock.instant();
-        Map<LevelScope, Severity> levels = new EnumMap<>(LevelScope.class);
+        List<StoredLevel> running = new ArrayList<>();
         for (StoredLevel stored : settings.levels()) {
             if (!stored.expiredAt(now)) {
-                levels.put(stored.scope(), stored.level());
+                running.add(stored);
             }
         }
+        applyInMemory(running);
+    }
+
+    private synchronized void applyInMemory(List<StoredLevel> running) {
+        Map<LevelScope, Severity> levels = new EnumMap<>(LevelScope.class);
+        for (StoredLevel stored : running) {
+            levels.put(stored.scope(), stored.level());
+        }
         control.apply(levels);
+        applied = List.copyOf(running);
+    }
+
+    /**
+     * Ends, from what this instance last applied, every level whose time has passed, with no
+     * database at all. The level check calls it when {@link #reconcile} fails, so Debug left on
+     * never outlasts its time because the database was down (ADR-0090). The stored row is removed
+     * by the next check that reaches the database.
+     */
+    public synchronized void expireFromMemory() {
+        Instant now = clock.instant();
+        List<StoredLevel> running =
+                applied.stream().filter(level -> !level.expiredAt(now)).toList();
+        if (running.size() == applied.size()) {
+            return;
+        }
+        for (StoredLevel ended : applied) {
+            if (ended.expiredAt(now)) {
+                log.warn(
+                        "log level expired without the database area={} level={}",
+                        ended.scope(),
+                        DEFAULT_LEVEL);
+            }
+        }
+        applyInMemory(running);
     }
 
     private SettingsView view() {

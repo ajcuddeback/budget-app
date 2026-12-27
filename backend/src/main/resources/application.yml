@@ -4,7 +4,10 @@ spring:
   application:
     name: budget-owl
   datasource:
-    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:budgetowl}
+    # logServerErrorDetail=false: a constraint failure's message no longer quotes the refused row
+    # (a password, a token, an amount) into an exception that a library may log (ADR-0090). The
+    # constraint's name, which the error mapping reads, is still there.
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:budgetowl}?logServerErrorDetail=false
     # The RUNTIME connection, and it is deliberately not the role that owns the tables (ADR-0030).
     # An owner can TRUNCATE past triggers and DROP a CONSTRAINT, which would make every CHECK in
     # the schema advisory against this very process. Flyway keeps the owner's credentials below.
@@ -216,7 +219,9 @@ budgetowl:
   logs:
     capture-enabled: ${BUDGETOWL_LOGS_CAPTURE_ENABLED:true}
     max-rows: ${BUDGETOWL_LOGS_MAX_ROWS:200000}
+    # The purge. The level check that ends Debug and Trace has its own switch and stays on.
     scheduler-enabled: true
+    level-check-enabled: true
 
 logging:
   level:

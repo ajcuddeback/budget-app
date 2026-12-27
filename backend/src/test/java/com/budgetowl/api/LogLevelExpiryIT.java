@@ -132,6 +132,26 @@ class LogLevelExpiryIT extends ApiTestBase {
     }
 
     @Test
+    void a_level_ends_on_time_from_memory_when_the_database_cannot_be_read() {
+        LogSettingsService service = restart();
+        service.setLevel(admin, LevelScope.BANK_SYNC, Severity.DEBUG, 1);
+
+        clock.advance(Duration.ofMinutes(30));
+        service.expireFromMemory();
+        assertThat(debugOn()).isTrue();
+
+        clock.advance(Duration.ofMinutes(31));
+        // What the level check does when reconcile() fails: no database read at all.
+        service.expireFromMemory();
+
+        assertThat(debugOn()).isFalse();
+        // The row goes at the next check that reaches the database.
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM log_levels", Long.class)).isOne();
+        service.reconcile();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM log_levels", Long.class)).isZero();
+    }
+
+    @Test
     void the_app_level_raises_every_area_and_an_area_can_still_be_quieter() {
         LogSettingsService service = restart();
 
