@@ -10770,15 +10770,6 @@
       }
     }
   },
-  "debt_chart_coincide": "One line stands for {lines}: too close to draw apart. Cards below show each.",
-  "@debt_chart_coincide": {
-    "description": "Web en.json \"debt.chart.coincide\".",
-    "placeholders": {
-      "lines": {
-        "type": "String"
-      }
-    }
-  },
   "debt_chart_colMonth": "Month",
   "@debt_chart_colMonth": {
     "description": "Web en.json \"debt.chart.colMonth\"."
@@ -10813,10 +10804,6 @@
       }
     }
   },
-  "debt_chart_legend_cleared": "A debt cleared",
-  "@debt_chart_legend_cleared": {
-    "description": "Web en.json \"debt.chart.legend.cleared\"."
-  },
   "debt_chart_legend_minimums": "Minimums only",
   "@debt_chart_legend_minimums": {
     "description": "Web en.json \"debt.chart.legend.minimums\"."
@@ -10833,10 +10820,6 @@
         "type": "String"
       }
     }
-  },
-  "debt_chart_minimumsOnly": "No extra (freed minimums still roll)",
-  "@debt_chart_minimumsOnly": {
-    "description": "Web en.json \"debt.chart.minimumsOnly\"."
   },
   "debt_chart_noLine": "There is no line to draw, because {reason}.",
   "@debt_chart_noLine": {
@@ -10921,15 +10904,6 @@
   "@debt_chart_tableCaption": {
     "description": "Web en.json \"debt.chart.tableCaption\"."
   },
-  "debt_chart_withExtra": "{name} with your extra",
-  "@debt_chart_withExtra": {
-    "description": "Web en.json \"debt.chart.withExtra\".",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "debt_chartHeading": "Balance to zero",
   "@debt_chartHeading": {
     "description": "Web en.json \"debt.chartHeading\"."
@@ -11001,34 +10975,6 @@
   "debt_clears_unknown": "No date yet",
   "@debt_clears_unknown": {
     "description": "Web en.json \"debt.clears.unknown\"."
-  },
-  "debt_col_actions": "Actions",
-  "@debt_col_actions": {
-    "description": "Web en.json \"debt.col.actions\"."
-  },
-  "debt_col_balance": "Balance",
-  "@debt_col_balance": {
-    "description": "Web en.json \"debt.col.balance\"."
-  },
-  "debt_col_clears": "Clears",
-  "@debt_col_clears": {
-    "description": "Web en.json \"debt.col.clears\"."
-  },
-  "debt_col_debt": "Debt",
-  "@debt_col_debt": {
-    "description": "Web en.json \"debt.col.debt\"."
-  },
-  "debt_col_paying": "Paying",
-  "@debt_col_paying": {
-    "description": "Web en.json \"debt.col.paying\"."
-  },
-  "debt_col_progress": "Progress",
-  "@debt_col_progress": {
-    "description": "Web en.json \"debt.col.progress\"."
-  },
-  "debt_col_rate": "Rate",
-  "@debt_col_rate": {
-    "description": "Web en.json \"debt.col.rate\"."
   },
   "debt_col_rung": "Rung",
   "@debt_col_rung": {
@@ -12144,17 +12090,9 @@
   "@debt_lede": {
     "description": "Web en.json \"debt.lede\"."
   },
-  "debt_listHeading": "Your debts",
-  "@debt_listHeading": {
-    "description": "Web en.json \"debt.listHeading\"."
-  },
   "debt_mixedCurrency": "Debts in several currencies are worked out per currency, never converted.",
   "@debt_mixedCurrency": {
     "description": "Web en.json \"debt.mixedCurrency\"."
-  },
-  "debt_monthlyAmount": "Towards debt each month",
-  "@debt_monthlyAmount": {
-    "description": "Web en.json \"debt.monthlyAmount\"."
   },
   "debt_more_heading": "More about this plan",
   "@debt_more_heading": {
@@ -12279,10 +12217,6 @@
   "debt_open": "Open",
   "@debt_open": {
     "description": "Web en.json \"debt.open\"."
-  },
-  "debt_openAny": "Open any debt for its terms and payments.",
-  "@debt_openAny": {
-    "description": "Web en.json \"debt.openAny\"."
   },
   "debt_order": "{strategy} order.",
   "@debt_order": {
@@ -12838,27 +12772,6 @@
       }
     }
   },
-  "debt_rollOver_from": "From {month} ({after} cleared): {amount} a month = {own} own + {rolled} freed + extra.",
-  "@debt_rollOver_from": {
-    "description": "Web en.json \"debt.rollOver.from\".",
-    "placeholders": {
-      "month": {
-        "type": "String"
-      },
-      "after": {
-        "type": "String"
-      },
-      "amount": {
-        "type": "String"
-      },
-      "own": {
-        "type": "String"
-      },
-      "rolled": {
-        "type": "String"
-      }
-    }
-  },
   "debt_rollOver_once": "{amount} once {after} is gone",
   "@debt_rollOver_once": {
     "description": "Web en.json \"debt.rollOver.once\".",
@@ -13322,10 +13235,6 @@
         "type": "String"
       }
     }
-  },
-  "debt_strategyNote": "Changing this changes every date here. Both orders are shown either way.",
-  "@debt_strategyNote": {
-    "description": "Web en.json \"debt.strategyNote\"."
   },
   "debt_strategySaved": "Order of attack saved.",
   "@debt_strategySaved": {
@@ -15586,10 +15495,6 @@
   "goals_noInterest": "This assumes no interest or growth: a goal is what you put in.",
   "@goals_noInterest": {
     "description": "Web en.json \"goals.noInterest\"."
-  },
-  "goals_open": "Open →",
-  "@goals_open": {
-    "description": "Web en.json \"goals.open\"."
   },
   "goals_openNamed": "Open {name}",
   "@goals_openNamed": {
@@ -20436,10 +20341,6 @@
   "@plannedExtra_unpaid": {
     "description": "Web en.json \"plannedExtra.unpaid\"."
   },
-  "plannedExtra_upcoming_heading": "Upcoming planned extras",
-  "@plannedExtra_upcoming_heading": {
-    "description": "Web en.json \"plannedExtra.upcoming.heading\"."
-  },
   "planner_all": "Every figure for {month}",
   "@planner_all": {
     "description": "Web en.json \"planner.all\".",
@@ -20722,24 +20623,6 @@
     "description": "Web en.json \"planner.change.editNamed\".",
     "placeholders": {
       "name": {
-        "type": "String"
-      }
-    }
-  },
-  "planner_change_fromDate": "From {date}",
-  "@planner_change_fromDate": {
-    "description": "Web en.json \"planner.change.fromDate\".",
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "planner_change_fromMonth": "From {month}",
-  "@planner_change_fromMonth": {
-    "description": "Web en.json \"planner.change.fromMonth\".",
-    "placeholders": {
-      "month": {
         "type": "String"
       }
     }
@@ -21058,10 +20941,6 @@
   "planner_duplicate_title": "Duplicate scenario",
   "@planner_duplicate_title": {
     "description": "Web en.json \"planner.duplicate.title\"."
-  },
-  "planner_empty": "No scenarios yet. A new one starts as your real plan.",
-  "@planner_empty": {
-    "description": "Web en.json \"planner.empty\"."
   },
   "planner_empty_body": "Try a cheaper flat, a new job or an extra debt payment.",
   "@planner_empty_body": {
@@ -21403,10 +21282,6 @@
   "@planner_mark_STALE": {
     "description": "Web en.json \"planner.mark.STALE\"."
   },
-  "planner_month_heading": "One month",
-  "@planner_month_heading": {
-    "description": "Web en.json \"planner.month.heading\"."
-  },
   "planner_month_hint": "This month to 24 months ahead.",
   "@planner_month_hint": {
     "description": "Web en.json \"planner.month.hint\"."
@@ -21472,15 +21347,6 @@
       }
     }
   },
-  "planner_row_changes": "Changes: {count}",
-  "@planner_row_changes": {
-    "description": "Web en.json \"planner.row.changes\".",
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
   "planner_row_changesMany": "{count} changes",
   "@planner_row_changesMany": {
     "description": "Web en.json \"planner.row.changesMany\".",
@@ -21512,15 +21378,6 @@
     "description": "Web en.json \"planner.row.duplicateNamed\".",
     "placeholders": {
       "name": {
-        "type": "String"
-      }
-    }
-  },
-  "planner_row_needsLook": "Needs a look: {count}",
-  "@planner_row_needsLook": {
-    "description": "Web en.json \"planner.row.needsLook\".",
-    "placeholders": {
-      "count": {
         "type": "String"
       }
     }
@@ -21622,10 +21479,6 @@
   "planner_run_showTable": "Show as a table",
   "@planner_run_showTable": {
     "description": "Web en.json \"planner.run.showTable\"."
-  },
-  "planner_scenarioLede": "Your real plan, plus the changes below.",
-  "@planner_scenarioLede": {
-    "description": "Web en.json \"planner.scenarioLede\"."
   },
   "planner_side_difference": "Difference",
   "@planner_side_difference": {
@@ -22834,7 +22687,7 @@
   "@title_netWorth": {
     "description": "Web en.json \"title.netWorth\"."
   },
-  "title_planner": "Planner",
+  "title_planner": "What if…",
   "@title_planner": {
     "description": "Web en.json \"title.planner\"."
   },

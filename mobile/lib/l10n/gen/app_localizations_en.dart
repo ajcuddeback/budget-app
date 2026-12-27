@@ -7021,11 +7021,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String debt_chart_coincide(String lines) {
-    return 'One line stands for $lines: too close to draw apart. Cards below show each.';
-  }
-
-  @override
   String get debt_chart_colMonth => 'Month';
 
   @override
@@ -7049,9 +7044,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get debt_chart_legend_cleared => 'A debt cleared';
-
-  @override
   String get debt_chart_legend_minimums => 'Minimums only';
 
   @override
@@ -7061,9 +7053,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String debt_chart_marker(String month) {
     return 'Debt-free $month';
   }
-
-  @override
-  String get debt_chart_minimumsOnly => 'No extra (freed minimums still roll)';
 
   @override
   String debt_chart_noLine(String reason) {
@@ -7104,11 +7093,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get debt_chart_tableCaption => 'What is still owed at the start of each month';
-
-  @override
-  String debt_chart_withExtra(String name) {
-    return '$name with your extra';
-  }
 
   @override
   String get debt_chartHeading => 'Balance to zero';
@@ -7152,27 +7136,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get debt_clears_unknown => 'No date yet';
-
-  @override
-  String get debt_col_actions => 'Actions';
-
-  @override
-  String get debt_col_balance => 'Balance';
-
-  @override
-  String get debt_col_clears => 'Clears';
-
-  @override
-  String get debt_col_debt => 'Debt';
-
-  @override
-  String get debt_col_paying => 'Paying';
-
-  @override
-  String get debt_col_progress => 'Progress';
-
-  @override
-  String get debt_col_rate => 'Rate';
 
   @override
   String get debt_col_rung => 'Rung';
@@ -7853,14 +7816,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get debt_lede => 'Every debt, the order to clear them, and when you\'ll be free.';
 
   @override
-  String get debt_listHeading => 'Your debts';
-
-  @override
   String get debt_mixedCurrency =>
       'Debts in several currencies are worked out per currency, never converted.';
-
-  @override
-  String get debt_monthlyAmount => 'Towards debt each month';
 
   @override
   String get debt_more_heading => 'More about this plan';
@@ -7937,9 +7894,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get debt_open => 'Open';
-
-  @override
-  String get debt_openAny => 'Open any debt for its terms and payments.';
 
   @override
   String debt_order(String strategy) {
@@ -8272,11 +8226,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String debt_rollOver_from(String month, String after, String amount, String own, String rolled) {
-    return 'From $month ($after cleared): $amount a month = $own own + $rolled freed + extra.';
-  }
-
-  @override
   String debt_rollOver_once(String amount, String after) {
     return '$amount once $after is gone';
   }
@@ -8529,10 +8478,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String debt_strategyIs(String name) {
     return 'Your plan uses $name.';
   }
-
-  @override
-  String get debt_strategyNote =>
-      'Changing this changes every date here. Both orders are shown either way.';
 
   @override
   String get debt_strategySaved => 'Order of attack saved.';
@@ -10243,9 +10188,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get goals_noInterest => 'This assumes no interest or growth: a goal is what you put in.';
-
-  @override
-  String get goals_open => 'Open →';
 
   @override
   String goals_openNamed(String name) {
@@ -13356,9 +13298,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get plannedExtra_unpaid => 'Not paid yet';
 
   @override
-  String get plannedExtra_upcoming_heading => 'Upcoming planned extras';
-
-  @override
   String planner_all(String month) {
     return 'Every figure for $month';
   }
@@ -13518,16 +13457,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String planner_change_editNamed(String name) {
     return 'Edit change to $name';
-  }
-
-  @override
-  String planner_change_fromDate(String date) {
-    return 'From $date';
-  }
-
-  @override
-  String planner_change_fromMonth(String month) {
-    return 'From $month';
   }
 
   @override
@@ -13718,9 +13647,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planner_duplicate_title => 'Duplicate scenario';
-
-  @override
-  String get planner_empty => 'No scenarios yet. A new one starts as your real plan.';
 
   @override
   String get planner_empty_body => 'Try a cheaper flat, a new job or an extra debt payment.';
@@ -13939,9 +13865,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planner_mark_STALE => 'Needs a look';
 
   @override
-  String get planner_month_heading => 'One month';
-
-  @override
   String get planner_month_hint => 'This month to 24 months ahead.';
 
   @override
@@ -13986,11 +13909,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String planner_row_changes(String count) {
-    return 'Changes: $count';
-  }
-
-  @override
   String planner_row_changesMany(String count) {
     return '$count changes';
   }
@@ -14009,11 +13927,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String planner_row_duplicateNamed(String name) {
     return 'Duplicate $name';
-  }
-
-  @override
-  String planner_row_needsLook(String count) {
-    return 'Needs a look: $count';
   }
 
   @override
@@ -14066,9 +13979,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planner_run_showTable => 'Show as a table';
-
-  @override
-  String get planner_scenarioLede => 'Your real plan, plus the changes below.';
 
   @override
   String get planner_side_difference => 'Difference';
@@ -14905,7 +14815,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get title_netWorth => 'Net worth';
 
   @override
-  String get title_planner => 'Planner';
+  String get title_planner => 'What if…';
 
   @override
   String get title_preferences => 'Preferences';

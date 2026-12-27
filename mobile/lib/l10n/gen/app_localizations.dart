@@ -11684,12 +11684,6 @@ abstract class AppLocalizations {
   /// **'Gone by {month}'**
   String debt_chart_clearsMarker(String month);
 
-  /// Web en.json "debt.chart.coincide".
-  ///
-  /// In en, this message translates to:
-  /// **'One line stands for {lines}: too close to draw apart. Cards below show each.'**
-  String debt_chart_coincide(String lines);
-
   /// Web en.json "debt.chart.colMonth".
   ///
   /// In en, this message translates to:
@@ -11726,12 +11720,6 @@ abstract class AppLocalizations {
   /// **'Gone by uses your regular {amount} a month. In your plan adds your planned extras.'**
   String debt_chart_inYourPlanNote(String amount);
 
-  /// Web en.json "debt.chart.legend.cleared".
-  ///
-  /// In en, this message translates to:
-  /// **'A debt cleared'**
-  String get debt_chart_legend_cleared;
-
   /// Web en.json "debt.chart.legend.minimums".
   ///
   /// In en, this message translates to:
@@ -11749,12 +11737,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Debt-free {month}'**
   String debt_chart_marker(String month);
-
-  /// Web en.json "debt.chart.minimumsOnly".
-  ///
-  /// In en, this message translates to:
-  /// **'No extra (freed minimums still roll)'**
-  String get debt_chart_minimumsOnly;
 
   /// Web en.json "debt.chart.noLine".
   ///
@@ -11815,12 +11797,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'What is still owed at the start of each month'**
   String get debt_chart_tableCaption;
-
-  /// Web en.json "debt.chart.withExtra".
-  ///
-  /// In en, this message translates to:
-  /// **'{name} with your extra'**
-  String debt_chart_withExtra(String name);
 
   /// Web en.json "debt.chartHeading".
   ///
@@ -11887,48 +11863,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No date yet'**
   String get debt_clears_unknown;
-
-  /// Web en.json "debt.col.actions".
-  ///
-  /// In en, this message translates to:
-  /// **'Actions'**
-  String get debt_col_actions;
-
-  /// Web en.json "debt.col.balance".
-  ///
-  /// In en, this message translates to:
-  /// **'Balance'**
-  String get debt_col_balance;
-
-  /// Web en.json "debt.col.clears".
-  ///
-  /// In en, this message translates to:
-  /// **'Clears'**
-  String get debt_col_clears;
-
-  /// Web en.json "debt.col.debt".
-  ///
-  /// In en, this message translates to:
-  /// **'Debt'**
-  String get debt_col_debt;
-
-  /// Web en.json "debt.col.paying".
-  ///
-  /// In en, this message translates to:
-  /// **'Paying'**
-  String get debt_col_paying;
-
-  /// Web en.json "debt.col.progress".
-  ///
-  /// In en, this message translates to:
-  /// **'Progress'**
-  String get debt_col_progress;
-
-  /// Web en.json "debt.col.rate".
-  ///
-  /// In en, this message translates to:
-  /// **'Rate'**
-  String get debt_col_rate;
 
   /// Web en.json "debt.col.rung".
   ///
@@ -13010,23 +12944,11 @@ abstract class AppLocalizations {
   /// **'Every debt, the order to clear them, and when you\'ll be free.'**
   String get debt_lede;
 
-  /// Web en.json "debt.listHeading".
-  ///
-  /// In en, this message translates to:
-  /// **'Your debts'**
-  String get debt_listHeading;
-
   /// Web en.json "debt.mixedCurrency".
   ///
   /// In en, this message translates to:
   /// **'Debts in several currencies are worked out per currency, never converted.'**
   String get debt_mixedCurrency;
-
-  /// Web en.json "debt.monthlyAmount".
-  ///
-  /// In en, this message translates to:
-  /// **'Towards debt each month'**
-  String get debt_monthlyAmount;
 
   /// Web en.json "debt.more.heading".
   ///
@@ -13147,12 +13069,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open'**
   String get debt_open;
-
-  /// Web en.json "debt.openAny".
-  ///
-  /// In en, this message translates to:
-  /// **'Open any debt for its terms and payments.'**
-  String get debt_openAny;
 
   /// Web en.json "debt.order".
   ///
@@ -13646,12 +13562,6 @@ abstract class AppLocalizations {
   /// **'From {month}, {amount} a month is no longer needed and stays in What\'s left.'**
   String debt_returned(String month, String amount);
 
-  /// Web en.json "debt.rollOver.from".
-  ///
-  /// In en, this message translates to:
-  /// **'From {month} ({after} cleared): {amount} a month = {own} own + {rolled} freed + extra.'**
-  String debt_rollOver_from(String month, String after, String amount, String own, String rolled);
-
   /// Web en.json "debt.rollOver.once".
   ///
   /// In en, this message translates to:
@@ -14041,12 +13951,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your plan uses {name}.'**
   String debt_strategyIs(String name);
-
-  /// Web en.json "debt.strategyNote".
-  ///
-  /// In en, this message translates to:
-  /// **'Changing this changes every date here. Both orders are shown either way.'**
-  String get debt_strategyNote;
 
   /// Web en.json "debt.strategySaved".
   ///
@@ -16807,12 +16711,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This assumes no interest or growth: a goal is what you put in.'**
   String get goals_noInterest;
-
-  /// Web en.json "goals.open".
-  ///
-  /// In en, this message translates to:
-  /// **'Open →'**
-  String get goals_open;
 
   /// Mobile only (l10n/mobile.en.json "goals.openNamed").
   ///
@@ -21967,12 +21865,6 @@ abstract class AppLocalizations {
   /// **'Not paid yet'**
   String get plannedExtra_unpaid;
 
-  /// Web en.json "plannedExtra.upcoming.heading".
-  ///
-  /// In en, this message translates to:
-  /// **'Upcoming planned extras'**
-  String get plannedExtra_upcoming_heading;
-
   /// Web en.json "planner.all".
   ///
   /// In en, this message translates to:
@@ -22218,18 +22110,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Edit change to {name}'**
   String planner_change_editNamed(String name);
-
-  /// Web en.json "planner.change.fromDate".
-  ///
-  /// In en, this message translates to:
-  /// **'From {date}'**
-  String planner_change_fromDate(String date);
-
-  /// Web en.json "planner.change.fromMonth".
-  ///
-  /// In en, this message translates to:
-  /// **'From {month}'**
-  String planner_change_fromMonth(String month);
 
   /// Web en.json "planner.change.line.amount".
   ///
@@ -22536,12 +22416,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Duplicate scenario'**
   String get planner_duplicate_title;
-
-  /// Web en.json "planner.empty".
-  ///
-  /// In en, this message translates to:
-  /// **'No scenarios yet. A new one starts as your real plan.'**
-  String get planner_empty;
 
   /// Web en.json "planner.empty.body".
   ///
@@ -22891,12 +22765,6 @@ abstract class AppLocalizations {
   /// **'Needs a look'**
   String get planner_mark_STALE;
 
-  /// Web en.json "planner.month.heading".
-  ///
-  /// In en, this message translates to:
-  /// **'One month'**
-  String get planner_month_heading;
-
   /// Web en.json "planner.month.hint".
   ///
   /// In en, this message translates to:
@@ -22975,12 +22843,6 @@ abstract class AppLocalizations {
   /// **'{name} · 1 change'**
   String planner_row_byOne(String name);
 
-  /// Web en.json "planner.row.changes".
-  ///
-  /// In en, this message translates to:
-  /// **'Changes: {count}'**
-  String planner_row_changes(String count);
-
   /// Web en.json "planner.row.changesMany".
   ///
   /// In en, this message translates to:
@@ -23010,12 +22872,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Duplicate {name}'**
   String planner_row_duplicateNamed(String name);
-
-  /// Web en.json "planner.row.needsLook".
-  ///
-  /// In en, this message translates to:
-  /// **'Needs a look: {count}'**
-  String planner_row_needsLook(String count);
 
   /// Web en.json "planner.row.needsLookChip".
   ///
@@ -23094,12 +22950,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show as a table'**
   String get planner_run_showTable;
-
-  /// Web en.json "planner.scenarioLede".
-  ///
-  /// In en, this message translates to:
-  /// **'Your real plan, plus the changes below.'**
-  String get planner_scenarioLede;
 
   /// Web en.json "planner.side.difference".
   ///
@@ -24538,7 +24388,7 @@ abstract class AppLocalizations {
   /// Web en.json "title.planner".
   ///
   /// In en, this message translates to:
-  /// **'Planner'**
+  /// **'What if…'**
   String get title_planner;
 
   /// Web en.json "title.preferences".
