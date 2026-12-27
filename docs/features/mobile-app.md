@@ -1390,6 +1390,8 @@ More's groups; goldens of the shell on Home, light and dark, and More. User guid
   the logo mark on the phone and the tab strip come from the components branch, and each place they
   slot in carries a `TODO` naming the component. Until then the web sidebar has no icons and the
   phone keeps Material icons.
+- **The phone's bar** keeps the current item's label at `--weight-medium`, in `--brand` over the
+  `--brand-soft` pill: at `--weight-bold` *"Transactions"* wraps in a fifth of a 390-wide phone.
 - **Labels:** one name per place on both clients — *Check-in* (not *Weekly check-in*), *What if…*
   for the planner, *Things you own* for assets, *Banks* for bank connections.
 - **Not built in phase 1:** More's *"3 people"* on Household and *"Checked 6:00 AM"* on Banks (each
