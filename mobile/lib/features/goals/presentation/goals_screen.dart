@@ -20,9 +20,12 @@ import 'package:budget_owl/features/transactions/presentation/transactions_scree
     show canWriteNowFrom;
 import 'package:budget_owl/shared/figures.dart';
 import 'package:budget_owl/shared/said.dart';
+import 'package:budget_owl/shared/widgets/bo_icon.dart';
+import 'package:budget_owl/shared/widgets/payee_avatar.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
+import 'package:budget_owl/shared/widgets/status_chip.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -151,21 +154,7 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
                 children: [
                   if (stale != null) Gutter(child: stale),
                   if (active.isEmpty)
-                    // The owl (owl-happy.svg at --owl-lg) joins this card once BoIcon lands.
-                    PlanCard(
-                      title: l.goals_empty_heading,
-                      children: [
-                        Sentence(l.goals_empty_body),
-                        const SizedBox(height: SpaceTokens.s3),
-                        if (canWrite)
-                          Align(
-                            alignment: AlignmentDirectional.centerStart,
-                            child: FilledButton(onPressed: _add, child: Text(l.goals_new)),
-                          )
-                        else
-                          CardNote(l.goals_emptyReadOnly),
-                      ],
-                    )
+                    _EmptyGoals(canWrite: canWrite, onAdd: _add)
                   else ...[
                     if (canWrite)
                       Gutter(
@@ -278,38 +267,43 @@ class _GoalCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                spacing: SpaceTokens.s3,
-                runSpacing: SpaceTokens.s2,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Semantics(
-                        header: true,
-                        link: true,
-                        label: l.goals_openNamed(goal.name),
-                        excludeSemantics: true,
-                        child: InkWell(
-                          onTap: () => context.go('/more/goals/${Uri.encodeComponent(goal.id)}'),
-                          child: Text(goal.name, style: text.titleLarge),
+                  PayeeAvatar(name: goal.name, category: goal.name),
+                  const SizedBox(width: SpaceTokens.s3),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Semantics(
+                          header: true,
+                          link: true,
+                          label: l.goals_openNamed(goal.name),
+                          excludeSemantics: true,
+                          child: InkWell(
+                            onTap: () => context.go('/more/goals/${Uri.encodeComponent(goal.id)}'),
+                            child: Text(goal.name, style: text.titleLarge),
+                          ),
                         ),
-                      ),
-                      Text(
-                        context.said(goalMeta(goal, accountName, month: f.month)),
-                        style: text.bodySmall?.copyWith(color: c.ink3),
-                      ),
-                    ],
-                  ),
-                  // The status chip; StatusChip replaces these tags once the shared widget lands.
-                  if (chip != null)
-                    Tag(
-                      context.said(chip.said),
-                      strong: chip.tone == GoalChipTone.positive,
-                      negative: chip.tone == GoalChipTone.negative,
+                        Text(
+                          context.said(goalMeta(goal, accountName, month: f.month)),
+                          style: text.bodySmall?.copyWith(color: c.ink3),
+                        ),
+                        if (chip != null) ...[
+                          const SizedBox(height: SpaceTokens.s2),
+                          StatusChip(
+                            label: context.said(chip.said),
+                            tone: switch (chip.tone) {
+                              GoalChipTone.positive => ChipTone.positive,
+                              GoalChipTone.warning => ChipTone.warning,
+                              GoalChipTone.negative => ChipTone.negative,
+                            },
+                          ),
+                        ],
+                      ],
                     ),
+                  ),
                 ],
               ),
               const SizedBox(height: SpaceTokens.s3),
@@ -415,6 +409,59 @@ class _MovesNote extends StatelessWidget {
             Sentence(l.goals_moves_heading, style: text.labelLarge?.copyWith(color: c.info)),
             Sentence(l.goals_moves_body, style: text.bodyMedium?.copyWith(color: c.ink2)),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// No goals yet: the happy owl, what a goal is for, and New goal. Never a $0 of $0 bar.
+class _EmptyGoals extends StatelessWidget {
+  const _EmptyGoals({required this.canWrite, required this.onAdd});
+
+  final bool canWrite;
+  final VoidCallback onAdd;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final text = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        SpaceTokens.s4,
+        SpaceTokens.s2,
+        SpaceTokens.s4,
+        SpaceTokens.s2,
+      ),
+      child: Card(
+        margin: EdgeInsetsDirectional.zero,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.all(SpaceTokens.s6),
+          child: Column(
+            children: [
+              const BoIcon(BoIcons.owlHappy, size: SizeTokens.owlLg),
+              const SizedBox(height: SpaceTokens.s3),
+              Semantics(
+                header: true,
+                child: Text(
+                  l.goals_empty_heading,
+                  style: text.titleLarge,
+                  textAlign: TextAlign.center,
+                ),
+              ),
+              const SizedBox(height: SpaceTokens.s1),
+              Text(l.goals_empty_body, style: text.bodyMedium, textAlign: TextAlign.center),
+              const SizedBox(height: SpaceTokens.s4),
+              if (canWrite)
+                FilledButton(onPressed: onAdd, child: Text(l.goals_new))
+              else
+                Text(
+                  l.goals_emptyReadOnly,
+                  style: text.bodySmall?.copyWith(color: context.colors.ink2),
+                  textAlign: TextAlign.center,
+                ),
+            ],
+          ),
         ),
       ),
     );

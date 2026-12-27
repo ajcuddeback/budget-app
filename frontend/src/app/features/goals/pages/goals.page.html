@@ -33,6 +33,7 @@
     @if (empty()) {
       <!-- What a goal is for, and New goal. Never a $0 of $0 bar. -->
       <section class="card empty" aria-labelledby="goals-empty-heading">
+        <app-icon class="empty-owl" name="owl-happy" />
         <h2 class="card-title" id="goals-empty-heading">{{ 'goals.empty.heading' | t }}</h2>
         <p class="card-note">{{ 'goals.empty.body' | t }}</p>
         @if (canWrite()) {
@@ -115,6 +116,7 @@
 <ng-template #card let-row let-level="level">
   <article class="card goal-card" [class.is-archived]="row.goal.archived">
     <div class="goal-head">
+      <app-avatar [name]="row.goal.name" [category]="row.goal.name" />
       <div class="goal-title">
         <p class="goal-name" role="heading" [attr.aria-level]="level">
           <a class="goal-link" dir="auto" [routerLink]="['/goals', row.goal.id]">{{
@@ -122,13 +124,12 @@
           }}</a>
         </p>
         <p class="goal-meta">{{ row.meta.key | t: row.meta.params }}</p>
+        @if (row.chip; as chip) {
+          <app-chip class="goal-chip" [tone]="chip.tone">{{
+            chip.said.key | t: chip.said.params
+          }}</app-chip>
+        }
       </div>
-      @if (row.chip; as chip) {
-        <!-- The status chip. Swapped for app-chip once the shared component lands. -->
-        <span class="tag goal-chip" [attr.data-tone]="chip.tone">{{
-          chip.said.key | t: chip.said.params
-        }}</span>
-      }
     </div>
     <p class="goal-figure">
       <span class="goal-saved" [class.is-negative]="row.negative">{{

@@ -1,6 +1,5 @@
 import { mockApi } from '../../helpers/mock-api.js';
 import { expect, test } from '../../helpers/ui-test.js';
-import { openMore } from '../../helpers/nav.js';
 
 /**
  * The goals screens: `docs/features/goals.md`, UI section.
@@ -32,7 +31,9 @@ test.describe('goals, as an owner', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Goals' })).toBeVisible();
     await expect(page.getByText("Things you're saving up for, together.")).toBeVisible();
     await expect(page.getByRole('button', { name: 'New goal' })).toBeVisible();
-    const japan = page.getByRole('listitem').filter({ has: page.getByRole('link', { name: 'Japan' }) });
+    const japan = page
+      .getByRole('listitem')
+      .filter({ has: page.getByRole('link', { name: 'Japan' }) });
     await expect(japan.getByText(/^Target November 2027/)).toBeVisible();
     await expect(japan.getByText(/of \$3,500\.00/)).toBeVisible();
     await expect(japan.getByText(/a month gets you there\.$/)).toBeVisible();
@@ -47,9 +48,8 @@ test.describe('goals, as an owner', () => {
     await expect(page.getByText('Setting money aside moves it.')).toBeVisible();
     // A slash reads as a ratio; the card says "of".
     await expect(page.getByText(/\$890\.00 \/ \$3,500\.00/)).toHaveCount(0);
-    // The nav carries Goals at both viewports (decision 8), under More (#91).
-    await openMore(page);
-    await expect(page.getByRole('link', { name: 'Goals' })).toBeVisible();
+    // The shell's Plans tabs carry Goals at both viewports; the page draws no tabs of its own.
+    await expect(page.getByRole('link', { name: 'Goals', exact: true }).first()).toBeVisible();
 
     await ui.shot('goals-list');
     expect(await ui.a11y('goals, the list')).toBe(0);

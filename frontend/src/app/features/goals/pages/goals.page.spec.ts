@@ -104,7 +104,13 @@ describe('GoalsPage', () => {
     goalsService.list.mockReturnValue(
       options.failWith
         ? throwError(() => new HttpErrorResponse({ status: options.failWith }))
-        : of({ content: [...goals], page: 0, size: 200, totalElements: goals.length, totalPages: 1 }),
+        : of({
+            content: [...goals],
+            page: 0,
+            size: 200,
+            totalElements: goals.length,
+            totalPages: 1,
+          }),
     );
     accountsService.list.mockReturnValue(
       of({ content: ACCOUNTS, page: 0, size: 200, totalElements: ACCOUNTS.length, totalPages: 1 }),

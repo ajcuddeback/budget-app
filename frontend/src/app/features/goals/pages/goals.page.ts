@@ -9,6 +9,9 @@ import { I18nService } from '../../../core/i18n/i18n.service';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { LastAccountService } from '../../../core/last-account.service';
 import { amountFraction, compareAmounts } from '../../../core/money';
+import { AvatarComponent } from '../../../shared/components/avatar.component';
+import { ChipComponent } from '../../../shared/components/chip.component';
+import { IconComponent } from '../../../shared/components/icon.component';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog.component';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
 import { NoHouseholdComponent } from '../../../shared/components/no-household.component';
@@ -76,6 +79,9 @@ interface CurrencyGroup {
     ErrorAlertComponent,
     NoHouseholdComponent,
     MoneyPipe,
+    AvatarComponent,
+    ChipComponent,
+    IconComponent,
     GoalDialogComponent,
     ContributionDialogComponent,
     ConfirmDialogComponent,
