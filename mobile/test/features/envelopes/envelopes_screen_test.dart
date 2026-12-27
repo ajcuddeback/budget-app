@@ -1,19 +1,24 @@
+import 'dart:io';
+
 import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/errors/error_text.dart';
 import 'package:budget_owl/core/http/reachability.dart';
 import 'package:budget_owl/features/envelopes/data/envelopes.dart';
+import 'package:budget_owl/features/envelopes/data/fix_left.dart';
 import 'package:budget_owl/features/envelopes/domain/envelope.dart';
 import 'package:budget_owl/features/envelopes/domain/requests.dart';
+import 'package:budget_owl/features/envelopes/presentation/budget_cards.dart';
 import 'package:budget_owl/l10n/gen/app_localizations_en.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../support/budget_shape.dart';
 import '../../support/fixture_server.dart';
 import '../../support/harness.dart';
 
-/// Envelopes (More → Envelopes) against `envelopes.generated.json`.
+/// Budget, This month (More → Envelopes) against `envelopes.generated.json`.
 void main() {
   final l = AppLocalizationsEn();
   final household =
@@ -23,25 +28,29 @@ void main() {
           as String;
   final coffee = EntryForm(amount: '12.50', date: CalendarDate.parse('2026-08-20'));
 
-  Future<(FixtureServer, ProviderContainer)> open(
+  Future<(FixtureServer, ProviderContainer, TestPhone)> open(
     WidgetTester tester, {
     String state = 'envelopes',
     String who = 'owner',
     DateTime? now,
+    void Function(FixtureServer server)? arrange,
   }) async {
     final server = FixtureServer.load('envelopes', state: state);
+    arrange?.call(server);
+    answerUnrecordedMonths(server);
     final phone = TestPhone(server: server)..signedIn(who);
     if (now != null) phone.now = now;
     final container = await pumpApp(tester, phone);
     await tapVisible(tester, find.text('More').last);
     await tapVisible(tester, find.text('Envelopes').last);
-    return (server, container);
+    return (server, container, phone);
   }
 
   Future<void> tap(WidgetTester tester, String text) => tapVisible(tester, find.text(text).last);
 
-  Future<void> actionsFor(WidgetTester tester, String envelope) =>
-      tapVisible(tester, find.byTooltip('Actions for $envelope'));
+  /// Opens an envelope's log, as a person does: by tapping its card.
+  Future<void> openCard(WidgetTester tester, String envelope) =>
+      tapVisible(tester, find.widgetWithText(EnvelopeCard, envelope));
 
   Finder field(String label) => find.widgetWithText(TextFormField, label);
 
@@ -54,22 +63,25 @@ void main() {
       .envelopes
       .firstWhere((e) => e.name == 'Groceries');
 
-  testWidgets("opens on this month, with the server's totals and an overspend shown as one", (
+  testWidgets("opens on this month: still free, what's left, and an overspend shown as one", (
     tester,
   ) async {
-    final (server, _) = await open(tester);
+    final (server, _, _) = await open(tester);
 
     expect(find.text('August 2026'), findsOneWidget);
     expect(server.served, contains('GET /api/envelopes/periods'));
-    expect(find.text(r'$1,070.00'), findsOneWidget);
-    expect(find.text(r'$478.89'), findsOneWidget);
-    expect(find.text(r'$591.11'), findsOneWidget);
-    expect(find.textContaining(r'$11.20'), findsOneWidget);
-    expect(find.text(l.envelopes_over), findsOneWidget);
-    // An envelope with nothing logged offers no log to open.
-    expect(find.text(l.envelopes_showLogOne), findsOneWidget);
-    expect(find.text(l.envelopes_showLog('2')), findsOneWidget);
-    expect(find.text(l.envelopes_showLog('0')), findsNothing);
+    expect(find.text(l.budget_free_overLabel), findsOneWidget);
+    expect(find.text(r'$1,161.20'), findsOneWidget, reason: 'the summary’s left, as a magnitude');
+    expect(find.text(l.budget_envelopes_leftOf(r'$591.11', r'$1,070.00')), findsOneWidget);
+    expect(find.text(l.budget_card_overBy(r'$11.20')), findsOneWidget);
+    expect(find.text(l.budget_card_spentOf(r'$161.20', r'$150.00')), findsOneWidget);
+    expect(find.text(r'$317.30'), findsOneWidget);
+    expect(find.text(l.budget_card_nothingSpent), findsOneWidget, reason: 'Fuel');
+    // An envelope with nothing logged says no count.
+    expect(find.text(l.budget_card_entryOne), findsOneWidget);
+    expect(find.text(l.budget_card_entries('2')), findsOneWidget);
+    expect(find.text(l.budget_card_entries('0')), findsNothing);
+    expect(find.text(l.budget_bills_none), findsOneWidget);
   });
 
   testWidgets('a month with none lands on the latest month that has some', (tester) async {
@@ -78,7 +90,7 @@ void main() {
     expect(find.text('August 2026'), findsOneWidget);
   });
 
-  testWidgets('the arrows move between months', (tester) async {
+  testWidgets('the month switcher moves between months', (tester) async {
     await open(tester);
 
     await tester.tap(find.byTooltip('Previous month'));
@@ -91,21 +103,22 @@ void main() {
     await tester.tap(find.byTooltip('Next month'));
     await settle(tester);
     expect(find.text('September 2026'), findsOneWidget);
-    expect(find.text(l.envelopes_emptyBody), findsOneWidget);
+    expect(find.text(l.budget_fresh_heading('September')), findsOneWidget);
   });
 
   testWidgets('the log says where every figure came from', (tester) async {
     await open(tester);
 
-    await tap(tester, l.envelopes_showLog('3'));
+    await openCard(tester, 'Groceries');
     expect(find.text(l.envelopes_source_SYNCED), findsOneWidget);
     expect(find.text(l.envelopes_source_MANUAL), findsNWidgets(2));
     expect(find.text('big shop'), findsOneWidget);
   });
 
   testWidgets('quick add opens on the amount and logs an amount alone', (tester) async {
-    final (server, _) = await open(tester);
+    final (server, _, _) = await open(tester);
 
+    await openCard(tester, 'Groceries');
     await tap(tester, l.envelopes_logSpend);
     expect(find.text(l.envelopes_logTitle('Groceries')), findsOneWidget);
     await tester.enterText(field('Amount'), '12.50');
@@ -118,9 +131,9 @@ void main() {
   });
 
   testWidgets('correcting an entry sends only the note', (tester) async {
-    final (server, _) = await open(tester, state: 'entry-logged');
+    final (server, _, _) = await open(tester, state: 'entry-logged');
 
-    await tap(tester, l.envelopes_showLog('4'));
+    await openCard(tester, 'Groceries');
     await tap(tester, r'$12.50');
     await tap(tester, 'Edit');
     await tester.enterText(field('Note'), 'coffee beans');
@@ -134,9 +147,9 @@ void main() {
   });
 
   testWidgets('removing an entry asks, and says the amount goes back', (tester) async {
-    final (server, _) = await open(tester, state: 'entry-edited');
+    final (server, _, _) = await open(tester, state: 'entry-edited');
 
-    await tap(tester, l.envelopes_showLog('4'));
+    await openCard(tester, 'Groceries');
     await tap(tester, r'$12.50');
     await tap(tester, 'Delete');
     expect(find.text(l.envelopes_deleteEntryMessage('Groceries')), findsOneWidget);
@@ -148,21 +161,21 @@ void main() {
     expect(server.state, 'entry-deleted');
   });
 
-  testWidgets('adding an envelope for this month', (tester) async {
-    final (server, _) = await open(tester, state: 'entry-deleted');
+  testWidgets('New envelope adds one to the month on screen', (tester) async {
+    final (server, _, _) = await open(tester, state: 'entry-deleted');
 
-    await tap(tester, l.envelopes_add);
+    await tap(tester, l.budget_newEnvelope);
     await tester.enterText(field('Name'), 'Coffee');
     await tester.enterText(field('Amount'), '40.00');
     await tapVisible(tester, find.widgetWithText(FilledButton, 'Save'));
 
     expect(writes(server), ['POST /api/envelopes']);
     expect(server.state, 'envelope-added');
-    expect(find.text('Coffee'), findsOneWidget);
+    expect(find.widgetWithText(EnvelopeCard, 'Coffee'), findsOneWidget);
   });
 
   testWidgets('Add envelope to this month: the amount first, repeating, one save', (tester) async {
-    final (server, _) = await open(tester, state: 'repeating');
+    final (server, _, _) = await open(tester, state: 'repeating');
 
     await tap(tester, l.envelopes_addToThisMonth);
     expect(find.text(l.envelopes_addToMonthTitle('August 2026')), findsOneWidget);
@@ -180,16 +193,21 @@ void main() {
 
     expect(writes(server), ['POST /api/envelopes']);
     expect(server.state, 'repeat-added');
-    expect(find.text('Pet food'), findsOneWidget);
-    expect(find.text(l.envelopes_repeats), findsOneWidget);
+    expect(find.widgetWithText(EnvelopeCard, 'Pet food'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.widgetWithText(EnvelopeCard, 'Pet food'),
+        matching: find.text(l.budget_card_everyMonth),
+      ),
+      findsOneWidget,
+    );
   });
 
-  testWidgets('a repeat stops from the month after this one, chosen in its actions', (
-    tester,
-  ) async {
-    final (server, _) = await open(tester, state: 'repeat-added');
+  testWidgets('a repeat stops from the month after this one, chosen in its log', (tester) async {
+    final (server, _, _) = await open(tester, state: 'repeat-added');
 
-    await actionsFor(tester, 'Pet food');
+    await openCard(tester, 'Pet food');
+    expect(find.text(l.envelopes_repeats), findsOneWidget);
     await tap(tester, l.envelopes_stopRepeating);
     expect(find.text(l.envelopes_stopTitle('Pet food')), findsOneWidget);
     expect(find.text('September 2026'), findsOneWidget);
@@ -197,13 +215,15 @@ void main() {
 
     expect(writes(server), ['POST /api/envelopes/env-2026-08-01-pet-food/stop-repeating']);
     expect(server.state, 'repeat-stopped');
+    expect(find.text(l.envelopes_stopped), findsOneWidget);
+    await openCard(tester, 'Pet food');
     expect(find.text(l.envelopes_repeatsUntil('August 2026')), findsOneWidget);
   });
 
   testWidgets('re-amounting sends the amount and the version, never the month', (tester) async {
-    final (server, _) = await open(tester, state: 'envelope-added');
+    final (server, _, _) = await open(tester, state: 'envelope-added');
 
-    await actionsFor(tester, 'Groceries');
+    await openCard(tester, 'Groceries');
     await tap(tester, 'Edit');
     expect(find.text(l.envelopes_monthFixedHint), findsOneWidget);
     await tester.enterText(field('Amount'), '650.00');
@@ -215,9 +235,9 @@ void main() {
   });
 
   testWidgets('archive, restore and delete, each confirmed where it should be', (tester) async {
-    final (server, _) = await open(tester, state: 'envelope-edited');
+    final (server, _, _) = await open(tester, state: 'envelope-edited');
 
-    await actionsFor(tester, 'Fuel');
+    await openCard(tester, 'Fuel');
     await tap(tester, 'Archive');
     await tapVisible(tester, find.widgetWithText(FilledButton, 'Archive'));
     expect(server.state, 'envelope-archived');
@@ -227,7 +247,7 @@ void main() {
     await tap(tester, l.envelopes_unarchive);
     expect(server.state, 'envelope-unarchived');
 
-    await actionsFor(tester, 'Adhoc');
+    await openCard(tester, 'Adhoc');
     await tap(tester, 'Delete');
     expect(find.text(l.envelopes_deleteMessage('1')), findsOneWidget);
     await tapVisible(tester, find.widgetWithText(OutlinedButton, 'Delete'));
@@ -240,20 +260,195 @@ void main() {
     ]);
   });
 
-  testWidgets("tapping an envelope's name opens its actions; Log spend stays its own", (
-    tester,
-  ) async {
-    final (server, _) = await open(tester, state: 'envelope-added');
+  testWidgets('archived envelopes stay at the bottom, below the bills', (tester) async {
+    await open(tester);
 
-    await tapVisible(tester, find.text('Groceries').first);
-    expect(find.text('Actions for Groceries'), findsOneWidget);
-    expect(find.text('Archive'), findsOneWidget);
-    await tester.tapAt(const Offset(10, 10));
-    await settle(tester);
+    await revealIn(tester, find.text(l.envelopes_showArchived('1')));
+    expect(
+      tester.getTopLeft(find.text(l.envelopes_showArchived('1'))).dy,
+      greaterThan(tester.getTopLeft(find.text(l.budget_bills_heading)).dy),
+    );
+    expect(find.widgetWithText(EnvelopeCard, 'Holiday'), findsNothing);
+  });
 
-    await tapVisible(tester, find.widgetWithText(FilledButton, l.envelopes_logSpend).first);
-    expect(find.text('Actions for Groceries'), findsNothing);
-    expect(field(l.envelopes_payee), findsOneWidget, reason: 'the spend sheet opened instead');
+  testWidgets('tapping a card opens its log with its actions; nothing is sent', (tester) async {
+    final (server, _, _) = await open(tester, state: 'envelope-added');
+
+    await openCard(tester, 'Groceries');
+    expect(find.text(l.budget_card_spentOf(r'$282.70', r'$600.00')), findsWidgets);
+    for (final action in [l.envelopes_logSpend, 'Edit', 'Archive', 'Delete']) {
+      expect(find.text(action), findsOneWidget, reason: action);
+    }
+    expect(find.text(l.envelopes_stopRepeating), findsNothing, reason: 'it does not repeat');
+    await tapVisible(tester, find.byTooltip(l.common_close));
+    expect(find.text('big shop'), findsNothing);
+    expect(writes(server), isEmpty);
+  });
+
+  group("the owl's one fix", () {
+    testWidgets('picks the envelope furthest over, and says no money moves', (tester) async {
+      const overspent = {'spent': '250.0000', 'remaining': '-50.0000'};
+      await open(
+        tester,
+        arrange: (server) => server.transform = (path, body) {
+          if (path != '/api/envelopes') return null;
+          final page = body! as Map<String, Object?>;
+          return {
+            ...page,
+            'content': [
+              for (final e in (page['content']! as List<Object?>).cast<Map<String, Object?>>())
+                {...e, if (e['id'] == 'env-2026-08-01-adhoc') ...overspent},
+            ],
+          };
+        },
+      );
+
+      expect(find.text(l.budget_fix_over('Adhoc', r'$50.00')), findsOneWidget);
+      expect(find.text(l.budget_fix_over('Eating Out', r'$11.20')), findsNothing);
+      expect(find.text(l.budget_fix_noMoneyMoves), findsOneWidget);
+      expect(find.text(l.budget_fix_raise(r'$250.00')), findsOneWidget);
+    });
+
+    testWidgets('Raise sends what was spent, this month only; Undo sends the old amount back', (
+      tester,
+    ) async {
+      final bodies = <Object?>[];
+      final eatingOut = recordedEnvelope('envelopes', 'envelopes', '2026-08', 'Eating Out');
+      final (server, _, _) = await open(
+        tester,
+        arrange: (server) => server.intercept = (method, uri, body) {
+          if (method != 'PATCH' || uri.path != '/api/envelopes/env-2026-08-01-eating-out') {
+            return null;
+          }
+          bodies.add(body);
+          final sent = body! as Map<String, Object?>;
+          return (
+            status: 200,
+            body: envelopeAnswer(eatingOut, {
+              'amount': sent['amount'],
+              'version': (sent['version']! as int) + 1,
+            }),
+          );
+        },
+      );
+
+      expect(find.text(l.budget_fix_over('Eating Out', r'$11.20')), findsOneWidget);
+      await tap(tester, l.budget_fix_raise(r'$161.20'));
+
+      expect(bodies, [
+        {'version': 0, 'amount': '161.2', 'applyTo': 'THIS_MONTH'},
+      ]);
+      expect(find.text(l.budget_fix_raised('Eating Out', r'$161.20')), findsOneWidget);
+      expect(find.text(l.budget_fix_noMoneyMoves), findsNothing, reason: 'one note at a time');
+
+      await tap(tester, l.budget_fix_undo);
+      expect(bodies.last, {'version': 1, 'amount': '150.0000', 'applyTo': 'THIS_MONTH'});
+      expect(find.text(l.budget_fix_undone('Eating Out', r'$150.00')), findsOneWidget);
+      expect(writes(server), [
+        'PATCH /api/envelopes/env-2026-08-01-eating-out',
+        'PATCH /api/envelopes/env-2026-08-01-eating-out',
+      ]);
+    });
+
+    testWidgets('Leave it hides the note, and only on this phone', (tester) async {
+      final (server, _, phone) = await open(tester);
+
+      await tap(tester, l.budget_fix_leave);
+
+      expect(find.text(l.budget_fix_over('Eating Out', r'$11.20')), findsNothing);
+      expect(find.text(l.budget_card_overBy(r'$11.20')), findsOneWidget, reason: 'the card stays');
+      expect(writes(server), isEmpty);
+      expect(
+        File('${phone.supportDirectory.path}/${FixLeftNotifier.fileName}').readAsStringSync(),
+        'env-2026-08-01-eating-out',
+      );
+    });
+  });
+
+  group('a fresh month', () {
+    Future<List<String>> repeatWith(
+      WidgetTester tester, {
+      required bool Function(String id) refuses,
+    }) async {
+      final repeated = <String>[];
+      final (server, _, _) = await open(
+        tester,
+        arrange: (server) => server.intercept = (method, uri, body) {
+          final match = RegExp(r'^/api/envelopes/([^/]+)/repeat$').firstMatch(uri.path);
+          if (method != 'POST' || match == null) return null;
+          final id = match.group(1)!;
+          repeated.add(id);
+          return refuses(id)
+              ? (status: 409, body: problem(409, 'conflict'))
+              : (status: 200, body: <String, Object?>{});
+        },
+      );
+      await tester.tap(find.byTooltip('Next month'));
+      await settle(tester);
+      expect(find.text(l.budget_fresh_heading('September')), findsOneWidget);
+      expect(find.text(l.budget_fresh_had('August', '4')), findsOneWidget);
+      await tap(tester, l.budget_fresh_repeatAll('August', '4'));
+      expect(writes(server).length, repeated.length);
+      return repeated;
+    }
+
+    testWidgets('repeats last month in one go', (tester) async {
+      final sent = await repeatWith(tester, refuses: (_) => false);
+
+      expect(sent, [
+        'env-2026-08-01-adhoc',
+        'env-2026-08-01-eating-out',
+        'env-2026-08-01-fuel',
+        'env-2026-08-01-groceries',
+      ]);
+      expect(find.text(l.budget_fresh_repeated), findsOneWidget);
+    });
+
+    testWidgets('stops at the first refusal and says which were repeated', (tester) async {
+      final sent = await repeatWith(tester, refuses: (id) => id.endsWith('fuel'));
+
+      expect(sent, ['env-2026-08-01-adhoc', 'env-2026-08-01-eating-out', 'env-2026-08-01-fuel']);
+      expect(find.text(l.budget_fresh_stoppedAt('Fuel', 'Adhoc, Eating Out')), findsOneWidget);
+      expect(find.text(l.budget_fresh_repeated), findsNothing);
+    });
+
+    testWidgets('a refusal of the first repeats nothing, and says so', (tester) async {
+      final sent = await repeatWith(tester, refuses: (_) => true);
+
+      expect(sent, ['env-2026-08-01-adhoc']);
+      expect(find.text(l.budget_fresh_stoppedFirst('Adhoc')), findsOneWidget);
+    });
+
+    testWidgets('Start from scratch opens a new envelope', (tester) async {
+      await open(tester);
+      await tester.tap(find.byTooltip('Next month'));
+      await settle(tester);
+
+      await tap(tester, l.budget_fresh_scratch);
+      expect(find.text(l.envelopes_addTitle), findsWidgets);
+    });
+  });
+
+  testWidgets("a card's failure stays in its card, and Try again reads it again", (tester) async {
+    var fail = true;
+    final (server, _, _) = await open(
+      tester,
+      arrange: (server) => server.intercept = (method, uri, body) =>
+          fail && method == 'GET' && uri.path == '/api/periods/2026-08/summary'
+          ? (status: 500, body: problem(500, 'internal-error'))
+          : null,
+    );
+
+    expect(find.text(l.budget_cardError), findsOneWidget);
+    expect(find.text(l.budget_free_overLabel), findsNothing);
+    // The other cards read on their own.
+    expect(find.widgetWithText(EnvelopeCard, 'Groceries'), findsOneWidget);
+    expect(find.text(l.budget_bills_none), findsOneWidget);
+
+    fail = false;
+    await tap(tester, l.common_retry);
+    expect(find.text(l.budget_cardError), findsNothing);
+    expect(find.text(l.budget_free_overLabel), findsOneWidget);
     expect(writes(server), isEmpty);
   });
 
@@ -261,16 +456,51 @@ void main() {
     testWidgets('a VIEWER reads every figure and log, and is offered nothing', (tester) async {
       await open(tester, state: 'envelopes-viewer', who: 'viewer');
 
-      expect(find.text(l.envelopes_add), findsNothing);
-      expect(find.text(l.envelopes_logSpend), findsNothing);
-      expect(find.byTooltip('Actions for Groceries'), findsNothing);
-      await tap(tester, l.envelopes_showLog('3'));
+      expect(find.text(l.budget_newEnvelope), findsNothing);
+      expect(find.text(l.envelopes_addToThisMonth), findsNothing);
+      expect(find.text(l.envelopes_add), findsNothing, reason: 'no Add an envelope card');
+      // The owl's two lines, and no buttons.
+      expect(find.text(l.budget_fix_over('Eating Out', r'$11.20')), findsOneWidget);
+      expect(find.text(l.budget_fix_noMoneyMoves), findsOneWidget);
+      expect(find.text(l.budget_fix_raise(r'$161.20')), findsNothing);
+      expect(find.text(l.budget_fix_leave), findsNothing);
+
+      await openCard(tester, 'Groceries');
+      expect(find.text('big shop'), findsOneWidget);
+      for (final action in [l.envelopes_logSpend, 'Edit', 'Archive', 'Delete']) {
+        expect(find.text(action), findsNothing, reason: action);
+      }
       await tap(tester, 'big shop');
       expect(find.text('Edit'), findsNothing);
     });
 
+    testWidgets('a VIEWER sees a fresh month as a sentence only', (tester) async {
+      final august =
+          fixtureBody(
+                'envelopes',
+                state: 'envelopes-viewer',
+                path: '/api/envelopes?period=2026-08&includeArchived=true&page=0&size=200',
+              )!
+              as Map<String, Object?>;
+      await open(
+        tester,
+        state: 'envelopes-viewer',
+        who: 'viewer',
+        arrange: (server) => server.transform = (path, body) =>
+            path == '/api/envelopes' && (body! as Map<String, Object?>)['content'] is List
+            ? {...august, 'content': <Object?>[], 'couldRepeat': august['content']}
+            : null,
+      );
+
+      expect(find.text(l.budget_fresh_heading('August')), findsOneWidget);
+      expect(find.text(l.budget_fresh_body), findsOneWidget);
+      expect(find.textContaining('Repeat'), findsNothing);
+      expect(find.text(l.budget_fresh_scratch), findsNothing);
+      expect(find.text(l.envelopes_add), findsNothing);
+    });
+
     testWidgets("a VIEWER's forced write gets the translated 403", (tester) async {
-      final (server, container) = await open(tester, state: 'envelopes-viewer', who: 'viewer');
+      final (server, container, _) = await open(tester, state: 'envelopes-viewer', who: 'viewer');
 
       final refusal = await tester.runAsync(
         () => container
@@ -287,7 +517,8 @@ void main() {
 
   group('writes are refused before anything is sent', () {
     testWidgets('offline: Log spend says so, and the writer sends nothing', (tester) async {
-      final (server, container) = await open(tester);
+      final (server, container, _) = await open(tester);
+      await openCard(tester, 'Groceries');
       container.read(reachabilityProvider.notifier).record(Reachability.offline);
       await tester.pump();
 
@@ -306,8 +537,19 @@ void main() {
       expect(server.state, 'envelopes');
     });
 
+    testWidgets('offline: Raise says so and sends nothing', (tester) async {
+      final (server, container, _) = await open(tester);
+      container.read(reachabilityProvider.notifier).record(Reachability.offline);
+      await tester.pump();
+
+      await tap(tester, l.budget_fix_raise(r'$161.20'));
+      expect(find.text(l.offline_write), findsOneWidget);
+      expect(writes(server), isEmpty);
+    });
+
     testWidgets('version unconfirmed: it says why, and nothing is sent', (tester) async {
-      final (server, container) = await open(tester);
+      final (server, container, _) = await open(tester);
+      await openCard(tester, 'Groceries');
       container.read(reachabilityProvider.notifier).unconfirmVersion();
       await tester.pump();
 

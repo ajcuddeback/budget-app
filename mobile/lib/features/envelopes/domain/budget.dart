@@ -1,10 +1,9 @@
+import 'package:budget_owl/core/dates/calendar_date.dart';
+import 'package:budget_owl/core/money/money.dart';
+import 'package:budget_owl/features/bills/domain/bill.dart';
+import 'package:budget_owl/features/envelopes/domain/envelope.dart';
+import 'package:budget_owl/shared/figures.dart';
 import 'package:decimal/decimal.dart';
-
-import '../../../core/dates/calendar_date.dart';
-import '../../../core/money/money.dart';
-import '../../../shared/figures.dart';
-import '../../bills/domain/bill.dart';
-import 'envelope.dart';
 
 /// The envelope the owl offers to fix: the most negative `remaining`, ties broken by name so the
 /// same month always shows the same note. Null when none is over. The web's `furthestOver`.
@@ -61,7 +60,7 @@ List<StillFreeSegment> stillFreeSegments(PeriodSummary summary) {
   return [
     for (final (term, amount) in terms)
       if (amount != null && parseWireAmount(amount) > Decimal.zero)
-        StillFreeSegment(term, amount, (amountFraction(amount, whole) ?? 0).clamp(0, 1).toDouble()),
+        StillFreeSegment(term, amount, (amountFraction(amount, whole) ?? 0.0).clamp(0.0, 1.0)),
   ];
 }
 
@@ -82,17 +81,17 @@ final class UnpaidBill {
 
 /// The month's unpaid occurrences, overdue first, then by due date; at most [limit].
 List<UnpaidBill> unpaidBills(Iterable<Bill> bills, {int limit = 3}) {
-  final rows = [
-    for (final bill in bills)
-      if (bill.active)
-        for (final occurrence in bill.occurrences)
-          if (occurrence.status == OccurrenceStatus.due) UnpaidBill(bill, occurrence),
-  ];
-  rows.sort((a, b) {
-    if (a.occurrence.overdue != b.occurrence.overdue) return a.occurrence.overdue ? -1 : 1;
-    final byDate = a.occurrence.dueDate.compareTo(b.occurrence.dueDate);
-    return byDate != 0 ? byDate : a.bill.name.compareTo(b.bill.name);
-  });
+  final rows =
+      [
+        for (final bill in bills)
+          if (bill.active)
+            for (final occurrence in bill.occurrences)
+              if (occurrence.status == OccurrenceStatus.due) UnpaidBill(bill, occurrence),
+      ]..sort((a, b) {
+        if (a.occurrence.overdue != b.occurrence.overdue) return a.occurrence.overdue ? -1 : 1;
+        final byDate = a.occurrence.dueDate.compareTo(b.occurrence.dueDate);
+        return byDate != 0 ? byDate : a.bill.name.compareTo(b.bill.name);
+      });
   return rows.take(limit).toList();
 }
 

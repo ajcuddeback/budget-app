@@ -1,24 +1,73 @@
+import 'package:budget_owl/features/envelopes/presentation/budget_cards.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../support/budget_shape.dart';
 import '../support/fixture_server.dart';
 import '../support/harness.dart';
 import 'golden_harness.dart';
 
-/// Envelopes (More → Envelopes), from `envelopes.generated.json` (MobileAccountsFixtureIT): light
-/// and dark, right-to-left and text 2.0 for the screen, and its `VIEWER`, offline-stale and error
-/// states. `tools/mobile-check.sh` renders them; **read them**.
+/// Budget, This month (More → Envelopes), from `envelopes.generated.json` (MobileAccountsFixtureIT):
+/// light and dark, right-to-left and text 2.0 for the screen, the whole page at phone and tablet
+/// width, the fresh month, and its `VIEWER`, offline-stale and error states. `tools/mobile-check.sh`
+/// renders them; **read them**.
 void main() => runGoldens(scenarios);
 
 const List<Variant> _sheet = [light, dark, large];
+
+/// The whole page, top to bottom, so every card is seen: a phone, and a tablet held upright.
+const List<Variant> _wholePage = [
+  Variant('phone', size: Size(390, 2600)),
+  Variant('phone-dark', dark: true, size: Size(390, 2600)),
+  Variant('tablet', size: Size(820, 1900)),
+  Variant('tablet-dark', dark: true, size: Size(820, 1900)),
+  large,
+];
+
+/// A month planned with bills, debts and goals, and its bills: Bills & income's recording of the
+/// `plans` household's August (MobilePlansFixtureIT), served for the envelopes household's August so
+/// the Still free bar and Bills this month are seen with something in them. Both bodies are
+/// recordings; only which household they are shown beside is chosen here.
+void _plannedMonth(FixtureServer server) {
+  final summary = fixtureBody('bills', state: 'plans', path: '/api/periods/2026-08/summary');
+  final bills = fixtureBody(
+    'bills',
+    state: 'plans',
+    path: '/api/bills?period=2026-08&includeInactive=true',
+  );
+  server.intercept = (method, uri, body) => method != 'GET'
+      ? null
+      : uri.path == '/api/periods/2026-08/summary'
+      ? (status: 200, body: summary)
+      : uri.path == '/api/bills' && uri.queryParameters['period'] == '2026-08'
+      ? (status: 200, body: bills)
+      : null;
+}
+
+/// September, a month with no envelopes yet and August's four to repeat. Its summary is not
+/// recorded: October's, which is as empty, is served under September's name, so the Still free
+/// card reads as a fresh month's would rather than as a failed read.
+void _freshMonth(FixtureServer server) {
+  final october =
+      fixtureBody('envelopes', state: 'envelopes', path: '/api/periods/2026-10/summary')!
+          as Map<String, Object?>;
+  server.intercept = (method, uri, body) =>
+      method == 'GET' && uri.path == '/api/periods/2026-09/summary'
+      ? (status: 200, body: {...october, 'period': '2026-09'})
+      : null;
+  answerUnrecordedMonths(server);
+}
 
 Future<TestPhone> _envelopes(
   WidgetTester tester,
   Variant v, {
   String state = 'envelopes',
   String who = 'owner',
+  void Function(FixtureServer server)? arrange,
 }) async {
-  final phone = await signedInPhone(tester, v, file: 'envelopes', state: state, who: who);
+  final server = FixtureServer.load('envelopes', state: state);
+  arrange?.call(server);
+  final phone = await pumpPhone(tester, v, TestPhone(server: server)..signedIn(who));
   await tapText(tester, 'More');
   await tapText(tester, 'Envelopes');
   return phone;
@@ -27,22 +76,36 @@ Future<TestPhone> _envelopes(
 final List<Scenario> scenarios = [
   const Scenario('envelopes', everyWay, _envelopes),
 
-  Scenario('envelopes-log', bothThemes, (tester, v) async {
+  const Scenario('budget-page', _wholePage, _envelopes),
+
+  Scenario(
+    'budget-planned',
+    _wholePage,
+    (tester, v) => _envelopes(tester, v, arrange: _plannedMonth),
+  ),
+
+  Scenario('budget-how', bothThemes, (tester, v) async {
+    final phone = await _envelopes(tester, v, arrange: _plannedMonth);
+    await tapText(tester, 'How is this worked out?');
+    await revealIn(tester, find.text('How is this worked out?'));
+    return phone;
+  }),
+
+  Scenario('budget-fresh', _wholePage, (tester, v) async {
+    final phone = await _envelopes(tester, v, arrange: _freshMonth);
+    await tester.tap(find.byTooltip('Next month'));
+    await settle(tester);
+    return phone;
+  }),
+
+  Scenario('envelopes-log', [light, dark, large], (tester, v) async {
     final phone = await _envelopes(tester, v);
-    await tapText(tester, 'Show 3 entries');
-    await revealIn(tester, find.text('big shop'));
+    await tapVisible(tester, find.widgetWithText(EnvelopeCard, 'Groceries'));
     return phone;
   }),
 
   Scenario('envelopes-viewer', bothThemes, (tester, v) {
     return _envelopes(tester, v, state: 'envelopes-viewer', who: 'viewer');
-  }),
-
-  Scenario('envelopes-empty-month', bothThemes, (tester, v) async {
-    final phone = await _envelopes(tester, v);
-    await tester.tap(find.byTooltip('Next month'));
-    await settle(tester);
-    return phone;
   }),
 
   Scenario('envelopes-archived', bothThemes, (tester, v) async {
@@ -71,6 +134,7 @@ final List<Scenario> scenarios = [
 
   Scenario('envelope-quick-add', _sheet, (tester, v) async {
     final phone = await _envelopes(tester, v);
+    await tapVisible(tester, find.widgetWithText(EnvelopeCard, 'Groceries'));
     await tapText(tester, 'Log spend');
     return phone;
   }),
@@ -84,7 +148,7 @@ final List<Scenario> scenarios = [
   // Money flow (money-flow.md): what Paid with recorded, from both sides.
   Scenario('envelopes-paid-from', _sheet, (tester, v) async {
     final phone = await _envelopes(tester, v, state: 'paid-with');
-    await tapText(tester, 'Show 4 entries');
+    await tapVisible(tester, find.widgetWithText(EnvelopeCard, 'Groceries'));
     await revealIn(tester, find.text('Paid from Everyday Checking').first);
     return phone;
   }),

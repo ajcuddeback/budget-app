@@ -42,6 +42,7 @@ import 'package:budget_owl/shared/widgets/goal_progress.dart';
 import 'package:budget_owl/shared/widgets/pay_link.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
+import 'package:budget_owl/shared/widgets/spending_by_category.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:budget_owl/shared/year_month.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -413,9 +414,6 @@ class _SpendingCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final locale = context.localeName;
-    final numbers = intl.NumberFormat.decimalPattern(locale);
-    final month = period.long(locale);
     return _HomeCard(
       title: l.home_spending_heading,
       onOpen: () => context.go('/more/insights'),
@@ -427,156 +425,11 @@ class _SpendingCard extends ConsumerWidget {
                 .read(spendingByCategoryProvider((month: period.wire, tagId: null)).notifier)
                 .refresh(),
           ),
-          builder: (report) {
-            final group = spendingGroup(report);
-            final rows = group == null ? const <CategorySpending>[] : spendingRows(group);
-            if (group == null || (rows.isEmpty && group.uncategorisedCount == 0)) {
-              return [Sentence(l.home_spending_empty(month))];
-            }
-            final others = report.currencies.length - 1;
-            return [
-              Sentence(
-                l.home_spending_soFar(context.money(group.spending), month),
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              if (group.comparedSpending.amount.sign != 0)
-                CardNote(
-                  l.home_spending_lastMonth(
-                    period.shift(-1).long(locale),
-                    context.money(group.comparedSpending),
-                  ),
-                ),
-              if (rows.isNotEmpty) ...[
-                const SizedBox(height: SpaceTokens.s2),
-                Semantics(
-                  container: true,
-                  label: l.home_spending_list(month),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (final row in rows.take(spendingLimit))
-                        _SpendingRow(row: row, fraction: spendingBarFraction(row, rows.first)),
-                    ],
-                  ),
-                ),
-              ],
-              if (rows.length > spendingLimit)
-                _CardLink(
-                  text: l.home_spending_all(numbers.format(rows.length)),
-                  onTap: () => context.go('/more/insights'),
-                ),
-              if (group.uncategorisedCount > 0)
-                _CardLink(
-                  text: l.home_spending_needsCategory(
-                    context.money(group.uncategorisedSpending),
-                    numbers.format(group.uncategorisedCount),
-                  ),
-                  onTap: () => context.go(Routes.transactions),
-                ),
-              if (others > 0)
-                CardNote(
-                  others == 1
-                      ? l.home_spending_otherCurrencyOne
-                      : l.home_spending_otherCurrencies(numbers.format(others)),
-                ),
-            ];
-          },
+          builder: (report) => [SpendingByCategoryView(report: report, period: period)],
         ),
       ],
     );
   }
-}
-
-/// A category's name, its amount and a bar under them. The bar is drawn only from what the text
-/// already says, so it is left out of semantics; colour carries nothing on its own.
-class _SpendingRow extends StatelessWidget {
-  const _SpendingRow({required this.row, required this.fraction});
-
-  final CategorySpending row;
-  final double fraction;
-
-  /// A non-zero bar stays visible: at least this many logical pixels.
-  static const double minBar = 2;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final c = context.colors;
-    return Padding(
-      padding: const EdgeInsetsDirectional.only(bottom: SpaceTokens.s3),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: SpaceTokens.s2,
-            runSpacing: SpaceTokens.s1,
-            children: [
-              Text(row.name, style: text.titleSmall),
-              AmountText(row.spending),
-            ],
-          ),
-          const SizedBox(height: SpaceTokens.s1),
-          ExcludeSemantics(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(RadiusTokens.sm),
-              child: SizedBox(
-                height: SpaceTokens.s2,
-                child: LayoutBuilder(
-                  builder: (context, box) {
-                    final width = fraction <= 0
-                        ? 0.0
-                        : (box.maxWidth * fraction).clamp(minBar, box.maxWidth);
-                    return Stack(
-                      children: [
-                        Positioned.fill(child: ColoredBox(color: c.goalTrack)),
-                        PositionedDirectional(
-                          start: 0,
-                          top: 0,
-                          bottom: 0,
-                          width: width,
-                          child: ColoredBox(key: const Key('spending-bar'), color: c.brand),
-                        ),
-                      ],
-                    );
-                  },
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// A line inside a card that opens its own screen, at least a finger tall.
-class _CardLink extends StatelessWidget {
-  const _CardLink({required this.text, required this.onTap});
-
-  final String text;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    child: InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(RadiusTokens.sm),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: kMinInteractiveDimension),
-        child: Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: Sentence(
-            text,
-            style: Theme.of(context).textTheme.bodyMedium
-                ?.copyWith(color: context.colors.accentText, decoration: TextDecoration.underline),
-          ),
-        ),
-      ),
-    ),
-  );
 }
 
 /// 4. Coming up: what is overdue, then what falls due in the next two weeks.
