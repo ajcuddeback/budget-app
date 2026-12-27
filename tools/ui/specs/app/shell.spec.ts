@@ -129,7 +129,7 @@ test.describe('app shell, signed in', () => {
       await expect(page).toHaveURL(new RegExp(`${path}$`));
       await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
       const bar = isPhone(page)
-        ? page.locator('header').getByText(name, { exact: true })
+        ? page.locator('.app-bar-title').getByText(name, { exact: true })
         : main(page).getByRole('link', { name, exact: true });
       if (isPhone(page)) {
         await expect(bar).toBeVisible();
