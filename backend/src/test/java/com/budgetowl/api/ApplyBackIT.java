@@ -21,6 +21,9 @@ import tools.jackson.databind.JsonNode;
  * the same transaction. One case per kind of change, then the refusals.
  */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
+@CoversMoneyWrites(
+        value = {"ApplyService#apply"},
+        writers = {com.budgetowl.planner.service.ApplyService.class})
 class ApplyBackIT extends PlannerTestBase {
 
     @Autowired private EnvelopeService envelopeService;

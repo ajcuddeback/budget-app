@@ -592,9 +592,27 @@ false, everything is as before (an older phone keeps working). With `true`:
   the flag; session cookie and bearer token behave alike (same controller path).
 - **Lock order** is unchanged: accounts, the transaction row, then the debt (taken in
   `BeforeTheBill`, between the transaction and the bill), then the bill.
-- **What a client reads.** `BillResponse.debtId` and `debtName` say the bill pays a debt (show *Also
-  record this against {debtName}*, ticked); the amount to show is the occurrence's `actualAmount`
-  (the sheet's amount). The payment itself is in `GET /api/debts/{id}/payments`.
+- **What a client reads.** `BillResponse.debtId` and `debtName` say the bill pays a debt;
+  **`BillResponse.debtPrompt` says whether to offer *Also record this against {debtName}*** (#176,
+  phase-1 security review L6). It is the server's one rule (`DebtBox`), the same one the candidate
+  reads' `debtPrompt` and the check-in's `debtPrompt` follow: a debt in the plan (not paid off, not
+  archived, in the base currency) that is paid by its own payments. It is **false for a debt the
+  plan reads from a card and for a manually tracked debt held at a card**, which *Pay a card* pays
+  (the server refuses the box there with `pay-the-card`), so neither client offers a box the server
+  refuses; the check-in leaves its `debtPrompt` out for them. A server a release behind sends no
+  `debtPrompt`; a client then reads `debtName` as before (`core/debt-box.ts`, `RecordDebtTile`).
+  **Mark paid on a bill a card pays (#176, UX):** where `debtPrompt` is false and the bill's debt
+  is held at a card (`Debt.accountId` names a `CREDIT_CARD` account) or read from one
+  (`balanceFromAccount`), the sheet offers no *Paid from*, which the server would refuse with
+  `pay-the-card`. It says *"This bill pays {card}. Use Pay a card, so its purchases are settled."*
+  with **Pay a card** as its main button, which opens Pay a card on that card (it pays the card and
+  marks the bill). *Use a transaction already recorded* stays, so the bill can still be marked paid
+  without recording money. Read from the bill's `debtId`, the debts list and the accounts list
+  (web `debtPaysCard`, phone `billPaysCard`); no new field. A debt or card the client cannot see
+  falls back to *Paid from*, as before. The phone opens the sheet for every bill with a debt, as the
+  web does, rather than recording in one tap.
+  The amount to show is the occurrence's `actualAmount` (the sheet's amount). The payment itself is
+  in `GET /api/debts/{id}/payments`.
 
 ### Un-paying takes back what the occurrence logged (#113)
 
@@ -621,16 +639,21 @@ detached again. Paying it meanwhile, by attach or check-in, keeps that payment a
 person may add it on the debt's page and link the bank charge later. Both candidate reads carry
 `existingPayment: {amount, date}` with the debt question: the latest payment on that debt in the
 occurrence's month that a person logged and that answers no bill (a check-in's surplus is extra
-money, so it is not one). Clients then show "{amount} is already logged for this debt on {date}."
+money, so it is not one). Since #176's phase-2 review it is the payment that **claims** that bill
+date (`BillClaims`), not any in its calendar month. Clients then show "{amount} is already logged for this debt on {date}."
 with the box unticked. Nothing is refused; ticking it records the payment. The bill's own picker
 also carries `debtPrompt`, which decides whether the box shows; a server that omits it is asked only
 for an unpaid occurrence.
 
 The same guard is on **Mark paid** and **Paid a different amount** (`existingPayment` on each bill
-in the listed month) and on the weekly check-in's prompt (`debtPrompt.existingPayment`, whose box
-starts unticked as it always has). **The window is the bill date's calendar month**: a payment
-logged in another month, even a day either side, is not noticed. That was chosen over a wider
-window, which would take last month's payment for this one.
+in the listed month) and on the weekly check-in's prompt (`debtPrompt.existingPayment`). **The box
+starts the same everywhere (#176):** ticked whenever the bill pays a debt, unless a payment is
+already logged for that bill date. The check-in's box used to start unticked, so the same bill paid down
+the loan from Bills and not from the check-in. One rule per client decides it
+(`frontend/src/app/core/debt-box.ts`, `mobile/lib/shared/debt_box.dart`). **The window is the bill date the payment claims**
+(`BillClaims`, #176 phase-2 review): the bill's date nearest the payment from five days before to
+ten days after. It replaced the calendar month, which missed a payment on 31 December for the 1
+January bill; a payment more than ten days early, or more than five days late, is not noticed.
 
 **API payments with a `billOccurrenceId`.** Decided: they are the occurrence's and are removed on
 un-pay like any it logged.
@@ -916,8 +939,25 @@ household has at most 1,000.
 
 Then the row is **linked** as that date's payment through the hand attach (`attachToBill`): linked,
 not recorded (ADR-0045), so no second row is written and no balance moves; the occurrence is `PAID`
-at the row's amount and date with `statusSource AUTO_MATCHED`. A debt payment is never recorded by
-it, as no auto-attach records one.
+at the row's amount and date with `statusSource AUTO_MATCHED`.
+
+**The debt behind the bill moves too (#176, ADR-0086).** This reverses 0.8.0's "a debt payment is
+never recorded by it". When the bill pays a debt Budget Owl can be sure about, the mark also logs
+the payment on that debt, exactly as *Mark paid*'s ticked box does: linked to the occurrence and
+naming the row, writing no transaction. Sure means all of: the debt is an installment debt in the
+plan, in the base currency, kept by hand (not a card in the plan, and not held at a card); the mark
+paid a date that was due (a *Paid, no transaction* date is only filled in, as before); no payment
+answers that date yet; and no payment logged by hand claims that date (`BillClaims`, debt-plan.md:
+the date nearest the payment from five days before to ten after, never a calendar month, #176
+review F1; a planned extra claims none). Otherwise only the bill is marked, as before.
+The same rule decides the charge rules' auto-attach and Needs you's *Mark paid*, through one place
+(`AutomaticBillPayment`, `PlanLinkDebts.paidAutomatically`). Undo on Home, or detaching the row,
+takes that payment back with the mark and nothing else (ADR-0045). So does deleting the row in
+Transactions: the date returns to due and the payment goes with it. **Decided again under the debt's
+lock** (#176 review): the rule is read, the debt is locked (rows, then debts, then bills), and the
+rule is read again, so a payment a person logs on the debt at that moment is seen and the debt is
+paid down once. From then on a payment typed on the debt's page in that month asks first
+(`409 debt-already-paid-this-month`, debt-plan.md).
 
 **When it runs.** After a bank sync writes rows (`BankRowsWritten`, a new event from
 `BankRowWriter`; rule 27 is amended for this only), and after a row is typed or a file import
@@ -1578,7 +1618,7 @@ as **Retire** with **Restore** beside the retired list; deleting is separate, de
     undone by detaching (ADR-0045).
   - *Tests*: `PlanLinkIT` (`…members_only_and_never_reaches_another_household` for both pickers,
     the `suggestedBy` cases, linking the suggested row leaves the balance unchanged) and the
-    `deposit-candidates` entry in `AuthorizationIT`.
+    `deposit-candidates` entry in `AuthorizationEndpoints`.
 - A `VIEWER` reads everything and marks nothing paid.
 - **No amounts in logs.** A bill's amount is somebody's rent.
 - The `period` in a path is parsed, not interpolated: a malformed one is a `400`, never a query.
@@ -1594,6 +1634,10 @@ as **Retire** with **Restore** beside the retired list; deleting is separate, de
   (non-negotiable #9), so this is a later, opt-in decision.
 
 ## Known gaps
+
+- **A paycheck's deposit is not linked on its own yet (#176, AG1).** A synced or typed deposit is
+  linked to its paycheck by hand (the paycheck's suggestion). Statement names on income, linking
+  automatically when exactly one unreceived paycheck is within three days, are planned.
 
 - Changing a bill's schedule re-projects **past** periods that nobody recorded anything against.
   ADR-0032 explains why that is the right trade; it is still a surprise worth knowing about.

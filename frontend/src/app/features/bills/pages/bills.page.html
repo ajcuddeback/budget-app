@@ -32,6 +32,9 @@
         <p>{{ said | t }}</p>
       </div>
     }
+    @if (cardNotice().length > 0) {
+      <app-card-payment-notice [lines]="cardNotice()" />
+    }
 
     <!-- 1. What's left — the one figure the page is for. -->
     @if (summary(); as sums) {
@@ -1301,16 +1304,22 @@
     [accounts]="payableAccounts()"
     [defaultAccountId]="paidFromDefault(target.bill)"
     [today]="today()"
-    [debtName]="target.bill.debtName ?? null"
+    [debtName]="debtBoxDebt(target.bill)"
     [existingPayment]="target.bill.existingPayment ?? null"
     [recorded]="target.recorded"
+    [paysCard]="paysCard(target.bill)"
     [busy]="dialogBusy()"
     [error]="dialogError()"
+    (payCardRequested)="payCardFromMarkPaid($event)"
     (paidFrom)="submitMarkPaid($event)"
     (recordedChosen)="useRecordedFromMarkPaid($event)"
     (useTransactionRequested)="useTransactionFromMarkPaid()"
     (closed)="closeMarkPaid()"
   />
+}
+
+@if (payingCard(); as cardId) {
+  <app-pay-a-card-sheet [cardId]="cardId" (paid)="cardPaid($event)" (closed)="closePayCard()" />
 }
 
 @if (useDialog(); as target) {

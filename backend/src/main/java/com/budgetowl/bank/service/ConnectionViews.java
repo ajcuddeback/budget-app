@@ -9,7 +9,6 @@ import com.budgetowl.bank.domain.BankConnection;
 import com.budgetowl.bank.domain.BankInvestmentLink;
 import com.budgetowl.bank.domain.BankLoanLink;
 import com.budgetowl.bank.domain.ConnectionStatus;
-import com.budgetowl.bank.domain.SuspendReason;
 import com.budgetowl.bank.persistence.BankAccountLinkRepository;
 import com.budgetowl.bank.persistence.BankConnectionRepository;
 import com.budgetowl.bank.persistence.BankFeedStore;
@@ -28,7 +27,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Stream;
 import org.springframework.stereotype.Service;
@@ -44,7 +42,6 @@ public class ConnectionViews {
     private final PendingMatchRepository matches;
     private final BankFeedStore feed;
     private final AccountRepository accounts;
-    private final ConnectionGuard guard;
     private final SecretSealer sealer;
     private final ProviderCallBudget budget;
     private final BankInvestmentLinkRepository investmentLinks;
@@ -52,6 +49,7 @@ public class ConnectionViews {
     private final InstanceSettingsRepository settings;
     private final BankLoanLinkRepository loanLinks;
     private final DebtRepository debts;
+    private final ConnectionState state;
     private final Clock clock;
 
     public ConnectionViews(
@@ -60,7 +58,6 @@ public class ConnectionViews {
             PendingMatchRepository matches,
             BankFeedStore feed,
             AccountRepository accounts,
-            ConnectionGuard guard,
             SecretSealer sealer,
             ProviderCallBudget budget,
             BankInvestmentLinkRepository investmentLinks,
@@ -68,7 +65,9 @@ public class ConnectionViews {
             InstanceSettingsRepository settings,
             BankLoanLinkRepository loanLinks,
             DebtRepository debts,
+            ConnectionState state,
             Clock clock) {
+        this.state = state;
         this.loanLinks = loanLinks;
         this.debts = debts;
         this.budget = budget;
@@ -81,7 +80,6 @@ public class ConnectionViews {
         this.matches = matches;
         this.feed = feed;
         this.accounts = accounts;
-        this.guard = guard;
         this.sealer = sealer;
     }
 
@@ -147,14 +145,14 @@ public class ConnectionViews {
                             link.holdingsRead(),
                             link.holdingsSkipped()));
         }
-        Optional<SuspendReason> suspended = guard.reasonToSuspend(connection);
-        ConnectionStatus status =
-                suspended.isPresent() ? ConnectionStatus.SUSPENDED : readable(connection);
+        List<BankViews.LoanLink> loans = loans(householdId, connection);
+        ConnectionState.Live live = state.of(connection);
+        ConnectionStatus status = live.status();
         SyncNow syncNow = syncNow(connection, status);
         return new BankViews.Connection(
                 connection.id(),
                 status,
-                suspended.orElse(null),
+                live.suspendReason(),
                 connection.createdBy().equals(actorId),
                 connection.lastSyncAt(),
                 connection.lastSuccessAt(),
@@ -165,7 +163,36 @@ public class ConnectionViews {
                 syncNow.blockedReason(),
                 investments,
                 lastFailure(connection),
-                loans(householdId, connection));
+                loans,
+                nextCheck(
+                        connection,
+                        status,
+                        !own.isEmpty() || !investments.isEmpty() || !loans.isEmpty()));
+    }
+
+    /**
+     * When the schedule will next try this connection (rule 13, #174): six hours after its last
+     * try, or once SimpleFIN's own wait is over, and never before now. The schedule looks every 10
+     * minutes, so it runs within that of this time. Null when it will not run at all: no links, a
+     * stopped connection, no key or the administrator's switch off.
+     */
+    private Instant nextCheck(BankConnection connection, ConnectionStatus status, boolean linked) {
+        if (!linked
+                || !sealer.isConfigured()
+                || !settings.findBankConnectionsEnabled().orElse(false)
+                || status == ConnectionStatus.SUSPENDED
+                || status == ConnectionStatus.KEY_UNAVAILABLE
+                || status == ConnectionStatus.NEEDS_RECONNECT) {
+            return null;
+        }
+        Instant now = clock.instant();
+        Instant last = connection.lastSyncAt();
+        Instant due = last == null ? now : last.plus(BankSyncJob.INTERVAL);
+        Instant waiting = connection.rateLimitedUntil();
+        if (waiting != null && waiting.isAfter(due)) {
+            due = waiting;
+        }
+        return due.isBefore(now) ? now : due;
     }
 
     /** The bank loans this connection keeps as debts (#165, rule 32b). */
@@ -240,18 +267,5 @@ public class ConnectionViews {
                         .max(Comparator.naturalOrder())
                         .orElse(null);
         return new SyncNow(until, until == null ? null : ErrorCode.RATE_LIMITED);
-    }
-
-    private ConnectionStatus readable(BankConnection connection) {
-        try {
-            sealer.unseal(connection.sealed(), connection.secretContext());
-        } catch (UnsealException unreadable) {
-            return unreadable.reason() == UnsealException.Reason.KEY_UNAVAILABLE
-                    ? ConnectionStatus.KEY_UNAVAILABLE
-                    : ConnectionStatus.NEEDS_RECONNECT;
-        }
-        return connection.status() == ConnectionStatus.KEY_UNAVAILABLE
-                ? ConnectionStatus.OK
-                : connection.status();
     }
 }

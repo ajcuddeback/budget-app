@@ -156,6 +156,7 @@ describe('CardPage', () => {
     addToPlan: vi.fn(),
     usage: vi.fn(),
     setThresholds: vi.fn(),
+    stopCountingExtra: vi.fn(),
   };
   const accounts = { list: vi.fn() };
   const transfers = { remove: vi.fn() };
@@ -465,6 +466,51 @@ describe('CardPage', () => {
 
     expect(dialog.textContent).toContain('come to more than the amount');
     expect(buttonNamed(dialog, 'Record payment').disabled).toBe(true);
+  });
+
+  it('says what a payment counts toward a planned extra, and stops counting it (#172)', async () => {
+    const payment = TRAVEL.payments[0]!;
+    const counted = {
+      ...TRAVEL,
+      payments: [
+        {
+          ...payment,
+          plannedExtra: { plannedExtraId: 'pe-1', month: '2026-08', part: '150.0000' },
+        },
+      ],
+    };
+    const fixture = await render({ card: counted });
+    cards.stopCountingExtra.mockReturnValue(of(undefined));
+
+    expect(root(fixture).textContent).toContain(
+      "$150.00 counts toward August 2026's planned extra",
+    );
+    expect(root(fixture).textContent).toContain('A planning figure: no money moves.');
+    buttonNamed(root(fixture), /Stop counting/).click();
+    await settle(fixture);
+
+    expect(cards.stopCountingExtra).toHaveBeenCalledWith('tg-1');
+    expect(transfers.remove).not.toHaveBeenCalled();
+    expect(root(fixture).textContent).toContain('It no longer counts toward the planned extra.');
+  });
+
+  it('offers no Stop counting for a payment that counts toward nothing, or to a viewer', async () => {
+    const payment = TRAVEL.payments[0]!;
+    const counted = {
+      ...TRAVEL,
+      payments: [
+        {
+          ...payment,
+          plannedExtra: { plannedExtraId: 'pe-1', month: '2026-08', part: '150.0000' },
+        },
+      ],
+    };
+    const plain = await render();
+    const viewer = await render({ card: counted, role: 'VIEWER' });
+
+    expect(root(plain).textContent).not.toContain('Stop counting');
+    expect(root(viewer).textContent).toContain('counts toward');
+    expect(root(viewer).textContent).not.toContain('Stop counting');
   });
 
   it('undoes a payment by deleting its transfer, and says so when that is refused', async () => {

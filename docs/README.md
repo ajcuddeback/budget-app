@@ -49,7 +49,8 @@ next session. Ten seconds in `memory/gotchas.md` saves that forever.
   [API](guides/api-style.md) · [Database](guides/database-style.md) ·
   [Testing](guides/testing-style.md) · [Git & review](guides/git-style.md) ·
   [Flutter](guides/flutter-style.md) ·
-  [UI validation](guides/ui-validation.md) · [User docs](guides/user-docs.md) ·
+  [UI validation](guides/ui-validation.md) · [UX clarity](guides/ux-clarity.md) ·
+  [User docs](guides/user-docs.md) ·
   [Releasing](guides/releasing.md) · [Android release signing](guides/android-release-signing.md)
 - [Roadmap](roadmap.md)
 - [Plan: the warm redesign (direction A)](plans/redesign-a.md) — 0.9.0 and 0.9.x, issue #180

@@ -25,6 +25,12 @@ import tools.jackson.databind.JsonNode;
  * a check-in"; threat model, attack 5).
  */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
+@CoversMoneyWrites(
+        value = {"CheckInCompletion#complete", "CheckInService#complete"},
+        writers = {
+            com.budgetowl.checkin.service.CheckInCompletion.class,
+            com.budgetowl.checkin.service.CheckInService.class
+        })
 class CheckInCompletionIT extends CheckInTestBase {
 
     @Test

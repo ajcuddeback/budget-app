@@ -72,6 +72,8 @@ export class AccountListComponent {
   /** Archived rows: muted, labelled, and offered un-archiving rather than archiving. */
   readonly archived = input(false);
   readonly canWrite = input(false);
+  /** Some account is linked to a bank: the ones that are not say they are kept by hand (#174). */
+  readonly bankInUse = input(false);
   /** The account a request is in flight for, so only its own buttons go quiet. */
   readonly busyId = input<string | null>(null);
   /** Usage of each card with a limit, by account id (#64). A card not in it shows nothing new. */

@@ -146,8 +146,9 @@ The contribution owns what it recorded (`recordedTransaction`, the V44 column; n
 removing it removes the transfer or the deposit (a deposit that is `RECONCILED` or matched to a
 statement line is the bank's word, so removing the withdrawal is `409 conflict` until it is deleted
 from the ledger), and removing or undoing the transfer removes the
-withdrawal; editing the transfer's amount or date moves the withdrawal (and the contribution can't be
-edited directly, `409`). A transaction it was only linked to (`transactionId`) is never deleted.
+withdrawal; editing the transfer's amount or date moves the withdrawal, and so does editing the
+deposit's amount or date in Transactions (#176; it stays money in), and the contribution can't be
+edited directly, `409`. A transaction it was only linked to (`transactionId`) is never deleted.
 Deleting the deposit from the ledger leaves the withdrawal standing, unlinked.
 
 Refused: `intoAccountId` with a positive amount (`400`, reason `not-a-withdrawal`), together with
@@ -824,8 +825,8 @@ upload**. Path parameters are two UUIDs and one `YearMonth`. Query parameters ar
     account.
   - **A retried request records a contribution twice.** The dialog disables its button while
     saving, and the extra row can be removed. There is no idempotency key anywhere yet.
-  - **Debts are not in `AuthorizationIT.protectedEndpoints()`.** Goals now are, taken from
-    `GoalIT.everyRoute()`. Debts are still covered only by `DebtIT`'s own sweep.
+  - **Goals and debts are both in `AuthorizationEndpoints.protectedEndpoints()`**, taken from
+    `GoalIT.everyRoute()` and `DebtIT.everyRoute()`.
 - **Nothing records who logged a contribution or changed the plan.** This is the same gap bills,
   transfers, occurrences and debt payments have. The column can be added later without losing
   anything that exists.

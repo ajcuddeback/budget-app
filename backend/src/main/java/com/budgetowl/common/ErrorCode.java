@@ -246,6 +246,27 @@ public enum ErrorCode {
             "transaction-pays-a-debt", 409, "A debt payment counts this transaction"),
 
     /**
+     * The debt's bill already paid it down this month, by the bank's row or a Mark paid (#176
+     * review, M1): a second payment logged on the debt by hand would pay it down twice. The
+     * response's {@code params} carry that payment's {@code amount} and {@code paidDate}; the
+     * request is accepted again with {@code confirmSecondPayment: true}.
+     */
+    DEBT_ALREADY_PAID_THIS_MONTH(
+            "debt-already-paid-this-month",
+            409,
+            "This debt's bill already recorded a payment in that month"),
+
+    /**
+     * A row whose debt payment counts toward a planned extra cannot move to another month from the
+     * ledger (#176): the planned extra is that month's. The payment's own date, on the debt's page,
+     * can move, and lets the planned extra go.
+     */
+    TRANSACTION_COUNTS_TOWARD_A_PLANNED_EXTRA(
+            "transaction-counts-toward-a-planned-extra",
+            409,
+            "A debt payment from this transaction counts toward a month's planned extra"),
+
+    /**
      * A debt payment's transaction is not the payment's alone — reconciled, matched to a statement
      * line, or now half of a transfer — so an edit of the payment would rewrite the bank's word.
      * Delete the payment first (#88).

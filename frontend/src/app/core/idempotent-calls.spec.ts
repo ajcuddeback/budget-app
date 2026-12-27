@@ -8,6 +8,7 @@ import { AssetsService } from '../features/assets/data/assets.service';
 import { MetalHistoryService } from '../features/assets/data/metal-history.service';
 import { BillsService } from '../features/bills/data/bills.service';
 import { IncomeService } from '../features/bills/data/income.service';
+import { StatementNamesService } from '../features/bills/data/statement-names';
 import { CheckInService } from '../features/check-in/data/check-in.service';
 import { DebtsService } from '../features/debt/data/debts.service';
 import { EnvelopesService } from '../features/envelopes/data/envelopes.service';
@@ -19,7 +20,7 @@ import { IDEMPOTENCY_KEY_HEADER } from './idempotent-writes';
 const body = {} as never;
 
 /**
- * The 14 calls ADR-0063 annotates `@Idempotent`: each sends a key. If a call is added to the
+ * The 16 calls ADR-0063 annotates `@Idempotent`: each sends a key. If a call is added to the
  * ADR's table it is added here; and a call that is not in the table must not appear here.
  */
 const covered: [string, string, string, () => Observable<unknown>][] = [
@@ -99,6 +100,25 @@ const covered: [string, string, string, () => Observable<unknown>][] = [
     'POST',
     '/api/accounts/a/debt',
     () => TestBed.inject(CardsService).addToPlan('a', body),
+  ],
+  [
+    'card payment from a row (Needs you)',
+    'POST',
+    '/api/card-payments/from-row/t',
+    () =>
+      TestBed.inject(StatementNamesService).payCardFromRow({ transactionId: 't' } as never, 'c'),
+  ],
+  [
+    'another payment (Needs you claim No)',
+    'POST',
+    '/api/bill-matches/claims/o/no',
+    () => TestBed.inject(StatementNamesService).claimNo({ occurrenceId: 'o' } as never),
+  ],
+  [
+    "the bank's held payment (Needs you Record it)",
+    'POST',
+    '/api/bill-matches/held/o/record',
+    () => TestBed.inject(StatementNamesService).recordHeld({ occurrenceId: 'o' } as never),
   ],
   [
     'check-in complete',

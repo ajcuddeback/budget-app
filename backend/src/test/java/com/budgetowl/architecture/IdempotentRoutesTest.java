@@ -42,6 +42,9 @@ class IdempotentRoutesTest {
                     "POST /api/debts/{id}/payments",
                     "POST /api/accounts/{id}/card-payments",
                     "POST /api/card-payments",
+                    "POST /api/card-payments/from-row/{transactionId}",
+                    "POST /api/bill-matches/claims/{occurrenceId}/no",
+                    "POST /api/bill-matches/held/{occurrenceId}/record",
                     "POST /api/accounts/{id}/card-charges",
                     "POST /api/accounts/{id}/cash-back",
                     "POST /api/assets",
@@ -163,6 +166,17 @@ class IdempotentRoutesTest {
                     "POST /api/bill-matches/{id}/not-this-bill",
                     "POST /api/bill-matches/{id}/undo",
                     "POST /api/bill-matches/reviewed",
+                    // 0.8.1 (#172): counting a card payment toward a planned extra is a planning
+                    // figure that moves no money, and a repeat of the answer is a 409.
+                    "POST /api/card-payments/{transferGroupId}/count-extra",
+                    // 0.8.1 (#176, G11): No to "Was this a payment to {card}?" remembers the row,
+                    // and a repeat is a 409; it moves no money.
+                    "POST /api/card-payments/from-row/{transactionId}/not-a-card-payment",
+                    // "Yes, that was it" (#176): a claim on a payment; a repeat is the same answer.
+                    "POST /api/bill-matches/claims/{occurrenceId}/yes",
+                    // "No, leave the debt as is" (the review of 993b8a2f): spends a hold, records
+                    // nothing; a repeat is the same answer.
+                    "POST /api/bill-matches/held/{occurrenceId}/leave",
                     // Hiding a suggested pair (ADR-0082), and merging one tag into another.
                     "POST /api/bank-pairs/dismiss",
                     "POST /api/tags/{id}/merge",

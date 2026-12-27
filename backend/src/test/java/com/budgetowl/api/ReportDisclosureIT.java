@@ -187,6 +187,7 @@ class ReportDisclosureIT extends ReportTestBase {
 
     private void captureLogs(Level level) {
         captured.list.clear();
+        captured.list = new java.util.concurrent.CopyOnWriteArrayList<>();
         captured.start();
         root.addAppender(captured);
         root.setLevel(level);

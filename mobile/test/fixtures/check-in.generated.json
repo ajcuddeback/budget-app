@@ -373,17 +373,17 @@
         "investment" : null,
         "debtPayment" : null
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
+        "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-94.1000",
+        "amount" : "2620.0000",
         "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "WHOLE FOODS",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -435,48 +435,17 @@
         "investment" : null,
         "debtPayment" : null
       }, {
-        "id" : "row-2026-08-20-chase-in-2620",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "2620.0000",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null,
-        "splits" : [ ],
-        "tags" : [ ],
-        "investment" : null,
-        "debtPayment" : null
-      }, {
-        "id" : "row-2026-08-19-chase-out-71.99",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-19",
-        "amount" : "-71.9900",
-        "currency" : "USD",
-        "payeeId" : "payee-comcast-xfinity",
-        "payeeName" : "COMCAST XFINITY",
-        "categoryId" : "cat-phone-and-internet",
-        "categoryName" : "Phone and internet",
-        "categoryParentName" : "Bills",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "WHOLE FOODS",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -508,6 +477,37 @@
         "categoryId" : null,
         "categoryName" : null,
         "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      }, {
+        "id" : "row-2026-08-19-chase-out-71.99",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-19",
+        "amount" : "-71.9900",
+        "currency" : "USD",
+        "payeeId" : "payee-comcast-xfinity",
+        "payeeName" : "COMCAST XFINITY",
+        "categoryId" : "cat-phone-and-internet",
+        "categoryName" : "Phone and internet",
+        "categoryParentName" : "Bills",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -1588,7 +1588,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -1650,7 +1651,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -1706,7 +1708,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -1762,7 +1765,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -1818,7 +1822,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       } ],
       "total" : "2290.9900",
       "outstanding" : "640.9900",
@@ -1889,7 +1894,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -1951,7 +1957,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -2007,7 +2014,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -2063,7 +2071,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -2119,7 +2128,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       } ],
       "total" : "2290.9900",
       "outstanding" : "2290.9900",
@@ -4432,17 +4442,17 @@
         "investment" : null,
         "debtPayment" : null
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
+        "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-94.1000",
+        "amount" : "2620.0000",
         "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "WHOLE FOODS",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -4494,48 +4504,17 @@
         "investment" : null,
         "debtPayment" : null
       }, {
-        "id" : "row-2026-08-20-chase-in-2620",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "2620.0000",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null,
-        "splits" : [ ],
-        "tags" : [ ],
-        "investment" : null,
-        "debtPayment" : null
-      }, {
-        "id" : "row-2026-08-19-chase-out-71.99",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-19",
-        "amount" : "-71.9900",
-        "currency" : "USD",
-        "payeeId" : "payee-comcast-xfinity",
-        "payeeName" : "COMCAST XFINITY",
-        "categoryId" : "cat-phone-and-internet",
-        "categoryName" : "Phone and internet",
-        "categoryParentName" : "Bills",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "WHOLE FOODS",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -4567,6 +4546,37 @@
         "categoryId" : null,
         "categoryName" : null,
         "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      }, {
+        "id" : "row-2026-08-19-chase-out-71.99",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-19",
+        "amount" : "-71.9900",
+        "currency" : "USD",
+        "payeeId" : "payee-comcast-xfinity",
+        "payeeName" : "COMCAST XFINITY",
+        "categoryId" : "cat-phone-and-internet",
+        "categoryName" : "Phone and internet",
+        "categoryParentName" : "Bills",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -5647,7 +5657,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -5709,7 +5720,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -5765,7 +5777,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -5821,7 +5834,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -5877,7 +5891,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       } ],
       "total" : "2290.9900",
       "outstanding" : "640.9900",
@@ -5948,7 +5963,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -6010,7 +6026,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -6066,7 +6083,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -6122,7 +6140,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -6178,7 +6197,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       } ],
       "total" : "2290.9900",
       "outstanding" : "2290.9900",
@@ -8946,17 +8966,17 @@
         "investment" : null,
         "debtPayment" : null
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
+        "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-94.1000",
+        "amount" : "2620.0000",
         "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "WHOLE FOODS",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -9008,48 +9028,17 @@
         "investment" : null,
         "debtPayment" : null
       }, {
-        "id" : "row-2026-08-20-chase-in-2620",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "2620.0000",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null,
-        "splits" : [ ],
-        "tags" : [ ],
-        "investment" : null,
-        "debtPayment" : null
-      }, {
-        "id" : "row-2026-08-19-chase-out-71.99",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-19",
-        "amount" : "-71.9900",
-        "currency" : "USD",
-        "payeeId" : "payee-comcast-xfinity",
-        "payeeName" : "COMCAST XFINITY",
-        "categoryId" : "cat-phone-and-internet",
-        "categoryName" : "Phone and internet",
-        "categoryParentName" : "Bills",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "WHOLE FOODS",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -9081,6 +9070,37 @@
         "categoryId" : null,
         "categoryName" : null,
         "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      }, {
+        "id" : "row-2026-08-19-chase-out-71.99",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-19",
+        "amount" : "-71.9900",
+        "currency" : "USD",
+        "payeeId" : "payee-comcast-xfinity",
+        "payeeName" : "COMCAST XFINITY",
+        "categoryId" : "cat-phone-and-internet",
+        "categoryName" : "Phone and internet",
+        "categoryParentName" : "Bills",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -10164,7 +10184,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -10226,7 +10247,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -10282,7 +10304,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -10338,7 +10361,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -10394,7 +10418,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       } ],
       "total" : "2290.9900",
       "outstanding" : "640.9900",
@@ -10465,7 +10490,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -10527,7 +10553,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -10583,7 +10610,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -10639,7 +10667,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -10695,7 +10724,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       } ],
       "total" : "2290.9900",
       "outstanding" : "2290.9900",
@@ -13020,17 +13050,17 @@
         "investment" : null,
         "debtPayment" : null
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
+        "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-94.1000",
+        "amount" : "2620.0000",
         "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "WHOLE FOODS",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -13082,48 +13112,17 @@
         "investment" : null,
         "debtPayment" : null
       }, {
-        "id" : "row-2026-08-20-chase-in-2620",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "2620.0000",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null,
-        "splits" : [ ],
-        "tags" : [ ],
-        "investment" : null,
-        "debtPayment" : null
-      }, {
-        "id" : "row-2026-08-19-chase-out-71.99",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-19",
-        "amount" : "-71.9900",
-        "currency" : "USD",
-        "payeeId" : "payee-comcast-xfinity",
-        "payeeName" : "COMCAST XFINITY",
-        "categoryId" : "cat-phone-and-internet",
-        "categoryName" : "Phone and internet",
-        "categoryParentName" : "Bills",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "WHOLE FOODS",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -13155,6 +13154,37 @@
         "categoryId" : null,
         "categoryName" : null,
         "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      }, {
+        "id" : "row-2026-08-19-chase-out-71.99",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-19",
+        "amount" : "-71.9900",
+        "currency" : "USD",
+        "payeeId" : "payee-comcast-xfinity",
+        "payeeName" : "COMCAST XFINITY",
+        "categoryId" : "cat-phone-and-internet",
+        "categoryName" : "Phone and internet",
+        "categoryParentName" : "Bills",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -14235,7 +14265,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -14297,7 +14328,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -14353,7 +14385,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -14409,7 +14442,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -14465,7 +14499,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       } ],
       "total" : "2290.9900",
       "outstanding" : "640.9900",
@@ -14536,7 +14571,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -14598,7 +14634,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -14654,7 +14691,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -14710,7 +14748,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -14766,7 +14805,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       } ],
       "total" : "2290.9900",
       "outstanding" : "2290.9900",
@@ -17518,17 +17558,17 @@
         "investment" : null,
         "debtPayment" : null
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
+        "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-94.1000",
+        "amount" : "2620.0000",
         "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "WHOLE FOODS",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -17580,48 +17620,17 @@
         "investment" : null,
         "debtPayment" : null
       }, {
-        "id" : "row-2026-08-20-chase-in-2620",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "2620.0000",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null,
-        "splits" : [ ],
-        "tags" : [ ],
-        "investment" : null,
-        "debtPayment" : null
-      }, {
-        "id" : "row-2026-08-19-chase-out-71.99",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-19",
-        "amount" : "-71.9900",
-        "currency" : "USD",
-        "payeeId" : "payee-comcast-xfinity",
-        "payeeName" : "COMCAST XFINITY",
-        "categoryId" : "cat-phone-and-internet",
-        "categoryName" : "Phone and internet",
-        "categoryParentName" : "Bills",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "WHOLE FOODS",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -17653,6 +17662,37 @@
         "categoryId" : null,
         "categoryName" : null,
         "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      }, {
+        "id" : "row-2026-08-19-chase-out-71.99",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-19",
+        "amount" : "-71.9900",
+        "currency" : "USD",
+        "payeeId" : "payee-comcast-xfinity",
+        "payeeName" : "COMCAST XFINITY",
+        "categoryId" : "cat-phone-and-internet",
+        "categoryName" : "Phone and internet",
+        "categoryParentName" : "Bills",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -18736,7 +18776,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -18798,7 +18839,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -18854,7 +18896,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -18910,7 +18953,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -18966,7 +19010,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       } ],
       "total" : "2290.9900",
       "outstanding" : "640.9900",
@@ -19037,7 +19082,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -19099,7 +19145,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -19155,7 +19202,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -19211,7 +19259,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -19267,7 +19316,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       } ],
       "total" : "2290.9900",
       "outstanding" : "2290.9900",
@@ -22045,17 +22095,17 @@
         "investment" : null,
         "debtPayment" : null
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
+        "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-94.1000",
+        "amount" : "2620.0000",
         "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "WHOLE FOODS",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -22107,48 +22157,17 @@
         "investment" : null,
         "debtPayment" : null
       }, {
-        "id" : "row-2026-08-20-chase-in-2620",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "2620.0000",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null,
-        "splits" : [ ],
-        "tags" : [ ],
-        "investment" : null,
-        "debtPayment" : null
-      }, {
-        "id" : "row-2026-08-19-chase-out-71.99",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-19",
-        "amount" : "-71.9900",
-        "currency" : "USD",
-        "payeeId" : "payee-comcast-xfinity",
-        "payeeName" : "COMCAST XFINITY",
-        "categoryId" : "cat-phone-and-internet",
-        "categoryName" : "Phone and internet",
-        "categoryParentName" : "Bills",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "WHOLE FOODS",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -22180,6 +22199,37 @@
         "categoryId" : null,
         "categoryName" : null,
         "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      }, {
+        "id" : "row-2026-08-19-chase-out-71.99",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-19",
+        "amount" : "-71.9900",
+        "currency" : "USD",
+        "payeeId" : "payee-comcast-xfinity",
+        "payeeName" : "COMCAST XFINITY",
+        "categoryId" : "cat-phone-and-internet",
+        "categoryName" : "Phone and internet",
+        "categoryParentName" : "Bills",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -23284,7 +23334,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -23346,7 +23397,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -23402,7 +23454,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -23458,7 +23511,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -23514,7 +23568,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       } ],
       "total" : "2290.9900",
       "outstanding" : "640.9900",
@@ -23585,7 +23640,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -23647,7 +23703,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -23703,7 +23760,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -23759,7 +23817,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -23815,7 +23874,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       } ],
       "total" : "2290.9900",
       "outstanding" : "2290.9900",
@@ -26173,17 +26233,17 @@
         "investment" : null,
         "debtPayment" : null
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
+        "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-94.1000",
+        "amount" : "2620.0000",
         "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "WHOLE FOODS",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -26235,48 +26295,17 @@
         "investment" : null,
         "debtPayment" : null
       }, {
-        "id" : "row-2026-08-20-chase-in-2620",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "2620.0000",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null,
-        "splits" : [ ],
-        "tags" : [ ],
-        "investment" : null,
-        "debtPayment" : null
-      }, {
-        "id" : "row-2026-08-19-chase-out-71.99",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-19",
-        "amount" : "-71.9900",
-        "currency" : "USD",
-        "payeeId" : "payee-comcast-xfinity",
-        "payeeName" : "COMCAST XFINITY",
-        "categoryId" : "cat-phone-and-internet",
-        "categoryName" : "Phone and internet",
-        "categoryParentName" : "Bills",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "WHOLE FOODS",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -26308,6 +26337,37 @@
         "categoryId" : null,
         "categoryName" : null,
         "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      }, {
+        "id" : "row-2026-08-19-chase-out-71.99",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-19",
+        "amount" : "-71.9900",
+        "currency" : "USD",
+        "payeeId" : "payee-comcast-xfinity",
+        "payeeName" : "COMCAST XFINITY",
+        "categoryId" : "cat-phone-and-internet",
+        "categoryName" : "Phone and internet",
+        "categoryParentName" : "Bills",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -27415,7 +27475,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -27477,7 +27538,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -27533,7 +27595,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -27589,7 +27652,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -27645,7 +27709,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       } ],
       "total" : "2290.9900",
       "outstanding" : "640.9900",
@@ -27716,7 +27781,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -27778,7 +27844,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -27834,7 +27901,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -27890,7 +27958,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -27946,7 +28015,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       } ],
       "total" : "2290.9900",
       "outstanding" : "2290.9900",
@@ -30771,17 +30841,17 @@
         "investment" : null,
         "debtPayment" : null
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
+        "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-94.1000",
+        "amount" : "2620.0000",
         "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "WHOLE FOODS",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -30833,48 +30903,17 @@
         "investment" : null,
         "debtPayment" : null
       }, {
-        "id" : "row-2026-08-20-chase-in-2620",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "2620.0000",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null,
-        "splits" : [ ],
-        "tags" : [ ],
-        "investment" : null,
-        "debtPayment" : null
-      }, {
-        "id" : "row-2026-08-19-chase-out-71.99",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-19",
-        "amount" : "-71.9900",
-        "currency" : "USD",
-        "payeeId" : "payee-comcast-xfinity",
-        "payeeName" : "COMCAST XFINITY",
-        "categoryId" : "cat-phone-and-internet",
-        "categoryName" : "Phone and internet",
-        "categoryParentName" : "Bills",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "WHOLE FOODS",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -30906,6 +30945,37 @@
         "categoryId" : null,
         "categoryName" : null,
         "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      }, {
+        "id" : "row-2026-08-19-chase-out-71.99",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-19",
+        "amount" : "-71.9900",
+        "currency" : "USD",
+        "payeeId" : "payee-comcast-xfinity",
+        "payeeName" : "COMCAST XFINITY",
+        "categoryId" : "cat-phone-and-internet",
+        "categoryName" : "Phone and internet",
+        "categoryParentName" : "Bills",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -32031,7 +32101,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -32093,7 +32164,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -32149,7 +32221,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -32205,7 +32278,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -32261,7 +32335,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       } ],
       "total" : "2290.9900",
       "outstanding" : "640.9900",
@@ -32332,7 +32407,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -32394,7 +32470,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -32450,7 +32527,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -32506,7 +32584,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -32562,7 +32641,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       } ],
       "total" : "2290.9900",
       "outstanding" : "2290.9900",
@@ -35406,17 +35486,17 @@
         "investment" : null,
         "debtPayment" : null
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
+        "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-94.1000",
+        "amount" : "2620.0000",
         "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "WHOLE FOODS",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -35468,48 +35548,17 @@
         "investment" : null,
         "debtPayment" : null
       }, {
-        "id" : "row-2026-08-20-chase-in-2620",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "2620.0000",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null,
-        "splits" : [ ],
-        "tags" : [ ],
-        "investment" : null,
-        "debtPayment" : null
-      }, {
-        "id" : "row-2026-08-19-chase-out-71.99",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-19",
-        "amount" : "-71.9900",
-        "currency" : "USD",
-        "payeeId" : "payee-comcast-xfinity",
-        "payeeName" : "COMCAST XFINITY",
-        "categoryId" : "cat-phone-and-internet",
-        "categoryName" : "Phone and internet",
-        "categoryParentName" : "Bills",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "WHOLE FOODS",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -35541,6 +35590,37 @@
         "categoryId" : null,
         "categoryName" : null,
         "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      }, {
+        "id" : "row-2026-08-19-chase-out-71.99",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-19",
+        "amount" : "-71.9900",
+        "currency" : "USD",
+        "payeeId" : "payee-comcast-xfinity",
+        "payeeName" : "COMCAST XFINITY",
+        "categoryId" : "cat-phone-and-internet",
+        "categoryName" : "Phone and internet",
+        "categoryParentName" : "Bills",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -36666,7 +36746,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -36728,7 +36809,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -36784,7 +36866,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -36840,7 +36923,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -36896,7 +36980,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       } ],
       "total" : "2290.9900",
       "outstanding" : "640.9900",
@@ -36967,7 +37052,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -37029,7 +37115,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -37085,7 +37172,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -37141,7 +37229,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -37197,7 +37286,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       } ],
       "total" : "2290.9900",
       "outstanding" : "2290.9900",
@@ -40061,17 +40151,17 @@
         "investment" : null,
         "debtPayment" : null
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
+        "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-94.1000",
+        "amount" : "2620.0000",
         "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "WHOLE FOODS",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -40123,48 +40213,17 @@
         "investment" : null,
         "debtPayment" : null
       }, {
-        "id" : "row-2026-08-20-chase-in-2620",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "2620.0000",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null,
-        "splits" : [ ],
-        "tags" : [ ],
-        "investment" : null,
-        "debtPayment" : null
-      }, {
-        "id" : "row-2026-08-19-chase-out-71.99",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-19",
-        "amount" : "-71.9900",
-        "currency" : "USD",
-        "payeeId" : "payee-comcast-xfinity",
-        "payeeName" : "COMCAST XFINITY",
-        "categoryId" : "cat-phone-and-internet",
-        "categoryName" : "Phone and internet",
-        "categoryParentName" : "Bills",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "WHOLE FOODS",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -40196,6 +40255,37 @@
         "categoryId" : null,
         "categoryName" : null,
         "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      }, {
+        "id" : "row-2026-08-19-chase-out-71.99",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-19",
+        "amount" : "-71.9900",
+        "currency" : "USD",
+        "payeeId" : "payee-comcast-xfinity",
+        "payeeName" : "COMCAST XFINITY",
+        "categoryId" : "cat-phone-and-internet",
+        "categoryName" : "Phone and internet",
+        "categoryParentName" : "Bills",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -41342,7 +41432,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -41404,7 +41495,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -41460,7 +41552,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -41516,7 +41609,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -41572,7 +41666,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       } ],
       "total" : "2290.9900",
       "outstanding" : "640.9900",
@@ -41643,7 +41738,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -41705,7 +41801,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -41761,7 +41858,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -41817,7 +41915,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -41873,7 +41972,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       } ],
       "total" : "2290.9900",
       "outstanding" : "2290.9900",
@@ -44779,17 +44879,17 @@
         "investment" : null,
         "debtPayment" : null
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
+        "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-94.1000",
+        "amount" : "2620.0000",
         "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "WHOLE FOODS",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -44841,48 +44941,17 @@
         "investment" : null,
         "debtPayment" : null
       }, {
-        "id" : "row-2026-08-20-chase-in-2620",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "2620.0000",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null,
-        "splits" : [ ],
-        "tags" : [ ],
-        "investment" : null,
-        "debtPayment" : null
-      }, {
-        "id" : "row-2026-08-19-chase-out-71.99",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-19",
-        "amount" : "-71.9900",
-        "currency" : "USD",
-        "payeeId" : "payee-comcast-xfinity",
-        "payeeName" : "COMCAST XFINITY",
-        "categoryId" : "cat-phone-and-internet",
-        "categoryName" : "Phone and internet",
-        "categoryParentName" : "Bills",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "WHOLE FOODS",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -44914,6 +44983,37 @@
         "categoryId" : null,
         "categoryName" : null,
         "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      }, {
+        "id" : "row-2026-08-19-chase-out-71.99",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-19",
+        "amount" : "-71.9900",
+        "currency" : "USD",
+        "payeeId" : "payee-comcast-xfinity",
+        "payeeName" : "COMCAST XFINITY",
+        "categoryId" : "cat-phone-and-internet",
+        "categoryName" : "Phone and internet",
+        "categoryParentName" : "Bills",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -46081,7 +46181,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -46143,7 +46244,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -46199,7 +46301,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -46255,7 +46358,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -46311,7 +46415,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       } ],
       "total" : "2290.9900",
       "outstanding" : "640.9900",
@@ -46382,7 +46487,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -46444,7 +46550,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -46500,7 +46607,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -46556,7 +46664,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -46612,7 +46721,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       } ],
       "total" : "2290.9900",
       "outstanding" : "2290.9900",
@@ -49646,17 +49756,17 @@
         "investment" : null,
         "debtPayment" : null
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
+        "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-94.1000",
+        "amount" : "2620.0000",
         "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "WHOLE FOODS",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -49708,48 +49818,17 @@
         "investment" : null,
         "debtPayment" : null
       }, {
-        "id" : "row-2026-08-20-chase-in-2620",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "2620.0000",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null,
-        "splits" : [ ],
-        "tags" : [ ],
-        "investment" : null,
-        "debtPayment" : null
-      }, {
-        "id" : "row-2026-08-19-chase-out-71.99",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-19",
-        "amount" : "-71.9900",
-        "currency" : "USD",
-        "payeeId" : "payee-comcast-xfinity",
-        "payeeName" : "COMCAST XFINITY",
-        "categoryId" : "cat-phone-and-internet",
-        "categoryName" : "Phone and internet",
-        "categoryParentName" : "Bills",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "WHOLE FOODS",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -49781,6 +49860,37 @@
         "categoryId" : null,
         "categoryName" : null,
         "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      }, {
+        "id" : "row-2026-08-19-chase-out-71.99",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-19",
+        "amount" : "-71.9900",
+        "currency" : "USD",
+        "payeeId" : "payee-comcast-xfinity",
+        "payeeName" : "COMCAST XFINITY",
+        "categoryId" : "cat-phone-and-internet",
+        "categoryName" : "Phone and internet",
+        "categoryParentName" : "Bills",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -51053,7 +51163,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -51115,7 +51226,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -51171,7 +51283,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -51227,7 +51340,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -51283,7 +51397,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       } ],
       "total" : "2290.9900",
       "outstanding" : "640.9900",
@@ -51354,7 +51469,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -51416,7 +51532,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -51472,7 +51589,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -51528,7 +51646,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -51584,7 +51703,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       } ],
       "total" : "2290.9900",
       "outstanding" : "2290.9900",
@@ -54109,17 +54229,17 @@
         "investment" : null,
         "debtPayment" : null
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
+        "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-94.1000",
+        "amount" : "2620.0000",
         "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "WHOLE FOODS",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -54171,48 +54291,17 @@
         "investment" : null,
         "debtPayment" : null
       }, {
-        "id" : "row-2026-08-20-chase-in-2620",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "2620.0000",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null,
-        "splits" : [ ],
-        "tags" : [ ],
-        "investment" : null,
-        "debtPayment" : null
-      }, {
-        "id" : "row-2026-08-19-chase-out-71.99",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-19",
-        "amount" : "-71.9900",
-        "currency" : "USD",
-        "payeeId" : "payee-comcast-xfinity",
-        "payeeName" : "COMCAST XFINITY",
-        "categoryId" : "cat-phone-and-internet",
-        "categoryName" : "Phone and internet",
-        "categoryParentName" : "Bills",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "WHOLE FOODS",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -54244,6 +54333,37 @@
         "categoryId" : null,
         "categoryName" : null,
         "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      }, {
+        "id" : "row-2026-08-19-chase-out-71.99",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-19",
+        "amount" : "-71.9900",
+        "currency" : "USD",
+        "payeeId" : "payee-comcast-xfinity",
+        "payeeName" : "COMCAST XFINITY",
+        "categoryId" : "cat-phone-and-internet",
+        "categoryName" : "Phone and internet",
+        "categoryParentName" : "Bills",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -55540,7 +55660,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -55602,7 +55723,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -55658,7 +55780,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -55714,7 +55837,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -55770,7 +55894,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       } ],
       "total" : "2290.9900",
       "outstanding" : "640.9900",
@@ -55841,7 +55966,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -55903,7 +56029,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -55959,7 +56086,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -56015,7 +56143,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -56071,7 +56200,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       } ],
       "total" : "2290.9900",
       "outstanding" : "2290.9900",
@@ -59257,17 +59387,17 @@
         "investment" : null,
         "debtPayment" : null
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
+        "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-94.1000",
+        "amount" : "2620.0000",
         "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "WHOLE FOODS",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -59319,48 +59449,17 @@
         "investment" : null,
         "debtPayment" : null
       }, {
-        "id" : "row-2026-08-20-chase-in-2620",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "2620.0000",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null,
-        "splits" : [ ],
-        "tags" : [ ],
-        "investment" : null,
-        "debtPayment" : null
-      }, {
-        "id" : "row-2026-08-19-chase-out-71.99",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-19",
-        "amount" : "-71.9900",
-        "currency" : "USD",
-        "payeeId" : "payee-comcast-xfinity",
-        "payeeName" : "COMCAST XFINITY",
-        "categoryId" : "cat-phone-and-internet",
-        "categoryName" : "Phone and internet",
-        "categoryParentName" : "Bills",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "WHOLE FOODS",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -59392,6 +59491,37 @@
         "categoryId" : null,
         "categoryName" : null,
         "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      }, {
+        "id" : "row-2026-08-19-chase-out-71.99",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-19",
+        "amount" : "-71.9900",
+        "currency" : "USD",
+        "payeeId" : "payee-comcast-xfinity",
+        "payeeName" : "COMCAST XFINITY",
+        "categoryId" : "cat-phone-and-internet",
+        "categoryName" : "Phone and internet",
+        "categoryParentName" : "Bills",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -60688,7 +60818,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -60750,7 +60881,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -60806,7 +60938,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -60862,7 +60995,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -60918,7 +61052,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       } ],
       "total" : "2290.9900",
       "outstanding" : "640.9900",
@@ -60989,7 +61124,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -61051,7 +61187,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -61107,7 +61244,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -61163,7 +61301,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -61219,7 +61358,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       } ],
       "total" : "2290.9900",
       "outstanding" : "2290.9900",
@@ -63748,17 +63888,17 @@
         "investment" : null,
         "debtPayment" : null
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
+        "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-94.1000",
+        "amount" : "2620.0000",
         "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "WHOLE FOODS",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -63810,48 +63950,17 @@
         "investment" : null,
         "debtPayment" : null
       }, {
-        "id" : "row-2026-08-20-chase-in-2620",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "2620.0000",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null,
-        "splits" : [ ],
-        "tags" : [ ],
-        "investment" : null,
-        "debtPayment" : null
-      }, {
-        "id" : "row-2026-08-19-chase-out-71.99",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-19",
-        "amount" : "-71.9900",
-        "currency" : "USD",
-        "payeeId" : "payee-comcast-xfinity",
-        "payeeName" : "COMCAST XFINITY",
-        "categoryId" : "cat-phone-and-internet",
-        "categoryName" : "Phone and internet",
-        "categoryParentName" : "Bills",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "WHOLE FOODS",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -63883,6 +63992,37 @@
         "categoryId" : null,
         "categoryName" : null,
         "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      }, {
+        "id" : "row-2026-08-19-chase-out-71.99",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-19",
+        "amount" : "-71.9900",
+        "currency" : "USD",
+        "payeeId" : "payee-comcast-xfinity",
+        "payeeName" : "COMCAST XFINITY",
+        "categoryId" : "cat-phone-and-internet",
+        "categoryName" : "Phone and internet",
+        "categoryParentName" : "Bills",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -65179,7 +65319,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -65241,7 +65382,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -65297,7 +65439,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -65353,7 +65496,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -65409,7 +65553,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       } ],
       "total" : "2290.9900",
       "outstanding" : "640.9900",
@@ -65480,7 +65625,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -65542,7 +65688,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -65598,7 +65745,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -65654,7 +65802,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -65710,7 +65859,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       } ],
       "total" : "2290.9900",
       "outstanding" : "2290.9900",
@@ -68258,17 +68408,17 @@
         "investment" : null,
         "debtPayment" : null
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
+        "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-94.1000",
+        "amount" : "2620.0000",
         "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "WHOLE FOODS",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -68320,48 +68470,17 @@
         "investment" : null,
         "debtPayment" : null
       }, {
-        "id" : "row-2026-08-20-chase-in-2620",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "2620.0000",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null,
-        "splits" : [ ],
-        "tags" : [ ],
-        "investment" : null,
-        "debtPayment" : null
-      }, {
-        "id" : "row-2026-08-19-chase-out-71.99",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-19",
-        "amount" : "-71.9900",
-        "currency" : "USD",
-        "payeeId" : "payee-comcast-xfinity",
-        "payeeName" : "COMCAST XFINITY",
-        "categoryId" : "cat-phone-and-internet",
-        "categoryName" : "Phone and internet",
-        "categoryParentName" : "Bills",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "WHOLE FOODS",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -68393,6 +68512,37 @@
         "categoryId" : null,
         "categoryName" : null,
         "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      }, {
+        "id" : "row-2026-08-19-chase-out-71.99",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-19",
+        "amount" : "-71.9900",
+        "currency" : "USD",
+        "payeeId" : "payee-comcast-xfinity",
+        "payeeName" : "COMCAST XFINITY",
+        "categoryId" : "cat-phone-and-internet",
+        "categoryName" : "Phone and internet",
+        "categoryParentName" : "Bills",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -69459,7 +69609,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -69521,7 +69672,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -69577,7 +69729,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -69633,7 +69786,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -69689,7 +69843,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       } ],
       "total" : "2290.9900",
       "outstanding" : "640.9900",
@@ -69760,7 +69915,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -69822,7 +69978,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -69878,7 +70035,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -69934,7 +70092,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -69990,7 +70149,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       } ],
       "total" : "2290.9900",
       "outstanding" : "2290.9900",
@@ -72988,18 +73148,18 @@
         "investment" : null,
         "debtPayment" : null
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
+        "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-94.1000",
+        "amount" : "2620.0000",
         "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "WHOLE FOODS",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
-        "note" : "weekly shop",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
+        "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
@@ -73010,7 +73170,7 @@
         "balanceCorrection" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1,
+        "version" : 0,
         "goal" : null,
         "income" : null,
         "planLink" : null,
@@ -73050,17 +73210,48 @@
         "investment" : null,
         "debtPayment" : null
       }, {
-        "id" : "row-2026-08-20-chase-in-2620",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "2620.0000",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "WHOLE FOODS",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : "weekly shop",
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 1,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      }, {
+        "id" : "row-2026-08-19-chase-out-18.5",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-19",
+        "amount" : "-18.5000",
+        "currency" : "USD",
+        "payeeId" : "payee-sq-blue-bottle",
+        "payeeName" : "SQ *BLUE BOTTLE",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -73092,37 +73283,6 @@
         "categoryId" : "cat-phone-and-internet",
         "categoryName" : "Phone and internet",
         "categoryParentName" : "Bills",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null,
-        "splits" : [ ],
-        "tags" : [ ],
-        "investment" : null,
-        "debtPayment" : null
-      }, {
-        "id" : "row-2026-08-19-chase-out-18.5",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-19",
-        "amount" : "-18.5000",
-        "currency" : "USD",
-        "payeeId" : "payee-sq-blue-bottle",
-        "payeeName" : "SQ *BLUE BOTTLE",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -74419,7 +74579,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -74481,7 +74642,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -74537,7 +74699,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -74593,7 +74756,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -74649,7 +74813,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       } ],
       "total" : "2290.9900",
       "outstanding" : "640.9900",
@@ -74720,7 +74885,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -74782,7 +74948,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -74838,7 +75005,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -74894,7 +75062,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -74950,7 +75119,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       } ],
       "total" : "2290.9900",
       "outstanding" : "2290.9900",
@@ -78136,18 +78306,18 @@
         "investment" : null,
         "debtPayment" : null
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
+        "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-94.1000",
+        "amount" : "2620.0000",
         "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "WHOLE FOODS",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
-        "note" : "weekly shop",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
+        "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
@@ -78158,7 +78328,7 @@
         "balanceCorrection" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1,
+        "version" : 0,
         "goal" : null,
         "income" : null,
         "planLink" : null,
@@ -78198,17 +78368,48 @@
         "investment" : null,
         "debtPayment" : null
       }, {
-        "id" : "row-2026-08-20-chase-in-2620",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "2620.0000",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "WHOLE FOODS",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : "weekly shop",
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 1,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      }, {
+        "id" : "row-2026-08-19-chase-out-18.5",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-19",
+        "amount" : "-18.5000",
+        "currency" : "USD",
+        "payeeId" : "payee-sq-blue-bottle",
+        "payeeName" : "SQ *BLUE BOTTLE",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -78240,37 +78441,6 @@
         "categoryId" : "cat-phone-and-internet",
         "categoryName" : "Phone and internet",
         "categoryParentName" : "Bills",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null,
-        "splits" : [ ],
-        "tags" : [ ],
-        "investment" : null,
-        "debtPayment" : null
-      }, {
-        "id" : "row-2026-08-19-chase-out-18.5",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-19",
-        "amount" : "-18.5000",
-        "currency" : "USD",
-        "payeeId" : "payee-sq-blue-bottle",
-        "payeeName" : "SQ *BLUE BOTTLE",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -79567,7 +79737,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -79629,7 +79800,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -79685,7 +79857,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -79741,7 +79914,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -79797,7 +79971,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       } ],
       "total" : "2290.9900",
       "outstanding" : "640.9900",
@@ -79868,7 +80043,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -79930,7 +80106,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -79986,7 +80163,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -80042,7 +80220,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -80098,7 +80277,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       } ],
       "total" : "2290.9900",
       "outstanding" : "2290.9900",
@@ -82792,18 +82972,18 @@
         "investment" : null,
         "debtPayment" : null
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
+        "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-94.1000",
+        "amount" : "2620.0000",
         "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "WHOLE FOODS",
-        "categoryId" : "cat-groceries",
-        "categoryName" : "Groceries",
-        "categoryParentName" : null,
-        "note" : "weekly shop",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
+        "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
@@ -82814,7 +82994,7 @@
         "balanceCorrection" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 2,
+        "version" : 0,
         "goal" : null,
         "income" : null,
         "planLink" : null,
@@ -82854,17 +83034,48 @@
         "investment" : null,
         "debtPayment" : null
       }, {
-        "id" : "row-2026-08-20-chase-in-2620",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "2620.0000",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "WHOLE FOODS",
+        "categoryId" : "cat-groceries",
+        "categoryName" : "Groceries",
+        "categoryParentName" : null,
+        "note" : "weekly shop",
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 2,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      }, {
+        "id" : "row-2026-08-19-chase-out-18.5",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-19",
+        "amount" : "-18.5000",
+        "currency" : "USD",
+        "payeeId" : "payee-sq-blue-bottle",
+        "payeeName" : "SQ *BLUE BOTTLE",
+        "categoryId" : "cat-eating-out",
+        "categoryName" : "Eating Out",
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -82876,7 +83087,7 @@
         "balanceCorrection" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
+        "version" : 1,
         "goal" : null,
         "income" : null,
         "planLink" : null,
@@ -82912,37 +83123,6 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null,
-        "splits" : [ ],
-        "tags" : [ ],
-        "investment" : null,
-        "debtPayment" : null
-      }, {
-        "id" : "row-2026-08-19-chase-out-18.5",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-19",
-        "amount" : "-18.5000",
-        "currency" : "USD",
-        "payeeId" : "payee-sq-blue-bottle",
-        "payeeName" : "SQ *BLUE BOTTLE",
-        "categoryId" : "cat-eating-out",
-        "categoryName" : "Eating Out",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1,
         "goal" : null,
         "income" : null,
         "planLink" : null,
@@ -83728,7 +83908,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -83790,7 +83971,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -83846,7 +84028,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -83908,7 +84091,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -83964,7 +84148,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       } ],
       "total" : "2374.9900",
       "outstanding" : "527.0000",
@@ -84035,7 +84220,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -84097,7 +84283,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -84153,7 +84340,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -84215,7 +84403,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -84271,7 +84460,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       } ],
       "total" : "2248.9900",
       "outstanding" : "2248.9900",
@@ -86309,18 +86499,18 @@
         "investment" : null,
         "debtPayment" : null
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
+        "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-94.1000",
+        "amount" : "2620.0000",
         "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "WHOLE FOODS",
-        "categoryId" : "cat-groceries",
-        "categoryName" : "Groceries",
-        "categoryParentName" : null,
-        "note" : "weekly shop",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
+        "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
@@ -86331,7 +86521,7 @@
         "balanceCorrection" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 2,
+        "version" : 0,
         "goal" : null,
         "income" : null,
         "planLink" : null,
@@ -86371,17 +86561,48 @@
         "investment" : null,
         "debtPayment" : null
       }, {
-        "id" : "row-2026-08-20-chase-in-2620",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "2620.0000",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "WHOLE FOODS",
+        "categoryId" : "cat-groceries",
+        "categoryName" : "Groceries",
+        "categoryParentName" : null,
+        "note" : "weekly shop",
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 2,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      }, {
+        "id" : "row-2026-08-19-chase-out-18.5",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-19",
+        "amount" : "-18.5000",
+        "currency" : "USD",
+        "payeeId" : "payee-sq-blue-bottle",
+        "payeeName" : "SQ *BLUE BOTTLE",
+        "categoryId" : "cat-eating-out",
+        "categoryName" : "Eating Out",
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -86393,7 +86614,7 @@
         "balanceCorrection" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0,
+        "version" : 1,
         "goal" : null,
         "income" : null,
         "planLink" : null,
@@ -86429,37 +86650,6 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0,
-        "goal" : null,
-        "income" : null,
-        "planLink" : null,
-        "splits" : [ ],
-        "tags" : [ ],
-        "investment" : null,
-        "debtPayment" : null
-      }, {
-        "id" : "row-2026-08-19-chase-out-18.5",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-19",
-        "amount" : "-18.5000",
-        "currency" : "USD",
-        "payeeId" : "payee-sq-blue-bottle",
-        "payeeName" : "SQ *BLUE BOTTLE",
-        "categoryId" : "cat-eating-out",
-        "categoryName" : "Eating Out",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "balanceCorrection" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1,
         "goal" : null,
         "income" : null,
         "planLink" : null,
@@ -87245,7 +87435,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -87307,7 +87498,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -87363,7 +87555,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -87425,7 +87618,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -87481,7 +87675,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       } ],
       "total" : "2374.9900",
       "outstanding" : "527.0000",
@@ -87552,7 +87747,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-gym",
         "name" : "Gym",
@@ -87614,7 +87810,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-car-payment",
         "name" : "Car payment",
@@ -87670,7 +87867,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       }, {
         "id" : "bill-internet",
         "name" : "Internet",
@@ -87732,7 +87930,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : false
       }, {
         "id" : "bill-visa",
         "name" : "Visa",
@@ -87788,7 +87987,8 @@
         "nextTermsChange" : null,
         "version" : 0,
         "endDate" : null,
-        "ended" : false
+        "ended" : false,
+        "debtPrompt" : true
       } ],
       "total" : "2248.9900",
       "outstanding" : "2248.9900",

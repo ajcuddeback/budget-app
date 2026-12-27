@@ -278,8 +278,13 @@ class _DebtSheetState extends ConsumerState<DebtSheet> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final online = canWriteNow(ref);
-    final open = widget.accounts.where((a) => !a.archived).toList();
     final accountId = _accountId;
+    // Only a card holds a debt (#176): net worth counts the card's balance in its place, so a loan
+    // "held at" checking would drop out of it. One held elsewhere before stays listed.
+    final held = widget.debt?.accountId;
+    final open = widget.accounts
+        .where((a) => !a.archived && (a.type == 'CREDIT_CARD' || a.id == held))
+        .toList();
     final billId = _billId;
     final linked = widget.debt;
     final billExtra = billId != null && linked != null

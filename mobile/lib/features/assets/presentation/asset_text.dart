@@ -4,6 +4,7 @@ import 'package:budget_owl/core/l10n/l10n.dart';
 import 'package:budget_owl/core/money/money.dart';
 import 'package:budget_owl/features/assets/domain/asset.dart';
 import 'package:budget_owl/features/assets/domain/metal_history.dart';
+import 'package:budget_owl/features/bank/presentation/bank_check_text.dart';
 import 'package:budget_owl/l10n/gen/app_localizations.dart';
 import 'package:budget_owl/shared/year_month.dart';
 import 'package:material_ui/material_ui.dart';
@@ -82,10 +83,25 @@ String valueSource(BuildContext context, Asset asset, DateTime now) {
         : l.assets_index_estimatedOn(context.date(CalendarDate.parse(asOf)));
   }
   if (asset.valueSource == 'BANK') {
-    // A market value the bank reported: a valuation, never money moving (rule 32a).
-    return l.assets_invest_fromBank(context.date(CalendarDate.parse(asOf)));
+    // A market value the bank reported (rule 32a); sourceLines adds when the bank was reached.
+    return l.bank_check_figure(context.date(CalendarDate.parse(asOf)));
   }
   return l.assets_updated(monthText(asOf.substring(0, 7), context.localeName));
+}
+
+/// Where the value came from, one fact a line. A value from the bank says the day of the bank's
+/// figure and, apart, when Budget Owl last reached the bank (#174); anything else is one line.
+List<String> sourceLines(BuildContext context, Asset asset, DateTime now) {
+  final asOf = asset.valueAsOf;
+  if (asset.valueSource == 'BANK' && asOf != null) {
+    return bankLines(
+      context,
+      figureDay: CalendarDate.parse(asOf),
+      check: asset.bankCheck,
+      now: now,
+    );
+  }
+  return [valueSource(context, asset, now)];
 }
 
 /// A car on its depreciation curve (#151): "Estimated: bought for $32,000.00 in March 2023, about
@@ -187,3 +203,19 @@ String entryKindLabel(AppLocalizations l, MetalEntryKind kind) => switch (kind) 
   MetalEntryKind.bought => l.assets_entries_kind_BOUGHT,
   MetalEntryKind.sold => l.assets_entries_kind_SOLD,
 };
+
+/// The way in to an estimate a row offers (#173), or null: a car with its details but no estimate,
+/// and a home not following house prices while the index is on and downloaded. Writers only; the
+/// caller asks only for an asset not sold.
+String? estimatePrompt(BuildContext context, Asset asset, HousePriceIndex? index) {
+  final l = context.l10n;
+  if (asset.kind == 'VEHICLE') {
+    return asset.vehicle != null && asset.estimate != 'DEPRECIATION'
+        ? l.assets_vehicle_prompt
+        : null;
+  }
+  final available = index != null && index.enabled && index.isLoaded;
+  return asset.kind == 'PROPERTY' && !asset.followsIndex && available
+      ? l.assets_index_follow
+      : null;
+}

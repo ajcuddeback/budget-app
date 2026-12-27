@@ -194,6 +194,12 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
 
   /// Money out unless the person said otherwise: a typed minus sign wins over the toggle, as it
   /// does when saving.
+  /// The debt whose payment only names this row (#170), so its amount is changed there (#176).
+  String? get _amountLockedBy => switch (widget.editing?.debtPayment) {
+    final payment? when !payment.recordedTransaction => payment.name,
+    _ => null,
+  };
+
   bool get _outgoing => _amount.text.trim().startsWith('-') || _direction == Direction.out;
 
   Account? get _account {
@@ -498,13 +504,19 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
               gap,
               TextFormField(
                 controller: _amount,
+                // A row a debt payment only names (#170): its amount is the payment's (#176).
+                readOnly: _amountLockedBy != null,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 autocorrect: false,
                 enableSuggestions: false,
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
                   labelText: l.transactions_amount,
-                  helperText: account == null ? null : l.transactions_amountHint(account.currency),
+                  helperText: switch (_amountLockedBy) {
+                    final debt? => l.transactions_amountLockedByDebt(debt),
+                    null => account == null ? null : l.transactions_amountHint(account.currency),
+                  },
+                  helperMaxLines: 2,
                 ),
                 validator: (value) => parseAmountInput(value ?? '', allowSign: true) is ValidAmount
                     ? null

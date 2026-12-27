@@ -21,6 +21,7 @@ Read the doc, then read only the code you are about to change.
 | Decide anything product-shaped          | `docs/product/vision.md`                                           |
 | Build or change a feature               | `docs/features/<feature>.md`, then `docs/features/README.md`       |
 | Build a screen, or need a colour/size   | `design/README.md` — tokens, never hard-coded values               |
+| Build a screen, or write its words      | `docs/guides/ux-clarity.md` — clear by default, one fact a line    |
 | Understand the system shape             | `docs/architecture/overview.md`                                    |
 | Touch auth, sessions, cookies, CSRF     | `docs/architecture/security-model.md` (**mandatory**)              |
 | Write Java                              | `docs/guides/java-style.md`                                        |
@@ -135,6 +136,8 @@ than digging through git history.
 tools/verify.sh              # full local gate: build, lint, test, both stacks
 tools/verify.sh backend      # backend only
 tools/verify.sh frontend     # frontend only
+tools/verify.sh changed      # FAST INNER LOOP, not the gate: only the tests the diff touches, with
+                             # why. CI runs everything; done still means plain tools/verify.sh passes
 tools/dev-up.sh              # start Postgres (docker) for local dev
 tools/ui-check.sh            # drive the running UI, screenshot it, check a11y
 tools/ui-check.sh --selfcheck  # prove the UI harness works with no app present

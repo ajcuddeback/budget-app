@@ -57,7 +57,8 @@ import org.springframework.transaction.annotation.Transactional;
  * An item id from a request is a lookup key: another household's is a {@code 404}.
  *
  * <p><b>Locks, in the one order:</b> the row, then the item, then (in the attach or detach) the
- * debt and the bill. The item is read once unlocked only to learn which row to lock first.
+ * debt, the planned extra a Yes counts toward, and the bill. The item is read once unlocked only to
+ * learn which row to lock first.
  */
 @Service
 public class BillMatchInbox {
@@ -346,7 +347,11 @@ public class BillMatchInbox {
             throw stale();
         }
         if (countExtra == null) {
-            planLinks.attachToBill(actorId, outcome.transactionId(), billId, dueDate, false, false);
+            // In range: the payment on the debt behind the bill is logged when that is certain,
+            // as the matcher logs it for a row it marks itself (#176).
+            // Decided under the debt's lock, inside the attach (#176 review, M2).
+            planLinks.attachToBillPayingWhenCertain(
+                    actorId, outcome.transactionId(), billId, dueDate);
         } else {
             // Worked out again now, under the row's and the item's locks: what the person was
             // shown may have been paid or deleted since. The planned extra's own lock, taken when

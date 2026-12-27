@@ -89,10 +89,16 @@ test('@doc an investment the bank values', async ({ page, doc }) => {
   await page.goto('/assets/ast-0010/holdings');
   const note = page.getByTestId('bank-note');
   await expect(note).toBeVisible();
+  const lines = page.getByTestId('invest-source');
+  await expect(lines.first()).toHaveText("Your bank's latest figure is from Aug 19, 2026");
+  await expect(lines.nth(1)).toContainText('Checked with your bank today at');
   await doc.capture(
     'bank',
-    'The value of an investment the bank sets: from your bank on a date, with a note that the bank sets this value on every sync.',
-    { focus: page.locator('section[aria-labelledby="invest-value-heading"]'), highlight: note },
+    'The value of an investment the bank sets: the day of the bank’s latest figure, when Budget Owl last checked with the bank, and a note that the bank sets this value on every sync.',
+    {
+      focus: page.locator('section[aria-labelledby="invest-value-heading"]'),
+      highlight: lines.nth(1),
+    },
   );
 });
 

@@ -18,6 +18,7 @@ import 'package:budget_owl/features/assets/domain/metal_history.dart';
 import 'package:budget_owl/features/assets/presentation/asset_text.dart';
 import 'package:budget_owl/features/assets/presentation/money_moved_section.dart';
 import 'package:budget_owl/features/assets/presentation/value_history_card.dart';
+import 'package:budget_owl/features/bank/presentation/bank_check_text.dart';
 import 'package:budget_owl/l10n/gen/app_localizations.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
@@ -151,19 +152,26 @@ String _priceSource(AppLocalizations l, String source) => switch (source) {
   _ => l.assets_invest_price_MANUAL,
 };
 
-/// Where an investment's value came from, in the household's words.
-String investmentSource(BuildContext context, Asset asset) {
+/// Where an investment's value came from, in the household's words, one fact a line: a bank's
+/// figure says its day and, apart, when the bank was last reached (#174).
+List<String> investmentSource(BuildContext context, Asset asset, DateTime now) {
   final l = context.l10n;
   if (asset.valueSource == 'BANK' && asset.valueAsOf != null) {
-    return l.assets_invest_fromBank(context.date(CalendarDate.parse(asset.valueAsOf!)));
+    return bankLines(
+      context,
+      figureDay: CalendarDate.parse(asset.valueAsOf!),
+      check: asset.bankCheck,
+      now: now,
+    );
   }
   if (asset.fromHoldings) {
     final unpriced = asset.unpricedPositions ?? 0;
-    if (unpriced == 1) return l.assets_invest_unpricedOne;
-    if (unpriced > 1) return l.assets_invest_unpriced('$unpriced');
-    return asset.value == null ? l.assets_invest_noneYet : l.assets_invest_fromHoldings;
+    if (unpriced == 1) return [l.assets_invest_unpricedOne];
+    if (unpriced > 1) return [l.assets_invest_unpriced('$unpriced')];
+    if (asset.value == null) return [l.assets_invest_noneYet];
+    return [l.assets_invest_fromHoldings];
   }
-  return asset.valueAsOf == null ? l.assets_noValue : '';
+  return [if (asset.valueAsOf == null) l.assets_noValue];
 }
 
 String _title(AppLocalizations l, Position position) =>
@@ -215,7 +223,7 @@ class _Body extends ConsumerWidget {
     final l = context.l10n;
     final text = Theme.of(context).textTheme;
     final online = canWriteNow(ref);
-    final source = investmentSource(context, asset);
+    final source = investmentSource(context, asset, ref.watch(clockProvider)());
     final prices = feed;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -229,7 +237,7 @@ class _Body extends ConsumerWidget {
               AmountText(Money.fromWire(asset.value!, asset.currency), style: text.headlineSmall)
             else
               Sentence(l.assets_noValueShort),
-            if (source.isNotEmpty) CardNote(source),
+            for (final line in source) CardNote(line),
             if (holdings.bankLinked)
               CardNote(l.assets_invest_bankNote)
             else if (asset.valuation == 'MANUAL')

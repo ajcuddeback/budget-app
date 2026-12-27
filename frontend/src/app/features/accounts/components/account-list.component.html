@@ -180,6 +180,8 @@
                 [busy]="busyId() === account.id"
                 (correctRequested)="bankCorrectionRequested.emit(account)"
               />
+            } @else if (bankInUse() && !archived()) {
+              <p class="row-bank small muted" data-testid="by-hand">{{ 'bank.byHand' | t }}</p>
             }
           </li>
         }

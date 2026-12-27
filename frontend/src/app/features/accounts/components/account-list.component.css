@@ -166,3 +166,8 @@
   color: var(--negative);
   background: var(--negative-soft);
 }
+
+/* An account no bank keeps says so, quietly, on the same line a linked one uses (#174). */
+p.row-bank {
+  margin: 0;
+}

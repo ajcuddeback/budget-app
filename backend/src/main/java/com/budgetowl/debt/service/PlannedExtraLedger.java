@@ -1,6 +1,7 @@
 package com.budgetowl.debt.service;
 
 import com.budgetowl.debt.domain.DebtPlannedExtra;
+import com.budgetowl.debt.persistence.CardPaymentExtraRepository;
 import com.budgetowl.debt.persistence.DebtPaymentRepository;
 import com.budgetowl.debt.persistence.DebtPlannedExtraRepository;
 import com.budgetowl.debt.persistence.DebtPlannedPart;
@@ -24,6 +25,11 @@ import org.springframework.transaction.annotation.Transactional;
  * can all use it without depending on one another. It takes the household the caller has already
  * resolved from the caller's verified membership; it never resolves one from a request.
  *
+ * <p>What has been paid against a row is the parts of the debt payments linked to it <b>and</b> the
+ * parts of the card payments counted toward it (V92, #172): a card the plan reads from its account
+ * has no debt payment to carry the link. Both are read here, once, so the plan, the budget, the
+ * planned-extra views and the link checks add the same two sums.
+ *
  * <p>A household with no rows costs one query: with no row there is nothing for a payment to link
  * to, so nothing else is read.
  */
@@ -32,10 +38,15 @@ public class PlannedExtraLedger {
 
     private final DebtPlannedExtraRepository extras;
     private final DebtPaymentRepository payments;
+    private final CardPaymentExtraRepository cardPayments;
 
-    public PlannedExtraLedger(DebtPlannedExtraRepository extras, DebtPaymentRepository payments) {
+    public PlannedExtraLedger(
+            DebtPlannedExtraRepository extras,
+            DebtPaymentRepository payments,
+            CardPaymentExtraRepository cardPayments) {
         this.extras = extras;
         this.payments = payments;
+        this.cardPayments = cardPayments;
     }
 
     /** The household's book as of {@code current}, the month the plan starts in. */
@@ -47,7 +58,10 @@ public class PlannedExtraLedger {
         }
         Map<UUID, BigDecimal> paid = new HashMap<>();
         for (PlannedExtraPaid row : payments.plannedExtraPaid(householdId)) {
-            paid.put(row.plannedExtraId(), row.paid());
+            paid.merge(row.plannedExtraId(), row.paid(), BigDecimal::add);
+        }
+        for (PlannedExtraPaid row : cardPayments.plannedExtraPaid(householdId)) {
+            paid.merge(row.plannedExtraId(), row.paid(), BigDecimal::add);
         }
         List<PlannedExtraBook.Row> rows = new ArrayList<>(found.size());
         for (DebtPlannedExtra extra : found) {
@@ -66,7 +80,12 @@ public class PlannedExtraLedger {
         for (DebtPlannedPart part :
                 payments.plannedPartsByDebt(
                         householdId, current.atDay(1), current.atEndOfMonth())) {
-            linked.put(part.debtId(), part.part());
+            linked.merge(part.debtId(), part.part(), BigDecimal::add);
+        }
+        for (DebtPlannedPart part :
+                cardPayments.plannedPartsByDebt(
+                        householdId, current.atDay(1), current.atEndOfMonth())) {
+            linked.merge(part.debtId(), part.part(), BigDecimal::add);
         }
         return new PlannedExtraBook(current, rows, linked);
     }

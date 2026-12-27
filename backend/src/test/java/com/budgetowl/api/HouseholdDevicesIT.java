@@ -279,6 +279,7 @@ class HouseholdDevicesIT extends ApiTestBase {
         Household household = seedHousehold();
         String phoneToken = issueToken(MEMBER_EMAIL, MEMBER_SECRET, "Grace's phone");
         String handle = handleLabelled(household.owner(), "Grace", "Grace's phone");
+        audit.list = new java.util.concurrent.CopyOnWriteArrayList<>();
         audit.start();
         auditLogger.addAppender(audit);
 
@@ -331,6 +332,7 @@ class HouseholdDevicesIT extends ApiTestBase {
         ApiClient gracesPhone = mobile(MEMBER_EMAIL, MEMBER_SECRET, "Grace's phone");
         String handle = handleLabelled(household.owner(), "Grace", "Grace's phone");
         assertThat(gracesPhone.post("/api/auth/logout", null).status()).isEqualTo(204);
+        audit.list = new java.util.concurrent.CopyOnWriteArrayList<>();
         audit.start();
         auditLogger.addAppender(audit);
 
@@ -354,6 +356,7 @@ class HouseholdDevicesIT extends ApiTestBase {
                  WHERE id = ?
                 """,
                 UUID.fromString(handle.substring(2)));
+        audit.list = new java.util.concurrent.CopyOnWriteArrayList<>();
         audit.start();
         auditLogger.addAppender(audit);
 
@@ -379,6 +382,7 @@ class HouseholdDevicesIT extends ApiTestBase {
         Household household = seedHousehold();
         mobile(MEMBER_EMAIL, MEMBER_SECRET, "Grace's phone");
         String handle = handleLabelled(household.owner(), "Grace", "Grace's phone");
+        deviceLog.list = new java.util.concurrent.CopyOnWriteArrayList<>();
         deviceLog.start();
         deviceLogger.addAppender(deviceLog);
 

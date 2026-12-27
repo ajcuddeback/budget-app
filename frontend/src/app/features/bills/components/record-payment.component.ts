@@ -1,3 +1,4 @@
+import { debtBoxDebt, debtBoxTicked } from '../../../core/debt-box';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -138,8 +139,8 @@ export class RecordPaymentComponent {
     return legsOf(leg(account, 'out', value.actualAmount, value.paidDate || this.today()));
   });
 
-  /** The debt this bill pays, if any: the box to also record it there shows only with one. */
-  protected readonly debtName = computed(() => this.bill().debtName ?? null);
+  /** The debt the box records against, when the server says it applies (L6); else none. */
+  protected readonly debtName = computed(() => debtBoxDebt(this.bill()));
 
   constructor() {
     this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe((value) => this.values.set(value));
@@ -161,7 +162,7 @@ export class RecordPaymentComponent {
           : occurrence?.transactionId
             ? ''
             : this.defaultAccountId(),
-        recordDebt: !this.bill().existingPayment,
+        recordDebt: debtBoxTicked(true, this.bill().existingPayment),
       });
       this.syncDebtBox();
     });
@@ -192,7 +193,7 @@ export class RecordPaymentComponent {
       box.disable({ emitEvent: false });
     } else if (box.disabled) {
       box.enable({ emitEvent: false });
-      box.setValue(!this.bill().existingPayment, { emitEvent: false });
+      box.setValue(debtBoxTicked(true, this.bill().existingPayment), { emitEvent: false });
     }
   }
 

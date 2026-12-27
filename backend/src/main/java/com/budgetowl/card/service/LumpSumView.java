@@ -25,7 +25,8 @@ public record LumpSumView(UUID groupId, Money total, List<Paid> payments) {
             Money amount,
             UUID debtPaymentId,
             String debtNotUpdated,
-            BillService.AutoPaid billPaid) {
+            BillService.AutoPaid billPaid,
+            CardPaymentExtras.Counted counted) {
 
         @Override
         public String toString() {

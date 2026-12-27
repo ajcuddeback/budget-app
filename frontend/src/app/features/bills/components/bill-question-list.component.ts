@@ -2,7 +2,14 @@ import { ChangeDetectionStrategy, Component, inject, input, output, signal } fro
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { InboxAction, InboxItemComponent } from '../../../shared/components/inbox-item.component';
-import { AskChoice, BillAsk } from '../data/statement-names';
+import {
+  AskChoice,
+  BillAsk,
+  CardExtraAsk,
+  CardPaymentAsk,
+  ClaimAsk,
+  HeldAsk,
+} from '../data/statement-names';
 
 export interface BillAnswer {
   ask: BillAsk;
@@ -15,6 +22,30 @@ export interface BillAnswer {
   countExtra?: boolean;
 }
 
+/** The answer to a card payment's "Count the extra?" (#172). */
+export interface CardExtraAnswer {
+  ask: CardExtraAsk;
+  count: boolean;
+}
+
+/** The answer to "Was your payment on the 3rd the 19th's?" (#176). */
+export interface ClaimAnswer {
+  ask: ClaimAsk;
+  same: boolean;
+}
+
+/** The answer to "Your bank paid … Record it on {debt}?" (#176): Yes records it, No leaves it. */
+export interface HeldAnswer {
+  ask: HeldAsk;
+  record: boolean;
+}
+
+/** The answer to "Was this a payment to {card}?" (#176): the card it paid, or null for No. */
+export interface CardPaymentAnswer {
+  ask: CardPaymentAsk;
+  cardId: string | null;
+}
+
 /**
  * The bill questions in the one Needs you list (#163, ADR-0083): a row whose statement name
  * matched, but whose amount, date or bill was not certain. Each is one shared inbox item
@@ -25,6 +56,14 @@ export interface BillAnswer {
  * A debt's bill paid above its range, in a month with a planned extra left, asks instead "Count the
  * extra $X toward December's planned extra?" (#170): Yes and No, with Not this bill one tap further
  * in, so the item still has two answers.
+ *
+ * A card payment that landed any other way than Pay a card, on a card whose debt has a planned extra
+ * open that month, asks the same question in the same list (#172): *Yes, count it* and *No*. A
+ * planning figure; nothing moves either way.
+ *
+ * A bank row that reads as a card payment for a card kept by hand asks "Was this a payment to
+ * {card}?" (#176, G11): Yes records it as Pay a card would, with the bank's row as the money that
+ * left; with several such cards, Yes shows them to choose from. No stops asking.
  */
 @Component({
   selector: 'app-bill-question-list',
@@ -71,6 +110,65 @@ export interface BillAnswer {
           }
         </li>
       }
+      @for (ask of cardAsks(); track ask.transferGroupId) {
+        <li
+          app-inbox-item
+          [title]="cardTitle(ask)"
+          [detail]="cardDetail(ask)"
+          [actions]="cardActions()"
+          [canAnswer]="canAnswer()"
+          [busy]="busyId() !== null"
+          (acted)="cardAnswered.emit({ ask, count: $event === 'count' })"
+        ></li>
+      }
+      @for (ask of claimAsks(); track ask.occurrenceId) {
+        <li
+          app-inbox-item
+          [title]="claimTitle(ask)"
+          [detail]="claimDetail(ask)"
+          [actions]="claimActions()"
+          [canAnswer]="canAnswer()"
+          [busy]="busyId() !== null"
+          (acted)="claimAnswered.emit({ ask, same: $event === 'same' })"
+        ></li>
+      }
+      @for (ask of heldAsks(); track ask.occurrenceId) {
+        <li
+          app-inbox-item
+          [title]="heldTitle(ask)"
+          [detail]="heldDetail(ask)"
+          [actions]="heldActions()"
+          [canAnswer]="canAnswer()"
+          [busy]="busyId() !== null"
+          (acted)="heldAnswered.emit({ ask, record: $event === 'record' })"
+        ></li>
+      }
+      @for (ask of cardPaymentAsks(); track ask.transactionId) {
+        <li
+          app-inbox-item
+          [title]="cardPaymentTitle(ask)"
+          [detail]="cardPaymentDetail(ask)"
+          [actions]="cardPaymentActions(ask)"
+          [canAnswer]="canAnswer()"
+          [busy]="busyId() !== null"
+          (acted)="onCardPayment(ask, $event)"
+        >
+          @if (open() === ask.transactionId && canAnswer()) {
+            <div class="cluster" role="group" [attr.aria-label]="'billMatch.cardPayment.which' | t">
+              @for (card of ask.cards; track card.cardId) {
+                <button
+                  type="button"
+                  class="btn btn-secondary btn-small"
+                  [disabled]="busyId() !== null"
+                  (click)="cardPaymentAnswered.emit({ ask, cardId: card.cardId })"
+                >
+                  {{ card.cardName }}
+                </button>
+              }
+            </div>
+          }
+        </li>
+      }
     </ul>
   `,
   styles: `
@@ -90,14 +188,139 @@ export class BillQuestionListComponent {
   private readonly i18n = inject(I18nService);
 
   readonly asks = input.required<readonly BillAsk[]>();
+  /** Card payments asked about (#172); none from a server a release behind. */
+  readonly cardAsks = input<readonly CardExtraAsk[]>([]);
+  /** "Was this a payment to {card}?" (#176); none from a server a release behind. */
+  readonly cardPaymentAsks = input<readonly CardPaymentAsk[]>([]);
+  /** "Was your payment on the 3rd the 19th's?" (#176); none from a server a release behind. */
+  readonly claimAsks = input<readonly ClaimAsk[]>([]);
+  /** "Your bank paid … Record it on {debt}?" (#176); none from a server a release behind. */
+  readonly heldAsks = input<readonly HeldAsk[]>([]);
   readonly currency = input.required<string>();
   readonly canAnswer = input(false);
   readonly busyId = input<string | null>(null);
 
   readonly answered = output<BillAnswer>();
+  readonly cardAnswered = output<CardExtraAnswer>();
+  readonly cardPaymentAnswered = output<CardPaymentAnswer>();
+  readonly claimAnswered = output<ClaimAnswer>();
+  readonly heldAnswered = output<HeldAnswer>();
 
   /** The question whose bills are showing (several bills share the name). */
   protected readonly open = signal<string | null>(null);
+
+  /** Yes counts the extra toward the planned extra; No stops asking. */
+  protected cardActions(): readonly InboxAction[] {
+    return [
+      { id: 'count', label: this.i18n.t('billMatch.action.countExtra'), primary: true },
+      { id: 'no', label: this.i18n.t('billMatch.action.dontCountCard') },
+    ];
+  }
+
+  protected cardTitle(ask: CardExtraAsk): string {
+    return this.i18n.t('billMatch.ask.countExtra', {
+      amount: this.i18n.formatMoney(ask.countExtra.amount, ask.currency),
+      month: this.i18n.formatMonth(ask.countExtra.month),
+    });
+  }
+
+  protected cardDetail(ask: CardExtraAsk): string {
+    return this.i18n.t('billMatch.ask.cardExtra', {
+      card: ask.cardName,
+      amount: this.i18n.formatMoney(ask.amount, ask.currency),
+      account: ask.fromAccountName,
+      date: this.i18n.formatDate(ask.date),
+    });
+  }
+
+  protected claimTitle(ask: ClaimAsk): string {
+    return this.i18n.t('billMatch.claim.title', {
+      amount: this.i18n.formatMoney(ask.paymentAmount, ask.currency),
+      date: this.i18n.formatDate(ask.paymentDate),
+      due: this.i18n.formatDate(ask.dueDate),
+      debt: ask.debtName,
+    });
+  }
+
+  protected claimDetail(ask: ClaimAsk): string {
+    return this.i18n.t('billMatch.claim.detail', {
+      bill: ask.billName,
+      amount: this.i18n.formatMoney(ask.rowAmount, ask.currency),
+      date: this.i18n.formatDate(ask.rowDate),
+    });
+  }
+
+  /** Yes: it was this date's, nothing new is logged. No: the bank's payment is logged too. */
+  protected claimActions(): readonly InboxAction[] {
+    return [
+      { id: 'same', label: this.i18n.t('billMatch.claim.same'), primary: true },
+      { id: 'another', label: this.i18n.t('billMatch.claim.another') },
+    ];
+  }
+
+  protected heldTitle(ask: HeldAsk): string {
+    return this.i18n.t('billMatch.held.title', {
+      bill: ask.billName,
+      amount: this.i18n.formatMoney(ask.rowAmount, ask.currency),
+      date: this.i18n.formatDate(ask.rowDate),
+      debt: ask.debtName,
+    });
+  }
+
+  protected heldDetail(ask: HeldAsk): string {
+    return this.i18n.t('billMatch.held.detail', { debt: ask.debtName });
+  }
+
+  /** Yes: the bank's payment is recorded on the debt. No: nothing is, and it is not asked again. */
+  protected heldActions(): readonly InboxAction[] {
+    return [
+      { id: 'record', label: this.i18n.t('billMatch.held.record'), primary: true },
+      { id: 'leave', label: this.i18n.t('billMatch.held.leave') },
+    ];
+  }
+
+  /** One card: "Was this a payment to Amex?". Several: "Was this a card payment?". */
+  protected cardPaymentTitle(ask: CardPaymentAsk): string {
+    return ask.cards.length === 1
+      ? this.i18n.t('billMatch.cardPayment.titleOne', { card: ask.cards[0].cardName })
+      : this.i18n.t('billMatch.cardPayment.titleMany');
+  }
+
+  protected cardPaymentDetail(ask: CardPaymentAsk): string {
+    return this.i18n.t('billMatch.cardPayment.detail', {
+      payee: ask.payeeName,
+      amount: this.i18n.formatMoney(ask.amount, ask.currency),
+      account: ask.accountName,
+      date: this.i18n.formatDate(ask.date),
+    });
+  }
+
+  /** Yes (it paid the card; which one, when there are several) and No. */
+  protected cardPaymentActions(ask: CardPaymentAsk): readonly InboxAction[] {
+    return [
+      {
+        id: 'yes',
+        label:
+          ask.cards.length === 1
+            ? this.i18n.t('billMatch.cardPayment.yesOne', { card: ask.cards[0].cardName })
+            : this.i18n.t('billMatch.cardPayment.yesMany'),
+        primary: true,
+      },
+      { id: 'no', label: this.i18n.t('billMatch.cardPayment.no') },
+    ];
+  }
+
+  protected onCardPayment(ask: CardPaymentAsk, action: string): void {
+    if (action === 'no') {
+      this.cardPaymentAnswered.emit({ ask, cardId: null });
+      return;
+    }
+    if (ask.cards.length === 1) {
+      this.cardPaymentAnswered.emit({ ask, cardId: ask.cards[0].cardId });
+      return;
+    }
+    this.open.set(this.open() === ask.transactionId ? null : ask.transactionId);
+  }
 
   /** Mark paid (when there is a bill with a date to link) and Not this bill: two at most. */
   protected actionsFor(ask: BillAsk): readonly InboxAction[] {

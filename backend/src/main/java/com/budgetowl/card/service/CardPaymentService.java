@@ -92,7 +92,10 @@ public class CardPaymentService {
      * @throws ConflictException {@code account-archived}
      * @throws InvalidRequestException {@code validation-failed} naming the field, with reason
      *     {@code card-count} (none, or more than five), {@code duplicate-card}, {@code not-a-card},
-     *     {@code source-is-card}, {@code same-account} or {@code currency-mismatch}
+     *     {@code source-is-card}, {@code same-account} or {@code currency-mismatch}; a card's
+     *     planned extra fields that disagree ({@code part-without-planned-extra}, {@code
+     *     count-extra-contradicts}); {@code planned-extra-link-invalid} (#172) for a count the
+     *     planned extra refuses, which writes nothing
      */
     @Transactional
     public LumpSumView pay(UUID actorId, NewLumpSum requested) {
@@ -108,6 +111,7 @@ public class CardPaymentService {
             if (line.accountId() == null || !ids.add(line.accountId())) {
                 throw invalid("cards", "duplicate-card", "a card is paid once in a lump sum");
             }
+            requireWholeLink(line);
         }
 
         // Every id through the household first: another household's, or none, is a 404 before
@@ -230,7 +234,18 @@ public class CardPaymentService {
         }
 
         rows.requireAllUsed();
-        List<CardPaymentEffects.Effects> done = effects.apply(actorId, householdId, paid);
+        Map<UUID, CardPaymentExtras.Requested> requestedExtras = new HashMap<>();
+        for (int i = 0; i < lines.size(); i++) {
+            NewLumpSum.Line line = lines.get(i);
+            if (line.plannedExtraId() != null || line.countExtra() != null) {
+                requestedExtras.put(
+                        paid.get(i).transferGroupId(),
+                        new CardPaymentExtras.Requested(
+                                line.plannedExtraId(), line.plannedExtraPart(), line.countExtra()));
+            }
+        }
+        List<CardPaymentEffects.Effects> done =
+                effects.apply(actorId, householdId, paid, requestedExtras);
         List<LumpSumView.Paid> views = new ArrayList<>(lines.size());
         for (int i = 0; i < lines.size(); i++) {
             CardPaymentEffects.Paid each = paid.get(i);
@@ -242,7 +257,8 @@ public class CardPaymentService {
                             each.amount(),
                             result.debtPaymentId(),
                             result.debtNotUpdated(),
-                            result.billPaid()));
+                            result.billPaid(),
+                            result.counted()));
         }
         log.info(
                 "cards paid householdId={} groupId={} cards={} fromAccountId={} byUserId={}",
@@ -267,10 +283,36 @@ public class CardPaymentService {
                             amounts.get(i),
                             each.debtPaymentId(),
                             null,
-                            each.bill()));
+                            each.bill(),
+                            null));
         }
         return new LumpSumView(
                 made.getFirst().cardLeg().cardPaymentGroupId().orElse(null), total, views);
+    }
+
+    /**
+     * A card's planned extra fields say one thing (#172): a part needs the planned extra it counts
+     * toward, and {@code countExtra} agrees with whether one is named.
+     */
+    private static void requireWholeLink(NewLumpSum.Line line) {
+        if (line.plannedExtraPart() != null && line.plannedExtraId() == null) {
+            throw invalid(
+                    "plannedExtraId",
+                    "part-without-planned-extra",
+                    "a planned extra part needs the planned extra it counts toward");
+        }
+        if (Boolean.TRUE.equals(line.countExtra()) && line.plannedExtraId() == null) {
+            throw invalid(
+                    "plannedExtraId",
+                    "part-without-planned-extra",
+                    "counting toward a planned extra needs the planned extra");
+        }
+        if (Boolean.FALSE.equals(line.countExtra()) && line.plannedExtraId() != null) {
+            throw invalid(
+                    "countExtra",
+                    "count-extra-contradicts",
+                    "a payment that does not count names no planned extra");
+        }
     }
 
     private static void requireOpen(Account account) {

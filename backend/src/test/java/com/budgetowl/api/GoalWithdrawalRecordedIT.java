@@ -29,6 +29,9 @@ import tools.jackson.databind.json.JsonMapper;
  * transaction for a goal kept in none, nothing more for the goal's own account.
  */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
+@CoversMoneyWrites(
+        value = {"GoalService#removeContribution"},
+        writers = {com.budgetowl.goal.service.GoalService.class})
 class GoalWithdrawalRecordedIT extends ImportApiTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();

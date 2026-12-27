@@ -107,6 +107,242 @@ void main() {
     });
   });
 
+  testWidgets('a card payment is asked about in the same Needs you, Yes or No (#172)', (
+    tester,
+  ) async {
+    final shape = MatchShape(inbox(marked: false, asked: false, card: true));
+    final server = FixtureServer.load('check-in', state: 'prepaid')..intercept = shape.call;
+    final phone = TestPhone(server: server)..signedIn('owner');
+    await pumpApp(tester, phone);
+    await openTab(tester, 'More');
+    await tapVisible(tester, find.text('Check-in'));
+    await revealIn(
+      tester,
+      find.text(r"Count the extra $1,350.00 toward August 2026's planned extra?"),
+    );
+    expect(
+      find.text(r'Travel Card: $1,400.00 from Everyday Checking on Aug 12, 2026.'),
+      findsOneWidget,
+    );
+    expect(find.text('No'), findsOneWidget);
+    await tapVisible(tester, find.text('Yes, count it'));
+    expect(shape.writes.single.$1, 'POST /api/card-payments/tg-visa/count-extra');
+    expect(shape.writes.single.$2, {
+      'count': true,
+      'plannedExtraId': 'pex-7',
+      'amount': '1350.0000',
+    });
+  });
+
+  testWidgets('a viewer reads the card question and has no answers (#172)', (tester) async {
+    final shape = MatchShape(inbox(marked: false, asked: false, card: true));
+    final server = FixtureServer.load('check-in', state: 'viewer-draft')..intercept = shape.call;
+    final phone = TestPhone(server: server)..signedIn('viewer');
+    await pumpApp(tester, phone);
+    await openTab(tester, 'More');
+    await tapVisible(tester, find.text('Check-in'));
+    await revealIn(
+      tester,
+      find.text(r"Count the extra $1,350.00 toward August 2026's planned extra?"),
+    );
+    expect(find.text('Yes, count it'), findsNothing);
+  });
+
+  test('an inbox from a server a release behind has no card questions (#172)', () {
+    final read = BillMatchInbox.fromJson(inbox());
+    expect(read.cardExtras, isEmpty);
+    expect(read.waiting, 1);
+    final withCard = BillMatchInbox.fromJson(inbox(card: true));
+    expect(withCard.cardExtras.single.transferGroupId, 'tg-visa');
+    expect(withCard.waiting, 2);
+  });
+
+  testWidgets('a payment to a card kept by hand is asked about, and Yes pays it (#176)', (
+    tester,
+  ) async {
+    final shape = MatchShape(inbox(marked: false, asked: false, cardPayment: true));
+    final server = FixtureServer.load('check-in', state: 'prepaid')..intercept = shape.call;
+    final phone = TestPhone(server: server)..signedIn('owner');
+    await pumpApp(tester, phone);
+    await openTab(tester, 'More');
+    await tapVisible(tester, find.text('Check-in'));
+    await revealIn(tester, find.text('Was this a payment to Capital One?'));
+    expect(
+      find.text(r'CAPITAL ONE ONLINE PMT: $900.00 from Everyday Checking on Aug 12, 2026.'),
+      findsOneWidget,
+    );
+    expect(find.text('No'), findsOneWidget);
+    await tapVisible(tester, find.text('Yes, it paid Capital One'));
+    expect(shape.writes.single.$1, 'POST /api/card-payments/from-row/t-cap1');
+    expect(shape.writes.single.$2, {'cardId': 'acc-cap1'});
+  });
+
+  testWidgets('No says the row is not a card payment (#176)', (tester) async {
+    final shape = MatchShape(inbox(marked: false, asked: false, cardPayment: true));
+    final server = FixtureServer.load('check-in', state: 'prepaid')..intercept = shape.call;
+    final phone = TestPhone(server: server)..signedIn('owner');
+    await pumpApp(tester, phone);
+    await openTab(tester, 'More');
+    await tapVisible(tester, find.text('Check-in'));
+    await revealIn(tester, find.text('Was this a payment to Capital One?'));
+    await tapVisible(tester, find.text('No'));
+    expect(shape.writes.single.$1, 'POST /api/card-payments/from-row/t-cap1/not-a-card-payment');
+  });
+
+  testWidgets('an early payment is asked about, and Yes names it (#176)', (tester) async {
+    final shape = MatchShape(inbox(marked: false, asked: false, claim: true));
+    final server = FixtureServer.load('check-in', state: 'prepaid')..intercept = shape.call;
+    final phone = TestPhone(server: server)..signedIn('owner');
+    await pumpApp(tester, phone);
+    await openTab(tester, 'More');
+    await tapVisible(tester, find.text('Check-in'));
+    await revealIn(
+      tester,
+      find.text(
+        r'Was your $1,800.00 payment on Aug 3, 2026 the Aug 19, 2026 payment for Mortgage?',
+      ),
+    );
+    expect(find.text('No, this is another one'), findsOneWidget);
+    await tapVisible(tester, find.text('Yes, that was it'));
+    expect(shape.writes.single.$1, 'POST /api/bill-matches/claims/occ-1/yes');
+    expect(shape.writes.single.$2, {'paymentId': 'pay-1'});
+  });
+
+  testWidgets('Yes to a card says what it recorded, and Undo deletes that payment (#176)', (
+    tester,
+  ) async {
+    final shape = MatchShape(inbox(marked: false, asked: false, cardPayment: true));
+    final server = FixtureServer.load('check-in', state: 'prepaid')..intercept = shape.call;
+    final phone = TestPhone(server: server)..signedIn('owner');
+    await pumpApp(tester, phone);
+    await openTab(tester, 'More');
+    await tapVisible(tester, find.text('Check-in'));
+    await revealIn(tester, find.text('Was this a payment to Capital One?'));
+    await tapVisible(tester, find.text('Yes, it paid Capital One'));
+    await revealIn(tester, find.text('Recorded as a payment to Capital One.'));
+    await tapVisible(tester, find.widgetWithText(TextButton, 'Undo'));
+    expect(shape.writes.last.$1, 'DELETE /api/transfers/tg-cap1');
+    await revealIn(tester, find.text('Undone.'));
+    expect(find.widgetWithText(TextButton, 'Undo'), findsNothing);
+  });
+
+  testWidgets('Yes to an early payment says which date, and Undo takes back the claim (#176)', (
+    tester,
+  ) async {
+    final shape = MatchShape(inbox(marked: false, asked: false, claim: true));
+    final server = FixtureServer.load('check-in', state: 'prepaid')..intercept = shape.call;
+    final phone = TestPhone(server: server)..signedIn('owner');
+    await pumpApp(tester, phone);
+    await openTab(tester, 'More');
+    await tapVisible(tester, find.text('Check-in'));
+    await tapVisible(tester, find.text('Yes, that was it'));
+    await revealIn(tester, find.text('Counted as the Aug 19, 2026 payment.'));
+    await tapVisible(tester, find.widgetWithText(TextButton, 'Undo'));
+    expect(shape.writes.last.$1, 'DELETE /api/debts/deb-0002/payments/pay-1/claim');
+  });
+
+  testWidgets('No says nothing more and offers no Undo (#176)', (tester) async {
+    final shape = MatchShape(inbox(marked: false, asked: false, claim: true));
+    final server = FixtureServer.load('check-in', state: 'prepaid')..intercept = shape.call;
+    final phone = TestPhone(server: server)..signedIn('owner');
+    await pumpApp(tester, phone);
+    await openTab(tester, 'More');
+    await tapVisible(tester, find.text('Check-in'));
+    await tapVisible(tester, find.text('No, this is another one'));
+    expect(find.textContaining('Counted as'), findsNothing);
+    expect(find.widgetWithText(TextButton, 'Undo'), findsNothing);
+  });
+
+  testWidgets('a held bank payment is asked about, and Yes records it (#176)', (tester) async {
+    final shape = MatchShape(inbox(marked: false, asked: false, held: true));
+    final server = FixtureServer.load('check-in', state: 'prepaid')..intercept = shape.call;
+    final phone = TestPhone(server: server)..signedIn('owner');
+    await pumpApp(tester, phone);
+    await openTab(tester, 'More');
+    await tapVisible(tester, find.text('Check-in'));
+    await revealIn(
+      tester,
+      find.text(r'Your bank paid Mortgage $1,800.00 on Aug 19, 2026. Record it on Home loan?'),
+    );
+    expect(
+      find.text("Recording it pays Home loan down. Your accounts don't change."),
+      findsOneWidget,
+    );
+    expect(find.text('No, leave the debt as is'), findsOneWidget);
+    await tapVisible(tester, find.text('Yes, record it'));
+    expect(shape.writes.single.$1, 'POST /api/bill-matches/held/occ-2/record');
+  });
+
+  testWidgets('Yes to the held question says where, and Undo deletes that payment (#176)', (
+    tester,
+  ) async {
+    final shape = MatchShape(inbox(marked: false, asked: false, held: true));
+    final server = FixtureServer.load('check-in', state: 'prepaid')..intercept = shape.call;
+    final phone = TestPhone(server: server)..signedIn('owner');
+    await pumpApp(tester, phone);
+    await openTab(tester, 'More');
+    await tapVisible(tester, find.text('Check-in'));
+    await tapVisible(tester, find.text('Yes, record it'));
+    await revealIn(tester, find.text('Recorded on Home loan.'));
+    await tapVisible(tester, find.widgetWithText(TextButton, 'Undo'));
+    expect(shape.writes.last.$1, 'DELETE /api/debts/deb-0002/payments/pay-held');
+    await revealIn(tester, find.text("Undone. Budget Owl won't ask about this payment again."));
+    expect(find.widgetWithText(TextButton, 'Undo'), findsNothing);
+  });
+
+  testWidgets('No to the held question says it was left, with no Undo (#176)', (tester) async {
+    final shape = MatchShape(inbox(marked: false, asked: false, held: true));
+    final server = FixtureServer.load('check-in', state: 'prepaid')..intercept = shape.call;
+    final phone = TestPhone(server: server)..signedIn('owner');
+    await pumpApp(tester, phone);
+    await openTab(tester, 'More');
+    await tapVisible(tester, find.text('Check-in'));
+    await tapVisible(tester, find.text('No, leave the debt as is'));
+    await revealIn(tester, find.text('Left as it is.'));
+    expect(find.widgetWithText(TextButton, 'Undo'), findsNothing);
+  });
+
+  testWidgets('No leaves the debt as it is (#176)', (tester) async {
+    final shape = MatchShape(inbox(marked: false, asked: false, held: true));
+    final server = FixtureServer.load('check-in', state: 'prepaid')..intercept = shape.call;
+    final phone = TestPhone(server: server)..signedIn('owner');
+    await pumpApp(tester, phone);
+    await openTab(tester, 'More');
+    await tapVisible(tester, find.text('Check-in'));
+    await revealIn(tester, find.text('No, leave the debt as is'));
+    await tapVisible(tester, find.text('No, leave the debt as is'));
+    expect(shape.writes.single.$1, 'POST /api/bill-matches/held/occ-2/leave');
+  });
+
+  testWidgets('a viewer reads the held question and cannot answer it (#176)', (tester) async {
+    final shape = MatchShape(inbox(marked: false, asked: false, held: true));
+    final server = FixtureServer.load('check-in', state: 'viewer-draft')..intercept = shape.call;
+    final phone = TestPhone(server: server)..signedIn('viewer');
+    await pumpApp(tester, phone);
+    await openTab(tester, 'More');
+    await tapVisible(tester, find.text('Check-in'));
+    await revealIn(
+      tester,
+      find.text(r'Your bank paid Mortgage $1,800.00 on Aug 19, 2026. Record it on Home loan?'),
+    );
+    expect(find.text('Yes, record it'), findsNothing);
+    expect(shape.writes, isEmpty);
+  });
+
+  test('an inbox counts the held questions, and an older one has none (#176)', () {
+    expect(BillMatchInbox.fromJson(inbox()).heldAsks, isEmpty);
+    final read = BillMatchInbox.fromJson(inbox(held: true));
+    expect(read.heldAsks.single.debtName, 'Home loan');
+    expect(read.waiting, 2);
+  });
+
+  test('an inbox counts the card payment questions, and an older one has none (#176)', () {
+    expect(BillMatchInbox.fromJson(inbox()).cardPaymentAsks, isEmpty);
+    final read = BillMatchInbox.fromJson(inbox(cardPayment: true));
+    expect(read.cardPaymentAsks.single.cards.single.name, 'Capital One');
+    expect(read.waiting, 2);
+  });
+
   testWidgets('No marks it paid without the extra (#170)', (tester) async {
     final shape = MatchShape(inbox(marked: false, countExtra: true));
     final server = FixtureServer.load('check-in', state: 'prepaid')..intercept = shape.call;

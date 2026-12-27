@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.budgetowl.api.ApiClient;
 import com.budgetowl.api.ApiResponse;
+import com.budgetowl.api.CoversMoneyWrites;
 import com.budgetowl.bank.persistence.BankFeedStore;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -20,6 +21,9 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /** The findings of the Phase B security review, each held by a test. */
+@CoversMoneyWrites(
+        value = {"BankMatchService#answer"},
+        writers = {com.budgetowl.bank.service.BankMatchService.class})
 class BankReviewIT extends BankTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();

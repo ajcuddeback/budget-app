@@ -20,6 +20,9 @@ import tools.jackson.databind.json.JsonMapper;
  * 10th, 17th and 24th.
  */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
+@CoversMoneyWrites(
+        value = {"IncomeService#undo"},
+        writers = {com.budgetowl.income.service.IncomeService.class})
 class IncomePaycheckIT extends ApiTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();

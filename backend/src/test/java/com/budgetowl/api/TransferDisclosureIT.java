@@ -154,6 +154,7 @@ class TransferDisclosureIT extends ApiTestBase {
     }
 
     private void captureLogs(Level level) {
+        captured.list = new java.util.concurrent.CopyOnWriteArrayList<>();
         captured.start();
         root.setLevel(level);
         root.addAppender(captured);

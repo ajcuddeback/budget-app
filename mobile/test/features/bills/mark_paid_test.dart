@@ -4,10 +4,25 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../goldens/plans_golden_helpers.dart' show below;
 import '../../support/bank_row_shape.dart';
+import '../../support/card_bill_shape.dart';
 import '../../support/fixture_server.dart';
 import '../../support/harness.dart';
 import '../../support/plan_link_shape.dart';
 import '../plans_harness.dart';
+
+/// A fixture bill made into one that pays the debt "Car loan". The recording's bills pay no debt,
+/// so they carry `debtPrompt: false`; a server naming a debt says whether its box applies (#176,
+/// L6), so the bill says [prompt] with it. Null is a server a release behind, which sends no
+/// `debtPrompt` at all.
+Map<String, Object?> carLoanBill(Map<String, Object?> bill, {required bool? prompt}) {
+  final debtBill = {...bill, 'debtId': 'deb-1', 'debtName': 'Car loan'};
+  if (prompt == null) {
+    debtBill.remove('debtPrompt');
+  } else {
+    debtBill['debtPrompt'] = prompt;
+  }
+  return debtBill;
+}
 
 /// Marking paid on Budget always records or links (#115): *Paid from…* records a transaction,
 /// *Use a transaction already recorded* links one, and no bare tick is ever sent. A paycheck
@@ -57,6 +72,28 @@ void main() {
   };
 
   group('Mark paid', () {
+    // #176, G3: the server refuses to record this bill's payment from an account (pay-the-card).
+    testWidgets('on a bill a card pays, names the card and offers Pay a card, recording nothing', (
+      tester,
+    ) async {
+      final s = shape();
+      await bills(tester, s, prepare: cardHeldBill);
+
+      await markPaid(tester, 'Electricity');
+      expect(find.text(l.bills_markPaid_paysCard('Travel Card')), findsOneWidget);
+      expect(find.text(l.bills_paidFrom), findsNothing);
+      expect(find.widgetWithText(FilledButton, l.bills_recordIt), findsNothing);
+      expect(find.widgetWithText(FilledButton, l.cardPay_action), findsOneWidget);
+      // Linking a transaction already recorded still marks it paid without recording money.
+      expect(find.widgetWithText(OutlinedButton, l.bills_useTransaction), findsOneWidget);
+      expect(s.puts, isEmpty);
+
+      // Pay a card opens on that card.
+      await tapVisible(tester, find.widgetWithText(FilledButton, l.cardPay_action));
+      expect(find.text(l.cardPay_title), findsWidgets);
+      expect(find.textContaining('Travel Card'), findsWidgets);
+    });
+
     testWidgets('with no account to record from, asks how: Paid from… records it', (tester) async {
       final s = shape();
       await bills(tester, s);
@@ -466,7 +503,7 @@ void main() {
             ...body,
             'content': [
               for (final bill in body['content']! as List<Object?>)
-                {...bill! as Map<String, Object?>, 'debtId': 'deb-1', 'debtName': 'Car loan'},
+                carLoanBill(bill! as Map<String, Object?>, prompt: true),
             ],
           };
         },
@@ -483,6 +520,35 @@ void main() {
         'recordDebtPayment': true,
       });
       expect(find.text(l.planLink_doneBillDebt), findsOneWidget);
+    });
+
+    testWidgets('a debt held at a card is not asked about: Pay a card pays it (#176, L6)', (
+      tester,
+    ) async {
+      final s = shape(rows: [metroPower()])..pickerExtra = {'debtPrompt': false};
+      await bills(
+        tester,
+        s,
+        prepare: (server) {
+          debtsWithoutACard(server);
+          server.transform = (path, body) {
+            if (path != '/api/bills' || body is! Map<String, Object?>) return null;
+            return {
+              ...body,
+              'content': [
+                for (final bill in body['content']! as List<Object?>)
+                  carLoanBill(bill! as Map<String, Object?>, prompt: false),
+              ],
+            };
+          };
+        },
+      );
+
+      await markPaid(tester, 'Electricity');
+      expect(find.text(l.bills_markPaid_recordDebt('Car loan')), findsNothing);
+      await tapVisible(tester, find.widgetWithText(FilledButton, l.bills_markPaid));
+
+      expect(s.puts.single, isNot(contains('recordDebtPayment')));
     });
   });
 
@@ -527,7 +593,7 @@ void main() {
             ...body,
             'content': [
               for (final bill in body['content']! as List<Object?>)
-                {...bill! as Map<String, Object?>, 'debtId': 'deb-1', 'debtName': 'Car loan'},
+                carLoanBill(bill! as Map<String, Object?>, prompt: picker['debtPrompt'] as bool?),
             ],
           };
         },

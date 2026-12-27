@@ -37,9 +37,11 @@ On **Banks**, the connection lists the loan with what you owe at the bank, and t
 
 ![The connection lists Car loan as a loan from the bank, with what is owed at the bank.](../images/track-a-loan-from-your-bank--connection.png)
 
-On the debt's page in **Debt plan**, the balance says **Updated from your bank on** and the date.
+On the debt's page in **Debt plan**, the balance says when Budget Owl last checked with your bank,
+such as **Checked with your bank today at 9:15 AM**. When the bank's figure is from an earlier day,
+a line above it says which day. If Budget Owl can't reach your bank, it says so instead.
 
-![Car loan saying Updated from your bank on Aug 20, 2026.](../images/track-a-loan-from-your-bank--debt.png)
+![Car loan saying Checked with your bank today at 9:15 AM.](../images/track-a-loan-from-your-bank--debt.png)
 
 No transactions come in from the loan's account. Your payments already come in from the account
 you pay from, so bringing in the loan's side too would count them twice.
@@ -50,6 +52,13 @@ If you correct the balance yourself, the next sync replaces it with the bank's f
 
 Go to **Banks**, select **Link accounts**, and set **Use it as** to **Don't sync** for the loan. The debt stays,
 with every balance recorded so far, and you keep its balance up to date yourself from then on.
+
+## Accounts your bank can't sync
+
+Not every loan shows up in SimpleFIN. Many mortgages don't. If yours isn't offered here, keep it
+by hand: the debt, its bill and its payments still work fully, and each payment moves your
+checking account, the loan and the bill together. See
+[Keep a loan your bank can't sync](keep-a-loan-your-bank-cant-sync.md).
 
 ## Things that can go wrong
 

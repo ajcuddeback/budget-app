@@ -8,9 +8,10 @@ import 'package:budget_owl/features/accounts/data/accounts.dart';
 import 'package:budget_owl/features/accounts/presentation/correct_balance_sheet.dart';
 import 'package:budget_owl/features/bank/data/bank_repository.dart';
 import 'package:budget_owl/features/bank/domain/bank.dart';
+import 'package:budget_owl/features/bank/domain/bank_check.dart';
+import 'package:budget_owl/features/bank/presentation/bank_check_text.dart';
 import 'package:budget_owl/features/transactions/presentation/ledger_focus.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
-import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -20,8 +21,8 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// When the two differ, one line says both figures: "Bank says … · Budget Owl says …". Tapping it
 /// lists what was entered that no bank line matches yet, each opening its row in Transactions, where
-/// its usual actions are, and under them *Use the bank's balance*. When the two agree only
-/// "Synced …" shows. **Nothing is ever corrected by itself**: [onCorrect] opens Correct balance with
+/// its usual actions are, and under them *Use the bank's balance*. Then, a line each, the day of the
+/// bank's balance and when Budget Owl last reached the bank, or that it cannot now (#174). **Nothing is ever corrected by itself**: [onCorrect] opens Correct balance with
 /// the bank's figure in it.
 class BankBalanceNote extends ConsumerStatefulWidget {
   const BankBalanceNote({required this.account, this.onCorrect, super.key});
@@ -90,14 +91,17 @@ class _BankBalanceNoteState extends ConsumerState<BankBalanceNote> {
               ),
           ] else if (balance != null && bank.asOfDate != null && !comparable)
             // Only when Budget Owl's figure is not there to compare (a server a release behind):
-            // when the two agree, "Synced …" says all there is to say.
+            // when the two agree, the lines below say all there is to say.
             CardNote(l.bank_note_balance(context.money(balance), context.date(bank.asOfDate!))),
-          if (synced != null)
-            CardNote(
-              l.bank_note_synced(
-                agoText(l, ref.watch(clockProvider)(), synced, context.localeName),
-              ),
-            ),
+          // The day of the bank's balance and, apart, when the bank was last reached (#174). The
+          // day is left to the older line that already says it when the two cannot be compared.
+          for (final line in bankLines(
+            context,
+            figureDay: balance != null && comparable ? bank.asOfDate : null,
+            check: BankCheck(checkedAt: synced, failing: bank.checkFailing),
+            now: ref.watch(clockProvider)(),
+          ))
+            CardNote(line),
           if (bank.openQuestions > 0) ...[
             CardNote(l.bank_note_answerFirst),
             Align(

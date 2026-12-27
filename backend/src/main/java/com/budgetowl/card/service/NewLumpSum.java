@@ -48,8 +48,27 @@ public record NewLumpSum(
         }
     }
 
-    /** One card's share, an amount string (ADR-0006). */
-    public record Line(UUID accountId, String amount) {
+    /**
+     * One card's share, an amount string (ADR-0006), and whether it counts toward the month's
+     * planned extra (#172).
+     *
+     * @param plannedExtraId the planned extra it counts toward, or null
+     * @param plannedExtraPart how much of it counts, a decimal string; null for what is left of the
+     *     planned extra, capped at the payment
+     * @param countExtra {@code false}: the sheet offered the planned extra and the person left it
+     *     off, so Needs you never asks about this payment. Null: nothing was said, as before
+     */
+    public record Line(
+            UUID accountId,
+            String amount,
+            UUID plannedExtraId,
+            String plannedExtraPart,
+            Boolean countExtra) {
+
+        /** A share that says nothing about a planned extra. */
+        public Line(UUID accountId, String amount) {
+            this(accountId, amount, null, null, null);
+        }
 
         @Override
         public String toString() {

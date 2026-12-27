@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.budgetowl.api.ApiClient;
 import com.budgetowl.api.ApiResponse;
+import com.budgetowl.api.CoversMoneyWrites;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
@@ -27,6 +28,9 @@ import tools.jackson.databind.json.JsonMapper;
  * bank's balance as the investment's value and fills its positions from the bank's holdings, and no
  * ledger row is ever written. Against the in-process fake bridge.
  */
+@CoversMoneyWrites(
+        value = {"InvestmentBankService#recordFromSync"},
+        writers = {com.budgetowl.asset.service.InvestmentBankService.class})
 class BankInvestmentIT extends BankTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();

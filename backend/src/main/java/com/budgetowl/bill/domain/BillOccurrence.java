@@ -94,6 +94,14 @@ public class BillOccurrence implements HouseholdOwned {
     @Column(name = "card_payment_transfer_group_id")
     private UUID cardPaymentTransferGroupId;
 
+    /**
+     * An automatic mark held the debt's pay-down back for a payment logged by hand that claims this
+     * date or may (V95, #176). Needs you asks about it while no payment answers it; deleting that
+     * hand payment records the bank's. Cleared with the paid fields.
+     */
+    @Column(name = "debt_payment_held", nullable = false)
+    private boolean debtPaymentHeld;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -181,6 +189,26 @@ public class BillOccurrence implements HouseholdOwned {
         return statusSource;
     }
 
+    /** Whether an automatic mark held the debt's pay-down back for a hand payment (V95). */
+    public boolean debtPaymentHeld() {
+        return debtPaymentHeld;
+    }
+
+    /**
+     * Says whether the mark that just marked this date held the debt's pay-down back for a payment
+     * logged by hand (V95): an automatic mark, or Needs you's <i>Mark paid</i> (a {@code MANUAL}
+     * mark, the review of 993b8a2f, N3). Only a date paid with a row can be held. Cleared when a
+     * payment answering the date is logged, or the person answers that nothing is (N1).
+     */
+    public void debtPaymentHeld(boolean held) {
+        this.debtPaymentHeld =
+                held
+                        && status == OccurrenceStatus.PAID
+                        && (statusSource == StatusSource.AUTO_MATCHED
+                                || statusSource == StatusSource.MANUAL)
+                        && transactionId != null;
+    }
+
     /** The card payment that auto-matched it paid, while the status is still that match. */
     public Optional<UUID> cardPaymentTransferGroupId() {
         return Optional.ofNullable(cardPaymentTransferGroupId);
@@ -243,6 +271,8 @@ public class BillOccurrence implements HouseholdOwned {
         this.statusSource = Objects.requireNonNull(source, "statusSource");
         // Any other way of marking it paid is not the card payment's.
         this.cardPaymentTransferGroupId = null;
+        // Nor an earlier automatic mark's hold: a new mark says again (V95).
+        this.debtPaymentHeld = false;
     }
 
     /**
@@ -254,6 +284,25 @@ public class BillOccurrence implements HouseholdOwned {
         return status == OccurrenceStatus.PAID
                 && transactionId == null
                 && cardPaymentTransferGroupId == null;
+    }
+
+    /**
+     * Follows the row that pays it after the row was edited in Transactions (#176): the paid amount
+     * is the row's, and so is the paid date when it was the row's before. A date the person gave (a
+     * "Paid, no transaction" filled later) stays theirs.
+     */
+    public void followRow(
+            Money actual, LocalDate previousDate, LocalDate date, Currency baseCurrency) {
+        if (status != OccurrenceStatus.PAID || transactionId == null) {
+            throw new IllegalStateException("only a paid occurrence with a row follows it");
+        }
+        if (!actual.currency().equals(baseCurrency) || actual.isNegative()) {
+            throw new IllegalArgumentException("a paid amount is positive, in the base currency");
+        }
+        this.actualAmount = actual.amount();
+        if (previousDate.equals(paidDate)) {
+            this.paidDate = date;
+        }
     }
 
     /**
@@ -352,5 +401,6 @@ public class BillOccurrence implements HouseholdOwned {
         this.recordedTransaction = false;
         this.statusSource = StatusSource.MANUAL;
         this.cardPaymentTransferGroupId = null;
+        this.debtPaymentHeld = false;
     }
 }

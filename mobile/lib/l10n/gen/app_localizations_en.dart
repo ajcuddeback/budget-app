@@ -1569,6 +1569,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assets_index_legend => 'House price index';
 
   @override
+  String get assets_index_noAddress =>
+      'Uses your state or city’s prices. Your address isn’t needed or sent.';
+
+  @override
   String get assets_index_notYet =>
       'Your server hasn’t downloaded the index yet. Try again in a few minutes.';
 
@@ -1731,11 +1735,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String assets_invest_feedOn(String host) {
     return 'Closing prices come from $host, as your administrator allowed.';
-  }
-
-  @override
-  String assets_invest_fromBank(String date) {
-    return 'From your bank on $date. This is what it’s worth; no money moved.';
   }
 
   @override
@@ -2306,6 +2305,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assets_vehicle_condition_used => 'Used';
 
   @override
+  String get assets_vehicle_detailsLink => 'Edit car details: VIN, price paid, estimate';
+
+  @override
   String get assets_vehicle_edit => 'Edit details';
 
   @override
@@ -2396,6 +2398,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assets_vehicle_notEstimated => 'Not estimated. Its value is what you enter.';
 
   @override
+  String get assets_vehicle_prompt => 'Estimate its value from what you paid';
+
+  @override
   String get assets_vehicle_save => 'Save details';
 
   @override
@@ -2469,6 +2474,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bank_back => 'Back to bank connections';
+
+  @override
+  String get bank_byHand => 'Not connected to your bank. Add its transactions yourself.';
+
+  @override
+  String bank_check_failing(String date) {
+    return 'Couldn\'t reach your bank since $date. See Bank connections.';
+  }
+
+  @override
+  String get bank_check_failingNever => 'Couldn\'t reach your bank yet. See Bank connections.';
+
+  @override
+  String bank_check_figure(String date) {
+    return 'Your bank\'s latest figure is from $date';
+  }
+
+  @override
+  String get bank_check_never => 'Not checked with your bank yet';
+
+  @override
+  String bank_check_on(String date, String time) {
+    return 'Checked with your bank on $date at $time';
+  }
+
+  @override
+  String bank_check_today(String time) {
+    return 'Checked with your bank today at $time';
+  }
 
   @override
   String get bank_connect => 'Connect';
@@ -2747,11 +2781,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bank_lastFailure_unknown => 'Last attempt failed.';
 
   @override
-  String bank_lastSynced(String whenValue) {
-    return 'Last synced $whenValue';
-  }
-
-  @override
   String get bank_lede => 'Bring in bank transactions automatically. Read-only.';
 
   @override
@@ -2975,6 +3004,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bank_neverSynced => 'Not synced yet';
 
   @override
+  String bank_next_on(String date, String time) {
+    return 'Next check about $date at $time';
+  }
+
+  @override
+  String bank_next_today(String time) {
+    return 'Next check about $time';
+  }
+
+  @override
   String get bank_noLinks => 'No accounts linked yet.';
 
   @override
@@ -3010,15 +3049,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bank_note_correct => 'Use the bank\'s balance';
 
   @override
-  String get bank_note_neverSynced => 'Not synced yet';
-
-  @override
   String get bank_note_questions => 'Bank transactions need an answer';
-
-  @override
-  String bank_note_synced(String whenValue) {
-    return 'Synced $whenValue';
-  }
 
   @override
   String get bank_notice_accept => 'I understand';
@@ -3390,6 +3421,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get billMatch_action_dontCount => 'No, just mark paid';
 
   @override
+  String get billMatch_action_dontCountCard => 'No';
+
+  @override
   String billMatch_action_markBill(String bill) {
     return 'Mark $bill paid';
   }
@@ -3402,6 +3436,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get billMatch_add => 'Add another name';
+
+  @override
+  String get billMatch_answer_undone => 'Undone.';
+
+  @override
+  String billMatch_ask_cardExtra(String card, String amount, String account, String date) {
+    return '$card: $amount from $account on $date.';
+  }
 
   @override
   String billMatch_ask_countExtra(String amount, String month) {
@@ -3463,6 +3505,59 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String billMatch_cardPayment_detail(String payee, String amount, String account, String date) {
+    return '$payee: $amount from $account on $date.';
+  }
+
+  @override
+  String billMatch_cardPayment_done(String card) {
+    return 'Recorded as a payment to $card.';
+  }
+
+  @override
+  String get billMatch_cardPayment_no => 'No';
+
+  @override
+  String get billMatch_cardPayment_titleMany => 'Was this a card payment?';
+
+  @override
+  String billMatch_cardPayment_titleOne(String card) {
+    return 'Was this a payment to $card?';
+  }
+
+  @override
+  String get billMatch_cardPayment_which => 'Which card it paid';
+
+  @override
+  String get billMatch_cardPayment_yesMany => 'Yes, choose the card';
+
+  @override
+  String billMatch_cardPayment_yesOne(String card) {
+    return 'Yes, it paid $card';
+  }
+
+  @override
+  String get billMatch_claim_another => 'No, this is another one';
+
+  @override
+  String billMatch_claim_detail(String bill, String amount, String date) {
+    return '$bill: $amount from your bank on $date.';
+  }
+
+  @override
+  String billMatch_claim_done(String date) {
+    return 'Counted as the $date payment.';
+  }
+
+  @override
+  String get billMatch_claim_same => 'Yes, that was it';
+
+  @override
+  String billMatch_claim_title(String amount, String date, String due, String debt) {
+    return 'Was your $amount payment on $date the $due payment for $debt?';
+  }
+
+  @override
   String get billMatch_field_hint =>
       'When a bank row has this name and the amount fits, the bill is marked paid.';
 
@@ -3480,6 +3575,33 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get billMatch_field_text => 'Name on the statement';
+
+  @override
+  String billMatch_held_detail(String debt) {
+    return 'Recording it pays $debt down. Your accounts don\'t change.';
+  }
+
+  @override
+  String get billMatch_held_leave => 'No, leave the debt as is';
+
+  @override
+  String get billMatch_held_left => 'Left as it is.';
+
+  @override
+  String get billMatch_held_record => 'Yes, record it';
+
+  @override
+  String billMatch_held_recorded(String debt) {
+    return 'Recorded on $debt.';
+  }
+
+  @override
+  String billMatch_held_title(String bill, String amount, String date, String debt) {
+    return 'Your bank paid $bill $amount on $date. Record it on $debt?';
+  }
+
+  @override
+  String get billMatch_held_undone => 'Undone. Budget Owl won\'t ask about this payment again.';
 
   @override
   String get billMatch_kind_CONTAINS => 'Contains this';
@@ -4224,6 +4346,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_markPaid => 'Mark paid';
 
   @override
+  String bills_markPaid_paysCard(String card) {
+    return 'This bill pays $card. Use Pay a card, so its purchases are settled.';
+  }
+
+  @override
   String bills_markPaid_recordDebt(String debt) {
     return 'Also record this against $debt';
   }
@@ -4236,6 +4363,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String bills_markPaidLede(String amount, String date) {
     return '$amount, due $date. Pick where it came from.';
+  }
+
+  @override
+  String bills_markPaidLedeCard(String amount, String date) {
+    return '$amount, due $date.';
   }
 
   @override
@@ -5051,6 +5183,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get card_chooseAccount => 'Choose an account';
 
   @override
+  String card_countsExtra(String partValue, String month) {
+    return '$partValue counts toward $month\'s planned extra';
+  }
+
+  @override
+  String get card_countsExtraHint => 'A planning figure: no money moves.';
+
+  @override
   String card_dayOfMonth(String day) {
     return 'Day $day of the month';
   }
@@ -5256,6 +5396,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get card_stopCounting => 'Stop counting this';
+
+  @override
+  String card_stopCountingFor(String date) {
+    return 'Stop counting the $date payment toward the planned extra';
+  }
+
+  @override
+  String get card_stoppedCounting => 'It no longer counts toward the planned extra. Nothing moved.';
+
+  @override
   String get card_undo => 'Undo';
 
   @override
@@ -5323,6 +5474,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cardPay_counted => 'Counted in your debt plan.';
+
+  @override
+  String cardPay_countedExtra(String partValue, String month) {
+    return '$partValue counts toward $month\'s planned extra.';
+  }
 
   @override
   String get cardPay_debtNotUpdated_conflict =>
@@ -6800,6 +6956,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get debt_byHand => 'Kept by you, not your bank. Log each payment, or mark its bill paid.';
+
+  @override
+  String get debt_byHand_estimate =>
+      'An estimate, kept by you. Confirm it from a statement to keep it current.';
+
+  @override
   String debt_card_debtFree(String month) {
     return 'Debt-free $month';
   }
@@ -7184,7 +7347,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get debt_field_account => 'Held at';
 
   @override
-  String get debt_field_accountHint => 'Optional. A debt tracked by hand is fine.';
+  String get debt_field_accountHint =>
+      'Only for a debt on a credit card. Leave a loan or mortgage empty.';
 
   @override
   String get debt_field_apr => 'Annual rate';
@@ -7744,6 +7908,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get debt_payment_amountHint => 'Digits and a dot, like 445.00.';
 
   @override
+  String get debt_payment_anotherPayment => 'This is another payment';
+
+  @override
+  String get debt_payment_anotherPaymentRequired =>
+      'Tick this to record a second payment this month.';
+
+  @override
+  String debt_payment_billAnswered(String date) {
+    return 'This also marks its bill paid for $date.';
+  }
+
+  @override
+  String get debt_payment_billDate => 'Which bill date did this pay?';
+
+  @override
+  String get debt_payment_billDateNone => 'None of them';
+
+  @override
   String debt_payment_carriesMonthInterest(String month, String interest) {
     return 'Includes $month\'s interest of $interest, charged on the month\'s first payment.';
   }
@@ -7766,6 +7948,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'Prefilled with what\'s left of the planned extra. Lower it if only part is planned money.';
 
   @override
+  String debt_payment_isThatPayment(String date) {
+    return 'Is this the $date payment?';
+  }
+
+  @override
+  String get debt_payment_isThatPaymentNo => 'No, it\'s extra';
+
+  @override
+  String get debt_payment_isThatPaymentYes => 'Yes';
+
+  @override
   String get debt_payment_lede =>
       'Prefilled with what your plan puts here. Change it if you paid something else.';
 
@@ -7779,6 +7972,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get debt_payment_note => 'Note';
+
+  @override
+  String debt_payment_paidByItsBill(String amount, String date) {
+    return 'This debt\'s bill already recorded $amount when it was paid on $date.';
+  }
+
+  @override
+  String debt_payment_paidByItsBillFor(String amount, String due, String date) {
+    return 'This debt\'s bill already recorded $amount for the $due payment, paid on $date.';
+  }
+
+  @override
+  String get debt_payment_paidByItsBillOnlyIf =>
+      'Tick “This is another payment” only if you really made a second payment.';
 
   @override
   String get debt_payment_paidDate => 'Date paid';
@@ -8815,6 +9022,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get error_current_password_incorrect => 'The current password is not right.';
 
   @override
+  String get error_debt_already_paid_this_month =>
+      'This debt\'s bill already recorded the payment for that date.';
+
+  @override
   String get error_debt_balance_from_account =>
       'A card\'s balance comes from its transactions. Pay or log interest on the card\'s page.';
 
@@ -9306,6 +9517,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Another answer this week already uses that transaction.';
 
   @override
+  String get error_transaction_counts_toward_a_planned_extra =>
+      'This counts toward a planned extra, so it stays in its month. Change its date on the debt.';
+
+  @override
   String get error_transaction_pays_a_debt =>
       'This paid toward a debt. Remove that payment first to change the amount or month.';
 
@@ -9418,12 +9633,20 @@ class AppLocalizationsEn extends AppLocalizations {
       'Add the deposit or link a transaction, not both.';
 
   @override
+  String get error_validation_failed_only_a_card_holds_a_debt =>
+      'Only a credit card can hold a debt. Leave a loan or mortgage empty.';
+
+  @override
   String get error_validation_failed_paid_from_the_card =>
       'A bill can\'t be paid from the card it pays. Choose another account.';
 
   @override
   String get error_validation_failed_pay_the_card =>
       'This bill pays a credit card. Use Pay a card on the Transactions page.';
+
+  @override
+  String get error_validation_failed_plan_row_direction =>
+      'This pays a bill, a debt or a paycheck, so it stays money out or in. Undo it there first.';
 
   @override
   String get error_validation_failed_same_account => 'A card can\'t be paid from itself.';
@@ -14211,6 +14434,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String transactions_amountHint(String currency) {
     return 'In $currency, the currency of the account you chose.';
+  }
+
+  @override
+  String transactions_amountLockedByDebt(String debt) {
+    return 'A payment on $debt counts this. Change the amount on $debt.';
   }
 
   @override

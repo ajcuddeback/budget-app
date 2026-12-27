@@ -1,6 +1,7 @@
 import { ApiError } from '../../../core/api-error';
 import { MessageKey, MessageParams } from '../../../core/i18n/messages';
 import { trimAmount } from '../../../core/money';
+import { CheckFormatters, bankLines } from '../../bank/data/bank-check';
 import {
   Asset,
   AssetKind,
@@ -149,12 +150,27 @@ export function valueSource(asset: Asset, f: Formatters, now: Date): Said {
       : { key: 'assets.index.estimatedOn', params: { date: f.date(asset.valueAsOf) } };
   }
   if (asset.valueSource === 'BANK' && asset.valueAsOf !== null) {
-    // A market value the bank reported: a valuation, never money moving (rule 32a).
-    return { key: 'assets.invest.fromBank', params: { date: f.date(asset.valueAsOf) } };
+    // A market value the bank reported (rule 32a); sourceLines adds when the bank was reached.
+    return { key: 'bank.check.figure', params: { date: f.date(asset.valueAsOf) } };
   }
   return asset.valueAsOf === null
     ? { key: 'assets.noValue' }
     : { key: 'assets.updated', params: { month: f.month(asset.valueAsOf.slice(0, 7)) } };
+}
+
+/**
+ * Where the value came from, one fact a line. A value from the bank says the day of the bank's
+ * figure and, apart, when Budget Owl last reached the bank (#174); anything else is one line.
+ */
+export function sourceLines(
+  asset: Asset,
+  f: Formatters & Pick<CheckFormatters, 'time'>,
+  now: Date,
+): readonly Said[] {
+  if (asset.valueSource === 'BANK' && asset.valueAsOf !== null) {
+    return bankLines(asset.valueAsOf, asset.bankCheck ?? null, f, now);
+  }
+  return [valueSource(asset, f, now)];
 }
 
 /** `2026-Q3` → `2026 Q3`, as the screen says a quarter. */

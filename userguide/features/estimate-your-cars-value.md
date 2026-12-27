@@ -19,15 +19,17 @@ The estimate is worked out on your own server. Nothing about your car is sent an
 
 1. Select **More** in the menu across the top, then **Assets**, then the **Vehicles** tab.
 
-2. Select **Value history** on your car.
+   A car with no estimate says **Estimate its value from what you paid** under it.
 
-   The car's page opens. Under **Value now** is **About this car**.
+   ![The Subaru Outback on the Vehicles tab, with the line Estimate its value from what you paid under it.](../images/estimate-your-cars-value--prompt.png)
 
-   ![About this car on the Subaru Outback's Value history page: no details yet, not estimated, and an Edit details button.](../images/estimate-your-cars-value--card-empty.png)
+2. Select **Estimate its value from what you paid**.
 
-3. Select **Edit details**.
+   The car's page opens with **About this car** ready to fill in, and **Estimate its value for
+   me** already ticked. You can also get here with **Edit** on the car, then **Edit car details:
+   VIN, price paid, estimate**, or with **Edit details** on the car's **Value history** page.
 
-   The form opens in place, with boxes for the VIN, model year, make, model and trim.
+3. The form has boxes for the VIN, model year, make, model and trim.
 
 4. If **Look up** is next to the **VIN** box, type the car's VIN and select **Look up**.
 
@@ -49,9 +51,9 @@ The estimate is worked out on your own server. Nothing about your car is sent an
 
 ## Turn on the estimate
 
-1. Tick **Estimate its value for me**.
+1. Check that **Estimate its value for me** is ticked.
 
-   Two more settings appear: **Yearly drop (%)**, which starts at 15, and **Start from**.
+   Under it are **Yearly drop (%)**, which starts at 15, and **Start from**.
 
    ![Estimate its value for me ticked: a note that it is worked out on your server, Yearly drop 15, and Start from What I paid.](../images/estimate-your-cars-value--estimate.png)
 
@@ -100,9 +102,11 @@ that, the estimate turns off and the values so far stay.
 
 ## On the phone
 
-On your phone, open **More**, then **Assets**, the **Vehicles** tab and **Value history** on the
-car. **About this car** is under **Value now**; select **Edit details** to fill it in, look up the
-VIN or turn on the estimate. It works the same way as on the web.
+On your phone, open **More**, then **Assets** and the **Vehicles** tab. Tap **Estimate its value
+from what you paid** under the car: the details sheet opens with **Estimate its value for me**
+ticked. **Edit** on the car offers **Edit car details: VIN, price paid, estimate** too, and the
+car's **Value history** has **About this car** with **Edit details**. It works the same way as on
+the web.
 
 ![About this car in the app: 2021 Subaru Outback Premium, the end of its VIN, what was paid, the estimate, and Edit details.](../images/estimate-your-cars-value--phone.png)
 

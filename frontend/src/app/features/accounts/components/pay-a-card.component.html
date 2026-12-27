@@ -110,6 +110,62 @@
                 </p>
               }
             </fieldset>
+
+            <!-- The planned extra this card's debt has open in the payment's month (#172). A
+                 planning figure: counting it moves no money, it only keeps it from counting twice. -->
+            @if (view.extra; as planned) {
+              <div class="field">
+                <label class="checkbox" [for]="'pay-a-card-extra-' + i">
+                  <input
+                    [id]="'pay-a-card-extra-' + i"
+                    type="checkbox"
+                    formControlName="linked"
+                    [attr.aria-describedby]="'pay-a-card-extra-hint-' + i"
+                  />
+                  <span>{{
+                    'debt.payment.countsToward' | t: { month: (planned.month | period) }
+                  }}</span>
+                </label>
+                <p class="field-hint" [id]="'pay-a-card-extra-hint-' + i">
+                  {{
+                    'debt.payment.countsTowardHint'
+                      | t
+                        : {
+                            remaining: planned.remaining | money: planned.currency,
+                            amount: planned.amount | money: planned.currency,
+                          }
+                  }}
+                </p>
+              </div>
+              @if (view.linked) {
+                <div class="field">
+                  <label [for]="'pay-a-card-extra-part-' + i">{{
+                    'debt.payment.extraPart' | t
+                  }}</label>
+                  <input
+                    [id]="'pay-a-card-extra-part-' + i"
+                    class="input"
+                    type="text"
+                    inputmode="decimal"
+                    autocomplete="off"
+                    spellcheck="false"
+                    dir="ltr"
+                    formControlName="plannedExtraPart"
+                    [attr.aria-describedby]="
+                      'pay-a-card-extra-part-hint-' + i + ' pay-a-card-extra-part-error-' + i
+                    "
+                    [attr.aria-invalid]="partInvalid(i) ? 'true' : null"
+                  />
+                  <p class="field-hint" [id]="'pay-a-card-extra-part-hint-' + i">
+                    {{ 'debt.payment.extraPartHint' | t }}
+                  </p>
+                  <app-field-error
+                    [control]="partControl(i)"
+                    [errorId]="'pay-a-card-extra-part-error-' + i"
+                  />
+                </div>
+              }
+            }
           }
 
           @if (many()) {

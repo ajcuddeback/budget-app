@@ -2690,6 +2690,12 @@ abstract class AppLocalizations {
   /// **'House price index'**
   String get assets_index_legend;
 
+  /// Web en.json "assets.index.noAddress".
+  ///
+  /// In en, this message translates to:
+  /// **'Uses your state or city’s prices. Your address isn’t needed or sent.'**
+  String get assets_index_noAddress;
+
   /// Web en.json "assets.index.notYet".
   ///
   /// In en, this message translates to:
@@ -2941,12 +2947,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Closing prices come from {host}, as your administrator allowed.'**
   String assets_invest_feedOn(String host);
-
-  /// Web en.json "assets.invest.fromBank".
-  ///
-  /// In en, this message translates to:
-  /// **'From your bank on {date}. This is what it’s worth; no money moved.'**
-  String assets_invest_fromBank(String date);
 
   /// Web en.json "assets.invest.fromHoldings".
   ///
@@ -3896,6 +3896,12 @@ abstract class AppLocalizations {
   /// **'Used'**
   String get assets_vehicle_condition_used;
 
+  /// Web en.json "assets.vehicle.detailsLink".
+  ///
+  /// In en, this message translates to:
+  /// **'Edit car details: VIN, price paid, estimate'**
+  String get assets_vehicle_detailsLink;
+
   /// Web en.json "assets.vehicle.edit".
   ///
   /// In en, this message translates to:
@@ -4058,6 +4064,12 @@ abstract class AppLocalizations {
   /// **'Not estimated. Its value is what you enter.'**
   String get assets_vehicle_notEstimated;
 
+  /// Web en.json "assets.vehicle.prompt".
+  ///
+  /// In en, this message translates to:
+  /// **'Estimate its value from what you paid'**
+  String get assets_vehicle_prompt;
+
   /// Web en.json "assets.vehicle.save".
   ///
   /// In en, this message translates to:
@@ -4195,6 +4207,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back to bank connections'**
   String get bank_back;
+
+  /// Web en.json "bank.byHand".
+  ///
+  /// In en, this message translates to:
+  /// **'Not connected to your bank. Add its transactions yourself.'**
+  String get bank_byHand;
+
+  /// Web en.json "bank.check.failing".
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t reach your bank since {date}. See Bank connections.'**
+  String bank_check_failing(String date);
+
+  /// Web en.json "bank.check.failingNever".
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t reach your bank yet. See Bank connections.'**
+  String get bank_check_failingNever;
+
+  /// Web en.json "bank.check.figure".
+  ///
+  /// In en, this message translates to:
+  /// **'Your bank\'s latest figure is from {date}'**
+  String bank_check_figure(String date);
+
+  /// Web en.json "bank.check.never".
+  ///
+  /// In en, this message translates to:
+  /// **'Not checked with your bank yet'**
+  String get bank_check_never;
+
+  /// Web en.json "bank.check.on".
+  ///
+  /// In en, this message translates to:
+  /// **'Checked with your bank on {date} at {time}'**
+  String bank_check_on(String date, String time);
+
+  /// Web en.json "bank.check.today".
+  ///
+  /// In en, this message translates to:
+  /// **'Checked with your bank today at {time}'**
+  String bank_check_today(String time);
 
   /// Web en.json "bank.connect".
   ///
@@ -4652,12 +4706,6 @@ abstract class AppLocalizations {
   /// **'Last attempt failed.'**
   String get bank_lastFailure_unknown;
 
-  /// Web en.json "bank.lastSynced".
-  ///
-  /// In en, this message translates to:
-  /// **'Last synced {whenValue}'**
-  String bank_lastSynced(String whenValue);
-
   /// Web en.json "bank.lede".
   ///
   /// In en, this message translates to:
@@ -5048,6 +5096,18 @@ abstract class AppLocalizations {
   /// **'Not synced yet'**
   String get bank_neverSynced;
 
+  /// Web en.json "bank.next.on".
+  ///
+  /// In en, this message translates to:
+  /// **'Next check about {date} at {time}'**
+  String bank_next_on(String date, String time);
+
+  /// Web en.json "bank.next.today".
+  ///
+  /// In en, this message translates to:
+  /// **'Next check about {time}'**
+  String bank_next_today(String time);
+
   /// Web en.json "bank.noLinks".
   ///
   /// In en, this message translates to:
@@ -5114,23 +5174,11 @@ abstract class AppLocalizations {
   /// **'Use the bank\'s balance'**
   String get bank_note_correct;
 
-  /// Web en.json "bank.note.neverSynced".
-  ///
-  /// In en, this message translates to:
-  /// **'Not synced yet'**
-  String get bank_note_neverSynced;
-
   /// Web en.json "bank.note.questions".
   ///
   /// In en, this message translates to:
   /// **'Bank transactions need an answer'**
   String get bank_note_questions;
-
-  /// Web en.json "bank.note.synced".
-  ///
-  /// In en, this message translates to:
-  /// **'Synced {whenValue}'**
-  String bank_note_synced(String whenValue);
 
   /// Web en.json "bank.notice.accept".
   ///
@@ -5774,6 +5822,12 @@ abstract class AppLocalizations {
   /// **'No, just mark paid'**
   String get billMatch_action_dontCount;
 
+  /// Web en.json "billMatch.action.dontCountCard".
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get billMatch_action_dontCountCard;
+
   /// Web en.json "billMatch.action.markBill".
   ///
   /// In en, this message translates to:
@@ -5797,6 +5851,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add another name'**
   String get billMatch_add;
+
+  /// Web en.json "billMatch.answer.undone".
+  ///
+  /// In en, this message translates to:
+  /// **'Undone.'**
+  String get billMatch_answer_undone;
+
+  /// Web en.json "billMatch.ask.cardExtra".
+  ///
+  /// In en, this message translates to:
+  /// **'{card}: {amount} from {account} on {date}.'**
+  String billMatch_ask_cardExtra(String card, String amount, String account, String date);
 
   /// Web en.json "billMatch.ask.countExtra".
   ///
@@ -5870,6 +5936,84 @@ abstract class AppLocalizations {
   /// **'{bill} has 2 unpaid dates near then.'**
   String billMatch_ask_twoDates(String bill);
 
+  /// Web en.json "billMatch.cardPayment.detail".
+  ///
+  /// In en, this message translates to:
+  /// **'{payee}: {amount} from {account} on {date}.'**
+  String billMatch_cardPayment_detail(String payee, String amount, String account, String date);
+
+  /// Web en.json "billMatch.cardPayment.done".
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded as a payment to {card}.'**
+  String billMatch_cardPayment_done(String card);
+
+  /// Web en.json "billMatch.cardPayment.no".
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get billMatch_cardPayment_no;
+
+  /// Web en.json "billMatch.cardPayment.titleMany".
+  ///
+  /// In en, this message translates to:
+  /// **'Was this a card payment?'**
+  String get billMatch_cardPayment_titleMany;
+
+  /// Web en.json "billMatch.cardPayment.titleOne".
+  ///
+  /// In en, this message translates to:
+  /// **'Was this a payment to {card}?'**
+  String billMatch_cardPayment_titleOne(String card);
+
+  /// Web en.json "billMatch.cardPayment.which".
+  ///
+  /// In en, this message translates to:
+  /// **'Which card it paid'**
+  String get billMatch_cardPayment_which;
+
+  /// Web en.json "billMatch.cardPayment.yesMany".
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, choose the card'**
+  String get billMatch_cardPayment_yesMany;
+
+  /// Web en.json "billMatch.cardPayment.yesOne".
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, it paid {card}'**
+  String billMatch_cardPayment_yesOne(String card);
+
+  /// Web en.json "billMatch.claim.another".
+  ///
+  /// In en, this message translates to:
+  /// **'No, this is another one'**
+  String get billMatch_claim_another;
+
+  /// Web en.json "billMatch.claim.detail".
+  ///
+  /// In en, this message translates to:
+  /// **'{bill}: {amount} from your bank on {date}.'**
+  String billMatch_claim_detail(String bill, String amount, String date);
+
+  /// Web en.json "billMatch.claim.done".
+  ///
+  /// In en, this message translates to:
+  /// **'Counted as the {date} payment.'**
+  String billMatch_claim_done(String date);
+
+  /// Web en.json "billMatch.claim.same".
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, that was it'**
+  String get billMatch_claim_same;
+
+  /// Web en.json "billMatch.claim.title".
+  ///
+  /// In en, this message translates to:
+  /// **'Was your {amount} payment on {date} the {due} payment for {debt}?'**
+  String billMatch_claim_title(String amount, String date, String due, String debt);
+
   /// Web en.json "billMatch.field.hint".
   ///
   /// In en, this message translates to:
@@ -5899,6 +6043,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Name on the statement'**
   String get billMatch_field_text;
+
+  /// Web en.json "billMatch.held.detail".
+  ///
+  /// In en, this message translates to:
+  /// **'Recording it pays {debt} down. Your accounts don\'t change.'**
+  String billMatch_held_detail(String debt);
+
+  /// Web en.json "billMatch.held.leave".
+  ///
+  /// In en, this message translates to:
+  /// **'No, leave the debt as is'**
+  String get billMatch_held_leave;
+
+  /// Web en.json "billMatch.held.left".
+  ///
+  /// In en, this message translates to:
+  /// **'Left as it is.'**
+  String get billMatch_held_left;
+
+  /// Web en.json "billMatch.held.record".
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, record it'**
+  String get billMatch_held_record;
+
+  /// Web en.json "billMatch.held.recorded".
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded on {debt}.'**
+  String billMatch_held_recorded(String debt);
+
+  /// Web en.json "billMatch.held.title".
+  ///
+  /// In en, this message translates to:
+  /// **'Your bank paid {bill} {amount} on {date}. Record it on {debt}?'**
+  String billMatch_held_title(String bill, String amount, String date, String debt);
+
+  /// Web en.json "billMatch.held.undone".
+  ///
+  /// In en, this message translates to:
+  /// **'Undone. Budget Owl won\'t ask about this payment again.'**
+  String get billMatch_held_undone;
 
   /// Web en.json "billMatch.kind.CONTAINS".
   ///
@@ -7166,6 +7352,12 @@ abstract class AppLocalizations {
   /// **'Mark paid'**
   String get bills_markPaid;
 
+  /// Web en.json "bills.markPaid.paysCard".
+  ///
+  /// In en, this message translates to:
+  /// **'This bill pays {card}. Use Pay a card, so its purchases are settled.'**
+  String bills_markPaid_paysCard(String card);
+
   /// Web en.json "bills.markPaid.recordDebt".
   ///
   /// In en, this message translates to:
@@ -7183,6 +7375,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{amount}, due {date}. Pick where it came from.'**
   String bills_markPaidLede(String amount, String date);
+
+  /// Web en.json "bills.markPaidLedeCard".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount}, due {date}.'**
+  String bills_markPaidLedeCard(String amount, String date);
 
   /// Web en.json "bills.markPaidTitle".
   ///
@@ -8564,6 +8762,18 @@ abstract class AppLocalizations {
   /// **'Choose an account'**
   String get card_chooseAccount;
 
+  /// Web en.json "card.countsExtra".
+  ///
+  /// In en, this message translates to:
+  /// **'{partValue} counts toward {month}\'s planned extra'**
+  String card_countsExtra(String partValue, String month);
+
+  /// Web en.json "card.countsExtraHint".
+  ///
+  /// In en, this message translates to:
+  /// **'A planning figure: no money moves.'**
+  String get card_countsExtraHint;
+
   /// Web en.json "card.dayOfMonth".
   ///
   /// In en, this message translates to:
@@ -8888,6 +9098,24 @@ abstract class AppLocalizations {
   /// **'Statement on day {day}'**
   String card_statementOn(String day);
 
+  /// Web en.json "card.stopCounting".
+  ///
+  /// In en, this message translates to:
+  /// **'Stop counting this'**
+  String get card_stopCounting;
+
+  /// Web en.json "card.stopCountingFor".
+  ///
+  /// In en, this message translates to:
+  /// **'Stop counting the {date} payment toward the planned extra'**
+  String card_stopCountingFor(String date);
+
+  /// Web en.json "card.stoppedCounting".
+  ///
+  /// In en, this message translates to:
+  /// **'It no longer counts toward the planned extra. Nothing moved.'**
+  String get card_stoppedCounting;
+
   /// Web en.json "card.undo".
   ///
   /// In en, this message translates to:
@@ -9001,6 +9229,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Counted in your debt plan.'**
   String get cardPay_counted;
+
+  /// Web en.json "cardPay.countedExtra".
+  ///
+  /// In en, this message translates to:
+  /// **'{partValue} counts toward {month}\'s planned extra.'**
+  String cardPay_countedExtra(String partValue, String month);
 
   /// Web en.json "cardPay.debtNotUpdated.conflict".
   ///
@@ -11354,6 +11588,18 @@ abstract class AppLocalizations {
   /// **'Gone by {own} on its own payment · {plan} in your plan (roll-over from {from})'**
   String debt_bothDatesRollOver(String own, String plan, String from);
 
+  /// Web en.json "debt.byHand".
+  ///
+  /// In en, this message translates to:
+  /// **'Kept by you, not your bank. Log each payment, or mark its bill paid.'**
+  String get debt_byHand;
+
+  /// Web en.json "debt.byHand.estimate".
+  ///
+  /// In en, this message translates to:
+  /// **'An estimate, kept by you. Confirm it from a statement to keep it current.'**
+  String get debt_byHand_estimate;
+
   /// Web en.json "debt.card.debtFree".
   ///
   /// In en, this message translates to:
@@ -11957,7 +12203,7 @@ abstract class AppLocalizations {
   /// Web en.json "debt.field.accountHint".
   ///
   /// In en, this message translates to:
-  /// **'Optional. A debt tracked by hand is fine.'**
+  /// **'Only for a debt on a credit card. Leave a loan or mortgage empty.'**
   String get debt_field_accountHint;
 
   /// Web en.json "debt.field.apr".
@@ -12824,6 +13070,36 @@ abstract class AppLocalizations {
   /// **'Digits and a dot, like 445.00.'**
   String get debt_payment_amountHint;
 
+  /// Web en.json "debt.payment.anotherPayment".
+  ///
+  /// In en, this message translates to:
+  /// **'This is another payment'**
+  String get debt_payment_anotherPayment;
+
+  /// Web en.json "debt.payment.anotherPaymentRequired".
+  ///
+  /// In en, this message translates to:
+  /// **'Tick this to record a second payment this month.'**
+  String get debt_payment_anotherPaymentRequired;
+
+  /// Web en.json "debt.payment.billAnswered".
+  ///
+  /// In en, this message translates to:
+  /// **'This also marks its bill paid for {date}.'**
+  String debt_payment_billAnswered(String date);
+
+  /// Web en.json "debt.payment.billDate".
+  ///
+  /// In en, this message translates to:
+  /// **'Which bill date did this pay?'**
+  String get debt_payment_billDate;
+
+  /// Web en.json "debt.payment.billDateNone".
+  ///
+  /// In en, this message translates to:
+  /// **'None of them'**
+  String get debt_payment_billDateNone;
+
   /// Web en.json "debt.payment.carriesMonthInterest".
   ///
   /// In en, this message translates to:
@@ -12854,6 +13130,24 @@ abstract class AppLocalizations {
   /// **'Prefilled with what\'s left of the planned extra. Lower it if only part is planned money.'**
   String get debt_payment_extraPartHint;
 
+  /// Web en.json "debt.payment.isThatPayment".
+  ///
+  /// In en, this message translates to:
+  /// **'Is this the {date} payment?'**
+  String debt_payment_isThatPayment(String date);
+
+  /// Web en.json "debt.payment.isThatPaymentNo".
+  ///
+  /// In en, this message translates to:
+  /// **'No, it\'s extra'**
+  String get debt_payment_isThatPaymentNo;
+
+  /// Web en.json "debt.payment.isThatPaymentYes".
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get debt_payment_isThatPaymentYes;
+
   /// Web en.json "debt.payment.lede".
   ///
   /// In en, this message translates to:
@@ -12877,6 +13171,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Note'**
   String get debt_payment_note;
+
+  /// Web en.json "debt.payment.paidByItsBill".
+  ///
+  /// In en, this message translates to:
+  /// **'This debt\'s bill already recorded {amount} when it was paid on {date}.'**
+  String debt_payment_paidByItsBill(String amount, String date);
+
+  /// Web en.json "debt.payment.paidByItsBillFor".
+  ///
+  /// In en, this message translates to:
+  /// **'This debt\'s bill already recorded {amount} for the {due} payment, paid on {date}.'**
+  String debt_payment_paidByItsBillFor(String amount, String due, String date);
+
+  /// Web en.json "debt.payment.paidByItsBillOnlyIf".
+  ///
+  /// In en, this message translates to:
+  /// **'Tick “This is another payment” only if you really made a second payment.'**
+  String get debt_payment_paidByItsBillOnlyIf;
 
   /// Web en.json "debt.payment.paidDate".
   ///
@@ -14570,6 +14882,12 @@ abstract class AppLocalizations {
   /// **'The current password is not right.'**
   String get error_current_password_incorrect;
 
+  /// Web en.json "error.debt-already-paid-this-month".
+  ///
+  /// In en, this message translates to:
+  /// **'This debt\'s bill already recorded the payment for that date.'**
+  String get error_debt_already_paid_this_month;
+
   /// Web en.json "error.debt-balance-from-account".
   ///
   /// In en, this message translates to:
@@ -15326,6 +15644,12 @@ abstract class AppLocalizations {
   /// **'Another answer this week already uses that transaction.'**
   String get error_transaction_already_planned_check_in;
 
+  /// Web en.json "error.transaction-counts-toward-a-planned-extra".
+  ///
+  /// In en, this message translates to:
+  /// **'This counts toward a planned extra, so it stays in its month. Change its date on the debt.'**
+  String get error_transaction_counts_toward_a_planned_extra;
+
   /// Web en.json "error.transaction-pays-a-debt".
   ///
   /// In en, this message translates to:
@@ -15500,6 +15824,12 @@ abstract class AppLocalizations {
   /// **'Add the deposit or link a transaction, not both.'**
   String get error_validation_failed_one_or_the_other;
 
+  /// Web en.json "error.validation-failed.only-a-card-holds-a-debt".
+  ///
+  /// In en, this message translates to:
+  /// **'Only a credit card can hold a debt. Leave a loan or mortgage empty.'**
+  String get error_validation_failed_only_a_card_holds_a_debt;
+
   /// Web en.json "error.validation-failed.paid-from-the-card".
   ///
   /// In en, this message translates to:
@@ -15511,6 +15841,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This bill pays a credit card. Use Pay a card on the Transactions page.'**
   String get error_validation_failed_pay_the_card;
+
+  /// Web en.json "error.validation-failed.plan-row-direction".
+  ///
+  /// In en, this message translates to:
+  /// **'This pays a bill, a debt or a paycheck, so it stays money out or in. Undo it there first.'**
+  String get error_validation_failed_plan_row_direction;
 
   /// Web en.json "error.validation-failed.same-account".
   ///
@@ -23448,6 +23784,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'In {currency}, the currency of the account you chose.'**
   String transactions_amountHint(String currency);
+
+  /// Web en.json "transactions.amountLockedByDebt".
+  ///
+  /// In en, this message translates to:
+  /// **'A payment on {debt} counts this. Change the amount on {debt}.'**
+  String transactions_amountLockedByDebt(String debt);
 
   /// Web en.json "transactions.balanceCorrection".
   ///

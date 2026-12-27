@@ -13,7 +13,7 @@ import { firstValueFrom } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { ApiError, asApiError } from '../../../core/api-error';
 import { AuthService } from '../../../core/auth.service';
-import { DateOnlyPipe, MoneyPipe, RatePipe } from '../../../core/i18n/format.pipes';
+import { DateOnlyPipe, PeriodPipe, MoneyPipe, RatePipe } from '../../../core/i18n/format.pipes';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { MessageKey, MessageParams } from '../../../core/i18n/messages';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
@@ -74,6 +74,7 @@ interface Said {
     MoneyPipe,
     RatePipe,
     DateOnlyPipe,
+    PeriodPipe,
     ErrorAlertComponent,
     NoHouseholdComponent,
     ConfirmDialogComponent,
@@ -435,6 +436,19 @@ export class CardPage {
       await firstValueFrom(this.cards.addToPlan(card.accountId, request));
       return [this.i18n.t('card.addedToPlan')];
     });
+  }
+
+  /** Stop counting this (#172): the payment stays; only what it counted toward the plan goes. */
+  protected async stopCounting(payment: CardPayment): Promise<void> {
+    await this.run(async () => {
+      await firstValueFrom(this.cards.stopCountingExtra(payment.transferGroupId));
+      return [this.i18n.t('card.stoppedCounting')];
+    });
+    const refused = this.dialogError();
+    if (refused) {
+      this.reset();
+      this.pageError.set(refused);
+    }
   }
 
   protected async undo(): Promise<void> {

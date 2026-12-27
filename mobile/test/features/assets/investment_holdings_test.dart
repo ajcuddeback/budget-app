@@ -262,7 +262,11 @@ void main() {
         find.text('Your bank sets this value on every sync. The holdings show what it’s made of.'),
         findsOneWidget,
       );
-      expect(find.textContaining('From your bank on', skipOffstage: false), findsWidgets);
+      expect(
+        find.textContaining("Your bank's latest figure is", skipOffstage: false),
+        findsWidgets,
+      );
+      expect(find.textContaining('no money moved', skipOffstage: false), findsNothing);
 
       // The bank's first figure is the opening entry, and still says it came from the bank (#90).
       await revealIn(tester, find.text('VTI'));
@@ -270,6 +274,40 @@ void main() {
       expect(find.text('Owned before Mar 2, 2026'), findsOneWidget);
       expect(find.text('40 shares · from your bank'), findsOneWidget);
       expect(find.text('Jun 3, 2026 · from your bank'), findsOneWidget);
+    });
+
+    testWidgets('a bank-valued investment says when the bank was last reached (#174)', (
+      tester,
+    ) async {
+      await open(
+        tester,
+        investments: InvestmentFake(
+          bank: true,
+          bankCheck: {'checkedAt': '2026-08-20T10:00:00Z', 'failing': false},
+        ),
+      );
+
+      // Dated and checked the same day: one line, the check.
+      expect(find.textContaining('Checked with your bank today at'), findsWidgets);
+      expect(find.textContaining("Your bank's latest figure is"), findsNothing);
+    });
+
+    testWidgets('a bank-valued investment says plainly when its bank cannot be reached (#174)', (
+      tester,
+    ) async {
+      await open(
+        tester,
+        investments: InvestmentFake(
+          bank: true,
+          bankCheck: {'checkedAt': '2026-08-18T10:00:00Z', 'failing': true},
+        ),
+      );
+
+      expect(find.text("Your bank's latest figure is from Aug 20, 2026"), findsWidgets);
+      expect(
+        find.text("Couldn't reach your bank since Aug 18, 2026. See Bank connections."),
+        findsWidgets,
+      );
     });
 
     testWidgets('a server a release behind shows the investment is not here, and nothing breaks', (

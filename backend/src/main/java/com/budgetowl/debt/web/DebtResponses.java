@@ -1,10 +1,12 @@
 package com.budgetowl.debt.web;
 
 import com.budgetowl.card.web.CardUsageResponses.CreditUsageResponse;
+import com.budgetowl.common.BankCheck;
 import com.budgetowl.common.Money;
 import com.budgetowl.common.PayUrls;
 import com.budgetowl.debt.service.DebtDetailView;
 import com.budgetowl.debt.service.DebtPastBalanceService;
+import com.budgetowl.debt.service.DebtPaymentService;
 import com.budgetowl.debt.service.DebtPaymentView;
 import com.budgetowl.debt.service.DebtView;
 import com.budgetowl.debt.service.DebtsView;
@@ -53,6 +55,9 @@ public final class DebtResponses {
      * @param creditLimit a revolving debt's own limit (#64), or null; ignored while {@code
      *     creditLimitFromCard}, when the limit is the card's
      * @param creditUsage the balance against the limit in force, or null (installment, no limit)
+     * @param bankCheck for a loan the bank keeps, when Budget Owl last reached the bank and whether
+     *     it is failing to now (#174, bank-connections.md rule 33b); null for any other debt, and
+     *     absent from a server a release behind
      */
     public record DebtResponse(
             UUID id,
@@ -110,7 +115,8 @@ public final class DebtResponses {
             String nextTermsChange,
             BigDecimal creditLimit,
             boolean creditLimitFromCard,
-            CreditUsageResponse creditUsage) {
+            CreditUsageResponse creditUsage,
+            BankCheckResponse bankCheck) {
 
         static DebtResponse of(DebtView debt) {
             return new DebtResponse(
@@ -169,13 +175,27 @@ public final class DebtResponses {
                     month(debt.nextTermsChange()),
                     plainAmount(debt.creditLimit()),
                     debt.creditLimitFromCard(),
-                    CreditUsageResponse.of(debt.creditUsage()));
+                    CreditUsageResponse.of(debt.creditUsage()),
+                    BankCheckResponse.of(debt.bankCheck()));
         }
 
         /** Redacted: a generated one is the name, the servicer, the balance and the rate. */
         @Override
         public String toString() {
             return "DebtResponse[id=" + id + "]";
+        }
+    }
+
+    /**
+     * When Budget Owl last reached the bank behind a loan it keeps, apart from the bank's own date
+     * for the figure, which is {@code balanceAsOf} (#174). The same shape as an investment's.
+     *
+     * @param checkedAt the connection's last successful sync; null before the first
+     */
+    public record BankCheckResponse(Instant checkedAt, boolean failing) {
+
+        static BankCheckResponse of(BankCheck check) {
+            return check == null ? null : new BankCheckResponse(check.checkedAt(), check.failing());
         }
     }
 
@@ -508,9 +528,27 @@ public final class DebtResponses {
             BigDecimal balanceBefore,
             BigDecimal balanceAfter,
             String monthInterest,
-            String interestMonth) {
+            String interestMonth,
+            List<LocalDate> billDatesDue,
+            PaidByItsBill paidByItsBill,
+            LocalDate possibleDueDate) {
 
-        static PaymentPreviewResponse of(PaymentPreview preview) {
+        /**
+         * @param billDatesDue the debt's bill dates still due in the payment's month (#176): one is
+         *     answered by the payment when it records its row; with more than one, the client asks
+         *     which and sends {@code billDueDate}. Empty for a debt with no bill
+         * @param paidByItsBill what the debt's bill already recorded for the date this payment
+         *     pays, or null (#176 review, M1): the client says so, and sends {@code
+         *     confirmSecondPayment} only when the person says this is another payment
+         * @param possibleDueDate the next bill date this payment may pay when it is near none
+         *     (#176): the client asks "Is this the {date} payment?", and Yes sends it as {@code
+         *     billDueDate}. Null otherwise, and from an older server
+         */
+        static PaymentPreviewResponse of(
+                PaymentPreview preview,
+                List<LocalDate> billDatesDue,
+                DebtPaymentService.LoggedOutsideBills paidByItsBill,
+                LocalDate possibleDueDate) {
             return new PaymentPreviewResponse(
                     preview.interest().currency().getCurrencyCode(),
                     plainAmount(preview.interest()),
@@ -518,13 +556,37 @@ public final class DebtResponses {
                     plainAmount(preview.balanceBefore()),
                     plainAmount(preview.balanceAfter()),
                     preview.monthInterest().name(),
-                    month(preview.interestMonth()));
+                    month(preview.interestMonth()),
+                    List.copyOf(billDatesDue),
+                    paidByItsBill == null
+                            ? null
+                            : new PaidByItsBill(
+                                    plainAmount(paidByItsBill.amount()),
+                                    paidByItsBill.date(),
+                                    paidByItsBill.dueDate()),
+                    possibleDueDate);
         }
 
         /** Redacted: four amounts, two of them what this household owes. */
         @Override
         public String toString() {
             return "PaymentPreviewResponse[currency=" + currency + "]";
+        }
+    }
+
+    /**
+     * A payment the debt's bill already recorded for the bill date this payment would pay (#176
+     * review, M1, keyed on that date by the phase-2 review's follow-up 1). Strings on the wire.
+     *
+     * @param dueDate the bill date it paid, which the clients name ("for the 1 January payment");
+     *     absent from a server a release behind
+     */
+    public record PaidByItsBill(BigDecimal amount, LocalDate paidDate, LocalDate dueDate) {
+
+        /** Redacted: an amount somebody paid. */
+        @Override
+        public String toString() {
+            return "PaidByItsBill[paidDate=" + paidDate + "]";
         }
     }
 

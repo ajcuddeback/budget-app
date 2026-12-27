@@ -24,10 +24,16 @@ and every plan item can show what fulfilled it.
    an envelope entry, a goal contribution and a debt payment each carry an optional link.
 3. **One step, from either side.** Recording the plan item can record its transaction ("Paid
    from SoFi Checking"), and recording a transaction can fill a plan item ("Put in envelope").
-4. **Nothing files itself.** A person chooses every link. The app may suggest; it never decides
-   (envelopes.md).
+4. **Nothing files itself unless it is certain.** A person chooses every link the app could get
+   wrong. Where the evidence is certain (a statement name in range, a charge rule), Budget Owl
+   files it, says so on Home with an Undo, and asks one plain question in Needs you otherwise
+   (ADR-0083, ADR-0086).
 5. **"Not from an account" stays valid everywhere.** Cash, gifts, and households that don't track
    accounts keep today's behaviour: the plan item is recorded with no transaction.
+6. **Money that moves, everything follows (#176, ADR-0086).** Whatever a movement pays — a bill, a
+   debt, a paycheck, a goal — moves with it, whichever side it was recorded or edited from, and
+   undo takes back exactly what was recorded. `MoneyMovementMatrixIT` states, for every way money
+   moves, what each of the fourteen places that show money must see.
 
 ## What each action records
 
@@ -39,7 +45,9 @@ and every plan item can show what fulfilled it.
 | **Mark paid** on a bill, **Paid from** an account     | occurrence paid + spending transaction, linked                                                                    | that account down                            |
 | **Received** on a paycheck, **Into** its account      | paycheck receipt + income transaction, linked; or link the deposit already there                                  | that account up                              |
 | **Pay from** on card items, or "pay the statement"    | one transfer from the chosen account into the card; the items are marked paid by it                               | checking down, card up                       |
-| Log a **debt payment** (or **Pay extra**), **Paid from** an account, *Record the payment* on | debt payment + one money-out transaction from that account (payee the debt, category the paying bill's), linked | that account down |
+| Log a **debt payment** (or **Pay extra**), **Paid from** an account, *Record the payment* on | debt payment + one money-out transaction from that account (payee the debt, category the paying bill's), linked; the debt's bill date that month is marked paid by it (#176; with two dates due, the sheet asks which) | that account down |
+| A bill **marked paid by Budget Owl** (statement name, charge rule) or Needs you's **Mark paid** | the bill date linked to the row; and the debt payment, when the bill pays a debt Budget Owl can be sure about (#176, bills-and-income.md) | none (already recorded); the debt down |
+| **Edit** the amount or date of a row a plan item recorded or is paid by | the row; the bill date, debt payment, paycheck or withdrawal follows it (#176, transactions.md rule 7a) | as the edit |
 | The check-in's **surplus to a debt**, from an account | the `CHECK_IN` debt payment + the same money-out transaction, written when the check-in completes                  | that account down                            |
 | **Take money out** of a goal, **Into** an account     | withdrawal + a transfer out of the goal's "kept in" account, or a money-in transaction when it is kept in none; nothing more when it is that account | as recorded |
 | The check-in's **surplus to a goal**, **From** an account | the `CHECK_IN` contribution + the same transfer a set-aside records, written when the check-in completes | as the transfer |
@@ -50,8 +58,35 @@ and every plan item can show what fulfilled it.
 | **Moved to / Came from an investment** on a row       | investment move linked to the row (#161); the row needs no category and is in no total                            | none (already recorded)                      |
 | **Match to a bill or debt** on a row, a debt chosen   | debt payment linked to the row (#170), at its amount and date; nothing written; *Remove* keeps the row            | none (already recorded); the debt down       |
 | *Needs you*: **Count the extra?** answered            | the bill date paid by the row + a debt payment linked to it at its whole amount; Yes also counts the extra toward the planned extra (#170) | none (already recorded); the debt down |
+| **Pay a card**, *Counts toward {Month}'s planned extra* on | the card payment's transfer as always, and the planned extra counts the part (#172); a planning figure | as the transfer |
+| *Needs you*: **Count the extra?** about a card payment, or **Stop counting this** | nothing written but the count, or its removal (#172) | none |
+| *Needs you*: **Was this a payment to {card}?** answered Yes | Pay a card's transfer, with the bank's row as the money that left (#176, G11) | none for the bank account (already recorded); the card up |
+| *Needs you*: **Your bank paid {bill} … Record it on {debt}?** answered Yes | a debt payment at the row's amount, dated on the row, naming the row and the bill date; *No, leave the debt as is* records nothing (#176) | none (already recorded); the debt down |
 | **Log interest** / the **annual fee** on a card       | spending transaction on the card, category "Interest & fees"                                                      | card down                                    |
 | **Import a statement**                                | transactions; each one that matches something already recorded is merged, not added (below)                       | as imported                                  |
+
+**Lock orders (#176).** Each path takes its rows in one order, so two at once queue instead of
+deadlocking: a **ledger edit or delete** of a row a payment follows takes the card the row is on,
+then the debts, then the row, then the bill; **Move money into a card** the card, the debts, the
+planned extras, the bills; **Log a payment** the account, the debt, the bill, and **Log a payment
+naming a row** (#170's *Match to a debt*, `transactionId`) and **correcting a payment** (`PATCH`,
+the row it names before and after) the row, then the debt; an **automatic mark**
+(statement name, charge rule, Needs you's *Mark paid*) the row, then the debt, then the bill,
+because which debt it pays is known only once the row is held. That last is the one inversion,
+and it is not waited out: a ledger edit reads the debts its row dates before the row's lock and
+again after it, and a payment an automatic mark logged in between is `409 stale-version`, so the
+person tries again and no debt changes without its lock (#176 review, F4). Should two paths still
+meet in opposite orders, PostgreSQL's deadlock detection ends one of them, which is answered `409
+record-busy` and writes nothing: the backstop, not the plan.
+
+**Held bank payments (#176, the review of 993b8a2f).** **Deleting, un-claiming or correcting a
+payment logged by hand** takes the rows of the held bill dates it claims or may claim, then the
+debt (the automatic mark's order), so the bank's payment can be recorded under the same locks; it
+reads those rows again under the debt's lock, and one a mark held back in between is `409
+record-busy` (N4). It never takes first a held row that also dates a payment of the same debt (the
+hand payment re-pointed at the bank's row): a ledger edit of that row takes the debt before the row,
+as in F4 above, so locking the row first would invert that order (N5). Such a date is left to
+Needs you's *"Record it on {debt}?"*, which takes the row, then the debt, as Yes and No do.
 
 The **Paid with / Paid from / From / Into** field remembers the last account used per kind of
 action, so the common case stays one tap. Leaving it empty records the plan item alone. The memory
@@ -258,7 +293,7 @@ Seven days covers the 5 in every time zone; older items have had their reminder.
   on each card's page; this read returns less (no amounts, payees or notes).
 - **Attacks considered:** another household's items: the household comes from the caller's
   membership and the query holds both the transaction and the account to it (no id in the
-  request), so there is none to forge. A stranger: `401` (AuthorizationIT). A `VIEWER` reading it:
+  request), so there is none to forge. A stranger: `401` (the `Authorization*IT` sweeps). A `VIEWER` reading it:
   allowed, as the card pages are; the phone books nothing for them. Size: at most 200 rows from a
   one-week window. The lock screen: the text is fixed and generic. A forged tap: any Android app can
   send the intent the plugin reads a tap from, so its payload is untrusted. It is acted on only if
@@ -277,7 +312,7 @@ Seven days covers the 5 in every time zone; older items have had their reminder.
   work, no exact-alarm permission, receivers not exported (`platform_config_test`).
 - **Tests:** `CardReminderIT` (window, newest first, the three fields, paid and part-paid, undo,
   open cards only, `card_items_since`, empty, every role on the session and the phone, `401`);
-  `AuthorizationIT`; `card_reminders_test.dart` (times across month ends and a leap day, once
+  the `Authorization*IT` sweeps; `card_reminders_test.dart` (times across month ends and a leap day, once
   only, ids, booking, cancelling on payment, sign-out, the switch, a `VIEWER`, permission asked
   once, a refusal, a failed read, a pass that fails during sign-out, the tap, a tap that opened the
   app, a tap behind the lock, a payload that is not an id); `platform_config_test` (permissions, receivers, the iOS
@@ -559,6 +594,96 @@ no rate is invented, as for **Pay from**); `409 account-archived`.
 
 Nothing changes until someone pays a card. Older phones keep using **Pay from**, which now also
 updates the plan and the bill; the response only gains fields. Server first.
+
+### Every way money reaches a card settles it (#176 phase 2, 0.8.1)
+
+One rule, whichever screen moved the money: money arriving on a card from an account that is not
+a card, in the card's currency, pays the card's unpaid items oldest first, logs the payment on the
+manually tracked debt held at the card, and marks the card's bill, through `CardPaymentSettlement`
+and `CardPaymentEffects`. Undo takes back exactly that.
+
+- **Move money (G2).** `POST /api/transfers` into a card goes through `PairingService.moveMoney`:
+  the card's row lock first, then the transfer, then the settlement (cards, debts, planned extras,
+  bills). Pay a card, Pay from and an import settle in their own paths and never come through it,
+  so nothing settles twice. The sheet's *A card payment settles purchases already counted as
+  spending* is now true. Deleting the transfer is its undo.
+- **A payment on a debt held at a card (G3).** *Log a payment* and *Pay extra* with *Take it out
+  of* an account, or with the bank's row, are recorded as Pay a card records them
+  (`CardHeldDebtPayments`): a transfer from that account into the card, which logs this debt's
+  payment, pays the items and marks the bill. A planned extra the sheet counts goes with it. The
+  payment alone (no account) is unchanged. A card that is in the plan, or whose Pay a card would log
+  on an older debt held at the same card, is `400 validation-failed`, `reason: pay-the-card`.
+- **Pointed to Pay a card (G3).** A bill's *Paid from* for a debt held at a card, the check-in's
+  *Mark paid* from an account for one, the check-in surplus taken out of an account, and the debt
+  box on a row from another account (`recordDebtPayment`), and a row already in the ledger named as
+  the debt's payment (`transactionId`, #170's *Match to a debt*; #176 review F3) are refused with
+  `pay-the-card`
+  ("This bill pays a credit card. Use Pay a card on the Transactions page."): each would move an
+  account and leave the card owing the same. Following through there would change who owns the
+  row (the bill, not a card payment), which Pay a card already does in one step.
+- **The bank side is the card's (G4).** A bill whose debt is a card's (in the plan, or kept by
+  hand and held at a card) is never marked by a statement name or a charge rule: the card payment
+  marks it when the two sides pair. **After a sync the automations run in a declared order:
+  pairing first, then the bill matcher** (`BankRowsWritten.pairingFollows`,
+  `BankSyncService`, `BillAutoMark.afterPairing`). A "New one" answer has no pairing to wait for and
+  is decided at once, as before.
+- **"Was this a payment to {card}?" (G11, AG4).** A card the household keeps by hand has no
+  card-side row for the bank's payment to pair with, so the checking row "CAPITAL ONE ONLINE PMT"
+  used to sit as spending: What's left fell by it a second time, Reports counted it twice, and the
+  card's purchases stayed unpaid. Now Needs you asks about it (`CardPaymentQuestions`). **Always
+  asked, never decided**: there is nothing to make it certain. Asked when the row is a bank's
+  (synced), leaves a non-card account, reads as a card payment (ADR-0082's own word test), nothing
+  owns it or has been said about it (rule 30's *unattached*, no bill question about it), and the
+  household has an open card in its currency that no bank keeps. While a bank-kept card in that
+  currency could still send its own side, it waits out the pairing window (5 days). This month and
+  last, at most 20.
+  - **Yes** (*"Yes, it paid Capital One"*; with several such cards, *"Yes, choose the card"* lists
+    them) is `POST /api/card-payments/from-row/{transactionId}` `{cardId}`: Pay a card, with the row
+    as the money that left (rule 30's token, issued for the row). No new money path: the transfer
+    pays the card's purchases oldest first, the debt kept for it and its bill, under Pay a card's
+    locks (the card, then the debts, the planned extras and the bill). Checking does not move again;
+    the card does. `201` with Pay a card's answer; `409 conflict` when the row is no longer asked
+    about (a repeat, or something took it) or the card is not one offered; another household's row or
+    card `404`; `VIEWER` `403`. `@Idempotent`. **Undo** is the card payment's own (`DELETE
+    /api/transfers/{id}`, on the card's page), which leaves the bank's row in checking, as spending
+    again, and asks again. Both clients then say what Yes did, as *Same one* does: *"Recorded as a
+    payment to Capital One."*, with **Undo** beside it, which deletes that transfer (the id is the
+    answer's `payments[0].transferGroupId`; with none named, no Undo is offered).
+  - **No** is `POST .../not-a-card-payment`: remembered in `bank_row_answers` (`NONE`), so the row
+    is never asked about or paired again. Nothing moves.
+  - **Yes racing No** (the review of 84ae9df9, L3): No takes the row's lock and asks again under
+    it; Yes takes Pay a card's own locks first (accounts in id order, then the row) and asks again,
+    so whichever commits second is `409`. Both clients send Yes with an `Idempotency-Key`.
+  - Listed in `GET /api/bill-matches` as `cardPaymentAsks[]` (`{transactionId, date, amount,
+    currency, payeeName, accountName, cards: [{cardId, cardName}]}`), absent from a server a release
+    behind; both clients count it with the other questions. Tests: `CardPaymentQuestionIT` (Yes with
+    every balance, the repeat, undo leaving the row; No; what is not asked; `404`/`409`/`400`/`403`),
+    the matrix row *"Was this a payment to Visa? answered Yes"*, `AuthorizationIT`; web
+    `card-payment-question.spec.ts`; phone `bill_matches_test.dart`.
+- **Paid each month (G10).** Under the debt chart a card in the plan counts what transfers into
+  it, by month, the plan's own rule for "paid this month"; its "of which planned extra" counts the
+  parts recorded in `card_payment_extras` (#172).
+
+### A card payment toward a planned extra (#172, 0.8.1)
+
+A payment onto a card can count toward the month's planned extra on the card's debt
+([debt-plan.md](debt-plan.md), *A card payment toward a planned extra*, which is the contract). It
+stays a transfer (ADR-0058); the count is a planning figure and moves nothing.
+
+- **Pay a card** shows *Counts toward {Month}'s planned extra* on a card's row when its debt (the
+  card page's new `paysDebtId`: the ledger debt, else the tracked debt a payment is logged on) has a
+  planned extra open in the payment's month. Off by default; on when opened from *Pay extra* on the
+  card's debt. Each card of `POST /api/card-payments` takes optional `plannedExtraId`,
+  `plannedExtraPart` and `countExtra` (`false`: offered and left off); each payment of the answer
+  gains `plannedExtra`. The planned extras are locked after the debts and before the bills.
+- **Any other card payment** (a pairing by hand or by the bank, an answered pair, an import's pair,
+  Pay from) is asked about in Needs you when there is something beyond the month's regular payment:
+  `GET /api/bill-matches` gains `cardExtras[]`; `POST /api/card-payments/{transferGroupId}/count-extra`
+  answers it.
+- **The card's page** says what a payment counts (each payment gains `plannedExtra`) and offers
+  **Stop counting this** (`DELETE /api/card-payments/{transferGroupId}/count-extra`) beside Undo.
+  Undoing or splitting the payment removes the count. A counted payment's amount and date are held:
+  `409 card-payment-has-effects`.
 
 #### As built (backend, #66)
 
@@ -1004,7 +1129,7 @@ For a checking account between today and a due date:
   household; older ones count as part of the balance no item explains, at 30 days). A dismissal
   works out only the kind its key names: a card tip reads no month summary, the card-spending tip
   reads no card, bill or paycheck.
-- **Tested at the edge.** `AuthorizationIT` sweeps both routes for a `401`; `AdviceIT` has a
+- **Tested at the edge.** The `Authorization*IT` sweeps check both routes for a `401`; `AdviceIT` has a
   viewer's bearer dismissal refused `403`, a browser dismissal without its CSRF token refused `403`,
   and a member's bearer dismissal without one accepted `204`, each asserting what was written.
 - Nothing logs a name or an amount; every view's `toString` is redacted.

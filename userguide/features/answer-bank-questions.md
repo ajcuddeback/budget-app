@@ -181,3 +181,6 @@ Something changed while you were looking. Read the question again and answer it.
 - [Sync your bank and check balances](sync-your-bank-and-check-balances.md)
 - [Record a payment your bank has already brought in](use-the-banks-row.md)
 - [Do your weekly check-in](do-your-weekly-check-in.md)
+- [Match bills to your bank statement](match-bills-to-your-bank-statement.md#when-budget-owl-asks-you) — the bill and loan questions in the same list
+- [Pay a card](pay-a-card.md#a-payment-from-your-bank-to-a-card-it-doesnt-sync) — "Was this a payment to …?"
+- [Keep a loan your bank can't sync](keep-a-loan-your-bank-cant-sync.md#what-needs-you-will-and-wont-ask) — "Was your payment … the … payment?" and "Record it on …?"

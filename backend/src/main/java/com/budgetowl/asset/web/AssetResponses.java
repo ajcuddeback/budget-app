@@ -18,6 +18,7 @@ import com.budgetowl.asset.service.AssetViews.SpotPrice;
 import com.budgetowl.asset.service.AssetViews.TrendPoint;
 import com.budgetowl.asset.service.AssetViews.ValueView;
 import com.budgetowl.asset.service.AssetViews.VehicleView;
+import com.budgetowl.common.BankCheck;
 import com.budgetowl.common.Money;
 import com.budgetowl.instance.domain.HousePriceArea;
 import com.budgetowl.instance.domain.HousePriceSeries;
@@ -62,6 +63,17 @@ public final class AssetResponses {
                             view.series(),
                             view.period() == null ? null : view.period().toString(),
                             view.heldBack());
+        }
+    }
+
+    /**
+     * A bank-valued investment's connection (#174): its last successful sync, and whether it is
+     * failing to reach the bank now. Null for anything a bank does not value.
+     */
+    public record BankCheckResponse(Instant checkedAt, boolean failing) {
+
+        static BankCheckResponse of(BankCheck check) {
+            return check == null ? null : new BankCheckResponse(check.checkedAt(), check.failing());
         }
     }
 
@@ -111,6 +123,7 @@ public final class AssetResponses {
             Integer positionCount,
             Integer unpricedPositions,
             Boolean bankLinked,
+            BankCheckResponse bankCheck,
             AssetEstimate estimate,
             HomeIndexResponse homeIndex,
             VehicleResponse vehicle) {
@@ -150,6 +163,7 @@ public final class AssetResponses {
                     view.positionCount(),
                     view.unpricedPositions(),
                     view.kind() == AssetKind.INVESTMENT ? view.bankLinked() : null,
+                    BankCheckResponse.of(view.bankCheck()),
                     view.estimate(),
                     HomeIndexResponse.of(view.homeIndex()),
                     VehicleResponse.of(view.vehicle()));

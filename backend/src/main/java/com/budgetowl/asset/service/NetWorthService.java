@@ -166,7 +166,8 @@ public class NetWorthService {
                             debt.type(),
                             debt.accountId().orElse(null),
                             debt.isPaidOff(),
-                            facts.balance()));
+                            facts.balance(),
+                            debt.isBalanceFromAccount()));
         }
         return new Today(
                 household.id(),

@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.budgetowl.api.ApiClient;
 import com.budgetowl.api.ApiResponse;
+import com.budgetowl.api.CoversMoneyWrites;
 import java.time.Instant;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -12,6 +13,19 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /** Linking, syncing and answering, with the account balance asserted after each write. */
+@CoversMoneyWrites(
+        value = {
+            "BankLinkService#save",
+            "BankSchedule#afterSingletonsInstantiated",
+            "BankSyncService#syncNow",
+            "BankSyncWriter#write"
+        },
+        writers = {
+            com.budgetowl.bank.service.BankLinkService.class,
+            com.budgetowl.bank.service.BankSyncService.class,
+            com.budgetowl.bank.service.BankSyncWriter.class,
+            com.budgetowl.config.BankScheduleConfig.class
+        })
 class BankSyncIT extends BankTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();

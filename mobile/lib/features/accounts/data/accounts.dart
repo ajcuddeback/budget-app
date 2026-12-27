@@ -92,6 +92,7 @@ final class AccountBank {
     this.ledgerBalance,
     this.difference,
     this.lastSyncedAt,
+    this.checkFailing = false,
   });
 
   factory AccountBank.fromJson(JsonMap json, String currency) {
@@ -107,6 +108,8 @@ final class AccountBank {
       difference: money('difference'),
       asOfDate: date == null ? null : CalendarDate.parse(date),
       lastSyncedAt: synced == null ? null : DateTime.parse(synced),
+      // A server a release behind sends none (#174).
+      checkFailing: json.booleanOr('checkFailing', fallback: false),
       openQuestions: json.integer('openQuestions'),
     );
   }
@@ -118,6 +121,9 @@ final class AccountBank {
   /// The bank's balance minus ours.
   final Money? difference;
   final DateTime? lastSyncedAt;
+
+  /// The connection is not reaching the bank now (#174).
+  final bool checkFailing;
   final int openQuestions;
 }
 

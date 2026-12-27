@@ -96,6 +96,21 @@ class _CardScreenState extends ConsumerState<CardScreen> {
     }
   }
 
+  /// Stop counting this (#172): the payment stays; only what it counted toward the plan goes.
+  Future<void> _stopCounting(CardPayment payment) async {
+    final l = context.l10n;
+    setState(() {
+      _notice = null;
+      _error = null;
+    });
+    try {
+      await ref.read(cardsWriterProvider).stopCountingExtra(payment.transferGroupId);
+      if (mounted) setState(() => _notice = l.card_stoppedCounting);
+    } on AppError catch (error) {
+      if (mounted) setState(() => _error = error);
+    }
+  }
+
   Future<void> _correct(Account account) async {
     final said = await correctToBank(context, account);
     if (said != null && mounted) setState(() => _notice = said);
@@ -173,6 +188,7 @@ class _CardScreenState extends ConsumerState<CardScreen> {
                   onPlan: () => _sheet(AddCardToPlanSheet(card: card)),
                   onLevels: (levels) => _sheet(UsageThresholdsSheet(thresholds: levels)),
                   onUndo: _undo,
+                  onStopCounting: _stopCounting,
                   cashBack: CardCashBack(
                     card: card,
                     canWrite: canWrite && !card.archived,
@@ -233,6 +249,7 @@ class _CardBody extends ConsumerWidget {
     required this.onCharge,
     required this.onPlan,
     required this.onUndo,
+    required this.onStopCounting,
     required this.onLevels,
     required this.cashBack,
     required this.rules,
@@ -246,6 +263,9 @@ class _CardBody extends ConsumerWidget {
   final void Function(String kind) onCharge;
   final VoidCallback onPlan;
   final void Function(CardPayment payment) onUndo;
+
+  /// Stop counting this (#172), on a payment that counts toward a planned extra.
+  final void Function(CardPayment payment) onStopCounting;
 
   /// Opens **Usage notes** with the household's thresholds as they stand (#31).
   final void Function(UsageThresholds levels) onLevels;
@@ -371,8 +391,31 @@ class _CardBody extends ConsumerWidget {
                     '${payment.itemsPaid == 1 ? l.card_paidOneItem : l.card_paidItems('${payment.itemsPaid}')}',
                 figure: AmountText(payment.amount),
                 tag: payment.groupId == null ? null : l.card_lumpSum,
+                // What it counts toward a planned extra (#172): a planning figure.
+                counted: switch (payment.plannedExtra) {
+                  final counted? => l.card_countsExtra(
+                    context.money(Money.fromWire(counted.part, payment.amount.currency)),
+                    monthText(counted.month, context.localeName),
+                  ),
+                  null => null,
+                },
                 action: canWrite
-                    ? TextButton(onPressed: () => onUndo(payment), child: Text(l.card_undo))
+                    ? Wrap(
+                        spacing: SpaceTokens.s2,
+                        children: [
+                          if (payment.plannedExtra != null)
+                            Semantics(
+                              label: l.card_stopCountingFor(context.date(payment.date)),
+                              excludeSemantics: true,
+                              button: true,
+                              child: TextButton(
+                                onPressed: () => onStopCounting(payment),
+                                child: Text(l.card_stopCounting),
+                              ),
+                            ),
+                          TextButton(onPressed: () => onUndo(payment), child: Text(l.card_undo)),
+                        ],
+                      )
                     : null,
               ),
           ],
@@ -446,6 +489,7 @@ class _Line extends StatelessWidget {
     required this.figure,
     this.note,
     this.tag,
+    this.counted,
     this.action,
   });
 
@@ -456,6 +500,9 @@ class _Line extends StatelessWidget {
 
   /// A short label under [sub], on the text's own side: *Part of a lump sum*.
   final String? tag;
+
+  /// What the payment counts toward a planned extra (#172), said with "no money moves".
+  final String? counted;
   final Widget? action;
 
   @override
@@ -474,6 +521,10 @@ class _Line extends StatelessWidget {
                 Text(title, style: text.titleSmall),
                 Text(sub, style: muted),
                 if (tag != null) Text(tag!, style: muted),
+                if (counted != null) ...[
+                  Text(counted!, style: text.bodySmall),
+                  Text(context.l10n.card_countsExtraHint, style: muted),
+                ],
                 ?action,
               ],
             ),

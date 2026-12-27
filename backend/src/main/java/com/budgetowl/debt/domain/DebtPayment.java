@@ -101,6 +101,29 @@ public class DebtPayment implements HouseholdOwned {
     private UUID billOccurrenceId;
 
     /**
+     * True when logging this payment on the debt, with the row that moved the money, also marked
+     * the debt's bill date paid (V93, #176): the occurrence is the payment's answer, not its
+     * author. Undoing the payment returns the date to due; un-paying the bill leaves the payment
+     * alone.
+     */
+    @Column(name = "marked_its_bill", nullable = false)
+    private boolean markedItsBill;
+
+    /**
+     * The bill date a payment logged by hand pays, when the person said so (V94, #176): on Log a
+     * payment, or "Yes, that was it" in Needs you. Null: the date is derived ({@code BillClaims}).
+     */
+    @Column(name = "claimed_due_date")
+    private LocalDate claimedDueDate;
+
+    /**
+     * The person said this payment logged by hand is extra, on top of the regular one (V96, #176):
+     * it claims no bill date and may claim none ({@code BillClaims}).
+     */
+    @Column(name = "extra_payment", nullable = false)
+    private boolean extraPayment;
+
+    /**
      * Which account the household says the money came from.
      *
      * <p><b>Not the account the debt is held at</b> ({@code Debt.accountId}): a card at Chase is
@@ -345,6 +368,40 @@ public class DebtPayment implements HouseholdOwned {
     /** Links the payment to the bill occurrence that wrote it, or clears the link. */
     public void recordedFrom(UUID newBillOccurrenceId) {
         this.billOccurrenceId = newBillOccurrenceId;
+        this.markedItsBill = false;
+    }
+
+    /**
+     * Links the payment to the bill occurrence its own row marked paid (#176, G8): the person's
+     * payment, which answers the bill rather than being the bill's.
+     */
+    public void markedItsBill(UUID occurrenceId) {
+        this.billOccurrenceId = Objects.requireNonNull(occurrenceId, "occurrenceId");
+        this.markedItsBill = true;
+    }
+
+    /** The person says this payment pays that bill date; null takes it back (V94). */
+    public void claims(LocalDate dueDate) {
+        this.claimedDueDate = dueDate;
+    }
+
+    public Optional<LocalDate> claimedDueDate() {
+        return Optional.ofNullable(claimedDueDate);
+    }
+
+    /** The person says this payment is extra: it pays no bill date (V96). */
+    public void markExtra() {
+        this.extraPayment = true;
+    }
+
+    /** Whether the person said this payment is extra (V96). */
+    public boolean isExtraPayment() {
+        return extraPayment;
+    }
+
+    /** Whether this payment marked its bill's date paid when it was logged (V93). */
+    public boolean markedItsBill() {
+        return markedItsBill && billOccurrenceId != null;
     }
 
     /**

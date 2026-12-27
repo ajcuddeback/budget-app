@@ -5,6 +5,7 @@ import com.budgetowl.goal.service.GoalService;
 import com.budgetowl.idempotency.web.Idempotent;
 import com.budgetowl.transaction.web.TransactionResponses.TransactionResponse;
 import com.budgetowl.transfer.service.NewTransfer;
+import com.budgetowl.transfer.service.PairingService;
 import com.budgetowl.transfer.service.TransferChanges;
 import com.budgetowl.transfer.service.TransferService;
 import com.budgetowl.transfer.service.TransferView;
@@ -46,15 +47,18 @@ public class TransferController {
 
     private final TransferService transfers;
     private final GoalService goals;
+    private final PairingService moves;
 
-    public TransferController(TransferService transfers, GoalService goals) {
+    public TransferController(TransferService transfers, GoalService goals, PairingService moves) {
         this.transfers = transfers;
         this.goals = goals;
+        this.moves = moves;
     }
 
     /**
      * {@code OWNER} or {@code MEMBER}, enforced in the service. With {@code goalId} the transfer
-     * "Counts toward a goal": a contribution of what arrived is recorded with it, in one save.
+     * "Counts toward a goal": a contribution of what arrived is recorded with it, in one save. Into
+     * a card, it is a card payment and settles the card as Pay a card does (#176, G2).
      */
     @PostMapping
     @Idempotent
@@ -70,7 +74,7 @@ public class TransferController {
                         body.note());
         TransferView created =
                 body.goalId() == null
-                        ? transfers.create(caller.userId(), requested)
+                        ? moves.moveMoney(caller.userId(), requested)
                         : goals.recordTransferToward(caller.userId(), body.goalId(), requested);
         return ResponseEntity.created(URI.create("/api/transfers/" + created.id()))
                 .body(TransferResponse.of(created));

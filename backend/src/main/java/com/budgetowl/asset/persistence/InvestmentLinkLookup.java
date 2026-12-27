@@ -1,8 +1,5 @@
 package com.budgetowl.asset.persistence;
 
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
 import java.util.UUID;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
@@ -30,15 +27,5 @@ public class InvestmentLinkLookup {
                         householdId,
                         assetId);
         return found != null && found > 0;
-    }
-
-    /** The household's investments that a bank values. */
-    public Set<UUID> linked(UUID householdId) {
-        List<UUID> found =
-                jdbc.queryForList(
-                        "SELECT asset_id FROM bank_investment_links WHERE household_id = ?",
-                        UUID.class,
-                        householdId);
-        return new HashSet<>(found);
     }
 }

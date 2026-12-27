@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../support/fixture_server.dart';
 import '../support/harness.dart';
 import '../support/pay_a_card_shape.dart';
+import '../support/planned_extras_shape.dart';
 import 'golden_harness.dart';
 import 'plans_golden_helpers.dart' show below;
 
@@ -121,6 +122,60 @@ final List<Scenario> scenarios = [
     await tapText(tester, 'Add another card');
     await _chooseFrom(tester);
     await tapVisible(tester, find.widgetWithText(FilledButton, 'Record payment'));
+    return phone;
+  }),
+
+  // #172: the Travel Card's debt has $200.00 planned for August; ticked, the part is what is left.
+  Scenario('pay-a-card-planned-extra', _sheet, (tester, v) async {
+    final server = FixtureServer.load('cards', state: 'card')
+      ..transform = (path, body) {
+        if (path == '/api/accounts/acc-travel-card/card' && body is Map) {
+          return {...(body as JsonMap), 'minimumPayment': '35.0000', 'paysDebtId': 'deb-0001'};
+        }
+        return withAccounts(path, body, [euroAccount]) ?? body;
+      }
+      ..plannedExtras = PlannedExtrasShape([
+        plannedExtraJson(
+          id: 'pex-9',
+          month: '2026-08',
+          amount: '200.0000',
+          debtName: 'Travel Card',
+        ),
+      ]).answer
+      ..intercept = _answers;
+    final phone = TestPhone(server: server)..signedIn('owner');
+    await pumpPhone(tester, v, phone);
+    await openTab(tester, 'Transactions');
+    await tapText(tester, 'Pay a card');
+    await settle(tester);
+    await tapVisible(tester, find.byType(CheckboxListTile));
+    await revealIn(tester, find.text('How much of this payment counts toward it'));
+    return phone;
+  }),
+
+  // #172: a payment on the card's page that counts toward a planned extra, with Stop counting this.
+  Scenario('card-page-counts-extra', bothThemes, (tester, v) async {
+    final server = FixtureServer.load('cards', state: 'card-in-plan')
+      ..transform = (path, body) {
+        if (path != '/api/accounts/acc-travel-card/card' || body is! Map) return null;
+        final payments = (body as JsonMap)['payments']! as List<Object?>;
+        return {
+          ...body,
+          'payments': [
+            for (final p in payments)
+              {
+                ...(p! as JsonMap),
+                'plannedExtra': {'plannedExtraId': 'pex-9', 'month': '2026-08', 'part': '50.0000'},
+              },
+          ],
+        };
+      };
+    final phone = TestPhone(server: server)..signedIn('owner');
+    await pumpPhone(tester, v, phone);
+    await tapText(tester, 'Accounts');
+    await tapText(tester, 'Travel Card •8820');
+    await tapText(tester, 'Open the card');
+    await revealIn(tester, find.text('Stop counting this'));
     return phone;
   }),
 

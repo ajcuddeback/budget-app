@@ -48,6 +48,7 @@ class PlannerDisclosureIT extends PlannerTestBase {
 
     @Test
     void logs_no_scenario_name_item_name_amount_or_payload_even_with_debug_logging_on() {
+        captured.list = new java.util.concurrent.CopyOnWriteArrayList<>();
         captured.start();
         root.setLevel(Level.DEBUG);
         root.addAppender(captured);

@@ -30,6 +30,13 @@ import tools.jackson.databind.json.JsonMapper;
  * worth and value history that read them.
  */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
+@CoversMoneyWrites(
+        value = {
+            "InvestmentService#addEntry",
+            "InvestmentService#addPosition",
+            "InvestmentService#deleteEntry"
+        },
+        writers = {com.budgetowl.asset.service.InvestmentService.class})
 class InvestmentIT extends ApiTestBase {
 
     private static final ObjectMapper JSON = JsonMapper.builder().build();

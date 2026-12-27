@@ -132,7 +132,8 @@ class UpgradeFrom0611IT {
         assertThat(applied)
                 .containsExactly(
                         "68", "69", "71", "72", "73", "74", "75", "76", "77", "78", "79", "80",
-                        "81", "82", "83", "84", "85", "87", "88", "89", "90", "91");
+                        "81", "82", "83", "84", "85", "87", "88", "89", "90", "91", "92", "93",
+                        "94", "95", "96");
         assertThat(
                         jdbc().queryForObject(
                                         "SELECT count(*) FROM flyway_schema_history"

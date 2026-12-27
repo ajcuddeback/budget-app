@@ -172,6 +172,12 @@ the total at the bottom of the page says so instead of inventing a number.
 Select **Edit** on the transaction, change whatever's wrong, and select **Save**. Anything you
 don't touch stays as it was.
 
+If the transaction paid a bill, a debt, a paycheck or a goal, that follows your change too: fix a
+mortgage payment from $1,800 to $1,850 and the bill shows $1,850 paid and the loan goes down by
+the extra $50. A payment can't be turned into money coming in, and one that counts toward a
+planned extra stays in its month; change those on the debt instead. If a debt payment only
+counts this transaction, its amount is locked here and the window says where to change it.
+
 If the transaction is in an envelope, its entry follows the new date and amount. A date in another
 month moves the entry to that month's envelope of the same name; if there isn't one, Budget Owl
 tells you which envelope and month and doesn't save the change.

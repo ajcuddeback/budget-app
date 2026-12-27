@@ -183,7 +183,7 @@ Threat model (`/threat-model`, folded in):
   account id or category id from a request is a lookup key: another household's is `404`
   (ADR-0008). Composite FKs on `(id, household_id)` are the backstop (ADR-0017).
 - **Roles.** `VIEWER` reads and never writes; `requireWriteAccess` runs before any lookup, so a
-  viewer learns nothing about which ids exist. Every route is in `AuthorizationIT`.
+  viewer learns nothing about which ids exist. Every route is in `AuthorizationEndpoints`, which the `Authorization*IT` sweeps read.
 - **Input.** Bean Validation on every DTO: the kind is an enum, text 1–80 code points after
   trimming, amounts the API's amount pattern, `ids` at most 1,000. Matching is `String`
   `contains`/`startsWith`/`equals` on lower-cased text, never a regular expression, so a rule

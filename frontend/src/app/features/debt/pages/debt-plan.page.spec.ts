@@ -1776,15 +1776,14 @@ describe('DebtPlanPage', () => {
       expect(root(viewer).querySelector('a[aria-label^="Pay extra on"]')).toBeNull();
     });
 
-    it('offers no Pay extra on a debt whose balance is its card’s ledger', async () => {
+    it('offers Pay extra on a card’s debt too, which opens Pay a card there (#172)', async () => {
       const fromCard: Debt = { ...CARD, balanceFromAccount: true, accountId: 'acct-1' };
       const fixture = await render({ debts: [fromCard, CAR, STUDENT] });
 
       const names = Array.from(root(fixture).querySelectorAll('a[aria-label^="Pay extra on"]')).map(
         (link) => link.getAttribute('aria-label'),
       );
-      expect(names).not.toContain('Pay extra on Visa');
-      expect(names).toContain('Pay extra on Car loan');
+      expect(names).toContain('Pay extra on Visa');
     });
   });
 });
