@@ -1861,3 +1861,30 @@ tile and row shapes. Error: per section. `VIEWER`: no Add, Mark paid, Received o
 `bills_screen.dart` takes the same sections and copy. Tests: tile figures equal the endpoints;
 the counts; ordering; `AUTO_MATCHED` wording; a `VIEWER` sees no buttons. Goldens light and dark.
 User guide: *add-a-bill*, *mark-a-bill-paid*, *add-your-income* are recaptured.
+
+### What was built (phase 5a)
+
+Web `features/bills/` (the ordering and counting in `data/bills-month.ts`, no money arithmetic).
+Where it reads the sections above differently, and why:
+
+- **Skipped occurrences count in neither tile number**, as the server's `total` leaves them out.
+  They are listed under *Not due this month* with a *Skipped* chip, the amount struck through and
+  *"not counted this month"*.
+- **The tile counts run over every bill and source the server sends**, retired ones included,
+  because `total` does too. The row lists show active bills only; a retired bill with a payment
+  this month is the one case where the two differ.
+- **A card-payment match keeps its words**, *"Paid by a card payment · Aug 3"*, not *"Matched from
+  your bank"*: it was not matched from a bank.
+- **Every correction moves into the row's *More***: Paid a different amount, Paid from another
+  account, Use a transaction already recorded, Skip, Mark as due, Forget, Link a transaction, Edit,
+  Retire, Delete, Amount history, the check-in mappings, and the bill's facts (schedule, starts and
+  ends, paid from, category, *"Changes from…"*). Only **Mark paid**, **Received** and a bill's **Pay**
+  link sit in the open. Each endpoint and request body is unchanged.
+- **A source's *"Expected this month"* is a line in its paycheck's *More*.** Sources with no paycheck
+  this month are listed under *"No paycheck this month"*; retired sources sit collapsed.
+- **What's left, the money tips, Owed and Envelopes stay**, under one quiet heading *"How the month
+  adds up"* below the columns, until Budget's *Still free* card (phase 4) takes them.
+- **Each section reads and fails on its own** (bills, income, the month summary), each with **Try
+  again**. A 403 still means no household.
+- **Not yet:** the *Needs you* bill question under Still to pay, the shared chips, icons and inbox
+  card (until `app-chip`, `app-icon` and `app-inbox-item` land), and the screenshot recapture.
