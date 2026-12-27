@@ -316,23 +316,16 @@ Every string the mockups used that a section changed, so nobody copies it back f
   synced edit note, the owl fix note, the planned-extra note, the first-run mortgage note and privacy
   footer, the *Looks like a bill* banner, the Bills *Phone* question.
 
-## For the owner to decide
+## Owner decisions (2026-12-26)
 
-1. **The synced-row lock.** A shows a bank row's amount, date and account as locked. Today the server
-   accepts those edits on a plain `PATCH` (only an action's amend is refused). Lock it in the UI only
-   (0.9.0, as specified), or also refuse it on the server? Refusing would change an existing
-   endpoint's behaviour, so an older phone would start getting `409`s; that needs its own ADR.
-2. **The five borrowed recommendations** above: keep, or veto any.
-3. **Spending by category on Home.** A moved it to Budget only; the spec keeps it on Home too, because
-   you asked for it there in #142.
-4. **Role labels.** A shows *Owner*, *Can edit*, *Can view* instead of *Owner*, *Member*, *Viewer*. The
-   wire values do not change; two user guides do.
-5. **Paychecks in Coming up.** `dashboard.md` left them out of the first version; A shows them. The spec
-   includes them.
-6. **Which API gaps to build, and when.** Recommended: 1 and 2 with phase 2; 4, 5 and 6 with phase 3;
-   the rest when their screens come up.
-7. **Category icons.** An English keyword table now; a per-category icon (gap 12, a migration) later?
-8. **`flutter_svg` on the phone** for the shared icon and owl files, or Material Symbols with different
-   glyphs.
-9. **The jump bar is web only.** It reaches nothing the phone cannot, so "web and phone never drift"
-   holds; confirm.
+1. **The synced-row lock:** locked in the UI with a quiet *Change it anyway* override, as specified.
+   The server is not changed, so an older phone keeps working.
+2. **The five borrowed recommendations:** all kept.
+3. **Spending by category on Home:** kept on Home, and on Budget.
+4. **Role labels:** keep *Owner*, *Member*, *Viewer*. The wire values and the two user guides do not
+   change (`authentication-and-households.md` updated).
+5. **Paychecks in Coming up:** included, as the spec says.
+6. **API gaps:** 1 and 2 with phase 2; 4, 5 and 6 with phase 3; the rest when their screens come up.
+7. **Category icons:** the English keyword table now; gap 12 (a per-category icon) later.
+8. **`flutter_svg`** on the phone for the shared icon and owl files.
+9. **The jump bar is web only.**

@@ -811,10 +811,9 @@ in your household choose their own."* Rows in cards, each a label, one hint line
   (`email`, `joinedAt`), *"Sees euros, in German"* when `displayCurrency` or `locale` differ from the
   household's, and a role chip. An `OWNER` changes another member's role from the chip's menu (`PATCH
   …/members/{id}`), with the existing confirm.
-- **Who can do what**, three rows, one fact each: *Owner* · *"Everything, plus people."*; *Can edit* ·
-  *"Add, change and pay."*; *Can view* · *"Sees it all, changes nothing."* On screen the roles read
-  **Owner**, **Can edit** and **Can view** (`OWNER`, `MEMBER`, `VIEWER`); the wire values do not change.
-  This renames two labels the user guide uses, so *invite-someone* and *manage-members* are recaptured.
+- **Who can do what**, three rows, one fact each: *Owner* · *"Everything, plus people."*; *Member* ·
+  *"Add, change and pay."*; *Viewer* · *"Sees it all, changes nothing."* The roles keep today's labels
+  **Owner**, **Member** and **Viewer** (owner decision, 2026-12-26); the one-line facts say what each can do.
 - **Household**: *Name* · **Rename** and *Main currency* · *"Totals use it."* (`PUT
   /api/households/current`, `OWNER`).
 - Open invitations, devices of members and leaving stay as today, restyled.
