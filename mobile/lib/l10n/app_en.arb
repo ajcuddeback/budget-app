@@ -10072,9 +10072,17 @@
   "@common_next": {
     "description": "Web en.json \"common.next\"."
   },
+  "common_nextMonth": "Next month",
+  "@common_nextMonth": {
+    "description": "Web en.json \"common.nextMonth\"."
+  },
   "common_previous": "Previous",
   "@common_previous": {
     "description": "Web en.json \"common.previous\"."
+  },
+  "common_previousMonth": "Previous month",
+  "@common_previousMonth": {
+    "description": "Web en.json \"common.previousMonth\"."
   },
   "common_retry": "Try again",
   "@common_retry": {
