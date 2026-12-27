@@ -292,12 +292,7 @@ final class FixtureServer implements HttpClientAdapter {
         options.method == 'GET' &&
         (uri.path == '/api/admin/health' || uri.path == '/api/auth/devices');
     if (match == null &&
-        (planLinkRead ||
-            cashBackRead ||
-            houseIndexRead ||
-            rulesRead ||
-            tagsRead ||
-            redesignRead)) {
+        (planLinkRead || cashBackRead || houseIndexRead || rulesRead || tagsRead || redesignRead)) {
       // The shape ApiExceptionHandler gives a route that does not exist (NoResourceFoundException):
       // code request-rejected. A missing resource is code not-found, which is a different answer.
       return ResponseBody.fromString(

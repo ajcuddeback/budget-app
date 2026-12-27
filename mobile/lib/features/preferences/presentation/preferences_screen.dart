@@ -28,8 +28,10 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// - **Look and language.** The theme is kept on this phone only and applied at once; it needs no
 ///   connection and is never sent. Language and display currency are the member's, saved with
-///   `PATCH …/members/me`, so they follow the member to the web. "Follow the household" and
-///   "Follow this device" are sent as `null`. A `VIEWER` may save them: they are self-scoped.
+///   `PATCH …/members/me`, so they follow the member to the web. Each saves as it is chosen, as on
+///   the web: there is no Save button, and a choice made while an earlier one is still saving is
+///   sent once that save is done (the latest only). "Follow the household" and "Follow this
+///   device" are sent as `null`. A `VIEWER` may save them: they are self-scoped.
 /// - **Privacy and sign-in.** *Password* opens the change form (`POST /api/auth/password`), after
 ///   which the phone signs out by the ordinary sign-out (the server has revoked its token).
 ///   *Signed-in devices* summarises `GET /api/auth/devices` and opens Devices. *Sign out* is More's
@@ -52,6 +54,7 @@ class _PreferencesScreenState extends ConsumerState<PreferencesScreen> {
   String _locale = '';
   int _formRevision = 0;
   bool _saving = false;
+  bool _queued = false;
   bool _saved = false;
   bool _remindersBlocked = false;
   AppError? _error;
@@ -65,17 +68,31 @@ class _PreferencesScreenState extends ConsumerState<PreferencesScreen> {
     final (currency, locale) = saved(ref.read(signedInProvider));
     _currency = currency;
     _locale = locale;
-    ref.listenManual(
-      signedInProvider.select(saved),
-      (_, next) => setState(() {
+    // Not while a save is on its way: the fields show what was chosen and is being sent, and a
+    // re-read between two saves must not snap them back to the earlier choice.
+    ref.listenManual(signedInProvider.select(saved), (_, next) {
+      if (_saving) return;
+      setState(() {
         _currency = next.$1;
         _locale = next.$2;
         _formRevision++;
-      }),
-    );
+      });
+    });
+  }
+
+  void _choose({String? currency, String? locale}) {
+    setState(() {
+      _currency = currency ?? _currency;
+      _locale = locale ?? _locale;
+    });
+    unawaited(_save());
   }
 
   Future<void> _save() async {
+    if (_saving) {
+      _queued = true;
+      return;
+    }
     setState(() {
       _saving = true;
       _saved = false;
@@ -89,7 +106,12 @@ class _PreferencesScreenState extends ConsumerState<PreferencesScreen> {
     } on AppError catch (error) {
       if (mounted) setState(() => _error = error);
     } finally {
-      if (mounted) setState(() => _saving = false);
+      _saving = false;
+      if (mounted) setState(() {});
+    }
+    if (_queued && mounted) {
+      _queued = false;
+      await _save();
     }
   }
 
@@ -159,7 +181,7 @@ class _PreferencesScreenState extends ConsumerState<PreferencesScreen> {
                       for (final tag in localeChoices(_locale))
                         (value: tag, label: localeLabel(tag), ltr: false),
                     ],
-                    onChanged: (value) => setState(() => _locale = value ?? ''),
+                    onChanged: online ? (value) => _choose(locale: value ?? '') : null,
                   ),
                 ),
                 SettingsRow(
@@ -181,14 +203,7 @@ class _PreferencesScreenState extends ConsumerState<PreferencesScreen> {
                       for (final code in currencyChoices(_currency))
                         (value: code, label: currencyLabel(code, context.localeName), ltr: true),
                     ],
-                    onChanged: (value) => setState(() => _currency = value ?? ''),
-                  ),
-                ),
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: FilledButton(
-                    onPressed: _saving || !online ? null : _save,
-                    child: Text(_saving ? l.common_saving : l.common_save),
+                    onChanged: online ? (value) => _choose(currency: value ?? '') : null,
                   ),
                 ),
                 const OfflineNote(),

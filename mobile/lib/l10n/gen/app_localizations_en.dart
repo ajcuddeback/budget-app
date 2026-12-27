@@ -13948,13 +13948,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get preferences_saved => 'Preferences saved.';
 
   @override
-  String get preferences_serverNotifications => 'Bills, debts and bank sync';
-
-  @override
-  String get preferences_serverNotificationsHint =>
-      'Sent by your Budget Owl server to your own ntfy or a webhook, once you set it up.';
-
-  @override
   String get preferences_signOut => 'Sign out';
 
   @override
@@ -14276,10 +14269,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get setup_householdName => 'Household name';
 
   @override
-  String get setup_ledePhone =>
-      'This instance is new. Create the first account — it becomes the owner of your household.';
-
-  @override
   String get setup_name => 'Your name';
 
   @override
@@ -14310,9 +14299,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setup_step3 => 'Ready when you are';
-
-  @override
-  String get setup_titlePhone => 'Set up Budget Owl';
 
   @override
   String get setup_youOwn => 'You\'ll be its owner and this server\'s admin.';

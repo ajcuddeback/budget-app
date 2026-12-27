@@ -26,8 +26,8 @@ Read this before you make a link:
 
 1. Go to **Settings**, then under **Reminders and calendars** select **Calendar feed**.
 
-   On your phone, go to **More**, then **Preferences**. The **Calendar link** section is below
-   **Display**.
+   On your phone, go to **More**, then **Preferences**, and under **Reminders and calendars** select
+   **Calendar feed**.
 
    ![The Calendar link card on the Calendar feed page: who can read a link, the Include amounts tick box, and the Make a calendar link button.](../images/add-your-bills-to-your-calendar--none.png)
 

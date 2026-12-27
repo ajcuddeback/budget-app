@@ -43,8 +43,8 @@ nothing to set up. See [Pay a credit card](pay-a-credit-card.md).
 ## Set up where your reminders go
 
 1. Go to **Settings**, then under **Reminders and calendars** select **Notifications**. In the
-   mobile app, go to **More**, then **Preferences**, and under **Notifications** select **Bills,
-   debts and bank sync**.
+   mobile app, go to **More**, then **Preferences**, and under **Reminders and calendars** select
+   **Notifications**.
 
 2. Under **Send to**, choose **An ntfy server** or **A webhook**.
 

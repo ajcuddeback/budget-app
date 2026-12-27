@@ -81,6 +81,31 @@ void main() {
     });
   });
 
+  testWidgets('setup checks each step before the next, Back keeps what was typed, and nothing '
+      'is sent before the last step', (tester) async {
+    final server = FixtureServer.load('first-run', state: 'fresh');
+    await pumpApp(tester, TestPhone(server: server)..connected());
+    await tapText(tester, 'Set up a new server');
+    expect(find.text('Step 1 of 3'), findsOneWidget);
+
+    await tapVisible(tester, find.widgetWithText(FilledButton, 'Continue'));
+    expect(find.text("Let's get you set up"), findsOneWidget);
+
+    await tester.enterText(find.widgetWithText(TextFormField, 'Your name'), 'Ada');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Email address'), 'ada@example.com');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Password'), 'correct-horse-battery');
+    await tapVisible(tester, find.widgetWithText(FilledButton, 'Continue'));
+    expect(find.text('Step 2 of 3'), findsOneWidget);
+    // The currency starts at the web's default, so only the name is left to type.
+    expect(find.widgetWithText(TextFormField, 'USD'), findsOneWidget);
+
+    await tapVisible(tester, find.widgetWithText(OutlinedButton, 'Back'));
+    expect(find.text('Step 1 of 3'), findsOneWidget);
+    expect(find.widgetWithText(TextFormField, 'Ada'), findsOneWidget);
+    expect(find.widgetWithText(TextFormField, 'ada@example.com'), findsOneWidget);
+    expect(server.served.where((s) => !s.startsWith('GET ')), isEmpty);
+  });
+
   testWidgets('setup creates the owner with the CSRF pair, then signs in', (tester) async {
     final server = FixtureServer.load('first-run', state: 'fresh');
     final phone = TestPhone(server: server)..connected();
@@ -100,15 +125,22 @@ void main() {
       find.widgetWithText(TextFormField, 'Password'),
       body['password']! as String,
     );
+    await tapVisible(tester, find.widgetWithText(FilledButton, 'Continue'));
+    expect(find.text('Name your household'), findsOneWidget);
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Household name'),
       body['householdName']! as String,
     );
     await revealIn(tester, find.widgetWithText(TextFormField, 'Main currency'));
     await tester.enterText(find.widgetWithText(TextFormField, 'Main currency'), 'usd');
+    await tapVisible(tester, find.widgetWithText(FilledButton, 'Continue'));
+    expect(find.text('Ready when you are'), findsOneWidget);
+    expect(find.text(body['householdName']! as String), findsOneWidget);
+    expect(server.served, isNot(contains('POST /api/setup/first-user')));
     await tapVisible(tester, find.widgetWithText(FilledButton, 'Create my household'));
 
-    expect(server.served, contains('POST /api/setup/first-user'));
+    // One request, with all five fields (the fake answers only the recorded body).
+    expect(server.served.where((s) => s == 'POST /api/setup/first-user').length, 1);
     expect(find.text('No accounts yet'), findsOneWidget);
     await openTab(tester, 'Transactions');
     expect(

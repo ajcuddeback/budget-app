@@ -21346,14 +21346,6 @@
   "@preferences_saved": {
     "description": "Web en.json \"preferences.saved\"."
   },
-  "preferences_serverNotifications": "Bills, debts and bank sync",
-  "@preferences_serverNotifications": {
-    "description": "Mobile only (l10n/mobile.en.json \"preferences.serverNotifications\")."
-  },
-  "preferences_serverNotificationsHint": "Sent by your Budget Owl server to your own ntfy or a webhook, once you set it up.",
-  "@preferences_serverNotificationsHint": {
-    "description": "Mobile only (l10n/mobile.en.json \"preferences.serverNotificationsHint\")."
-  },
   "preferences_signOut": "Sign out",
   "@preferences_signOut": {
     "description": "Web en.json \"preferences.signOut\"."
@@ -21814,10 +21806,6 @@
   "@setup_householdName": {
     "description": "Web en.json \"setup.householdName\"."
   },
-  "setup_ledePhone": "This instance is new. Create the first account — it becomes the owner of your household.",
-  "@setup_ledePhone": {
-    "description": "Mobile only (l10n/mobile.en.json \"setup.ledePhone\")."
-  },
   "setup_name": "Your name",
   "@setup_name": {
     "description": "Web en.json \"setup.name\"."
@@ -21866,10 +21854,6 @@
   "setup_step3": "Ready when you are",
   "@setup_step3": {
     "description": "Web en.json \"setup.step3\"."
-  },
-  "setup_titlePhone": "Set up Budget Owl",
-  "@setup_titlePhone": {
-    "description": "Mobile only (l10n/mobile.en.json \"setup.titlePhone\")."
   },
   "setup_youOwn": "You'll be its owner and this server's admin.",
   "@setup_youOwn": {

@@ -56,7 +56,7 @@ grouped by region), and select **Set time zone**. It takes effect straight away.
 
 ![The Time zone part of Admin, a list showing America/New_York (UTC−05:00) and a Set time zone button.](../images/see-who-can-sign-in--time-zone.png)
 
-On the phone, **Settings**, then **Admin**, has the same **Time zone** row under **This server**.
+On the phone, **More**, then **Admin**, has the same **Time zone** row under **This server**.
 Tap it, type to search the list, and tap the zone you want; it is saved at once.
 
 Until a zone is chosen, Budget Owl uses UTC, so after about 7 p.m. in New York it is already

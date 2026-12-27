@@ -22963,18 +22963,6 @@ abstract class AppLocalizations {
   /// **'Preferences saved.'**
   String get preferences_saved;
 
-  /// Mobile only (l10n/mobile.en.json "preferences.serverNotifications").
-  ///
-  /// In en, this message translates to:
-  /// **'Bills, debts and bank sync'**
-  String get preferences_serverNotifications;
-
-  /// Mobile only (l10n/mobile.en.json "preferences.serverNotificationsHint").
-  ///
-  /// In en, this message translates to:
-  /// **'Sent by your Budget Owl server to your own ntfy or a webhook, once you set it up.'**
-  String get preferences_serverNotificationsHint;
-
   /// Web en.json "preferences.signOut".
   ///
   /// In en, this message translates to:
@@ -23539,12 +23527,6 @@ abstract class AppLocalizations {
   /// **'Household name'**
   String get setup_householdName;
 
-  /// Mobile only (l10n/mobile.en.json "setup.ledePhone").
-  ///
-  /// In en, this message translates to:
-  /// **'This instance is new. Create the first account — it becomes the owner of your household.'**
-  String get setup_ledePhone;
-
   /// Web en.json "setup.name".
   ///
   /// In en, this message translates to:
@@ -23598,12 +23580,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Ready when you are'**
   String get setup_step3;
-
-  /// Mobile only (l10n/mobile.en.json "setup.titlePhone").
-  ///
-  /// In en, this message translates to:
-  /// **'Set up Budget Owl'**
-  String get setup_titlePhone;
 
   /// Web en.json "setup.youOwn".
   ///

@@ -879,3 +879,32 @@ no `/setup` (first run is done on the web), unchanged. Tests: role labels map to
 the setup steps send one request with all fields; Sign in shows OIDC only when enabled; no cut row is
 drawn. User guide: *your-display-settings*, *invite-someone*, *manage-members*, *sign-in*,
 *create-your-account*, *your-devices*.
+
+### As built (phone), where it differs from the text above
+
+- **Reached from More**, as before: *Preferences*, *Household*, *Devices* and *Admin* are still More's
+  rows (the phone's Settings place comes with its shell). Each page is titled *Settings* and draws the
+  place tabs (`PlaceTabs`); *Banks* shows where `GET /api/bank-connections/status` says connections
+  are in use, *Admin* for the administrator.
+- **Language and Show amounts in save as they change**, as on the web: no Save button, a choice made
+  during a save is sent once that save is done (the latest only), and offline both are disabled
+  beside the offline note. *Language*'s hint is the phone's own (*"This app is English-only for
+  now…"*), because the phone does not format by the member's locale yet.
+- **Password**: **Change** opens a sheet. On `204` the phone signs out through the ordinary sign-out
+  (token out of secure storage, best-effort logout, wipe) and sign-in shows *"Password changed. Sign
+  in again with the new one."*; on `403 current-password-incorrect` it says so under the field and
+  stays signed in. Both fields are cleared after every attempt; the request is never queued or
+  retried.
+- **Signed-in devices** counts this user's other devices from `GET /api/auth/devices`; with no answer
+  (an older server) the row is not drawn.
+- **Notifications** and **Calendar feed** open their own pages (`/more/preferences/notifications`,
+  `/more/preferences/calendar`).
+- **Admin**'s tiles read `GET /api/admin/health` when the page opens; with no answer they say
+  *"Couldn't check"*. The tiles stack on a phone. Calendar links stay a row in *Optional features*.
+- **Currency hints** show the code and symbol (*"USD · $"*): the phone has no table of currency names.
+- **First run** is on the phone too (the text above says it is not; the connect screen's *Set up a
+  new server* offers it, `mobile-app.md`): the same three steps and words as the web, the currency starting at
+  *USD*, one `POST /api/setup/first-user` with all five fields at the end. The password is cleared
+  after any attempt, as before, so a refused create goes back to step 1 to type it again.
+- **Sign in** draws no *Sign in with…*, as on the web. **Connect** and **join** take the warm card;
+  their requests are unchanged.
