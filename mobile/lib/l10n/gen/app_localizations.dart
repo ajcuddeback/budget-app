@@ -4556,11 +4556,77 @@ abstract class AppLocalizations {
   /// **'Nothing you entered explains it.'**
   String get bank_gap_nothing;
 
+  /// Web en.json "bank.gap.pending".
+  ///
+  /// In en, this message translates to:
+  /// **'Pending at the bank'**
+  String get bank_gap_pending;
+
+  /// Web en.json "bank.gap.pendingExplain".
+  ///
+  /// In en, this message translates to:
+  /// **'Pending charges explain {amount}.'**
+  String bank_gap_pendingExplain(String amount);
+
   /// Web en.json "bank.gap.rest".
   ///
   /// In en, this message translates to:
   /// **'These don\'t explain {amount} of it.'**
   String bank_gap_rest(String amount);
+
+  /// Web en.json "bank.gap.stillUnexplained".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} is still unexplained.'**
+  String bank_gap_stillUnexplained(String amount);
+
+  /// Web en.json "bank.gap.together".
+  ///
+  /// In en, this message translates to:
+  /// **'Together, these are the whole difference.'**
+  String get bank_gap_together;
+
+  /// Web en.json "bank.gap.warn.arriveMany".
+  ///
+  /// In en, this message translates to:
+  /// **'They\'ll arrive on their own once they post.'**
+  String get bank_gap_warn_arriveMany;
+
+  /// Web en.json "bank.gap.warn.arriveOne".
+  ///
+  /// In en, this message translates to:
+  /// **'It\'ll arrive on its own once it posts.'**
+  String get bank_gap_warn_arriveOne;
+
+  /// Web en.json "bank.gap.warn.correctAnyway".
+  ///
+  /// In en, this message translates to:
+  /// **'Correct anyway'**
+  String get bank_gap_warn_correctAnyway;
+
+  /// Web en.json "bank.gap.warn.countMany".
+  ///
+  /// In en, this message translates to:
+  /// **'{count} charges are still pending at the bank.'**
+  String bank_gap_warn_countMany(String count);
+
+  /// Web en.json "bank.gap.warn.countOne".
+  ///
+  /// In en, this message translates to:
+  /// **'1 charge is still pending at the bank.'**
+  String get bank_gap_warn_countOne;
+
+  /// Web en.json "bank.gap.warn.twiceMany".
+  ///
+  /// In en, this message translates to:
+  /// **'Correcting now would count them twice.'**
+  String get bank_gap_warn_twiceMany;
+
+  /// Web en.json "bank.gap.warn.twiceOne".
+  ///
+  /// In en, this message translates to:
+  /// **'Correcting now would count it twice.'**
+  String get bank_gap_warn_twiceOne;
 
   /// Web en.json "bank.gap.whole".
   ///
@@ -5384,6 +5450,24 @@ abstract class AppLocalizations {
   /// **'Waiting for the payment from your bank'**
   String get bank_pairs_waiting;
 
+  /// Web en.json "bank.pending.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Pending at the bank'**
+  String get bank_pending_heading;
+
+  /// Web en.json "bank.pending.more".
+  ///
+  /// In en, this message translates to:
+  /// **'And {count} more.'**
+  String bank_pending_more(String count);
+
+  /// Web en.json "bank.pending.notCounted".
+  ///
+  /// In en, this message translates to:
+  /// **'Not in your balance until they post.'**
+  String get bank_pending_notCounted;
+
   /// Web en.json "bank.prompt.waiting".
   ///
   /// In en, this message translates to:
@@ -5659,6 +5743,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unknown state'**
   String get bank_state_unknown;
+
+  /// Web en.json "bank.status.buriedOne".
+  ///
+  /// In en, this message translates to:
+  /// **'Filed under {date}, the date the bank gave it.'**
+  String bank_status_buriedOne(String date);
+
+  /// Web en.json "bank.status.buriedRange".
+  ///
+  /// In en, this message translates to:
+  /// **'Filed under {from} to {to}, the dates the bank gave them.'**
+  String bank_status_buriedRange(String from, String to);
+
+  /// Web en.json "bank.status.changeSyncFrom".
+  ///
+  /// In en, this message translates to:
+  /// **'Change Sync from'**
+  String get bank_status_changeSyncFrom;
+
+  /// Web en.json "bank.status.leftOutMany".
+  ///
+  /// In en, this message translates to:
+  /// **'{count} bank rows from before {date} were left out because you\'d recorded up to then.'**
+  String bank_status_leftOutMany(String count, String date);
+
+  /// Web en.json "bank.status.leftOutOne".
+  ///
+  /// In en, this message translates to:
+  /// **'1 bank row from before {date} was left out because you\'d recorded up to then.'**
+  String bank_status_leftOutOne(String date);
+
+  /// Web en.json "bank.status.newMany".
+  ///
+  /// In en, this message translates to:
+  /// **'{count} new transactions from your bank'**
+  String bank_status_newMany(String count);
+
+  /// Web en.json "bank.status.newOne".
+  ///
+  /// In en, this message translates to:
+  /// **'1 new transaction from your bank'**
+  String get bank_status_newOne;
+
+  /// Web en.json "bank.status.pendingMany".
+  ///
+  /// In en, this message translates to:
+  /// **'{count} charges pending at the bank. They\'ll show up here once they post.'**
+  String bank_status_pendingMany(String count);
+
+  /// Web en.json "bank.status.pendingOne".
+  ///
+  /// In en, this message translates to:
+  /// **'1 charge pending at the bank. It\'ll show up here once it posts.'**
+  String get bank_status_pendingOne;
+
+  /// Web en.json "bank.status.quiet".
+  ///
+  /// In en, this message translates to:
+  /// **'{bank} hasn\'t sent anything new since {date}.'**
+  String bank_status_quiet(String bank, String date);
+
+  /// Web en.json "bank.status.quietSignIn".
+  ///
+  /// In en, this message translates to:
+  /// **'You may need to sign in again at SimpleFIN Bridge.'**
+  String get bank_status_quietSignIn;
+
+  /// Web en.json "bank.status.yourBank".
+  ///
+  /// In en, this message translates to:
+  /// **'Your bank'**
+  String get bank_status_yourBank;
 
   /// Web en.json "bank.syncBlocked.inProgress".
   ///
@@ -24066,6 +24222,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Needs a category'**
   String get transactions_needsCategoryFilter;
+
+  /// Web en.json "transactions.newFromBank.chip".
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get transactions_newFromBank_chip;
+
+  /// Web en.json "transactions.newFromBank.filter".
+  ///
+  /// In en, this message translates to:
+  /// **'New from your bank'**
+  String get transactions_newFromBank_filter;
+
+  /// Web en.json "transactions.newFromBank.remove".
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this filter'**
+  String get transactions_newFromBank_remove;
+
+  /// Web en.json "transactions.newFromBank.said".
+  ///
+  /// In en, this message translates to:
+  /// **'New from your bank'**
+  String get transactions_newFromBank_said;
 
   /// Web en.json "transactions.noAccountsBody".
   ///

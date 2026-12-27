@@ -3981,6 +3981,19 @@
   "@bank_gap_nothing": {
     "description": "Web en.json \"bank.gap.nothing\"."
   },
+  "bank_gap_pending": "Pending at the bank",
+  "@bank_gap_pending": {
+    "description": "Web en.json \"bank.gap.pending\"."
+  },
+  "bank_gap_pendingExplain": "Pending charges explain {amount}.",
+  "@bank_gap_pendingExplain": {
+    "description": "Web en.json \"bank.gap.pendingExplain\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "bank_gap_rest": "These don't explain {amount} of it.",
   "@bank_gap_rest": {
     "description": "Web en.json \"bank.gap.rest\".",
@@ -3989,6 +4002,52 @@
         "type": "String"
       }
     }
+  },
+  "bank_gap_stillUnexplained": "{amount} is still unexplained.",
+  "@bank_gap_stillUnexplained": {
+    "description": "Web en.json \"bank.gap.stillUnexplained\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "bank_gap_together": "Together, these are the whole difference.",
+  "@bank_gap_together": {
+    "description": "Web en.json \"bank.gap.together\"."
+  },
+  "bank_gap_warn_arriveMany": "They'll arrive on their own once they post.",
+  "@bank_gap_warn_arriveMany": {
+    "description": "Web en.json \"bank.gap.warn.arriveMany\"."
+  },
+  "bank_gap_warn_arriveOne": "It'll arrive on its own once it posts.",
+  "@bank_gap_warn_arriveOne": {
+    "description": "Web en.json \"bank.gap.warn.arriveOne\"."
+  },
+  "bank_gap_warn_correctAnyway": "Correct anyway",
+  "@bank_gap_warn_correctAnyway": {
+    "description": "Web en.json \"bank.gap.warn.correctAnyway\"."
+  },
+  "bank_gap_warn_countMany": "{count} charges are still pending at the bank.",
+  "@bank_gap_warn_countMany": {
+    "description": "Web en.json \"bank.gap.warn.countMany\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "bank_gap_warn_countOne": "1 charge is still pending at the bank.",
+  "@bank_gap_warn_countOne": {
+    "description": "Web en.json \"bank.gap.warn.countOne\"."
+  },
+  "bank_gap_warn_twiceMany": "Correcting now would count them twice.",
+  "@bank_gap_warn_twiceMany": {
+    "description": "Web en.json \"bank.gap.warn.twiceMany\"."
+  },
+  "bank_gap_warn_twiceOne": "Correcting now would count it twice.",
+  "@bank_gap_warn_twiceOne": {
+    "description": "Web en.json \"bank.gap.warn.twiceOne\"."
   },
   "bank_gap_whole": "That's the whole difference.",
   "@bank_gap_whole": {
@@ -4691,6 +4750,23 @@
   "@bank_pairs_waiting": {
     "description": "Web en.json \"bank.pairs.waiting\"."
   },
+  "bank_pending_heading": "Pending at the bank",
+  "@bank_pending_heading": {
+    "description": "Web en.json \"bank.pending.heading\"."
+  },
+  "bank_pending_more": "And {count} more.",
+  "@bank_pending_more": {
+    "description": "Web en.json \"bank.pending.more\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "bank_pending_notCounted": "Not in your balance until they post.",
+  "@bank_pending_notCounted": {
+    "description": "Web en.json \"bank.pending.notCounted\"."
+  },
   "bank_prompt_waiting": "{count} waiting on you.",
   "@bank_prompt_waiting": {
     "description": "Web en.json \"bank.prompt.waiting\".",
@@ -4910,6 +4986,98 @@
   "bank_state_unknown": "Unknown state",
   "@bank_state_unknown": {
     "description": "Web en.json \"bank.state.unknown\"."
+  },
+  "bank_status_buriedOne": "Filed under {date}, the date the bank gave it.",
+  "@bank_status_buriedOne": {
+    "description": "Web en.json \"bank.status.buriedOne\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bank_status_buriedRange": "Filed under {from} to {to}, the dates the bank gave them.",
+  "@bank_status_buriedRange": {
+    "description": "Web en.json \"bank.status.buriedRange\".",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "bank_status_changeSyncFrom": "Change Sync from",
+  "@bank_status_changeSyncFrom": {
+    "description": "Web en.json \"bank.status.changeSyncFrom\"."
+  },
+  "bank_status_leftOutMany": "{count} bank rows from before {date} were left out because you'd recorded up to then.",
+  "@bank_status_leftOutMany": {
+    "description": "Web en.json \"bank.status.leftOutMany\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bank_status_leftOutOne": "1 bank row from before {date} was left out because you'd recorded up to then.",
+  "@bank_status_leftOutOne": {
+    "description": "Web en.json \"bank.status.leftOutOne\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bank_status_newMany": "{count} new transactions from your bank",
+  "@bank_status_newMany": {
+    "description": "Web en.json \"bank.status.newMany\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "bank_status_newOne": "1 new transaction from your bank",
+  "@bank_status_newOne": {
+    "description": "Web en.json \"bank.status.newOne\"."
+  },
+  "bank_status_pendingMany": "{count} charges pending at the bank. They'll show up here once they post.",
+  "@bank_status_pendingMany": {
+    "description": "Web en.json \"bank.status.pendingMany\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "bank_status_pendingOne": "1 charge pending at the bank. It'll show up here once it posts.",
+  "@bank_status_pendingOne": {
+    "description": "Web en.json \"bank.status.pendingOne\"."
+  },
+  "bank_status_quiet": "{bank} hasn't sent anything new since {date}.",
+  "@bank_status_quiet": {
+    "description": "Web en.json \"bank.status.quiet\".",
+    "placeholders": {
+      "bank": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bank_status_quietSignIn": "You may need to sign in again at SimpleFIN Bridge.",
+  "@bank_status_quietSignIn": {
+    "description": "Web en.json \"bank.status.quietSignIn\"."
+  },
+  "bank_status_yourBank": "Your bank",
+  "@bank_status_yourBank": {
+    "description": "Web en.json \"bank.status.yourBank\"."
   },
   "bank_syncBlocked_inProgress": "A sync is running now.",
   "@bank_syncBlocked_inProgress": {
@@ -22288,6 +22456,22 @@
   "transactions_needsCategoryFilter": "Needs a category",
   "@transactions_needsCategoryFilter": {
     "description": "Web en.json \"transactions.needsCategoryFilter\"."
+  },
+  "transactions_newFromBank_chip": "New",
+  "@transactions_newFromBank_chip": {
+    "description": "Web en.json \"transactions.newFromBank.chip\"."
+  },
+  "transactions_newFromBank_filter": "New from your bank",
+  "@transactions_newFromBank_filter": {
+    "description": "Web en.json \"transactions.newFromBank.filter\"."
+  },
+  "transactions_newFromBank_remove": "Remove this filter",
+  "@transactions_newFromBank_remove": {
+    "description": "Web en.json \"transactions.newFromBank.remove\"."
+  },
+  "transactions_newFromBank_said": "New from your bank",
+  "@transactions_newFromBank_said": {
+    "description": "Web en.json \"transactions.newFromBank.said\"."
   },
   "transactions_noAccountsBody": "A transaction has to go somewhere, so add an account first.",
   "@transactions_noAccountsBody": {

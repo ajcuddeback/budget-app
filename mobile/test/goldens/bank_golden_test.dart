@@ -365,4 +365,126 @@ final List<Scenario> scenarios = [
     await tapText(tester, 'Transactions');
     return phone;
   }),
+
+  // #184 (rules 18d, 32b, 32c, 33d to 33g): the account's one status line and what is pending.
+  Scenario('bank-account-pending', everyWay, (tester, v) async {
+    final phone = await _linked184(
+      tester,
+      v,
+      bankStatusFields(pendingCount: 12, pendingTotal: '-200.0000'),
+    );
+    await revealIn(tester, find.text('Not in your balance until they post.'));
+    return phone;
+  }),
+
+  Scenario('bank-account-new', bothThemes, (tester, v) async {
+    final phone = await _linked184(
+      tester,
+      v,
+      bankStatusFields(
+        pendingCount: 2,
+        newRows: newRowsField(count: 3, buried: true, latest: '2026-08-19'),
+      ),
+      pending: pendingBody(count: 2),
+    );
+    await revealIn(tester, find.text('Not in your balance until they post.'));
+    return phone;
+  }),
+
+  Scenario('bank-account-quiet', bothThemes, (tester, v) async {
+    final phone = await _linked184(tester, v, bankStatusFields(quietSince: '2026-08-18T09:00:00Z'));
+    await revealIn(tester, find.text('You may need to sign in again at SimpleFIN Bridge.'));
+    return phone;
+  }),
+
+  Scenario('bank-account-left-out', bothThemes, (tester, v) async {
+    final phone = await _linked184(tester, v, bankStatusFields(leftOutRows: 4));
+    await revealIn(tester, find.text('Change Sync from'));
+    return phone;
+  }),
+
+  // Rule 32b with pending charges: they explain the rest, and one closing line says so.
+  Scenario('bank-account-gap-pending', everyWay, (tester, v) async {
+    final phone = await _linked184(
+      tester,
+      v,
+      bankStatusFields(pendingCount: 2),
+      pending: pendingBody(count: 2),
+      // Charges: the entries and their total are negative, as the server sends them.
+      gap: gapWithPending(pendingTotal: '-4.0000', unexplainedAfterPending: '1.0000'),
+    );
+    await tester.tap(find.textContaining('Bank says'));
+    await settle(tester);
+    await revealIn(tester, find.text('Gas station hold'));
+    return phone;
+  }),
+
+  // Rule 32c: said first, never a block.
+  Scenario('bank-pending-warning', bothThemes, (tester, v) async {
+    final phone = await _linked184(
+      tester,
+      v,
+      bankStatusFields(pendingCount: 3),
+      pending: pendingBody(),
+      gap: gapWithPending(),
+    );
+    await tester.tap(find.textContaining('Bank says'));
+    await settle(tester);
+    await tapVisible(tester, find.widgetWithText(TextButton, "Use the bank's balance"));
+    return phone;
+  }),
+
+  Scenario('bank-ledger-new', everyWay, (tester, v) async {
+    final phone = await _phone(
+      tester,
+      v,
+      BankShape(),
+      transform: (path, body) => withBankOnChecking(path, body) ?? withNewRows(path, body),
+      intercept: (method, uri, body) =>
+          uri.path == '/api/bank-rows/seen' ? (status: 204, body: null) : null,
+    );
+    await tapText(tester, 'Transactions');
+    return phone;
+  }),
+
+  Scenario('bank-settings-quiet', bothThemes, (tester, v) async {
+    final phone = await _settings(
+      tester,
+      v,
+      BankShape(
+        connections: [
+          connection(links: [bankLink(quietSince: '2026-08-18T09:00:00Z')]),
+        ],
+      ),
+    );
+    await revealIn(tester, find.text('You may need to sign in again at SimpleFIN Bridge.'));
+    return phone;
+  }),
 ];
+
+/// Accounts with the demo's checking linked and #184's [fields]; the pending and gap routes answer
+/// [pending] (12 by default) and [gap].
+Future<TestPhone> _linked184(
+  WidgetTester tester,
+  Variant v,
+  Map<String, Object?> fields, {
+  Map<String, Object?>? pending,
+  Map<String, Object?>? gap,
+}) async {
+  final phone = await _phone(
+    tester,
+    v,
+    BankShape(),
+    transform: (path, body) => withBankOnChecking(path, body, extra: fields),
+    intercept: (method, uri, body) {
+      if (uri.path == '/api/bank-pending') {
+        return (status: 200, body: pending ?? pendingBody(count: 12));
+      }
+      if (uri.path.endsWith('/bank-gap')) return (status: 200, body: gap ?? gapBody());
+      return null;
+    },
+  );
+  await tapText(tester, 'Accounts');
+  await revealIn(tester, find.textContaining('Bank says'));
+  return phone;
+}

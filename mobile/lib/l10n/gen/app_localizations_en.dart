@@ -2688,9 +2688,48 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bank_gap_nothing => 'Nothing you entered explains it.';
 
   @override
+  String get bank_gap_pending => 'Pending at the bank';
+
+  @override
+  String bank_gap_pendingExplain(String amount) {
+    return 'Pending charges explain $amount.';
+  }
+
+  @override
   String bank_gap_rest(String amount) {
     return 'These don\'t explain $amount of it.';
   }
+
+  @override
+  String bank_gap_stillUnexplained(String amount) {
+    return '$amount is still unexplained.';
+  }
+
+  @override
+  String get bank_gap_together => 'Together, these are the whole difference.';
+
+  @override
+  String get bank_gap_warn_arriveMany => 'They\'ll arrive on their own once they post.';
+
+  @override
+  String get bank_gap_warn_arriveOne => 'It\'ll arrive on its own once it posts.';
+
+  @override
+  String get bank_gap_warn_correctAnyway => 'Correct anyway';
+
+  @override
+  String bank_gap_warn_countMany(String count) {
+    return '$count charges are still pending at the bank.';
+  }
+
+  @override
+  String get bank_gap_warn_countOne => '1 charge is still pending at the bank.';
+
+  @override
+  String get bank_gap_warn_twiceMany => 'Correcting now would count them twice.';
+
+  @override
+  String get bank_gap_warn_twiceOne => 'Correcting now would count it twice.';
 
   @override
   String get bank_gap_whole => 'That\'s the whole difference.';
@@ -3172,6 +3211,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bank_pairs_waiting => 'Waiting for the payment from your bank';
 
   @override
+  String get bank_pending_heading => 'Pending at the bank';
+
+  @override
+  String bank_pending_more(String count) {
+    return 'And $count more.';
+  }
+
+  @override
+  String get bank_pending_notCounted => 'Not in your balance until they post.';
+
+  @override
   String bank_prompt_waiting(String count) {
     return '$count waiting on you.';
   }
@@ -3330,6 +3380,57 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bank_state_unknown => 'Unknown state';
+
+  @override
+  String bank_status_buriedOne(String date) {
+    return 'Filed under $date, the date the bank gave it.';
+  }
+
+  @override
+  String bank_status_buriedRange(String from, String to) {
+    return 'Filed under $from to $to, the dates the bank gave them.';
+  }
+
+  @override
+  String get bank_status_changeSyncFrom => 'Change Sync from';
+
+  @override
+  String bank_status_leftOutMany(String count, String date) {
+    return '$count bank rows from before $date were left out because you\'d recorded up to then.';
+  }
+
+  @override
+  String bank_status_leftOutOne(String date) {
+    return '1 bank row from before $date was left out because you\'d recorded up to then.';
+  }
+
+  @override
+  String bank_status_newMany(String count) {
+    return '$count new transactions from your bank';
+  }
+
+  @override
+  String get bank_status_newOne => '1 new transaction from your bank';
+
+  @override
+  String bank_status_pendingMany(String count) {
+    return '$count charges pending at the bank. They\'ll show up here once they post.';
+  }
+
+  @override
+  String get bank_status_pendingOne =>
+      '1 charge pending at the bank. It\'ll show up here once it posts.';
+
+  @override
+  String bank_status_quiet(String bank, String date) {
+    return '$bank hasn\'t sent anything new since $date.';
+  }
+
+  @override
+  String get bank_status_quietSignIn => 'You may need to sign in again at SimpleFIN Bridge.';
+
+  @override
+  String get bank_status_yourBank => 'Your bank';
 
   @override
   String get bank_syncBlocked_inProgress => 'A sync is running now.';
@@ -14602,6 +14703,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get transactions_needsCategoryFilter => 'Needs a category';
+
+  @override
+  String get transactions_newFromBank_chip => 'New';
+
+  @override
+  String get transactions_newFromBank_filter => 'New from your bank';
+
+  @override
+  String get transactions_newFromBank_remove => 'Remove this filter';
+
+  @override
+  String get transactions_newFromBank_said => 'New from your bank';
 
   @override
   String get transactions_noAccountsBody =>

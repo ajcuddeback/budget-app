@@ -965,6 +965,17 @@ Web and phone ship every screen, with existing components and tokens.
   ledger row of a waiting card payment reads *Waiting for the payment from your bank*. A failure,
   an older server's included, draws none of it.
 
+- **Status, pending and New (#184, rules 32c, 33d–33g).** `bank/data/bank-status.ts` picks the one
+  status line (quiet, new, left out, pending, none); `balance-note.component.ts` draws it under the
+  check lines on Accounts and on a card's page, with the muted *Pending at the bank* list (at most
+  10, then *And n more.*, read through `GET /api/bank-pending`), hidden while the gap's reasons are
+  open because the gap lists the same charges. The card page shows the note read-only: Correct
+  balance lives on Accounts on the web. *Use the bank's balance* is replaced in place by the
+  three-line warning with **Cancel** and **Correct anyway** when anything is pending. Transactions
+  shows a *New* chip from the row's `newFromBank`, a removable *New from your bank* filter from
+  `?newFromBank=1`, and sends the seen mark once per newer row after the page renders. Bank
+  connections shows the quiet lines on a quiet link. Counts use One/Many key pairs.
+
 ### On the phone, as built
 
 - **More → Bank connections**, listed only where bank connections are in use (0.8.0, the web's
@@ -1011,6 +1022,13 @@ Web and phone ship every screen, with existing components and tokens.
   (`lib/shared/widgets/inbox.dart`), and Home's line is the generic `InboxLine` in `HomeBankLines`.
   The ledger row of a waiting card payment says so. A `404` (a server a release behind) draws
   nothing.
+
+- **Status, pending and New (#184).** `bank/domain/bank_status.dart` picks the same status line in
+  the same order, and `bank_balance_note.dart` draws it, the *Pending at the bank* list (hidden
+  while the gap is open) and the inline warning, with the web's keys. Transactions has the *New*
+  chip (`ledger_row.dart`) and a *New from your bank* filter chip, offered once an account is
+  linked; the status link opens it through `ledgerFocusProvider`. Only a fresh server answer marks
+  rows or sends the seen mark — a cached copy's flags never do.
 
 ### Investments, as built (#99, rule 32a)
 

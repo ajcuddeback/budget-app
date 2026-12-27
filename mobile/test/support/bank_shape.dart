@@ -18,6 +18,10 @@ Map<String, Object?> bankLink({
   int unreadableRows = 0,
   int openQuestions = 0,
   bool createdAccount = false,
+  // #184: null sends none of the three, as a server a release behind does.
+  String? quietSince,
+  int? leftOutRows,
+  int? pendingRows,
 }) => {
   'id': id,
   'accountId': accountId,
@@ -32,6 +36,9 @@ Map<String, Object?> bankLink({
   'balanceAsOf': '2026-08-20T09:00:00Z',
   'unreadableRows': unreadableRows,
   'openQuestions': openQuestions,
+  'leftOutRows': ?leftOutRows,
+  'pendingRows': ?pendingRows,
+  'quietSince': ?quietSince,
 };
 
 Map<String, Object?> connection({
@@ -214,6 +221,8 @@ Object? withBankOnChecking(
   String asOfDate = '2026-08-20',
   String lastSyncedAt = '2026-08-20T10:00:00Z',
   bool checkFailing = false,
+  // #184's fields, merged in as a current server sends them; empty: a server a release behind.
+  Map<String, Object?> extra = const {},
 }) {
   if (path != '/api/accounts' || body is! Map) return null;
   final page = body as JsonMap;
@@ -233,6 +242,7 @@ Object? withBankOnChecking(
               'openQuestions': open,
               'lastSyncedAt': lastSyncedAt,
               'checkFailing': checkFailing,
+              ...extra,
             },
           }
         else
@@ -514,3 +524,106 @@ Map<String, Object?> gapBody() => {
   },
   'unexplained': '4.0000',
 };
+
+/// `AccountResponse.bank`'s #184 fields as a current server sends them with nothing to say: no
+/// pending, no new rows, none left out, not quiet.
+Map<String, Object?> bankStatusFields({
+  int pendingCount = 0,
+  String pendingTotal = '0.0000',
+  Map<String, Object?>? newRows,
+  int leftOutRows = 0,
+  String syncFrom = '2026-08-01',
+  String? bankName = 'SoFi',
+  String? quietSince,
+}) => {
+  'pendingCount': pendingCount,
+  'pendingTotal': pendingTotal,
+  'newRows': ?newRows,
+  'leftOutRows': leftOutRows,
+  'syncFrom': syncFrom,
+  'bankName': ?bankName,
+  'quietSince': ?quietSince,
+};
+
+/// `newRows`: [count] rows the bank filed from [earliest] to [latest].
+Map<String, Object?> newRowsField({
+  int count = 2,
+  String earliest = '2026-08-17',
+  String latest = '2026-08-17',
+  bool buried = false,
+}) => {'count': count, 'earliest': earliest, 'latest': latest, 'buried': buried};
+
+/// `GET /api/bank-pending?accountId=acc-0001`: [count] in all, newest first, [listed] of them sent.
+Map<String, Object?> pendingBody({int count = 3, int? listed}) {
+  final shown = listed ?? count;
+  return {
+    'count': count,
+    'total': '-${count * 12}.5000',
+    'currency': 'USD',
+    'entries': [
+      for (var i = 0; i < shown; i++)
+        {
+          'id': 'pend-$i',
+          'accountId': 'acc-0001',
+          'accountName': 'Everyday Checking',
+          'date': '2026-08-${(20 - (i % 15)).toString().padLeft(2, '0')}',
+          'amount': '-${12 + i}.5000',
+          'currency': 'USD',
+          // The second one has no payee: the ledger's own words stand in.
+          'payeeName': i == 1 ? null : 'Pending shop ${i + 1}',
+          'description': null,
+        },
+    ],
+  };
+}
+
+/// [gapBody] as a current server sends it: [pendingCount] charges pending at the bank adding up to
+/// [pendingTotal], and what both groups leave.
+Map<String, Object?> gapWithPending({
+  int pendingCount = 2,
+  String pendingTotal = '4.0000',
+  String unexplainedAfterPending = '0.0000',
+  bool notAtBank = true,
+}) => {
+  ...gapBody(),
+  if (!notAtBank) 'notAtBank': {'count': 0, 'total': '0.0000', 'entries': <Object?>[]},
+  'pendingAtBank': {
+    'count': pendingCount,
+    'total': pendingTotal,
+    'entries': [
+      if (pendingCount > 0)
+        {'date': '2026-08-20', 'amount': '-3.0000', 'payeeName': 'Gas station hold'},
+      if (pendingCount > 1) {'date': '2026-08-19', 'amount': '-1.0000', 'payeeName': null},
+    ],
+  },
+  'unexplainedAfterPending': unexplainedAfterPending,
+};
+
+/// A ledger page whose first two rows are New from the bank (#184): synced, `newFromBank`, and
+/// created at [created] (the second a minute earlier).
+Object? withNewRows(String path, Object? body, {String created = '2026-08-20T10:05:00.123456Z'}) {
+  if (path != '/api/transactions' || body is! Map) return null;
+  final page = body as JsonMap;
+  final rows = page['content']! as List<Object?>;
+  return {
+    ...page,
+    'newFromBankSince': '2026-08-19T00:00:00Z',
+    'content': [
+      {
+        ...rows.first! as JsonMap,
+        'synced': true,
+        'status': 'CLEARED',
+        'newFromBank': true,
+        'createdAt': created,
+      },
+      {
+        ...rows[1]! as JsonMap,
+        'synced': true,
+        'status': 'CLEARED',
+        'newFromBank': true,
+        'createdAt': '2026-08-20T10:04:00Z',
+      },
+      ...rows.skip(2),
+    ],
+  };
+}

@@ -355,4 +355,36 @@ void main() {
     await revealIn(tester, find.text('Car loan'));
     await revealIn(tester, find.textContaining('owed at the bank'));
   });
+
+  testWidgets('a quiet bank says so on its link, to a viewer too (#184, rule 33f)', (tester) async {
+    await bankPhone(
+      tester,
+      BankShape(
+        connections: [
+          connection(
+            links: [
+              bankLink(quietSince: '2026-08-18T09:00:00Z', leftOutRows: 3, pendingRows: 2),
+              bankLink(id: 'link-2', accountId: 'acc-0002', accountName: 'Emergency Fund'),
+            ],
+          ),
+        ],
+      ),
+      who: 'viewer',
+    );
+    await openBank(tester);
+    await revealIn(tester, find.text("SoFi hasn't sent anything new since Aug 18, 2026."));
+    // Once: the second link is not quiet. Rows left out and pending are said on the account.
+    expect(find.text('You may need to sign in again at SimpleFIN Bridge.'), findsOneWidget);
+    expect(find.textContaining('left out'), findsNothing);
+    expect(find.textContaining('pending at the bank'), findsNothing);
+  });
+
+  testWidgets('a link that is not quiet, or from an older server, says nothing new', (
+    tester,
+  ) async {
+    await bankPhone(tester, BankShape());
+    await openBank(tester);
+    await revealIn(tester, find.text('Everyday Checking'));
+    expect(find.textContaining("hasn't sent anything new"), findsNothing);
+  });
 }

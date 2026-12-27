@@ -87,6 +87,26 @@ final class BankGapResource extends CachedResource<BankGap> {
 final bankGapProvider = NotifierProvider.autoDispose
     .family<BankGapResource, Snapshot<BankGap>, String>(BankGapResource.new);
 
+/// `GET /api/bank-pending?accountId=` (rule 18d): the charges the bank still holds as pending for one
+/// account, newest first. Read only when the account says it has some. Any member.
+final class BankPendingResource extends CachedResource<PendingAtBank> {
+  BankPendingResource(this.accountId);
+
+  final String accountId;
+
+  @override
+  String get path => '/api/bank-pending';
+
+  @override
+  Map<String, String> get query => {'accountId': accountId};
+
+  @override
+  PendingAtBank decode(JsonMap json) => PendingAtBank.fromJson(json);
+}
+
+final bankPendingProvider = NotifierProvider.autoDispose
+    .family<BankPendingResource, Snapshot<PendingAtBank>, String>(BankPendingResource.new);
+
 /// Every bank write. Sent only when the server was last reached, **never queued and never retried**.
 ///
 /// The setup token is an argument and nothing else: it is in no provider, field, cache or
@@ -224,6 +244,13 @@ final class BankWriter {
   /// Stop tracking a brokerage as an investment (#99); its values and holdings stay.
   Future<void> untrackInvestment(String linkId) async =>
       await _write('DELETE', '/api/bank-investment-links/${Uri.encodeComponent(linkId)}');
+
+  /// Moves the caller's own New mark forward to [through] (rule 33d). Any member, a viewer too: the
+  /// mark is their own place, not household data. Changes nothing another screen shows from the
+  /// ledger, so the list keeps its New markers; the caller refreshes the accounts' status lines.
+  /// [through] is the row's `createdAt` exactly as the server sent it, so no precision is lost.
+  Future<void> markSeen(String through) async =>
+      await _write('PUT', '/api/bank-rows/seen', body: {'through': through}, changes: false);
 
   /// Records money for `SAME` and `NEW`, so it carries an `Idempotency-Key` (ADR-0063).
   Future<void> answer(BankQuestion question, String answer) async => await _write(
