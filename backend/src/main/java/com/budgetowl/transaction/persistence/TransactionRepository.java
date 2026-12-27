@@ -190,7 +190,9 @@ public interface TransactionRepository extends Repository<Transaction, UUID> {
               and t.date >= :from
               and t.date <= :to
               and (:newFromBankOnly = false
-                   or (t.externalId like 'sfin1:%' and t.createdAt > :newSince))
+                   or exists (select 1 from SyncedRowMark s
+                              where s.householdId = :householdId and s.transactionId = t.id
+                                and s.written = true and s.createdAt > :newSince))
               and (lower(coalesce(t.note, '')) like :search escape '\\'
                    or t.payeeId in (
                        select p.id from Payee p

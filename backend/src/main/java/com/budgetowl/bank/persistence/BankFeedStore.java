@@ -309,8 +309,8 @@ public class BankFeedStore {
     }
 
     /**
-     * Synced rows are the {@code sfin1:} ones a sync created (rule 19); a row adopted by Same one
-     * keeps its own creation time, so it is never new. Accounts with none are absent.
+     * A new row is one a sync wrote (rule 21's {@code written}) after {@code since}; a row adopted
+     * by Same one was typed by a person, so it is never new. Accounts with none are absent.
      */
     public Map<UUID, NewRows> newRows(
             UUID householdId, Collection<UUID> accountIds, Instant since) {
@@ -325,10 +325,13 @@ public class BankFeedStore {
                        min(date) FILTER (WHERE fresh) AS earliest,
                        max(date) FILTER (WHERE fresh) AS latest,
                        max(date) FILTER (WHERE NOT fresh) AS prior
-                  FROM (SELECT account_id, date,
-                               (coalesce(external_id, '') LIKE 'sfin1:%' AND created_at > ?) AS fresh
-                          FROM transactions
-                         WHERE household_id = ? AND account_id = ANY (?)) t
+                  FROM (SELECT t.account_id, t.date,
+                               EXISTS (SELECT 1 FROM bank_seen_transactions s
+                                        WHERE s.household_id = t.household_id
+                                          AND s.transaction_id = t.id
+                                          AND s.written AND s.created_at > ?) AS fresh
+                          FROM transactions t
+                         WHERE t.household_id = ? AND t.account_id = ANY (?)) t
                  GROUP BY account_id
                 HAVING count(*) FILTER (WHERE fresh) > 0
                 """,

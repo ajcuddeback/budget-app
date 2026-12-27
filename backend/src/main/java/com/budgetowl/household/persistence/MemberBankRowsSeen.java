@@ -60,4 +60,32 @@ public class MemberBankRowsSeen {
                 householdId,
                 userId);
     }
+
+    /** Which of these rows a bank sync wrote after {@code since}: New to whoever's mark it is. */
+    public java.util.Set<UUID> newAmong(
+            UUID householdId, Instant since, java.util.Collection<UUID> transactionIds) {
+        java.util.Set<UUID> found = new java.util.HashSet<>();
+        if (transactionIds.isEmpty()) {
+            return found;
+        }
+        jdbc.query(
+                """
+                SELECT transaction_id FROM bank_seen_transactions
+                 WHERE household_id = ? AND written AND created_at > ?
+                   AND transaction_id = ANY (?)
+                """,
+                statement -> {
+                    statement.setObject(1, householdId);
+                    statement.setTimestamp(2, Timestamp.from(since));
+                    statement.setArray(
+                            3,
+                            statement
+                                    .getConnection()
+                                    .createArrayOf("uuid", transactionIds.toArray(UUID[]::new)));
+                },
+                row -> {
+                    found.add(row.getObject("transaction_id", UUID.class));
+                });
+        return found;
+    }
 }

@@ -83,7 +83,9 @@ public final class TransactionResponses {
             List<SplitLineResponse> splits,
             List<TagChip> tags,
             InvestmentChip investment,
-            DebtChip debtPayment) {
+            DebtChip debtPayment,
+            // #184, bank-connections.md rule 33d: a sync wrote it since the caller last looked.
+            @JsonInclude(JsonInclude.Include.NON_DEFAULT) boolean newFromBank) {
 
         /**
          * Redacted. A generated {@code toString} would put the household's amounts, payees and
@@ -130,7 +132,8 @@ public final class TransactionResponses {
                     transaction.splits().stream().map(SplitLineResponse::of).toList(),
                     transaction.tags().stream().map(TagChip::of).toList(),
                     InvestmentChip.of(transaction.investment()),
-                    DebtChip.of(transaction.debt()));
+                    DebtChip.of(transaction.debt()),
+                    false);
         }
 
         /** This answer, saying what the same save attached it to. */
@@ -166,7 +169,45 @@ public final class TransactionResponses {
                     splits,
                     tags,
                     investment,
-                    debtPayment);
+                    debtPayment,
+                    newFromBank);
+        }
+
+        /** This row, marked New to the caller (rule 33d). */
+        public TransactionResponse asNewFromBank() {
+            return new TransactionResponse(
+                    id,
+                    accountId,
+                    accountName,
+                    date,
+                    amount,
+                    currency,
+                    payeeId,
+                    payeeName,
+                    categoryId,
+                    categoryName,
+                    categoryParentName,
+                    note,
+                    status,
+                    transferGroupId,
+                    transfer,
+                    envelope,
+                    bill,
+                    cardItem,
+                    cardCharge,
+                    balanceCorrection,
+                    createdAt,
+                    updatedAt,
+                    version,
+                    goal,
+                    income,
+                    planLink,
+                    synced,
+                    splits,
+                    tags,
+                    investment,
+                    debtPayment,
+                    true);
         }
     }
 

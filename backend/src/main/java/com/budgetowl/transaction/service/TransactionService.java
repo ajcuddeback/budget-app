@@ -226,7 +226,11 @@ public class TransactionService {
                 found.getTotalElements(),
                 found.getTotalPages(),
                 tagId == null ? null : tagTotal(householdId, filter, tagId, newSince),
-                newSince);
+                newSince,
+                bankRowsSeen.newAmong(
+                        householdId,
+                        newSince,
+                        found.getContent().stream().map(Transaction::id).toList()));
     }
 
     @Transactional(readOnly = true)

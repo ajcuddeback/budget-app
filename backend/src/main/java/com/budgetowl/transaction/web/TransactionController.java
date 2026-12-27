@@ -122,7 +122,13 @@ public class TransactionController {
                         size);
 
         return new LedgerResponse(
-                found.transactions().stream().map(TransactionController::response).toList(),
+                found.transactions().stream()
+                        .map(
+                                row ->
+                                        found.newFromBank().contains(row.id())
+                                                ? response(row).asNewFromBank()
+                                                : response(row))
+                        .toList(),
                 found.pageTotal() == null ? null : found.pageTotal().amount(),
                 found.pageTotal() == null ? null : found.pageTotal().currency().getCurrencyCode(),
                 found.page(),
