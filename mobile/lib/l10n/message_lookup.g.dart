@@ -3294,6 +3294,7 @@ String? lookupMessage(
     'logs.download.heading' => l.logs_download_heading,
     'logs.download.hint' => l.logs_download_hint,
     'logs.download.json' => l.logs_download_json,
+    'logs.download.privacy' => l.logs_download_privacy,
     'logs.download.text' => l.logs_download_text,
     'logs.download.truncated' => l.logs_download_truncated,
     'logs.entry.area' => l.logs_entry_area,

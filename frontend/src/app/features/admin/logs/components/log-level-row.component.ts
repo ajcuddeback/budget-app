@@ -162,7 +162,11 @@ export class LogLevelRowComponent {
     initialValue: false,
   });
 
-  protected readonly needsDuration = computed(() => takesDuration(this.chosen()));
+  /**
+   * Only while a change is being made: at rest the row's own line says until when the level runs,
+   * and a box reading "24 hours" beside "Debug until 3:30 PM" told a different story.
+   */
+  protected readonly needsDuration = computed(() => takesDuration(this.chosen()) && this.dirty());
   protected readonly levelId = computed(() => `log-level-${this.row().setting.area}`);
   protected readonly durationId = computed(() => `log-duration-${this.row().setting.area}`);
   protected readonly titleId = computed(() => `log-level-title-${this.row().setting.area}`);

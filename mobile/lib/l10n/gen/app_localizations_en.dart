@@ -12039,6 +12039,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logs_download_json => 'JSON file';
 
   @override
+  String get logs_download_privacy =>
+      'No names, emails or amounts. Look it over before you share it.';
+
+  @override
   String get logs_download_text => 'Text file';
 
   @override

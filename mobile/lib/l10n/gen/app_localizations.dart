@@ -19795,6 +19795,12 @@ abstract class AppLocalizations {
   /// **'JSON file'**
   String get logs_download_json;
 
+  /// Web en.json "logs.download.privacy".
+  ///
+  /// In en, this message translates to:
+  /// **'No names, emails or amounts. Look it over before you share it.'**
+  String get logs_download_privacy;
+
   /// Web en.json "logs.download.text".
   ///
   /// In en, this message translates to:

@@ -528,6 +528,7 @@ class _DownloadSheetState extends ConsumerState<_DownloadSheet> {
               ),
             ),
             Gutter(child: Hint(l.logs_download_hint)),
+            Gutter(child: Hint(l.logs_download_privacy)),
             Gutter(
               child: Wrap(
                 spacing: SpaceTokens.s2,

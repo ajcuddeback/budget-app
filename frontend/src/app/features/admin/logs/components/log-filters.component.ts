@@ -86,7 +86,7 @@ export type LogFiltersForm = FormGroup<{
 
     .filters {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
       gap: var(--space-3) var(--space-4);
       align-items: start;
     }

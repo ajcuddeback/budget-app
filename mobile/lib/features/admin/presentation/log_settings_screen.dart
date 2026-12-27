@@ -113,6 +113,10 @@ class _LevelRow extends ConsumerStatefulWidget {
 class _LevelRowState extends ConsumerState<_LevelRow> {
   late String _level = widget.setting.level;
   late int _hours = widget.settings.defaultDebugDurationHours;
+
+  /// A change is being made. Until then the row's own line says until when a level runs, and no
+  /// "For how long" box sits beside it telling a different story (as on the web).
+  bool _touched = false;
   bool _busy = false;
   String? _notice;
   String? _failure;
@@ -124,6 +128,8 @@ class _LevelRowState extends ConsumerState<_LevelRow> {
     if (old.setting.level != widget.setting.level ||
         old.setting.expiresAt != widget.setting.expiresAt) {
       _level = widget.setting.level;
+      _touched = false;
+      _hours = widget.settings.defaultDebugDurationHours;
     }
     if (!widget.settings.debugDurationsHours.contains(_hours)) {
       _hours = widget.settings.defaultDebugDurationHours;
@@ -155,7 +161,7 @@ class _LevelRowState extends ConsumerState<_LevelRow> {
     final writer = ref.read(logsWriterProvider);
     final area = logAreaName(l, setting.area);
     final now = ref.watch(clockProvider)();
-    final changed = _level != setting.level || levelExpires(_level);
+    final changed = _touched && (_level != setting.level || levelExpires(_level));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -172,9 +178,14 @@ class _LevelRowState extends ConsumerState<_LevelRow> {
             for (final level in logLevels)
               (value: level, label: logLevelName(l, level), ltr: false),
           ],
-          onChanged: _busy ? null : (v) => setState(() => _level = v ?? _level),
+          onChanged: _busy
+              ? null
+              : (v) => setState(() {
+                  _level = v ?? _level;
+                  _touched = true;
+                }),
         ),
-        if (levelExpires(_level)) ...[
+        if (_touched && levelExpires(_level)) ...[
           const SizedBox(height: SpaceTokens.s3),
           ChoiceField(
             label: l.logs_settings_detail_duration,

@@ -18338,6 +18338,10 @@
   "@logs_download_json": {
     "description": "Web en.json \"logs.download.json\"."
   },
+  "logs_download_privacy": "No names, emails or amounts. Look it over before you share it.",
+  "@logs_download_privacy": {
+    "description": "Web en.json \"logs.download.privacy\"."
+  },
   "logs_download_text": "Text file",
   "@logs_download_text": {
     "description": "Web en.json \"logs.download.text\"."

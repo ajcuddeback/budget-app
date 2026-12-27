@@ -3099,6 +3099,7 @@
   "logs.download.text": "Text file",
   "logs.download.json": "JSON file",
   "logs.download.hint": "Downloads what the filters show, up to 5,000 entries.",
+  "logs.download.privacy": "No names, emails or amounts. Look it over before you share it.",
   "logs.download.truncated": "Only the newest 5,000 entries were included.",
   "logs.download.failed": "Couldn't download the logs. Try again.",
   "logs.settings.heading": "Log settings",

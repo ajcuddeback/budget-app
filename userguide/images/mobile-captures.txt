@@ -90,3 +90,5 @@ match-bills-to-your-bank-statement phone-needs-you check-in-bill-question A bill
 how-card-payments-and-transfers-are-matched phone bank-pairs-needs-you Banks in the app, with Matched from your bank and Undo above Needs you.
 how-card-payments-and-transfers-are-matched phone-home bank-pairs-home Home in the app, with the line Budget Owl matched 1 thing from your bank.
 pay-a-card phone-planned-extra pay-a-card-planned-extra The Pay a card screen in the app for the Travel Card, with Counts toward August 2026's planned extra ticked, a note that $200.00 of the $200.00 planned is unpaid, and How much of this payment counts toward it set to 200.
+read-your-servers-logs phone-logs logs The Logs screen in the app: the filter button, Download and Log settings along the top, Last 14 days, and three entries.
+read-your-servers-logs phone-entry logs-entry A log entry in the app: Message, Error details, Time, Level, Area, Logger, Thread and Request id, then Show everything from this request.
