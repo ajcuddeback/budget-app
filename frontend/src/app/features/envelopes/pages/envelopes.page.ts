@@ -25,6 +25,9 @@ import { currentDate, currentPeriod, isPeriod, shiftPeriod } from '../../../core
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog.component';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
 import { NoHouseholdComponent } from '../../../shared/components/no-household.component';
+import { IconComponent } from '../../../shared/components/icon.component';
+import { MonthSwitcherComponent } from '../../../shared/components/month-switcher.component';
+import { OwlNoteComponent } from '../../../shared/components/owl-note.component';
 import { SpendingCardComponent } from '../../../shared/components/spending-card.component';
 import { Account } from '../../accounts/data/account.models';
 import { AccountsService } from '../../accounts/data/accounts.service';
@@ -111,6 +114,9 @@ type PendingAction =
     EnvelopeCardComponent,
     EnvelopeLogComponent,
     FreshMonthComponent,
+    IconComponent,
+    MonthSwitcherComponent,
+    OwlNoteComponent,
     SpendingCardComponent,
     StillFreeCardComponent,
     NoHouseholdComponent,
@@ -465,6 +471,22 @@ export class EnvelopesPage {
       'budget.fix.undone',
       { name: envelope.name, amount: this.i18n.formatMoney(previousAmount, envelope.currency) },
     );
+  }
+
+  /** *"Eating Out went $11.20 over."* */
+  protected overLine(envelope: Envelope): string {
+    return this.i18n.t('budget.fix.over', {
+      name: envelope.name,
+      amount: this.i18n.formatMoney(magnitude(envelope.remaining), envelope.currency),
+    });
+  }
+
+  /** *"Eating Out's plan is now $41.20."* */
+  protected raisedLine({ envelope }: Raised): string {
+    return this.i18n.t('budget.fix.raised', {
+      name: envelope.name,
+      amount: this.i18n.formatMoney(envelope.amount, envelope.currency),
+    });
   }
 
   /** **Leave it**: no note for this envelope this month, on this device. */

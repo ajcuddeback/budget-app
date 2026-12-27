@@ -7,28 +7,6 @@
   align-items: center;
 }
 
-.month-switcher {
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-1);
-  background: var(--surface);
-  border-radius: var(--radius-pill);
-  box-shadow: var(--ring-card), var(--shadow-1);
-}
-
-.month-switcher .btn {
-  min-inline-size: var(--touch);
-  border-radius: var(--radius-pill);
-}
-
-.month-name {
-  min-inline-size: 9rem;
-  text-align: center;
-  font-family: var(--font-display);
-  font-size: var(--text-body-lg);
-  font-weight: var(--weight-display);
-}
-
 .section-title {
   margin: 0 0 var(--space-1);
   font-size: var(--text-heading);
@@ -47,23 +25,6 @@
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-.owl-note {
-  display: grid;
-  gap: var(--space-2);
-  padding: var(--space-4) var(--space-5);
-  background: var(--accent-soft);
-  color: var(--accent-ink);
-  border-radius: var(--radius-lg);
-}
-
-.owl-note p {
-  margin: 0;
-}
-
-.owl-lead {
-  font-weight: var(--weight-bold);
 }
 
 .add-card {
@@ -170,6 +131,20 @@
 .archived-figures {
   color: var(--ink-2);
   font-variant-numeric: var(--numeric);
+}
+
+/* The open envelope's log sits beside the page from 64 rem (app-sheet's side panel). */
+@media (min-width: 64rem) {
+  .budget-layout.has-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-5);
+    align-items: start;
+  }
+
+  .has-panel .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 64rem) {

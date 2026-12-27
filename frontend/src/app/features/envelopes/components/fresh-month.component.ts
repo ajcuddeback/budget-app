@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, output } f
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { MoneyPipe } from '../../../core/i18n/format.pipes';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
+import { ChipComponent } from '../../../shared/components/chip.component';
 import { Envelope } from '../data/envelope.models';
 
 /**
@@ -11,7 +12,7 @@ import { Envelope } from '../data/envelope.models';
  */
 @Component({
   selector: 'app-fresh-month',
-  imports: [MoneyPipe, TranslatePipe],
+  imports: [ChipComponent, MoneyPipe, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="card fresh stack-tight" aria-labelledby="fresh-heading">
@@ -26,9 +27,10 @@ import { Envelope } from '../data/envelope.models';
           </p>
           <ul class="chips">
             @for (envelope of offered(); track envelope.id) {
-              <li class="tag tag-neutral">
-                <span dir="auto">{{ envelope.name }}</span>
-                <span class="amount">{{ envelope.amount | money: envelope.currency }}</span>
+              <li>
+                <app-chip tone="brand"
+                  >{{ envelope.name }} · {{ envelope.amount | money: envelope.currency }}</app-chip
+                >
               </li>
             }
           </ul>
@@ -79,12 +81,6 @@ import { Envelope } from '../data/envelope.models';
       margin: 0;
       padding: 0;
       list-style: none;
-    }
-
-    .amount {
-      margin-inline-start: var(--space-1);
-      color: var(--ink-2);
-      font-variant-numeric: var(--numeric);
     }
   `,
 })

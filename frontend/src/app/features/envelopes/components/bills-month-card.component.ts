@@ -4,6 +4,8 @@ import { MoneyPipe } from '../../../core/i18n/format.pipes';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { amountFraction, sameAmount } from '../../../core/money';
+import { AvatarComponent } from '../../../shared/components/avatar.component';
+import { ChipComponent } from '../../../shared/components/chip.component';
 import { BillsPage } from '../../bills/data/bills.models';
 import { unpaidBills } from '../data/budget';
 
@@ -13,7 +15,7 @@ import { unpaidBills } from '../data/budget';
  */
 @Component({
   selector: 'app-bills-month-card',
-  imports: [MoneyPipe, RouterLink, TranslatePipe],
+  imports: [AvatarComponent, ChipComponent, MoneyPipe, RouterLink, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let page = bills();
@@ -39,10 +41,17 @@ import { unpaidBills } from '../data/budget';
         <ul class="rows">
           @for (row of rows(); track row.key) {
             <li class="row">
+              <app-avatar
+                class="mark"
+                size="sm"
+                [name]="row.name"
+                [category]="row.categoryName"
+                [parentCategory]="row.categoryParentName"
+              />
               <span class="name" dir="auto">{{ row.name }}</span>
               <span class="meta">
                 @if (row.overdue) {
-                  <span class="tag tag-negative">{{ 'bills.overdue' | t }}</span>
+                  <app-chip tone="negative">{{ 'bills.overdue' | t }}</app-chip>
                 }
                 {{ 'budget.bills.due' | t: { date: dueOn(row.dueDate) } }}
               </span>
@@ -88,7 +97,8 @@ import { unpaidBills } from '../data/budget';
 
     .row {
       display: grid;
-      grid-template-columns: 1fr auto;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
       gap: 0 var(--space-3);
     }
 
@@ -97,8 +107,13 @@ import { unpaidBills } from '../data/budget';
       overflow-wrap: anywhere;
     }
 
+    .mark {
+      grid-row: 1 / span 2;
+    }
+
     .meta {
       grid-row: 2;
+      grid-column: 2;
       display: inline-flex;
       align-items: center;
       gap: var(--space-2);
@@ -108,8 +123,7 @@ import { unpaidBills } from '../data/budget';
 
     .amount {
       grid-row: 1 / span 2;
-      grid-column: 2;
-      align-self: center;
+      grid-column: 3;
       font-variant-numeric: var(--numeric);
     }
   `,

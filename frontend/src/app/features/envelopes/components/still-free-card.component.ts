@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 import { MoneyPipe } from '../../../core/i18n/format.pipes';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
+import { IconComponent } from '../../../shared/components/icon.component';
 import { CommittedPartsComponent } from '../../bills/components/committed-parts.component';
 import { PeriodSummary } from '../../bills/data/bills.models';
 import { daysToGo, stillFreeFigure, stillFreeSegments } from '../data/budget';
@@ -12,7 +13,7 @@ import { daysToGo, stillFreeFigure, stillFreeSegments } from '../data/budget';
  */
 @Component({
   selector: 'app-still-free-card',
-  imports: [MoneyPipe, TranslatePipe, CommittedPartsComponent],
+  imports: [CommittedPartsComponent, IconComponent, MoneyPipe, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let sums = summary();
@@ -23,7 +24,12 @@ import { daysToGo, stillFreeFigure, stillFreeSegments } from '../data/budget';
           (figure.over ? 'budget.free.overLabel' : 'budget.free.label') | t
         }}</span>
         <span class="visually-hidden">: </span>
-        <span class="figure">{{ figure.shown | money: sums.currency }}</span>
+        <span class="figure">
+          @if (figure.over) {
+            <app-icon name="alert" />
+          }
+          {{ figure.shown | money: sums.currency }}</span
+        >
       </h2>
       <div class="facts">
         @if (sums.committed; as committed) {

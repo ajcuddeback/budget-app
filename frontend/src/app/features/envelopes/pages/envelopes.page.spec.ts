@@ -15,6 +15,7 @@ import {
   FakeAuth,
   fakeAuth,
   settle,
+  stubDialogMethods,
 } from '../../../testing/helpers';
 import { Account } from '../../accounts/data/account.models';
 import { AccountsService } from '../../accounts/data/accounts.service';
@@ -266,7 +267,16 @@ describe('EnvelopesPage', () => {
     await settle(fixture);
   }
 
-  beforeEach(() => localStorage.clear());
+  let restoreDialogs: () => void;
+  beforeEach(() => {
+    localStorage.clear();
+    restoreDialogs = stubDialogMethods();
+  });
+  afterEach(() => {
+    // The page goes first: an open sheet closes itself as it is destroyed.
+    TestBed.resetTestingModule();
+    restoreDialogs();
+  });
 
   it('leads each card with what is left, and names the card with its figures', async () => {
     const fixture = await render();
@@ -288,6 +298,28 @@ describe('EnvelopesPage', () => {
     expect(over.classList.contains('is-over')).toBe(true);
     expect(over.getAttribute('aria-label')).toBe(
       'Eating out, over by £11.20, spent £41.20 of £30.00',
+    );
+  });
+
+  it("draws each card's jar from what is left, and says when no amount is set", async () => {
+    const unset = {
+      ...GROCERIES,
+      id: 'e4',
+      name: 'Pets',
+      amount: '0.0000',
+      spent: '0.0000',
+      remaining: '0.0000',
+    };
+    const fixture = await render({ envelopes: [GROCERIES, OVERSPENT, unset] });
+
+    const state = (name: string) =>
+      card(fixture, name).querySelector('app-jar')?.getAttribute('data-state');
+    expect(state('Groceries')).toBe('part');
+    expect(state('Eating out')).toBe('over');
+    expect(state('Pets')).toBe('unset');
+    expect(card(fixture, 'Pets').textContent).toContain('No amount set');
+    expect(card(fixture, 'Groceries').querySelector('app-jar')?.getAttribute('aria-hidden')).toBe(
+      'true',
     );
   });
 
@@ -375,7 +407,7 @@ describe('EnvelopesPage', () => {
     it('picks the envelope furthest over and says raising the plan moves no money', async () => {
       const fixture = await render({ envelopes: [GROCERIES, OVERSPENT, FUEL] });
 
-      const note = root(fixture).querySelector('.owl-note')!.textContent!;
+      const note = root(fixture).querySelector('app-owl-note')!.textContent!;
       expect(note).toContain('Fuel went £40.00 over.');
       expect(note).toContain('Raising the plan moves no money. Still free stays the same.');
       expect(buttonNamed(root(fixture), 'Raise to £90.00')).toBeTruthy();
@@ -416,7 +448,7 @@ describe('EnvelopesPage', () => {
       buttonNamed(root(fixture), 'Raise to £90.00').click();
       await settle(fixture);
 
-      expect(root(fixture).querySelector('.owl-note')?.textContent).toContain(
+      expect(root(fixture).querySelector('app-owl-note')?.textContent).toContain(
         'Fuel went £40.00 over.',
       );
       expect(root(fixture).querySelector('app-error-alert')?.textContent?.trim()).not.toBe('');
@@ -427,17 +459,17 @@ describe('EnvelopesPage', () => {
 
       buttonNamed(root(fixture), 'Leave it').click();
       await settle(fixture);
-      expect(root(fixture).querySelector('.owl-note')).toBeNull();
+      expect(root(fixture).querySelector('app-owl-note')).toBeNull();
 
       TestBed.resetTestingModule();
       const again = await render({ envelopes: [FUEL] });
-      expect(root(again).querySelector('.owl-note')).toBeNull();
+      expect(root(again).querySelector('app-owl-note')).toBeNull();
     });
 
     it('shows a viewer the two lines and no buttons', async () => {
       const fixture = await render({ role: 'VIEWER', envelopes: [FUEL] });
 
-      const note = root(fixture).querySelector('.owl-note')!;
+      const note = root(fixture).querySelector('app-owl-note')!;
       expect(note.textContent).toContain('Fuel went £40.00 over.');
       expect(note.querySelectorAll('button').length).toBe(0);
     });

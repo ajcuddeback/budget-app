@@ -3,39 +3,25 @@ import { RouterLink } from '@angular/router';
 import { DateOnlyPipe, MoneyPipe } from '../../../core/i18n/format.pipes';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { magnitude } from '../../../core/money';
-import { ModalDirective } from '../../../shared/components/modal.directive';
+import { SheetComponent } from '../../../shared/components/sheet.component';
 import { isNegative } from '../../bills/data/bills.models';
 import { Envelope, EnvelopeEntry, entrySourceKey } from '../data/envelope.models';
 
 /**
  * An envelope opened from its card: what is left as the headline, the running total under it, the
- * log with every row's source said, and the envelope's own actions. Presentational: the page
+ * log with every row's source said, and the envelope's own actions. A side panel from 64 rem, a
+ * bottom sheet below. Presentational: the page
  * fetches the log and does every write.
  */
 @Component({
   selector: 'app-envelope-log',
-  imports: [DateOnlyPipe, MoneyPipe, ModalDirective, RouterLink, TranslatePipe],
+  imports: [DateOnlyPipe, MoneyPipe, RouterLink, SheetComponent, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let e = envelope();
-    <dialog
-      appModal
-      class="dialog"
-      aria-labelledby="envelope-log-title"
-      (dismissed)="closed.emit()"
-    >
+    <app-sheet [label]="e.name" (closed)="closed.emit()">
       <div class="stack">
-        <div class="cluster head">
-          <h2 class="card-title" id="envelope-log-title" dir="auto">{{ e.name }}</h2>
-          <button
-            type="button"
-            class="btn btn-secondary btn-small"
-            [attr.aria-label]="'budget.log.close' | t: { name: e.name }"
-            (click)="closed.emit()"
-          >
-            {{ 'common.close' | t }}
-          </button>
-        </div>
+        <h2 class="card-title" dir="auto">{{ e.name }}</h2>
 
         <p class="figure" [class.is-over]="over()">
           @if (over()) {
@@ -158,14 +144,14 @@ import { Envelope, EnvelopeEntry, entrySourceKey } from '../data/envelope.models
           </ul>
         }
       </div>
-    </dialog>
+    </app-sheet>
   `,
   styles: `
-    .head {
-      justify-content: space-between;
+    :host {
+      display: contents;
     }
 
-    .head .card-title {
+    .card-title {
       margin: 0;
     }
 
