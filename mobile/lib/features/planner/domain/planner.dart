@@ -237,11 +237,13 @@ final class Scenario {
     required this.needsLookCount,
     required this.version,
     this.changes = const [],
+    this.createdBy,
   });
 
   factory Scenario.fromJson(JsonMap json) => Scenario(
     id: json.string('id'),
     name: json.string('name'),
+    createdBy: json.stringOrNull('createdBy'),
     changeCount: json.integer('changeCount'),
     needsLookCount: json.integer('needsLookCount'),
     version: json.integer('version'),
@@ -257,6 +259,9 @@ final class Scenario {
   final int needsLookCount;
   final int version;
   final List<ScenarioChange> changes;
+
+  /// The user id of the member who made it; the list names them (planner.md, Redesign (A)).
+  final String? createdBy;
 }
 
 final class ScenarioPage {

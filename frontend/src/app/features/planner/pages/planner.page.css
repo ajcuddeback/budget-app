@@ -1,0 +1,31 @@
+/* Every value here is a design token (design/README.md). */
+
+.page-head {
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.planner {
+  display: grid;
+  gap: var(--space-5);
+}
+
+/* A phone shows the list, or the open scenario as a page of its own. */
+.planner.has-open .list-col,
+.planner:not(.has-open) .open-col {
+  display: none;
+}
+
+/* 64rem: the desktop breakpoint (design/README.md, Sizes). */
+@media (min-width: 64rem) {
+  .planner {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    align-items: start;
+  }
+
+  .planner.has-open .list-col,
+  .planner:not(.has-open) .open-col {
+    display: block;
+  }
+}

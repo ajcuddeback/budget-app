@@ -20035,6 +20035,78 @@ abstract class AppLocalizations {
   /// **'This invitation cannot be used'**
   String get join_unusableTitle;
 
+  /// Web en.json "jump.actions".
+  ///
+  /// In en, this message translates to:
+  /// **'Do'**
+  String get jump_actions;
+
+  /// Web en.json "jump.bill".
+  ///
+  /// In en, this message translates to:
+  /// **'Add a bill'**
+  String get jump_bill;
+
+  /// Web en.json "jump.checkIn".
+  ///
+  /// In en, this message translates to:
+  /// **'Start check-in'**
+  String get jump_checkIn;
+
+  /// Web en.json "jump.envelope".
+  ///
+  /// In en, this message translates to:
+  /// **'New envelope'**
+  String get jump_envelope;
+
+  /// Web en.json "jump.label".
+  ///
+  /// In en, this message translates to:
+  /// **'Search or jump to'**
+  String get jump_label;
+
+  /// Web en.json "jump.move".
+  ///
+  /// In en, this message translates to:
+  /// **'Move money'**
+  String get jump_move;
+
+  /// Web en.json "jump.none".
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing matches.'**
+  String get jump_none;
+
+  /// Web en.json "jump.open".
+  ///
+  /// In en, this message translates to:
+  /// **'Search or jump to…'**
+  String get jump_open;
+
+  /// Web en.json "jump.payCard".
+  ///
+  /// In en, this message translates to:
+  /// **'Pay a card'**
+  String get jump_payCard;
+
+  /// Web en.json "jump.payeeHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Transactions from {payee}'**
+  String jump_payeeHint(String payee);
+
+  /// Web en.json "jump.payees".
+  ///
+  /// In en, this message translates to:
+  /// **'Payees'**
+  String get jump_payees;
+
+  /// Web en.json "jump.places".
+  ///
+  /// In en, this message translates to:
+  /// **'Jump to'**
+  String get jump_places;
+
   /// Mobile only (l10n/mobile.en.json "login.deviceLabel").
   ///
   /// In en, this message translates to:
@@ -21312,6 +21384,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pair this with the other half of a transfer'**
   String get pairing_title;
+
+  /// Web en.json "place.accounts".
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts'**
+  String get place_accounts;
+
+  /// Web en.json "place.budget".
+  ///
+  /// In en, this message translates to:
+  /// **'Budget'**
+  String get place_budget;
+
+  /// Web en.json "place.checkIn".
+  ///
+  /// In en, this message translates to:
+  /// **'Check-in'**
+  String get place_checkIn;
+
+  /// Web en.json "place.home".
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get place_home;
+
+  /// Web en.json "place.needsYou".
+  ///
+  /// In en, this message translates to:
+  /// **'Needs you'**
+  String get place_needsYou;
+
+  /// Web en.json "place.plans".
+  ///
+  /// In en, this message translates to:
+  /// **'Plans'**
+  String get place_plans;
+
+  /// Web en.json "place.settings".
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get place_settings;
+
+  /// Web en.json "place.transactions".
+  ///
+  /// In en, this message translates to:
+  /// **'Transactions'**
+  String get place_transactions;
 
   /// Web en.json "planLink.alreadyLogged".
   ///
@@ -23713,11 +23833,149 @@ abstract class AppLocalizations {
   /// **'Set up Budget Owl'**
   String get setup_title;
 
+  /// Web en.json "shell.addSpending".
+  ///
+  /// In en, this message translates to:
+  /// **'Add spending'**
+  String get shell_addSpending;
+
+  /// Web en.json "shell.checkInDue".
+  ///
+  /// In en, this message translates to:
+  /// **'Due {day}'**
+  String shell_checkInDue(String day);
+
+  /// Web en.json "shell.close".
+  ///
+  /// In en, this message translates to:
+  /// **'Close menu'**
+  String get shell_close;
+
+  /// Web en.json "shell.everyWeek".
+  ///
+  /// In en, this message translates to:
+  /// **'Every week'**
+  String get shell_everyWeek;
+
+  /// Web en.json "shell.lookDark".
+  ///
+  /// In en, this message translates to:
+  /// **'Dark look'**
+  String get shell_lookDark;
+
+  /// Web en.json "shell.lookLight".
+  ///
+  /// In en, this message translates to:
+  /// **'Light look'**
+  String get shell_lookLight;
+
+  /// Web en.json "shell.memberMenu".
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, {household}'**
+  String shell_memberMenu(String name, String household);
+
+  /// Web en.json "shell.needsYouCount".
+  ///
+  /// In en, this message translates to:
+  /// **'Needs you, {count}'**
+  String shell_needsYouCount(String count);
+
+  /// Web en.json "shell.places".
+  ///
+  /// In en, this message translates to:
+  /// **'Places'**
+  String get shell_places;
+
+  /// Web en.json "shell.tabs".
+  ///
+  /// In en, this message translates to:
+  /// **'{place} pages'**
+  String shell_tabs(String place);
+
   /// Mobile only (l10n/mobile.en.json "signOut.incomplete").
   ///
   /// In en, this message translates to:
   /// **'This phone couldn\'t finish signing out. Try again, or remove Budget Owl from the phone.'**
   String get signOut_incomplete;
+
+  /// Web en.json "tab.accounts".
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts'**
+  String get tab_accounts;
+
+  /// Web en.json "tab.admin".
+  ///
+  /// In en, this message translates to:
+  /// **'Admin'**
+  String get tab_admin;
+
+  /// Web en.json "tab.assets".
+  ///
+  /// In en, this message translates to:
+  /// **'Things you own'**
+  String get tab_assets;
+
+  /// Web en.json "tab.banks".
+  ///
+  /// In en, this message translates to:
+  /// **'Banks'**
+  String get tab_banks;
+
+  /// Web en.json "tab.bills".
+  ///
+  /// In en, this message translates to:
+  /// **'Bills & income'**
+  String get tab_bills;
+
+  /// Web en.json "tab.debtPlan".
+  ///
+  /// In en, this message translates to:
+  /// **'Debt plan'**
+  String get tab_debtPlan;
+
+  /// Web en.json "tab.goals".
+  ///
+  /// In en, this message translates to:
+  /// **'Goals'**
+  String get tab_goals;
+
+  /// Web en.json "tab.household".
+  ///
+  /// In en, this message translates to:
+  /// **'Household'**
+  String get tab_household;
+
+  /// Web en.json "tab.insights".
+  ///
+  /// In en, this message translates to:
+  /// **'Insights'**
+  String get tab_insights;
+
+  /// Web en.json "tab.netWorth".
+  ///
+  /// In en, this message translates to:
+  /// **'Net worth'**
+  String get tab_netWorth;
+
+  /// Web en.json "tab.planner".
+  ///
+  /// In en, this message translates to:
+  /// **'What if…'**
+  String get tab_planner;
+
+  /// Web en.json "tab.preferences".
+  ///
+  /// In en, this message translates to:
+  /// **'Preferences'**
+  String get tab_preferences;
+
+  /// Web en.json "tab.thisMonth".
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get tab_thisMonth;
 
   /// Web en.json "tags.count".
   ///

@@ -1,116 +1,73 @@
 <div class="stack">
-  <div>
-    <h1 class="page-title">{{ 'planner.title' | t }}</h1>
-    <p class="page-lede">{{ 'planner.lede' | t }}</p>
+  <div class="cluster page-head">
+    <div>
+      <h1 class="page-title">{{ 'planner.title' | t }}</h1>
+      <p class="page-lede">{{ 'planner.lede' | t }}</p>
+    </div>
+    @if (canWrite() && !store.loading() && !store.loadError() && !store.noHousehold()) {
+      <button type="button" class="btn btn-primary" [disabled]="atLimit()" (click)="openNew()">
+        {{ 'planner.new' | t }}
+      </button>
+    }
   </div>
 
-  @if (loading()) {
+  @if (store.loading()) {
     <p role="status">{{ 'common.loading' | t }}</p>
-  } @else if (noHousehold()) {
+  } @else if (store.noHousehold()) {
     <app-no-household />
-  } @else if (loadError(); as failure) {
+  } @else if (store.loadError(); as failure) {
     <app-error-alert [error]="failure" />
     <div>
-      <button type="button" class="btn btn-secondary" (click)="load()">
+      <button type="button" class="btn btn-secondary" (click)="store.load()">
         {{ 'common.retry' | t }}
       </button>
     </div>
   } @else {
-    <section class="card" aria-labelledby="scenarios-heading">
-      <div class="cluster section-head">
-        <h2 class="card-title" id="scenarios-heading">{{ 'planner.heading' | t }}</h2>
-        @if (canWrite()) {
-          <button type="button" class="btn btn-primary" [disabled]="atLimit()" (click)="openNew()">
-            {{ 'planner.new' | t }}
-          </button>
-        }
+    @if (store.notice(); as said) {
+      <div class="alert alert-success" role="status">
+        <p>{{ said | t }}</p>
       </div>
+    }
+    @if (atLimit() && canWrite()) {
+      <p class="card-note">{{ 'planner.limit' | t: { count: limit } }}</p>
+    }
 
-      <div class="stack">
-        <app-error-alert [error]="actionError()" />
-        @if (notice(); as said) {
-          <div class="alert alert-success" role="status">
-            <p>{{ said | t }}</p>
+    @if (store.scenarios().length === 0) {
+      <section class="card empty" aria-labelledby="planner-empty-heading">
+        <h2 class="card-title" id="planner-empty-heading">{{ 'planner.empty.heading' | t }}</h2>
+        <p class="card-note">{{ 'planner.empty.body' | t }}</p>
+        @if (canWrite()) {
+          <div>
+            <button type="button" class="btn btn-primary" (click)="openNew()">
+              {{ 'planner.new' | t }}
+            </button>
           </div>
         }
-        @if (atLimit() && canWrite()) {
-          <p class="card-note">{{ 'planner.limit' | t: { count: limit } }}</p>
-        }
-
-        @if (scenarios().length === 0) {
-          <p class="muted">{{ 'planner.empty' | t }}</p>
-        } @else {
-          <ul class="rows">
-            @for (scenario of scenarios(); track scenario.id) {
-              <li class="row">
-                <div class="row-main">
-                  <a class="row-title link" [routerLink]="['/planner', scenario.id]">{{
-                    scenario.name
-                  }}</a>
-                  <span class="row-sub">
-                    {{ 'planner.row.changes' | t: { count: scenario.changeCount } }}
-                    @if (scenario.needsLookCount > 0) {
-                      &middot; {{ 'planner.row.needsLook' | t: { count: scenario.needsLookCount } }}
-                    }
-                  </span>
-                </div>
-                @if (canWrite()) {
-                  <div class="row-actions">
-                    <button
-                      type="button"
-                      class="btn btn-secondary btn-small"
-                      [attr.aria-label]="'planner.row.duplicateNamed' | t: { name: scenario.name }"
-                      [disabled]="atLimit()"
-                      (click)="openDuplicate(scenario)"
-                    >
-                      {{ 'planner.row.duplicate' | t }}
-                    </button>
-                    <button
-                      type="button"
-                      class="btn btn-secondary btn-small"
-                      [attr.aria-label]="'planner.row.renameNamed' | t: { name: scenario.name }"
-                      (click)="openRename(scenario)"
-                    >
-                      {{ 'planner.row.rename' | t }}
-                    </button>
-                    <button
-                      type="button"
-                      class="btn btn-ghost btn-small"
-                      [attr.aria-label]="'planner.row.deleteNamed' | t: { name: scenario.name }"
-                      (click)="askDelete(scenario)"
-                    >
-                      {{ 'common.delete' | t }}
-                    </button>
-                  </div>
-                }
-              </li>
-            }
-          </ul>
-        }
+      </section>
+    } @else {
+      <div class="planner" [class.has-open]="openId() !== null">
+        <div class="list-col">
+          <app-scenario-list
+            [scenarios]="store.scenarios()"
+            [members]="store.members()"
+            [openId]="openId()"
+          />
+        </div>
+        <div class="open-col">
+          <router-outlet />
+        </div>
       </div>
-    </section>
+    }
   }
 </div>
 
-@if (dialog(); as open) {
+@if (naming()) {
   <app-scenario-name-dialog
-    [titleKey]="dialogTitle()"
-    [name]="dialogName()"
+    titleKey="planner.new.title"
+    name=""
     [busy]="busy()"
     [error]="dialogError()"
-    (submitted)="submitName($event)"
-    (closed)="closeDialog()"
-  />
-}
-
-@if (deleting(); as scenario) {
-  <app-confirm-dialog
-    [heading]="deleteHeading(scenario)"
-    [message]="'planner.delete.message' | t"
-    [confirmLabel]="'common.delete' | t"
-    tone="destructive"
-    [busy]="busy()"
-    (confirmed)="confirmDelete()"
-    (cancelled)="cancelDelete()"
+    (submitted)="create($event)"
+    (closed)="naming.set(false)"
   />
 }

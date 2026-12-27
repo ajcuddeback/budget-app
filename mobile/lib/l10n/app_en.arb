@@ -18666,6 +18666,59 @@
   "@join_unusableTitle": {
     "description": "Web en.json \"join.unusableTitle\"."
   },
+  "jump_actions": "Do",
+  "@jump_actions": {
+    "description": "Web en.json \"jump.actions\"."
+  },
+  "jump_bill": "Add a bill",
+  "@jump_bill": {
+    "description": "Web en.json \"jump.bill\"."
+  },
+  "jump_checkIn": "Start check-in",
+  "@jump_checkIn": {
+    "description": "Web en.json \"jump.checkIn\"."
+  },
+  "jump_envelope": "New envelope",
+  "@jump_envelope": {
+    "description": "Web en.json \"jump.envelope\"."
+  },
+  "jump_label": "Search or jump to",
+  "@jump_label": {
+    "description": "Web en.json \"jump.label\"."
+  },
+  "jump_move": "Move money",
+  "@jump_move": {
+    "description": "Web en.json \"jump.move\"."
+  },
+  "jump_none": "Nothing matches.",
+  "@jump_none": {
+    "description": "Web en.json \"jump.none\"."
+  },
+  "jump_open": "Search or jump to…",
+  "@jump_open": {
+    "description": "Web en.json \"jump.open\"."
+  },
+  "jump_payCard": "Pay a card",
+  "@jump_payCard": {
+    "description": "Web en.json \"jump.payCard\"."
+  },
+  "jump_payeeHint": "Transactions from {payee}",
+  "@jump_payeeHint": {
+    "description": "Web en.json \"jump.payeeHint\".",
+    "placeholders": {
+      "payee": {
+        "type": "String"
+      }
+    }
+  },
+  "jump_payees": "Payees",
+  "@jump_payees": {
+    "description": "Web en.json \"jump.payees\"."
+  },
+  "jump_places": "Jump to",
+  "@jump_places": {
+    "description": "Web en.json \"jump.places\"."
+  },
   "login_deviceLabel": "Name for this phone",
   "@login_deviceLabel": {
     "description": "Mobile only (l10n/mobile.en.json \"login.deviceLabel\")."
@@ -19800,6 +19853,38 @@
   "pairing_title": "Pair this with the other half of a transfer",
   "@pairing_title": {
     "description": "Web en.json \"pairing.title\"."
+  },
+  "place_accounts": "Accounts",
+  "@place_accounts": {
+    "description": "Web en.json \"place.accounts\"."
+  },
+  "place_budget": "Budget",
+  "@place_budget": {
+    "description": "Web en.json \"place.budget\"."
+  },
+  "place_checkIn": "Check-in",
+  "@place_checkIn": {
+    "description": "Web en.json \"place.checkIn\"."
+  },
+  "place_home": "Home",
+  "@place_home": {
+    "description": "Web en.json \"place.home\"."
+  },
+  "place_needsYou": "Needs you",
+  "@place_needsYou": {
+    "description": "Web en.json \"place.needsYou\"."
+  },
+  "place_plans": "Plans",
+  "@place_plans": {
+    "description": "Web en.json \"place.plans\"."
+  },
+  "place_settings": "Settings",
+  "@place_settings": {
+    "description": "Web en.json \"place.settings\"."
+  },
+  "place_transactions": "Transactions",
+  "@place_transactions": {
+    "description": "Web en.json \"place.transactions\"."
   },
   "planLink_alreadyLogged": "{amount} is already logged for this debt on {date}.",
   "@planLink_alreadyLogged": {
@@ -22144,9 +22229,124 @@
   "@setup_title": {
     "description": "Web en.json \"setup.title\"."
   },
+  "shell_addSpending": "Add spending",
+  "@shell_addSpending": {
+    "description": "Web en.json \"shell.addSpending\"."
+  },
+  "shell_checkInDue": "Due {day}",
+  "@shell_checkInDue": {
+    "description": "Web en.json \"shell.checkInDue\".",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "shell_close": "Close menu",
+  "@shell_close": {
+    "description": "Web en.json \"shell.close\"."
+  },
+  "shell_everyWeek": "Every week",
+  "@shell_everyWeek": {
+    "description": "Web en.json \"shell.everyWeek\"."
+  },
+  "shell_lookDark": "Dark look",
+  "@shell_lookDark": {
+    "description": "Web en.json \"shell.lookDark\"."
+  },
+  "shell_lookLight": "Light look",
+  "@shell_lookLight": {
+    "description": "Web en.json \"shell.lookLight\"."
+  },
+  "shell_memberMenu": "{name}, {household}",
+  "@shell_memberMenu": {
+    "description": "Web en.json \"shell.memberMenu\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "household": {
+        "type": "String"
+      }
+    }
+  },
+  "shell_needsYouCount": "Needs you, {count}",
+  "@shell_needsYouCount": {
+    "description": "Web en.json \"shell.needsYouCount\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "shell_places": "Places",
+  "@shell_places": {
+    "description": "Web en.json \"shell.places\"."
+  },
+  "shell_tabs": "{place} pages",
+  "@shell_tabs": {
+    "description": "Web en.json \"shell.tabs\".",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
   "signOut_incomplete": "This phone couldn't finish signing out. Try again, or remove Budget Owl from the phone.",
   "@signOut_incomplete": {
     "description": "Mobile only (l10n/mobile.en.json \"signOut.incomplete\")."
+  },
+  "tab_accounts": "Accounts",
+  "@tab_accounts": {
+    "description": "Web en.json \"tab.accounts\"."
+  },
+  "tab_admin": "Admin",
+  "@tab_admin": {
+    "description": "Web en.json \"tab.admin\"."
+  },
+  "tab_assets": "Things you own",
+  "@tab_assets": {
+    "description": "Web en.json \"tab.assets\"."
+  },
+  "tab_banks": "Banks",
+  "@tab_banks": {
+    "description": "Web en.json \"tab.banks\"."
+  },
+  "tab_bills": "Bills & income",
+  "@tab_bills": {
+    "description": "Web en.json \"tab.bills\"."
+  },
+  "tab_debtPlan": "Debt plan",
+  "@tab_debtPlan": {
+    "description": "Web en.json \"tab.debtPlan\"."
+  },
+  "tab_goals": "Goals",
+  "@tab_goals": {
+    "description": "Web en.json \"tab.goals\"."
+  },
+  "tab_household": "Household",
+  "@tab_household": {
+    "description": "Web en.json \"tab.household\"."
+  },
+  "tab_insights": "Insights",
+  "@tab_insights": {
+    "description": "Web en.json \"tab.insights\"."
+  },
+  "tab_netWorth": "Net worth",
+  "@tab_netWorth": {
+    "description": "Web en.json \"tab.netWorth\"."
+  },
+  "tab_planner": "What if…",
+  "@tab_planner": {
+    "description": "Web en.json \"tab.planner\"."
+  },
+  "tab_preferences": "Preferences",
+  "@tab_preferences": {
+    "description": "Web en.json \"tab.preferences\"."
+  },
+  "tab_thisMonth": "This month",
+  "@tab_thisMonth": {
+    "description": "Web en.json \"tab.thisMonth\"."
   },
   "tags_count": "{count} transactions",
   "@tags_count": {

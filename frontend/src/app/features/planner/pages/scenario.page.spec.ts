@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute, provideRouter } from '@angular/router';
+import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { HouseholdRole } from '../../../core/auth.models';
@@ -21,6 +21,8 @@ import {
 } from '../../../testing/helpers';
 import { Comparison, RealItem } from '../data/planner.models';
 import { PlannerService } from '../data/planner.service';
+import { HouseholdService } from '../../household/data/household.service';
+import { PlannerListStore } from '../data/planner-list.store';
 import { RealItemsService } from '../data/real-items.service';
 import { ScenarioPage } from './scenario.page';
 
@@ -43,6 +45,9 @@ describe('ScenarioPage', () => {
     replaceChange: vi.fn(),
     removeChange: vi.fn(),
     apply: vi.fn(),
+    list: vi.fn(),
+    create: vi.fn(),
+    remove: vi.fn(),
   };
   const real = { read: vi.fn() };
 
@@ -58,6 +63,9 @@ describe('ScenarioPage', () => {
     service.comparison.mockReturnValue(of(options.compared ?? comparison()));
     service.run.mockReturnValue(of(run()));
     real.read.mockReturnValue(of(RENT));
+    service.list.mockReturnValue(
+      of({ content: [scenario()], page: 0, size: 50, totalElements: 1, totalPages: 1 }),
+    );
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       providers: [
@@ -67,7 +75,9 @@ describe('ScenarioPage', () => {
         { provide: AuthService, useValue: auth },
         { provide: PlannerService, useValue: service },
         { provide: RealItemsService, useValue: real },
-        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: new Map([['id', 's1']]) } } },
+        { provide: HouseholdService, useValue: { members: () => of([]) } },
+        PlannerListStore,
+        { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ id: 's1' })) } },
       ],
     });
     await TestBed.inject(I18nService).use('en-US');
@@ -95,7 +105,7 @@ describe('ScenarioPage', () => {
     // The difference is the server's, said with a sign and words: never colour alone.
     expect(figures).toContain('-$50.00 less left');
     expect(figures).toContain('+$50.00 more');
-    expect(root(fixture).querySelector('.tag')?.textContent).toContain('Changed');
+    expect(root(fixture).querySelector('app-chip')?.textContent).toContain('Changed');
   });
 
   it('calls a line whose change needs a look by the Changes list word, not Changed (#91)', async () => {
@@ -116,12 +126,13 @@ describe('ScenarioPage', () => {
       }),
     });
 
-    const tags = Array.from(root(fixture).querySelectorAll('.tag')).map((t) =>
+    const tags = Array.from(root(fixture).querySelectorAll('app-chip')).map((t) =>
       t.textContent?.trim(),
     );
-    // Rent's line and its change say the same word; the debt plan's change applies and is Changed.
+    // Rent's line and its change say the same word; the change also keeps its kind, Changed, and
+    // the debt plan's line, which applies, is Changed.
     expect(tags.filter((tag) => tag === 'Needs a look')).toHaveLength(2);
-    expect(tags.filter((tag) => tag === 'Changed')).toHaveLength(1);
+    expect(tags.filter((tag) => tag === 'Changed')).toHaveLength(2);
   });
 
   it('keeps a line its own word from a server that does not say needsLook', async () => {
@@ -129,8 +140,8 @@ describe('ScenarioPage', () => {
       compared: comparison({ changes: [change({ status: 'TARGET_CHANGED' })] }),
     });
 
-    const tags = Array.from(root(fixture).querySelectorAll('app-comparison-lines .tag')).map((t) =>
-      t.textContent?.trim(),
+    const tags = Array.from(root(fixture).querySelectorAll('app-comparison-lines app-chip')).map(
+      (t) => t.textContent?.trim(),
     );
     expect(tags).toContain('Changed');
     expect(tags).not.toContain('Needs a look');
@@ -192,7 +203,7 @@ describe('ScenarioPage', () => {
     expect(text(fixture)).toContain('Rent');
     expect(text(fixture)).toContain('You can look, not change.');
     const buttons = Array.from(root(fixture).querySelectorAll('button')).map((b) => b.textContent);
-    expect(buttons.join(' ')).not.toMatch(/Add|Edit|Remove|Undo|Apply|Rename/);
+    expect(buttons.join(' ')).not.toMatch(/Add|Edit|Remove|Undo|Apply|Rename|Duplicate|Delete/);
   });
 
   it('keeps the last figures and says when to try again on a 429', async () => {
@@ -353,7 +364,7 @@ describe('ScenarioPage', () => {
       const fixture = await render({ compared: compared(pause, LATER) });
 
       expect(text(fixture)).toContain('Paused from');
-      expect(text(fixture)).toContain('Pause goal Japan');
+      expect(text(fixture)).toContain('Nothing set aside from');
     });
 
     it('says when a change starts later than the month shown', async () => {
@@ -534,5 +545,95 @@ describe('ScenarioPage', () => {
     await settle(fixture);
 
     expect(service.removeChange).toHaveBeenCalledWith('s1', 'c1');
+  });
+
+  it('shows the difference the server sent, never one it worked out', async () => {
+    const fixture = await render({
+      compared: comparison({
+        real: { ...comparison().real, left: '25.9000' },
+        scenario: { ...comparison().scenario, left: '225.9000' },
+        // Deliberately not scenario minus real: the page must show this figure as given.
+        difference: { ...comparison().difference, left: '999.0000' },
+      }),
+    });
+
+    const sides = root(fixture)
+      .querySelector('app-side-by-side')!
+      .textContent!.replace(/\s+/g, ' ');
+    expect(sides).toContain('Real budget$25.90still free');
+    expect(sides).toContain('This scenario$225.90still free');
+    expect(sides).toContain('+$999.00');
+    expect(sides).toContain('more still free');
+    expect(sides).not.toContain('$200.00');
+  });
+
+  it('says a lower scenario with a minus sign and words', async () => {
+    const fixture = await render();
+
+    expect(root(fixture).querySelector('app-side-by-side')!.textContent).toContain('−$50.00');
+    expect(root(fixture).querySelector('app-side-by-side')!.textContent).toContain(
+      'less still free',
+    );
+  });
+
+  it('says each change in one line: its name, its kind, and real to scenario', async () => {
+    const fixture = await render();
+
+    const row = root(fixture).querySelector('app-change-list li')!.textContent!;
+    expect(row).toContain('Rent');
+    expect(row).toContain('Changed');
+    expect(row).toContain('$1,450.00 → $1,500.00');
+  });
+
+  it('opens every figure of the month on Add a change', async () => {
+    const fixture = await render();
+    const all = root(fixture).querySelector<HTMLDetailsElement>('details.all')!;
+    expect(all.open).toBe(false);
+
+    buttonNamed(root(fixture), 'Add a change').click();
+    await settle(fixture);
+
+    expect(all.open).toBe(true);
+    expect(buttonNamed(all, 'Add a bill')).toBeTruthy();
+  });
+
+  it('duplicates through copyOf and opens the copy', async () => {
+    const fixture = await render();
+    service.create.mockReturnValue(of(scenario({ id: 's9' })));
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+    root(fixture)
+      .querySelector<HTMLButtonElement>('button[aria-label="Duplicate Pay Tesla off early"]')!
+      .click();
+    await settle(fixture);
+    root(fixture).querySelector<HTMLButtonElement>('dialog button[type="submit"]')!.click();
+    await settle(fixture);
+
+    expect(service.create).toHaveBeenCalledWith({
+      name: 'Pay Tesla off early copy',
+      copyOf: 's1',
+    });
+    expect(navigate).toHaveBeenCalledWith(['/planner', 's9']);
+  });
+
+  it('asks before deleting, says the real budget is not affected, then goes back', async () => {
+    const fixture = await render();
+    service.remove.mockReturnValue(of(undefined));
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+    root(fixture)
+      .querySelector<HTMLButtonElement>('button[aria-label="Delete Pay Tesla off early"]')!
+      .click();
+    await settle(fixture);
+    expect(root(fixture).querySelector('dialog')?.textContent).toContain(
+      "Your real budget isn't affected.",
+    );
+    expect(service.remove).not.toHaveBeenCalled();
+
+    buttonNamed(root(fixture).querySelector('dialog')!, 'Delete').click();
+    await settle(fixture);
+
+    expect(service.remove).toHaveBeenCalledWith('s1');
+    expect(navigate).toHaveBeenCalledWith(['/planner']);
   });
 });

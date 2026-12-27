@@ -1,4 +1,7 @@
 import 'package:budget_owl/features/planner/data/planner_repository.dart';
+import 'package:budget_owl/features/planner/presentation/change_list.dart';
+import 'package:budget_owl/features/planner/presentation/comparison_lines.dart';
+import 'package:budget_owl/features/planner/presentation/side_by_side.dart';
 import 'package:budget_owl/shared/year_month.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,22 +15,75 @@ import 'planner_hand.dart';
 void main() {
   const scenario = 'scn-raise-in-october';
 
+  /// [finder] within the month's items, behind *Every figure for {month}*.
+  Finder inLines(Finder finder) => find.descendant(of: find.byType(LinesSection), matching: finder);
+
+  /// [finder] within the Changes list.
+  Finder inChanges(Finder finder) => find.descendant(of: find.byType(ChangeList), matching: finder);
+
+  /// The change row that names [name].
+  Finder changeRow(String name) => find.ancestor(
+    of: inChanges(find.text(name)),
+    matching: find.byWidgetPredicate((w) => w.runtimeType.toString() == '_ChangeRow'),
+  );
+
+  /// Opens the next 12 months' blocks.
+  Future<void> showTable(WidgetTester tester) async {
+    await revealIn(tester, find.text('Show as a table'));
+    await tapVisible(tester, find.text('Show as a table'));
+    await settle(tester);
+  }
+
   group('the list', () {
     testWidgets('Planner is under More, and the list reads the scenarios by page', (tester) async {
       final p = await openPlanner(tester);
 
+      expect(find.text('What if…'), findsWidgets);
       expect(find.text('Raise in October'), findsOneWidget);
-      expect(find.text('Changes: 2'), findsOneWidget);
+      // Who made it, from the members read, and how many changes.
+      expect(find.text('Ada · 2 changes'), findsOneWidget);
+      expect(find.text('Scenarios never change your real budget.'), findsOneWidget);
       expect(p.server.served, contains('GET /api/scenarios?page=0&size=50'));
-      expect(p.server.served.where((s) => s.contains('household')), isEmpty);
       expect(p.writes, isEmpty);
+    });
+
+    testWidgets('without the members read, a row says its count alone', (tester) async {
+      await openPlanner(tester, prepare: (s) => answerMembers(s, status: 403));
+
+      expect(find.text('2 changes'), findsOneWidget);
+      expect(find.textContaining('Ada ·'), findsNothing);
+    });
+
+    testWidgets('a maker who has left the household is not guessed at', (tester) async {
+      await openPlanner(tester, prepare: (s) => answerMembers(s, members: const []));
+
+      expect(find.text('2 changes'), findsOneWidget);
     });
 
     testWidgets('an empty Planner says a new scenario starts as the real plan', (tester) async {
       await openPlanner(tester, state: 'empty');
 
-      expect(find.text('No scenarios yet. A new one starts as your real plan.'), findsOneWidget);
+      expect(find.text('Nothing to compare yet'), findsOneWidget);
+      expect(find.text('Try a cheaper flat, a new job or an extra debt payment.'), findsOneWidget);
       expect(find.text('New scenario'), findsOneWidget);
+    });
+
+    testWidgets('an empty Planner offers a VIEWER nothing to make', (tester) async {
+      await openPlanner(tester, state: 'empty', who: 'viewer');
+
+      expect(find.text('Nothing to compare yet'), findsOneWidget);
+      expect(find.text('New scenario'), findsNothing);
+    });
+
+    testWidgets('a list that cannot be read says so and offers Try again', (tester) async {
+      await openPlanner(
+        tester,
+        prepare: (s) =>
+            (Hand()..answer('GET /api/scenarios', 500, problem(500, 'internal-error'))).attach(s),
+      );
+
+      expect(find.text('Try again'), findsOneWidget);
+      expect(find.text('Raise in October'), findsNothing);
     });
 
     testWidgets('a scenario that needs a look says how many', (tester) async {
@@ -47,7 +103,7 @@ void main() {
         },
       );
 
-      expect(find.text('Needs a look: 1'), findsOneWidget);
+      expect(find.text('1 needs a look'), findsOneWidget);
     });
 
     testWidgets('a VIEWER sees the list and no New, Duplicate, Rename or Delete', (tester) async {
@@ -87,9 +143,19 @@ void main() {
       final p = await openScenario(tester);
 
       expect(p.server.served, contains('GET /api/scenarios/$scenario'));
-      expect(find.text('Change income Salary'), findsOneWidget);
-      expect(find.text('Add bill Gym'), findsOneWidget);
+      // Each change: its item, its kind as a chip, and one line from its own fields.
+      await revealIn(tester, inChanges(find.text('Salary')));
+      expect(
+        find.descendant(of: changeRow('Salary'), matching: find.text('Changed')),
+        findsOneWidget,
+      );
+      expect(find.descendant(of: changeRow('Gym'), matching: find.text('Added')), findsOneWidget);
+      expect(
+        find.descendant(of: changeRow('Gym'), matching: find.textContaining(r'$45.00')),
+        findsOneWidget,
+      );
       expect(find.text('Apply to my budget…'), findsNWidgets(2));
+      expect(find.text('Add a change'), findsOneWidget);
       expect(p.server.served.where((s) => s.contains('Raise')), isEmpty, reason: 'ids, not names');
     });
 
@@ -185,11 +251,58 @@ void main() {
       expect(find.text('No change'), findsWidgets);
     });
 
+    testWidgets("still free leads, real beside scenario, with the server's difference", (
+      tester,
+    ) async {
+      await openScenario(tester);
+
+      final sides = find.byType(SideBySide);
+      expect(find.descendant(of: sides, matching: find.text('Real budget')), findsOneWidget);
+      expect(find.descendant(of: sides, matching: find.text('This scenario')), findsOneWidget);
+      // September: Gym is added at $45.00, so $45.00 less is still free. The sign is a character
+      // and a word.
+      expect(find.descendant(of: sides, matching: find.text(r'−$45.00')), findsOneWidget);
+      expect(find.descendant(of: sides, matching: find.text('less still free')), findsOneWidget);
+    });
+
+    testWidgets('the difference is read from the server, never worked out', (tester) async {
+      await openScenario(
+        tester,
+        prepare: (s) => s.transform = (path, body) {
+          if (path == '/api/scenarios/$scenario/comparison' && body is Map<String, Object?>) {
+            final difference = body['difference']! as Map<String, Object?>;
+            return {
+              ...body,
+              'difference': {...difference, 'left': '999.0000'},
+            };
+          }
+          return null;
+        },
+      );
+
+      final sides = find.byType(SideBySide);
+      expect(find.descendant(of: sides, matching: find.text(r'+$999.00')), findsOneWidget);
+      expect(find.descendant(of: sides, matching: find.text('more still free')), findsOneWidget);
+      expect(find.descendant(of: sides, matching: find.text(r'−$45.00')), findsNothing);
+    });
+
+    testWidgets('Add a change opens every item of the month', (tester) async {
+      await openScenario(tester);
+      expect(find.byType(LinesSection), findsNothing);
+
+      await revealIn(tester, find.text('Add a change'));
+      await tapVisible(tester, find.text('Add a change'));
+      await settle(tester);
+
+      expect(find.byType(LinesSection), findsWidgets);
+      expect(find.text('Add a bill'), findsOneWidget);
+    });
+
     testWidgets("lines carry Added, and the figures are the server's", (tester) async {
       await openScenario(tester, month: true);
 
-      await revealIn(tester, find.text('Gym'));
-      expect(find.text('Added'), findsOneWidget);
+      await revealIn(tester, inLines(find.text('Gym')));
+      expect(inLines(find.text('Added')), findsOneWidget);
       expect(find.text(r'$45.00'), findsWidgets);
     });
 
@@ -200,8 +313,8 @@ void main() {
       await tapVisible(tester, find.text('October 2026').last);
 
       expect(p.server.served, contains('GET /api/scenarios/$scenario/comparison?month=2026-10'));
-      await revealIn(tester, find.text('Salary'));
-      expect(find.text('Changed'), findsOneWidget);
+      await revealIn(tester, inLines(find.text('Salary')));
+      expect(inLines(find.text('Changed')), findsOneWidget);
       await revealIn(tester, find.textContaining('more left'));
       expect(find.text(r'+$355.00 more left'), findsOneWidget);
     });
@@ -249,8 +362,8 @@ void main() {
         },
       );
 
-      await revealIn(tester, find.text('Rent'));
-      expect(find.text('Needs a look'), findsOneWidget);
+      await revealIn(tester, inLines(find.text('Rent')));
+      expect(inLines(find.text('Needs a look')), findsOneWidget);
     });
 
     testWidgets('a changed line whose real item moved says Needs a look, as Changes does (#91)', (
@@ -274,10 +387,14 @@ void main() {
         },
       );
 
-      await revealIn(tester, find.text('Salary'));
-      expect(find.text('Needs a look'), findsOneWidget);
-      expect(find.text('Changed'), findsNothing);
-      expect(find.text('Added'), findsOneWidget, reason: 'a change that applies keeps its word');
+      await revealIn(tester, inLines(find.text('Salary')));
+      expect(inLines(find.text('Needs a look')), findsOneWidget);
+      expect(inLines(find.text('Changed')), findsNothing);
+      expect(
+        inLines(find.text('Added')),
+        findsOneWidget,
+        reason: 'a change that applies keeps its word',
+      );
     });
 
     testWidgets('a server without needsLook leaves a line its own word', (tester) async {
@@ -298,9 +415,9 @@ void main() {
         },
       );
 
-      await revealIn(tester, find.text('Salary'));
-      expect(find.text('Changed'), findsOneWidget);
-      expect(find.text('Needs a look'), findsNothing);
+      await revealIn(tester, inLines(find.text('Salary')));
+      expect(inLines(find.text('Changed')), findsOneWidget);
+      expect(inLines(find.text('Needs a look')), findsNothing);
     });
 
     testWidgets('a rate limit keeps the figures, says when to try again, and offers Try again', (
@@ -325,8 +442,8 @@ void main() {
 
       expect(find.text('Too many attempts. Wait 45 seconds and try again.'), findsOneWidget);
       expect(find.text('Try again'), findsOneWidget);
-      await revealIn(tester, find.text('Gym'));
-      expect(find.text('Gym'), findsOneWidget, reason: 'the last figures stay on screen');
+      await revealIn(tester, inLines(find.text('Gym')));
+      expect(inLines(find.text('Gym')), findsOneWidget, reason: 'the last figures stay on screen');
 
       p.server.intercept = null;
       await p.tap('Try again');
@@ -335,26 +452,29 @@ void main() {
   });
 
   group('the next 12 months', () {
-    testWidgets('sit under the changes, and list each month in words', (tester) async {
+    testWidgets('sit between the month and the changes, and list each month in words', (
+      tester,
+    ) async {
       final p = await openScenario(tester);
 
       expect(p.server.served, contains('GET /api/scenarios/$scenario/months'));
       await revealIn(tester, find.text('Next 12 months'));
       expect(find.text('Next 12 months'), findsOneWidget);
+      final month = tester.getTopLeft(find.byType(SideBySide)).dy;
+      final run = tester.getTopLeft(find.text('Next 12 months')).dy;
+      final changes = tester.getTopLeft(find.byType(ChangeList)).dy;
+      expect(month, lessThan(run));
+      expect(run, lessThan(changes));
+      await showTable(tester);
       await revealIn(tester, find.text('July 2027'));
       expect(find.text('July 2027'), findsOneWidget);
       expect(find.text(r'+$355.00 more left'), findsWidgets);
     });
 
-    testWidgets('are not on the month view', (tester) async {
-      await openScenario(tester, month: true);
-
-      expect(find.text('Next 12 months'), findsNothing);
-    });
-
     testWidgets('a VIEWER reads the same run', (tester) async {
       await openScenario(tester, state: 'raise-added', who: 'viewer');
 
+      await showTable(tester);
       await revealIn(tester, find.text('October 2026'));
       expect(find.text(r'+$400.00 more left'), findsWidgets);
     });
@@ -373,6 +493,7 @@ void main() {
       await settle(tester);
 
       expect(find.text('Too many attempts. Wait 45 seconds and try again.'), findsOneWidget);
+      await showTable(tester);
       await revealIn(tester, find.text('July 2027'));
       expect(find.text('July 2027'), findsOneWidget, reason: 'the last months stay on screen');
     });

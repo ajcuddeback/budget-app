@@ -140,9 +140,10 @@ recorded. See [Mark a bill paid](mark-a-bill-paid.md).
 The [Planner](try-changes-in-the-planner.md) can add a one-time income or bill to a scenario. It's a
 way to see what a bonus would do to a month before it arrives. Your real budget doesn't change.
 
-1. Open a scenario in the **Planner**.
+1. Open a scenario in the **Planner** (**Plans**, then **What if…**).
 
-2. Select **Add income** in the **Income** list, or **Add a bill** in the **Bills** list.
+2. Select **Add a change**, then **Add income** in the **Income** list, or **Add a bill** in the
+   **Bills** list.
 
 3. Choose **One time** in **How often**, and choose the **Date**.
 

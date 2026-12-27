@@ -495,6 +495,9 @@ Both clients ship in 0.6.0, together. CLAUDE.md says web and phone never drift, 
 needs a capability the phone lacks. Every figure is computed on the server, so the phone needs no
 maths. Both viewports, light and dark.
 
+> **Superseded in 0.9.0 by [Redesign (A)](#redesign-a-090)**, which says what each control below
+> became and where it now lives. Kept for the rules it records (wording, VIEWER, online-only).
+
 ### Web: `/planner`
 - **Nav entry "Planner"** after Budget. The page opens with one line: *"Try changes to your plan
   without touching your real budget."*
@@ -520,7 +523,7 @@ maths. Both viewports, light and dark.
   Remove, Rename, Delete or Apply control.
 ### Phone: More → Planner
 - Same list, same create, duplicate, rename and delete.
-- A scenario has two segments: **Changes** and **Month**.
+- A scenario had two segments, **Changes** and **Month**, until 0.9.0 (now one page, see below).
   - *Changes* is the change list with chips. Adding and editing open the real sheets with the
     scenario banner, and each change has **Apply to my budget...**.
   - *Month* has the month picker, then one card: What's left real -> scenario with the difference in
@@ -1061,3 +1064,56 @@ Phone: the list, then the scenario as its own page.
 debt payment."*, **New scenario**. `VIEWER`: reads; no New, Add, Apply. **Phone**:
 `features/planner` takes the same list and scenario page, same copy. Tests: the difference read from the
 server, `needsLookCount` chip, `VIEWER`. User guide: *try-changes-in-the-planner*.
+
+### As built (Redesign (A), both clients)
+
+What shipped, and where it differs from the plan above.
+
+- **Desktop list beside the open scenario.** `/planner` and `/planner/:id` both still work: `:id`
+  is a child route of the list page, and one route-scoped `PlannerListStore` feeds both, so a
+  rename, duplicate or delete shows in the list at once. From 1024 px the list (a third) stays
+  beside the scenario, and `/planner` alone opens the first scenario. Below that, the list is one
+  page and the scenario another, with an *All scenarios* link back. The shell draws the Plans tabs.
+  The phone keeps More → Planner, then the scenario as its own screen.
+- **The list** names the maker from the members read. A failed members read (or a maker who has
+  left) shows the count alone: *"2 changes"*. It never hides a scenario.
+- **The difference is the comparison's own `difference.left`**, not the run's (the plan above said
+  `/months`). It is the same server figure, and it covers every month the picker offers (24, where
+  the run covers 12). Its sign is a character and a word: *"+$525.00 more still free"*,
+  *"−$45.00 less still free"*.
+- **Order: the month first** (#91 still stands), then the next 12 months, then Changes. The mockup
+  put Changes first. A scenario opens on the answer, not on the list of edits.
+- **A change row**: the item's monogram or keyword icon (`app-avatar` / `PayeeAvatar`), its name,
+  a chip *Added* / *Changed* / *Removed* (`app-chip` / `StatusChip`, brand), a *Needs a look* chip
+  (warning) when stale, and one line from its own fields. An edit shows the real figure from the
+  comparison of the month on screen: *"$1,450.00 → $1,500.00"*. A removal says *"Left out of this
+  scenario"*, retired income *"Last pay {date}"*, a paused goal *"Nothing set aside from
+  {month}"*. Its controls: **Apply to my budget…** (unchanged confirm and endpoint), **Edit**,
+  **Undo change** (or *Use real value* / *Remove* when stale).
+- **The month picker stays the select** on both clients. `app-month-switcher` / `MonthPicker` step
+  without bounds, and a scenario's months are this month to 24 ahead.
+- **The 12-month table is behind *Show as a table*** (`<details>` on the web, a toggle on the
+  phone). The chart keeps its own legend and text summary.
+
+**Where the old controls went** (none removed):
+
+| Before | Now |
+| --- | --- |
+| List row Rename / Duplicate / Delete (web buttons, phone ⋮ menu) | The open scenario: web header buttons beside its name; phone app bar (pencil, then ⋮ for Duplicate and Delete) |
+| Duplicate stayed on the list with *Duplicated.* | Opens the copy |
+| Delete stayed on the list | Goes back to the list, which says *Deleted.* (web) |
+| Phone *Changes* / *Month* segments | One page: month, next 12 months, Changes |
+| The month's full figures table and the bills, income, envelopes, goals and debt-plan rows with their Add / Edit / Remove / Undo / Put back | *Every figure for {month}*, under the three tiles; **Add a change** opens it |
+| A change's Edit / Undo | On the change row, beside Apply |
+| The 12 month-by-month blocks | *Show as a table* under the chart |
+
+**No money moves** except **Apply to my budget…**, the same `POST
+/api/scenarios/{id}/changes/{changeId}/apply` with the same body. No endpoint, field or migration
+changed; the phone reads `createdBy`, which the server already sent.
+
+**Tests.** Web: `planner.page.spec.ts` (maker named, count fallback, chip, note, empty, `VIEWER`,
+error), `scenario.page.spec.ts` (the server's difference shown though the figures say otherwise,
+the minus sign, change row line, Add a change, duplicate, delete), `planner-data.spec.ts`
+(`changeLine`), `tools/ui/specs/app/planner.spec.ts`. Phone: `planner_screens_test.dart` (the same
+cases), `comparison_run_test.dart` (dashed real, solid scenario, table), goldens rebuilt.
+

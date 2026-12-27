@@ -27,9 +27,9 @@
             <span class="row-title">
               {{ row.line.name }}
               @if (row.markKey; as key) {
-                <span class="tag" [class.tag-neutral]="row.line.mark === 'REMOVED'">{{
+                <app-chip [tone]="key === 'planner.mark.STALE' ? 'warning' : 'brand'">{{
                   key | t
-                }}</span>
+                }}</app-chip>
               }
             </span>
             <span class="row-sub">

@@ -1,5 +1,6 @@
 import 'package:budget_owl/features/planner/domain/planner.dart';
 import 'package:budget_owl/features/planner/domain/requests.dart';
+import 'package:budget_owl/features/planner/presentation/comparison_lines.dart';
 import 'package:budget_owl/shared/year_month.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -18,7 +19,7 @@ void main() {
   Future<Plans> open(WidgetTester tester, {String who = 'owner', bool month = true}) async {
     final p = await openPlanner(tester, state: 'goal-changes-added', who: who);
     await p.tap('Save a little less');
-    if (month) await p.tap('Month');
+    if (month) await openAll(tester);
     return p;
   }
 
@@ -66,8 +67,9 @@ void main() {
       await open(tester);
       await revealIn(tester, find.text('Goals'));
 
-      expect(named('Edit Japan'), findsOneWidget);
-      expect(named('Undo change to Japan'), findsOneWidget);
+      Finder inLines(Finder f) => find.descendant(of: find.byType(LinesSection), matching: f);
+      expect(inLines(named('Edit Japan')), findsOneWidget);
+      expect(inLines(named('Undo change to Japan')), findsOneWidget);
       expect(named('Remove Japan from this scenario'), findsNothing);
     });
 
@@ -85,10 +87,12 @@ void main() {
     testWidgets('say each goal change in words, with its month', (tester) async {
       await open(tester, month: false);
 
-      expect(find.text("Change Japan's monthly amount"), findsOneWidget);
-      expect(find.text('Pause goal Roof'), findsOneWidget);
-      expect(find.text('From October 2026'), findsOneWidget);
-      expect(find.text('From November 2026'), findsOneWidget);
+      // Each change's item, its kind, and one line from its fields with its month.
+      await revealIn(tester, find.text('Changes'));
+      expect(find.textContaining('from October 2026'), findsOneWidget);
+      expect(find.textContaining(r'$60.00 from October 2026'), findsOneWidget);
+      expect(find.text('Nothing set aside from November 2026'), findsOneWidget);
+      expect(find.text('Changed'), findsNWidgets(2));
     });
   });
 
@@ -112,10 +116,10 @@ void main() {
           ..attach(s),
       );
       await p.tap('Save a little less');
-      await p.tap('Month');
+      await openAll(tester);
       await revealIn(tester, find.text('Goals'));
 
-      await tapVisible(tester, named('Edit Japan'));
+      await tapVisible(tester, named('Edit Japan').first);
       expect(find.text("Change Japan's monthly amount"), findsOneWidget);
       expect(find.text('Enter 0 to pause the goal from that month.'), findsOneWidget);
       final amount = find.widgetWithText(TextFormField, 'Monthly amount');
@@ -137,7 +141,7 @@ void main() {
       final p = await open(tester);
       await revealIn(tester, find.text('Goals'));
 
-      await tapVisible(tester, named('Edit Roof'));
+      await tapVisible(tester, named('Edit Roof').first);
       final amount = find.widgetWithText(TextFormField, 'Monthly amount');
       await revealIn(tester, amount);
       // Roof's real plan has $75 in force in the month its change starts from? No: it is paused
