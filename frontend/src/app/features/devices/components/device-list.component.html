@@ -1,30 +1,30 @@
-<ul class="rows">
+<ul class="settings-rows">
   @for (device of devices(); track device.id) {
-    <li class="row">
-      <div class="row-main">
-        <span class="row-title">
+    <li class="setting">
+      <div class="setting-text">
+        <span class="setting-label">
           @if (summary(device); as known) {
             {{ 'devices.browserOn' | t: { browser: known.browser, system: known.system } }}
           } @else {
             {{ device.label }}
           }
           @if (device.current) {
-            <span class="tag">{{ 'devices.thisDevice' | t }}</span>
+            <app-chip tone="brand">{{ 'devices.thisDevice' | t }}</app-chip>
           }
         </span>
-        <span class="row-sub">
+        <span class="setting-hint">
           {{ kindKey(device) | t }}
         </span>
-        <span class="row-sub">{{
+        <span class="setting-hint">{{
           'devices.signedInAt' | t: { date: (device.createdAt | dateTime) }
         }}</span>
         @if (device.lastUsedAt) {
-          <span class="row-sub">{{
+          <span class="setting-hint">{{
             'devices.lastUsed' | t: { date: (device.lastUsedAt | dateTime) }
           }}</span>
         }
       </div>
-      <div class="row-actions">
+      <div class="setting-control">
         <button
           type="button"
           class="btn btn-danger btn-small"
@@ -43,6 +43,6 @@
       </div>
     </li>
   } @empty {
-    <li class="row">{{ 'devices.empty' | t }}</li>
+    <li class="setting">{{ 'devices.empty' | t }}</li>
   }
 </ul>

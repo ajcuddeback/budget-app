@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { DateTimePipe } from '../../../core/i18n/format.pipes';
 import { MessageKey } from '../../../core/i18n/messages';
+import { ChipComponent } from '../../../shared/components/chip.component';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { Device } from '../data/device.models';
 import { summariseUserAgent } from '../data/device-label';
@@ -11,7 +12,7 @@ import { summariseUserAgent } from '../data/device-label';
  */
 @Component({
   selector: 'app-device-list',
-  imports: [TranslatePipe, DateTimePipe],
+  imports: [TranslatePipe, DateTimePipe, ChipComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './device-list.component.html',
 })
