@@ -52,6 +52,8 @@ connect-your-bank phone-token bank-setup-token The app's Connect your bank scree
 link-your-bank-accounts phone bank-link-choices Link accounts in the app: Use it as set to An existing account, Everyday Checking with a Sync from date, and another set to A new account.
 sync-your-bank-and-check-balances phone bank-account-difference The app's Accounts tab, with Bank says $3,650.00 · Budget Owl says $3,603.40 under Everyday Checking.
 sync-your-bank-and-check-balances phone-gap bank-account-gap The line opened in the app: Corner Diner not at the bank yet, $4.00 they don't explain, Use the bank's balance, and a row entered after the bank's date.
+sync-your-bank-and-check-balances phone-pending-warning bank-pending-warning The opened line in the app: two charges under Pending at the bank, Pending charges explain $4.00, and the warning 3 charges are still pending at the bank with Cancel and Correct anyway.
+sync-your-bank-and-check-balances phone-new bank-ledger-new The app's Transactions tab with a New from your bank filter, and New beside Greenfield Market and a Transfer in.
 answer-bank-questions phone bank-same-one A Same one? question in the app, with Same one, New one and Skip, and a line saying Same one takes the bank's date.
 answer-bank-questions phone-after bank-same-one-after A question in the app saying You recorded this after the bank brought it in, with Keep yours, with the bank's details, Keep both and Remove the bank's copy.
 answer-bank-questions phone-changed bank-same-one-changed Two questions in the app showing Your $36.00 → bank's $42.50. The second says It paid a bill, so its amount stays, with only New one and Skip.

@@ -383,7 +383,10 @@ async function new184(page: Page, ui: Ui, tag: string) {
   await page.goto('/transactions?accountId=acc-0001&newFromBank=1');
   const chip = page.getByRole('button', { name: /New from your bank/ });
   await expect(chip).toBeVisible();
-  await expect(page.getByText('New from your bank', { exact: true })).toHaveCount(2);
+  await expect(chip).toHaveAttribute('aria-pressed', 'true');
+  await expect(
+    page.locator('li.ledger-row').getByText('New from your bank', { exact: true }),
+  ).toHaveCount(2);
   await expect
     .poll(() => calls.filter((call) => call.path === '/api/bank-rows/seen').length)
     .toBe(1);
@@ -391,8 +394,9 @@ async function new184(page: Page, ui: Ui, tag: string) {
     through: '2026-08-20T06:01:00Z',
   });
   await check(ui, `bank-184-transactions-${tag}`);
+  // A toggle, as on the phone: off shows the whole ledger, and it stays to turn back on.
   await chip.click();
-  await expect(chip).toHaveCount(0);
+  await expect(chip).toHaveAttribute('aria-pressed', 'false');
 }
 
 for (const theme of ['light', 'dark'] as const) {

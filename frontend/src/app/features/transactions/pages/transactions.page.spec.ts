@@ -1488,40 +1488,58 @@ describe('TransactionsPage', () => {
       expect(seenRequests()).toHaveLength(0);
     });
 
-    it('opens filtered from ?newFromBank=1 and offers the filter as a chip to remove', async () => {
+    const LINKED: Account = {
+      ...CURRENT,
+      bank: { openQuestions: 0, lastSyncedAt: '2026-11-12T09:00:00Z', checkFailing: false },
+    };
+    const filterButton = (fixture: ComponentFixture<TransactionsPage>) =>
+      root(fixture).querySelector<HTMLButtonElement>('[data-testid="new-from-bank-filter"]');
+
+    it('opens filtered from ?newFromBank=1, with the account picked in its list', async () => {
       const fixture = await render({
+        accounts: [LINKED, AMEX],
         transactions: [FRESH],
         query: { accountId: 'a1', newFromBank: '1' },
       });
       expect(service.list).toHaveBeenCalledWith(
         expect.objectContaining({ accountId: 'a1', newFromBank: true }),
       );
-      const chip = root(fixture).querySelector<HTMLButtonElement>(
-        '[data-testid="new-from-bank-filter"]',
-      );
-      expect(chip?.textContent).toContain('New from your bank');
-      expect(chip?.textContent).toContain('Remove this filter');
+      const select = root(fixture).querySelector<HTMLSelectElement>('#filter-account');
+      expect(select?.selectedOptions[0]?.textContent?.trim()).toBe('Current');
+      const button = filterButton(fixture);
+      expect(button?.textContent).toContain('New from your bank');
+      expect(button?.getAttribute('aria-pressed')).toBe('true');
       await settle(fixture);
       seenRequests();
 
       // The re-read no longer flags it (the mark moved): its marker stays for this visit.
       service.list.mockReturnValue(of(ledger([{ ...FRESH, newFromBank: undefined }, SHOP])));
-      chip!.click();
+      button!.click();
       await settle(fixture);
       expect(service.list.mock.lastCall?.[0].newFromBank).toBeUndefined();
       expect(service.list.mock.lastCall?.[0].accountId).toBe('a1');
-      expect(root(fixture).querySelector('[data-testid="new-from-bank-filter"]')).toBeNull();
+      // Still offered, now off, so it can be turned back on (as on the phone).
+      expect(filterButton(fixture)?.getAttribute('aria-pressed')).toBe('false');
       expect(chipOn(fixture, 'Late Diner')).not.toBeNull();
       // Already said seen: not again.
       expect(seenRequests()).toHaveLength(0);
+
+      filterButton(fixture)!.click();
+      await settle(fixture);
+      expect(service.list.mock.lastCall?.[0].newFromBank).toBe(true);
     });
 
-    it('clears it with the other filters, and shows no chip without the param', async () => {
-      const plain = await render();
-      expect(root(plain).querySelector('[data-testid="new-from-bank-filter"]')).toBeNull();
+    it('is offered once an account is linked, and not before', async () => {
+      const plain = await render({ accounts: [CURRENT, AMEX] });
+      expect(filterButton(plain)).toBeNull();
       TestBed.resetTestingModule();
 
-      const fixture = await render({ query: { newFromBank: '1' } });
+      const linked = await render({ accounts: [LINKED, AMEX] });
+      expect(filterButton(linked)?.getAttribute('aria-pressed')).toBe('false');
+    });
+
+    it('clears with the other filters', async () => {
+      const fixture = await render({ accounts: [LINKED], query: { newFromBank: '1' } });
       buttonNamed(root(fixture), /Clear filters/).click();
       await settle(fixture);
       expect(service.list.mock.lastCall?.[0].newFromBank).toBeUndefined();

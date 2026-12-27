@@ -188,6 +188,8 @@ export class TransactionsPage {
 
   private readonly ledger = signal<Ledger | null>(null);
   protected readonly accounts = signal<readonly Account[]>([]);
+  /** Whether any account is linked to a bank, so the New from your bank filter means something. */
+  protected readonly anyLinked = computed(() => this.accounts().some((account) => !!account.bank));
   protected readonly categories = signal<readonly Category[]>([]);
 
   /** The live filter. Every change re-queries from page 0: a filtered page 3 is meaningless. */
@@ -496,8 +498,8 @@ export class TransactionsPage {
     }
   }
 
-  protected async clearNewFromBank(): Promise<void> {
-    this.filterNewFromBank.set(false);
+  protected async toggleNewFromBank(): Promise<void> {
+    this.filterNewFromBank.set(!this.filterNewFromBank());
     await this.refilter();
   }
 

@@ -86,7 +86,11 @@
             >
               <option value="">{{ 'transactions.allAccounts' | t }}</option>
               @for (account of accounts(); track account.id) {
-                <option [value]="account.id">{{ account.name }}</option>
+                <!-- [selected] as well: with ?accountId= the value is set before the accounts
+                     arrive, and the select would otherwise read "All accounts". -->
+                <option [value]="account.id" [selected]="account.id === filterAccountId()">
+                  {{ account.name }}
+                </option>
               }
             </select>
           </div>
@@ -180,18 +184,17 @@
             >
               {{ 'transactions.needsCategoryFilter' | t }}
             </button>
-            @if (filterNewFromBank()) {
-              <!-- From an account's "new transactions from your bank" (rule 33d). Removing it
-                   shows the whole ledger again. -->
+            @if (filterNewFromBank() || anyLinked()) {
+              <!-- Rows a bank sync brought in since you last looked (rule 33d), offered once an
+                   account is linked, as on the phone; an account's "new transactions" turns it on. -->
               <button
                 type="button"
-                class="btn btn-secondary btn-small filter-chip"
+                class="btn btn-secondary btn-small"
                 data-testid="new-from-bank-filter"
-                (click)="clearNewFromBank()"
+                [attr.aria-pressed]="filterNewFromBank()"
+                (click)="toggleNewFromBank()"
               >
                 {{ 'transactions.newFromBank.filter' | t }}
-                <span aria-hidden="true">✕</span>
-                <span class="visually-hidden">{{ 'transactions.newFromBank.remove' | t }}</span>
               </button>
             }
             @if (filtered()) {

@@ -64,7 +64,7 @@ account to seeing your first month's budget.
 | [Link your bank accounts](features/link-your-bank-accounts.md) | Match each bank account to yours, or make a new one; the Sync from date; savings vaults |
 | [Track a loan from your bank](features/track-a-loan-from-your-bank.md) | Link a loan at your bank to its debt, so the balance follows the bank |
 | [Keep a loan your bank can't sync](features/keep-a-loan-your-bank-cant-sync.md) | Accounts your bank can't sync: keep a mortgage or loan by hand, pay it from checking so both balances move, and never record it twice |
-| [Sync your bank and check balances](features/sync-your-bank-and-check-balances.md) | Sync now and its limits, what comes in, and when your balance differs from the bank's |
+| [Sync your bank and check balances](features/sync-your-bank-and-check-balances.md) | Sync now and its limits, what comes in, what's new or pending at the bank, and when your balance differs from the bank's |
 | [Record a payment your bank has already brought in](features/use-the-banks-row.md) | Use the bank's row when you mark a bill or paycheck, pay a debt or card, or move goal money |
 | [Answer "Same one?" questions from your bank](features/answer-bank-questions.md) | What to do when the bank sends something that looks like what you already entered, or you record something the bank already brought in |
 | [Pause, reconnect or disconnect your bank](features/pause-reconnect-or-disconnect-your-bank.md) | Resume after a restore, swap the setup token, remove the bank, delete a linked account |

@@ -5614,8 +5614,8 @@
     "file": "userguide/images/sync-your-bank-and-check-balances--card.png",
     "guide": "sync-your-bank-and-check-balances",
     "caption": "A connection showing Connected, when it last synced, the linked accounts and Sync now.",
-    "capturedAt": "2026-12-26",
-    "commit": "99a32150",
+    "capturedAt": "2026-12-27",
+    "commit": "c5365e5d",
     "viewport": "1280x720"
   },
   {
@@ -5623,8 +5623,8 @@
     "file": "userguide/images/sync-your-bank-and-check-balances--correct.png",
     "guide": "sync-your-bank-and-check-balances",
     "caption": "The Correct the balance window, filled in with the bank's balance and date.",
-    "capturedAt": "2026-12-26",
-    "commit": "99a32150",
+    "capturedAt": "2026-12-27",
+    "commit": "c5365e5d",
     "viewport": "1280x720"
   },
   {
@@ -5632,8 +5632,8 @@
     "file": "userguide/images/sync-your-bank-and-check-balances--difference.png",
     "guide": "sync-your-bank-and-check-balances",
     "caption": "Accounts, with one line giving the bank's balance and Budget Owl's.",
-    "capturedAt": "2026-12-26",
-    "commit": "99a32150",
+    "capturedAt": "2026-12-27",
+    "commit": "c5365e5d",
     "viewport": "1280x720"
   },
   {
@@ -5641,8 +5641,17 @@
     "file": "userguide/images/sync-your-bank-and-check-balances--gap.png",
     "guide": "sync-your-bank-and-check-balances",
     "caption": "The line opened: two entries not at the bank yet, the whole difference, and Use the bank's balance.",
-    "capturedAt": "2026-12-26",
-    "commit": "99a32150",
+    "capturedAt": "2026-12-27",
+    "commit": "c5365e5d",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "sync-your-bank-and-check-balances--gap-pending",
+    "file": "userguide/images/sync-your-bank-and-check-balances--gap-pending.png",
+    "guide": "sync-your-bank-and-check-balances",
+    "caption": "The difference opened: entries not at the bank yet, and pending charges that explain the rest.",
+    "capturedAt": "2026-12-27",
+    "commit": "c5365e5d",
     "viewport": "1280x720"
   },
   {
@@ -5650,8 +5659,8 @@
     "file": "userguide/images/sync-your-bank-and-check-balances--held.png",
     "guide": "sync-your-bank-and-check-balances",
     "caption": "Sync now greyed out, with the limit and the time it can run next.",
-    "capturedAt": "2026-12-26",
-    "commit": "99a32150",
+    "capturedAt": "2026-12-27",
+    "commit": "c5365e5d",
     "viewport": "1280x720"
   },
   {
@@ -5659,8 +5668,8 @@
     "file": "userguide/images/sync-your-bank-and-check-balances--last-failure.png",
     "guide": "sync-your-bank-and-check-balances",
     "caption": "A connection saying Last attempt failed: SimpleFIN says your subscription needs attention.",
-    "capturedAt": "2026-12-26",
-    "commit": "99a32150",
+    "capturedAt": "2026-12-27",
+    "commit": "c5365e5d",
     "viewport": "1280x720"
   },
   {
@@ -5668,8 +5677,44 @@
     "file": "userguide/images/sync-your-bank-and-check-balances--ledger.png",
     "guide": "sync-your-bank-and-check-balances",
     "caption": "Transactions, with Synced beside the rows that came from the bank.",
-    "capturedAt": "2026-12-26",
-    "commit": "84ae9df9",
+    "capturedAt": "2026-12-27",
+    "commit": "c5365e5d",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "sync-your-bank-and-check-balances--left-out",
+    "file": "userguide/images/sync-your-bank-and-check-balances--left-out.png",
+    "guide": "sync-your-bank-and-check-balances",
+    "caption": "Travel Card saying 4 bank rows were left out, with Change Sync from, and charges pending at the bank.",
+    "capturedAt": "2026-12-27",
+    "commit": "c5365e5d",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "sync-your-bank-and-check-balances--new",
+    "file": "userguide/images/sync-your-bank-and-check-balances--new.png",
+    "guide": "sync-your-bank-and-check-balances",
+    "caption": "Transactions filtered to New from your bank, with the two new rows marked New.",
+    "capturedAt": "2026-12-27",
+    "commit": "c5365e5d",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "sync-your-bank-and-check-balances--pending",
+    "file": "userguide/images/sync-your-bank-and-check-balances--pending.png",
+    "guide": "sync-your-bank-and-check-balances",
+    "caption": "Everyday Checking with 2 new transactions from your bank and its charges pending at the bank.",
+    "capturedAt": "2026-12-27",
+    "commit": "c5365e5d",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "sync-your-bank-and-check-balances--pending-warning",
+    "file": "userguide/images/sync-your-bank-and-check-balances--pending-warning.png",
+    "guide": "sync-your-bank-and-check-balances",
+    "caption": "The warning before Use the bank's balance: 3 charges are still pending, and Correct anyway.",
+    "capturedAt": "2026-12-27",
+    "commit": "c5365e5d",
     "viewport": "1280x720"
   },
   {
@@ -5677,8 +5722,8 @@
     "file": "userguide/images/sync-your-bank-and-check-balances--phone.png",
     "guide": "sync-your-bank-and-check-balances",
     "caption": "The app's Accounts tab, with Bank says $3,650.00 · Budget Owl says $3,603.40 under Everyday Checking.",
-    "capturedAt": "2026-12-26",
-    "commit": "87988282",
+    "capturedAt": "2026-12-27",
+    "commit": "c5365e5d",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/bank-account-difference__light.png"
   },
@@ -5687,18 +5732,47 @@
     "file": "userguide/images/sync-your-bank-and-check-balances--phone-gap.png",
     "guide": "sync-your-bank-and-check-balances",
     "caption": "The line opened in the app: Corner Diner not at the bank yet, $4.00 they don't explain, Use the bank's balance, and a row entered after the bank's date.",
-    "capturedAt": "2026-12-26",
-    "commit": "87988282",
+    "capturedAt": "2026-12-27",
+    "commit": "c5365e5d",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/bank-account-gap__light.png"
+  },
+  {
+    "name": "sync-your-bank-and-check-balances--phone-new",
+    "file": "userguide/images/sync-your-bank-and-check-balances--phone-new.png",
+    "guide": "sync-your-bank-and-check-balances",
+    "caption": "The app's Transactions tab with a New from your bank filter, and New beside Greenfield Market and a Transfer in.",
+    "capturedAt": "2026-12-27",
+    "commit": "c5365e5d",
+    "viewport": "390x844",
+    "source": "mobile/test/goldens/png/bank-ledger-new__light.png"
+  },
+  {
+    "name": "sync-your-bank-and-check-balances--phone-pending-warning",
+    "file": "userguide/images/sync-your-bank-and-check-balances--phone-pending-warning.png",
+    "guide": "sync-your-bank-and-check-balances",
+    "caption": "The opened line in the app: two charges under Pending at the bank, Pending charges explain $4.00, and the warning 3 charges are still pending at the bank with Cancel and Correct anyway.",
+    "capturedAt": "2026-12-27",
+    "commit": "c5365e5d",
+    "viewport": "390x844",
+    "source": "mobile/test/goldens/png/bank-pending-warning__light.png"
   },
   {
     "name": "sync-your-bank-and-check-balances--problems",
     "file": "userguide/images/sync-your-bank-and-check-balances--problems.png",
     "guide": "sync-your-bank-and-check-balances",
     "caption": "A connection showing Some problems, a message from SimpleFIN and a row that could not be read.",
-    "capturedAt": "2026-12-26",
-    "commit": "99a32150",
+    "capturedAt": "2026-12-27",
+    "commit": "c5365e5d",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "sync-your-bank-and-check-balances--status",
+    "file": "userguide/images/sync-your-bank-and-check-balances--status.png",
+    "guide": "sync-your-bank-and-check-balances",
+    "caption": "Accounts, with one line from the bank under each linked account.",
+    "capturedAt": "2026-12-27",
+    "commit": "c5365e5d",
     "viewport": "1280x720"
   },
   {
@@ -5706,8 +5780,8 @@
     "file": "userguide/images/sync-your-bank-and-check-balances--viewer.png",
     "guide": "sync-your-bank-and-check-balances",
     "caption": "Bank connections as a Viewer sees it, with no buttons.",
-    "capturedAt": "2026-12-26",
-    "commit": "99a32150",
+    "capturedAt": "2026-12-27",
+    "commit": "c5365e5d",
     "viewport": "1280x720"
   },
   {

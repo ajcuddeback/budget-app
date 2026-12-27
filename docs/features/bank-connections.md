@@ -972,8 +972,8 @@ Web and phone ship every screen, with existing components and tokens.
   open because the gap lists the same charges. The card page shows the note read-only: Correct
   balance lives on Accounts on the web. *Use the bank's balance* is replaced in place by the
   three-line warning with **Cancel** and **Correct anyway** when anything is pending. Transactions
-  shows a *New* chip from the row's `newFromBank`, a removable *New from your bank* filter from
-  `?newFromBank=1`, and sends the seen mark once per newer row after the page renders. Bank
+  shows a *New* chip from the row's `newFromBank`, a *New from your bank* toggle beside *Needs a
+  category* once an account is linked (as on the phone; `?newFromBank=1` turns it on), and sends the seen mark once per newer row after the page renders. Bank
   connections shows the quiet lines on a quiet link. Counts use One/Many key pairs.
 
 ### On the phone, as built
