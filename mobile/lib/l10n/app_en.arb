@@ -7236,7 +7236,7 @@
   "@bills_termIncome": {
     "description": "Web en.json \"bills.termIncome\"."
   },
-  "bills_title": "Budget",
+  "bills_title": "Bills & income",
   "@bills_title": {
     "description": "Web en.json \"bills.title\"."
   },
@@ -22098,7 +22098,7 @@
   "@title_assets": {
     "description": "Web en.json \"title.assets\"."
   },
-  "title_bills": "Budget",
+  "title_bills": "Bills & income",
   "@title_bills": {
     "description": "Web en.json \"title.bills\"."
   },

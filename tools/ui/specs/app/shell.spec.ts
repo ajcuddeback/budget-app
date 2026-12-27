@@ -248,6 +248,8 @@ test.describe('app shell, signed in', () => {
 
   test('the look switch flips the theme', async ({ page }) => {
     await page.goto('/home');
+    // After the first navigation, which closes More if it is open.
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     if (isPhone(page)) {
       await page
         .getByRole('navigation', { name: 'Places' })

@@ -4797,7 +4797,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_termIncome => 'Income expected';
 
   @override
-  String get bills_title => 'Budget';
+  String get bills_title => 'Bills & income';
 
   @override
   String get bills_tolerance => 'Give or take';
@@ -14471,7 +14471,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get title_assets => 'Assets';
 
   @override
-  String get title_bills => 'Budget';
+  String get title_bills => 'Bills & income';
 
   @override
   String get title_card => 'Card';

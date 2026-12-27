@@ -345,11 +345,14 @@ ThemeData buildTheme(Brightness brightness) {
       surfaceTintColor: c.surface,
       indicatorColor: c.brandSoft,
       elevation: 0,
-      // The current place: a brand pill behind its icon, its label in brand at the bold weight.
+      // The current place: a brand pill behind its icon and its label in brand. One weight for
+      // both: at the bold one "Transactions" no longer fits a fifth of a 390-wide phone.
       labelTextStyle: WidgetStateProperty.resolveWith(
-        (states) => states.contains(WidgetState.selected)
-            ? typeface(size: TypeScaleTokens.micro, weight: WeightTokens.bold, color: c.brand)
-            : typeface(size: TypeScaleTokens.micro, weight: WeightTokens.medium, color: c.ink2),
+        (states) => typeface(
+          size: TypeScaleTokens.micro,
+          weight: WeightTokens.medium,
+          color: states.contains(WidgetState.selected) ? c.brand : c.ink2,
+        ),
       ),
       iconTheme: WidgetStateProperty.resolveWith(
         (states) => IconThemeData(color: states.contains(WidgetState.selected) ? c.brand : c.ink2),

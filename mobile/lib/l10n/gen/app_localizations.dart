@@ -8099,7 +8099,7 @@ abstract class AppLocalizations {
   /// Web en.json "bills.title".
   ///
   /// In en, this message translates to:
-  /// **'Budget'**
+  /// **'Bills & income'**
   String get bills_title;
 
   /// Web en.json "bills.tolerance".
@@ -23842,7 +23842,7 @@ abstract class AppLocalizations {
   /// Web en.json "title.bills".
   ///
   /// In en, this message translates to:
-  /// **'Budget'**
+  /// **'Bills & income'**
   String get title_bills;
 
   /// Web en.json "title.card".

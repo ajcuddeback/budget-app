@@ -32,7 +32,7 @@ test('@doc the bills page, and the figure it leads with', async ({ page, doc }) 
   doc.guide('see-whats-left-this-month');
 
   await page.goto('/bills');
-  await expect(page.getByRole('heading', { name: 'Budget', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Bills & income', level: 1 })).toBeVisible();
 
   await doc.capture(
     'page',
@@ -177,7 +177,7 @@ test('@doc the bills page as a viewer', async ({ page, doc }) => {
   await mockApi(page, { session: 'viewer' });
 
   await page.goto('/bills');
-  await expect(page.getByRole('heading', { name: 'Budget', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Bills & income', level: 1 })).toBeVisible();
   await doc.capture(
     'viewer',
     'The page for someone whose role is Viewer: every figure and every bill, and nothing to click.',
