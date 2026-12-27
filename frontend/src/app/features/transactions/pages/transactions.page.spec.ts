@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { afterEach } from 'vitest';
-import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 import { of, Subject, throwError } from 'rxjs';
 import { HouseholdRole } from '../../../core/auth.models';
 import { AuthService } from '../../../core/auth.service';
@@ -240,7 +240,10 @@ describe('TransactionsPage', () => {
           ? [
               {
                 provide: ActivatedRoute,
-                useValue: { snapshot: { queryParamMap: convertToParamMap(options.query) } },
+                useValue: {
+                  snapshot: { queryParamMap: convertToParamMap(options.query) },
+                  queryParamMap: of(convertToParamMap(options.query)),
+                },
               },
             ]
           : []),
@@ -410,6 +413,33 @@ describe('TransactionsPage', () => {
     expect(buttonNamed(root(fixture), /Needs a category/).getAttribute('aria-pressed')).toBe(
       'true',
     );
+  });
+
+  it('opens searching for the payee the jump bar chose', async () => {
+    await render({ query: { search: 'Lantern Cafe' } });
+
+    expect(service.list).toHaveBeenCalledWith(expect.objectContaining({ search: 'Lantern Cafe' }));
+  });
+
+  describe('opened by the + button or the jump bar', () => {
+    // The page drops ?do= from the address; this page's route is a stand-in, so that is skipped.
+    let navigate: ReturnType<typeof vi.spyOn>;
+    beforeEach(() => {
+      navigate = vi.spyOn(Router.prototype, 'navigate').mockResolvedValue(true);
+    });
+    afterEach(() => navigate.mockRestore());
+
+    it('opens Add spending once the accounts are in', async () => {
+      const fixture = await render({ query: { do: 'add' } });
+
+      expect(root(fixture).querySelector('dialog')?.textContent).toContain('Add spending');
+    });
+
+    it('opens nothing for a viewer', async () => {
+      const fixture = await render({ role: 'VIEWER', query: { do: 'add' } });
+
+      expect(root(fixture).querySelector('dialog')).toBeNull();
+    });
   });
 
   it('clears a chosen category when "needs a category" is pressed, since both is a contradiction', async () => {

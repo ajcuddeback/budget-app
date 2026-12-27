@@ -11,11 +11,14 @@ import {
   computed,
   inject,
   signal,
+  effect,
+  untracked,
 } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Observable, firstValueFrom } from 'rxjs';
 import { ApiError, asApiError, isOldServer } from '../../../core/api-error';
 import { AuthService } from '../../../core/auth.service';
+import { PageAction, pageAction } from '../../../core/shell/page-action';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { MessageKey } from '../../../core/i18n/messages';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
@@ -496,6 +499,9 @@ export class TransactionsPage {
     };
   });
 
+  /** The + button's Add spending, and the jump bar's Move money and Pay a card. */
+  private readonly asked = pageAction();
+
   /**
    * `?accountId=`, from the import page's "See them in the ledger", is only a starting filter: the
    * server scopes the query to the caller's household whatever id it is given.
@@ -516,7 +522,35 @@ export class TransactionsPage {
     if (tagged) {
       this.filterTagId.set(tagged);
     }
+    // `?search=`, from a payee chosen in the jump bar.
+    const search = query.get('search');
+    if (search) {
+      this.filterSearch.set(search);
+    }
     void this.load(query.get('transaction'));
+    effect(() => {
+      const action = this.asked();
+      if (action === null || this.loading()) {
+        return;
+      }
+      untracked(() => {
+        this.asked.set(null);
+        this.runAction(action);
+      });
+    });
+  }
+
+  private runAction(action: PageAction): void {
+    if (!this.canWrite() || this.openAccounts().length === 0) {
+      return;
+    }
+    if (action === 'add') {
+      this.openAdd();
+    } else if (action === 'move' && this.canTransfer()) {
+      this.openTransfer();
+    } else if (action === 'pay-card' && this.hasOpenCard()) {
+      this.openPayCards();
+    }
   }
 
   /**

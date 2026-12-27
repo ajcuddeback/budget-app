@@ -212,6 +212,17 @@ export class I18nService {
     );
   }
 
+  /** "Sun" — a `YYYY-MM-DD` date's weekday, short, in the active locale. */
+  formatWeekdayShort(isoDate: string): string {
+    const [year, month, day] = isoDate.split('-').map(Number);
+    if (!year || !month || !day) {
+      return '';
+    }
+    return new Intl.DateTimeFormat(this.locale(), { weekday: 'short' }).format(
+      new Date(year, month - 1, day),
+    );
+  }
+
   /**
    * An amount in its own currency, for the active locale.
    *
