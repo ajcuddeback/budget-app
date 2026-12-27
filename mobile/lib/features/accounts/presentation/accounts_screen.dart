@@ -26,15 +26,18 @@ import 'package:budget_owl/features/bank/presentation/bank_check_text.dart';
 import 'package:budget_owl/features/debt/data/debt_repository.dart';
 import 'package:budget_owl/features/debt/domain/debt.dart';
 import 'package:budget_owl/shared/figures.dart';
+import 'package:budget_owl/shared/widgets/bo_icon.dart';
 import 'package:budget_owl/shared/widgets/credit_usage_view.dart';
 import 'package:budget_owl/shared/widgets/grouped_row.dart';
+import 'package:budget_owl/shared/widgets/owl_note.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
+import 'package:budget_owl/shared/widgets/status_chip.dart';
 import 'package:budget_owl/shared/widgets/write_failure.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' hide TextDirection;
 import 'package:material_ui/material_ui.dart';
 
 /// Where the household's money lives (accounts.md, *Redesign (A)*): one column on the phone — the
@@ -256,7 +259,7 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
             style: online
                 ? null
                 : FilledButton.styleFrom(backgroundColor: c.surfaceSunk, foregroundColor: c.muted),
-            icon: const Icon(Icons.add),
+            icon: const BoIcon(BoIcons.plus, size: SpaceTokens.s5),
             label: Text(l.accounts_add),
           ),
       ],
@@ -306,6 +309,9 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
     );
   }
 }
+
+/// The narrowest screen the owl note is shown on: a tablet's, as the hero card's owl (design/README.md).
+const double _owlWidth = 768;
 
 /// "Travel Card •8820" through the web's translated template, so a right-to-left language can
 /// order the two (ADR-0023, ADR-0028).
@@ -479,6 +485,16 @@ class _AccountsBody extends ConsumerWidget {
             quietOnConnectivity: stale != null,
           ),
         ],
+        // The owl's pointer, where there is room for it (accounts.md: desktop only, so a phone
+        // leaves it out; a tablet held upright has the width).
+        if (active.isNotEmpty && MediaQuery.sizeOf(context).width >= _owlWidth)
+          Gutter(
+            child: OwlNote(
+              tone: OwlNoteTone.brand,
+              title: l.accounts_owl_title,
+              text: '${l.accounts_owl_linked} ${l.accounts_owl_hand}',
+            ),
+          ),
         if (notShown > 0)
           Lede(notShown == 1 ? l.accounts_notShownOne : l.accounts_notShown('$notShown')),
         if (archived.isNotEmpty) ...[
@@ -591,7 +607,11 @@ class _NetWorthLink extends StatelessWidget {
                         )
                       : WordsBesideFigure(words: words, figure: AmountText(netWorth)),
                 ),
-                Icon(Icons.chevron_right, color: context.colors.ink2),
+                BoIcon(
+                  Directionality.of(context) == TextDirection.rtl ? BoIcons.chevL : BoIcons.chevR,
+                  color: context.colors.ink2,
+                  size: SpaceTokens.s5,
+                ),
               ],
             ),
           ),
@@ -651,7 +671,7 @@ class _LinkedGroup extends ConsumerWidget {
           ? TextButton.icon(
               onPressed: checking || !askable ? null : () => onCheckNow(all!),
               style: online ? null : TextButton.styleFrom(foregroundColor: context.colors.muted),
-              icon: const Icon(Icons.sync),
+              icon: const BoIcon(BoIcons.refresh, size: SpaceTokens.s5),
               label: Text(checking ? l.accounts_linked_checking : l.accounts_linked_checkNow),
             )
           : null,
@@ -823,19 +843,22 @@ class _AccountRow extends ConsumerWidget {
     final bank = account.bank;
     final synced = bank?.lastSyncedAt;
     final now = ref.watch(clockProvider)();
-    final chip = account.archived
+    // What the chip says: when the bank was last asked, or that it is kept by hand.
+    final chipSaid = account.archived
         ? null
         : linked
         ? (synced == null
               ? null
-              : _Chip(
-                  icon: Icons.link,
-                  tone: _Tone.bank,
-                  label: _today(synced, now)
-                      ? _time(context, synced)
-                      : _chipDay(context, CalendarDate.of(synced.toLocal()), now),
-                ))
-        : _Chip(icon: Icons.edit_outlined, tone: _Tone.byHand, label: l.accounts_hand_chip);
+              : _today(synced, now)
+              ? _time(context, synced)
+              : _chipDay(context, CalendarDate.of(synced.toLocal()), now))
+        : l.accounts_hand_chip;
+    final chip = chipSaid == null
+        ? null
+        : linked
+        // Isolated, so a mirrored layout keeps "10:00 AM" in its own order.
+        ? StatusChip(tone: ChipTone.bank, label: isolated(chipSaid))
+        : StatusChip(tone: ChipTone.byHand, label: chipSaid);
     final difference = bank?.difference;
     final matches = linked && difference != null && difference.amount.sign == 0;
     final actions = handActions(account.type);
@@ -846,7 +869,7 @@ class _AccountRow extends ConsumerWidget {
         if (actions.importStatement)
           _Pill(
             label: l.accounts_hand_import,
-            icon: Icons.file_upload_outlined,
+            icon: BoIcons.upload,
             onPressed: () => onImport(account),
           ),
         if (actions.updateBalance)
@@ -873,7 +896,7 @@ class _AccountRow extends ConsumerWidget {
         ),
       ),
       chips: [?chip],
-      semanticLabel: [title, meta, balance, ?chip?.label].join(', ') + usedSaid,
+      semanticLabel: [title, meta, balance, ?chipSaid].join(', ') + usedSaid,
       muted: account.archived,
       onTap: onTap == null ? null : () => onTap!(account),
       below: [
@@ -883,7 +906,11 @@ class _AccountRow extends ConsumerWidget {
             child: Row(
               spacing: SpaceTokens.s1,
               children: [
-                Icon(Icons.check, size: SizeTokens.chipIcon, color: c.positive),
+                BoIcon(
+                  BoIcons.check,
+                  size: MediaQuery.textScalerOf(context).scale(SizeTokens.chipIcon),
+                  color: c.positive,
+                ),
                 Flexible(
                   child: Text(
                     l.accounts_linked_matches,
@@ -941,20 +968,18 @@ class _DebtRow extends ConsumerWidget {
       else
         l.accounts_owed_minimum(context.money(Money.fromWire(debt.minimumPayment, debt.currency))),
     ].join(' · ');
-    final source = row.fromBank
-        ? _Chip(icon: Icons.link, tone: _Tone.bank, label: l.accounts_owed_bank)
-        : _Chip(
-            icon: Icons.edit_outlined,
-            tone: _Tone.byHand,
-            label: l.accounts_owed_byHandOn(_chipDay(context, debt.balanceAsOf, now)),
-          );
-    final estimate = row.estimate
-        ? _Chip(
-            icon: Icons.warning_amber_outlined,
-            tone: _Tone.warning,
-            label: l.accounts_owed_estimate,
-          )
-        : null;
+    final sourceSaid = row.fromBank
+        ? l.accounts_owed_bank
+        : l.accounts_owed_byHandOn(_chipDay(context, debt.balanceAsOf, now));
+    final source = StatusChip(
+      tone: row.fromBank ? ChipTone.bank : ChipTone.byHand,
+      label: sourceSaid,
+    );
+    // Never dropped: an estimate says so (the safety-disclosure rule).
+    final estimateSaid = row.estimate ? l.accounts_owed_estimate : null;
+    final estimate = estimateSaid == null
+        ? null
+        : StatusChip(tone: ChipTone.warning, icon: BoIcons.alert, label: estimateSaid);
     final balance = Money.fromWire(debt.balance, debt.currency);
     return _Row(
       icon: debtIcon(debt.type),
@@ -967,8 +992,8 @@ class _DebtRow extends ConsumerWidget {
         debt.name,
         meta,
         context.money(balance),
-        source.label,
-        ?estimate?.label,
+        sourceSaid,
+        ?estimateSaid,
       ].join(', '),
       onTap: () => context.go('/more/debt-plan/${Uri.encodeComponent(debt.id)}'),
     );
@@ -992,52 +1017,37 @@ class _UsageTotal extends StatelessWidget {
 }
 
 // ---------------------------------------------------------------------------------------------
-// The small pieces. Each is private and shaped so the shared `BoIcon` and `StatusChip` (being built
-// on another branch) replace it with a one-line change.
+// The small pieces: the shared `BoIcon` and `StatusChip` draw the icons and the chips.
 
-/// Which colour role pair a chip or an icon tile is drawn in. Never the only signal: a chip always
-/// carries its icon and its words.
-enum _Tone { bank, byHand, warning, neutral }
+/// Which colour role pair an icon tile is drawn in. Never the only signal: the words beside it say
+/// what it means.
+enum _Tone { bank, byHand, neutral }
 
 ({Color ground, Color ink}) _toneColors(ColorTokens c, _Tone tone) => switch (tone) {
   _Tone.bank => (ground: c.bankSoft, ink: c.bank),
   _Tone.byHand => (ground: c.byHandSoft, ink: c.byHand),
-  _Tone.warning => (ground: c.warningSoft, ink: c.warning),
   _Tone.neutral => (ground: c.surfaceSunk, ink: c.ink2),
 };
 
-/// A design icon by its file name in `design/icons/`, drawn with the nearest Material icon until
-/// `BoIcon` lands. Decorative: the words beside it say what it means.
-class _Icon extends StatelessWidget {
-  const _Icon(this.name, {this.color});
+/// A design icon by its file name in `design/icons/` (`accountIcon`, `debtIcon`).
+BoIcons _iconOf(String name) => switch (name) {
+  'bank' => BoIcons.bank,
+  'piggy' => BoIcons.piggy,
+  'card' => BoIcons.card,
+  'wallet' => BoIcons.wallet,
+  'chart' => BoIcons.chart,
+  'car' => BoIcons.car,
+  'bulb' => BoIcons.bulb,
+  'house' => BoIcons.house,
+  'coins' => BoIcons.coins,
+  'heart' => BoIcons.heart,
+  'link' => BoIcons.link,
+  'pencil' => BoIcons.pencil,
+  'trend-down' => BoIcons.trendDown,
+  _ => BoIcons.receipt,
+};
 
-  final String name;
-  final Color? color;
-
-  static IconData of(String name) => switch (name) {
-    'bank' => Icons.account_balance_outlined,
-    'piggy' => Icons.savings_outlined,
-    'card' => Icons.credit_card_outlined,
-    'wallet' => Icons.account_balance_wallet_outlined,
-    'chart' => Icons.show_chart,
-    'car' => Icons.directions_car_outlined,
-    'bulb' => Icons.lightbulb_outline,
-    'house' => Icons.home_outlined,
-    'coins' => Icons.paid_outlined,
-    'heart' => Icons.favorite_border,
-    'link' => Icons.link,
-    'pencil' => Icons.edit_outlined,
-    'trend-down' => Icons.trending_down,
-    _ => Icons.receipt_long_outlined,
-  };
-
-  @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-    child: Icon(of(name), color: color, size: SpaceTokens.s5),
-  );
-}
-
-/// The rounded square an icon sits on, at the start of a row or a group's heading.
+/// The rounded square an icon sits on, at the start of a row or a group's heading. Decorative.
 class _IconTile extends StatelessWidget {
   const _IconTile(this.name, this.tone);
 
@@ -1055,50 +1065,7 @@ class _IconTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(RadiusTokens.sm),
       ),
       alignment: Alignment.center,
-      child: _Icon(name, color: colors.ink),
-    );
-  }
-}
-
-/// A status chip: an icon and words on a soft ground. Grows with the text; never clips.
-class _Chip extends StatelessWidget {
-  const _Chip({required this.icon, required this.tone, required this.label});
-
-  final IconData icon;
-  final _Tone tone;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = _toneColors(context.colors, tone);
-    return Container(
-      constraints: const BoxConstraints(minHeight: SizeTokens.chipH),
-      padding: const EdgeInsetsDirectional.symmetric(
-        horizontal: SizeTokens.chipPadX - SpaceTokens.s1,
-        vertical: SpaceTokens.s1 / 2,
-      ),
-      decoration: ShapeDecoration(color: colors.ground, shape: const StadiumBorder()),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: SpaceTokens.s1,
-        children: [
-          ExcludeSemantics(
-            child: Icon(
-              icon,
-              size: MediaQuery.textScalerOf(context).scale(SizeTokens.chipIcon),
-              color: colors.ink,
-            ),
-          ),
-          Flexible(
-            child: Text(
-              label,
-              // The language's direction, so a mirrored layout keeps "10:00 AM" in its order.
-              textDirection: context.amountDirection,
-              style: Theme.of(context).textTheme.labelMedium?.copyWith(color: colors.ink),
-            ),
-          ),
-        ],
-      ),
+      child: BoIcon(_iconOf(name), color: colors.ink, size: SpaceTokens.s5),
     );
   }
 }
@@ -1108,7 +1075,7 @@ class _Pill extends StatelessWidget {
   const _Pill({required this.label, required this.onPressed, this.icon});
 
   final String label;
-  final IconData? icon;
+  final BoIcons? icon;
   final VoidCallback onPressed;
 
   @override
@@ -1127,7 +1094,7 @@ class _Pill extends StatelessWidget {
         : OutlinedButton.icon(
             onPressed: onPressed,
             style: style,
-            icon: Icon(glyph, size: SizeTokens.chipIcon + SpaceTokens.s1),
+            icon: BoIcon(glyph, size: SizeTokens.chipIcon + SpaceTokens.s1),
             label: Text(label),
           );
   }

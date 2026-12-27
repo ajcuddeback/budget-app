@@ -2,9 +2,9 @@ import 'package:budget_owl/l10n/gen/app_localizations_en.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../goldens/plans_golden_helpers.dart' show below;
 import '../../support/harness.dart';
 import '../../support/plan_link_shape.dart';
+import '../bills_finders.dart';
 import '../plans_harness.dart';
 
 /// "Use a transaction already recorded" on Bills (#112): the bill's own picker, against
@@ -32,8 +32,9 @@ void main() {
     },
   );
 
-  Future<void> correct(WidgetTester tester, String anchor) =>
-      tapVisible(tester, below(tester, find.text('Correct this'), anchor));
+  /// Opens the [index]th *More* for [name]: a weekly bill has one per date, Still to pay first.
+  Future<void> correct(WidgetTester tester, String name, {int index = 0}) =>
+      tapVisible(tester, more(name).at(index));
 
   PlanLinkShape shapeWith({bool truncated = false, bool debt = false}) => PlanLinkShape(
     answerPuts: true,
@@ -180,8 +181,9 @@ void main() {
 
   testWidgets('a paid occurrence is not offered it', (tester) async {
     final p = await bills(tester, shapeWith());
-    await correct(tester, 'Gym');
-    // Gym's first row is its paid 3 August one; the corrections for a paid row hold no picker.
+    // Gym's three due dates come first; its fourth More is the paid 3 August one, whose
+    // corrections hold no picker.
+    await correct(tester, 'Gym', index: 3);
     expect(find.text(l.bills_useTransaction), findsNothing);
     expect(p.writes, isEmpty);
   });
@@ -220,8 +222,9 @@ void main() {
   testWidgets('a VIEWER sees no control to link anything', (tester) async {
     final shape = shapeWith();
     final p = await bills(tester, shape, state: 'viewer', who: 'viewer');
-    expect(find.text('Correct this', skipOffstage: false), findsNothing);
+    await correct(tester, 'Electricity');
     expect(find.text(l.bills_useTransaction, skipOffstage: false), findsNothing);
+    expect(find.text(l.bills_otherAmount, skipOffstage: false), findsNothing);
     expect(shape.asked, isEmpty);
     expect(p.writes, isEmpty);
   });

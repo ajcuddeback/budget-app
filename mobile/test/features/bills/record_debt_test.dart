@@ -10,6 +10,7 @@ import '../../goldens/plans_golden_helpers.dart' show below;
 import '../../support/fixture_server.dart';
 import '../../support/harness.dart';
 import '../../support/plan_link_shape.dart';
+import '../bills_finders.dart';
 import '../plans_harness.dart';
 
 /// "Also record this against {debt}" on every flow that marks a bill paid (#127).
@@ -175,7 +176,7 @@ void main() {
     final s = shape();
     final p = await bills(tester, s);
 
-    await tapVisible(tester, below(tester, find.text('Correct this'), 'Car payment'));
+    await tapVisible(tester, more('Car payment').first);
     await p.tap(l.bills_otherAmount);
     expect(find.text(label), findsOneWidget);
     await chooseAccount(tester, 'Everyday Checking');
@@ -199,7 +200,7 @@ void main() {
       },
     );
 
-    await tapVisible(tester, below(tester, find.text('Correct this'), 'Car payment'));
+    await tapVisible(tester, more('Car payment').first);
     await p.tap(l.bills_otherAmount);
 
     expect(find.text(label), findsOneWidget);

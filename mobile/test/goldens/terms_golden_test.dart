@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/bills_finders.dart';
 import '../support/fixture_server.dart';
 import '../support/harness.dart';
 import '../support/terms_shape.dart';
@@ -20,7 +21,7 @@ final List<Scenario> scenarios = [
     await pumpPhone(tester, v, phone);
     await tapText(tester, 'Budget');
     await scrollTo(tester, 'Electricity');
-    await tapVisible(tester, find.byTooltip('Actions for Electricity'));
+    await tapVisible(tester, more('Electricity').first);
     await tapText(tester, 'Edit');
     await tester.drag(find.byType(ListView).last, const Offset(0, -3000));
     await settle(tester);
@@ -31,7 +32,7 @@ final List<Scenario> scenarios = [
     final phone = await signedInPhone(tester, v, file: 'bills', state: 'plans');
     await tapText(tester, 'Budget');
     await scrollTo(tester, 'Electricity');
-    await tapVisible(tester, find.byTooltip('Actions for Electricity'));
+    await tapVisible(tester, more('Electricity').first);
     await tapText(tester, 'Edit');
     final amount = find.widgetWithText(TextFormField, 'Amount');
     await tester.enterText(amount, '135');

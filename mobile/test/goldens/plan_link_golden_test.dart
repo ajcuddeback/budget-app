@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/bills_finders.dart';
 import '../support/fixture_server.dart';
 import '../support/harness.dart';
 import '../support/overdue_week.dart';
@@ -241,7 +242,7 @@ final List<Scenario> scenarios = [
     final phone = TestPhone(server: server)..signedIn('owner');
     await pumpPhone(tester, v, phone);
     await openTab(tester, 'Budget');
-    await tapVisible(tester, below(tester, find.text('Correct this'), 'Electricity'));
+    await tapVisible(tester, more('Electricity').first);
     await tapVisible(tester, find.text('Use a transaction already recorded'));
     return phone;
   }),
@@ -265,7 +266,7 @@ final List<Scenario> scenarios = [
     await openTab(tester, 'Budget');
     await tester.tap(find.byTooltip('Next month'));
     await settle(tester);
-    await tapVisible(tester, below(tester, find.text('Correct this'), 'Car payment'));
+    await tapVisible(tester, more('Car payment').first);
     await tapVisible(tester, find.text('Use a transaction already recorded'));
     return phone;
   }),
@@ -365,17 +366,12 @@ final List<Scenario> scenarios = [
     return phone;
   }),
 
-  // A bill marked paid with nothing behind it: said plainly, with a way to link one.
+  // A bill marked paid with nothing behind it: said plainly on the row, with a way to link one in
+  // its More.
   Scenario('paid-no-transaction', [light, dark, large], (tester, v) async {
     final phone = await _bills(tester, v);
-    await tapVisible(tester, find.textContaining('Paid ('));
-    await revealIn(tester, find.text('Link a transaction').first);
-    // Brought down from the top edge, where the row's own date is cut off.
-    await tester.drag(
-      find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).last,
-      const Offset(0, 260),
-    );
-    await settle(tester);
+    await tapVisible(tester, more('Phone').first);
+    expect(find.text('Link a transaction'), findsOneWidget);
     return phone;
   }),
 

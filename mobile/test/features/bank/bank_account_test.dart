@@ -1,3 +1,4 @@
+import 'package:budget_owl/shared/widgets/status.dart' show isolated;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -127,8 +128,9 @@ void main() {
     expect(find.textContaining('Your bank says'), findsNothing);
     expect(find.widgetWithText(TextButton, "Use the bank's balance"), findsNothing);
     // When it was checked is the row's chip and the group's heading, not a line under the row.
-    // intl puts a narrow no-break space before AM.
-    expect(find.text('10:00\u202FAM'), findsOneWidget);
+    // intl puts a narrow no-break space before AM; the chip isolates the time, so a mirrored layout
+    // keeps it in its own order.
+    expect(find.text(isolated('10:00\u202FAM')), findsOneWidget);
     expect(find.text('Last check today at 10:00\u202FAM.'), findsOneWidget);
     expect(find.textContaining('Checked with your bank'), findsNothing);
   });
@@ -139,7 +141,7 @@ void main() {
     await accounts(tester, difference: '0.0000', asOfDate: '2026-08-18');
     await revealIn(tester, find.text("Your bank's latest figure is from Aug 18, 2026"));
     // The check itself is the row's chip.
-    await revealIn(tester, find.text('10:00\u202FAM'));
+    await revealIn(tester, find.text(isolated('10:00\u202FAM')));
   });
 
   testWidgets('a bank that cannot be reached says so in place of the check (#174)', (tester) async {
@@ -159,7 +161,7 @@ void main() {
     await revealIn(tester, find.text('Kept by hand'));
     expect(find.text('By hand'), findsNWidgets(3));
     // Everyday Checking is linked and says when it was checked instead.
-    await revealIn(tester, find.text('10:00\u202FAM'));
+    await revealIn(tester, find.text(isolated('10:00\u202FAM')));
   });
 
   testWidgets('a viewer sees the figures and their reasons, and no correction', (tester) async {

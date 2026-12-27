@@ -3,6 +3,7 @@ import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/bills_finders.dart';
 import '../support/fixture_server.dart';
 import '../support/harness.dart';
 import '../support/pay_a_card_shape.dart';
@@ -311,7 +312,7 @@ final List<Scenario> scenarios = [
     final phone = TestPhone(server: server)..signedIn('owner');
     await pumpPhone(tester, v, phone);
     await tapText(tester, 'Budget');
-    await tapVisible(tester, find.textContaining('Paid ('));
+    await showAllPaid(tester);
     await revealIn(tester, find.textContaining('Paid by a card payment').first);
     await tester.drag(find.byType(Scrollable).last, const Offset(0, 260));
     await settle(tester);

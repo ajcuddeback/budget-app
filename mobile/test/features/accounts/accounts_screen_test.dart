@@ -5,6 +5,7 @@ import 'package:budget_owl/core/json/json.dart';
 import 'package:budget_owl/features/accounts/data/accounts.dart';
 import 'package:budget_owl/features/accounts/domain/requests.dart';
 import 'package:budget_owl/l10n/gen/app_localizations_en.dart';
+import 'package:budget_owl/shared/widgets/owl_note.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -48,11 +49,12 @@ void main() {
     Object? debts,
     HistoryAnswer? Function(String, Uri, Object?)? also,
     BankShape? bank,
+    Size size = const Size(390, 844),
   }) async {
     final server = FixtureServer.load('accounts', state: state)
       ..intercept = answering(debts: debts, also: also)
       ..bank = bank?.call;
-    final container = await pumpApp(tester, TestPhone(server: server)..signedIn(who));
+    final container = await pumpApp(tester, TestPhone(server: server)..signedIn(who), size: size);
     await tapVisible(tester, find.text('Accounts').last);
     return (server, container);
   }
@@ -781,6 +783,23 @@ void main() {
         isA<AppError>(),
       );
       expect(writes(server), isEmpty);
+    });
+  });
+
+  group('the owl note', () {
+    testWidgets('is left out on a phone', (tester) async {
+      await open(tester);
+
+      expect(find.byType(OwlNote), findsNothing);
+      expect(find.text(l.accounts_owl_title, skipOffstage: false), findsNothing);
+    });
+
+    testWidgets('says linked or by hand on a screen as wide as a tablet', (tester) async {
+      await open(tester, size: const Size(820, 1180));
+
+      await revealIn(tester, find.byType(OwlNote));
+      expect(find.text(l.accounts_owl_title), findsOneWidget);
+      expect(find.text('${l.accounts_owl_linked} ${l.accounts_owl_hand}'), findsOneWidget);
     });
   });
 }
