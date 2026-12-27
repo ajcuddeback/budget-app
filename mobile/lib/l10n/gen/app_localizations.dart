@@ -11300,11 +11300,23 @@ abstract class AppLocalizations {
   /// **'Next'**
   String get common_next;
 
+  /// Web en.json "common.nextMonth".
+  ///
+  /// In en, this message translates to:
+  /// **'Next month'**
+  String get common_nextMonth;
+
   /// Web en.json "common.previous".
   ///
   /// In en, this message translates to:
   /// **'Previous'**
   String get common_previous;
+
+  /// Web en.json "common.previousMonth".
+  ///
+  /// In en, this message translates to:
+  /// **'Previous month'**
+  String get common_previousMonth;
 
   /// Web en.json "common.retry".
   ///
