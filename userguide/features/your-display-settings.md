@@ -21,14 +21,14 @@ household can read the same figures their own way.
 
    It saves as soon as you choose. You'll see **Preferences saved.**
 
+   ![Euro chosen in Show amounts in, saved as soon as it was chosen, with Show amounts in circled and numbered 2.](../images/your-display-settings--preferences-chosen.png)
+
 3. Choose a language in **Language**.
 
    To begin with it says **Follow this device**, which uses your browser's settings. This saves as
    soon as you choose too.
 
-   ![Look and language with EUR — Euro and Deutsch (Deutschland) chosen.](../images/your-display-settings--preferences-chosen.png)
-
-   ![Look and language with the green message "Preferences saved."](../images/your-display-settings--preferences-saved.png)
+   ![Euro and German chosen, with the green message "Preferences saved."](../images/your-display-settings--preferences-saved.png)
 
 ## What you'll see
 

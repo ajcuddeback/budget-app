@@ -118,7 +118,7 @@ export class PreferencesPage {
       await firstValueFrom(this.passwords.change(request));
     } catch (thrown) {
       this.passwordError.set(asApiError(thrown));
-      this.passwordForm()?.clearCurrent();
+      this.passwordForm()?.clearPasswords();
       this.passwordBusy.set(false);
       return;
     }

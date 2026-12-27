@@ -91,8 +91,8 @@ export class PasswordFormComponent {
     ],
   });
 
-  clearCurrent(): void {
-    this.form.controls.currentPassword.reset('');
+  clearPasswords(): void {
+    this.form.reset();
   }
 
   protected submit(): void {

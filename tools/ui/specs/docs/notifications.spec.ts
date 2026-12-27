@@ -24,7 +24,7 @@ test('@doc Notifications: the administrator turns them on', async ({ page, doc }
   await expect(turnOn).toBeVisible();
   await doc.capture(
     'admin',
-    'Notifications under This instance on the Admin screen: off, what is sent and to whom, a Turn on notifications button, and the list of servers on your own network, with ntfy.lan on it.',
+    'Notifications under Optional features on the Admin tab: off, what is sent and to whom, a Turn on notifications button, and the list of servers on your own network, with ntfy.lan on it.',
     { focus: section },
   );
 });
@@ -32,15 +32,16 @@ test('@doc Notifications: the administrator turns them on', async ({ page, doc }
 test('@doc Notifications: a member sets up ntfy', async ({ page, doc }) => {
   doc.guide('get-reminders-on-your-phone');
   await mockApi(page, { session: 'owner' });
-  await page.goto('/preferences');
-  const section = page.locator('section[aria-labelledby="notifications-heading"]');
+  await page.goto('/preferences/notifications');
+  await expect(page.getByRole('heading', { name: 'Notifications', level: 1 })).toBeVisible();
+  const section = page.locator('section[aria-label="Notifications"]');
   await expect(section).toBeVisible();
   await section.getByLabel('ntfy server', { exact: true }).fill('https://ntfy.example.org');
   await section.getByLabel('Topic').fill('rivera-budget-7f3k');
   const save = section.getByRole('button', { name: 'Save where to send' });
   await doc.capture(
     'form',
-    'The Notifications card in Preferences with An ntfy server chosen, the server and topic filled in, the token left blank, and Save where to send.',
+    'The Notifications page in Settings with An ntfy server chosen, the server and topic filled in, the token left blank, and Save where to send.',
     { focus: section, highlight: save, step: 1 },
   );
 
@@ -59,7 +60,7 @@ test('@doc Notifications: a member sets up ntfy', async ({ page, doc }) => {
 test('@doc Notifications: a destination that is failing', async ({ page, doc }) => {
   doc.guide('get-reminders-on-your-phone');
   await mockApi(page, { session: 'owner', notifications: 'failing' });
-  await page.goto('/preferences');
+  await page.goto('/preferences/notifications');
   const failing = page.locator('[data-testid="notifications-failing"]');
   await expect(failing).toBeVisible();
   await doc.capture(

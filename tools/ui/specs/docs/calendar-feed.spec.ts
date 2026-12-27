@@ -3,7 +3,7 @@ import { mockApi } from '../../helpers/mock-api.js';
 
 /**
  * Screens for add-your-bills-to-your-calendar (#153, ADR-0075): a member makes a private calendar
- * link in Preferences, and the administrator's Calendar links switch in Admin. The link the
+ * link in Preferences → Calendar feed, and the administrator's Calendar links switch in Admin. The link the
  * capture shows is the fixture's placeholder, never a real token.
  */
 
@@ -11,13 +11,14 @@ test('@doc a member makes a calendar link', async ({ page, doc }) => {
   doc.guide('add-your-bills-to-your-calendar');
   await mockApi(page, { session: 'owner' });
 
-  await page.goto('/preferences');
-  const card = page.locator('app-calendar-link-card section');
+  await page.goto('/preferences/calendar');
+  await expect(page.getByRole('heading', { name: 'Calendar feed', level: 1 })).toBeVisible();
+  const card = page.getByRole('region', { name: 'Calendar link' });
   await expect(card.getByText('Anyone who has the link can see what it shows')).toBeVisible();
   const make = card.getByRole('button', { name: 'Make a calendar link' });
   await doc.capture(
     'none',
-    'The Calendar link card in Preferences: who can read a link, the Include amounts tick box, and the Make a calendar link button.',
+    'The Calendar link card on the Calendar feed page: who can read a link, the Include amounts tick box, and the Make a calendar link button.',
     { focus: card, highlight: make },
   );
 

@@ -855,8 +855,8 @@ Then Home's first-run welcome. `owl-happy.svg` sits above step 1 only.
   12-character rule, *"Changing it signs you out everywhere, here too."*). On success the server has
   already ended every session, this one included, so the client clears its own state and goes to
   sign-in with *"Password changed. Sign in again with the new one."*; it does not call logout, which
-  would be refused. A wrong current password (`403 current-password-incorrect`) says so, clears that
-  field, and signs nobody out.
+  would be refused. A wrong current password (`403 current-password-incorrect`) says so, clears both
+  password fields, and signs nobody out.
 - **About** reads the version from `GET /api/release-notes` (the newest release), because
   `GET /api/meta` carries no app version. With none, the row says *"Budget Owl"* alone.
 - **Notifications** and **Calendar feed** are their own pages, `/preferences/notifications` and

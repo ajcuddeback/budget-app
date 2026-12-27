@@ -15,15 +15,16 @@ test.beforeEach(async ({ page }) => {
 test('@doc System health: a healthy server', async ({ page, doc }) => {
   doc.guide('check-your-servers-health');
   await page.goto('/admin');
-  const open = page.getByRole('link', { name: 'Open System health' });
-  await expect(open).toBeVisible();
+  const open = page.getByRole('link', { name: /System health/ });
+  await expect(open).toHaveAttribute('href', '/admin/health');
+  await expect(open).toContainText('Healthy');
   await doc.capture(
     'admin-card',
-    'The System health card on the Admin screen, with an Open System health button.',
+    'The Admin tab, with the System health tile at the top ringed: it says Healthy, beside Last backup and Version.',
     {
-      focus: page.locator('section[aria-labelledby="admin-health-heading"]'),
+      // Ringed at viewport size: a crop to the tiles cuts the ring and its badge in half.
       highlight: open,
-      step: 1,
+      step: 2,
     },
   );
 

@@ -322,7 +322,7 @@ describe('PreferencesPage', () => {
       expect(auth.logout).not.toHaveBeenCalled();
     });
 
-    it('says the current password is wrong, clears it, and stays signed in', async () => {
+    it('says the current password is wrong, clears both fields, and stays signed in', async () => {
       const fixture = await open();
       passwords.change.mockReturnValue(
         throwError(() => apiError(403, 'current-password-incorrect')),
@@ -337,6 +337,9 @@ describe('PreferencesPage', () => {
       );
       expect(
         (fixture.nativeElement.querySelector('#password-current') as HTMLInputElement).value,
+      ).toBe('');
+      expect(
+        (fixture.nativeElement.querySelector('#password-new') as HTMLInputElement).value,
       ).toBe('');
       expect(auth.passwordChanged).not.toHaveBeenCalled();
       expect(auth.sessionEnded).not.toHaveBeenCalled();
