@@ -84,7 +84,7 @@ public class AppLogRepository {
                         + where(filter)
                         + " ORDER BY logged_at DESC, id DESC LIMIT :limit OFFSET :offset",
                 params,
-                AppLogRepository::row);
+                (result, number) -> row(result));
     }
 
     /** How many match, for the page envelope. */
@@ -101,7 +101,7 @@ public class AppLogRepository {
         return jdbc
                 .query(
                         "SELECT " + COLUMNS + " FROM app_logs WHERE id = ?",
-                        AppLogRepository::row,
+                        (result, number) -> row(result),
                         id)
                 .stream()
                 .findFirst();
@@ -208,7 +208,7 @@ public class AppLogRepository {
         return params;
     }
 
-    private static LogRow row(ResultSet row, int number) throws SQLException {
+    private static LogRow row(ResultSet row) throws SQLException {
         return new LogRow(
                 row.getObject("id", UUID.class),
                 row.getTimestamp("logged_at").toInstant(),
