@@ -301,7 +301,8 @@
       "totalElements" : 0,
       "totalPages" : 0,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ ]
     }
   }, {
     "state" : "empty",
@@ -911,7 +912,12 @@
       "totalElements" : 1,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-07-25",
+        "total" : "-60.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "plans",
@@ -6453,7 +6459,12 @@
       "totalElements" : 1,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-07-25",
+        "total" : "-60.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "viewer",
@@ -11645,7 +11656,12 @@
       "totalElements" : 1,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-07-25",
+        "total" : "-60.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "goal-added",
@@ -16840,7 +16856,12 @@
       "totalElements" : 1,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-07-25",
+        "total" : "-60.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "goal-added",
@@ -22129,7 +22150,12 @@
       "totalElements" : 1,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-07-25",
+        "total" : "-60.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "set-aside",
@@ -27436,7 +27462,12 @@
       "totalElements" : 1,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-07-25",
+        "total" : "-60.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "taken-out",
@@ -32830,7 +32861,12 @@
       "totalElements" : 1,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-07-25",
+        "total" : "-60.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "goal-edited",
@@ -38226,7 +38262,12 @@
       "totalElements" : 1,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-07-25",
+        "total" : "-60.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "plan-changed",
@@ -43508,7 +43549,12 @@
       "totalElements" : 1,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-07-25",
+        "total" : "-60.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "contribution-removed",
@@ -48802,7 +48848,12 @@
       "totalElements" : 1,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-07-25",
+        "total" : "-60.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "archived",
@@ -54096,7 +54147,12 @@
       "totalElements" : 1,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-07-25",
+        "total" : "-60.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "unarchived",
@@ -59361,7 +59417,12 @@
       "totalElements" : 1,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-07-25",
+        "total" : "-60.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "deleted",
