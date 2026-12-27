@@ -23,7 +23,7 @@ leaves a visible entry, which is usually what you want when the account has been
 
 ## Steps
 
-1. Select **Accounts** in the menu across the top.
+1. Select **Accounts** in the menu on the left.
 
 2. Find the account, select **More actions**, then **Correct balance**.
 

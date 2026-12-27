@@ -200,26 +200,23 @@ The one new API route. Public, so the app can identify a server before anyone si
 
 ### Screens (parity with the web)
 
-Each screen follows its feature doc and the design's 390-wide artboards. Bottom navigation holds
-**Home, Transactions, Budget, Accounts, More**, and sign-in lands on Home (`dashboard.md`, Phone).
-*More* lists **Check-in** first (`/more/check-in`; Home's card is its everyday way in), then the
-rest in the web's order: Debt plan, Goals, Assets, Envelopes, Categories, Insights, Import,
-Household, Devices, Bank connections, Preferences, and Admin for an instance administrator, then About: this app's
-version (`lib/core/config/app_version.dart`) and, for the administrator only, the server's, read
-from `GET /api/admin/instance` — `/api/meta` names no build (ADR-0042).
-**Net worth** has a route (`/more/net-worth`) but no line under More (0.8.0, as on the web): Home's
-Net worth card and Assets' **Net worth** button open it (`Destination.listed`). **Bank connections**
-is listed only where bank connections are in use, the web's rule: the status call says the Admin
-switch is on (or an older server, which has no switch), the person accepted the notice, or a bank
-question is waiting (`BankStatus.listed`). Administrators reach the switch through Admin either way.
-**Import** stays under More on the phone: unlike the web, Transactions and Accounts have no Import
-button there, and a file shared to the app opens it.
+Each screen follows its feature doc. From 0.9.0 the shell is the redesign's (*Redesign (A)* below):
+the bottom bar holds **Home, Transactions, Budget, Accounts, More**, sign-in lands on Home, and Budget
+and Accounts carry their tabs. *More* lists every place the bar has no room for, in groups, then the
+pages reached from inside a place (Categories, Devices, Import, What's new, About), the server and
+Sign out. About shows this app's version (`lib/core/config/app_version.dart`) and, for the
+administrator only, the server's, read from `GET /api/admin/instance` — `/api/meta` names no build
+(ADR-0042). **Banks** is listed only where bank connections are in use, the web's rule: the status
+call says the Admin switch is on (or an older server, which has no switch), the person accepted the
+notice, or a bank question is waiting (`BankStatus.listed`). Administrators reach the switch through
+Admin either way. **Import** stays under More on the phone: unlike the web, Transactions and Accounts
+have no Import button there, and a file shared to the app opens it.
 
 | Area | Feature doc | Notes for mobile |
 |---|---|---|
 | Connect, sign in, setup, join | authentication-and-households | Connect screen is mobile-only |
 | Home | dashboard | Seven read-only cards, each through its own screen's provider and cached copy |
-| Transactions and transfers | transactions, transfers | Add sheet reachable from a floating button on Transactions; **Put in envelope** is in a row's actions, and a row's envelope and bill chips are labels, not links |
+| Transactions and transfers | transactions, transfers | Add sheet reachable from the shell's + button (Home, Transactions, Budget); **Put in envelope** is in a row's actions, and a row's envelope and bill chips are labels, not links |
 | Check-in | weekly-check-in | Already designed one step per screen |
 | Bills & income | bills-and-income | |
 | Accounts | accounts | |
@@ -1366,3 +1363,34 @@ member menu, the + button's pages and its absence for a `VIEWER`, the jump bar's
 Phone: `destinations.dart` gains the tab model; widget tests for the bottom bar, the inbox badge and
 More's groups; goldens of the shell on Home, light and dark, and More. User guide:
 *use-budget-owl-on-your-phone* and every guide whose first step names a menu are recaptured.
+
+### As built (phase 1, 2026-12-27)
+
+- **Web:** `app.html`/`app.ts`/`app.css` hold the shell; `core/shell/places.ts` is the place and tab
+  model (`placeOf`, `tabsFor`), `shell-state.service.ts` the badges, `jump-bar.component.ts` the jump
+  bar, `page-action.ts` the `?do=` a page opens a form for (`add`, `move`, `pay-card` on Transactions,
+  `envelope` on Budget, `bill` on Bills & income). Below 64 rem, **More opens the sidebar's list as a
+  drawer**: the web has no More page, so the drawer is how a phone-width window reaches Plans, the
+  weekly places and Settings. The member menu's three entries are flat in the drawer.
+- **Phone:** `lib/core/routing/destinations.dart` (places, tabs, `placeOf`), `shell.dart` (app bar,
+  bottom bar, +, and `TabbedPage`, which each tab's route draws its strip with — never the shell,
+  see `docs/memory/gotchas.md`), `router.dart` (one branch per bar place; More's children), `more_screen.dart`
+  and a `NeedsYouScreen` at `/more/needs-you`, which gathers the question sections the Banks screen
+  has carried since 0.8.0. The count is `needsYouCountProvider`.
+- **The count, until phase 2:** the cards *Needs you* shows today — "Same one?", the matcher's
+  questions and asks, and every bill question (`GET /api/bank-connections/status`,
+  `/api/bank-pairs`, `/api/bill-matches`). Kinds 5 to 7 (kept by hand, *Looks like a bill*, needs a
+  category) join the count when phase 2 puts them on the page, so the badge never promises a card
+  the page does not have. On the web the page's stores report what they read, so an answer moves the
+  badge without a read of its own; the shell reads again when another place opens.
+- **The + button** opens *Record a transaction* on Transactions (`?do=add`) on both clients until
+  phase 3 builds *Add spending* as a sheet over the current page. The phone's old extended button on
+  Transactions is gone; the web keeps its header button.
+- **The member's avatar** is their initials on `--accent-soft`; the shared monogram, the icon set,
+  the logo mark on the phone and the tab strip come from the components branch, and each place they
+  slot in carries a `TODO` naming the component. Until then the web sidebar has no icons and the
+  phone keeps Material icons.
+- **Labels:** one name per place on both clients — *Check-in* (not *Weekly check-in*), *What if…*
+  for the planner, *Things you own* for assets, *Banks* for bank connections.
+- **Not built in phase 1:** More's *"3 people"* on Household and *"Checked 6:00 AM"* on Banks (each
+  needs a read More does not make yet); the check-in's *"4 waiting"*.

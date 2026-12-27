@@ -12,7 +12,7 @@ earlier month, so nothing you have already paid or planned shifts underneath you
 
 ## Change a bill's amount from a date
 
-1. Select **Budget** in the menu across the top.
+1. Select **Budget** in the menu on the left, then **Bills & income**.
 
 2. Select **Edit** on the bill.
 

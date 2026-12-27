@@ -20,7 +20,7 @@ it leaves it unpaid, showing what's still owed.
 
 ## Steps
 
-1. Select **Accounts** in the menu across the top, then select the card's name.
+1. Select **Accounts** in the menu on the left, then select the card's name.
 
    ![The Accounts screen with the Travel Card •8820 link circled.](../images/pay-a-credit-card--accounts.png)
 

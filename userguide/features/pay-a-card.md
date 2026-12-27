@@ -17,7 +17,7 @@ category.
 
 ## Pay one card
 
-1. Select **Transactions** in the menu across the top.
+1. Select **Transactions** in the menu on the left.
 
 2. Select **Pay a card**, next to **Move money**.
 
