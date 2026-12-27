@@ -842,6 +842,11 @@ public class DebtBalanceService {
             return new Estimate(
                     anchored, debt.balanceSource(), from, Math.toIntExact(since), true, null);
         }
+        if (!anchored.isPositive() || settled) {
+            // Nothing to roll forward. Returning before the months are listed also keeps the loops
+            // below bounded by MAXIMUM_ESTIMATED_MONTHS: an anchor years old is stale above.
+            return new Estimate(anchored, debt.balanceSource(), from, 0, false, null);
+        }
         List<Assumed> assumed = new ArrayList<>();
         YearMonth anchorMonth = YearMonth.from(anchorDate);
         // The gap the last payment closed: a month in it with no payment had none logged.
@@ -854,10 +859,10 @@ public class DebtBalanceService {
             }
         }
         YearMonth fromMonth = YearMonth.from(from);
-        for (int month = 1; month <= since; month++) {
+        for (long month = 1; month <= since; month++) {
             assumed.add(new Assumed(fromMonth.plusMonths(month), from.plusMonths(month)));
         }
-        if (assumed.isEmpty() || !anchored.isPositive() || settled) {
+        if (assumed.isEmpty()) {
             return new Estimate(anchored, debt.balanceSource(), from, 0, false, null);
         }
         Money balance = anchored;
