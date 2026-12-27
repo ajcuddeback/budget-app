@@ -223,7 +223,7 @@ for (const theme of THEMES) {
       const notice = page.getByRole('alert').filter({ hasText: 'Somebody else saved first' });
       await expect(notice).toBeVisible();
       await expect(notice.getByRole('listitem')).toHaveCount(3);
-      await expect(notice).toContainText('Registration');
+      await expect(notice).toContainText('New sign-ups');
       await expect(notice).toContainText('Issuer URL');
       await expect(notice).toContainText('Account creation through the provider');
       // Field names only. A notice that rendered values would be the one place in the console

@@ -19,16 +19,18 @@ having that conversation with them yourself too.
 
 ## Steps
 
+Setting up takes three short steps. **Step 1 of 3** above the heading says where you are, and
+nothing is sent until the last one.
+
 1. Open Budget Owl in your web browser, at the address of your server.
 
-   You'll see a screen called **Set up Budget Owl**. It tells you that this instance is new and
-   that the first account becomes the owner of your household.
+   You'll see **Let's get you set up**.
 
-   ![The Set up Budget Owl screen: a notice about who can see what, then an empty form with Your name, Email address, Password, Household name and Base currency, and a Create account button.](../images/create-your-account--setup-form.png)
+   ![The first step, Let's get you set up: Your name, Email address and Password, and a Continue button.](../images/create-your-account--setup-form.png)
 
 2. Enter your name in **Your name**.
 
-   This is the name shown for you in the **Members** list.
+   This is the name shown for you under **People** in **Settings → Household**.
 
 3. Enter your email address in **Email address**.
 
@@ -36,25 +38,33 @@ having that conversation with them yourself too.
 
 4. Enter a password in **Password**.
 
-   It needs at least 12 characters. A long phrase is stronger than a clever short password. If
-   it is too short, you'll see **Use at least 12 characters.** under the field when you try to
-   continue.
+   It needs at least 12 characters. A long phrase is stronger than a clever short one. If it is too
+   short, you'll see **Use at least 12 characters.** under the field when you try to continue.
 
    ![The Password field outlined, with the message "Use at least 12 characters." beneath it.](../images/create-your-account--setup-password-short.png)
 
-5. Enter a name for your household in **Household name**.
+5. Select **Continue**.
 
-   Something like "Rivera Household". You can change it later on the **Household** screen.
+   You'll see **Name your household**.
 
-6. Check **Base currency**.
+6. Enter a name for your household in **Household name**.
 
-   It starts as **USD — US Dollar**. This is the currency totals are shown in by default. Each
-   person in the household can choose to see a different one, so this is not a decision that
-   locks anyone in.
+   Something like "Rivera Household". You can change it later in **Settings → Household**.
 
-7. Select **Create account**.
+7. Check **Main currency**.
 
-   ![The completed setup form, with the Create account button circled.](../images/create-your-account--setup-filled.png)
+   It starts as **USD — US Dollar**. Totals use it. Accounts can still be in other currencies, and
+   each person in the household can choose to see a different one, so this does not lock anyone in.
+
+8. Select **Continue**.
+
+   You'll see **Ready when you are**, with your household's name and currency, and a reminder that
+   you'll be its owner and this server's admin. **Back** takes you to a step to change it, keeping
+   what you typed.
+
+9. Select **Create my household**.
+
+   ![The last step, Ready when you are: the household name and currency, the note that you will be its owner and this server's admin, and the Create my household button circled.](../images/create-your-account--setup-filled.png)
 
 ## What you'll see
 
@@ -74,13 +84,14 @@ The usual next steps:
 
 ## Things that can go wrong
 
-**You see a sign-in screen instead of "Set up Budget Owl".**
+**You see a sign-in screen instead of "Let's get you set up".**
 Someone has already created the first account on this instance. Sign in with that account, or ask
 whoever set it up to invite you. See [Sign in](sign-in.md).
 
-**You see a red or orange message under a box when you select Create account.**
-Read the message under the box — it names the problem, such as a password under 12 characters or
-a box left empty. Nothing is saved until every box is filled in correctly.
+**You see a red or orange message under a box when you select Continue.**
+Read the message under the box. It names the problem, such as a password under 12 characters or
+a box left empty. You can't go on to the next step until every box on this one is filled in
+correctly, and nothing is saved until you select **Create my household**.
 
 ## Related
 

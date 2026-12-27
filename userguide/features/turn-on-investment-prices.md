@@ -38,9 +38,9 @@ Investments your bank values, or that you type the value of, are never asked abo
 
 ## Steps
 
-1. Select **More** in the menu across the top, then **Admin**.
+1. Go to **Settings**, then select the **Admin** tab.
 
-   The **Administration** screen opens.
+   Admin opens.
 
 2. Find **Investment prices**, inside **This instance**.
 

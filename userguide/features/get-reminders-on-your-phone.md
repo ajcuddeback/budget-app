@@ -19,7 +19,7 @@ nothing to set up. See [Pay a credit card](pay-a-credit-card.md).
 
 ## Turn notifications on (for the administrator)
 
-1. Select **More** in the menu across the top, then **Admin**. In the mobile app, it's under **More** too.
+1. Go to **Settings**, then select the **Admin** tab. In the mobile app, it's under **More** too.
 
    Under **This instance**, find **Notifications**. It says what is sent and to whom.
 
@@ -42,8 +42,9 @@ nothing to set up. See [Pay a credit card](pay-a-credit-card.md).
 
 ## Set up where your reminders go
 
-1. Select **More** in the menu across the top, then **Preferences**. In the mobile app, go to
-   **More**, then **Preferences**, and under **Notifications** select **Bills, debts and bank sync**.
+1. Go to **Settings**, then under **Reminders and calendars** select **Notifications**. In the
+   mobile app, go to **More**, then **Preferences**, and under **Notifications** select **Bills,
+   debts and bank sync**.
 
 2. Under **Send to**, choose **An ntfy server** or **A webhook**.
 

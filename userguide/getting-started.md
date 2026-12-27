@@ -23,18 +23,21 @@ The first time Budget Owl starts, it asks you to create one account. That accoun
 
 1. Open Budget Owl in your web browser, at the address of your server.
 
-   You'll see **Set up Budget Owl**.
+   You'll see **Let's get you set up**, step 1 of 3.
 
-2. Fill in **Your name**, **Email address**, **Password** and **Household name**.
+2. Fill in **Your name**, **Email address** and **Password**, then select **Continue**.
 
-   The password needs at least 12 characters. **Base currency** starts as **USD — US Dollar**;
-   change it if your household uses another.
+   The password needs at least 12 characters.
 
-3. Select **Create account**.
+3. Fill in **Household name**, then select **Continue**.
 
-   You are signed in, and you land on the **Household** screen with yourself listed as **Owner**.
+   **Main currency** starts as **USD — US Dollar**; change it if your household uses another.
 
-![The Set up Budget Owl screen: a notice about who can see what, then the form for your name, email address, password, household name and base currency.](images/create-your-account--setup-form.png)
+4. Check the summary, then select **Create my household**.
+
+   You are signed in as the household's **Owner**, and you land on **Home**.
+
+![The first setup step, Let's get you set up: your name, email address and password, and a Continue button.](images/create-your-account--setup-form.png)
 
 **You will be able to see everything anyone in your household records.** You are the person
 running this instance, so every transaction, every balance and every note in it is visible to you.
@@ -49,7 +52,7 @@ that option is not covered here yet — email and password is.
 
 Budget Owl does not send email. You create an invitation link and send it to the person yourself.
 
-1. Select **More** in the menu across the top, then **Household**, and select **Invite someone**.
+1. Go to **Settings**, select the **Household** tab, then select **Invite someone**.
 
 2. Enter their email address, choose their role, and select **Create link**.
 

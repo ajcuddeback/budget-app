@@ -1085,7 +1085,7 @@
   "admin.conflictNothingVisible": "Nothing visible changed, but someone saved these settings while you edited.",
   "admin.useLatest": "Take the latest",
   "admin.keepMine": "Save my changes anyway",
-  "admin.field.registrationOpen": "Registration",
+  "admin.field.registrationOpen": "New sign-ups",
   "admin.field.passwordLoginEnabled": "Email and password sign-in",
   "admin.field.oidcEnabled": "Single sign-on",
   "admin.field.oidcIssuerUri": "Issuer URL",

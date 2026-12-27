@@ -29,9 +29,9 @@ Read this before you turn it on. The **Live metal prices** section in **Admin** 
 
 ## Steps
 
-1. Select **More** in the menu across the top, then **Admin**.
+1. Go to **Settings**, then select the **Admin** tab.
 
-   The **Administration** screen opens.
+   Admin opens.
 
 2. Find **Live metal prices**, inside **This instance**.
 

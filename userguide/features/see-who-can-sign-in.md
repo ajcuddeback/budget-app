@@ -10,30 +10,32 @@ Nobody's transactions, balances or budgets appear here, whoever you are.
 
 You need to be the person who looks after this server — the one who filled in **Set up Budget
 Owl** and created the very first account on it. That person, and only that person, has an
-**Admin** link. Being an owner of a household is not the same thing and does not give you one.
+**Admin** tab in **Settings**. Being an owner of a household is not the same thing and does not give you one.
 
 ## Open the Admin screen
 
-1. Select **More** in the menu across the top, then **Admin**, near the end of the list.
+1. Go to **Settings**.
 
-   ![The More menu open, with the Admin link near the end circled and numbered 1.](../images/see-who-can-sign-in--admin-link.png)
+2. Select the **Admin** tab, after **Preferences** and **Household**.
 
-   The **Administration** screen opens. It has four blocks: **This instance**, **System health**,
-   **Signing in** and **Accounts**. **System health** has its own guide:
-   [Check your server's health](check-your-servers-health.md).
+   ![The Settings tabs, with the Admin tab circled and numbered 1.](../images/see-who-can-sign-in--admin-link.png)
 
-   ![The whole Administration screen, showing the This instance, System health, Signing in and Accounts blocks one under the other.](../images/see-who-can-sign-in--admin-page.png)
+   Admin opens. At the top are three tiles: **Health**, **Last backup** and **Version**. **Health**
+   has its own guide: [Check your server's health](check-your-servers-health.md). Below them are
+   **Optional features**, **Sign-ups and sign-in**, **People on this server** and **This server**.
 
-## What This instance tells you
+   ![The whole Admin screen: the three tiles, then Optional features, Sign-ups and sign-in, People on this server and This server.](../images/see-who-can-sign-in--admin-page.png)
 
-The first block is four facts about the server itself. **Instance** is the word Budget Owl uses
-for this installation of it — the one running on your hardware.
+## What This server tells you
 
-![The This instance block: Version 0.1.0, Set up Jun 1 2026 8:55 AM, Administrator Alex Rivera alex@example.test, Accounts 4, and under them Time zone, Live metal prices and Investment prices, both price lookups switched off.](../images/see-who-can-sign-in--instance.png)
+**This server** is four facts about this installation of Budget Owl, the one running on your
+hardware.
 
-Under the four facts are **Time zone**, described [below](#your-time-zone), **Live metal
-prices** and **Investment prices**. Both price lookups are off until you turn them on, and each
-says exactly what your server would send and where. See
+![The This server card: Version 0.1.0, Set up Jun 1 2026 8:55 AM, Administrator Alex Rivera alex@example.test, Accounts 4, and under them Time zone.](../images/see-who-can-sign-in--instance.png)
+
+Under the four facts is **Time zone**, described [below](#your-time-zone). The price lookups are
+under **Optional features**: each is off until you turn it on, and each says exactly what your
+server would send and where. See
 [Turn on live metal prices](turn-on-live-metal-prices.md) and
 [Turn on investment prices](turn-on-investment-prices.md).
 
@@ -46,7 +48,7 @@ says exactly what your server would send and where. See
 
 ## Your time zone
 
-**Time zone**, also in **This instance**, is the zone "today" and "this month" follow everywhere in
+**Time zone**, also in **This server**, is the zone "today" and "this month" follow everywhere in
 Budget Owl, for everybody on this server. The first time you open **Admin**, Budget Owl fills it
 in from your device's time zone and says so under the list. If that isn't where your household is,
 or you move, open the **Time zone** list, pick another one, such as **Europe/Paris** (zones are
@@ -54,7 +56,7 @@ grouped by region), and select **Set time zone**. It takes effect straight away.
 
 ![The Time zone part of Admin, a list showing America/New_York (UTC−05:00) and a Set time zone button.](../images/see-who-can-sign-in--time-zone.png)
 
-On the phone, **More**, then **Admin**, has the same **Time zone** row under **This instance**.
+On the phone, **Settings**, then **Admin**, has the same **Time zone** row under **This server**.
 Tap it, type to search the list, and tap the zone you want; it is saved at once.
 
 Until a zone is chosen, Budget Owl uses UTC, so after about 7 p.m. in New York it is already
@@ -62,19 +64,19 @@ tomorrow.
 
 ## Who can sign in
 
-The **Accounts** block lists everybody who can sign in to this server: their name, email address
-and the date they joined.
+**People on this server** is a table of everybody who can sign in here: **Name**, **Email** and
+**Joined**. On a narrow screen the email sits under the name.
 
-![The Accounts block listing four people. Alex Rivera is tagged You, Administrator and Active; Sam Rivera and Jordan Rivera are Active; Riley Fitzgerald-Okonkwo is Disabled.](../images/see-who-can-sign-in--accounts.png)
+![The People on this server table listing four people. Alex Rivera is marked (you), Instance admin and Active; Sam Rivera and Jordan Rivera are Active; Riley Fitzgerald-Okonkwo is Disabled.](../images/see-who-can-sign-in--accounts.png)
 
-- **You** marks your own account.
-- **Administrator** marks the one account that looks after this server. Exactly one account has
+- **(you)** marks your own account.
+- **Instance admin** marks the one account that looks after this server. Exactly one account has
   it.
 - **Active** or **Disabled** says whether that person can sign in at the moment.
 
-**This list is read-only.** The screen says so itself: _suspending or removing an account is not
-something this screen does._ There is no button beside any row, and a **Disabled** account cannot
-be switched back on from here.
+**This list is read-only.** There is no button beside any row, and a **Disabled** account cannot be
+switched back on from here. The line under the table says what this screen is for: _"Admins manage
+accounts, never household money."_
 
 An account is not the same as a place in your household. Somebody can have an account on this
 server and see none of your money until they accept an invitation — see
@@ -82,14 +84,14 @@ server and see none of your money until they accept an invitation — see
 
 ## Things that can go wrong
 
-**There is no Admin link in my row of links.**
-Then you are not the person who looks after this server. The link is hidden rather than shown and
+**There is no Admin tab in Settings.**
+Then you are not the person who looks after this server. The tab is hidden rather than shown and
 refused, so this is what everybody else's screen looks like:
 
-![The More menu as somebody who is not the administrator: Preferences, then What's new, and no Admin.](../images/see-who-can-sign-in--no-admin-link.png)
+![The Settings tabs as somebody who is not the administrator: Preferences and Household, and no Admin.](../images/see-who-can-sign-in--no-admin-link.png)
 
-Typing the address in by hand does not get you there either — Budget Owl sends you to your
-transactions instead. Ask whoever set the server up; their name is the one you will find under
+Typing the address in by hand does not get you there either: Budget Owl sends you to **Home**
+instead. Ask whoever set the server up; their name is the one you will find under
 **Administrator** if they show you their screen.
 
 **I want somebody else to look after this server.**

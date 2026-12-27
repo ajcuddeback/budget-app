@@ -6,9 +6,9 @@ any email.
 
 ## Before you start
 
-- You need to be an **owner** of the household. If you do not see an **Invite someone** button on
-  the **Household** screen, you are not an owner — see [What the roles mean](manage-members.md#what-the-three-roles-mean).
-- Decide what role they should have. **Owner**, **Member** or **Viewer** are explained in step 3.
+- You need to be an **owner** of the household. If you do not see an **Invite someone** button in
+  **Settings → Household**, you are not an owner — see [What the roles mean](manage-members.md#what-the-three-roles-mean).
+- Decide what role they should have. **Owner**, **Member** or **Viewer** are explained in step 4.
 
 **Two things to understand before you send anything.**
 
@@ -25,15 +25,17 @@ as well, especially if you are not the person who runs the server.
 
 ## Steps
 
-1. Select **More** in the menu across the top, then **Household**, and select **Invite someone**.
+1. Go to **Settings**, then select the **Household** tab.
+
+2. Select **Invite someone**, at the top beside **Settings**.
 
    A window called **Invite someone** opens.
 
-   ![The Household screen, with the Invite someone button above the Members list circled.](../images/invite-someone--household.png)
+   ![Settings → Household, with the Invite someone button at the top circled.](../images/invite-someone--household.png)
 
    ![The Invite someone window with an empty email box and three role choices: Owner, Member and Viewer.](../images/invite-someone--invite-form.png)
 
-2. Enter their email address in **Their email address**.
+3. Enter their email address in **Their email address**.
 
    Enter the address they will sign in with. If they do not already have an account on your
    server, their new account is created with this address — so type it carefully. If they already
@@ -41,16 +43,15 @@ as well, especially if you are not the person who runs the server.
 
    The link, not the address, is what lets them in. The address decides who they become.
 
-3. Choose their role under **Their role**.
+4. Choose their role under **Their role**.
 
    - **Owner** — everything, including inviting and removing people.
    - **Member** — can see and change the household's money.
    - **Viewer** — can see the household's money, but not change it.
 
-   **Member** is chosen to begin with. You can change someone's role later from the **Household**
-   screen.
+   **Member** is chosen to begin with. You can change someone's role later in **Settings → Household**.
 
-4. Select **Create link**.
+5. Select **Create link**.
 
    ![The Invite someone window with an email address entered, Viewer chosen, and the Create link button circled.](../images/invite-someone--invite-filled.png)
 
@@ -59,7 +60,7 @@ as well, especially if you are not the person who runs the server.
 
    ![The invitation link, with the warning "Treat this link like a password" outlined beneath it.](../images/invite-someone--invite-link.png)
 
-5. Select **Copy link**.
+6. Select **Copy link**.
 
    **Link copied.** appears beside the button, and the link is ready to paste into a message.
    **This is the only time Budget Owl shows it.** If you close the window without copying it, you
@@ -67,9 +68,9 @@ as well, especially if you are not the person who runs the server.
 
    ![The Copy link button circled, with "Link copied." beside it.](../images/invite-someone--invite-copied.png)
 
-6. Send the link to them.
+7. Send the link to them.
 
-7. Select **Done**.
+8. Select **Done**.
 
    The window closes.
 
@@ -79,7 +80,7 @@ Under the link, Budget Owl repeats the warning: **Treat this link like a passwor
 it can join this household as** the role you chose. **It works once and expires** on the date it
 shows. After one person has used it, or after that date, it stops working.
 
-Once they accept, they appear in the **Members** list on the **Household** screen with the role
+Once they accept, they appear under **People** in **Settings → Household** with the role
 you chose. See [Join a household](join-a-household.md) for what they will go through.
 
 ## Cancel a link you have already made

@@ -24,12 +24,12 @@ Read this before you make a link:
 
 ## Steps
 
-1. Select **More** in the menu across the top, then **Preferences**.
+1. Go to **Settings**, then under **Reminders and calendars** select **Calendar feed**.
 
    On your phone, go to **More**, then **Preferences**. The **Calendar link** section is below
    **Display**.
 
-   ![The Calendar link card in Preferences: who can read a link, the Include amounts tick box, and the Make a calendar link button.](../images/add-your-bills-to-your-calendar--none.png)
+   ![The Calendar link card on the Calendar feed page: who can read a link, the Include amounts tick box, and the Make a calendar link button.](../images/add-your-bills-to-your-calendar--none.png)
 
    ![The Calendar link part of Preferences on the phone, before a link is made: who can read a link, the Include amounts in event titles tick box, and the Make a calendar link button.](../images/add-your-bills-to-your-calendar--phone-none.png)
 
@@ -84,7 +84,7 @@ household or being removed from it: make a new one and add it again.
 
 This is for whoever runs your Budget Owl server, the one account that sees **Admin** in the menu.
 
-1. Select **More** in the menu across the top, then **Admin**.
+1. Go to **Settings**, then select the **Admin** tab.
 
 2. Find **Calendar links**, inside **This instance**.
 

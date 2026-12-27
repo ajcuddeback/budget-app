@@ -34,9 +34,9 @@ The key that locks each bank connection away is kept by your server, and no back
 
 ## Steps
 
-1. Select **More** in the menu across the top, then **Admin**.
+1. Go to **Settings**, then select the **Admin** tab.
 
-   The **Administration** screen opens.
+   Admin opens.
 
 2. Find **Bank connections**, inside **This instance**.
 

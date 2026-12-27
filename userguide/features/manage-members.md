@@ -1,6 +1,6 @@
 # See who is in your household, and change what they can do
 
-The **Household** screen shows everyone who shares your household and what each person is
+**Settings → Household** shows everyone who shares your household and what each person is
 allowed to do. From it, an owner can change someone's role or remove them, and anyone can leave.
 
 ## What the three roles mean
@@ -9,7 +9,7 @@ Every person in a household has one role.
 
 | Role | What they can do |
 |---|---|
-| **Owner** | Everything, including inviting people, removing people, changing roles, and changing the household's name and base currency. |
+| **Owner** | Everything, including inviting people, removing people, changing roles, and changing the household's name and main currency. |
 | **Member** | See and change the household's money. They can see who is in the household, but cannot invite, remove, or change roles or settings. |
 | **Viewer** | See the household's money, but not change it. |
 
@@ -22,43 +22,47 @@ if they are not in it at all. Every person you invite is told this before they j
 
 ## See who is in your household
 
-1. Select **More** in the menu across the top, then **Household**.
+1. Go to **Settings**, then select the **Household** tab.
 
-   You'll see the **Household** screen. Under **Members**, each person is listed with their name,
-   email address, the date they joined, and their role. You are marked **You**.
+   Under **People**, each person is listed with their initials, name, email address, the date they
+   joined, and their role. You are marked **(you)**. If someone has chosen to see another currency
+   or language, a line says so, for example **Sees Euro, in Deutsch (Deutschland)**.
 
-   ![The Household screen as an owner: Details at the top, then a Members list of three people with their roles.](../images/manage-members--members-owner.png)
+   Beside **People**, **Who can do what** says in one line what each role can do.
 
-If you are not an owner, the **Household name** and **Base currency** are greyed out, with
-the note **Only an owner can change these.** You also will not see **Invite someone**, **Remove**,
-or a role list beside other people's names.
+   ![Settings → Household as an owner: People with three people and their roles, Who can do what, and the Household card.](../images/manage-members--members-owner.png)
+
+If you are not an owner, there is no **Rename** or **Change** beside the household's **Name** and
+**Main currency**, and the note **Only an owner can change these.** sits under them. You also will
+not see **Invite someone**, **Remove**, or a role list beside other people's names: their role is
+shown as a label.
 
 ## Change someone's role
 
 You need to be an owner.
 
-1. Select **More** in the menu across the top, then **Household**.
+1. Go to **Settings**, then select the **Household** tab.
 
-2. Find the person under **Members**.
+2. Find the person under **People**.
 
-   Their current role is shown in a list beside their name.
+   Their current role is shown in a list under their name.
 
 3. Select that list and choose **Owner**, **Member** or **Viewer**.
 
-   ![The Members list with the role list beside Jordan Rivera circled.](../images/manage-members--members-owner.png)
+   ![The People list with the role list under Jordan Rivera circled.](../images/manage-members--members-owner.png)
 
-   The list changes to the role you chose. No other message appears, so check the list to be sure
-   it did.
+   It saves straight away, and the list shows the role you chose. No other message appears, so check
+   the list to be sure it did.
 
-   ![The Members list after the change, with Jordan Rivera now shown as Member.](../images/manage-members--members-role-changed.png)
+   ![The People list after the change, with Jordan Rivera now shown as Member.](../images/manage-members--members-role-changed.png)
 
-You cannot change your own role. There is no list beside your name.
+You cannot change your own role. There is no list under your name.
 
 ## Remove someone
 
 You need to be an owner.
 
-1. Select **More** in the menu across the top, then **Household**.
+1. Go to **Settings**, then select the **Household** tab.
 
 2. Select **Remove** beside the person's name.
 
@@ -70,7 +74,7 @@ You need to be an owner.
 
 3. Select **Remove**.
 
-   They disappear from the **Members** list. To change your mind, select **Cancel** instead —
+   They disappear from the **People** list. To change your mind, select **Cancel** instead —
    nothing happens.
 
 If you remove someone by mistake, invite them again — see [Invite someone](invite-someone.md).
@@ -80,11 +84,11 @@ They will need a new link.
 
 You are asked to confirm, and you lose access straight away.
 
-1. Select **More** in the menu across the top, then **Household**.
+1. Go to **Settings**, then select the **Household** tab.
 
 2. Select **Leave** beside your own name.
 
-   ![The Household screen as a member, with the Leave button beside the member's own name circled.](../images/manage-members--members-member-view.png)
+   ![Settings → Household as a member, with the Leave button under the member's own name circled.](../images/manage-members--members-member-view.png)
 
    A window asks **Leave this household?** It says you will lose access straight away, that what
    you recorded stays in the household, and that you will need a new invitation to come back.
@@ -93,15 +97,15 @@ You are asked to confirm, and you lose access straight away.
 
 3. Select **Leave**.
 
-   You are no longer in the household. If you go to **Household** afterwards, you'll see **You
+   You are no longer in the household. If you go to **Settings → Household** afterwards, you'll see **You
    are not part of a household yet.**
 
 ### If there is no Leave button
 
-If you are the only owner, there is no **Leave** button. Beside your name it says **You are the
+If you are the only owner, there is no **Leave** button. Under your name it says **You are the
 only owner. Make someone else an owner before you can leave.**
 
-![The Members list with the note "You are the only owner. Make someone else an owner before you can leave." outlined.](../images/manage-members--members-only-owner.png)
+![The People list with the note "You are the only owner. Make someone else an owner before you can leave." outlined.](../images/manage-members--members-only-owner.png)
 
 To leave, first change another person's role to **Owner** (see above). Then **Leave** appears.
 

@@ -5,7 +5,10 @@ someone else's computer, you can sign it out from here, and it stops working str
 
 ## Steps
 
-1. Select **More** in the menu across the top, then **Devices**.
+1. Go to **Settings**. Under **Privacy and sign-in**, **Signed-in devices** says how many there
+   are, for example **This browser and 2 more**.
+
+2. Select **Review**.
 
    You'll see a list called **Where you are signed in**. Each row shows what the device is — for
    example **Chrome on Linux** or **Safari on macOS** — whether it is a **Web browser** or a
@@ -14,9 +17,9 @@ someone else's computer, you can sign it out from here, and it stops working str
 
    ![The Where you are signed in list with three devices: this browser, a Safari browser on macOS, and a phone called Alex's Pixel.](../images/your-devices--devices.png)
 
-2. Find the device you do not recognise, or no longer have.
+3. Find the device you do not recognise, or no longer have.
 
-3. Select **Sign out** on its row.
+4. Select **Sign out** on its row.
 
    You'll see **That device has been signed out.** and the row disappears from the list. That
    device stops working straight away, and whoever is using it has to sign in again.
@@ -34,8 +37,7 @@ someone else's computer, you can sign it out from here, and it stops working str
 
 2. Select **Sign out here** in the window.
 
-   You'll see the **Sign in** screen. You can also select **Sign out** at the top right of any
-   screen.
+   You'll see the **Sign in** screen. **Sign out** in **Settings** does the same.
 
 ## Sign out someone else in your household
 
@@ -43,7 +45,7 @@ If you are an **Owner** of the household, you can also see where everyone else i
 sign any of their devices out — for example, when someone loses their phone and asks you to.
 Members and viewers see only their own devices.
 
-1. Select **More** in the menu across the top, then **Devices**.
+1. Go to **Settings**, then select **Review** beside **Signed-in devices**.
 
 2. Scroll down to **Household devices**.
 
