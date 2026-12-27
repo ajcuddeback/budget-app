@@ -34,7 +34,7 @@ The key that locks each bank connection away is kept by your server, and no back
 
 ## Steps
 
-1. Select **More** in the menu across the top, then **Admin**.
+1. Select **Settings** in the menu on the left, then **Admin**.
 
    The **Administration** screen opens.
 
@@ -53,7 +53,7 @@ The key that locks each bank connection away is kept by your server, and no back
 
 ## What you'll see
 
-Owners can now [connect your bank](connect-your-bank.md) on the **Banks** page, under **More**.
+Owners can now [connect your bank](connect-your-bank.md) on the **Banks** tab of **Settings**.
 **Banks** is listed there only once bank connections are on, or after your household has used
 them. If it is reached while they're off, it says _"Bank connections are off until you turn them
 on in Admin."_

@@ -22,5 +22,5 @@ Future<(TestPhone, FixtureServer)> bankPhone(
 
 Future<void> openBank(WidgetTester tester) async {
   await openTab(tester, 'More');
-  await tapVisible(tester, find.text('Bank connections'));
+  await tapVisible(tester, find.text('Banks'));
 }

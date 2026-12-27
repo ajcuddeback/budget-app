@@ -6,7 +6,7 @@ household can read the same figures their own way.
 
 ## Steps
 
-1. Select **More** in the menu across the top, then **Preferences**.
+1. Select **Settings** in the menu on the left, then **Preferences**.
 
    You'll see the **Your preferences** screen with two lists.
 

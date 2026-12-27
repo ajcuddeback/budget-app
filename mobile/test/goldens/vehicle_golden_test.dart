@@ -18,7 +18,7 @@ Future<TestPhone> _carScreen(WidgetTester tester, Variant v, {bool lookup = fals
   final phone = TestPhone(server: server)..signedIn('owner');
   final pumped = await pumpPhone(tester, v, phone);
   await tapText(tester, 'More');
-  await tapText(tester, 'Assets');
+  await tapText(tester, 'Things you own');
   await openKind(tester, 'Vehicles');
   return pumped;
 }
@@ -40,7 +40,7 @@ Future<TestPhone> _prompt(WidgetTester tester, Variant v) async {
   final phone = TestPhone(server: server)..signedIn('owner');
   final pumped = await pumpPhone(tester, v, phone);
   await tapText(tester, 'More');
-  await tapText(tester, 'Assets');
+  await tapText(tester, 'Things you own');
   await revealIn(tester, find.text('Estimate the value'));
   return pumped;
 }

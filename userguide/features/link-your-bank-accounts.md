@@ -10,7 +10,7 @@ a new one, track a brokerage as an investment or a loan as a debt, or leave it o
 
 ## Steps
 
-1. Select **More** in the menu across the top, then **Banks**.
+1. Select **Settings** in the menu on the left, then **Banks**.
 
 2. Select **Link more accounts** under the accounts on your SimpleFIN Bridge card.
 
@@ -119,7 +119,7 @@ Budget Owl doesn't hold has no list: it only says so, and is left out.
 
 ## On the phone
 
-Open **More**, then **Bank connections**, then tap **Link more accounts**. **Use it as** and **Sync
+Open **More**, then **Banks**, then tap **Link more accounts**. **Use it as** and **Sync
 from** are the same, and **Save links** is at the bottom. If a choice stops an account syncing,
 the app asks **Don't sync these accounts?** first. Tap **Don't sync** to go ahead.
 

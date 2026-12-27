@@ -7,6 +7,7 @@ import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/http/reachability.dart';
 import 'package:budget_owl/core/l10n/l10n.dart';
 import 'package:budget_owl/core/money/money.dart';
+import 'package:budget_owl/core/routing/router.dart';
 import 'package:budget_owl/core/session/last_account.dart';
 import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/core/theme/app_theme.dart';
@@ -36,6 +37,7 @@ import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:budget_owl/shared/widgets/write_failure.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The ledger: what actually happened to the household's money (transactions.md, transfers.md).
@@ -56,7 +58,10 @@ import 'package:material_ui/material_ui.dart';
 /// - **A row says what it fulfils in the plan**, and spending that fulfils nothing can be put in
 ///   an envelope. A plan item's "Paid from …" opens here on that transaction's account and day.
 class TransactionsScreen extends ConsumerStatefulWidget {
-  const TransactionsScreen({super.key});
+  const TransactionsScreen({this.add = false, super.key});
+
+  /// Opened by the shell's + button (`?do=add`): record a transaction once the accounts are in.
+  final bool add;
 
   @override
   ConsumerState<TransactionsScreen> createState() => _TransactionsScreenState();
@@ -67,6 +72,15 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
   final _search = TextEditingController();
   String? _notice;
   String? _actionError;
+
+  /// The + button's request has been answered; cleared once the address no longer asks.
+  bool _added = false;
+
+  @override
+  void didUpdateWidget(TransactionsScreen old) {
+    super.didUpdateWidget(old);
+    if (!widget.add) _added = false;
+  }
 
   @override
   void initState() {
@@ -272,36 +286,30 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
       if (a.id == _query.accountId) selected = a;
     }
 
-    final fab = !canWrite || open.isEmpty
-        ? null
-        : Semantics(
-            enabled: online,
-            // Offline it stays tappable (a tap says why it cannot record) and opaque: the
-            // divider token is translucent, so a FAB drawn with it let the row beneath show
-            // through and both became unreadable. Surface and muted are the design's own
-            // quiet pair; there is no disabled-colour token.
-            child: FloatingActionButton.extended(
-              backgroundColor: online ? null : c.surface,
-              foregroundColor: online ? null : c.muted,
-              shape: online ? null : StadiumBorder(side: BorderSide(color: c.fieldBorder)),
-              onPressed: online
-                  ? () async => _said(
-                      await showTransactionSheet(
-                        context,
-                        accounts: accounts,
-                        categories: categories,
-                        defaultAccountId: defaultAccountId,
-                      ),
-                    )
-                  : () => setState(() => _actionError = writesOffNow(context, ref)),
-              icon: const Icon(Icons.add),
-              label: Text(l.transactions_add),
-            ),
-          );
+    if (widget.add && !_added && accountsSnapshot.data != null) {
+      _added = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        if (!mounted) return;
+        // Dropped from the address at once, so Back or a rebuild never opens it again.
+        context.go(Routes.transactions);
+        if (!canWrite || open.isEmpty) return;
+        if (!online) {
+          setState(() => _actionError = writesOffNow(context, ref));
+          return;
+        }
+        _said(
+          await showTransactionSheet(
+            context,
+            accounts: accounts,
+            categories: categories,
+            defaultAccountId: defaultAccountId,
+          ),
+        );
+      });
+    }
 
     return Screen(
       title: l.transactions_title,
-      floatingActionButton: fab,
       onRefresh: () => Future.wait([
         ref.read(ledgerProvider(_query).notifier).refresh(),
         ref.read(accountsProvider.notifier).refresh(),

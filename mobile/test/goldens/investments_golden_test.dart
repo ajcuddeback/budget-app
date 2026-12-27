@@ -32,7 +32,7 @@ Future<TestPhone> _holdings(
 }) async {
   final phone = await _phone(tester, v, who: who, fake: fake);
   await tapText(tester, 'More');
-  await tapText(tester, 'Assets');
+  await tapText(tester, 'Things you own');
   await openKind(tester, 'Investments');
   return phone;
 }
@@ -42,7 +42,7 @@ final List<Scenario> scenarios = [
   Scenario('investments-tab', bothThemes, (tester, v) async {
     final phone = await _phone(tester, v);
     await tapText(tester, 'More');
-    await tapText(tester, 'Assets');
+    await tapText(tester, 'Things you own');
     await scrollTo(tester, 'Retirement brokerage');
     return phone;
   }),

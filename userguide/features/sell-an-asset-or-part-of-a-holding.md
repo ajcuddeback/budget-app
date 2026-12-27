@@ -21,7 +21,7 @@ These steps are for the web app. The app on your phone has the same screens, [be
 
 ## Sell some or all of a metal holding
 
-1. Select **More** in the menu across the top, then **Assets**.
+1. Select **Accounts** in the menu on the left, then **Things you own**.
 
    **Things you own** opens. Each holding has its own card under **Precious metals**.
 
@@ -102,7 +102,7 @@ its name to open its **Buy and sell** page.
 
 A home, a vehicle or another asset is sold whole. There is no amount to enter.
 
-1. Select **More** in the menu across the top, then **Assets**.
+1. Select **Accounts** in the menu on the left, then **Things you own**.
 
    **Things you own** opens. A home or a vehicle is under **Home and vehicles**; anything else is
    under **Everything else**.
@@ -240,7 +240,7 @@ zero. Undo the sale first.
 
 ## On your phone
 
-The app has the same pages. In **More**, open **Assets**. Under each card is **I sold it**: for a
+The app has the same pages. In **More**, open **Things you own**. Under each card is **I sold it**: for a
 metal it opens the **Buy and sell** screen, and for a home, car or other asset it opens the
 **Sell** screen. If you don't see **I sold it** under a home, car or other asset, your server
 hasn't been updated yet. Ask whoever runs it.

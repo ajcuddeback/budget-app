@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.budgetowl.api.ApiClient;
 import com.budgetowl.api.ApiResponse;
 import com.budgetowl.api.CoversMoneyWrites;
+import com.budgetowl.api.NeedsYouCounts;
 import java.time.Instant;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -273,6 +274,8 @@ class BankSyncIT extends BankTestBase {
         bank("b1", "Everyday").row("t1", daysAgo(1), "-12.00", "Grocer");
         connectAndLink(home.owner(), "b1", account);
         JsonNode question = question(home.owner(), 0);
+        assertThat(NeedsYouCounts.assertSummaryMatchesReads(home.viewer()).get("sameOne").asLong())
+                .isEqualTo(1);
         String path = "/api/bank-matches/" + question.get("id").asString() + "/answer";
         String body = answerBody(question, "NEW");
         var key = java.util.Map.of("Idempotency-Key", UUID.randomUUID().toString());
@@ -283,6 +286,8 @@ class BankSyncIT extends BankTestBase {
         assertThat(again.body()).isEqualTo(first.body());
         assertThat(rows(account)).isEqualTo(2);
         assertThat(accountBalance(home.owner(), account)).isEqualByComparingTo("76.00");
+        assertThat(NeedsYouCounts.assertSummaryMatchesReads(home.owner()).get("sameOne").asLong())
+                .isZero();
     }
 
     @Test

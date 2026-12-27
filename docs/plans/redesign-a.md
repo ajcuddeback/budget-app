@@ -6,6 +6,8 @@
 - **What each screen looks like, in words:** the *Redesign (A), 0.9.0* section of each feature doc
   (table below). **The intended result, as pictures:** `redesign-a/` next to this file.
 - **Status:** spec written 2026-12-26. Phase 0 built 2026-12-26 (branch `claude/redesign-a-phase0`).
+  Phase 1 built 2026-12-27 (branch `claude/redesign-a-p1`). What is done and deferred:
+  `redesign-a-progress.md`.
 
 This plan is for the agents building it. It says what ships in which order, what each phase touches
 on the web and the phone, how it is tested, and how each phase ships safely on its own.
@@ -275,12 +277,12 @@ ahead shows the same fallback against an older server.
 
 | # | Endpoint | Field or parameter to add | Shown on | Fallback until it lands | Phase that wants it |
 | --- | --- | --- | --- | --- | --- |
-| 1 | `GET /api/bank-connections` | `nextSyncAt` (instant, nullable) on each connection | Home's *Needs you* footer, *Needs you*, Accounts, Banks: *"Next check around 12:00 PM"* | Banks says *"About every 6 hours"*; elsewhere the line is left out | 2 |
-| 2 | `GET /api/needs-you/summary` (new read) | `{billAsks, sameOne, pairQuestions, paidFromOutside, billSuggestions, uncategorised, total}` | The sidebar, app bar and More badges | The client adds up the counts of the reads *Needs you* makes | 2 |
+| 1 | `GET /api/bank-connections` | **Already shipped as `nextCheckAt`** on each connection (0.8.1, #174); read that, no new field | Home's *Needs you* footer, *Needs you*, Accounts, Banks: *"Next check around 12:00 PM"* | None needed on a 0.8.1 server; on an older one the line is left out | 2 |
+| 2 | `GET /api/needs-you/summary` (new read) — **done** on `claude/redesign-a-api` | `{billAsks, sameOne, pairQuestions, paidFromOutside, billSuggestions, uncategorised, total}`, counts only. **`total` leaves out kind 5 (kept by hand)**: the client works those out from the device's date, so the badge adds them on the client | The sidebar, app bar and More badges | The client adds up the counts of the reads *Needs you* makes | 2 |
 | 3 | `GET /api/accounts` | `lastActivityOn` (date, nullable): the newest transaction or correction | *By hand · Aug 9* on Home, Accounts, Banks | *By hand* with no date | 5 |
-| 4 | `GET /api/transactions` | `source=BANK\|HAND` filter | Transactions' *From your bank* and *Typed by hand* chips | The two chips are not drawn | 3 |
-| 5 | `GET /api/transactions` | `dayTotals: [{date, total, currency}]` in the page envelope, `total` null when the day mixes currencies | Each day header in the timeline | No day total | 3 |
-| 6 | `GET /api/transactions` | `payeeId` filter | The panel's *What was it?* chips: the payee's recent categories | Only **Other…** | 3 |
+| 4 | `GET /api/transactions` | `source=BANK\|HAND` filter — **done** on `claude/redesign-a-api` | Transactions' *From your bank* and *Typed by hand* chips | The two chips are not drawn | 3 |
+| 5 | `GET /api/transactions` | `dayTotals: [{date, total, currency}]` in the page envelope, `total` null when the day mixes currencies (whole-day sums) — **done** on `claude/redesign-a-api` | Each day header in the timeline | No day total | 3 |
+| 6 | `GET /api/transactions` | `payeeId` filter — **done** on `claude/redesign-a-api` | The panel's *What was it?* chips: the payee's recent categories | Only **Other…** | 3 |
 | 7 | `GET /api/accounts/balance-history?range=3m` (new read) | per open account, daily closing balance | Recommendation 5's sparklines | No sparklines | 5 |
 | 8 | `GET /api/net-worth/history` | `change` (last minus first point in the range) | Net worth: *"Up $2,140.30 since September"* | *"On September 1 it was $6,444.82."* | 6 |
 | 9 | `GET /api/reports/income-and-spending` | `averageSpending`, `averageIncome` per currency | Insights' tiles | The *Kept a month, on average* tile only | 6 |
@@ -288,8 +290,8 @@ ahead shows the same fallback against an older server.
 | 11 | `GET /api/income?period=` and `GET /api/bills?period=` | `receivedTotal`; `paidTotal` | Bills & income tiles: *"$220.00 received so far"*, *"$1,693.10 paid"* | Counts: *"1 of 3 paychecks received"*, *"5 of 9 paid"* | 5 |
 | 12 | `GET`/`POST`/`PATCH /api/categories` | `icon` (optional, one of `design/icons/`; a nullable column, backfilled null) | A category's icon in every language | The English keyword table in `design/README.md` | after 6 |
 
-Gaps 1 and 2 are cheap and make phase 2 better; build them first if the owner agrees. Gap 12 is the
-only one with a migration.
+Gap 1 turned out to be shipped already; gaps 2, 4, 5 and 6 are built (`claude/redesign-a-api`, merged
+into `claude/redesign-a`). Gap 12 is the only one with a migration.
 
 ## Copy fixed from the mockups
 

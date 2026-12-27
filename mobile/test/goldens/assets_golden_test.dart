@@ -19,7 +19,7 @@ void main() => runGoldens(scenarios);
 
 Future<void> _openAssets(WidgetTester tester) async {
   await tapText(tester, 'More');
-  await tapText(tester, 'Assets');
+  await tapText(tester, 'Things you own');
 }
 
 /// By its route: Net worth is not listed under More (0.8.0); Home's card and the place's tabs lead
@@ -127,7 +127,7 @@ final List<Scenario> scenarios = [
       v,
       file: 'assets',
       beforeOpen: (tester) => tapText(tester, 'More'),
-      open: (tester) => tapText(tester, 'Assets'),
+      open: (tester) => tapText(tester, 'Things you own'),
     );
   }),
 

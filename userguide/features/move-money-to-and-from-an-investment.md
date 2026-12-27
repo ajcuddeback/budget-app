@@ -49,7 +49,7 @@ To file every row like it, make a rule and choose the investment in its **File u
 
 ## Add money or take money out on the investment
 
-1. Go to **Assets**, and select the investment's name on its card under **Investments**.
+1. Go to **Things you own**, and select the investment's name on its card under **Investments**.
 
    Its **Holdings** page opens. It shows the investment's value, a sentence about the money you moved, and an **Add or
    take out money** button.
@@ -97,7 +97,7 @@ On the **Budget** page, **Moved to investments** shows under **Committed this mo
 
 ## On your phone
 
-In the app, open **More**, then **Assets**, and tap the investment's name under **Investments**.
+In the app, open **More**, then **Things you own**, and tap the investment's name under **Investments**.
 The sentence and the **Add or take out money** button are in the value card.
 
 ![The Holdings screen in the app: the value, the sentence about money put in and taken out and how much it grew, and the Add or take out money button.](../images/move-money-to-and-from-an-investment--phone.png)

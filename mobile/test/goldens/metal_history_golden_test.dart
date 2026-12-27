@@ -29,7 +29,7 @@ Future<TestPhone> metalsPhone(
 
 Future<void> _openAssets(WidgetTester tester) async {
   await tapText(tester, 'More');
-  await tapText(tester, 'Assets');
+  await tapText(tester, 'Things you own');
 }
 
 Future<TestPhone> _historyPhone(

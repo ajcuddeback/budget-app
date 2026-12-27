@@ -9,7 +9,7 @@ out, your home's value moves the way house prices there moved.
 - Whoever runs your server needs to turn on the house price index first. See
   [Turn on the house price index](turn-on-the-house-price-index.md). If they haven't, your home's
   form doesn't offer it.
-- You need a home on **Assets**. See [Track what you own](track-what-you-own.md).
+- You need a home on **Things you own**. See [Track what you own](track-what-you-own.md).
 - You need to be an owner or a member of your household. Viewers can see the value but can't
   change it.
 
@@ -25,7 +25,7 @@ estimate. It's labelled as one everywhere it shows.
 
 ## Steps
 
-1. Select **More** in the menu across the top, then **Assets**.
+1. Select **Accounts** in the menu on the left, then **Things you own**.
 
    **Things you own** opens. Your home has its own card under **Home and vehicles**, with its value
    and _"Your value"_ and the day it's from. Under it is **Follow house prices**.
@@ -84,7 +84,7 @@ To stop without typing a value, untick the box and select **Save**.
 
 ## On your phone
 
-In **More**, open **Assets**. Tap **Follow house prices** under your home's card: the form opens with the box ticked, and **Area** and **Place** under it.
+In **More**, open **Things you own**. Tap **Follow house prices** under your home's card: the form opens with the box ticked, and **Area** and **Place** under it.
 
 ![Edit asset in the mobile app: the value $372,000 on Jun 1, 2025, Follow house prices in your area ticked, State and Ohio chosen.](../images/follow-house-prices-for-your-home--phone-form.png)
 

@@ -17,7 +17,7 @@ The estimate is worked out on your own server. Nothing about your car is sent an
 
 ## Fill in your car's details
 
-1. Select **More** in the menu across the top, then **Assets**.
+1. Select **Accounts** in the menu on the left, then **Things you own**.
 
    **Things you own** opens. Your car has its own card under **Home and vehicles**, with
    **Estimate the value** under it.
@@ -108,7 +108,7 @@ that, the estimate turns off and the values so far stay.
 
 ## On the phone
 
-On your phone, open **More**, then **Assets**. Tap **Estimate the value** under the car's card:
+On your phone, open **More**, then **Things you own**. Tap **Estimate the value** under the car's card:
 the details sheet opens with **Estimate its value for me** ticked. **Update the value** on the car
 offers **Edit car details: VIN, price paid, estimate** too, and the car's **Value history** has
 **About this car** with **Edit details**. It works the same way as on
@@ -123,7 +123,7 @@ the web.
 This is for whoever runs your Budget Owl server: you need to be its **administrator**, the one
 account that sees **Admin** in the menu. It's off on every new server.
 
-1. Select **More** in the menu across the top, then **Admin**.
+1. Select **Settings** in the menu on the left, then **Admin**.
 
 2. Find **VIN lookup**, inside **This instance**.
 

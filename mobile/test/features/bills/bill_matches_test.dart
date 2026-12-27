@@ -409,7 +409,7 @@ void main() {
         sent = body;
         return (status: 200, body: body);
       },
-      on: (p) => p.tap('Budget'),
+      on: (p) => p.openBills(),
     );
 
     await p.tapTooltip('Actions for Phone');

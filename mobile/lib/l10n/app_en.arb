@@ -7230,7 +7230,7 @@
   "@bills_termIncome": {
     "description": "Web en.json \"bills.termIncome\"."
   },
-  "bills_title": "Budget",
+  "bills_title": "Bills & income",
   "@bills_title": {
     "description": "Web en.json \"bills.title\"."
   },
@@ -18231,6 +18231,19 @@
       }
     }
   },
+  "more_questionOne": "1 question",
+  "@more_questionOne": {
+    "description": "Mobile only (l10n/mobile.en.json \"more.questionOne\")."
+  },
+  "more_questions": "{count} questions",
+  "@more_questions": {
+    "description": "Mobile only (l10n/mobile.en.json \"more.questions\").",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "more_server": "Server",
   "@more_server": {
     "description": "Mobile only (l10n/mobile.en.json \"more.server\")."
@@ -18247,9 +18260,17 @@
   "@more_signOutMessage": {
     "description": "Mobile only (l10n/mobile.en.json \"more.signOutMessage\")."
   },
+  "more_thisServer": "This server",
+  "@more_thisServer": {
+    "description": "Mobile only (l10n/mobile.en.json \"more.thisServer\")."
+  },
   "more_title": "More",
   "@more_title": {
     "description": "Mobile only (l10n/mobile.en.json \"more.title\")."
+  },
+  "more_yourMoney": "Your money",
+  "@more_yourMoney": {
+    "description": "Mobile only (l10n/mobile.en.json \"more.yourMoney\")."
   },
   "moves_added": "Added from {account}",
   "@moves_added": {
@@ -21934,7 +21955,7 @@
   "@title_assets": {
     "description": "Web en.json \"title.assets\"."
   },
-  "title_bills": "Budget",
+  "title_bills": "Bills & income",
   "@title_bills": {
     "description": "Web en.json \"title.bills\"."
   },

@@ -15,7 +15,7 @@ An asset can have as many values as you like. The newest one is its value today.
 
 ## See what your assets were worth
 
-1. Select **More** in the menu across the top, then **Assets**.
+1. Select **Accounts** in the menu on the left, then **Things you own**.
 
    **Things you own** opens. Each thing has its own card, in groups: **Home and vehicles**,
    **Precious metals**, **Investments** and **Everything else**. A group you hold nothing in isn't
@@ -45,7 +45,7 @@ dates and jumps on the day of a new value. The note under the chart says so.
 Use this when you learn what something is worth: a new valuation, a quote for the car, or an
 older figure you want in the history.
 
-1. Select **More** in the menu across the top, then **Assets**.
+1. Select **Accounts** in the menu on the left, then **Things you own**.
 
 2. Select the asset's name on its card.
 
@@ -102,7 +102,7 @@ out, and the page says _"An asset keeps at least one value. Delete the asset to 
 
 ## On your phone
 
-In **More**, open **Assets**. **Things you own** has the same groups and cards, one under another.
+In **More**, open **Things you own**. It has the same groups and cards, one under another.
 Tap a home, car or other thing's name to open its **Value history**.
 
 ![Things you own in the app: the cards under Home and vehicles, each with its value.](../images/keep-the-value-of-your-home-or-car-over-time--phone-tab.png)

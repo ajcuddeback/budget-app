@@ -16,7 +16,7 @@ charts and every holding, but can't change them.
 
 ## See your metals over time
 
-1. Select **More** in the menu across the top, then **Assets**.
+1. Select **Accounts** in the menu on the left, then **Things you own**.
 
    **Things you own** opens. Under **Precious metals** is a card for each holding, then **Metals
    over time**.

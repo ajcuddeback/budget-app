@@ -22,7 +22,7 @@ keeps says when Budget Owl last checked with your bank instead; see
 
 ## Steps
 
-1. Select **More** in the menu across the top, then **Debt plan**, then **Open** on the debt you've paid.
+1. Select **Plans** in the menu on the left, then **Debt plan**, then **Open** on the debt you've paid.
 
 2. Select **Log a payment**.
 

@@ -21,7 +21,7 @@ Everyone in your household can read this page, whatever their role.
 
 ## Steps
 
-1. Select **More** in the menu across the top, then **Insights**.
+1. Select **Budget** in the menu on the left, then **Insights**.
 
    ![The Insights page: the 6 months and 12 months buttons, two figures at the top, the Coming in and going out card, then the Where August went and Compared with June cards side by side.](../images/see-where-your-money-went--page.png)
 

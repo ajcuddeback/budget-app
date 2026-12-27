@@ -5,7 +5,7 @@ is the same list in both, and any member of your household can read it, a viewer
 
 ## Steps
 
-1. Select **More** in the menu across the top, or in the phone app, then **What's new**.
+1. Select **Settings** in the menu on the left, then **What's new**. In the mobile app, it's under **More**.
 
    You'll see each version with its date, and under it **New** and **Fixed** lists in plain
    sentences.

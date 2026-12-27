@@ -14,7 +14,7 @@ see every investment and its holdings, but can't change them.
 
 ## Add an investment
 
-1. Select **More** in the menu across the top, then **Assets**, then **Add something**.
+1. Select **Accounts** in the menu on the left, then **Things you own**, then **Add something**.
 
    The **Add an asset** window opens.
 
@@ -105,7 +105,7 @@ recorded for it, select **Delete holding**.
 
 ## On the phone
 
-Open **More**, then **Assets**, and tap the investment's name under **Investments**. The
+Open **More**, then **Things you own**, and tap the investment's name under **Investments**. The
 **Holdings** screen opens. Tap a holding to open it. **Add a holding** is at the bottom.
 
 ![What it holds in the app: AAPL, BND and VTI with their shares, price and change, then the cash line, and Add a holding.](../images/track-your-investments--phone.png)

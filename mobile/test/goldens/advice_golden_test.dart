@@ -35,7 +35,7 @@ Future<TestPhone> _budgetTab(WidgetTester tester, Variant v, {String scrollToTex
   final server = FixtureServer.load('bills', state: 'plans')..advice = adviceAnswer(_budget());
   final phone = TestPhone(server: server)..signedIn('owner');
   await pumpPhone(tester, v, phone);
-  await openTab(tester, 'Budget');
+  await openBillsTab(tester);
   await scrollTo(tester, scrollToText);
   return phone;
 }

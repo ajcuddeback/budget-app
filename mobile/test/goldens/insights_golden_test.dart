@@ -19,8 +19,7 @@ Future<TestPhone> _insights(
   String who = 'owner',
 }) async {
   final phone = await signedInPhone(tester, v, state: state, who: who, file: file);
-  await tester.tap(find.byIcon(Icons.more_horiz));
-  await settle(tester);
+  await openTab(tester, 'More');
   await tapVisible(tester, find.byIcon(Icons.insights_outlined));
   return phone;
 }
@@ -88,8 +87,7 @@ final List<Scenario> scenarios = [
       ..offlineAfter = 'GET /api/transactions';
     final phone = TestPhone(server: server)..signedIn('owner');
     await pumpPhone(tester, v, phone);
-    await tester.tap(find.byIcon(Icons.more_horiz));
-    await settle(tester);
+    await openTab(tester, 'More');
     await tapVisible(tester, find.byIcon(Icons.insights_outlined));
     return phone;
   }),
