@@ -45,6 +45,14 @@ import org.testcontainers.containers.PostgreSQLContainer;
  * <p>{@link #EXPECTED} is every figure of the plan, its schedules and the budget, <b>recorded from
  * the release before planned extras</b> on exactly this data. Nothing here is computed by the code
  * under test, so a figure that moved on upgrade fails whichever side moved it.
+ *
+ * <p>One figure moved on purpose: {@code owed}. Since 0.8.1 (#176, G9) an estimated balance counts
+ * the minimum as paid in every month since the anchor with no logged payment, including months
+ * before the last payment, so the car loan's unlogged June and July and the Visa's unlogged June
+ * now come off: 25795.23 became 25147.09. The owner accepted this as a correction. The plan,
+ * strategy, rung and schedule lines are re-pinned to what follows from those lower starting
+ * balances (less interest, the car loan clearing a month sooner); the budget lines' left,
+ * committed, debtPayments and extra are still the recorded ones.
  */
 @SpringBootTest
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
@@ -59,22 +67,22 @@ class PlannedExtrasUpgradeIT {
             String.join(
                     "\n",
                     new String[] {
-                        "plan AVALANCHE monthly=905.0000 extra=260.0000 minimums=645.0000 owed=25795.2300",
-                        "group monthly=905.0000 surplus=260.0000 monthsSavedByExtra=17 interestSavedByExtra=2599.6300 USD",
-                        "strategy AVALANCHE free=2029-03 interest=2539.8300 first=2027-11 points=33",
-                        "strategy AVALANCHE free=2029-03 interest=2539.8300 first=2027-11 points=33",
-                        "strategy SNOWBALL free=2029-03 interest=2595.7300 first=2027-11 points=33",
-                        "strategy AVALANCHE free=2030-08 interest=5139.4600 first=2029-10 points=50",
-                        "rung 1 Visa minimum=185.0000 extra=260.0000 clears=2027-11 interest=839.7300",
-                        "rung 2 Car loan minimum=342.0000 extra=0.0000 clears=2028-07 interest=800.8600",
-                        "rung 3 Student loan minimum=118.0000 extra=0.0000 clears=2029-03 interest=899.2400",
-                        "schedule PLAN payoff=2027-11 paid=6619.3600 interest=839.7300 rows=a6691b46/553",
-                        "schedule PLAN payoff=2028-07 paid=11166.4600 interest=800.8600 rows=7d73a165/831",
-                        "schedule PLAN payoff=2029-03 paid=10549.2400 interest=899.2400 rows=63e34a06/1113",
-                        "budget 2026-08 left=-905.0000 committed=905.0000 debtPayments=905.0000 extra=260.0000 owed=25795.2300",
-                        "budget 2026-09 left=-905.0000 committed=905.0000 debtPayments=905.0000 extra=260.0000 owed=25795.2300",
-                        "budget 2026-12 left=-905.0000 committed=905.0000 debtPayments=905.0000 extra=260.0000 owed=25795.2300",
-                        "budget 2027-01 left=-905.0000 committed=905.0000 debtPayments=905.0000 extra=260.0000 owed=25795.2300"
+                        "plan AVALANCHE monthly=905.0000 extra=260.0000 minimums=645.0000 owed=25147.0900",
+                        "group monthly=905.0000 surplus=260.0000 monthsSavedByExtra=16 interestSavedByExtra=2438.3700 USD",
+                        "strategy AVALANCHE free=2029-03 interest=2413.3000 first=2027-11 points=33",
+                        "strategy AVALANCHE free=2029-03 interest=2413.3000 first=2027-11 points=33",
+                        "strategy SNOWBALL free=2029-03 interest=2460.6300 first=2027-11 points=33",
+                        "strategy AVALANCHE free=2030-07 interest=4851.6700 first=2029-09 points=49",
+                        "rung 1 Visa minimum=185.0000 extra=260.0000 clears=2027-11 interest=815.2600",
+                        "rung 2 Car loan minimum=342.0000 extra=0.0000 clears=2028-06 interest=723.6700",
+                        "rung 3 Student loan minimum=118.0000 extra=0.0000 clears=2029-03 interest=874.3700",
+                        "schedule PLAN payoff=2027-11 paid=6520.1800 interest=815.2600 rows=e8226d0d/550",
+                        "schedule PLAN payoff=2028-06 paid=10515.8400 interest=723.6700 rows=37eba7b7/795",
+                        "schedule PLAN payoff=2029-03 paid=10524.3700 interest=874.3700 rows=777661e2/1110",
+                        "budget 2026-08 left=-905.0000 committed=905.0000 debtPayments=905.0000 extra=260.0000 owed=25147.0900",
+                        "budget 2026-09 left=-905.0000 committed=905.0000 debtPayments=905.0000 extra=260.0000 owed=25147.0900",
+                        "budget 2026-12 left=-905.0000 committed=905.0000 debtPayments=905.0000 extra=260.0000 owed=25147.0900",
+                        "budget 2027-01 left=-905.0000 committed=905.0000 debtPayments=905.0000 extra=260.0000 owed=25147.0900"
                     });
 
     private static UUID visa;

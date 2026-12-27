@@ -36,6 +36,7 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 ### Upgrading
 
 - **A loan bill your bank marks paid now pays down the loan by itself.** If you also logged that payment on the loan's page, stop: Budget Owl asks before recording a second one. (#176)
+- **A loan you keep by hand may show a little less owed.** Its estimate now counts the minimum as paid in every month you didn't log. If it's off, set the balance from your statement. (#176)
 
 ## [0.8.0] - 2026-12-25
 

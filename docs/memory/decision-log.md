@@ -332,3 +332,17 @@ So: a root `.prettierrc` (added in slice 7), one formatting pass over `frontend/
 `tools/` and `userguide/` are **not** covered yet. They are reached by the same hook and will
 drift the same way; the pass was scoped to `frontend/` only because another session was editing
 `userguide/` at the time.
+
+### 2026-12-27 — A correction to an estimate rule may move an upgraded install's balances
+
+Non-negotiable 11 says existing rows keep meaning what they meant. It does not say a *derived*
+figure never changes. In 0.8.1, #176 (G9) made an `ESTIMATED` debt balance count the minimum as
+paid in every unlogged month since the anchor, before the last payment as well as after it. On an
+upgraded install that lowers the estimate of any hand-kept debt with an unlogged month before its
+last payment, and the last payment's stored `balance_after` no longer equals *Balance now*.
+
+The owner chose this over a per-payment marker that kept the old rule for old payments: one rule
+is simpler, the old rule made balances jump up, and one *Set balance* fixes an estimate that is
+off. So: a correction to how a figure is **derived** may move it on upgrade, provided the release's
+Upgrading note says so in plain words and how to put it right, and the upgrade ITs re-pin only the
+figure that moved, with a note naming the change. Stored rows are still never rewritten.

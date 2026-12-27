@@ -1603,7 +1603,9 @@ identically**.
   was paid. **Month by month (#176):** every month since the anchor with no payment in it assumes
   its minimum, before the last payment as well as after it. It used to count only from the last
   payment, so a payment logged after two missed months stopped assuming them and the balance
-  jumped up. A month whose only payment is an extra still counts as paid (known gap below). The designs give it its own screen and its own words: *"This one's an estimate. I've
+  jumped up. On upgrade to 0.8.1 an estimated debt with an unlogged month before its last payment
+  shows that month's minimum off its balance: the owner accepted this as a correction, and the
+  release's Upgrading note says how to set the balance if it is off. A month whose only payment is an extra still counts as paid (known gap below). The designs give it its own screen and its own words: *"This one's an estimate. I've
   assumed three $118 payments since June — if that's right, tap confirm and it becomes the real
   balance."* Confirming it writes a `CONFIRMED` anchor at today's date.
 - `LINKED_STATEMENT` — from the bank: a loan tracked as this debt through a bank connection
