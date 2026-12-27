@@ -141,6 +141,19 @@ export class I18nService {
     }).format(date);
   }
 
+  /** "Thursday, August 20": a calendar date with its weekday and no year, in the locale's order. */
+  formatWeekdayDate(iso: string | null | undefined): string {
+    if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) {
+      return '';
+    }
+    return new Intl.DateTimeFormat(this.locale(), {
+      weekday: 'long',
+      month: 'long',
+      day: 'numeric',
+      timeZone: 'UTC',
+    }).format(new Date(iso));
+  }
+
   /**
    * A period — `2026-08` — as the month it names: "August 2026", never "2026-08".
    *

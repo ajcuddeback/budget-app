@@ -4030,7 +4030,6 @@
   "home.comingUp.into": "{when} · into {account}",
   "home.comingUp.overdue": "Overdue",
   "home.envelopes.left": "{amount} left",
-  "home.envelopes.allCount": "All {count}",
   "home.goalsDebt.heading": "Goals and debt",
   "home.goalsDebt.goalBy": "{saved} of {target} · by {month}",
   "home.goalsDebt.goal": "{saved} of {target}",
@@ -4064,5 +4063,6 @@
   "home.setup.line": "Set-up: {done} of 3 done",
   "home.setup.continue": "Continue",
   "bank.question.skipAsk": "Skip this for good?",
-  "bank.question.skipConfirm": "Yes, skip it"
+  "bank.question.skipConfirm": "Yes, skip it",
+  "home.allCount": "All {count}"
 }
