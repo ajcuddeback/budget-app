@@ -376,6 +376,8 @@ public class BankSyncWriter {
             List<UUID> written) {
         if (bank == null) {
             link.flagged(LinkFlag.MISSING);
+            // Nothing says what is pending now, so nothing old is shown as if it were (rule 18d).
+            pending.clear(plan.householdId(), link.id());
             return new Outcome(SyncCounts.NONE, true);
         }
         if (bank.currency().filter(account.currency()::equals).isEmpty()) {
@@ -388,6 +390,8 @@ public class BankSyncWriter {
         }
         if (bank.tooManyRows()) {
             link.flagged(LinkFlag.TOO_MANY_ROWS);
+            // The parser keeps no pending rows of such an answer; neither are old ones kept.
+            pending.clear(plan.householdId(), link.id());
             return new Outcome(SyncCounts.NONE, true);
         }
         bank.balance().ifPresent(balance -> link.bankSays(balance, bank.balanceAt().orElseThrow()));

@@ -24,13 +24,25 @@ second time once they post. The owner read it as "balances update but transactio
    fails is dropped, never listed as unreadable. At most 200 per account.
 2. **The set is replaced wholesale** by every successful sync of the link. A row that posts leaves
    the set and is written once as a posted row, exactly as before; one the bank drops leaves it.
-   Unlink and disconnect delete it (the table cascades from the link).
+   Unlink and disconnect delete it (the table cascades from the link). Decision 6 says when a
+   sync that does not succeed clears it.
 3. **Nothing that adds money up reads it.** Balances, budgets, What's left, bills, debts, goals and
    reports are unchanged. CLAUDE.md non-negotiable 13 and ADR-0045 are untouched: as far as Budget
    Owl records, no money has moved yet.
 4. **It is shown, muted and labelled as not counted**: on the account and card page, in *Why they
    differ* (which now says how much of the gap pending explains), and as a warning before *Use the
    bank's balance*, which never blocks.
+5. **A row is pending when the bank says so, or when it has not posted.** SimpleFIN's `pending`
+   flag is optional and false when left out, so a row with no flag (or `null`, or `false`) is
+   posted and checked as one: we follow the protocol rather than guess. The exception is the
+   protocol's other sign: no `posted` date (missing, `null` or `0`) but a usable `transacted_at`.
+   That row is pending, not unreadable; listing it as a bad date would ask somebody to type by hand
+   a charge that is still moving, and it would arrive again once it posts. A row with neither date
+   usable stays unreadable, and a `pending` that is not a boolean stays `BAD_PENDING`.
+6. **When a sync cannot say what is pending, the set is cleared**, not kept: an account the answer
+   leaves out, one over the row cap, or one in another currency. Only a sync that fails as a whole
+   leaves the set as it was. A stale pending row shown as current would explain a gap that is not
+   there.
 
 ## Alternatives considered
 

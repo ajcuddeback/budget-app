@@ -607,7 +607,6 @@ Object? withNewRows(String path, Object? body, {String created = '2026-08-20T10:
   final rows = page['content']! as List<Object?>;
   return {
     ...page,
-    'newFromBankSince': '2026-08-19T00:00:00Z',
     'content': [
       {
         ...rows.first! as JsonMap,

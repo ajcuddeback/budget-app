@@ -39,7 +39,6 @@ void main() {
               'size': 50,
               'totalElements': 0,
               'totalPages': 0,
-              'newFromBankSince': '2026-08-19T00:00:00Z',
             },
           );
         }

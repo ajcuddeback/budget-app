@@ -3,6 +3,7 @@ package com.budgetowl.bank.web;
 import com.budgetowl.auth.service.TransportAuthentication;
 import com.budgetowl.bank.service.BankPendingService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotNull;
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -44,7 +45,13 @@ public class BankPendingController {
         return ResponseEntity.noContent().build();
     }
 
-    record SeenRequest(@NotNull Instant through) {}
+    record SeenRequest(@NotNull Instant through) {
+
+        @AssertTrue(message = "through must be from 1970-01-01 to 9999-12-31")
+        boolean isThroughInRange() {
+            return through == null || BankPendingService.isMarkable(through);
+        }
+    }
 
     /**
      * @param currency and {@code total}: only when one account was asked for
