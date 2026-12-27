@@ -15,6 +15,7 @@ import 'package:budget_owl/features/household/presentation/household_screen.dart
 import 'package:budget_owl/features/import/presentation/import_screen.dart';
 import 'package:budget_owl/features/insights/presentation/insights_screen.dart';
 import 'package:budget_owl/features/more/presentation/about_screen.dart';
+import 'package:budget_owl/features/needs_you/presentation/needs_you_screen.dart';
 import 'package:budget_owl/features/planner/presentation/planner_screen.dart';
 import 'package:budget_owl/features/preferences/presentation/preferences_screen.dart';
 import 'package:budget_owl/features/transactions/presentation/transactions_screen.dart';
@@ -178,6 +179,15 @@ final List<Destination> moreEntries = [
     label: (l) => l.nav_devices,
     icon: Icons.devices_outlined,
     screen: (_) => const DevicesScreen(),
+  ),
+
+  // Needs you (ADR-0085): every question, bank or not, so it is listed without bank connections.
+  // The app bar's inbox opens it too, with `needsYouCountProvider` as its badge.
+  Destination(
+    path: '/more/needs-you',
+    label: (l) => l.needsYou_title,
+    icon: Icons.inbox_outlined,
+    screen: (_) => const NeedsYouScreen(),
   ),
 
   Destination(

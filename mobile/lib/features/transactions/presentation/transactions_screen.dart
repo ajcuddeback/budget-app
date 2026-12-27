@@ -71,13 +71,13 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
   @override
   void initState() {
     super.initState();
-    // Opened from a tag's count: start on that tag, rather than reading the whole ledger first.
-    final tagId = ref.read(ledgerTagFocusProvider);
-    if (tagId != null) _query = LedgerQuery(tagId: tagId);
+    // Opened on a filter (a tag's count, Needs you's "Sort them"): start on it, rather than
+    // reading the whole ledger first.
+    _query = ref.read(ledgerFilterFocusProvider) ?? _query;
     // Asked for before this screen was first built: shown once it is.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) unawaited(_focus(ref.read(ledgerFocusProvider)));
-      if (mounted) _focusTag(ref.read(ledgerTagFocusProvider));
+      if (mounted) _focusFilter(ref.read(ledgerFilterFocusProvider));
     });
   }
 
@@ -102,12 +102,12 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
     }
   }
 
-  /// Opens the ledger filtered to [tagId] alone, as the web's `/transactions?tagId=` does.
-  void _focusTag(String? tagId) {
-    if (tagId == null) return;
-    ref.read(ledgerTagFocusProvider.notifier).tagId = null;
+  /// Opens the ledger filtered by [filter] alone, as the web's `/transactions?tagId=` does.
+  void _focusFilter(LedgerQuery? filter) {
+    if (filter == null) return;
+    ref.read(ledgerFilterFocusProvider.notifier).filter = null;
     _search.clear();
-    _filter(LedgerQuery(tagId: tagId));
+    _filter(filter);
   }
 
   void _filter(LedgerQuery next) => setState(() {
@@ -259,7 +259,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
     final categories = categoriesSnapshot.data ?? const <Category>[];
     final open = accounts.where((a) => !a.archived).toList();
     ref.listen<String?>(ledgerFocusProvider, (_, next) => unawaited(_focus(next)));
-    ref.listen<String?>(ledgerTagFocusProvider, (_, next) => _focusTag(next));
+    ref.listen<LedgerQuery?>(ledgerFilterFocusProvider, (_, next) => _focusFilter(next));
     // A new transaction opens on the filtered account, else the one this person recorded
     // against last on this phone.
     ref.watch(lastAccountProvider);

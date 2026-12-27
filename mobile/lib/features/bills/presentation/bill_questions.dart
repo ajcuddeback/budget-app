@@ -3,7 +3,12 @@ import 'package:budget_owl/core/l10n/l10n.dart';
 import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/bills/data/statement_names.dart';
+import 'package:budget_owl/features/needs_you/data/answering.dart';
+import 'package:budget_owl/features/needs_you/domain/needs_you.dart';
+import 'package:budget_owl/features/needs_you/presentation/answer_note.dart';
+import 'package:budget_owl/shared/widgets/bo_icons.g.dart';
 import 'package:budget_owl/shared/widgets/inbox.dart';
+import 'package:budget_owl/shared/widgets/payee_avatar.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:budget_owl/shared/widgets/write_failure.dart';
@@ -27,11 +32,16 @@ import 'package:material_ui/material_ui.dart';
 /// A bank row that reads as a card payment for a card kept by hand asks "Was this a payment to
 /// {card}?" (#176, G11): Yes records it as Pay a card would, with the bank's row as the money that
 /// left; with several such cards, Yes shows them to choose from. No stops asking.
+///
+/// Under each item's answers, one line says what the primary tap moves (`needs_you.dart`).
 class BillQuestionsSection extends ConsumerStatefulWidget {
-  const BillQuestionsSection({this.gutter = true, super.key});
+  const BillQuestionsSection({this.gutter = true, this.shown, super.key});
 
   /// False inside the check-in's step, which already has its own gutters.
   final bool gutter;
+
+  /// How many of each kind to draw (Home's first three); every one when null.
+  final Shown? shown;
 
   @override
   ConsumerState<BillQuestionsSection> createState() => _BillQuestionsSectionState();
@@ -57,6 +67,8 @@ class _BillQuestionsSectionState extends ConsumerState<BillQuestionsSection> {
   String? _more;
 
   Future<void> _answer(BillAsk ask, AskChoice? choice, {bool? countExtra}) async {
+    final answering = ref.read(needsYouAnsweringProvider.notifier);
+    if (!answering.begin()) return;
     setState(() {
       _busy = ask.id;
       _error = null;
@@ -71,11 +83,14 @@ class _BillQuestionsSectionState extends ConsumerState<BillQuestionsSection> {
     } on AppError catch (error) {
       if (mounted) setState(() => _error = writeFailureText(context, ref, error));
     } finally {
+      answering.end();
       if (mounted) setState(() => _busy = null);
     }
   }
 
   Future<void> _answerCard(CardExtraAsk ask, {required bool count}) async {
+    final answering = ref.read(needsYouAnsweringProvider.notifier);
+    if (!answering.begin()) return;
     setState(() {
       _busy = ask.transferGroupId;
       _error = null;
@@ -85,6 +100,7 @@ class _BillQuestionsSectionState extends ConsumerState<BillQuestionsSection> {
     } on AppError catch (error) {
       if (mounted) setState(() => _error = writeFailureText(context, ref, error));
     } finally {
+      answering.end();
       if (mounted) setState(() => _busy = null);
     }
   }
@@ -92,6 +108,8 @@ class _BillQuestionsSectionState extends ConsumerState<BillQuestionsSection> {
   Future<void> _answerClaim(ClaimAsk ask, {required bool same}) async {
     final l = context.l10n;
     final due = context.date(ask.dueDate);
+    final answering = ref.read(needsYouAnsweringProvider.notifier);
+    if (!answering.begin()) return;
     setState(() {
       _busy = ask.occurrenceId;
       _error = null;
@@ -112,12 +130,15 @@ class _BillQuestionsSectionState extends ConsumerState<BillQuestionsSection> {
     } on AppError catch (error) {
       if (mounted) setState(() => _error = writeFailureText(context, ref, error));
     } finally {
+      answering.end();
       if (mounted) setState(() => _busy = null);
     }
   }
 
   Future<void> _answerHeld(HeldAsk ask, {required bool record}) async {
     final l = context.l10n;
+    final answering = ref.read(needsYouAnsweringProvider.notifier);
+    if (!answering.begin()) return;
     setState(() {
       _busy = ask.occurrenceId;
       _error = null;
@@ -147,6 +168,7 @@ class _BillQuestionsSectionState extends ConsumerState<BillQuestionsSection> {
     } on AppError catch (error) {
       if (mounted) setState(() => _error = writeFailureText(context, ref, error));
     } finally {
+      answering.end();
       if (mounted) setState(() => _busy = null);
     }
   }
@@ -154,6 +176,8 @@ class _BillQuestionsSectionState extends ConsumerState<BillQuestionsSection> {
   /// [cardId] is Yes, to that card; null is No.
   Future<void> _answerCardPayment(CardPaymentAsk ask, String? cardId) async {
     final l = context.l10n;
+    final answering = ref.read(needsYouAnsweringProvider.notifier);
+    if (!answering.begin()) return;
     setState(() {
       _busy = ask.transactionId;
       _error = null;
@@ -178,6 +202,7 @@ class _BillQuestionsSectionState extends ConsumerState<BillQuestionsSection> {
     } on AppError catch (error) {
       if (mounted) setState(() => _error = writeFailureText(context, ref, error));
     } finally {
+      answering.end();
       if (mounted) setState(() => _busy = null);
     }
   }
@@ -187,6 +212,8 @@ class _BillQuestionsSectionState extends ConsumerState<BillQuestionsSection> {
     final undo = _undo;
     if (undo == null) return;
     final l = context.l10n;
+    final answering = ref.read(needsYouAnsweringProvider.notifier);
+    if (!answering.begin()) return;
     setState(() {
       _busy = 'undo';
       _error = null;
@@ -203,6 +230,7 @@ class _BillQuestionsSectionState extends ConsumerState<BillQuestionsSection> {
     } on AppError catch (error) {
       if (mounted) setState(() => _error = writeFailureText(context, ref, error));
     } finally {
+      answering.end();
       if (mounted) setState(() => _busy = null);
     }
   }
@@ -224,6 +252,8 @@ class _BillQuestionsSectionState extends ConsumerState<BillQuestionsSection> {
     }
     final l = context.l10n;
     Widget gutter(Widget child) => widget.gutter ? Gutter(child: child) : child;
+    List<T> cut<T>(List<T> all, NeedsYouKind kind) =>
+        all.take(widget.shown?[kind] ?? all.length).toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: SpaceTokens.s2,
@@ -236,21 +266,23 @@ class _BillQuestionsSectionState extends ConsumerState<BillQuestionsSection> {
               action: _undo == null || !writer
                   ? null
                   : TextButton(
-                      onPressed: online && _busy == null ? _undoAnswer : null,
+                      onPressed: online && _busy == null && !ref.watch(needsYouAnsweringProvider)
+                          ? _undoAnswer
+                          : null,
                       child: Text(l.billMatch_review_undo),
                     ),
             ),
           ),
         if (_error != null) gutter(NoticeBanner(text: _error!, icon: Icons.error_outline)),
-        for (final ask in inbox.asks)
+        for (final ask in cut(inbox.asks, NeedsYouKind.billAsk))
           gutter(_item(context, ask, canAnswer: writer, online: online)),
-        for (final ask in inbox.cardExtras)
+        for (final ask in cut(inbox.cardExtras, NeedsYouKind.cardExtra))
           gutter(_cardItem(context, ask, canAnswer: writer, online: online)),
-        for (final ask in inbox.claimAsks)
+        for (final ask in cut(inbox.claimAsks, NeedsYouKind.claim))
           gutter(_claimItem(context, ask, canAnswer: writer, online: online)),
-        for (final ask in inbox.heldAsks)
+        for (final ask in cut(inbox.heldAsks, NeedsYouKind.held))
           gutter(_heldItem(context, ask, canAnswer: writer, online: online)),
-        for (final ask in inbox.cardPaymentAsks)
+        for (final ask in cut(inbox.cardPaymentAsks, NeedsYouKind.cardPayment))
           gutter(_cardPaymentItem(context, ask, canAnswer: writer, online: online)),
       ],
     );
@@ -264,9 +296,10 @@ class _BillQuestionsSectionState extends ConsumerState<BillQuestionsSection> {
     required bool online,
   }) {
     final l = context.l10n;
-    final enabled = online && _busy == null;
+    final enabled = online && _busy == null && !ref.watch(needsYouAnsweringProvider);
     return InboxItem(
       key: ValueKey(ask.occurrenceId),
+      leading: PayeeAvatar(name: ask.billName, size: AvatarSize.sm),
       title: l.billMatch_claim_title(
         context.money(ask.paymentAmount),
         context.date(ask.paymentDate),
@@ -278,6 +311,7 @@ class _BillQuestionsSectionState extends ConsumerState<BillQuestionsSection> {
         context.money(ask.rowAmount),
         context.date(ask.rowDate),
       ),
+      note: answerNoteText(context, ClaimNote(ask.debtName)),
       actions: canAnswer
           ? [
               InboxAction(
@@ -302,9 +336,10 @@ class _BillQuestionsSectionState extends ConsumerState<BillQuestionsSection> {
     required bool online,
   }) {
     final l = context.l10n;
-    final enabled = online && _busy == null;
+    final enabled = online && _busy == null && !ref.watch(needsYouAnsweringProvider);
     return InboxItem(
       key: ValueKey('held-${ask.occurrenceId}'),
+      leading: PayeeAvatar(name: ask.billName, size: AvatarSize.sm),
       title: l.billMatch_held_title(
         ask.billName,
         context.money(ask.rowAmount),
@@ -312,6 +347,7 @@ class _BillQuestionsSectionState extends ConsumerState<BillQuestionsSection> {
         ask.debtName,
       ),
       detail: l.billMatch_held_detail(ask.debtName),
+      note: answerNoteText(context, HeldNote(ask.debtName)),
       actions: canAnswer
           ? [
               InboxAction(
@@ -336,10 +372,11 @@ class _BillQuestionsSectionState extends ConsumerState<BillQuestionsSection> {
     required bool online,
   }) {
     final l = context.l10n;
-    final enabled = online && _busy == null;
+    final enabled = online && _busy == null && !ref.watch(needsYouAnsweringProvider);
     final one = ask.cards.length == 1 ? ask.cards.single : null;
     return InboxItem(
       key: ValueKey(ask.transactionId),
+      leading: PayeeAvatar(name: ask.payeeName, size: AvatarSize.sm),
       title: one == null
           ? l.billMatch_cardPayment_titleMany
           : l.billMatch_cardPayment_titleOne(one.name),
@@ -349,6 +386,7 @@ class _BillQuestionsSectionState extends ConsumerState<BillQuestionsSection> {
         ask.accountName,
         context.date(ask.date),
       ),
+      note: answerNoteText(context, cardPaymentNote(ask)),
       actions: canAnswer
           ? [
               InboxAction(
@@ -394,9 +432,10 @@ class _BillQuestionsSectionState extends ConsumerState<BillQuestionsSection> {
     required bool online,
   }) {
     final l = context.l10n;
-    final enabled = online && _busy == null;
+    final enabled = online && _busy == null && !ref.watch(needsYouAnsweringProvider);
     return InboxItem(
       key: ValueKey(ask.transferGroupId),
+      leading: PayeeAvatar(name: ask.cardName, icon: BoIcons.card, size: AvatarSize.sm),
       title: l.billMatch_ask_countExtra(
         context.money(ask.countExtra.amount),
         monthText(ask.countExtra.month, context.localeName),
@@ -407,6 +446,7 @@ class _BillQuestionsSectionState extends ConsumerState<BillQuestionsSection> {
         ask.fromAccountName,
         context.date(ask.date),
       ),
+      note: answerNoteText(context, const CardExtraNote()),
       actions: canAnswer
           ? [
               InboxAction(
@@ -427,19 +467,19 @@ class _BillQuestionsSectionState extends ConsumerState<BillQuestionsSection> {
   /// fits several bills, Mark paid opens the short list of them in place.
   Widget _item(BuildContext context, BillAsk ask, {required bool canAnswer, required bool online}) {
     final l = context.l10n;
-    final payable = [
-      for (final choice in ask.choices)
-        if (choice.dueDate != null) choice,
-    ];
-    final enabled = online && _busy == null;
-    if (_countsExtra(ask, payable)) {
+    final payable = payableChoices(ask);
+    final enabled = online && _busy == null && !ref.watch(needsYouAnsweringProvider);
+    final note = answerNoteText(context, billAskNote(ask));
+    if (countsExtra(ask)) {
       return InboxItem(
         key: ValueKey(ask.id),
+        leading: PayeeAvatar(name: ask.payeeName, size: AvatarSize.sm),
         title: l.billMatch_ask_countExtra(
           context.money(ask.countExtra!.amount),
           monthText(ask.countExtra!.month, context.localeName),
         ),
         detail: _countExtraDetail(context, ask),
+        note: note,
         actions: canAnswer
             ? [
                 InboxAction(
@@ -474,8 +514,10 @@ class _BillQuestionsSectionState extends ConsumerState<BillQuestionsSection> {
     }
     return InboxItem(
       key: ValueKey(ask.id),
+      leading: PayeeAvatar(name: ask.payeeName, size: AvatarSize.sm),
       title: _title(context, ask),
       detail: _detail(context, ask),
+      note: note,
       actions: canAnswer
           ? [
               if (payable.isNotEmpty)
@@ -509,10 +551,6 @@ class _BillQuestionsSectionState extends ConsumerState<BillQuestionsSection> {
           : null,
     );
   }
-
-  /// "Count the extra?" is asked only with one bill and a date to mark it paid on.
-  static bool _countsExtra(BillAsk ask, List<AskChoice> payable) =>
-      ask.countExtra != null && ask.reason == AskReason.outOfRange && payable.length == 1;
 
   String _countExtraDetail(BuildContext context, BillAsk ask) {
     final l = context.l10n;

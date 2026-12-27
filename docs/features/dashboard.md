@@ -393,4 +393,13 @@ and *see-whats-left-this-month* are recaptured.
   the three reads say done.
 - **Next bank check.** The server does not send `nextSyncAt` yet; the footer shows only the last
   check until it does (the field is read when present).
+- **Phone, as built.** `lib/features/home/`. Same cards and order: hero (`HeroCard`), set-up line,
+  check-in line, matched line, *Needs you* cut to three with *See all* (`/more/needs-you`), Coming up
+  (bills and paychecks, overdue first, five at most; a failed paycheck read leaves the bills),
+  Envelopes (four small jars, two by two), Spending by category, Goals and debt, Accounts (with its
+  bank or by-hand chip, and net worth once there is an asset). Home's sparkline is gone, as on the
+  web. First run replaces the cards with the welcome and three steps; a `VIEWER` gets the
+  being-set-up line and no buttons. Any write re-reads every live read, so balances, envelopes and
+  spending follow *It's paid* and Undo. The app bar's inbox icon is the shell's: it reads
+  `needsYouCountProvider`.
 

@@ -1264,4 +1264,16 @@ with every kind and empty; Banks. User guide: *answer-bank-questions*, *sync-you
 - **Uncategorised** is one line with a count; *Sort them* opens Transactions filtered to them.
 - **Next bank check** shows once the server sends `nextSyncAt`; until then the footer shows the
   last check only. `GET /api/needs-you/summary` is not built: the client composes the count.
+- **Phone, as built.** *Needs you* is `lib/features/needs_you/`, a More entry at `/more/needs-you`;
+  the shell reads the count from `needsYouCountProvider` (sign-out empties every read, so it drops
+  to zero). Home's card is the same `NeedsYouList` with `limit: 3`. The existing bill, *Same one?*
+  and pair sections are reused with a per-kind cut, so their answers send the bodies they always
+  sent; `NeedsYouAnswering` holds one answer at a time across every kind and re-reads every read
+  when it lands. *It's paid* sends `PUT /api/bills/{id}/occurrences/{date}` with `status`, `today`,
+  `paidFromAccountId` and `requireTransaction` (never `recordDebtPayment`); its Undo is
+  `GET /api/bills/{id}?period=` then the `DELETE` only while the occurrence is still `PAID` with the
+  same transaction and account. *Add as a bill* opens the bill sheet filled in directly. *Remove
+  the bank's copy* (an after-the-fact row, which deletes a ledger row) keeps its warning dialog;
+  plain *Skip for good* asks in place. The footer reads `nextCheckAt`, which the server already
+  sends on each connection. The Bank connections screen still lists its own questions.
 

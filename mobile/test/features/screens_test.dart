@@ -109,7 +109,7 @@ void main() {
     await tapVisible(tester, find.widgetWithText(FilledButton, 'Create account'));
 
     expect(server.served, contains('POST /api/setup/first-user'));
-    expect(find.text('No accounts yet'), findsOneWidget);
+    expect(find.textContaining('Welcome, '), findsOneWidget);
     await openTab(tester, 'Transactions');
     expect(
       find.text('A transaction has to go somewhere, so add an account first.'),
@@ -272,7 +272,8 @@ void main() {
 
       await tapText(tester, 'Needs a category');
 
-      expect(server.served.last, contains('uncategorised=true'));
+      // Needs you's count may have read the same page already: it is one cached read.
+      expect(server.served, contains(contains('uncategorised=true')));
       expect(find.text('Metro Power'), findsNothing);
       expect(find.text('Greenfield Market'), findsOneWidget);
     });
