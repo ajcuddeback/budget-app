@@ -228,8 +228,14 @@ test.describe('net worth history, other states', () => {
     expect(await ui.a11y('net worth below zero')).toBe(0);
     await ui.noOverflow();
 
+    // Home has no chart since phase 2: Accounts' last line carries the figure and opens this page.
     await page.goto('/home');
-    await expect(page.getByRole('img', { name: /^Net worth over the past year: / })).toBeVisible();
+    const worth = page
+      .getByRole('region', { name: 'Accounts', exact: true })
+      .getByRole('link', { name: /^Net worth/ });
+    await expect(worth).toHaveAttribute('href', '/net-worth');
+    await expect(page.getByRole('img', { name: /^Net worth over the past year: / })).toHaveCount(0);
+    await worth.scrollIntoViewIfNeeded();
     await ui.shot('home-net-worth-below-zero');
     ui.noErrors();
   });
@@ -255,9 +261,13 @@ test.describe('net worth history, other states', () => {
     await expect(page.getByRole('heading', { name: 'Net worth over time' })).toHaveCount(0);
     await expect(page.getByRole('alert')).toHaveCount(0);
 
+    // Net worth itself still reads, so Home's Accounts card keeps its last line.
     await page.goto('/home');
-    await expect(page.getByRole('heading', { name: 'Net worth' })).toBeVisible();
-    await expect(page.getByRole('img', { name: /^Net worth over the past year: / })).toHaveCount(0);
+    await expect(
+      page
+        .getByRole('region', { name: 'Accounts', exact: true })
+        .getByRole('link', { name: /^Net worth/ }),
+    ).toBeVisible();
     await ui.shot('home-net-worth-no-history');
     // No ui.noErrors(): the browser itself logs the 404 this test provokes on purpose.
   });
