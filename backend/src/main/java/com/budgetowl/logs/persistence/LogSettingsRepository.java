@@ -12,7 +12,7 @@ import org.springframework.stereotype.Repository;
 
 /**
  * Retention ({@code log_settings}, one row) and the levels the administrator set ({@code
- * log_levels}), V100. Plain JDBC with bound parameters, like {@link AppLogRepository}.
+ * log_levels}), V98. Plain JDBC with bound parameters, like {@link AppLogRepository}.
  */
 @Repository
 public class LogSettingsRepository {

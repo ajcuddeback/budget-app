@@ -3,9 +3,11 @@ package com.budgetowl.api;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.budgetowl.admin.service.AdministratorAccess;
+import com.budgetowl.common.AuditLog;
 import com.budgetowl.config.LogsProperties;
 import com.budgetowl.logs.domain.LevelScope;
 import com.budgetowl.logs.domain.Severity;
+import com.budgetowl.logs.persistence.AdminAuditRepository;
 import com.budgetowl.logs.persistence.AppLogRepository;
 import com.budgetowl.logs.persistence.LogSettingsRepository;
 import com.budgetowl.logs.service.LogLevelControl;
@@ -42,6 +44,7 @@ class LogLevelExpiryIT extends ApiTestBase {
     @Autowired private AdministratorAccess administrator;
     @Autowired private LogSettingsRepository settings;
     @Autowired private AppLogRepository logs;
+    @Autowired private AdminAuditRepository audit;
     @Autowired private LogsProperties properties;
     @Autowired private ObjectProvider<LogCaptureInstaller> capture;
     @Autowired private LogSettingsService live;
@@ -106,7 +109,7 @@ class LogLevelExpiryIT extends ApiTestBase {
     @Test
     void a_level_still_running_is_put_back_after_a_restart() {
         restart().setLevel(admin, LevelScope.BANK_SYNC, Severity.DEBUG, 4);
-        restart().setLevel(admin, LevelScope.DEBT, Severity.WARN, null);
+        restart().setLevel(admin, LevelScope.DEBT, Severity.TRACE, 4);
         // What a crashed process leaves behind: the loggers back at their configured levels.
         liveControl.apply(java.util.Map.of());
         assertThat(debugOn()).isFalse();
@@ -115,8 +118,8 @@ class LogLevelExpiryIT extends ApiTestBase {
         restart().reconcile();
 
         assertThat(debugOn()).isTrue();
-        assertThat(LoggerFactory.getLogger("com.budgetowl.debt.service.X").isInfoEnabled())
-                .isFalse();
+        assertThat(LoggerFactory.getLogger("com.budgetowl.debt.service.X").isTraceEnabled())
+                .isTrue();
     }
 
     @Test
@@ -155,17 +158,51 @@ class LogLevelExpiryIT extends ApiTestBase {
     void the_app_level_raises_every_area_and_an_area_can_still_be_quieter() {
         LogSettingsService service = restart();
 
-        service.setLevel(admin, LevelScope.APP, Severity.DEBUG, 1);
-        service.setLevel(admin, LevelScope.IMPORTS, Severity.ERROR, null);
+        service.setLevel(admin, LevelScope.APP, Severity.TRACE, 1);
+        service.setLevel(admin, LevelScope.IMPORTS, Severity.DEBUG, 1);
 
-        assertThat(debugOn()).isTrue();
-        assertThat(LoggerFactory.getLogger("com.budgetowl.imports.service.X").isWarnEnabled())
+        assertThat(LoggerFactory.getLogger(BANK_LOGGER).isTraceEnabled()).isTrue();
+        assertThat(LoggerFactory.getLogger("com.budgetowl.imports.service.X").isTraceEnabled())
                 .isFalse();
+        assertThat(LoggerFactory.getLogger("com.budgetowl.imports.service.X").isDebugEnabled())
+                .isTrue();
         // Raising the whole app never reaches a library's logger.
         assertThat(LoggerFactory.getLogger("org.apache.hc.client5.http.wire").isDebugEnabled())
                 .isFalse();
         assertThat(LoggerFactory.getLogger("org.springframework.security").isDebugEnabled())
                 .isFalse();
+    }
+
+    @Test
+    void the_audit_trail_stays_at_info_whatever_the_app_is_raised_to_and_after_it_ends() {
+        LogSettingsService service = restart();
+
+        service.setLevel(admin, LevelScope.APP, Severity.TRACE, 1);
+
+        assertThat(LoggerFactory.getLogger("com.budgetowl.debt.service.X").isTraceEnabled())
+                .isTrue();
+        assertThat(AuditLog.LOG.isDebugEnabled()).isFalse();
+        assertThat(AuditLog.LOG.isInfoEnabled()).isTrue();
+
+        clock.advance(Duration.ofHours(2));
+        service.reconcile();
+
+        assertThat(AuditLog.LOG.isInfoEnabled()).isTrue();
+        assertThat(AuditLog.LOG.isDebugEnabled()).isFalse();
+    }
+
+    @Test
+    void a_level_quieter_than_info_is_refused_and_nothing_is_stored() {
+        LogSettingsService service = restart();
+
+        for (Severity quiet : new Severity[] {Severity.WARN, Severity.ERROR}) {
+            org.assertj.core.api.Assertions.assertThatThrownBy(
+                            () -> service.setLevel(admin, LevelScope.APP, quiet, null))
+                    .isInstanceOf(com.budgetowl.common.InvalidRequestException.class);
+        }
+
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM log_levels", Long.class)).isZero();
+        assertThat(LoggerFactory.getLogger(BANK_LOGGER).isInfoEnabled()).isTrue();
     }
 
     private boolean debugOn() {
@@ -177,7 +214,7 @@ class LogLevelExpiryIT extends ApiTestBase {
         LogLevelControl control =
                 new LogLevelControl(LoggingSystem.get(getClass().getClassLoader()));
         return new LogSettingsService(
-                administrator, settings, logs, control, properties, capture, clock);
+                administrator, settings, logs, audit, control, properties, capture, clock);
     }
 
     private static final class MovableClock extends Clock {

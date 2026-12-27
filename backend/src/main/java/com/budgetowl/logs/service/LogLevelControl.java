@@ -1,5 +1,6 @@
 package com.budgetowl.logs.service;
 
+import com.budgetowl.common.AuditLog;
 import com.budgetowl.logs.domain.LevelScope;
 import com.budgetowl.logs.domain.Severity;
 import java.util.EnumMap;
@@ -44,6 +45,8 @@ public class LogLevelControl {
                     "jdk.event.security",
                     "sun.net.www.protocol.http",
                     "jdk.internal.httpclient",
+                    // The audit trail: the person it records never sets what it keeps.
+                    AuditLog.NAME,
                     LoggingSystem.ROOT_LOGGER_NAME);
 
     private final LoggingSystem logging;
@@ -77,6 +80,11 @@ public class LogLevelControl {
     /**
      * Sets every scope to its level: the stored ones as given, the rest back to start-up. Applied
      * {@link LevelScope#APP} first, so an area's own level then wins for its packages.
+     *
+     * <p><b>Never quieter than Info.</b> Only Debug and Trace are applied; anything else puts the
+     * scope back to start-up, whatever asked. The API refuses Warn and Error and the database
+     * cannot store them (V98); this is the last of the three, so no row and no caller can silence
+     * what a scope logs at Info.
      */
     public void apply(Map<LevelScope, Severity> levels) {
         Map<LevelScope, Severity> ordered = new EnumMap<>(LevelScope.class);
@@ -84,7 +92,11 @@ public class LogLevelControl {
         for (LevelScope scope : LevelScope.values()) {
             Severity level = ordered.get(scope);
             for (String logger : scope.loggers()) {
-                set(logger, level == null ? configured.get(logger) : toSpring(level));
+                set(
+                        logger,
+                        level == null || !level.expires()
+                                ? configured.get(logger)
+                                : toSpring(level));
             }
         }
     }
@@ -115,13 +127,8 @@ public class LogLevelControl {
         logging.setLogLevel(loggerName, level);
     }
 
+    /** Debug or Trace; {@link #apply} never asks for a quieter one. */
     private static LogLevel toSpring(Severity level) {
-        return switch (level) {
-            case ERROR -> LogLevel.ERROR;
-            case WARN -> LogLevel.WARN;
-            case INFO -> LogLevel.INFO;
-            case DEBUG -> LogLevel.DEBUG;
-            case TRACE -> LogLevel.TRACE;
-        };
+        return level == Severity.TRACE ? LogLevel.TRACE : LogLevel.DEBUG;
     }
 }

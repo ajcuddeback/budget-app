@@ -2,7 +2,10 @@ package com.budgetowl.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.core.read.ListAppender;
 import com.budgetowl.common.web.CorrelationIdFilter;
+import com.budgetowl.logs.service.LogExportGate;
 import com.budgetowl.logs.service.capture.LogCaptureInstaller;
 import java.sql.Timestamp;
 import java.time.Duration;
@@ -29,6 +32,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 class LogsIT extends ApiTestBase {
 
     @Autowired private LogCaptureInstaller capture;
+    @Autowired private LogExportGate exports;
 
     private final Instant now = Instant.now().truncatedTo(ChronoUnit.MICROS);
 
@@ -36,7 +40,7 @@ class LogsIT extends ApiTestBase {
     void emptyTheLog() {
         // This context's capture, whichever context attached one last (the suite caches several).
         capture.install();
-        jdbc.execute("TRUNCATE app_logs");
+        jdbc.execute("TRUNCATE app_logs, admin_audit_events");
         jdbc.update("DELETE FROM log_levels");
         jdbc.update("UPDATE log_settings SET retention_days = 14, version = 0 WHERE id = 1");
     }
@@ -108,7 +112,9 @@ class LogsIT extends ApiTestBase {
         assertThat(adminPhone.get("/api/admin/logs").status()).isEqualTo(200);
         assertThat(
                         adminPhone
-                                .put("/api/admin/logs/levels/IMPORTS", "{\"level\":\"WARN\"}")
+                                .put(
+                                        "/api/admin/logs/levels/IMPORTS",
+                                        "{\"level\":\"DEBUG\",\"durationHours\":1}")
                                 .status())
                 .isEqualTo(200);
     }
@@ -421,13 +427,10 @@ class LogsIT extends ApiTestBase {
     }
 
     @Test
-    void a_debug_level_without_a_duration_lasts_24_hours_and_a_quiet_one_never_ends() {
+    void a_debug_level_without_a_duration_lasts_24_hours() {
         Household household = seedHousehold();
 
         household.owner().put("/api/admin/logs/levels/APP", "{\"level\":\"DEBUG\"}");
-        household
-                .owner()
-                .put("/api/admin/logs/levels/IMPORTS", "{\"level\":\"WARN\",\"durationHours\":2}");
 
         Timestamp app =
                 jdbc.queryForObject(
@@ -435,11 +438,6 @@ class LogsIT extends ApiTestBase {
         assertThat(Duration.between(now, app.toInstant()))
                 .isBetween(
                         Duration.ofHours(24).minusMinutes(1), Duration.ofHours(24).plusMinutes(1));
-        assertThat(
-                        jdbc.queryForObject(
-                                "SELECT expires_at FROM log_levels WHERE area = 'IMPORTS'",
-                                Timestamp.class))
-                .isNull();
     }
 
     @ParameterizedTest
@@ -452,6 +450,8 @@ class LogsIT extends ApiTestBase {
                 "BANK_SYNC|{\"level\":\"DEBUG\",\"durationHours\":0}",
                 "BANK_SYNC|{\"level\":\"DEBUG\",\"durationHours\":73}",
                 "BANK_SYNC|{}",
+                "BANK_SYNC|{\"level\":\"WARN\"}",
+                "APP|{\"level\":\"ERROR\"}",
                 "BANK_SYNC|{\"level\":\"DEBUG\",\"logger\":\"org.hibernate.SQL\"}"
             })
     void a_level_out_of_bounds_is_refused(String areaAndBody) {
@@ -529,7 +529,9 @@ class LogsIT extends ApiTestBase {
     void a_changed_level_and_retention_are_in_the_log_with_who_changed_them() {
         Household household = seedHousehold();
 
-        household.owner().put("/api/admin/logs/levels/DEBT", "{\"level\":\"WARN\"}");
+        household
+                .owner()
+                .put("/api/admin/logs/levels/DEBT", "{\"level\":\"DEBUG\",\"durationHours\":1}");
         household.owner().patch("/api/admin/logs/settings", "{\"retentionDays\":21,\"version\":0}");
 
         ApiResponse level = awaitLine(household.owner(), "log%20level%20changed");
@@ -537,7 +539,9 @@ class LogsIT extends ApiTestBase {
         String adminId =
                 jdbc.queryForObject(
                         "SELECT id::text FROM users WHERE email = ?", String.class, OWNER_EMAIL);
-        assertThat(level.body()).contains("byUserId=" + adminId, "area=DEBT", "level=WARN");
+        assertThat(level.body())
+                .contains("byUserId=" + adminId, "area=DEBT", "level=DEBUG")
+                .contains("\"logger\":\"com.budgetowl.audit\"");
         assertThat(retention.body()).contains("byUserId=" + adminId, "retentionDays=21");
     }
 
@@ -569,6 +573,210 @@ class LogsIT extends ApiTestBase {
         assertThat(response.stringField("correlationId")).isNotEqualTo("chosen-by-caller");
         assertThat(response.header(CorrelationIdFilter.HEADER).orElseThrow())
                 .isNotEqualTo("chosen-by-caller");
+    }
+
+    // ------------------------------------------------- the security review (ADR-0090)
+
+    @ParameterizedTest
+    @ValueSource(strings = {"WARN", "ERROR"})
+    void a_level_quieter_than_info_is_refused_naming_the_field(String level) {
+        Household household = seedHousehold();
+
+        ApiResponse app =
+                household
+                        .owner()
+                        .put("/api/admin/logs/levels/APP", "{\"level\":\"" + level + "\"}");
+        ApiResponse auth =
+                household
+                        .owner()
+                        .put(
+                                "/api/admin/logs/levels/AUTH",
+                                "{\"level\":\"" + level + "\",\"durationHours\":1}");
+
+        assertThat(app.status()).as(app.body()).isEqualTo(400);
+        assertThat(app.stringField("code")).isEqualTo("validation-failed");
+        assertThat(app.body()).contains("level");
+        assertThat(auth.status()).isEqualTo(400);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM log_levels", Long.class)).isZero();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM admin_audit_events", Long.class))
+                .isZero();
+        assertThat(LoggerFactory.getLogger("com.budgetowl.auth.service.X").isInfoEnabled())
+                .isTrue();
+    }
+
+    @Test
+    void each_change_and_download_is_kept_apart_and_listed_as_a_change_to_logging() {
+        Household household = seedHousehold();
+        String adminId = userIdOf(OWNER_EMAIL).toString();
+
+        household
+                .owner()
+                .put(
+                        "/api/admin/logs/levels/BANK_SYNC",
+                        "{\"level\":\"DEBUG\",\"durationHours\":1}");
+        household.owner().patch("/api/admin/logs/settings", "{\"retentionDays\":30,\"version\":0}");
+        household.owner().get("/api/admin/logs/export?format=JSON&q=nothing-matches-this");
+
+        List<java.util.Map<String, Object>> rows =
+                jdbc.queryForList(
+                        "SELECT actor_user_id::text AS actor, action, detail::text AS detail"
+                                + " FROM admin_audit_events ORDER BY occurred_at");
+        assertThat(rows)
+                .extracting(row -> row.get("action"))
+                .containsExactly("LOG_LEVEL_CHANGED", "LOG_RETENTION_CHANGED", "LOGS_DOWNLOADED");
+        assertThat(rows).allSatisfy(row -> assertThat(row.get("actor")).isEqualTo(adminId));
+        assertThat(rows.get(0).get("detail").toString())
+                .contains("\"area\": \"BANK_SYNC\"", "\"level\": \"DEBUG\"", "expiresAt");
+        assertThat(rows.get(1).get("detail").toString()).contains("\"retentionDays\": 30");
+        // The size and the format, never the search term.
+        assertThat(rows.get(2).get("detail").toString())
+                .contains("\"format\": \"JSON\"", "\"rows\": 0")
+                .doesNotContain("nothing-matches-this");
+
+        ApiResponse settings = household.owner().get("/api/admin/logs/settings");
+        assertThat(settings.body())
+                .contains(
+                        "\"action\":\"LOGS_DOWNLOADED\"",
+                        "\"action\":\"LOG_RETENTION_CHANGED\"",
+                        "\"action\":\"LOG_LEVEL_CHANGED\"",
+                        "\"byYou\":true",
+                        "\"actorName\":\"Ada\"",
+                        "\"retentionDays\":30",
+                        "\"format\":\"JSON\"")
+                .doesNotContain("nothing-matches-this");
+        assertThat(settings.body().indexOf("LOGS_DOWNLOADED"))
+                .as("newest first")
+                .isLessThan(settings.body().indexOf("LOG_LEVEL_CHANGED"));
+    }
+
+    @Test
+    void a_download_is_on_the_audit_trail_with_its_size_and_never_its_filters() {
+        Household household = seedHousehold();
+        row(now.minusSeconds(5), "INFO", "OTHER", "something to download", null);
+
+        household.owner().get("/api/admin/logs/export?q=something");
+
+        ApiResponse line = awaitLine(household.owner(), "logs%20downloaded");
+        assertThat(line.body())
+                .contains("\"logger\":\"com.budgetowl.audit\"", "format=TEXT", "rows=1")
+                .doesNotContain("q=something");
+    }
+
+    @Test
+    void a_second_download_while_one_runs_is_refused_and_the_next_is_let_in() {
+        Household household = seedHousehold();
+        LogExportGate.Pass running = exports.tryEnter().orElseThrow();
+        ApiResponse refused;
+        try {
+            refused = household.owner().get("/api/admin/logs/export");
+        } finally {
+            running.close();
+        }
+        ApiResponse after = household.owner().get("/api/admin/logs/export");
+
+        assertThat(refused.status()).isEqualTo(409);
+        assertThat(refused.stringField("code")).isEqualTo("log-export-busy");
+        assertThat(after.status()).isEqualTo(200);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM admin_audit_events", Long.class))
+                .as("only the download that ran is recorded")
+                .isOne();
+    }
+
+    @Test
+    void a_phone_downloads_the_log_streamed_whole_as_text_and_as_json() {
+        seedHousehold();
+        ApiClient adminPhone = mobile(OWNER_EMAIL, OWNER_SECRET, "Ada's phone");
+        for (int i = 0; i < 300; i++) {
+            row(now.minusSeconds(400 - i), "INFO", "OTHER", "streamed line " + i, null);
+        }
+
+        ApiResponse text = adminPhone.get("/api/admin/logs/export?q=streamed");
+        ApiResponse json = adminPhone.get("/api/admin/logs/export?q=streamed&format=JSON");
+
+        assertThat(text.status()).isEqualTo(200);
+        assertThat(text.body().lines()).hasSize(300);
+        assertThat(text.body()).startsWith(text.body().lines().findFirst().orElseThrow());
+        assertThat(text.body().lines().findFirst().orElseThrow()).endsWith("streamed line 299");
+        assertThat(text.body()).endsWith("streamed line 0\n");
+        assertThat(json.status()).isEqualTo(200);
+        assertThat(json.body()).startsWith("[{").endsWith("}]");
+        assertThat(json.body().split("\"message\":\"streamed line ", -1)).hasSize(301);
+    }
+
+    @Test
+    void a_message_that_reads_like_another_entry_cannot_forge_one_in_the_download() {
+        Household household = seedHousehold();
+        UUID id =
+                row(
+                        now.minusSeconds(5),
+                        "INFO",
+                        "OTHER",
+                        "fine\n2026-12-27T09:00:00Z ERROR [AUTH] com.budgetowl.X (main) - forged",
+                        null);
+        jdbc.update(
+                "UPDATE app_logs SET exception = ? WHERE id = ?",
+                "java.lang.IllegalStateException: bad\n2026-12-27T09:00:00Z WARN  [AUTH] x - forged",
+                id);
+
+        ApiResponse text = household.owner().get("/api/admin/logs/export?q=fine");
+
+        List<String> lines = text.body().lines().toList();
+        assertThat(lines).hasSize(3);
+        assertThat(lines.get(0)).contains("fine\\n2026-12-27T09:00:00Z ERROR [AUTH]");
+        assertThat(lines.subList(1, 3)).allSatisfy(line -> assertThat(line).startsWith("\t| "));
+    }
+
+    @Test
+    void with_the_root_logger_at_trace_no_sql_and_no_bound_value_is_stored() {
+        seedHousehold();
+        String marker = "probe-" + UUID.randomUUID().toString().substring(0, 8);
+        ch.qos.logback.classic.Logger root =
+                (ch.qos.logback.classic.Logger)
+                        LoggerFactory.getLogger(org.slf4j.Logger.ROOT_LOGGER_NAME);
+        ch.qos.logback.classic.Level before = root.getLevel();
+        ListAppender<ILoggingEvent> produced = new ListAppender<>();
+        produced.list = new java.util.concurrent.CopyOnWriteArrayList<>();
+        produced.start();
+        root.addAppender(produced);
+        try {
+            root.setLevel(ch.qos.logback.classic.Level.TRACE);
+            // A sign-in reads the credential by email through Hibernate: SQL with a bound value.
+            signIn(OWNER_EMAIL, OWNER_SECRET);
+        } finally {
+            root.setLevel(before);
+            root.detachAppender(produced);
+        }
+        LoggerFactory.getLogger("com.budgetowl.logs.LogsItProbe").info("{} after", marker);
+        ApiClient admin = signIn(OWNER_EMAIL, OWNER_SECRET);
+        awaitLine(admin, marker);
+
+        // Not vacuous: at TRACE, Hibernate did write its SQL and its bound values.
+        assertThat(produced.list)
+                .extracting(ILoggingEvent::getLoggerName)
+                .anyMatch(name -> name.startsWith("org.hibernate.SQL"))
+                .anyMatch(name -> name.startsWith("org.hibernate.orm.jdbc.bind"));
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT count(*) FROM app_logs WHERE logger LIKE 'org.hibernate.SQL%'"
+                                        + " OR logger LIKE 'org.hibernate.orm.jdbc.bind%'"
+                                        + " OR logger LIKE 'org.hibernate.type%'"
+                                        + " OR message LIKE '%binding parameter%'"
+                                        + " OR message ILIKE 'select %'"
+                                        + " OR message LIKE '%<- [%'",
+                                Long.class))
+                .isZero();
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT count(*) FROM app_logs WHERE level IN ('DEBUG', 'TRACE')"
+                                        + " AND logger NOT LIKE 'com.budgetowl.%'",
+                                Long.class))
+                .isZero();
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT count(*) FROM app_logs WHERE message LIKE ?",
+                                Long.class,
+                                "%" + OWNER_EMAIL + "%"))
+                .isZero();
     }
 
     // ---------------------------------------------------------------------------- internals

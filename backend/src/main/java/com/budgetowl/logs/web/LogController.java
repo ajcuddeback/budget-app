@@ -1,13 +1,16 @@
 package com.budgetowl.logs.web;
 
 import com.budgetowl.auth.service.TransportAuthentication;
+import com.budgetowl.common.ConflictException;
 import com.budgetowl.common.ErrorCode;
 import com.budgetowl.common.InvalidRequestException;
 import com.budgetowl.logs.domain.LevelScope;
 import com.budgetowl.logs.domain.LogArea;
+import com.budgetowl.logs.domain.LogExportFormat;
 import com.budgetowl.logs.domain.LogFilter;
 import com.budgetowl.logs.domain.LogRow;
 import com.budgetowl.logs.domain.Severity;
+import com.budgetowl.logs.service.LogExportGate;
 import com.budgetowl.logs.service.LogSettingsService;
 import com.budgetowl.logs.service.LogViewService;
 import com.budgetowl.logs.service.LogViewService.LogExport;
@@ -19,6 +22,10 @@ import com.budgetowl.logs.web.LogResponses.LogSettingsResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import java.io.BufferedOutputStream;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Duration;
@@ -27,8 +34,6 @@ import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.Map;
 import java.util.UUID;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.http.CacheControl;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
@@ -42,6 +47,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 import tools.jackson.databind.ObjectMapper;
 
 /**
@@ -68,23 +74,21 @@ public class LogController {
     private static final DateTimeFormatter FILE_DATE =
             DateTimeFormatter.ofPattern("yyyy-MM-dd").withZone(ZoneOffset.UTC);
 
-    private static final Logger log = LoggerFactory.getLogger(LogController.class);
-
-    /** The two shapes a download comes in. */
-    enum ExportFormat {
-        TEXT,
-        JSON
-    }
-
     private final LogViewService view;
     private final LogSettingsService settings;
+    private final LogExportGate exports;
     private final ObjectMapper json;
     private final Clock clock;
 
     public LogController(
-            LogViewService view, LogSettingsService settings, ObjectMapper json, Clock clock) {
+            LogViewService view,
+            LogSettingsService settings,
+            LogExportGate exports,
+            ObjectMapper json,
+            Clock clock) {
         this.view = view;
         this.settings = settings;
+        this.exports = exports;
         this.json = json;
         this.clock = clock;
     }
@@ -105,9 +109,14 @@ public class LogController {
                 view.search(caller.userId(), filter, page, size), filter.from(), filter.to());
     }
 
-    /** The filtered set as a file, newest first, at most {@value LogViewService#MAXIMUM_EXPORT}. */
+    /**
+     * The filtered set as a file, newest first, at most {@value LogViewService#MAXIMUM_EXPORT}
+     * rows, <b>streamed</b>: written as the database returns the rows, never held whole. One at a
+     * time per instance; a second is {@code 409 log-export-busy}. Recorded before the first byte
+     * (who, the format and the size; never the filters).
+     */
     @GetMapping("/export")
-    ResponseEntity<byte[]> export(
+    ResponseEntity<StreamingResponseBody> export(
             TransportAuthentication caller,
             @RequestParam(required = false) Instant from,
             @RequestParam(required = false) Instant to,
@@ -115,33 +124,36 @@ public class LogController {
             @RequestParam(required = false) LogArea area,
             @RequestParam(required = false) @Size(min = 1, max = LogFilter.MAXIMUM_TEXT) String q,
             @RequestParam(required = false) @Pattern(regexp = CORRELATION_ID) String correlationId,
-            @RequestParam(defaultValue = "TEXT") ExportFormat format) {
+            @RequestParam(defaultValue = "TEXT") LogExportFormat format) {
         LogFilter filter = filter(from, to, level, area, q, correlationId);
-        LogExport export = view.export(caller.userId(), filter);
-        // The fact of a download and its size, never its filters: a search term is the
-        // administrator's own text.
-        log.info(
-                "logs downloaded byUserId={} format={} rows={} truncated={}",
-                caller.userId(),
-                format,
-                export.rows().size(),
-                export.truncated());
-        String date = FILE_DATE.format(clock.instant());
-        // byte[], not String: Spring MVC logs a String body it writes at DEBUG.
-        byte[] body;
-        MediaType type;
-        String filename;
-        if (format == ExportFormat.JSON) {
-            body =
-                    json.writeValueAsBytes(
-                            export.rows().stream().map(LogEntryResponse::of).toList());
-            type = MediaType.APPLICATION_JSON;
-            filename = "budget-owl-logs-" + date + ".json";
-        } else {
-            body = LogText.of(export.rows()).getBytes(StandardCharsets.UTF_8);
-            type = new MediaType(MediaType.TEXT_PLAIN, StandardCharsets.UTF_8);
-            filename = "budget-owl-logs-" + date + ".txt";
+        LogExportGate.Pass pass =
+                exports.tryEnter()
+                        .orElseThrow(
+                                () ->
+                                        new ConflictException(
+                                                ErrorCode.LOG_EXPORT_BUSY,
+                                                "a download of the logs is already running"));
+        LogExport export;
+        try {
+            export = view.beginExport(caller.userId(), filter, format);
+        } catch (RuntimeException refused) {
+            pass.close();
+            throw refused;
         }
+        UUID actorId = caller.userId();
+        String date = FILE_DATE.format(clock.instant());
+        boolean asJson = format == LogExportFormat.JSON;
+        StreamingResponseBody body =
+                out -> {
+                    try (pass) {
+                        write(actorId, filter, asJson, out);
+                    }
+                };
+        MediaType type =
+                asJson
+                        ? MediaType.APPLICATION_JSON
+                        : new MediaType(MediaType.TEXT_PLAIN, StandardCharsets.UTF_8);
+        String filename = "budget-owl-logs-" + date + (asJson ? ".json" : ".txt");
         return ResponseEntity.ok()
                 .contentType(type)
                 .cacheControl(CacheControl.noStore())
@@ -152,16 +164,53 @@ public class LogController {
                 .body(body);
     }
 
+    /** The rows, one text line (and its exception lines) or one JSON element each, as they come. */
+    private void write(UUID actorId, LogFilter filter, boolean asJson, OutputStream raw)
+            throws IOException {
+        OutputStream out = new BufferedOutputStream(raw, 16 * 1024);
+        if (asJson) {
+            out.write('[');
+        }
+        boolean[] first = {true};
+        try {
+            view.streamExport(
+                    actorId,
+                    filter,
+                    row -> {
+                        try {
+                            if (asJson) {
+                                if (!first[0]) {
+                                    out.write(',');
+                                }
+                                out.write(json.writeValueAsBytes(LogEntryResponse.of(row)));
+                            } else {
+                                out.write(LogText.of(row).getBytes(StandardCharsets.UTF_8));
+                            }
+                            first[0] = false;
+                        } catch (IOException gone) {
+                            throw new UncheckedIOException(gone);
+                        }
+                    });
+        } catch (UncheckedIOException gone) {
+            throw gone.getCause();
+        }
+        if (asJson) {
+            out.write(']');
+        }
+        out.flush();
+    }
+
     @GetMapping("/settings")
     LogSettingsResponse settings(TransportAuthentication caller) {
-        return LogSettingsResponse.of(settings.settings(caller.userId()));
+        return LogSettingsResponse.of(settings.settings(caller.userId()), caller.userId());
     }
 
     @PatchMapping("/settings")
     LogSettingsResponse updateSettings(
             TransportAuthentication caller, @Valid @RequestBody UpdateLogSettingsRequest body) {
         return LogSettingsResponse.of(
-                settings.updateRetention(caller.userId(), body.retentionDays(), body.version()));
+                settings.updateRetention(caller.userId(), body.retentionDays(), body.version()),
+                caller.userId());
     }
 
     @PutMapping("/levels/{area}")
@@ -170,7 +219,8 @@ public class LogController {
             @PathVariable LevelScope area,
             @Valid @RequestBody SetLogLevelRequest body) {
         return LogSettingsResponse.of(
-                settings.setLevel(caller.userId(), area, body.level(), body.durationHours()));
+                settings.setLevel(caller.userId(), area, body.level(), body.durationHours()),
+                caller.userId());
     }
 
     @GetMapping("/{id}")

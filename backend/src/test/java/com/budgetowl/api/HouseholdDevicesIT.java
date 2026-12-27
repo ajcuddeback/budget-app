@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
-import com.budgetowl.auth.service.DeviceService;
+import com.budgetowl.common.AuditLog;
 import com.budgetowl.household.service.HouseholdService;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -39,7 +39,9 @@ class HouseholdDevicesIT extends ApiTestBase {
     private final ListAppender<ILoggingEvent> audit = new ListAppender<>();
     private final Logger auditLogger = (Logger) LoggerFactory.getLogger(HouseholdService.class);
     private final ListAppender<ILoggingEvent> deviceLog = new ListAppender<>();
-    private final Logger deviceLogger = (Logger) LoggerFactory.getLogger(DeviceService.class);
+
+    /** A device revocation is the audit trail's (ADR-0090), not DeviceService's own logger. */
+    private final Logger deviceLogger = (Logger) LoggerFactory.getLogger(AuditLog.NAME);
 
     @AfterEach
     void restoreTheSingletonIndex() {

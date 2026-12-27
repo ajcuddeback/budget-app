@@ -1,7 +1,7 @@
--- V100: the server keeps its own log, for Admin → Logs (docs/features/logs.md, ADR-0090).
+-- V98: the server keeps its own log, for Admin → Logs (docs/features/logs.md, ADR-0090).
 --
--- Numbered 100, not 97, on purpose: another 0.8.2 change adds migrations after V96 at the same
--- time, and two migrations with one version cannot both land. Flyway allows the gap.
+-- Numbered after release 0.8.2's V97, which merges first. No gap is left: a live instance that has
+-- run a higher version refuses a lower one it has not seen (gotchas.md).
 --
 -- Upgrade: ADDITIVE ONLY. Three new tables, nothing existing is touched or read differently. An
 -- existing install starts with an empty log, logs kept for 14 days (the row below) and every level
@@ -72,15 +72,16 @@ CREATE TABLE log_levels (
     updated_by uuid,
     CONSTRAINT ck_log_levels_area
         CHECK (area IN ('APP', 'BANK_SYNC', 'IMPORTS', 'AUTH', 'DEBT', 'PLANNER', 'WEB_REQUESTS')),
+    -- Only louder than the default. INFO is the floor: a level is never set quieter, so nobody
+    -- can silence the lines that record what they did (ADR-0090). INFO is the default and is
+    -- never stored.
     CONSTRAINT ck_log_levels_level
-        CHECK (level IN ('ERROR', 'WARN', 'INFO', 'DEBUG', 'TRACE')),
-    -- Debug and Trace always end by themselves, so nobody fills the disk by forgetting; the
-    -- quieter levels never do. A row at INFO is never stored: it is the default.
+        CHECK (level IN ('DEBUG', 'TRACE')),
+    -- Debug and Trace always end by themselves, so nobody fills the disk by forgetting.
     CONSTRAINT ck_log_levels_expiry
-        CHECK ((level IN ('DEBUG', 'TRACE')) = (expires_at IS NOT NULL)),
-    CONSTRAINT ck_log_levels_not_default CHECK (level <> 'INFO')
+        CHECK (expires_at IS NOT NULL)
 );
 
 COMMENT ON TABLE log_levels IS
-    'Levels the administrator raised or lowered for the app or one area. No row is INFO. Debug and '
-    'Trace carry an expiry and fall back when it passes (ADR-0090).';
+    'Levels the administrator raised for the app or one area: Debug or Trace only, never quieter '
+    'than INFO. Each carries an expiry and falls back to INFO when it passes (ADR-0090).';

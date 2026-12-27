@@ -1,13 +1,17 @@
 package com.budgetowl.logs.service;
 
 import com.budgetowl.admin.service.AdministratorAccess;
+import com.budgetowl.common.AuditLog;
 import com.budgetowl.common.ConflictException;
 import com.budgetowl.common.ErrorCode;
 import com.budgetowl.common.InvalidRequestException;
 import com.budgetowl.config.LogsProperties;
+import com.budgetowl.logs.domain.AdminAuditEntry;
+import com.budgetowl.logs.domain.AdminAuditEvent;
 import com.budgetowl.logs.domain.LevelScope;
 import com.budgetowl.logs.domain.Severity;
 import com.budgetowl.logs.domain.StoredLevel;
+import com.budgetowl.logs.persistence.AdminAuditRepository;
 import com.budgetowl.logs.persistence.AppLogRepository;
 import com.budgetowl.logs.persistence.LogSettingsRepository;
 import com.budgetowl.logs.service.capture.LogCaptureInstaller;
@@ -21,8 +25,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -38,8 +40,13 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
  * level nothing records. {@link #reconcile} applies the stored levels every minute, on every
  * instance, and removes the ones whose time has passed.
  *
- * <p><b>Audited</b> the console's way: one {@code INFO} line with the actor and what moved, which
- * lands in the stored log itself. No value here is a secret.
+ * <p><b>Never quieter than Info.</b> A level is raised to Debug or Trace for a while, or put back;
+ * Warn and Error are refused, so nobody can quieten the lines that say what they did (ADR-0090).
+ *
+ * <p><b>Audited twice</b>, in the same transaction as the change: a row in {@code
+ * admin_audit_events}, which the log's own retention and row cap never touch, and one {@code INFO}
+ * line on the audit trail ({@link AuditLog}), which no level set here reaches. No value here is a
+ * secret.
  */
 @Service
 public class LogSettingsService {
@@ -53,10 +60,11 @@ public class LogSettingsService {
     public static final int DEFAULT_DEBUG_HOURS = 24;
     public static final int MAXIMUM_DEBUG_HOURS = 72;
 
-    /** The level a scope runs at when nothing is stored. */
+    /** The level a scope runs at when nothing is stored, and the quietest it can be set to. */
     public static final Severity DEFAULT_LEVEL = Severity.INFO;
 
-    private static final Logger log = LoggerFactory.getLogger(LogSettingsService.class);
+    /** How many of the newest changes to logging the page lists. */
+    public static final int CHANGES_SHOWN = 10;
 
     /** One scope's level as the page shows it. */
     public record LevelView(
@@ -70,13 +78,18 @@ public class LogSettingsService {
     public record StorageView(
             long rows, Instant oldestAt, long bytes, long maxRows, long droppedSinceStart) {}
 
-    /** Everything the settings block shows. */
+    /** Everything the settings block shows, and the newest changes to logging. */
     public record SettingsView(
-            int retentionDays, long version, List<LevelView> levels, StorageView storage) {}
+            int retentionDays,
+            long version,
+            List<LevelView> levels,
+            StorageView storage,
+            List<AdminAuditEntry> changes) {}
 
     private final AdministratorAccess administrator;
     private final LogSettingsRepository settings;
     private final AppLogRepository logs;
+    private final AdminAuditRepository audit;
     private final LogLevelControl control;
     private final LogsProperties properties;
     private final ObjectProvider<LogCaptureInstaller> capture;
@@ -89,6 +102,7 @@ public class LogSettingsService {
             AdministratorAccess administrator,
             LogSettingsRepository settings,
             AppLogRepository logs,
+            AdminAuditRepository audit,
             LogLevelControl control,
             LogsProperties properties,
             ObjectProvider<LogCaptureInstaller> capture,
@@ -96,6 +110,7 @@ public class LogSettingsService {
         this.administrator = administrator;
         this.settings = settings;
         this.logs = logs;
+        this.audit = audit;
         this.control = control;
         this.properties = properties;
         this.capture = capture;
@@ -124,11 +139,13 @@ public class LogSettingsService {
                     "retention is 1 to 90 days",
                     Map.of("field", "retentionDays"));
         }
-        if (!settings.updateRetention(days, expectedVersion, actorId, clock.instant())) {
+        Instant now = clock.instant();
+        if (!settings.updateRetention(days, expectedVersion, actorId, now)) {
             throw new ConflictException(
                     ErrorCode.STALE_VERSION, "the log settings changed since they were read");
         }
-        log.info(
+        audit.insert(AdminAuditEvent.retentionChanged(actorId, now, days));
+        AuditLog.LOG.info(
                 "log settings changed byUserId={} fields=[retentionDays] retentionDays={}",
                 actorId,
                 days);
@@ -136,15 +153,22 @@ public class LogSettingsService {
     }
 
     /**
-     * Sets one scope's level. The default removes the stored row; Debug and Trace end after {@code
-     * durationHours} (24 when null), the quieter levels never.
+     * Sets one scope's level. Info, the default, removes the stored row; Debug and Trace end after
+     * {@code durationHours} (24 when null).
      *
-     * @throws InvalidRequestException for a duration outside 1 to {@value #MAXIMUM_DEBUG_HOURS}
+     * @throws InvalidRequestException for Warn or Error, which would quieten the scope below its
+     *     default, and for a duration outside 1 to {@value #MAXIMUM_DEBUG_HOURS}
      */
     @Transactional
     public SettingsView setLevel(
             UUID actorId, LevelScope scope, Severity level, Integer durationHours) {
         administrator.requireAdministrator(actorId);
+        if (level.isQuieterThan(DEFAULT_LEVEL)) {
+            throw new InvalidRequestException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "a level is Info, Debug or Trace: never quieter than Info",
+                    Map.of("field", "level"));
+        }
         Instant now = clock.instant();
         Instant expiresAt = null;
         if (level.expires()) {
@@ -162,7 +186,8 @@ public class LogSettingsService {
         } else {
             settings.saveLevel(new StoredLevel(scope, level, expiresAt, now, actorId));
         }
-        log.info(
+        audit.insert(AdminAuditEvent.levelChanged(actorId, now, scope, level, expiresAt));
+        AuditLog.LOG.info(
                 "log level changed byUserId={} area={} level={} expiresAt={}",
                 actorId,
                 scope,
@@ -180,7 +205,7 @@ public class LogSettingsService {
     @Transactional
     public void reconcile() {
         for (LevelScope expired : settings.deleteExpired(clock.instant())) {
-            log.info("log level expired area={} level={}", expired, DEFAULT_LEVEL);
+            AuditLog.LOG.info("log level expired area={} level={}", expired, DEFAULT_LEVEL);
         }
         applyAfterCommit();
     }
@@ -235,7 +260,7 @@ public class LogSettingsService {
         }
         for (StoredLevel ended : applied) {
             if (ended.expiredAt(now)) {
-                log.warn(
+                AuditLog.LOG.warn(
                         "log level expired without the database area={} level={}",
                         ended.scope(),
                         DEFAULT_LEVEL);
@@ -287,6 +312,7 @@ public class LogSettingsService {
                         storage.oldestAt(),
                         storage.bytes(),
                         properties.maxRows(),
-                        installer == null ? 0 : installer.droppedSinceStart()));
+                        installer == null ? 0 : installer.droppedSinceStart()),
+                audit.newest(CHANGES_SHOWN));
     }
 }

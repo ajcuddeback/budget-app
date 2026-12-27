@@ -22,7 +22,12 @@ public enum Severity {
         return ordinal() <= lowest.ordinal();
     }
 
-    /** Debug and Trace end by themselves (ADR-0090); the quieter levels never do. */
+    /** Whether a logger set to this keeps fewer lines than one set to {@code other}. */
+    public boolean isQuieterThan(Severity other) {
+        return ordinal() < other.ordinal();
+    }
+
+    /** Debug and Trace end by themselves (ADR-0090). Nothing quieter than Info is ever set. */
     public boolean expires() {
         return this == DEBUG || this == TRACE;
     }

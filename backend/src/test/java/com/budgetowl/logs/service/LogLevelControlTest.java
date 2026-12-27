@@ -52,6 +52,7 @@ class LogLevelControlTest {
                 "org.apache.tomcat.util.http.Rfc6265CookieProcessor",
                 "org.postgresql.Driver",
                 "com.zaxxer.hikari",
+                "com.budgetowl.audit",
                 "ROOT",
                 "com.budgetowlx.lookalike",
                 ""
@@ -103,18 +104,43 @@ class LogLevelControlTest {
 
     @Test
     void an_areas_own_level_wins_over_the_apps() {
-        control.apply(Map.of(LevelScope.APP, Severity.WARN, LevelScope.IMPORTS, Severity.DEBUG));
+        control.apply(Map.of(LevelScope.APP, Severity.TRACE, LevelScope.IMPORTS, Severity.DEBUG));
 
         assertThat(LoggerFactory.getLogger("com.budgetowl.imports.service.X").isDebugEnabled())
                 .isTrue();
-        assertThat(LoggerFactory.getLogger("com.budgetowl.auth.service.X").isInfoEnabled())
+        assertThat(LoggerFactory.getLogger("com.budgetowl.imports.service.X").isTraceEnabled())
                 .isFalse();
-        assertThat(control.effective(LevelScope.AUTH)).isEqualTo(Severity.WARN);
+        assertThat(LoggerFactory.getLogger("com.budgetowl.auth.service.X").isTraceEnabled())
+                .isTrue();
+        assertThat(control.effective(LevelScope.AUTH)).isEqualTo(Severity.TRACE);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"WARN", "ERROR", "INFO"})
+    void nothing_is_ever_applied_quieter_than_info(String level) {
+        control.apply(
+                Map.of(LevelScope.APP, Severity.valueOf(level), LevelScope.AUTH, Severity.ERROR));
+
+        assertThat(LoggerFactory.getLogger("com.budgetowl.auth.service.X").isInfoEnabled())
+                .isTrue();
+        assertThat(LoggerFactory.getLogger("com.budgetowl.debt.service.X").isInfoEnabled())
+                .isTrue();
+        assertThat(control.effective(LevelScope.APP)).isEqualTo(Severity.INFO);
+        assertThat(control.effective(LevelScope.AUTH)).isEqualTo(Severity.INFO);
+    }
+
+    @Test
+    void the_audit_trail_is_in_no_scope() {
+        for (LevelScope scope : LevelScope.values()) {
+            assertThat(scope.loggers()).as(scope.name()).doesNotContain("com.budgetowl.audit");
+        }
+        assertThat(com.budgetowl.logs.domain.LogArea.of("com.budgetowl.audit"))
+                .isEqualTo(com.budgetowl.logs.domain.LogArea.OTHER);
     }
 
     @Test
     void a_scope_no_longer_stored_goes_back_to_its_start_up_level() {
-        control.apply(Map.of(LevelScope.APP, Severity.TRACE, LevelScope.DEBT, Severity.ERROR));
+        control.apply(Map.of(LevelScope.APP, Severity.TRACE, LevelScope.DEBT, Severity.DEBUG));
 
         control.apply(Map.of());
 

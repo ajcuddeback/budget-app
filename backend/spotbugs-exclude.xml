@@ -80,6 +80,7 @@
     <Or>
       <Class name="com.budgetowl.logs.persistence.AppLogRepository"/>
       <Class name="com.budgetowl.logs.persistence.LogSettingsRepository"/>
+      <Class name="com.budgetowl.logs.persistence.AdminAuditRepository"/>
     </Or>
     <Bug pattern="EI_EXPOSE_REP2"/>
   </Match>

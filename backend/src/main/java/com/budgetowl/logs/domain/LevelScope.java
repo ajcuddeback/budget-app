@@ -1,5 +1,6 @@
 package com.budgetowl.logs.domain;
 
+import com.budgetowl.common.AuditLog;
 import java.util.List;
 
 /**
@@ -8,6 +9,9 @@ import java.util.List;
  * <p>Each maps to <b>Budget Owl packages only</b>. Nothing here names a third-party logger, and
  * {@code LogLevelControl} refuses one even if a later edit added it: raising Apache HttpClient,
  * Hibernate or Spring Security would print credentials (ADR-0090).
+ *
+ * <p><b>The audit trail is in none of them</b>, {@code APP} included: {@link AuditLog#NAME} has a
+ * level of its own, pinned at Info, so the person it records cannot change what it keeps.
  */
 public enum LevelScope {
     APP(List.of(LevelScope.ROOT_PACKAGE)),
@@ -31,8 +35,11 @@ public enum LevelScope {
         return loggers;
     }
 
-    /** Whether {@code loggerName} is this scope's package or inside it. */
+    /** Whether {@code loggerName} is this scope's package or inside it. Never the audit trail. */
     boolean covers(String loggerName) {
+        if (AuditLog.isAudit(loggerName)) {
+            return false;
+        }
         for (String logger : loggers) {
             if (loggerName.equals(logger) || loggerName.startsWith(logger + ".")) {
                 return true;

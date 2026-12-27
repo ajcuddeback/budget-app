@@ -47,6 +47,19 @@ public class BearerTokenAuthenticationFilter extends OncePerRequestFilter {
         return header != null && header.regionMatches(true, 0, SCHEME, 0, SCHEME.length());
     }
 
+    /**
+     * Also on the {@code ASYNC} dispatch that finishes a streamed response (a log download's {@code
+     * StreamingResponseBody}, logs.md). That dispatch runs the whole security chain again, and a
+     * bearer request's context is in no session, so without this the continuation was refused as
+     * unauthenticated after the body had started and the phone's download was cut off. Nothing is
+     * waved through instead: the token is looked up again, as on any request, so one revoked in the
+     * meantime is refused here too.
+     */
+    @Override
+    protected boolean shouldNotFilterAsyncDispatch() {
+        return false;
+    }
+
     @Override
     protected void doFilterInternal(
             HttpServletRequest request, HttpServletResponse response, FilterChain chain)

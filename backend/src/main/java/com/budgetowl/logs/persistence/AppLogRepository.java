@@ -1,5 +1,6 @@
 package com.budgetowl.logs.persistence;
 
+import com.budgetowl.common.AuditLog;
 import com.budgetowl.logs.domain.LogArea;
 import com.budgetowl.logs.domain.LogFilter;
 import com.budgetowl.logs.domain.LogRow;
@@ -11,13 +12,15 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Consumer;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowCallbackHandler;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 /**
- * The stored log, {@code app_logs} (V100, ADR-0090).
+ * The stored log, {@code app_logs} (V98, ADR-0090).
  *
  * <p><b>Plain JDBC, not JPA</b>: the capture writes from its own thread with no persistence
  * context, and Hibernate's own logging must never be what a log write produces.
@@ -39,12 +42,21 @@ public class AppLogRepository {
             "id, logged_at, level, area, logger, thread, message, exception, correlation_id,"
                     + " household_id";
 
+    /** Rows a download reads per round trip: inside a transaction, the driver uses a cursor. */
+    static final int STREAM_FETCH_SIZE = 500;
+
     private final JdbcTemplate jdbc;
     private final NamedParameterJdbcTemplate named;
+    private final NamedParameterJdbcTemplate streaming;
 
     public AppLogRepository(JdbcTemplate jdbc, NamedParameterJdbcTemplate named) {
         this.jdbc = jdbc;
         this.named = named;
+        // The same pool, with a fetch size: set rather than passed, so nothing here can throw.
+        JdbcTemplate cursor = new JdbcTemplate();
+        cursor.setDataSource(jdbc.getDataSource());
+        cursor.setFetchSize(STREAM_FETCH_SIZE);
+        this.streaming = new NamedParameterJdbcTemplate(cursor);
     }
 
     /** One batch from the capture: a single round trip. */
@@ -87,6 +99,38 @@ public class AppLogRepository {
                 (result, number) -> row(result));
     }
 
+    /**
+     * Every match, newest first, at most {@code limit}, handed to {@code each} one at a time as the
+     * database returns them: a download streams rather than holding every row at once.
+     */
+    public void stream(LogFilter filter, int limit, Consumer<LogRow> each) {
+        MapSqlParameterSource params = params(filter);
+        params.addValue("limit", limit);
+        RowCallbackHandler handler = result -> each.accept(row(result));
+        streaming.query(
+                "SELECT "
+                        + COLUMNS
+                        + " FROM app_logs"
+                        + where(filter)
+                        + " ORDER BY logged_at DESC, id DESC LIMIT :limit",
+                params,
+                handler);
+    }
+
+    /** How many match, counting no further than {@code limit}: enough to know a download is cut. */
+    public long countUpTo(LogFilter filter, int limit) {
+        MapSqlParameterSource params = params(filter);
+        params.addValue("limit", limit);
+        Long count =
+                named.queryForObject(
+                        "SELECT count(*) FROM (SELECT 1 FROM app_logs"
+                                + where(filter)
+                                + " LIMIT :limit) AS matched",
+                        params,
+                        Long.class);
+        return count == null ? 0 : count;
+    }
+
     /** How many match, for the page envelope. */
     public long count(LogFilter filter) {
         Long count =
@@ -127,7 +171,9 @@ public class AppLogRepository {
     }
 
     /**
-     * Deletes up to {@code batch} of the oldest rows past the newest {@code keep}.
+     * Deletes up to {@code batch} of the oldest rows past the newest {@code keep}, <b>never a line
+     * of the audit trail</b> ({@link AuditLog#NAME}): those go only when the retention says so, so
+     * a flood that fills the cap cannot push out who signed in or who downloaded the log.
      *
      * @return how many were deleted
      */
@@ -136,19 +182,28 @@ public class AppLogRepository {
                 """
                 DELETE FROM app_logs
                  WHERE id IN (SELECT id FROM app_logs
-                               WHERE logged_at <= (SELECT logged_at FROM app_logs
+                               WHERE logger <> ?
+                                 AND logged_at <= (SELECT logged_at FROM app_logs
+                                                    WHERE logger <> ?
                                                     ORDER BY logged_at DESC
                                                     OFFSET ? LIMIT 1)
                                ORDER BY logged_at ASC
                                LIMIT ?
                                FOR UPDATE SKIP LOCKED)
                 """,
+                AuditLog.NAME,
+                AuditLog.NAME,
                 keep,
                 batch);
     }
 
-    public long rowCount() {
-        Long rows = jdbc.queryForObject("SELECT count(*) FROM app_logs", Long.class);
+    /** The rows the cap counts: everything but the audit trail's, which it never evicts. */
+    public long cappedRowCount() {
+        Long rows =
+                jdbc.queryForObject(
+                        "SELECT count(*) FROM app_logs WHERE logger <> ?",
+                        Long.class,
+                        AuditLog.NAME);
         return rows == null ? 0 : rows;
     }
 

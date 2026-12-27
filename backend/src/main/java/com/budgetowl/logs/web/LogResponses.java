@@ -1,7 +1,11 @@
 package com.budgetowl.logs.web;
 
+import com.budgetowl.logs.domain.AdminAuditAction;
+import com.budgetowl.logs.domain.AdminAuditEntry;
+import com.budgetowl.logs.domain.AdminAuditEvent;
 import com.budgetowl.logs.domain.LevelScope;
 import com.budgetowl.logs.domain.LogArea;
+import com.budgetowl.logs.domain.LogExportFormat;
 import com.budgetowl.logs.domain.LogRow;
 import com.budgetowl.logs.domain.Severity;
 import com.budgetowl.logs.service.LogSettingsService;
@@ -104,6 +108,39 @@ final class LogResponses {
     record StorageResponse(
             long rows, Instant oldestAt, long bytes, long maxRows, long droppedSinceStart) {}
 
+    /**
+     * One change to logging, for "Changes to logging" (rule 10): who, what and when. Each action
+     * fills its own fields and leaves the others null.
+     *
+     * @param actorName the account's display name, or null once the account is gone
+     * @param byYou whether the caller made it, so the page can say "You"
+     */
+    record LogChangeResponse(
+            Instant occurredAt,
+            AdminAuditAction action,
+            String actorName,
+            boolean byYou,
+            LevelScope area,
+            Severity level,
+            Instant expiresAt,
+            Integer retentionDays,
+            LogExportFormat format) {
+
+        static LogChangeResponse of(AdminAuditEntry entry, UUID callerId) {
+            AdminAuditEvent event = entry.event();
+            return new LogChangeResponse(
+                    event.occurredAt(),
+                    event.action(),
+                    entry.actorName(),
+                    event.actorUserId().equals(callerId),
+                    event.area(),
+                    event.level(),
+                    event.expiresAt(),
+                    event.retentionDays(),
+                    event.format());
+        }
+    }
+
     record LogSettingsResponse(
             int retentionDays,
             int minRetentionDays,
@@ -113,9 +150,10 @@ final class LogResponses {
             int defaultDebugDurationHours,
             int maxDebugDurationHours,
             StorageResponse storage,
-            long version) {
+            long version,
+            List<LogChangeResponse> changes) {
 
-        static LogSettingsResponse of(SettingsView view) {
+        static LogSettingsResponse of(SettingsView view, UUID callerId) {
             return new LogSettingsResponse(
                     view.retentionDays(),
                     LogSettingsService.MINIMUM_RETENTION_DAYS,
@@ -139,7 +177,10 @@ final class LogResponses {
                             view.storage().bytes(),
                             view.storage().maxRows(),
                             view.storage().droppedSinceStart()),
-                    view.version());
+                    view.version(),
+                    view.changes().stream()
+                            .map(change -> LogChangeResponse.of(change, callerId))
+                            .toList());
         }
     }
 }

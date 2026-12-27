@@ -22,12 +22,14 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.PostgreSQLContainer;
 
 /**
- * An instance upgrading from 0.8.1 across {@code V100} (docs/features/logs.md): the log starts
- * empty, retention is 14 days, every area runs at Info, and the household's money is untouched.
+ * An instance upgrading from 0.8.1 across {@code V98} and {@code V99} (docs/features/logs.md): the
+ * log starts empty, retention is 14 days, every area runs at Info, nobody has changed logging yet,
+ * and the household's money is untouched.
  *
  * <p>The database is migrated to {@code V96}, the last migration 0.8.1 shipped, and given the demo
  * household's Checking account ({@code tools/ui/fixtures/demo-data.ts}) with a transaction. The
- * application then starts and Flyway applies {@code V100}.
+ * application then starts and Flyway applies the rest: release 0.8.2's {@code V97} once that has
+ * merged (it merges first), then {@code V98} and {@code V99}.
  */
 @SpringBootTest
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
@@ -96,6 +98,27 @@ class LogsUpgradeIT {
                         new JdbcTemplate(dataSource)
                                 .queryForObject("SELECT count(*) FROM log_levels", Long.class))
                 .isZero();
+        assertThat(view.changes()).isEmpty();
+    }
+
+    @Test
+    void the_changes_to_logging_start_empty_and_append_only() {
+        JdbcTemplate jdbc = new JdbcTemplate(dataSource);
+
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM admin_audit_events", Long.class))
+                .isZero();
+        assertThat(
+                        jdbc.queryForList(
+                                "SELECT version FROM flyway_schema_history WHERE success"
+                                        + " AND version::int >= 98 ORDER BY installed_rank",
+                                String.class))
+                .containsExactly("98", "99");
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT count(*) FROM pg_trigger"
+                                        + " WHERE tgname = 'trg_admin_audit_events_append_only'",
+                                Long.class))
+                .isOne();
     }
 
     @Test

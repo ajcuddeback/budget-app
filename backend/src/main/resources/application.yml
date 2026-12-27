@@ -214,8 +214,9 @@ budgetowl:
 
   # Admin → Logs (docs/features/logs.md, ADR-0090). The server keeps its own log in the database
   # for the days set in Admin (14 by default) and under this row cap, clamped to 10,000-2,000,000.
-  # Levels are set in Admin, for Budget Owl's own packages only, and Debug ends by itself. The
-  # console log is unchanged. The purge and the level check are off in the test suite.
+  # Levels are set in Admin, for Budget Owl's own packages only, never below Info, and Debug ends by
+  # itself. Who changed logging is also kept apart, in admin_audit_events, for 365 days whatever is
+  # set here. The console log is unchanged. The purge and the level check are off in the test suite.
   logs:
     capture-enabled: ${BUDGETOWL_LOGS_CAPTURE_ENABLED:true}
     max-rows: ${BUDGETOWL_LOGS_MAX_ROWS:200000}
@@ -227,6 +228,10 @@ logging:
   level:
     root: INFO
     com.budgetowl: INFO
+    # The audit trail (AuditLog, ADR-0090): sign-ins, phone tokens, device sign-outs, and every
+    # change to logging and download of it. Pinned here so it has a level of its own: a level set on
+    # com.budgetowl from Admin → Logs never reaches it, and the person it records cannot quieten it.
+    com.budgetowl.audit: INFO
     # Two framework loggers are pinned above DEBUG because they echo user data by design, and an
     # operator turning DEBUG on when something is wrong is the worst possible moment for a log to
     # start collecting it (ADR-0028, docs/architecture/security-model.md). Both were found by

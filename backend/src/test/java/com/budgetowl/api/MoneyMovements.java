@@ -320,6 +320,12 @@ public final class MoneyMovements {
                 "insertBatch");
         every(
                 reasons,
+                "AdminAuditRepository",
+                "who changed logging or downloaded the log, kept a year: no money (ADR-0090)",
+                "deleteOlderThan",
+                "insert");
+        every(
+                reasons,
                 "LogSettingsRepository",
                 "how long logs are kept and the log levels set in Admin (ADR-0090)",
                 "deleteLevel",

@@ -69,4 +69,29 @@ class LogAreaTest {
         assertThat(debug.expiredAt(at.minusSeconds(1))).isFalse();
         assertThat(debug.expiredAt(at)).isTrue();
     }
+
+    @Test
+    void the_audit_trail_is_covered_by_no_scope_not_even_the_whole_app() {
+        for (LevelScope scope : LevelScope.values()) {
+            assertThat(scope.covers("com.budgetowl.audit")).as(scope.name()).isFalse();
+        }
+        assertThat(LevelScope.APP.covers("com.budgetowl.auditor.X")).isTrue();
+    }
+
+    @Test
+    void only_debug_and_trace_are_ever_stored() {
+        Instant at = Instant.parse("2026-12-27T09:00:00Z");
+
+        for (Severity quiet : new Severity[] {Severity.ERROR, Severity.WARN, Severity.INFO}) {
+            org.assertj.core.api.Assertions.assertThatThrownBy(
+                            () -> new StoredLevel(LevelScope.APP, quiet, at, at, null))
+                    .as(quiet.name())
+                    .isInstanceOf(IllegalArgumentException.class);
+        }
+        org.assertj.core.api.Assertions.assertThatThrownBy(
+                        () -> new StoredLevel(LevelScope.APP, Severity.DEBUG, null, at, null))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThat(Severity.WARN.isQuieterThan(Severity.INFO)).isTrue();
+        assertThat(Severity.DEBUG.isQuieterThan(Severity.INFO)).isFalse();
+    }
 }
