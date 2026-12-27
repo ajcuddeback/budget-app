@@ -13,7 +13,7 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ### What's new
 
-- **See what your server has been doing.** Admin → Logs shows the last 14 days of its activity, lets you turn on more detail for a while, and choose how long it's kept. Nothing leaves your server.
+- **See what your server has been doing.** Admin → Logs shows its recent activity, can add more detail for a while, and keeps a year's record of who changed it. Nothing leaves your server.
 
 ## [0.8.1] - 2026-12-26
 

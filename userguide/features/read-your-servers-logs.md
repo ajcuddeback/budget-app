@@ -111,6 +111,10 @@ When you ask someone for help, for example in a bug report, they'll often want t
    If there were more, the page says _"Only the newest 5,000 entries were included."_ Narrow the
    filters to get the part you need.
 
+   Each download is noted under **Changes to logging** (see
+   [See who changed logging](#see-who-changed-logging)): who downloaded, when, and as which kind of
+   file. What you searched for is never noted.
+
 **Text file** is easy to read and paste into a message. **JSON file** is for someone who wants to
 search the file with their own tools. Choose **Text file** if you're not sure.
 
@@ -132,6 +136,8 @@ more. It switches itself back off, so you don't have to remember.
 
 2. In the row for the area you're asking about, choose **Debug** in the box on the right.
 
+   The box offers **Info**, **Debug** and **Trace**. **Info** is normal.
+
    A second box appears, set to **24 hours**, with an **Apply** button.
 
 3. If you want it on for less time, choose **1 hour** or **4 hours** in the second box.
@@ -149,8 +155,10 @@ more. It switches itself back off, so you don't have to remember.
 
 To switch it off early, select **Back to normal** in that row.
 
-**Trace** says even more than **Debug** and switches itself off the same way. **Warning** and
-**Error** make an area quieter: they keep only problems, and they stay until you change them.
+**Trace** says even more than **Debug** and switches itself off the same way.
+
+There's no setting quieter than **Info**. The lines that say who signed in, and who changed these
+settings or downloaded the log, are always kept, whatever you choose here.
 
 ## Choose how long logs are kept
 
@@ -169,8 +177,24 @@ The log keeps the last **14 days** unless you change it. Older lines are deleted
 Keeping more days uses more space. **Storage**, under it, shows how much the log holds now:
 **Entries stored**, the **Oldest entry**, the **Space used**, and **Most entries kept**. That last
 one is a limit: when the log reaches it, the oldest lines are deleted first, even if they're newer
-than your number of days. If the server is very busy for a moment, it may skip some lines rather
-than slow down. When that happens, **Entries skipped while busy** shows how many.
+than your number of days. Lines that say who signed in, or who changed logging, are the exception:
+they stay for your number of days, however full the log gets. If the server is very busy for a
+moment, it may skip some lines rather than slow down. When that happens, **Entries skipped while
+busy** shows how many.
+
+## See who changed logging
+
+At the bottom of **Log settings**, **Changes to logging** lists the newest changes, newest first:
+each time someone turned on more detail or put it back to normal, changed how many days logs are
+kept, or downloaded the log.
+
+Each line says what changed, such as **Bank sync set to Debug** or **Logs kept for 30 days**, and
+under it who did it and when. **You** means you. **A removed account** means the person who did it
+no longer has an account on this server.
+
+Budget Owl keeps this list for a year, apart from the log itself, so it's still there after the
+log's own lines are deleted. Nobody can change or clear it from Budget Owl. If nobody has changed
+anything yet, it says _"No changes yet."_
 
 ## In the mobile app
 
@@ -186,8 +210,8 @@ The mobile app has the same page: select **More**, then **Admin**, then **Open L
 
 - **Download** at the top offers **Text file** and **JSON file**, and opens your phone's share menu,
   so you can send the file or save it.
-- **Log settings** at the top has **Detail**, **Keep logs for** and **Storage**, the same as on the
-  web.
+- **Log settings** at the top has **Detail**, **Keep logs for**, **Storage** and **Changes to
+  logging**, the same as on the web.
 - Pull the list down to check for new lines.
 
 If the app says _"This server doesn't have Logs yet. Update it to the latest release."_, your
@@ -206,6 +230,10 @@ and anything from before you updated, are only in the server's own log:
 
 **_"Couldn't load the logs. Try again."_**
 Select **Try again**. If it keeps happening, check [your server's health](check-your-servers-health.md).
+
+**_"Another download is still running. Try again in a moment."_**
+Your server makes one download at a time, and another one hasn't finished. Wait a few seconds, then
+select **Text file** or **JSON file** again.
 
 **_"Someone else changed this. The latest is shown."_ under Keep logs for.**
 Someone changed the number of days on another screen at the same time. The box now shows theirs.
