@@ -1878,6 +1878,13 @@ tints over the warm near-black grounds, like every other screen; no debt artboar
 
 ### `/debt-plan` — the plan
 
+> **Superseded in 0.9.0 by *Redesign (A)* at the end of this doc** (see *As built (web and phone,
+> 0.9.0)*). The layout below — strategy tabs named Avalanche/Snowball/Your own order, comparison
+> cards and By type inline, the table at desktop — is the 0.8 page. Its rules (`aria-pressed`, no
+> 0%, a VIEWER gets no control, the empty state, the shared chart) still hold; the strategies are
+> now named *Highest rate first*, *Smallest first* and *My order*, the page is one list of rows on
+> both widths, and the comparison, By type and the paid history sit under *More about this plan*.
+
 Desktop (*Debt plan absorbs the debt table*), top to bottom:
 
 1. A header strip: **the monthly commitment and how much of it is strategic** — *"$645/mo committed
@@ -3328,3 +3335,37 @@ No debts: *"No debts. Nothing to plan."* and **Add a debt**. `VIEWER`: no strate
 Add, Change or Plan one. `debt_plan_screen.dart` matches. Tests: the sentence's three cases, Estimate
 chips never missing, roll-over line, `VIEWER`. Goldens light and dark. User guide:
 *choose-how-to-clear-your-debts*, *plan-an-extra-payment*, *log-a-debt-payment*, *pay-a-card*.
+
+### As built (web and phone, 0.9.0)
+
+Both clients follow the layout above. What differs from the plan, and where the old page went:
+
+- **Header.** **Pay a card** shows only to a member with an open card (`CREDIT_CARD`, not archived),
+  and opens the same Pay a card sheet as Transactions. **Add a debt** opens the existing debt sheet.
+- **The plan card** is the shared `app-hero` / `HeroCard`. The *Estimate* chip on *Interest saved*
+  is the shared `app-chip` / `StatusChip` (`warning`), with `debt.plan.help` behind the ⓘ.
+  *Change the plan* (below minimums only) opens the monthly-extra field.
+- **Balance to zero** draws two projections: the plan in force (*Your plan*) and `minimumsOnly`
+  (*Minimums only*), plus the Actual line and Today (#73). The compared strategy lines are gone
+  from the chart; both named orders live under *More about this plan*. **Show as a table** lists
+  every month either line names. The chart's own colours are the shared chart's, unchanged.
+- **Your debts, in order.** The segmented control is the only strategy control (plan currency
+  only); *My order* keeps **Move up** / **Move down**. Each row: rung number, name (a link to the
+  debt), the source chip, `debt.rung.meta`, `debt.rung.line` (`debt.progressShort` · clears),
+  the roll-over (`debt.rollOver.once`), the progress bar, the balance, **Pay extra** and **Edit
+  terms**. The balance note shows only for an estimate or a stale balance. The type · servicer
+  naming moved to the debt's own page. The counted-once rule is the card's last line. Debts with no
+  rung stay in their own card under it (*Not in the ladder*).
+- **Planned extras** lists every row the plan returns. **I've paid it** shows only on a row for this
+  month, not paid, not *Not needed*, with a debt to pay (`debtId`, else `target.debtId`); it opens
+  that debt's **Pay extra** (web: `/debt-plan/{id}?payExtra=1`; phone: the same Log payment sheet),
+  so the payment is recorded and linked exactly as before (#68, #170). **Change** (not for a past
+  month) and **Delete** are the existing sheet and confirm. **Plan one** opens the planned-extra
+  sheet for this month with *Let the plan decide* (`POST /api/debt-plan/planned-extras`, unchanged).
+  The monthly row's **Change** is the existing `PUT /api/debt-plan` extra amount.
+- **Interest** shows the three figures, each with *Estimate*, or the reason there is no saving.
+- **More about this plan** (closed by default) holds what the old page showed inline: the committed
+  · strategic line, the mixed-currency note, *By type*, *Highest rate first or smallest first* (both
+  cards, the comparison, the what-if, *Use highest rate first*, the extra's saving, what returns),
+  the interest before/after sentences and charts, and *Paid each month*.
+- **No request changed.** Every control calls the endpoint it called before.

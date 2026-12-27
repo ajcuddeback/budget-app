@@ -130,7 +130,7 @@ change one, the new amount has to fit.
 
 ## What the plan does with it
 
-Open **Debt plan**. Under the chart, **Upcoming planned extras** lists this month's and later ones,
+Open **Debt plan**. The **Planned extras** card lists this month's and later ones,
 with the debt each goes to. A **Let the plan decide** row says which debt it is going to now.
 
 ![The Upcoming planned extras list on the Debt plan page: August 2026, Visa, $500.00, Paid $200.00 of $500.00; November 2026, Let the plan decide (Visa now), $300.00; December 2026, Visa, $2,000.00.](../images/plan-an-extra-payment--plan-upcoming.png)
@@ -310,7 +310,7 @@ and a **Delete** button. This includes rows set to **Let the plan decide**.
 
   ![The Budget screen on the phone. Under Debt payments, Planned extra: Visa, $500.00, and Planned extra: let the plan decide (Visa now), $40.00, each have an Edit and a Delete button.](../images/plan-an-extra-payment--phone-budget.png)
 
-- **Debt plan.** Select **Debt plan**. Under the chart, **Upcoming planned extras** lists this month's
+- **Debt plan.** Select **Debt plan**. The **Planned extras** card lists this month's
   and later ones.
 
   ![The Upcoming planned extras list on the Debt plan page. Each of August 2026, November 2026 (Let the plan decide, Visa now) and December 2026 has an Edit and a Delete button, with the one for November circled.](../images/plan-an-extra-payment--plan-upcoming-buttons.png)
@@ -318,8 +318,11 @@ and a **Delete** button. This includes rows set to **Let the plan decide**.
 - **A debt's Payments tab.** Open the debt from **Debt plan**, then select **Payments**. The
   **Planned extra payments** card lists that debt's planned extras.
 
-Select **Edit** to change the amount or the note. Select **Delete** to remove it. The two sections
-below say what each does.
+Select **Edit** (on the Debt plan, **Change**) to change the amount or the note. Select **Delete**
+to remove it. The two sections below say what each does. On the Debt plan, a row for this month
+that is still waiting also has **I've paid it**: it opens **Pay extra** on that debt, and the
+payment you log there counts toward the planned extra. **Plan one** at the top of the card adds a
+new one.
 
 Some rows have fewer buttons:
 
@@ -372,7 +375,7 @@ one. Your payments are kept as payments.
 
 ## If you are a viewer
 
-You see the **Planned extra payments** card, **Upcoming planned extras** and the rows on the Budget
+You see the **Planned extra payments** card, **Planned extras** and the rows on the Budget
 page. You don't see **Add a planned extra**, **Edit**, **Delete**, **Pay extra** or **Log a
 payment**.
 
