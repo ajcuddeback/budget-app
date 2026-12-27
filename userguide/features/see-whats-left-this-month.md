@@ -171,7 +171,7 @@ Select a name to go to where you change it. A part that isn't $0.00 lists the sa
 **Not counted this month** when you open it.
 
 **Envelopes at $0.00** says so for the month — _No envelopes for July 2026._ — with **Add one**,
-which opens **Envelopes** on that month. If an envelope that repeats every month starts later, it
+which opens Budget's **This month** tab on that month. If an envelope that repeats every month starts later, it
 says that too, such as **Groceries repeats from August 2026**, and takes you there.
 
 ![July 2026, with Envelopes at $0.00 and No envelopes for July 2026., then Groceries repeats from August 2026 and Add one.](../images/see-whats-left-this-month--envelopes-zero.png)
@@ -296,8 +296,9 @@ bill you control to another month, or skip one that doesn't apply.
 ![The Envelopes card: set aside this month $700.00, and an Open envelopes button.](../images/see-whats-left-this-month--envelopes.png)
 
 Bills are the spending you know the date of. Envelopes are the spending that changes week to
-week. The card at the foot of the page shows what your envelopes hold this month and takes you to
-them with **Open envelopes**.
+week. The card at the foot of the page shows what your envelopes hold this month. **Open
+envelopes** takes you to them, on Budget's **This month** tab. See
+[Set up an envelope](set-up-an-envelope.md).
 
 ## If your role is Viewer
 

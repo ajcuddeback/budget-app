@@ -22457,7 +22457,7 @@
   "@title_devices": {
     "description": "Web en.json \"title.devices\"."
   },
-  "title_envelopes": "Envelopes",
+  "title_envelopes": "Budget",
   "@title_envelopes": {
     "description": "Web en.json \"title.envelopes\"."
   },

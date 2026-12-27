@@ -24166,7 +24166,7 @@ abstract class AppLocalizations {
   /// Web en.json "title.envelopes".
   ///
   /// In en, this message translates to:
-  /// **'Envelopes'**
+  /// **'Budget'**
   String get title_envelopes;
 
   /// Web en.json "title.goalDetail".

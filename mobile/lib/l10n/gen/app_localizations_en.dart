@@ -14673,7 +14673,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get title_devices => 'Devices';
 
   @override
-  String get title_envelopes => 'Envelopes';
+  String get title_envelopes => 'Budget';
 
   @override
   String get title_goalDetail => 'Goal';

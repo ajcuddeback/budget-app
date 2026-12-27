@@ -10,8 +10,8 @@ import { Envelope, EnvelopeEntry, entrySourceKey } from '../data/envelope.models
 /**
  * An envelope opened from its card: what is left as the headline, the running total under it, the
  * log with every row's source said, and the envelope's own actions. A side panel from 64 rem, a
- * bottom sheet below. Presentational: the page
- * fetches the log and does every write.
+ * bottom sheet below. Presentational: the page fetches the log, does every write, and projects
+ * what went wrong so it shows where the person is looking.
  */
 @Component({
   selector: 'app-envelope-log',
@@ -22,6 +22,7 @@ import { Envelope, EnvelopeEntry, entrySourceKey } from '../data/envelope.models
     <app-sheet [label]="e.name" (closed)="closed.emit()">
       <div class="stack">
         <h2 class="card-title" dir="auto">{{ e.name }}</h2>
+        <ng-content />
 
         <p class="figure" [class.is-over]="over()">
           @if (over()) {

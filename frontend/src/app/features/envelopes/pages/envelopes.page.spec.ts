@@ -754,6 +754,9 @@ describe('EnvelopesPage', () => {
 
     // A refused write must not empty a screen full of money.
     expect(card(fixture, 'Groceries').textContent).toContain('£208.85');
+    // Said once, inside the open envelope: on a phone the sheet covers the top of the page.
+    expect(root(fixture).querySelectorAll('[role="alert"]').length).toBe(1);
+    expect(log(fixture).querySelector('[role="alert"]')).not.toBeNull();
   });
 
   function buttonNamedOrNull(host: HTMLElement, name: RegExp): HTMLButtonElement | null {

@@ -29,7 +29,9 @@
     @if (noHousehold()) {
       <app-no-household />
     } @else {
-      <app-error-alert [error]="actionError()" [subject]="actionErrorSubject()" />
+      @if (!opened()) {
+        <app-error-alert [error]="actionError()" [subject]="actionErrorSubject()" />
+      }
       @if (repeatAllNotice(); as said) {
         <p class="card-note" role="status">{{ said }}</p>
       }
@@ -291,7 +293,9 @@
       (editEntry)="openEditEntry(envelope, $event)"
       (removeEntry)="askToDeleteEntry(envelope, $event)"
       (closed)="closeLog()"
-    />
+    >
+      <app-error-alert [error]="actionError()" [subject]="actionErrorSubject()" />
+    </app-envelope-log>
   }
 </div>
 

@@ -10,7 +10,10 @@ or **Member**.
 
 ## Steps
 
-1. Select **More** in the menu across the top, then **Goals**, then select **Open →** on the goal.
+1. Select **Plans** in the menu, then **Open →** on the goal.
+
+   On the web, **Plans** opens on the **Goals** tab; on a narrow window it's under **More**. In the
+   mobile app, select **More**, then **Goals**.
 
 2. Find **The plan** card.
 
@@ -52,7 +55,8 @@ or **Member**.
 and you now save $150.00 from this month, the $150.00 carries on from here. The $165.00 isn't kept.
 
 **What's left this month changes too**, if you chose **This month**. Each goal's monthly amount
-comes off what's left to spend on the **Budget** page. Putting more aside leaves less to
+comes off what's left to spend: **Still free this month** on Budget's **This month** tab, and
+**What's left this month** on its **Bills & income** tab. Putting more aside leaves less to
 spend. See [See what's left this month](see-whats-left-this-month.md).
 
 **"Keeping to its plan" means every scheduled change counts.** If a goal's plan changes in a later

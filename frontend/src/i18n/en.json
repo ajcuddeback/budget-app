@@ -636,7 +636,7 @@
   "transactions.pageOf": "Page {page} of {pages}",
   "transactions.betweenAccounts": "Between your accounts",
   "nav.envelopes": "Envelopes",
-  "title.envelopes": "Envelopes",
+  "title.envelopes": "Budget",
   "envelopes.title": "Envelopes",
   "envelopes.lede": "What you've decided to spend. Log spending paid with an account to record it there too.",
   "envelopes.heading": "Your envelopes",
