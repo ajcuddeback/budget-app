@@ -258,6 +258,10 @@ export class ScenarioPage {
     this.notice.set(null);
     this.actionError.set(null);
     this.allOpen.set(false);
+    this.deleting.set(false);
+    this.naming.set(null);
+    this.applying.set(null);
+    this.changeTarget.set(null);
   }
 
   /** **Add a change**: every item of the month is where a change is made, so open them. */
@@ -278,6 +282,7 @@ export class ScenarioPage {
   }
 
   protected async load(): Promise<void> {
+    const id = this.id;
     this.loading.set(true);
     this.loadError.set(null);
     await this.auth.ensureLoaded();
@@ -288,14 +293,21 @@ export class ScenarioPage {
     }
     try {
       const [scenario, comparison] = await Promise.all([
-        firstValueFrom(this.service.get(this.id)),
-        firstValueFrom(this.service.comparison(this.id, this.month())),
+        firstValueFrom(this.service.get(id)),
+        firstValueFrom(this.service.comparison(id, this.month())),
       ]);
+      // Another scenario was picked while this one was read: its own load() fills the page.
+      if (id !== this.id) {
+        return;
+      }
       this.scenario.set(scenario);
       this.comparison.set(comparison);
       this.comparisonError.set(null);
       void this.refreshRun();
     } catch (thrown) {
+      if (id !== this.id) {
+        return;
+      }
       const error = asApiError(thrown);
       if (error.status === 403) {
         this.noHousehold.set(true);
@@ -305,7 +317,9 @@ export class ScenarioPage {
         this.loadError.set(error);
       }
     } finally {
-      this.loading.set(false);
+      if (id === this.id) {
+        this.loading.set(false);
+      }
     }
   }
 
@@ -387,7 +401,9 @@ export class ScenarioPage {
     try {
       if (mode === 'rename') {
         this.scenario.set(
-          await firstValueFrom(this.service.rename(this.id, { name, version: scenario.version })),
+          await firstValueFrom(
+            this.service.rename(scenario.id, { name, version: scenario.version }),
+          ),
         );
         this.list.notice.set('planner.rename.done');
       } else {
@@ -405,9 +421,13 @@ export class ScenarioPage {
   }
 
   protected async confirmDelete(): Promise<void> {
+    const scenario = this.scenario();
+    if (!scenario) {
+      return;
+    }
     this.changeBusy.set(true);
     try {
-      await firstValueFrom(this.service.remove(this.id));
+      await firstValueFrom(this.service.remove(scenario.id));
       this.deleting.set(false);
       this.list.notice.set('planner.delete.done');
       await this.list.load();

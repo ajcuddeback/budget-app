@@ -239,8 +239,9 @@ interface UpcomingExtraView {
   /** *"When a $1,400.00 payment reaches Visa, Budget Owl asks if it's this one."* */
   readonly asks: Said | null;
   /**
-   * The debt *I've paid it* opens, with its Pay extra form linked to this row. Only this month's
-   * unpaid rows with a debt to go to: the form links a payment to a planned extra of its own month.
+   * The debt *I've paid it* opens in its Pay extra form, which links the payment to that debt's
+   * first open planned extra this month (not always this row, when two land on one debt). Only
+   * this month's unpaid rows with a debt to go to.
    */
   readonly payDebtId: string | null;
   /** The debt it goes to, or `''` while the plan decides and nothing can take it. */

@@ -1,8 +1,14 @@
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
-import { of, throwError } from 'rxjs';
+import {
+  ActivatedRoute,
+  ParamMap,
+  Router,
+  convertToParamMap,
+  provideRouter,
+} from '@angular/router';
+import { BehaviorSubject, Observable, Subject, of, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { HouseholdRole } from '../../../core/auth.models';
 import { AuthService } from '../../../core/auth.service';
@@ -52,7 +58,7 @@ describe('ScenarioPage', () => {
   const real = { read: vi.fn() };
 
   async function render(
-    options: { role?: HouseholdRole; compared?: Comparison } = {},
+    options: { role?: HouseholdRole; compared?: Comparison; ids?: Observable<ParamMap> } = {},
   ): Promise<ComponentFixture<ScenarioPage>> {
     auth = fakeAuth({
       ...OWNER,
@@ -77,7 +83,10 @@ describe('ScenarioPage', () => {
         { provide: RealItemsService, useValue: real },
         { provide: HouseholdService, useValue: { members: () => of([]) } },
         PlannerListStore,
-        { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ id: 's1' })) } },
+        {
+          provide: ActivatedRoute,
+          useValue: { paramMap: options.ids ?? of(convertToParamMap({ id: 's1' })) },
+        },
       ],
     });
     await TestBed.inject(I18nService).use('en-US');
@@ -635,5 +644,36 @@ describe('ScenarioPage', () => {
 
     expect(service.remove).toHaveBeenCalledWith('s1');
     expect(navigate).toHaveBeenCalledWith(['/planner']);
+  });
+  it('acts on the scenario on screen when an earlier one answers late', async () => {
+    const ids = new BehaviorSubject(convertToParamMap({ id: 's0' }));
+    const slow = new Subject<ReturnType<typeof scenario>>();
+    const fixture = await render({ ids });
+    service.get.mockImplementation((id: string) =>
+      id === 's1' ? slow : of(scenario({ id: 's2', name: 'Cheaper flat' })),
+    );
+    service.remove.mockReturnValue(of(undefined));
+    vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+    ids.next(convertToParamMap({ id: 's1' }));
+    await settle(fixture);
+    expect(service.get).toHaveBeenCalledWith('s1');
+    ids.next(convertToParamMap({ id: 's2' }));
+    await settle(fixture);
+    slow.next(scenario());
+    slow.complete();
+    await settle(fixture);
+
+    expect(service.get).toHaveBeenCalledWith('s1');
+
+    expect(text(fixture)).toContain('Cheaper flat');
+    expect(text(fixture)).not.toContain('Pay Tesla off early');
+    root(fixture)
+      .querySelector<HTMLButtonElement>('button[aria-label="Delete Cheaper flat"]')!
+      .click();
+    await settle(fixture);
+    buttonNamed(root(fixture).querySelector('dialog')!, 'Delete').click();
+    await settle(fixture);
+    expect(service.remove).toHaveBeenCalledWith('s2');
   });
 });
