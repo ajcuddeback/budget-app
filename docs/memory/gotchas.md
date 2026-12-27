@@ -1826,9 +1826,12 @@ ExtraLight (200), so a style with no weight at all is 400 only because `FontWeig
 (2026-12-27, phase 3 of the warm redesign.) `-Dfixtures.write=true` rewrites every exchange, and the
 ledger's order for rows on the same `date` is not stable between runs, so a regeneration that only
 adds two reads shows tens of thousands of changed lines and reorders rows other tests may expect.
-For an additive change, keep the committed file and append only the new exchanges, printed the way
-Jackson prints them (`"key" : value`, arrays inline as `[ {`, non-ASCII escaped as `\uXXXX` in a file
-that is all ASCII). Check that the printer reproduces the committed file byte for byte first. Also:
+Do **not** append by hand to keep the diff small: the fixture checks compare the whole file as a
+string, so appended exchanges (out of the recorder's order) fail `the_committed_*_fixtures_are_what
+_the_application_returns` in CI. Regenerate every fixture IT with `-Dfixtures.write=true`, then
+prove the churn is order only: key each exchange by state, method, path, auth and request, and
+compare the old and new responses with lists sorted. Then run the ITs once more without the flag
+to see that the output is stable. Also:
 a recorder that reads "today" must use `DEMO_TODAY`, never `clock.instant()`. Some fixture ITs
 follow real time, so their month comes out as the month the run happened in. Testcontainers needs a
 running Docker daemon; in a cloud session, start `dockerd` first. *Added 2026-12-27.*

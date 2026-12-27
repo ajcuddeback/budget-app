@@ -379,6 +379,42 @@
   }, {
     "state" : "empty",
     "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&from=2026-08-01&to=2026-08-31",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "pageTotal" : null,
+      "pageTotalCurrency" : null,
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
+    }
+  }, {
+    "state" : "empty",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&uncategorised=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "pageTotal" : null,
+      "pageTotalCurrency" : null,
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
+    }
+  }, {
+    "state" : "empty",
+    "method" : "GET",
     "path" : "/api/check-ins/current",
     "auth" : "owner",
     "request" : null,
@@ -1002,6 +1038,42 @@
   }, {
     "state" : "member",
     "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&from=2026-08-01&to=2026-08-31",
+    "auth" : "member",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "pageTotal" : null,
+      "pageTotalCurrency" : null,
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
+    }
+  }, {
+    "state" : "member",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&uncategorised=true",
+    "auth" : "member",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "pageTotal" : null,
+      "pageTotalCurrency" : null,
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null
+    }
+  }, {
+    "state" : "member",
+    "method" : "GET",
     "path" : "/api/check-ins/current",
     "auth" : "member",
     "request" : null,
@@ -1241,78 +1313,6 @@
       "notInTotal" : [ ],
       "trend" : [ ],
       "assetCount" : 0
-    }
-  }, {
-    "state" : "empty",
-    "method" : "GET",
-    "path" : "/api/transactions?page=0&size=50&from=2026-08-01&to=2026-08-31",
-    "auth" : "owner",
-    "request" : null,
-    "status" : 200,
-    "body" : {
-      "content" : [ ],
-      "pageTotal" : null,
-      "pageTotalCurrency" : null,
-      "page" : 0,
-      "size" : 50,
-      "totalElements" : 0,
-      "totalPages" : 0,
-      "tagTotal" : null,
-      "tagTotalCurrency" : null
-    }
-  }, {
-    "state" : "empty",
-    "method" : "GET",
-    "path" : "/api/transactions?page=0&size=50&uncategorised=true",
-    "auth" : "owner",
-    "request" : null,
-    "status" : 200,
-    "body" : {
-      "content" : [ ],
-      "pageTotal" : null,
-      "pageTotalCurrency" : null,
-      "page" : 0,
-      "size" : 50,
-      "totalElements" : 0,
-      "totalPages" : 0,
-      "tagTotal" : null,
-      "tagTotalCurrency" : null
-    }
-  }, {
-    "state" : "member",
-    "method" : "GET",
-    "path" : "/api/transactions?page=0&size=50&from=2026-08-01&to=2026-08-31",
-    "auth" : "member",
-    "request" : null,
-    "status" : 200,
-    "body" : {
-      "content" : [ ],
-      "pageTotal" : null,
-      "pageTotalCurrency" : null,
-      "page" : 0,
-      "size" : 50,
-      "totalElements" : 0,
-      "totalPages" : 0,
-      "tagTotal" : null,
-      "tagTotalCurrency" : null
-    }
-  }, {
-    "state" : "member",
-    "method" : "GET",
-    "path" : "/api/transactions?page=0&size=50&uncategorised=true",
-    "auth" : "member",
-    "request" : null,
-    "status" : 200,
-    "body" : {
-      "content" : [ ],
-      "pageTotal" : null,
-      "pageTotalCurrency" : null,
-      "page" : 0,
-      "size" : 50,
-      "totalElements" : 0,
-      "totalPages" : 0,
-      "tagTotal" : null,
-      "tagTotalCurrency" : null
     }
   }, {
     "state" : "first-account",
