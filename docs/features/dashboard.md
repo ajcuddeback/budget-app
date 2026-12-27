@@ -210,8 +210,9 @@ summed across cards or currencies, and cards load and fail on their own.
 ### Layout
 
 - **Desktop (from 64 rem):** the sidebar (phase 1), then a column of at most `--content-max`.
-  Full width, in this order: the **hero**, the **check-in line**, the **matched line**, and, when
-  What's left is below zero, the existing **Over by** and **Tips** cards. Then two columns, about
+  Full width, in this order: the **hero**, the **check-in line**, the **matched line**, the
+  existing **Over by** card when What's left is below zero, and the existing **Tips** card whenever
+  there is a tip (redesign-a.md, decision 10: the card-spending tip warns before the month goes over). Then two columns, about
   3 : 2. Left: **Needs you**, **Coming up**, **Envelopes**, **Spending by category**. Right:
   **Goals and debt**, **Accounts**.
 - **Tablet (48–64 rem):** the same, under the app bar, with the bottom bar.
@@ -393,6 +394,11 @@ and *see-whats-left-this-month* are recaptured.
   the three reads say done.
 - **Next bank check** is the soonest connection's `nextCheckAt` (#174, already sent). With none
   scheduled, or from an older server, the footer shows only the last check.
+- **Tips** show on both clients whenever the advice read has one, whatever the hero says; Over by
+  only when What's left is below zero. Home offers Pay and no Dismiss, as before.
+- **The badges** (sidebar, app bar, More) read `GET /api/needs-you/summary` and add the bills kept
+  by hand this device shows; a server without the summary gets the reads added up, as in phase 1.
+  *Needs you*'s own heading and Home's card count the cards they list.
 - **Phone, as built.** `lib/features/home/`. Same cards and order: hero (`HeroCard`), set-up line,
   check-in line, matched line, *Needs you* cut to three with *See all* (`/more/needs-you`), Coming up
   (bills and paychecks, overdue first, five at most; a failed paycheck read leaves the bills),

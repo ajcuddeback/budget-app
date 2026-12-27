@@ -57,7 +57,14 @@ three are done.
    planned: bills, envelopes, debt payments and goals. For every part of the sum, see
    [See what's left this month](see-whats-left-this-month.md).
 
-5. Look at **Needs you** to see what Budget Owl couldn't be sure about.
+5. Read **Over by** and **Tips**, if you see them, under the weekly check-in line.
+
+   **Over by** shows only when the month is over plan. It says which accounts the extra came from.
+   **Tips** shows whenever Budget Owl has one, even when you're covered. One may say your card
+   spending outside your plan is more than what's left. Another may suggest paying a card early to
+   avoid interest. A tip never moves money. **Pay** opens the card, where you choose.
+
+6. Look at **Needs you** to see what Budget Owl couldn't be sure about.
 
    It shows the first three questions, with the same buttons as on the **Needs you** page, so you
    can answer them here. A count such as **8 open** says how many there are in all, and
@@ -66,7 +73,7 @@ three are done.
    you and no bank is connected, the card isn't shown. See
    [Answer "Same one?" questions from your bank](answer-bank-questions.md).
 
-6. Check **Coming up** for the next two weeks.
+7. Check **Coming up** for the next two weeks.
 
    It lists the bills you still have to pay and the paychecks you expect. Overdue bills come
    first, tagged **Overdue**, with the date they were due, such as **Was due Aug 10, 2026**. After
@@ -77,7 +84,7 @@ three are done.
 
    ![The Coming up card: Council tax, overdue since Aug 10, 2026, then Cleaner tomorrow and in 8 days.](../images/see-how-your-month-is-going--coming-up.png)
 
-7. Look at **Envelopes** to see which ones are running low.
+8. Look at **Envelopes** to see which ones are running low.
 
    It shows the four envelopes with the least left for how much you put in them, each as a jar.
    Under each one you see how much is left, such as **$116.70 left**. An envelope you've spent
@@ -86,7 +93,7 @@ three are done.
 
    ![The Envelopes card: Eating Out over by $11.20, Groceries with $116.70 left of $400.00, Fuel with $58.00 left of $120.00, and a link to all 4 envelopes.](../images/see-how-your-month-is-going--envelopes.png)
 
-8. Look at **Spending by category** to see where this month's money is going.
+9. Look at **Spending by category** to see where this month's money is going.
 
    At the top is what you've spent so far this month, and under it what you spent in all last
    month. Below that, a bar for each of your biggest categories shows how it compares with the
@@ -98,7 +105,7 @@ three are done.
 
    ![The Spending by category card: $1,872.65 spent so far in August 2026 and $1,943.10 in all in July 2026, then bars for Bills $1,548.30, Groceries $191.15, Transport $92.00 and Eating Out $41.20, and a link saying $92.15 needs a category.](../images/see-how-your-month-is-going--spending.png)
 
-9. Select a card's heading, such as **Envelopes**, to open that page.
+10. Select a card's heading, such as **Envelopes**, to open that page.
 
    **All** on the **Envelopes** and **Accounts** cards opens those pages too, and selecting a goal
    opens that goal.

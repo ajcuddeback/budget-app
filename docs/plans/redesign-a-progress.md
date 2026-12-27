@@ -54,3 +54,36 @@ Transactions' own pages, and a new Admin page such as Logs (`/admin/logs`, `/mor
 already counts as Settings in both clients' place model, so it opens with Settings marked. The
 web's jump bar lists Settings pages by hand (`PAGES` in `jump-bar.component.ts`): add Logs there
 when it lands.
+
+## Phase 2 — Home and Needs you
+
+Built on `claude/redesign-a-p2`, with `claude/redesign-a` (phase 1's shell and the API additions)
+merged in. **Done, both clients** (`docs/features/dashboard.md` and `bank-connections.md`,
+*Redesign (A)*, "As built"):
+
+- Home: the hero and its five sentences, the set-up line, the check-in line, the matched line, Over
+  by (when over) and Tips (whenever there is one), *Needs you* cut to three with the
+  *Everything else is handled* footer and the next bank check (`nextCheckAt`), Coming up with
+  paychecks, the envelope jars, Spending by category, Goals and debt, Accounts with net worth as
+  its last line, and first run's three steps.
+- *Needs you*: every kind, 1 to 7, with the note under each answer saying what the tap moves
+  (recommendation 2), kind 5 *Kept by hand* (recommendation 1, recording its transaction and
+  asserting the account balance), and *Everything else is handled.* (recommendation 3). On the
+  phone it is phase 2's page inside phase 1's `/more/needs-you` route; phase 1's interim page and
+  count were removed in the merge.
+- The badges read `GET /api/needs-you/summary` and add kind 5 on the client (web `ShellState`,
+  phone `needsYouCountProvider`); a server without the summary gets the reads added up.
+- Tests: Home and *Needs you* specs and widget tests per card and per answer kind; the shell's
+  summary count (`shell-state.service.spec.ts`, `app.spec.ts`, `shell.spec.ts`,
+  `needs_you_screen_test.dart`); goldens rebaselined after the merge.
+
+**Decided by the lead** (owner's instruction, 2026-12-27): Tips stay on Home on both clients
+(`redesign-a.md`, decision 10).
+
+**Deferred, and why:**
+
+| What | Why | When |
+| --- | --- | --- |
+| Recapturing the guides' screenshots | One pass at the end of 0.9.0, as for phase 1 | End of 0.9.0 |
+| More's *"3 people"*, *"Checked 6:00 AM"*, the check-in's *"4 waiting"* | Each needs a read More does not make; not part of Home or *Needs you* | Phase 7 |
+| A browser mock that works the summary out from its own state | The mock answers 404 (an older server) unless a spec gives a body, so every other spec's badge still checks the reads; one spec checks the summary path | When the mock is next reworked |

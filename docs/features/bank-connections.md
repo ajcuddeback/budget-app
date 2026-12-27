@@ -1228,9 +1228,11 @@ AM."* (the newest `lastSyncAt` of `GET /api/bank-connections`) and, once the ser
 are left out.
 
 **The count.** The sidebar, the app bar's inbox and More show the number of open questions: kinds 1
-to 6 counted one per card, plus one for kind 7 when it has rows. Until the server sends one count
-(`GET /api/needs-you/summary`, an API gap), the client adds up the counts of the reads above, at
-sign-in, when the page opens and after each answer. A count of questions, not money.
+to 6 counted one per card, plus one for kind 7 when it has rows. The clients read
+`GET /api/needs-you/summary` (*Needs you summary*, above) at sign-in and on moving to another place,
+and add kind 5 themselves from their own date and *Not yet*. When the page or Home reads or answers,
+its kinds replace the summary's, so the badge follows an answer without a read of its own. A server
+without the summary (404) gets the reads above added up, as before. A count of questions, not money.
 
 **States.** Loading: three card shapes. **VIEWER**: every card and figure, no answers (kind 7's
 *Sort them* stays, as it only opens a page), no Undo, no Hide all.
@@ -1304,7 +1306,9 @@ with every kind and empty; Banks. User guide: *answer-bank-questions*, *sync-you
   (`/bills?suggest=`); *I have this bill* links it; *Not a bill* dismisses it, with Undo.
 - **Uncategorised** is one line with a count; *Sort them* opens Transactions filtered to them.
 - **Next bank check** is the soonest connection's `nextCheckAt`, which the server already sends;
-  with none scheduled the footer shows the last check only. `GET /api/needs-you/summary` is not built: the client composes the count.
+  with none scheduled the footer shows the last check only. The badges read `GET /api/needs-you/summary`
+  plus kind 5 on the client (web `ShellState`, phone `needsYouCountProvider`); the page's heading
+  counts the cards it lists.
 - **Phone, as built.** *Needs you* is `lib/features/needs_you/`, a More entry at `/more/needs-you`;
   the shell reads the count from `needsYouCountProvider` (sign-out empties every read, so it drops
   to zero). Home's card is the same `NeedsYouList` with `limit: 3`. The existing bill, *Same one?*

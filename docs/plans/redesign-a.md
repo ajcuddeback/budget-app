@@ -331,6 +331,11 @@ Every string the mockups used that a section changed, so nobody copies it back f
 7. **Category icons:** the English keyword table now; gap 12 (a per-category icon) later.
 8. **`flutter_svg`** on the phone for the shared icon and owl files.
 9. **The jump bar is web only.**
+10. **Tips stay on Home** (decided by the lead on the owner's instruction, 2026-12-27). Phase 2
+    asked whether to remove Home's Tips card, which the phone had shown only while the month was
+    over plan. Kept on both clients whenever there is a tip, Over by only when over: the
+    card-spending tip warns that money is going wrong before the month goes over, and its other
+    place, Bills & income, is two taps away on the phone, not one obvious step.
 
 ## 0.8.2 additions the redesign must carry
 
