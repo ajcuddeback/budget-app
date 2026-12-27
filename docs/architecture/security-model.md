@@ -30,8 +30,9 @@ revocation stays a `DELETE`: a stolen phone's access dies immediately. Tokens ca
 label and last-used time so the user gets a revocable "logged-in devices" list. On the device
 they live in the platform secure store (Keychain / Keystore) and nowhere else. The token is looked
 up on every dispatch of a request, the `ASYNC` one that ends a streamed response included
-(`BearerTokenAuthenticationFilter.shouldNotFilterAsyncDispatch`): nothing is waved through for a
-continuation, and a token revoked mid-stream is refused there too (gotchas.md).
+(`BearerTokenAuthenticationFilter.shouldNotFilterAsyncDispatch`): the continuation is authenticated
+the same way as any request, and nothing is waved through for it. It runs after the body, so it does
+not interrupt a body already written (gotchas.md).
 
 **Optional OIDC.** Off by default, configurable by self-hosters who already run an identity
 provider. It is an additional login route, never a requirement — ADR-0016 forbids depending on
@@ -453,7 +454,8 @@ that combination is rejected by browsers anyway and signals a misunderstanding.
   log downloads go to their own logger, `com.budgetowl.audit` (`AuditLog`), pinned at `INFO` in
   `application.yml` and outside every level the page can set; the stored log's row cap never evicts
   its lines. Level changes, retention changes and downloads are also rows in `admin_audit_events`:
-  append-only by trigger (no update, no delete before 365 days, whatever role), kept 365 days by a
+  append-only by trigger for any role but the owner (no update, no delete before 365 days, and
+  `created_at` stamped by the database so nothing can be backdated), kept 365 days by a
   fixed rule, never touched by the log's retention, and listed on the Logs page as "Changes to
   logging".
 - Error responses are RFC 7807 `application/problem+json` with a generic message. Stack traces,

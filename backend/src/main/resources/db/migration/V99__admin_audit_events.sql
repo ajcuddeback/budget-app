@@ -7,8 +7,10 @@
 -- rule in the log purge job that no setting changes.
 --
 -- APPEND-ONLY, enforced below: no row is ever updated, and none is deleted before it is 365 days
--- old, by any role, the application's included. Only the table's owner could drop the trigger, and
--- the application never connects as the owner (ADR-0030).
+-- old, by any role but the owner, the application's included. created_at is the database's clock,
+-- set on insert whatever the insert says, so a row cannot be backdated past the rule. Only the
+-- table's owner could drop or switch off the triggers, and the application never connects as the
+-- owner (ADR-0030); nor can it TRUNCATE, which skips row triggers.
 --
 -- No updated_at, unlike every other table: a row is never updated, and the trigger refuses it.
 --
@@ -59,6 +61,19 @@ $$;
 CREATE TRIGGER trg_admin_audit_events_append_only
     BEFORE UPDATE OR DELETE ON admin_audit_events
     FOR EACH ROW EXECUTE FUNCTION admin_audit_events_append_only();
+
+-- The 365 days run from when the database wrote the row, never from a time the insert supplied.
+CREATE FUNCTION admin_audit_events_stamp() RETURNS trigger
+    LANGUAGE plpgsql AS $$
+BEGIN
+    NEW.created_at := now();
+    RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER trg_admin_audit_events_stamp
+    BEFORE INSERT ON admin_audit_events
+    FOR EACH ROW EXECUTE FUNCTION admin_audit_events_stamp();
 
 COMMENT ON TABLE admin_audit_events IS
     'Who changed a log level or the log retention, and who downloaded the log. Append-only, kept '

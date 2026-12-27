@@ -126,6 +126,8 @@ public class LogController {
             @RequestParam(required = false) @Pattern(regexp = CORRELATION_ID) String correlationId,
             @RequestParam(defaultValue = "TEXT") LogExportFormat format) {
         LogFilter filter = filter(from, to, level, area, q, correlationId);
+        // Before the pass: anybody else is 403, and can neither take the pass nor see it is taken.
+        view.requireAdministrator(caller.userId());
         LogExportGate.Pass pass =
                 exports.tryEnter()
                         .orElseThrow(

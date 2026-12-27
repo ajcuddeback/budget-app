@@ -246,7 +246,8 @@ The administrator tunes the stored log; the record of what they did is kept wher
 - **Its own table, `admin_audit_events`** (V99): a row for every level change, retention change and
   download, in the same transaction as the change — id, when, the actor's user id, the action, and a
   small detail (an area and a level, a number of days, a format and a row count). Append-only, by
-  trigger, for every role: no update, and no delete before 365 days. The log's retention never
+  trigger, for any role but the owner: no update, no delete before 365 days, and `created_at` set
+  by the database on insert so no row can be backdated. The log's retention never
   touches it.
 - **On the page: "Changes to logging"**, the newest ten, newest first: what (_Bank sync set to
   Debug_, _Logs kept for 30 days_, _Downloaded as a text file_), who (_You_, a name, or _A removed

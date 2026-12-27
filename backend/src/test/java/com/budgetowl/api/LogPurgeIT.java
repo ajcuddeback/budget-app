@@ -28,6 +28,7 @@ import org.junit.jupiter.api.DisplayNameGenerator;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * The purge: the retention days first, then the row cap, and two instances purging at once delete
@@ -169,6 +170,26 @@ class LogPurgeIT extends ApiTestBase {
     }
 
     @Test
+    void a_row_cannot_be_backdated_past_the_year() {
+        jdbc.update(
+                """
+                INSERT INTO admin_audit_events (id, occurred_at, actor_user_id, action, created_at)
+                VALUES (gen_random_uuid(), ?, gen_random_uuid(), 'LOGS_DOWNLOADED',
+                        now() - interval '400 days')
+                """,
+                Timestamp.from(NOW.minus(Duration.ofDays(400))));
+
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT created_at > now() - interval '1 minute'"
+                                        + " FROM admin_audit_events",
+                                Boolean.class))
+                .isTrue();
+        assertThat(purge(10_000).purge().auditExpired()).isZero();
+        assertThat(auditCount()).isOne();
+    }
+
+    @Test
     void the_changes_to_logging_cannot_be_rewritten_or_deleted_young() {
         audit.insert(
                 AdminAuditEvent.downloaded(
@@ -221,16 +242,29 @@ class LogPurgeIT extends ApiTestBase {
                 count);
     }
 
-    /** An audit row as the database would hold it {@code age} after it was written. */
+    /**
+     * An audit row as the database would hold it {@code age} after it was written. The table stamps
+     * {@code created_at} itself on insert and refuses any update, so the test ages the row with its
+     * triggers off: as the owner, for this one transaction ({@code SET LOCAL
+     * session_replication_role}), which the application's role cannot do
+     * (ApplicationRoleRestrictionsIT).
+     */
     private void auditRow(Duration age, String action) {
-        jdbc.update(
-                """
-                INSERT INTO admin_audit_events (id, occurred_at, actor_user_id, action, created_at)
-                VALUES (gen_random_uuid(), ?, gen_random_uuid(), ?, now() - ?::interval)
-                """,
-                Timestamp.from(NOW.minus(age)),
-                action,
-                age.toSeconds() + " seconds");
+        new TransactionTemplate(transactions)
+                .executeWithoutResult(
+                        status -> {
+                            jdbc.execute("SET LOCAL session_replication_role = replica");
+                            jdbc.update(
+                                    """
+                                    INSERT INTO admin_audit_events
+                                        (id, occurred_at, actor_user_id, action, created_at)
+                                    VALUES (gen_random_uuid(), ?, gen_random_uuid(), ?,
+                                            now() - ?::interval)
+                                    """,
+                                    Timestamp.from(NOW.minus(age)),
+                                    action,
+                                    age.toSeconds() + " seconds");
+                        });
     }
 
     private long auditCount() {
