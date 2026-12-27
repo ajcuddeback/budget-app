@@ -291,7 +291,8 @@ screen is therefore built from the design system's existing patterns — the hou
 members screens are the closest analogues and should be matched, not improvised against. When the
 canvas gains real accounts artboards, this section is what gets reconciled.
 
-- **List.** Grouped by currency when more than one is present, subtotalled per group, never
+- **List.** *Replaced by the redesign's three groups from 0.9.x; see* Redesign (A), *What was
+  built.* Grouped by currency when more than one is present, subtotalled per group, never
   totalled across. Within a currency, grouped under a heading per type held, in the order
   Current accounts, Savings, Credit cards, Cash, Investments (a type the client does not know
   comes last), each group in name order. A type heading shows that type's total — owed for
@@ -715,3 +716,35 @@ debt not listed twice); the gap line's three cases; the currency card names othe
 never sums them; `ESTIMATED` keeps its chip; a `VIEWER` sees no actions. Goldens light and dark,
 both widths. User guide: *add-an-account*, *sync-your-bank-and-check-balances*,
 *correct-an-account-balance*, *track-a-loan-from-your-bank* are recaptured.
+
+### What was built (phase 5a)
+
+Web `features/accounts/` and phone `features/accounts/`, both from one grouping rule
+(`data/accounts-overview.ts`, `domain/accounts_overview.dart`, the same test cases). Where it reads
+the sections above differently, and why:
+
+- **Every open account is in exactly one of *Linked* or *Kept by hand*.** A card debt whose balance
+  is its account's ledger (`balanceFromAccount`) is the one left out, from *What you owe*, so it is
+  shown once, with the account. Archived and paid-off debts are not listed.
+- **The currency card's heading is *"Accounts in USD"***, not *"In dollars"*: the client has no
+  plural, lower-case currency names in every language, and the code is exact. The other-currency
+  line is *"Berlin Savings is in another currency, so it's kept apart."* for the same reason, and a
+  foreign row reads *"Savings · in EUR, kept apart from USD totals"*.
+- ***Next check* reads `nextCheckAt`**, which connections already send (#174), the soonest of them;
+  API gap 1's `nextSyncAt` is not needed for this line. Left out when no connection sends one.
+- ***Check now*** syncs each connection with a linked account that is not held, then re-reads the
+  accounts and the connections. When every one is held it is disabled with the first reason, as
+  Banks words it.
+- **The rarer row actions stay in the row's *More actions* menu**: Edit, Correct balance, Archive,
+  Delete, and Import for a type whose row has no *Import a statement* pill. *Pay this card* opens the
+  card's page with Pay from open (`?pay=` with the card's own id, so no source is preselected).
+- **A card's usage bar and the household's cards-with-a-limit line (#64) stay**, under the card's
+  row and under the groups. The per-type and per-currency subtotals are gone: the currency card is
+  the one figure, and it is the server's.
+- **The gap line** is *"Your bank says $2,510.15, which is $30.00 more."* (or *less*) and the list
+  under it starts *"2 charges you have aren't at the bank yet."* On Accounts the note no longer
+  repeats *"Checked with your bank today at…"*, since the row's chip shows the time; a failing
+  check is still said.
+- **Not yet:** sparklines (gap 7), the *By hand* date (gap 3), and the row icons until the shared
+  `app-icon` / `BoIcon` land.
+
