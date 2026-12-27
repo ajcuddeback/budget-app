@@ -643,6 +643,13 @@ export type MockOptions = {
    */
   recorded?: 'plain' | 'suggest' | 'unsupported';
   /**
+   * `GET /api/needs-you/summary` (0.9.0, bank-connections.md, *Needs you summary*). Unset, it
+   * answers 404 `request-rejected`, as a server a release behind does, and the shell adds up the
+   * reads Needs you makes: every spec's badge stays what its reads say. Given, it is the body the
+   * summary answers, for a check that the shell reads it.
+   */
+  needsYouSummary?: Record<string, number>;
+  /**
    * Adjusts the bills `GET /api/bills` returns, for a user-guide shot that needs a state the demo
    * household is not in (a bill with a remembered account, a payment recorded with no transaction).
    * Called on a copy, once per request; never used by the default captures.
@@ -1542,6 +1549,19 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         return route.fulfill({ status: 204 });
       }
       return problem(route, DEMO_PROBLEMS.notFound);
+    }
+
+    // ---- Needs you's counts (0.9.0) -----------------------------------------------------------
+    if (at === 'GET /api/needs-you/summary') {
+      if (!options.needsYouSummary) {
+        return json(
+          route,
+          404,
+          { status: 404, code: 'request-rejected', title: 'Request rejected' },
+          'application/problem+json',
+        );
+      }
+      return json(route, 200, options.needsYouSummary);
     }
 
     // ---- rules (#97) and "Looks like a bill" (#98) --------------------------------------------

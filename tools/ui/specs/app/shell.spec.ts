@@ -386,3 +386,43 @@ test.describe('app shell, a viewer', () => {
     }
   });
 });
+
+test.describe("app shell, on a server with Needs you's summary", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.clock.setFixedTime(DEMO_NOW);
+    // Twelve waiting by the server's count; the bank and bill reads would say otherwise.
+    await mockApi(page, {
+      needsYouSummary: {
+        billAsks: 2,
+        cardExtraAsks: 0,
+        cardPaymentAsks: 0,
+        claimAsks: 0,
+        heldAsks: 0,
+        sameOne: 3,
+        pairQuestions: 1,
+        paidFromOutside: 0,
+        billSuggestions: 5,
+        uncategorised: 9,
+        total: 12,
+      },
+    });
+  });
+
+  test('the badge is the summary, plus any bill kept by hand that is due', async ({ page }) => {
+    const asked: string[] = [];
+    page.on('request', (request) => {
+      if (request.url().includes('/api/needs-you/summary')) asked.push(request.url());
+    });
+    await page.goto('/transactions');
+    await page.waitForLoadState('networkidle');
+    const inbox = isPhone(page)
+      ? page.locator('header').getByRole('link', { name: /^Needs you/ })
+      : main(page).getByRole('link', { name: /^Needs you/ });
+
+    await expect(inbox).toHaveAccessibleName(/^Needs you, \d+$/);
+    const count = Number((await inbox.getAttribute('aria-label'))?.replace(/\D/g, ''));
+    // Kind 5 is worked out in the browser from the demo bills, so it adds to the server's 12.
+    expect(count).toBeGreaterThanOrEqual(12);
+    expect(asked[0]).toContain('today=2026-08-20');
+  });
+});

@@ -36,11 +36,23 @@ interface Reads {
   pairWaiting?: number;
   billAsks?: number;
   cardExtras?: number;
+  /** The server's summary; absent, it answers 404 as a server a release behind does. */
+  summary?: Record<string, number>;
   weekStatus?: 'NOT_STARTED' | 'DRAFT' | 'COMPLETED';
 }
 
-/** Answers the four reads the shell makes for its badges. */
-function answer(http: HttpTestingController, reads: Reads = {}): void {
+/**
+ * Answers the reads the shell makes for its badges, round by round: the summary first, then, on a
+ * server without one, the bank and bill reads it adds up instead.
+ */
+async function answer(http: HttpTestingController, reads: Reads = {}): Promise<void> {
+  for (let round = 0; round < 3; round++) {
+    answerRound(http, reads);
+    await new Promise((resolve) => setTimeout(resolve));
+  }
+}
+
+function answerRound(http: HttpTestingController, reads: Reads): void {
   const many = (count = 0, make: (index: number) => object = (index) => ({ id: `${index}` })) =>
     Array.from({ length: count }, (_, index) => make(index));
   for (const one of http.match('/api/bank-connections/status')) {
@@ -51,6 +63,27 @@ function answer(http: HttpTestingController, reads: Reads = {}): void {
       needsYou: reads.needsYou ?? 0,
       enabled: reads.enabled ?? false,
     });
+  }
+  for (const one of http.match((request) => request.url === '/api/needs-you/summary')) {
+    if (reads.summary) {
+      one.flush(reads.summary);
+    } else {
+      one.flush({ code: 'request-rejected' }, { status: 404, statusText: 'Not Found' });
+    }
+  }
+  // Kind 5, the bills kept by hand, from this month's bills and the accounts: none here.
+  for (const one of http.match((request) => request.url === '/api/bills')) {
+    one.flush({
+      content: [],
+      currency: 'USD',
+      page: 0,
+      size: 100,
+      totalElements: 0,
+      totalPages: 0,
+    });
+  }
+  for (const one of http.match((request) => request.url === '/api/accounts')) {
+    one.flush({ content: [], page: 0, size: 100, totalElements: 0, totalPages: 0 });
   }
   for (const one of http.match('/api/bank-pairs')) {
     one.flush({
@@ -104,14 +137,14 @@ describe('App, the shell', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
     await go(fixture, at, reads);
-    answer(http, reads);
+    await answer(http, reads);
     await fixture.whenStable();
     return fixture;
   }
 
   async function go(fixture: ComponentFixture<App>, url: string, reads: Reads = {}): Promise<void> {
     await TestBed.inject(Router).navigateByUrl(url);
-    answer(http, reads);
+    await answer(http, reads);
     await fixture.whenStable();
   }
 
@@ -226,15 +259,52 @@ describe('App, the shell', () => {
       expect(inbox.getAttribute('aria-label')).toBe('Needs you, 7');
     });
 
+    it("reads the server's summary, kind by kind, where the server has one", async () => {
+      const fixture = await signIn(user('OWNER'), '/home', {
+        // The bank and bill reads would say 3; the summary is what the badge shows.
+        needsYou: 3,
+        summary: {
+          billAsks: 1,
+          cardExtraAsks: 0,
+          cardPaymentAsks: 0,
+          claimAsks: 0,
+          heldAsks: 0,
+          sameOne: 1,
+          pairQuestions: 0,
+          paidFromOutside: 0,
+          billSuggestions: 2,
+          uncategorised: 5,
+          total: 5,
+        },
+      });
+
+      const link = sidebar(fixture).querySelector<HTMLAnchorElement>('a[href="/needs-you"]')!;
+      expect(link.getAttribute('aria-label')).toBe('Needs you, 5');
+      expect(http.match('/api/bank-pairs')).toHaveLength(0);
+    });
+
     it('shows no badge at zero, and a failed read counts as nothing', async () => {
       const auth = TestBed.inject(AuthService);
       (auth as unknown as { current: { set(user: CurrentUser): void } }).current.set(user('OWNER'));
       const fixture = TestBed.createComponent(App);
       fixture.detectChanges();
       await TestBed.inject(Router).navigateByUrl('/home');
+      http
+        .expectOne((request) => request.url === '/api/needs-you/summary')
+        .flush(null, { status: 404, statusText: 'Not Found' });
+      // The rest of the first round fails too: no status, and no bills for kind 5.
+      for (const one of http.match((request) =>
+        ['/api/bank-connections/status', '/api/bills', '/api/accounts'].includes(request.url),
+      )) {
+        // One read of kind 5's forkJoin failing cancels the others.
+        if (!one.cancelled) {
+          one.flush(null, { status: 500, statusText: 'Error' });
+        }
+      }
+      await new Promise((resolve) => setTimeout(resolve));
       http.expectOne('/api/bank-pairs').flush(null, { status: 500, statusText: 'Error' });
       http.expectOne('/api/bill-matches').flush(null, { status: 404, statusText: 'Not Found' });
-      answer(http);
+      await answer(http);
       await fixture.whenStable();
 
       const link = sidebar(fixture).querySelector('a[href="/needs-you"]')!;

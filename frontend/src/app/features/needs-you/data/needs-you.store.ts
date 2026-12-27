@@ -35,10 +35,15 @@ import { RecordedOffer } from '../../bills/components/mark-paid-dialog.component
 import { suggestedRow } from '../../transactions/data/plan-link.models';
 import { Transaction } from '../../transactions/data/transaction.models';
 import { TransactionsService } from '../../transactions/data/transactions.service';
-import { KEPT_DAYS_AHEAD, KeptByHand, keptByHand, keptKey } from './kept-by-hand';
-
-/** Where *Not yet* is remembered on this device: `{billId}:{dueDate}` → the day it was said. */
-const NOT_YET_KEY = 'budgetowl.needsYou.notYet';
+import {
+  KEPT_DAYS_AHEAD,
+  KeptByHand,
+  NOT_YET_KEY,
+  keptByHand,
+  keptKey,
+  pruned,
+  readNotYet,
+} from './kept-by-hand';
 
 /** Every kind of question, in the order the page lists them and Home cuts to three. */
 export const KINDS = [
@@ -204,9 +209,8 @@ export class NeedsYouStore {
     const shell = inject(ShellState);
     effect(() => {
       if (this.loaded()) {
-        shell.reportOtherQuestions(
-          this.kept().length + this.suggestions().length + this.waiting().uncategorised,
-        );
+        shell.reportOtherQuestions(this.suggestions().length + this.waiting().uncategorised);
+        shell.reportKept(this.kept().length);
       }
     });
   }
@@ -488,24 +492,6 @@ export class NeedsYouStore {
 
 /** Undo found the payment restated since the tap, so it was left alone. */
 class UndoStale extends Error {}
-
-function readNotYet(): Record<string, string> {
-  try {
-    const stored: unknown = JSON.parse(localStorage.getItem(NOT_YET_KEY) ?? '{}');
-    return stored && typeof stored === 'object' ? pruned(stored as Record<string, string>) : {};
-  } catch {
-    return {};
-  }
-}
-
-/** Only today's answers are kept: tomorrow each is asked again. */
-function pruned(said: Readonly<Record<string, unknown>>): Record<string, string> {
-  const today = currentDate();
-  return Object.fromEntries(Object.entries(said).filter(([, day]) => day === today)) as Record<
-    string,
-    string
-  >;
-}
 
 function isFirst(bill: Bill, at: number, all: readonly Bill[]): boolean {
   return bill.active && !bill.ended && all.findIndex((one) => one.id === bill.id) === at;

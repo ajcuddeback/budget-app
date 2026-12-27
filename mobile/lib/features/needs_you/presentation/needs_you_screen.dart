@@ -32,7 +32,8 @@ class NeedsYouScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final writer = ref.watch(signedInProvider)?.membership?.role.canWrite ?? false;
-    final count = ref.watch(needsYouCountProvider);
+    // The cards listed here, from the same reads; the badges read the server's summary.
+    final count = ref.watch(needsYouProvider).count;
     final reads = <Snapshot<Object?>>[
       ref.watch(billMatchesProvider),
       ref.watch(bankQuestionsProvider),

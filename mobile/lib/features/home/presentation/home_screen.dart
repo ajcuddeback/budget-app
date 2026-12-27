@@ -139,9 +139,11 @@ class HomeScreen extends ConsumerWidget {
             if (canWrite && open != null && stepsDone(steps) < 3) _SetUpLine(steps: steps),
             _CheckInLine(canWrite: canWrite),
             HomeMatchedLine(onOpen: () => context.go(_needsYou)),
-            // #30, #31: the existing Over by and tips, while the month is over plan. No Dismiss.
-            if (summary.data case final s? when heroCase(s) == HeroCase.over)
-              MonthAdvice(period: period, canWrite: canWrite, dismissible: false),
+            // #30, #31: Over by while the month is over plan, and any tip, as on the web. Each hides
+            // when it has nothing to say. Home writes nothing, so no Dismiss. Kept on Home by the
+            // lead's call (redesign-a.md, decision 10): the card-spending tip warns before the
+            // month goes over, and is otherwise two taps away on Bills & income.
+            MonthAdvice(period: period, canWrite: canWrite, dismissible: false),
             const _NeedsYouCard(),
             _ComingUpCard(
               bills: _all([bills, ?nextBills]),
@@ -509,7 +511,8 @@ class _NeedsYouCard extends ConsumerWidget {
     final l = context.l10n;
     final c = context.colors;
     final text = Theme.of(context).textTheme;
-    final count = ref.watch(needsYouCountProvider);
+    // The cards listed here, from the same reads; the badges read the server's summary.
+    final count = ref.watch(needsYouProvider).count;
     final shown = intl.NumberFormat.decimalPattern(context.localeName).format(count);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

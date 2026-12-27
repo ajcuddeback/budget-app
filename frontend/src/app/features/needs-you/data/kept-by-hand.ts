@@ -1,5 +1,5 @@
 import { PaysCard, debtBoxDebt, debtPaysCard } from '../../../core/debt-box';
-import { shiftDate } from '../../../core/period';
+import { currentDate, shiftDate } from '../../../core/period';
 import { Account } from '../../accounts/data/account.models';
 import { Bill, BillOccurrence } from '../../bills/data/bills.models';
 
@@ -68,4 +68,26 @@ export function keptByHand(
         a.occurrence.dueDate.localeCompare(b.occurrence.dueDate) ||
         a.bill.name.localeCompare(b.bill.name),
     );
+}
+
+/** Where *Not yet* is remembered on this device: `{billId}:{dueDate}` → the day it was said. */
+export const NOT_YET_KEY = 'budgetowl.needsYou.notYet';
+
+/** What *Not yet* hid today, on this device. Unreadable storage hides nothing. */
+export function readNotYet(): Record<string, string> {
+  try {
+    const stored: unknown = JSON.parse(localStorage.getItem(NOT_YET_KEY) ?? '{}');
+    return stored && typeof stored === 'object' ? pruned(stored as Record<string, string>) : {};
+  } catch {
+    return {};
+  }
+}
+
+/** Only today's answers are kept: tomorrow each is asked again. */
+export function pruned(said: Readonly<Record<string, unknown>>): Record<string, string> {
+  const today = currentDate();
+  return Object.fromEntries(Object.entries(said).filter(([, day]) => day === today)) as Record<
+    string,
+    string
+  >;
 }

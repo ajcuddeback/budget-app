@@ -285,8 +285,9 @@ final class FixtureServer implements HttpClientAdapter {
     // Statement names (#163) postdate them too, the same way.
     final rulesRead =
         options.method == 'GET' &&
-        RegExp(r'^/api/(rules|bill-suggestions|bill-matches|bills/[^/]+/statement-names)$')
-            .hasMatch(uri.path);
+        RegExp(
+          r'^/api/(rules|bill-suggestions|bill-matches|bills/[^/]+/statement-names|needs-you/summary)$',
+        ).hasMatch(uri.path);
     // Tags (#96) are answered by a test's [intercept] (`tags_shape.dart`): every recording predates
     // them. Unset, the list answers 404 as a server a release behind does: not a miss, and the phone
     // offers neither Split nor Tags.

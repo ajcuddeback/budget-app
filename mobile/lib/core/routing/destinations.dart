@@ -3,7 +3,6 @@ import 'package:budget_owl/features/admin/presentation/admin_screen.dart';
 import 'package:budget_owl/features/assets/presentation/assets_screen.dart';
 import 'package:budget_owl/features/assets/presentation/net_worth_screen.dart';
 import 'package:budget_owl/features/bank/presentation/bank_screen.dart';
-import 'package:budget_owl/features/needs_you/presentation/needs_you_screen.dart';
 import 'package:budget_owl/features/bills/presentation/bills_screen.dart';
 import 'package:budget_owl/features/categories/presentation/categories_screen.dart';
 import 'package:budget_owl/features/check_in/presentation/check_in_screen.dart';
@@ -16,6 +15,7 @@ import 'package:budget_owl/features/household/presentation/household_screen.dart
 import 'package:budget_owl/features/import/presentation/import_screen.dart';
 import 'package:budget_owl/features/insights/presentation/insights_screen.dart';
 import 'package:budget_owl/features/more/presentation/about_screen.dart';
+import 'package:budget_owl/features/needs_you/presentation/needs_you_screen.dart';
 import 'package:budget_owl/features/planner/presentation/planner_screen.dart';
 import 'package:budget_owl/features/preferences/presentation/preferences_screen.dart';
 import 'package:budget_owl/features/transactions/presentation/transactions_screen.dart';

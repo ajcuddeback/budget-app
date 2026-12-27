@@ -6,6 +6,7 @@ import 'package:budget_owl/core/routing/router.dart';
 import 'package:budget_owl/core/session/kept_later.dart';
 import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/features/needs_you/data/answering.dart';
+import 'package:budget_owl/features/needs_you/data/needs_you_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -596,6 +597,64 @@ void main() {
       );
       expect(find.byKey(const ValueKey('kept-bil-0003:2026-08-18')), findsNothing);
       expect(writes, isEmpty);
+    });
+  });
+
+  group('the badge', () {
+    Map<String, Object?> summary(int total) => {
+      'billAsks': 0,
+      'cardExtraAsks': 0,
+      'cardPaymentAsks': 0,
+      'claimAsks': 0,
+      'heldAsks': 0,
+      'sameOne': 0,
+      'pairQuestions': total,
+      'paidFromOutside': 0,
+      'billSuggestions': 0,
+      'uncategorised': 0,
+      'total': total,
+    };
+
+    testWidgets(
+      "reads the server's summary with the device's date, and adds the bills kept by hand",
+      (tester) async {
+        final asked = <String>[];
+        final (c, _) = await open(
+          tester,
+          intercept: (method, uri, body) {
+            if (uri.path != '/api/needs-you/summary') return null;
+            asked.add(uri.query);
+            return (status: 200, body: summary(2));
+          },
+        );
+
+        expect(asked, isNotEmpty);
+        expect(asked.first, 'today=2026-08-20');
+        // The summary leaves kind 5 out (bank-connections.md, *Needs you summary*): four are due.
+        expect(c.read(keptBillsProvider), hasLength(4));
+        expect(c.read(needsYouCountProvider), 6);
+        expect(find.byTooltip('Needs you, 6'), findsOneWidget);
+
+        // Not yet hides one on this device, and the badge follows without asking the server.
+        await tapVisible(
+          tester,
+          find.descendant(
+            of: find.byKey(const ValueKey('kept-bil-0003:2026-08-18')),
+            matching: find.text('Not yet'),
+          ),
+        );
+        expect(find.byTooltip('Needs you, 5'), findsOneWidget);
+      },
+    );
+
+    testWidgets('a server a release behind has no summary: the reads are added up, as before', (
+      tester,
+    ) async {
+      final (c, _) = await open(tester);
+
+      expect(c.read(needsYouSummaryProvider).error?.status, 404);
+      expect(c.read(needsYouCountProvider), c.read(needsYouProvider).count);
+      expect(c.read(needsYouCountProvider), 4);
     });
   });
 
