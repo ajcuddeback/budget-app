@@ -208,7 +208,7 @@ test.describe('app shell, signed in', () => {
       ['/categories', /Categories/],
       ['/whats-new', /What's new/],
       ['/import', /Import/],
-      ['/check-in', /check-in/i],
+      ['/check-in', /^Four small steps, then you're done$|^Done for week \d+\.$/],
     ] as const) {
       await page.goto(path);
       await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
