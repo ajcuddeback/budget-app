@@ -441,6 +441,23 @@ describe('EnvelopesPage', () => {
       expect(text(fixture)).toContain("Fuel's plan is back to £50.00.");
     });
 
+    it('drops an Undo that can no longer work, and says why', async () => {
+      const fixture = await render({ envelopes: [FUEL] });
+      service.update.mockReturnValueOnce(
+        of({ ...FUEL, amount: '90.0000', remaining: '0.0000', version: 5 }),
+      );
+      buttonNamed(root(fixture), 'Raise to £90.00').click();
+      await settle(fixture);
+
+      // Someone else changed Fuel in between: the server refuses version 5.
+      service.update.mockReturnValueOnce(throwError(() => apiError(409, 'conflict')));
+      buttonNamed(root(fixture), 'Undo').click();
+      await settle(fixture);
+
+      expect(buttonNamedOrNull(root(fixture), /^Undo$/)).toBeNull();
+      expect(root(fixture).querySelector('app-error-alert')?.textContent?.trim()).not.toBe('');
+    });
+
     it('keeps the note when a raise is refused, and says why', async () => {
       const fixture = await render({ envelopes: [FUEL] });
       service.update.mockReturnValueOnce(throwError(() => apiError(409, 'conflict')));

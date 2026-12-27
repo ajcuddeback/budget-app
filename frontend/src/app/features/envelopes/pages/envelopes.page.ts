@@ -448,7 +448,7 @@ export class EnvelopesPage {
     );
   }
 
-  /** **Undo**: the same change with the old amount. */
+  /** **Undo**: the same change with the old amount, from the version the raise left. */
   protected async undoRaise(): Promise<void> {
     const raised = this.raised();
     if (!raised) {
@@ -459,13 +459,25 @@ export class EnvelopesPage {
       envelope.id,
       envelope.name,
       async () => {
-        await firstValueFrom(
-          this.service.update(envelope.id, {
-            version: envelope.version,
-            amount: previousAmount,
-            applyTo: 'THIS_MONTH',
-          }),
-        );
+        try {
+          await firstValueFrom(
+            this.service.update(envelope.id, {
+              version: envelope.version,
+              amount: previousAmount,
+              applyTo: 'THIS_MONTH',
+            }),
+          );
+        } catch (thrown) {
+          // Changed or gone since the raise: this Undo can never work, so it goes, and the page
+          // shows the envelope as it is now.
+          const status = asApiError(thrown).status;
+          if (status === 409 || status === 404) {
+            this.raised.set(null);
+            void this.reload();
+            this.refreshCards();
+          }
+          throw thrown;
+        }
         this.raised.set(null);
       },
       'budget.fix.undone',
