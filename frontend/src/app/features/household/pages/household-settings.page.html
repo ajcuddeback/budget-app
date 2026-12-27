@@ -16,16 +16,15 @@
   </div>
 } @else if (household(); as current) {
   <div class="cluster section-head">
-    <div>
-      <h1 class="page-title">{{ 'settings.title' | t }}</h1>
-      <p class="page-lede">{{ current.name }} · {{ current.baseCurrency | currencyName }}</p>
-    </div>
+    <h1 class="page-title">{{ 'settings.title' | t }}</h1>
     @if (isOwner()) {
       <button type="button" class="btn btn-primary" (click)="openInvite()">
         {{ 'members.invite' | t }}
       </button>
     }
   </div>
+  <app-settings-tabs />
+  <p class="page-lede">{{ current.name }} · {{ current.baseCurrency | currencyName }}</p>
 
   <div class="settings-grid">
     <section class="card" aria-labelledby="members-heading">

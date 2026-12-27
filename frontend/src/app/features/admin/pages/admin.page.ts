@@ -5,6 +5,8 @@ import { ApiError, asApiError } from '../../../core/api-error';
 import { AuthService } from '../../../core/auth.service';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { MessageKey } from '../../../core/i18n/messages';
+import { AdminTilesComponent, HealthRead } from '../components/admin-tiles.component';
+import { SettingsTabsComponent } from '../../preferences/settings-tabs.component';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog.component';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
@@ -64,7 +66,8 @@ const FIELD_LABEL_KEY: Readonly<Record<SettingsField, MessageKey>> = {
   selector: 'app-admin-page',
   imports: [
     TranslatePipe,
-    RouterLink,
+    AdminTilesComponent,
+    SettingsTabsComponent,
     ErrorAlertComponent,
     ConfirmDialogComponent,
     InstanceFactsComponent,
@@ -97,6 +100,9 @@ export class AdminPage {
   protected readonly accounts = signal<readonly AdminAccount[]>([]);
 
   protected readonly myUserId = computed(() => this.auth.user()?.id ?? '');
+
+  /** Read apart from the console, so a slow or failed health check never holds the page up. */
+  protected readonly healthRead = signal<HealthRead>({ state: 'loading' });
 
   /**
    * Bumped when the form should be filled from {@link settings} again. Deliberately not every
@@ -162,6 +168,15 @@ export class AdminPage {
 
   constructor() {
     void this.load();
+    void this.loadHealth();
+  }
+
+  private async loadHealth(): Promise<void> {
+    try {
+      this.healthRead.set({ state: 'ready', health: await firstValueFrom(this.service.health()) });
+    } catch {
+      this.healthRead.set({ state: 'failed' });
+    }
   }
 
   protected async load(): Promise<void> {
