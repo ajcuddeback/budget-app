@@ -1,7 +1,6 @@
 import { DEMO_PROBLEMS } from '../../fixtures/demo-data.js';
 import { mockApi } from '../../helpers/mock-api.js';
 import { expect, test } from '../../helpers/ui-test.js';
-import { openMore } from '../../helpers/nav.js';
 
 /**
  * First-run setup and sign-in, against fixtures only (ADR-0013): nothing here reaches a server, and
@@ -13,9 +12,10 @@ test.describe('first-run setup', () => {
     await page.goto('/');
 
     await expect(page).toHaveURL(/\/setup$/);
-    await expect(page.getByRole('heading', { name: 'Set up Budget Owl', level: 1 })).toBeVisible();
-    // The operator is told what the operator can see — the other half of the join disclosure.
-    await expect(page.getByText(/you can see everything your household records/i)).toBeVisible();
+    await expect(page.getByText('Step 1 of 3')).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: "Let's get you set up", level: 1 }),
+    ).toBeVisible();
 
     await ui.shot('setup-empty');
     expect(await ui.a11y('setup, empty')).toBe(0);
@@ -27,9 +27,10 @@ test.describe('first-run setup', () => {
     const calls = await mockApi(page, { session: 'anonymous', freshInstance: true });
     await page.goto('/setup');
 
-    await page.getByRole('button', { name: 'Create account' }).click();
+    await page.getByRole('button', { name: 'Continue' }).click();
 
     await expect(page.getByText('This field is required.').first()).toBeVisible();
+    await expect(page.getByText('Step 1 of 3')).toBeVisible();
     await page.getByLabel('Password').fill('short');
     await page.getByLabel('Password').blur();
     await expect(page.getByText('Use at least 12 characters.')).toBeVisible();
@@ -39,20 +40,42 @@ test.describe('first-run setup', () => {
     expect(calls.some((c) => c.method === 'POST')).toBe(false);
   });
 
-  test('creates the account and lands signed in on Home', async ({ page, ui }) => {
+  test('creates the account in three steps, with one request, and lands on Home', async ({
+    page,
+    ui,
+  }) => {
     // Home reads the device's month; the report fixtures are the demo's August.
     await page.clock.setFixedTime(new Date('2026-08-20T12:00:00Z'));
-    await mockApi(page, { session: 'anonymous', freshInstance: true });
+    const calls = await mockApi(page, { session: 'anonymous', freshInstance: true });
     await page.goto('/setup');
 
     await page.getByLabel('Your name').fill('Alex Rivera');
     await page.getByLabel('Email address').fill('alex@example.test');
     await page.getByLabel('Password').fill('correct horse battery staple');
+    await page.getByRole('button', { name: 'Continue' }).click();
+
+    await expect(
+      page.getByRole('heading', { name: 'Name your household', level: 1 }),
+    ).toBeFocused();
     await page.getByLabel('Household name').fill('Rivera Household');
-    await page.getByRole('button', { name: 'Create account' }).click();
+    await ui.shot('setup-household');
+    await page.getByRole('button', { name: 'Continue' }).click();
+
+    await expect(page.getByRole('heading', { name: 'Ready when you are', level: 1 })).toBeVisible();
+    await expect(page.getByText('Rivera Household')).toBeVisible();
+    // The operator is told what the operator can see — the other half of the join disclosure.
+    await expect(page.getByText(/you can see everything your household records/i)).toBeVisible();
+    expect(calls.some((c) => c.method === 'POST')).toBe(false);
+    await ui.shot('setup-ready');
+    expect(await ui.a11y('setup, ready')).toBe(0);
+
+    await page.getByRole('button', { name: 'Create my household' }).click();
 
     await expect(page).toHaveURL(/\/home$/);
     await expect(page.getByRole('heading', { name: "What's left" })).toBeVisible();
+    expect(
+      calls.filter((c) => c.method === 'POST' && c.path === '/api/setup/first-user'),
+    ).toHaveLength(1);
     await ui.shot('setup-done');
     ui.noErrors();
   });
@@ -65,13 +88,17 @@ test.describe('sign in', () => {
     await mockApi(page, { session: 'anonymous' });
     await page.goto('/login');
 
+    await expect(page.getByRole('heading', { name: 'Welcome back', level: 1 })).toBeVisible();
+    await expect(page.getByText('Your data stays on this server.')).toBeVisible();
     await ui.shot('login-empty');
+    expect(await ui.a11y('login, empty')).toBe(0);
+    await ui.noOverflow();
     await page.getByLabel('Email address').fill('alex@example.test');
     await page.getByLabel('Password').fill('a fixture password');
     await page.getByRole('button', { name: 'Sign in' }).click();
 
     await expect(page).toHaveURL(/\/home$/);
-    await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: "What's left" })).toBeVisible();
     ui.noErrors();
   });
 
@@ -167,7 +194,7 @@ test.describe('sign in', () => {
   }) => {
     await mockApi(page, { session: 'owner' });
     await page.goto('/household');
-    await expect(page.getByRole('heading', { name: 'Household', level: 1 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'People' })).toBeVisible();
 
     // The server stops honouring the session — idle timeout, or revoked from another device.
     await page.route(/\/api\/households\/current\/members(\?|$)/, (route) =>
@@ -177,14 +204,13 @@ test.describe('sign in', () => {
         body: JSON.stringify(DEMO_PROBLEMS.notAuthenticated),
       }),
     );
-    await openMore(page);
-    await page.getByRole('link', { name: 'Devices' }).click();
-    // Wait until Devices has really loaded. Clicked too soon, Household is a same-URL
+    const tabs = page.getByRole('navigation', { name: 'Settings pages' });
+    await tabs.getByRole('link', { name: 'Preferences' }).click();
+    // Wait until Preferences has really loaded. Clicked too soon, Household is a same-URL
     // navigation the router ignores, so members is never re-read and no 401 ever arrives
     // (this flaked under full-suite load).
-    await expect(page).toHaveURL(/\/devices$/);
-    await openMore(page);
-    await page.getByRole('link', { name: 'Household' }).click();
+    await expect(page).toHaveURL(/\/preferences$/);
+    await tabs.getByRole('link', { name: 'Household' }).click();
 
     await expect(page).toHaveURL(/\/login\?reason=expired$/);
     await expect(page.getByText('Your session ended. Sign in again to continue.')).toBeVisible();

@@ -6,7 +6,7 @@ import { expect, test } from '../../helpers/ui-test.js';
 test.describe('calendar link', () => {
   test('a member makes a link, sees it once, and copies it', async ({ page, ui }) => {
     const calls = await mockApi(page, { session: 'viewer' });
-    await page.goto('/preferences');
+    await page.goto('/preferences/calendar');
 
     const card = page.getByRole('region', { name: 'Calendar link' });
     await expect(card.getByText('Anyone who has the link can see what it shows')).toBeVisible();
@@ -38,7 +38,7 @@ test.describe('calendar link', () => {
         includeAmounts: true,
       },
     });
-    await page.goto('/preferences');
+    await page.goto('/preferences/calendar');
     const card = page.getByRole('region', { name: 'Calendar link' });
     await expect(card.getByText('Shown in titles')).toBeVisible();
     await card.scrollIntoViewIfNeeded();
@@ -58,7 +58,7 @@ test.describe('calendar link', () => {
 
   test('says when the administrator has not turned links on', async ({ page, ui }) => {
     await mockApi(page, { session: 'member', adminSettings: { calendarFeedsEnabled: false } });
-    await page.goto('/preferences');
+    await page.goto('/preferences/calendar');
 
     const card = page.getByRole('region', { name: 'Calendar link' });
     await expect(card.getByText('hasn’t turned calendar links on')).toBeVisible();

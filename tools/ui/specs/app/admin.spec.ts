@@ -1,7 +1,6 @@
 import { DEMO_INSTANCE_SETTINGS_OIDC } from '../../fixtures/demo-data.js';
 import { mockApi } from '../../helpers/mock-api.js';
 import { expect, test, type Page } from '../../helpers/ui-test.js';
-import { openMore } from '../../helpers/nav.js';
 
 /**
  * The operator's screen (docs/features/admin-console.md).
@@ -16,7 +15,7 @@ import { openMore } from '../../helpers/nav.js';
  *  - **A control that cannot work is not rendered.** While the lockout applies there is no
  *    password-login switch, only the rule. That has to *read* as an explanation rather than as a
  *    broken screen, which is a judgement made from the screenshot.
- *  - **The consequence of opening registration is a block in the flow**, wired to the checkbox with
+ *  - **The consequence of opening registration is a block in the flow**, wired to both radios with
  *    `aria-describedby` — never a tooltip, because the words are the control.
  *
  * Every state is captured in both themes here and in both viewports by the Playwright projects, so
@@ -40,7 +39,8 @@ function settingsPatch(calls: { method: string; path: string; body?: unknown }[]
 }
 
 async function waitForAdminPage(page: Page): Promise<void> {
-  await expect(page.getByRole('heading', { name: 'Administration', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'This server', exact: true })).toBeVisible();
 }
 
 for (const theme of THEMES) {
@@ -56,9 +56,15 @@ for (const theme of THEMES) {
 
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
 
-      // This instance.
-      await expect(page.getByRole('heading', { name: 'This instance' })).toBeVisible();
-      await expect(page.getByText('0.1.0')).toBeVisible();
+      // The tiles: health, last backup, version.
+      await expect(page.getByRole('link', { name: /Healthy/ })).toHaveAttribute(
+        'href',
+        '/admin/health',
+      );
+      await expect(page.getByText('Version 0.1.0')).toBeVisible();
+
+      // This server.
+      await expect(page.getByText('0.1.0', { exact: true })).toBeVisible();
       // The facts are a <dl>, so the administrator can be asked for as the definition it is
       // rather than as whichever element happens to hold the name.
       const administrator = page.getByRole('definition').filter({ hasText: 'Alex Rivera' });
@@ -66,20 +72,26 @@ for (const theme of THEMES) {
       await expect(page.getByRole('definition').filter({ hasText: /^4$/ })).toBeVisible();
 
       // Signing in.
-      await expect(page.getByRole('heading', { name: 'Signing in' })).toBeVisible();
-      await expect(page.getByLabel('Let anyone create an account')).not.toBeChecked();
+      await expect(page.getByRole('heading', { name: 'Sign-ups and sign-in' })).toBeVisible();
+      await expect(page.getByRole('radio', { name: 'Invite only' })).toBeChecked();
       await expect(page.getByLabel('Offer sign-in through my provider')).not.toBeChecked();
       await expect(page.getByRole('button', { name: 'Save' })).toBeEnabled();
 
-      // Accounts: four rows, the administrator marked on exactly one of them.
-      const accounts = page.getByRole('list').filter({ hasText: 'Riley Fitzgerald-Okonkwo' });
-      await expect(accounts.getByRole('listitem')).toHaveCount(4);
-      await expect(accounts.getByText('Administrator')).toHaveCount(1);
-      await expect(accounts.getByText('You', { exact: true })).toHaveCount(1);
+      // People on this server: four rows, the administrator marked on exactly one of them.
+      const accounts = page.getByRole('table').filter({ hasText: 'Riley Fitzgerald-Okonkwo' });
+      await expect(accounts.getByRole('rowheader')).toHaveCount(4);
+      await expect(accounts.getByText('Instance admin')).toHaveCount(1);
+      await expect(accounts.getByText('(you)', { exact: true })).toHaveCount(1);
       await expect(accounts.getByText('Disabled')).toHaveCount(1);
       // Every row says when the account joined. The date's wording is the locale's business, so
-      // this asks that each row has one rather than asserting a format.
-      await expect(accounts.getByText(/^Joined /)).toHaveCount(4);
+      // this asks that each row's Joined cell has one rather than asserting a format.
+      await expect(accounts.getByRole('columnheader', { name: 'Joined' })).toBeVisible();
+      for (const row of await accounts
+        .getByRole('row')
+        .filter({ has: page.getByRole('rowheader') })
+        .all()) {
+        await expect(row.getByRole('cell').last()).toHaveText(/\d/);
+      }
 
       // A standing guard, not a behaviour: no figure of anybody's money belongs on this screen
       // (ADR-0026), and the day one is added this is what says so.
@@ -103,7 +115,7 @@ for (const theme of THEMES) {
       await expect(
         page.getByLabel('Offer sign-in with an email address and a password'),
       ).toHaveCount(0);
-      await expect(page.getByRole('checkbox')).toHaveCount(2); // registration and the provider
+      await expect(page.getByRole('checkbox')).toHaveCount(1); // the provider
       await expect(page.getByText('Email and password sign-in is on.')).toBeVisible();
       await expect(page.getByText('This cannot be turned off yet')).toBeVisible();
       await expect(
@@ -157,7 +169,8 @@ for (const theme of THEMES) {
 
       // Something unrelated is saved. The secret must not travel at all: a present-and-blank
       // `oidcClientSecret` is how the API is told to CLEAR the stored one.
-      await page.getByLabel('Let anyone create an account').check();
+      // The radios are drawn as a segmented control; a person clicks the word.
+      await page.getByText('Anyone', { exact: true }).click();
       await page.getByRole('button', { name: 'Save' }).click();
       await expect(page.getByText('Saved.')).toBeVisible();
 
@@ -281,12 +294,11 @@ for (const theme of THEMES) {
       // The guard sends them Home, which reads the device's month; the fixtures are August's.
       await page.clock.setFixedTime(new Date('2026-08-20T12:00:00Z'));
       const calls = await mockApi(page, { session: 'member' });
-      await page.goto('/transactions');
 
-      const nav = page.getByRole('navigation', { name: 'Main' });
-      await openMore(page);
-      await expect(nav.getByRole('link', { name: 'Preferences' })).toBeVisible();
-      await expect(nav.getByRole('link', { name: 'Admin' })).toHaveCount(0);
+      await page.goto('/preferences');
+      const tabs = page.getByRole('navigation', { name: 'Settings pages' });
+      await expect(tabs.getByRole('link', { name: 'Preferences' })).toBeVisible();
+      await expect(tabs.getByRole('link', { name: 'Admin' })).toHaveCount(0);
       await ui.shot(`admin-nav-without-link-${theme}`);
 
       await page.goto('/admin');
@@ -294,7 +306,7 @@ for (const theme of THEMES) {
       // The guard sends a signed-in non-administrator home rather than to sign-in: they are
       // signed in, and there is nothing to sign in as.
       await expect.poll(() => new URL(page.url()).pathname).toBe('/home');
-      await expect(page.getByRole('heading', { name: 'Administration' })).toHaveCount(0);
+      await expect(page.getByRole('heading', { name: 'This server' })).toHaveCount(0);
       expect(calls.filter((call) => call.path.startsWith('/api/admin'))).toEqual([]);
 
       await ui.shot(`admin-refused-${theme}`);
@@ -310,9 +322,9 @@ for (const theme of THEMES) {
       await page.goto('/admin');
       await waitForAdminPage(page);
 
-      const registration = page.getByLabel('Let anyone create an account');
+      const registration = page.getByRole('radio', { name: 'Anyone' });
       // The locator is derived from the accessibility wiring, which is also the thing under test:
-      // the checkbox has to point at the words, and the words have to be on the page.
+      // the radio has to point at the words, and the words have to be on the page.
       const describedBy = await registration.getAttribute('aria-describedby');
       expect(describedBy).toBeTruthy();
       const consequence = page.locator(`#${describedBy}`);
@@ -329,7 +341,8 @@ for (const theme of THEMES) {
       expect(words?.height ?? 0).toBeGreaterThan(20);
       expect(words?.y ?? 0).toBeGreaterThan(control?.y ?? 0);
 
-      await registration.check();
+      await page.getByText('Anyone', { exact: true }).click();
+      await expect(registration).toBeChecked();
       await expect(page.getByText('Saving now will open registration.')).toBeVisible();
 
       await ui.shot(`admin-registration-open-${theme}`);

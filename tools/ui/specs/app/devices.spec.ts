@@ -107,7 +107,7 @@ test.describe('logged-in devices, in the dark theme', () => {
     await mockApi(page, { session: 'owner' });
     await page.addInitScript(() => localStorage.setItem('budget-owl.theme', 'dark'));
     await page.goto('/devices');
-    await expect(page.getByRole('listitem')).toHaveCount(6);
+    await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(6);
     await ui.shot('devices-dark');
     expect(await ui.a11y('devices, dark')).toBe(0);
   });

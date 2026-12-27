@@ -83,7 +83,14 @@ export class PreferencesPage {
     this.releases.hasValue() ? (this.releases.value()[0]?.version ?? null) : null,
   );
 
+  /** A choice made while a save was still going: sent once that save is done, the latest only. */
+  private queued: OwnPreferences | null = null;
+
   protected async save(preferences: OwnPreferences): Promise<void> {
+    if (this.saving()) {
+      this.queued = preferences;
+      return;
+    }
     this.saving.set(true);
     this.saved.set(false);
     this.error.set(null);
@@ -96,6 +103,11 @@ export class PreferencesPage {
       this.error.set(asApiError(thrown));
     } finally {
       this.saving.set(false);
+    }
+    const next = this.queued;
+    this.queued = null;
+    if (next) {
+      await this.save(next);
     }
   }
 

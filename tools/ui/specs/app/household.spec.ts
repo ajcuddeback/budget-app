@@ -10,12 +10,13 @@ test.describe('household settings, as an owner', () => {
   test('shows the household, its members and their roles', async ({ page, ui }) => {
     await page.goto('/household');
 
-    await expect(page.getByRole('heading', { name: 'Household', level: 1 })).toBeVisible();
-    await expect(page.getByLabel('Household name')).toHaveValue('Rivera Household');
-    await expect(page.getByLabel('Base currency')).toHaveValue('USD');
+    await expect(page.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible();
+    await expect(page.getByText('Rivera Household · US Dollar')).toBeVisible();
+    await expect(page.getByText('3 people')).toBeVisible();
     const members = page.getByRole('list').filter({ hasText: 'Sam Rivera' });
     await expect(members.getByRole('listitem')).toHaveCount(3);
-    await expect(members.getByText('You', { exact: true })).toBeVisible();
+    await expect(members.getByText('(you)', { exact: true })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Who can do what' })).toBeVisible();
 
     await ui.shot('household-owner');
     expect(await ui.a11y('household, owner')).toBe(0);
@@ -26,7 +27,12 @@ test.describe('household settings, as an owner', () => {
   test('renames the household', async ({ page, ui }) => {
     await page.goto('/household');
 
-    await page.getByLabel('Household name').fill('The Riveras');
+    await page.getByRole('button', { name: 'Rename' }).click();
+    const details = page.getByRole('region', { name: 'Household', exact: true });
+    await expect(details.getByLabel('Name', { exact: true })).toHaveValue('Rivera Household');
+    await expect(details.getByLabel('Main currency')).toHaveValue('USD');
+    await ui.shot('household-rename');
+    await details.getByLabel('Name', { exact: true }).fill('The Riveras');
     await page.getByRole('button', { name: 'Save' }).click();
 
     await expect(page.getByText('Household saved.')).toBeVisible();
@@ -162,7 +168,8 @@ test.describe('household settings, as a member', () => {
     await mockApi(page, { session: 'member' });
     await page.goto('/household');
 
-    await expect(page.getByLabel('Household name')).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Rename' })).toHaveCount(0);
+    await expect(page.getByLabel('Name', { exact: true })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Invite someone' })).toHaveCount(0);
     await expect(page.getByText('Only an owner can change these.')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Leave' })).toBeVisible();
@@ -178,7 +185,7 @@ test.describe('household settings, in the dark theme', () => {
     await mockApi(page, { session: 'owner' });
     await page.addInitScript(() => localStorage.setItem('budget-owl.theme', 'dark'));
     await page.goto('/household');
-    await expect(page.getByLabel('Household name')).toHaveValue('Rivera Household');
+    await expect(page.getByText('3 people')).toBeVisible();
     await ui.shot('household-dark');
     expect(await ui.a11y('household, dark')).toBe(0);
 

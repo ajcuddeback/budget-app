@@ -950,8 +950,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       ? DEMO_DEBT_SPLIT_ANSWERED
       : (DEMO_DEBT_DETAIL[id as keyof typeof DEMO_DEBT_DETAIL] ??
         DEMO_DEBT_STATE_DETAIL[id as keyof typeof DEMO_DEBT_STATE_DETAIL])) as
-      | { debt: Record<string, unknown> }
-      | undefined;
+      { debt: Record<string, unknown> } | undefined;
   /** A bill as the list reads it: today's row in force, and the next change already scheduled. */
   const billAsOfToday = <T extends { id: string }>(bill: T): T => {
     const rows = billTerms.get(bill.id);
@@ -1677,6 +1676,11 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       }
       session = 'owner';
       return json(route, 200, DEMO_ME);
+    }
+    if (at === 'POST /api/auth/password') {
+      // As the server does: every session of this person ends, this one included.
+      session = 'anonymous';
+      return route.fulfill({ status: 204 });
     }
     if (at === 'POST /api/auth/logout') {
       const was = session;

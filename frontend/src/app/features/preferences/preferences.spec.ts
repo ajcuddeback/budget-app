@@ -80,16 +80,17 @@ describe('PreferencesFormComponent', () => {
     expect(Array.from(select.options).some((o) => /Deutsch/.test(o.textContent ?? ''))).toBe(true);
   });
 
-  it('sends nothing while a save is in flight', async () => {
+  it('keeps a choice made after the last one was sent, rather than snapping back to the saved one', async () => {
     const fixture = await render(null, null);
-    fixture.componentRef.setInput('busy', true);
-    const saved = vi.fn();
-    fixture.componentInstance.saved.subscribe(saved);
+    const root = fixture.nativeElement as HTMLElement;
+
+    choose(root, '#pref-currency', 'EUR');
+    choose(root, '#pref-locale', 'de-DE');
+    // The first save comes back with only the currency.
+    fixture.componentRef.setInput('membership', { ...OWNER_MEMBERSHIP, displayCurrency: 'EUR' });
     await settle(fixture);
 
-    choose(fixture.nativeElement, '#pref-currency', 'EUR');
-
-    expect(saved).not.toHaveBeenCalled();
+    expect((root.querySelector('#pref-locale') as HTMLSelectElement).value).toBe('de-DE');
   });
 
   it('will not send a malformed currency', async () => {
@@ -234,6 +235,28 @@ describe('PreferencesPage', () => {
     });
     expect(auth.refresh).toHaveBeenCalled();
     expect(text(fixture)).toContain('Preferences saved.');
+  });
+
+  it('sends a choice made during a save once that save is done, and only the latest', async () => {
+    const fixture = await render();
+    const first = new Subject<object>();
+    households.updateOwnPreferences.mockReturnValueOnce(first).mockReturnValue(of({}));
+    const root = fixture.nativeElement as HTMLElement;
+
+    choose(root, '#pref-currency', 'EUR');
+    choose(root, '#pref-locale', 'fr-FR');
+    choose(root, '#pref-locale', 'de-DE');
+    expect(households.updateOwnPreferences).toHaveBeenCalledTimes(1);
+
+    first.next({});
+    first.complete();
+    await settle(fixture);
+
+    expect(households.updateOwnPreferences).toHaveBeenCalledTimes(2);
+    expect(households.updateOwnPreferences).toHaveBeenLastCalledWith({
+      displayCurrency: 'EUR',
+      locale: 'de-DE',
+    });
   });
 
   it('explains a failure and does not claim it saved', async () => {

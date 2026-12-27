@@ -68,12 +68,16 @@ export class PreferencesFormComponent {
   constructor() {
     effect(() => {
       const { displayCurrency, locale } = this.membership();
-      this.form.reset({ displayCurrency: displayCurrency ?? '', locale: locale ?? '' });
+      // Once a choice is made here, the screen shows it: it is what was sent, and a later save
+      // still on its way must not snap it back to an earlier one.
+      if (!this.form.dirty) {
+        this.form.reset({ displayCurrency: displayCurrency ?? '', locale: locale ?? '' });
+      }
     });
   }
 
   protected submit(): void {
-    if (this.busy() || this.form.invalid) {
+    if (this.form.invalid) {
       return;
     }
     const { displayCurrency, locale } = this.form.getRawValue();

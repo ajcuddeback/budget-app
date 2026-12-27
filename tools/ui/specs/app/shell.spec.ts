@@ -18,7 +18,7 @@ test.describe('app shell', () => {
   test('renders in the light theme', async ({ page, ui }) => {
     await page.goto('/');
 
-    await expect(page.getByRole('heading', { name: 'Sign in', level: 1 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Welcome back', level: 1 })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Budget Owl' })).toBeVisible();
 
     await ui.shot('shell-light');
@@ -30,7 +30,7 @@ test.describe('app shell', () => {
 
   test('the tokens reach the page rather than sitting in a file', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByRole('heading', { name: 'Sign in', level: 1 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Welcome back', level: 1 })).toBeVisible();
 
     // The failure this catches is a stylesheet that never loaded: the page would still render,
     // just unstyled and with the browser default background, and every other assertion here
