@@ -1,7 +1,7 @@
 import 'package:budget_owl/features/accounts/data/accounts.dart';
 import 'package:budget_owl/features/bank/domain/bank.dart';
 import 'package:budget_owl/features/debt/domain/debt.dart';
-import 'package:decimal/decimal.dart';
+import 'package:budget_owl/shared/figures.dart';
 
 /// The icon file in `design/icons/` an account type is drawn with (design/README.md).
 String accountIcon(String type) => switch (type) {
@@ -67,7 +67,7 @@ AccountGroups groupAccounts(
       for (final d in debts)
         if (!d.archived &&
             !(d.balanceFromAccount && d.accountId != null && openIds.contains(d.accountId)) &&
-            (Decimal.tryParse(d.balance) ?? Decimal.one) > Decimal.zero)
+            (signOf(d.balance) ?? 1) > 0)
           (debt: d, fromBank: bankDebtIds.contains(d.id), estimate: d.balanceSource == 'ESTIMATED'),
     ],
   );
