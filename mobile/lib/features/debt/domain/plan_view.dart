@@ -99,7 +99,8 @@ Said? progressShortOf(Debt debt, Formats f) {
 double? progressFraction(Debt debt) {
   if (debt.progressPercent == null || debt.originalBalance == null) return null;
   final fraction = amountFraction(debt.progressPercent!, '100');
-  return fraction?.clamp(0, 1).toDouble();
+  if (fraction == null) return null;
+  return fraction < 0 ? 0 : (fraction > 1 ? 1 : fraction);
 }
 
 /// What kind of figure the balance is. **No two sources read the same**; a stale estimate is read
