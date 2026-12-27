@@ -3,6 +3,7 @@ import 'dart:ui' show Tristate;
 
 import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/features/assets/data/metal_fold.dart';
+import 'package:budget_owl/features/assets/presentation/assets_screen.dart';
 import 'package:budget_owl/features/assets/presentation/metal_history_card.dart';
 import 'package:budget_owl/shared/widgets/months_line_chart.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -29,7 +30,7 @@ void main() {
     final phone = TestPhone(server: server, supportDirectory: support)..signedIn(who);
     await pumpApp(tester, phone);
     await tapVisible(tester, find.text('More'));
-    await tapVisible(tester, find.text('Assets').last);
+    await tapVisible(tester, find.text('Things you own').last);
     return phone;
   }
 
@@ -184,7 +185,7 @@ void main() {
     expect(swatch('GOLD', within: card), colors.metalGold);
     expect(swatch('SILVER', within: card), colors.metalSilver);
     // And the rows carry the same four.
-    final screen = find.byType(Scaffold, skipOffstage: false).last;
+    final screen = find.byType(AssetsScreen, skipOffstage: false);
     expect(swatch('PLATINUM', within: screen), colors.metalPlatinum);
     expect(swatch('PALLADIUM', within: screen), colors.metalPalladium);
   });

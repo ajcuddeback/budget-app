@@ -215,7 +215,7 @@ void main() {
         prepare: fake.installOn,
         on: (p) async {
           await p.tap('More');
-          await p.tap('Assets');
+          await p.tap('Things you own');
           await tapVisible(tester, find.widgetWithText(Tab, 'Vehicles'));
           await tapVisible(tester, find.widgetWithText(TextButton, 'Value history').first);
         },

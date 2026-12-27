@@ -2668,7 +2668,7 @@ describe('BillsPage', () => {
     const link = Array.from(root(fixture).querySelectorAll('a')).find((anchor) =>
       /Open envelopes/.test(anchor.textContent ?? ''),
     );
-    expect(link?.getAttribute('href')).toBe('/envelopes');
+    expect(link?.getAttribute('href')).toBe('/budget');
     // The figure comes from the summary, so it cannot disagree with the headline's third term.
     expect(text(fixture)).toContain('£380.00');
   });

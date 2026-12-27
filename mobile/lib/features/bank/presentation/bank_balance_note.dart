@@ -151,7 +151,7 @@ class _BankBalanceNoteState extends ConsumerState<BankBalanceNote> {
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: TextButton(
-                onPressed: () => context.go('/more/bank'),
+                onPressed: () => context.go(Routes.needsYou),
                 child: Text(l.bank_questions_title),
               ),
             ),

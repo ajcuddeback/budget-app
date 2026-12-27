@@ -26,7 +26,7 @@ void main() {
     who: who,
     prepare: prepare,
     on: (p) async {
-      await p.tap('Budget');
+      await p.openBills();
       // Rent is the oldest paid row this month, behind Show all.
       await showAllPaid(tester);
     },

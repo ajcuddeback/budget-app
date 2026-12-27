@@ -80,7 +80,7 @@ for (const theme of ['light', 'dark'] as const) {
       await ui.noOverflow();
 
       await page.getByRole('link', { name: 'Review' }).click();
-      await expect(page).toHaveURL(/\/bank-connections\/questions/);
+      await expect(page).toHaveURL(/\/needs-you/);
       const matched = page.getByRole('region', { name: 'Matched from your bank' });
       await expect(
         matched.getByText('Marked Rent paid: $1,450.00 from Everyday Checking on Aug 3, 2026'),

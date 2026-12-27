@@ -47,7 +47,7 @@ void main() {
       prepare?.call(server);
     },
     on: (p) async {
-      await p.tap('Budget');
+      await p.openBills();
       if (nextMonth) await p.tapTooltip('Next month');
     },
   );
@@ -668,7 +668,7 @@ void main() {
         state: 'viewer',
         who: 'viewer',
         prepare: s.on,
-        on: (p) => p.tap('Budget'),
+        on: (p) => p.openBills(),
       );
 
       await showAllPaid(tester);
@@ -759,7 +759,7 @@ void main() {
         find.widgetWithText(OutlinedButton, l.bills_income_openTransactions),
       );
       expect(find.text(l.bills_income_recordDepositFirst), findsNothing);
-      expect(find.text('Record a transaction'), findsWidgets);
+      expect(find.byTooltip('Add spending'), findsOneWidget);
       expect(s.puts, isEmpty);
     });
 

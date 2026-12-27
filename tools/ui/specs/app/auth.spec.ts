@@ -1,7 +1,7 @@
 import { DEMO_PROBLEMS } from '../../fixtures/demo-data.js';
 import { mockApi } from '../../helpers/mock-api.js';
 import { expect, test } from '../../helpers/ui-test.js';
-import { openMore } from '../../helpers/nav.js';
+import { openMemberPage, openTab } from '../../helpers/nav.js';
 
 /**
  * First-run setup and sign-in, against fixtures only (ADR-0013): nothing here reaches a server, and
@@ -71,7 +71,7 @@ test.describe('sign in', () => {
     await page.getByRole('button', { name: 'Sign in' }).click();
 
     await expect(page).toHaveURL(/\/home$/);
-    await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
+    await expect(page.getByRole('link', { name: /^Needs you/ }).first()).toBeVisible();
     ui.noErrors();
   });
 
@@ -177,14 +177,12 @@ test.describe('sign in', () => {
         body: JSON.stringify(DEMO_PROBLEMS.notAuthenticated),
       }),
     );
-    await openMore(page);
-    await page.getByRole('link', { name: 'Devices' }).click();
+    await openMemberPage(page, 'Devices');
     // Wait until Devices has really loaded. Clicked too soon, Household is a same-URL
     // navigation the router ignores, so members is never re-read and no 401 ever arrives
     // (this flaked under full-suite load).
     await expect(page).toHaveURL(/\/devices$/);
-    await openMore(page);
-    await page.getByRole('link', { name: 'Household' }).click();
+    await openTab(page, 'Settings', 'Household');
 
     await expect(page).toHaveURL(/\/login\?reason=expired$/);
     await expect(page.getByText('Your session ended. Sign in again to continue.')).toBeVisible();

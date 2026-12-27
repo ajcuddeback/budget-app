@@ -1,10 +1,19 @@
 import { PaysCard, debtBoxDebt, debtPaysCard } from '../../../core/debt-box';
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  signal,
+  effect,
+  untracked,
+} from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Observable, firstValueFrom } from 'rxjs';
 import { ApiError, asApiError } from '../../../core/api-error';
 import { AuthService } from '../../../core/auth.service';
+import { pageAction } from '../../../core/shell/page-action';
 import { DateOnlyPipe, MoneyPipe } from '../../../core/i18n/format.pipes';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { MessageKey } from '../../../core/i18n/messages';
@@ -486,8 +495,22 @@ export class BillsPage {
     }
   });
 
+  /** "Add a bill" from the jump bar. */
+  private readonly asked = pageAction();
+
   constructor() {
     void this.load();
+    effect(() => {
+      if (this.asked() !== 'bill' || this.loading()) {
+        return;
+      }
+      untracked(() => {
+        this.asked.set(null);
+        if (this.canWrite()) {
+          this.openAddBill();
+        }
+      });
+    });
   }
 
   protected async load(): Promise<void> {

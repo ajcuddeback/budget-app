@@ -16,7 +16,7 @@ carry on until the day you choose.
 
 ## Set the day a bill stops
 
-1. Select **Budget** in the menu across the top.
+1. Select **Budget** in the menu on the left, then **Bills & income**.
 
 2. Select **More** on the bill's row.
 

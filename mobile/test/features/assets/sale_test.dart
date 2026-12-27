@@ -246,7 +246,7 @@ void main() {
         },
         on: (p) async {
           await p.tap('More');
-          await p.tap('Assets');
+          await p.tap('Things you own');
         },
       );
     }

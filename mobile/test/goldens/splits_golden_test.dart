@@ -57,7 +57,7 @@ Future<void> _scrollSheetTo(WidgetTester tester, Finder finder) async {
 final List<Scenario> scenarios = [
   Scenario('transaction-split', _sheet, (tester, v) async {
     final phone = await _ledger(tester, v);
-    await tapText(tester, _l.transactions_add);
+    await tapVisible(tester, find.byTooltip(_l.shell_addSpending));
     final amount = find.widgetWithText(TextFormField, _l.transactions_amount);
     await tester.enterText(amount, '100');
     await tapVisible(tester, find.widgetWithText(OutlinedButton, _l.transactions_splitStart));

@@ -279,7 +279,7 @@ void main() {
         };
       },
       on: (p) async {
-        await p.tap('Budget');
+        await p.openBills();
         await showAllPaid(tester);
       },
     );

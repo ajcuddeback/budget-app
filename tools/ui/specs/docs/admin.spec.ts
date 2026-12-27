@@ -1,7 +1,6 @@
 import { DEMO_INSTANCE_SETTINGS_OIDC, DEMO_ME_MEMBER } from '../../fixtures/demo-data.js';
 import { expect, test } from '../../helpers/doc-capture.js';
 import { mockApi } from '../../helpers/mock-api.js';
-import { openMore } from '../../helpers/nav.js';
 
 /**
  * Screens for the slice 9 guides: the Admin screen — who can sign in to this server, and how.
@@ -30,15 +29,15 @@ test.beforeEach(async ({ page }) => {
 
 test('@doc the Admin screen: see who can sign in to your server', async ({ page, doc }) => {
   doc.guide('see-who-can-sign-in');
-  await page.goto('/accounts');
-  await openMore(page);
-  await expect(page.getByRole('link', { name: 'Admin' })).toBeVisible();
-  await doc.capture('admin-link', 'The Admin link near the end of the More menu.', {
-    highlight: page.getByRole('link', { name: 'Admin' }),
+  await page.goto('/preferences');
+  const admin = page.getByRole('navigation', { name: 'Settings pages' }).getByRole('link', { name: 'Admin' });
+  await expect(admin).toBeVisible();
+  await doc.capture('admin-link', 'The Admin tab of Settings.', {
+    highlight: admin,
     step: 1,
   });
 
-  await page.getByRole('link', { name: 'Admin' }).click();
+  await admin.click();
   await expect(page.getByRole('heading', { name: 'Administration', level: 1 })).toBeVisible();
   await doc.capture(
     'admin-page',
@@ -88,16 +87,14 @@ test('@doc no Admin link for anybody else', async ({ page, doc }) => {
       }),
     }),
   );
-  await page.goto('/accounts');
-  await expect(page.getByRole('link', { name: 'Accounts' })).toBeVisible();
-  await openMore(page);
-  await expect(page.getByRole('link', { name: 'Admin' })).toHaveCount(0);
+  await page.goto('/preferences');
+  const tabs = page.getByRole('navigation', { name: 'Settings pages' });
+  await expect(tabs.getByRole('link', { name: 'Preferences' })).toBeVisible();
+  await expect(tabs.getByRole('link', { name: 'Admin' })).toHaveCount(0);
   await doc.capture(
     'no-admin-link',
-    'The More menu as somebody who is not the administrator: no Admin link.',
-    {
-      focus: page.getByRole('navigation', { name: 'Main' }).getByRole('list'),
-    },
+    'The Settings tabs as somebody who is not the administrator: no Admin tab.',
+    { focus: tabs },
   );
 
   // Typing the address in by hand does not get there either. Not captured: it lands on Home,

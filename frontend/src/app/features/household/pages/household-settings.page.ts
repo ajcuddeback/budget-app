@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom, forkJoin } from 'rxjs';
 import { ApiError, asApiError } from '../../../core/api-error';
 import { AuthService } from '../../../core/auth.service';
@@ -36,6 +36,7 @@ interface PendingRemoval {
 @Component({
   selector: 'app-household-settings-page',
   imports: [
+    RouterLink,
     TranslatePipe,
     ErrorAlertComponent,
     NoHouseholdComponent,

@@ -35,7 +35,7 @@ void main() {
     who: who,
     prepare: prepare,
     on: (p) async {
-      await p.tap('Budget');
+      await p.openBills();
       if (paid) await showAllPaid(tester);
     },
   );
@@ -627,8 +627,7 @@ void main() {
         below(tester, find.widgetWithText(FilledButton, 'Received'), 'Salary'),
       );
       expect(find.text('Amount that arrived'), findsOneWidget);
-      await tester.tapAt(const Offset(10, 10));
-      await settle(tester);
+      await closeSheet(tester);
 
       await tapVisible(tester, below(tester, find.text('Mark paid'), 'Electricity'));
       // With no account to record from it asks how, and sends nothing yet (#115).
@@ -864,8 +863,7 @@ void main() {
       await openMore(tester, 'Gym');
       await p.tap('Retire');
       expect(find.text('Retire Gym?'), findsNothing, reason: 'no confirmation either');
-      await tester.tapAt(const Offset(10, 10));
-      await settle(tester);
+      await closeSheet(tester);
       await p.press('Add');
       expect(find.text(offlineSentence, skipOffstage: false), findsOneWidget);
       expect(p.server.served.length, before);
@@ -913,8 +911,7 @@ void main() {
 
       await openMore(tester, 'Gym');
       expect(find.text('Ends Jun 30, 2027'), findsOneWidget);
-      await tester.tapAt(const Offset(10, 10));
-      await settle(tester);
+      await closeSheet(tester);
       await revealIn(tester, find.text('Ended bills'));
       expect(find.text('Ended bills'), findsOneWidget);
       expect(find.textContaining('Ended Jul 31, 2026', skipOffstage: false), findsOneWidget);

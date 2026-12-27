@@ -19,7 +19,7 @@ final List<Scenario> scenarios = [
       ..billTerms = ((method, id, termsId) => termsList(demoBillTerms()));
     final phone = TestPhone(server: server)..signedIn('owner');
     await pumpPhone(tester, v, phone);
-    await tapText(tester, 'Budget');
+    await openBillsTab(tester);
     await scrollTo(tester, 'Electricity');
     await tapVisible(tester, more('Electricity').first);
     await tapText(tester, 'Edit');
@@ -30,7 +30,7 @@ final List<Scenario> scenarios = [
 
   Scenario('bill-from-when', bothThemes, (tester, v) async {
     final phone = await signedInPhone(tester, v, file: 'bills', state: 'plans');
-    await tapText(tester, 'Budget');
+    await openBillsTab(tester);
     await scrollTo(tester, 'Electricity');
     await tapVisible(tester, more('Electricity').first);
     await tapText(tester, 'Edit');

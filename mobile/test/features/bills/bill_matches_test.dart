@@ -410,7 +410,7 @@ void main() {
         sent = body;
         return (status: 200, body: body);
       },
-      on: (p) => p.tap('Budget'),
+      on: (p) => p.openBills(),
     );
 
     await tapVisible(tester, more('Phone').first);

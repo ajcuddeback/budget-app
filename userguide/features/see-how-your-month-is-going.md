@@ -11,7 +11,7 @@ opens **Envelopes** with that window ready (see [Set up an envelope](set-up-an-e
 
 ## Steps
 
-1. Sign in, or select **Home** at the start of the menu across the top.
+1. Sign in, or select **Home** at the top of the menu on the left.
 
    Home opens on the month you're in, and its heading says which day of the month it is, such as
    **August 2026 · day 20 of 31**.
@@ -92,7 +92,7 @@ a month to see it there.
 
 **The Weekly check-in card isn't there.**
 This week's check-in is already done, or Budget Owl couldn't load it. You can always select
-**More** in the menu across the top, then **Check-in**.
+**Check-in** under **Every week** in the menu on the left.
 
 ## Related
 

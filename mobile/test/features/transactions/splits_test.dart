@@ -52,7 +52,7 @@ void main() {
   Finder tagsField() => find.widgetWithText(TextField, l.transactions_tags);
 
   Future<void> openAdd(WidgetTester tester) async {
-    await tester.tap(find.text(l.transactions_add));
+    await tester.tap(find.byTooltip(l.shell_addSpending));
     await settle(tester);
   }
 
@@ -468,7 +468,7 @@ void main() {
       await tester.tap(find.text('Harbour Hardware'));
       await settle(tester);
       expect(find.text(l.common_edit), findsNothing);
-      expect(find.text(l.transactions_add), findsNothing);
+      expect(find.byTooltip(l.shell_addSpending), findsNothing);
     });
   });
 

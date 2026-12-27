@@ -73,7 +73,7 @@ void main() {
       prepare?.call(server);
     },
     on: (p) async {
-      await p.tap('Budget');
+      await p.openBills();
       if (nextMonth) await p.tapTooltip('Next month');
     },
   );

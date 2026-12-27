@@ -155,7 +155,7 @@ class HomeScreen extends ConsumerWidget {
           ),
           // One quiet line for what was matched on its own: the bank's transfers and card payments
           // (bank-connections.md rule 28c) and bills marked paid (#163). Only when there is some.
-          HomeBankLines(onOpen: () => context.go('/more/bank')),
+          HomeBankLines(onOpen: () => context.go(Routes.needsYou)),
           _LeftCard(snapshot: summary, period: period),
           // #30, #31: Home writes nothing, so its tips offer Pay and no Dismiss.
           MonthAdvice(period: period, canWrite: canWrite, dismissible: false),

@@ -94,7 +94,7 @@ void main() {
         },
         on: (p) async {
           await p.tap('More');
-          await p.tap('Assets');
+          await p.tap('Things you own');
           await toggleMetal(tester, 'GOLD');
           await tapVisible(tester, find.bySemanticsLabel('Bought and sold, Gold sovereigns'));
         },

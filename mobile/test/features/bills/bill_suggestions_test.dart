@@ -13,7 +13,7 @@ void main() {
 
   Future<RulesServer> open(WidgetTester tester) async {
     final rules = RulesServer();
-    await Plans.open(tester, file: 'bills', prepare: rules.on, on: (p) => p.tap('Budget'));
+    await Plans.open(tester, file: 'bills', prepare: rules.on, on: (p) => p.openBills());
     return rules;
   }
 

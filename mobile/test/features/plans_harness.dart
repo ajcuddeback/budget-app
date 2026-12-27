@@ -56,6 +56,9 @@ final class Plans {
     await tapVisible(tester, any.last);
   }
 
+  /// Opens Bills & income, Budget's second tab.
+  Future<void> openBills() => openBillsTab(tester);
+
   /// Taps the button labelled [label] — not a heading or a card title with the same words.
   Future<void> press(String label) => tapVisible(
     tester,

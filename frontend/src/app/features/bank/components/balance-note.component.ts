@@ -145,7 +145,7 @@ let nextId = 0;
       }
       @if (bank().openQuestions > 0) {
         <p class="small">
-          <a class="link" routerLink="/bank-connections/questions">
+          <a class="link" routerLink="/needs-you">
             {{ (differs() ? 'bank.note.answerFirst' : 'bank.note.questions') | t }}
           </a>
         </p>

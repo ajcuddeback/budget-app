@@ -97,7 +97,7 @@ On the **Budget** page, **Moved to investments** shows under **Committed this mo
 
 ## On your phone
 
-In the app, open **More**, then **Assets**, choose the **Investments** tab, and tap **Holdings**.
+In the app, open **More**, then **Things you own**, choose the **Investments** tab, and tap **Holdings**.
 The sentence and the **Add or take out money** button are in the value card.
 
 ![The Holdings screen in the app: the value, the sentence about money put in and taken out and how much it grew, and the Add or take out money button.](../images/move-money-to-and-from-an-investment--phone.png)

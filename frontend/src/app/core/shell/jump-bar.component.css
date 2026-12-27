@@ -1,0 +1,74 @@
+/* Every value here is a token (non-negotiable #10). */
+
+.jump {
+  inline-size: min(36rem, calc(100vw - 2 * var(--space-6)));
+  max-block-size: min(32rem, calc(100vh - 2 * var(--space-14)));
+  margin-block-start: var(--space-14);
+  padding: var(--space-3);
+  border: 0;
+  border-radius: var(--radius-xl);
+  background: var(--surface-raised);
+  color: var(--ink);
+  box-shadow: var(--shadow-3);
+}
+
+.jump[open] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.jump::backdrop {
+  background: var(--scrim);
+}
+
+.jump-input {
+  inline-size: 100%;
+}
+
+.jump-list {
+  overflow-y: auto;
+}
+
+.jump-group + .jump-group {
+  margin-block-start: var(--space-2);
+}
+
+.jump-group-label {
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--text-small);
+  color: var(--ink-3);
+}
+
+.jump-option {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-block-size: var(--touch);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.jump-option[aria-selected='true'] {
+  background: var(--brand-soft);
+  font-weight: var(--weight-bold);
+}
+
+.jump-hint {
+  font-size: var(--text-small);
+  font-weight: var(--weight-regular);
+  color: var(--ink-3);
+}
+
+.jump-none {
+  margin: 0;
+  padding: var(--space-3);
+  color: var(--ink-2);
+}
+
+/* --ink-3 is for a card's ground; on the chosen row's tint it drops under 4.5:1 in dark. */
+.jump-option[aria-selected='true'] .jump-hint {
+  color: var(--ink-2);
+}
