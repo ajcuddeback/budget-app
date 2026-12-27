@@ -19,7 +19,7 @@ transaction is recorded, and your balance doesn't change.
 
 ## Tell a bill how it shows on your statement
 
-1. Go to **Budget** and select **Edit** on the bill.
+1. Go to **Budget**, select **More** on the bill's row, then select **Edit**.
 
 2. Under **How it shows on your statement**, type the name your bank uses for it, or part of it.
 

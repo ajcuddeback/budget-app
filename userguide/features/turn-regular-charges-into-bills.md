@@ -21,7 +21,11 @@ You need to be an **owner** or a **member** to answer a suggestion. A **viewer**
 
 ## Steps
 
-1. Go to **Budget**. When there's something to suggest, you'll see **Looks like a bill**.
+1. Go to **Budget**. When there's something to suggest, you'll see **Looks like a bill**, under
+   **Coming in**.
+
+   It shows up to three charges. If there are more, select **See all** to answer the rest in
+   **Needs you**.
 
    ![Looks like a bill on Budget: STREAMFLIX.COM, $15.49 monthly, next about Sep 3, 2026, seen 4 times in Everyday Checking; and PEAK FITNESS, $9.50 every two weeks, next about Aug 28, 2026, seen 5 times. Each has Add it, Already have it and Not a bill.](../images/turn-regular-charges-into-bills--card.png)
 

@@ -15,7 +15,7 @@ transaction. It tells Budget Owl what you expect to go out, so the page can say 
 
 1. Select **Budget** in the menu across the top.
 
-2. Select **Add a bill**, at the top of **Your bills**.
+2. Select **Add a bill**, at the top of the page, beside the month.
 
    ![The Your bills card with its three totals, and the Add a bill button circled.](../images/add-a-bill--bills-block.png)
 
@@ -73,8 +73,9 @@ transaction. It tells Budget Owl what you expect to go out, so the page can say 
 
 11. Select **Save**.
 
-   The window closes and your bill appears in **Your bills**, with a row for each date it falls on
-   this month.
+   The window closes and your bill appears under **Still to pay**, with a row for each date it
+   falls on this month. A bill with nothing due this month is listed under **Not due this month**
+   instead.
 
 ## The six kinds of schedule
 
@@ -82,7 +83,7 @@ transaction. It tells Budget Owl what you expect to go out, so the page can say 
 shorter month, so a bill due on the 31st is due on the 28th in February.
 
 **Every year** — pick the **Month** and the **Day of the month**. In every other month the bill is
-still listed and says **Nothing due this month.**
+still listed, under **Not due this month**.
 
 **Every week** — pick the **Day of the week**. That's four or five dates in a month, and you tick
 each one off separately.
@@ -96,21 +97,21 @@ it, and never before it: childcare that starts on Thursday 24 December isn't due
 For a bill you already pay, pick the next date it's due.
 
 **One time** — one **Date**, for a bill that happens once, like car registration. It counts in that
-month and no other, and it's tagged **One time**. See
+month and no other, and its row says **One time**. See
 [Add a one-time income or bill](add-a-one-time-income-or-bill.md).
 
 **Irregular** — no set date at all.
 
 ![When it is due set to Irregular, with a note that an irregular bill has no set date and you record each payment as it happens.](../images/add-a-bill--irregular.png)
 
-The vet, the dentist, the car. The bill is listed with no dates of its own, and you record each
-payment when one happens — see
+The vet, the dentist, the car. The bill is listed under **Not due this month** with **No set
+date. Record it when it happens.**, and you record each payment when one happens — see
 [Mark a bill paid](mark-a-bill-paid.md#a-bill-with-no-set-date).
 
 ## Where to pay
 
-If you pay the bill on a website, put its address in **Where to pay**. The bill then says
-**Pay at** and the site's name, and selecting it opens the site in a new tab (on the phone, in your
+If you pay the bill on a website, put its address in **Where to pay**. The bill's row under
+**Still to pay** then says **Pay at** and the site's name, and selecting it opens the site in a new tab (on the phone, in your
 browser).
 
 ![Where to pay, with a web address that starts https:// typed in.](../images/add-a-bill--pay-url.png)
@@ -140,31 +141,37 @@ the debt; change or remove the link from the debt's own page.
 
 ## Changing a bill
 
-Select **Edit** on the bill to change its name, its amount, its schedule, its category or how much
-it's allowed to vary.
+Select **More** on the bill's row, then **Edit**, to change its name, its amount, its schedule,
+its category or how much it's allowed to vary. **More** also lists the bill's details: its
+schedule, the account it's paid from and its category.
 
 ![The Phone bill with Edit, Retire and Delete beside its amount, and Retire circled.](../images/add-a-bill--bill-actions.png)
 
-Changing the schedule changes which dates the bill falls on, so the rows under it change too.
+Changing the schedule changes which dates the bill falls on, so its rows on the page change too.
 Anything you've already recorded against a date stays with that date — even a date before the bill
-now starts. That row is kept, still counts, and says **Recorded before it starts on** the date
-**· kept**.
+now starts. That row is kept and still counts, and its **More** says **Recorded before it starts
+on** the date **· kept**.
 
 Change the amount and Budget Owl asks **From when?** Earlier dates keep the old amount. See
 [Change a bill or debt from a date](change-a-bill-or-debt-from-a-date.md).
 
 ## Retiring a bill you've stopped paying
 
-1. Select **Retire** on the bill.
+1. Select **More** on the bill's row.
 
-2. Select **Retire** in the window that opens.
+2. Select **Retire**.
+
+   A window opens, asking **Retire** and the bill's name.
+
+3. Select **Retire** in the window.
 
    ![The Retire Phone? window: it stops being listed in new months and keeps every payment you have already recorded.](../images/add-a-bill--retire-confirm.png)
 
-   The bill moves to **Retired bills** at the foot of the list. It stops appearing in new months
-   and stops counting towards their totals, and **everything you recorded against it is kept**.
+   The bill moves to **Retired bills**, inside **Not due this month**. It stops appearing in new
+   months and stops counting towards their totals, and **everything you recorded against it is
+   kept**.
 
-3. Select **Restore** to bring it back.
+4. Select **Restore** on it, in **Retired bills**, to bring it back.
 
    ![The Retired bills list with Old gym, and its Restore button circled.](../images/add-a-bill--retired-list.png)
 
@@ -173,7 +180,8 @@ Change the amount and Budget Owl asks **From when?** Earlier dates keep the old 
 
 ## Deleting a bill
 
-**Delete** removes the bill and everything recorded against it, and can't be undone.
+**Delete**, under **More** on the bill's row, removes the bill and everything recorded against it,
+and can't be undone. A retired or ended bill has **Delete** on its row.
 
 ![The Delete Council tax? window: everything recorded about this bill goes with it, your transactions are kept, and this can't be undone.](../images/add-a-bill--delete-confirm.png)
 
@@ -189,8 +197,9 @@ Every other week needs the date it's first due. Pick it from the calendar.
 
 **The bill doesn't appear in this month.**
 Check the month at the top of the page, and check the schedule. A yearly bill, a weekly one you
-added at the end of the month, or one that **Starts** in a later month is listed with **Nothing
-due this month.** rather than hidden.
+added at the end of the month, or one that **Starts** in a later month is listed under **Not due
+this month** rather than hidden. A date you've already paid is under **Paid**, which shows the
+latest three; select **Show all** to see the rest.
 
 **There's no Add a bill button.**
 Your role is **Viewer**. Ask an owner or a member of your household to add it.

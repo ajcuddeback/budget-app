@@ -18,20 +18,22 @@ carry on until the day you choose.
 
 1. Select **Budget** in the menu across the top.
 
-2. Select **Edit** on the bill.
+2. Select **More** on the bill's row.
+
+3. Select **Edit**.
 
    The **Edit bill** window opens.
 
-3. Choose the last day in **Ends on (optional)**, under **Starts on (optional)**.
+4. Choose the last day in **Ends on (optional)**, under **Starts on (optional)**.
 
    ![The Edit bill window for Council tax, with Ends on set to 06/30/2027 under Starts on.](../images/stop-a-bill-on-a-date--ends-on.png)
 
    Nothing is due after this date. A bill due on that day still counts. The way the date is written
    follows your browser.
 
-4. Select **Save**.
+5. Select **Save**.
 
-   The window closes. Under the bill's name in **Your bills** you see **Ends** and the date.
+   The window closes. Select **More** on the bill's row and you see **Ends** and the date.
 
    ![Council tax in Your bills, saying Ends Mar 31, 2027 under Every month on day 10.](../images/stop-a-bill-on-a-date--ends-line.png)
 
@@ -42,17 +44,19 @@ A one-time bill has no **Ends on** box: its date is already the only day it is d
 
 ## After a bill has ended
 
-Once the end date has passed, the bill says **Ended** and the date. In a month after it, the bill
-moves out of the main list to **Ended bills**, near the bottom of **Your bills**.
+Once the end date has passed, the bill's **More** says **Ended** and the date. In a month after it,
+the bill moves out of **Still to pay** to **Ended bills**, inside **Not due this month**. It says
+**Ended** and the date there, with **Edit** and **Delete** on its row.
 
 ![The Ended bills list: Swim club, Ended Jun 30, 2026, with Edit and Delete buttons.](../images/stop-a-bill-on-a-date--ended-bills.png)
 
-Go back to a month before it ended and the bill is in the main list as usual, so you can still mark
-those months paid.
+Go back to a month before it ended and the bill is under **Still to pay** or **Paid** as usual, so
+you can still mark those months paid.
 
 ## Move or remove the end date
 
-1. Select **Edit** on the bill. For an ended bill, the **Edit** button is in **Ended bills**.
+1. Select **Edit** on the bill, under **More** on its row. For an ended bill, **Edit** is on its row
+   in **Ended bills**.
 
 2. Choose a new date in **Ends on (optional)**, or clear the box to remove the end date.
 
@@ -75,7 +79,7 @@ every other week. Pick a later end date, or move the start.
 **"I see a payment after the end date."**
 Budget Owl never deletes something you recorded. A payment you marked after the end date stays, with
 a note that says _"Recorded after it ends on"_ and the date, and it still counts in that month. To
-take it away, use **Correct this** and **Forget** on that row.
+take it away, select **More** on that row, then **Forget**.
 
 **"I wanted it gone straight away."**
 Use **Retire** instead. See [Add a bill](add-a-bill.md).
