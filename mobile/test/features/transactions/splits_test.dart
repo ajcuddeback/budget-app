@@ -483,6 +483,7 @@ void main() {
       expect(find.byType(TransactionDetailSheet), findsOneWidget);
       expect(inDetail(find.byType(InkWell)), findsNothing);
       expect(find.text(l.transactions_addSpending), findsNothing);
+      expect(find.byTooltip(l.shell_addSpending), findsNothing);
     });
   });
 

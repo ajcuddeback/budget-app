@@ -517,7 +517,7 @@ void main() {
       await ledger(tester, file: 'first-run', state: 'empty');
 
       expect(find.text(l.transactions_noAccountsBody), findsOneWidget);
-      expect(find.byType(FloatingActionButton), findsNothing);
+      expect(find.text(l.transactions_addSpending), findsNothing);
       expect(find.text(l.transactions_emptyTitle), findsNothing);
     });
 

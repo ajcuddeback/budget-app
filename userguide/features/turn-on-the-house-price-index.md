@@ -26,7 +26,7 @@ Read this before you turn it on. The **House price index** section in **Admin** 
 
 ## Steps
 
-1. Select **More** in the menu across the top, then **Admin**.
+1. Select **Settings** in the menu on the left, then **Admin**.
 
    The **Administration** screen opens.
 

@@ -51,8 +51,7 @@ Future<TestPhone> _import(
         ),
     ],
   );
-  await tester.tap(find.byIcon(Icons.more_horiz));
-  await settle(tester);
+  await openTab(tester, 'More');
   await tapVisible(tester, find.byIcon(Icons.file_upload_outlined));
   return phone;
 }
@@ -282,7 +281,7 @@ final List<Scenario> scenarios = [
     await _pickAndPreview(tester);
     await tapVisible(tester, find.text('Same one'));
     await tapVisible(tester, find.text('Import 3 transactions into Everyday Checking •4417'));
-    await tester.drag(find.text('Import a statement').first, const Offset(0, 3000));
+    await tester.drag(find.byType(Scrollable).last, const Offset(0, 3000));
     await settle(tester);
     return phone;
   }),

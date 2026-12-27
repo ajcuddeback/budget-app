@@ -25,7 +25,7 @@ estimate. It's labelled as one everywhere it shows.
 
 ## Steps
 
-1. Select **More** in the menu across the top, then **Assets**, and select the **Property** tab.
+1. Select **Accounts** in the menu on the left, then **Things you own**, and select the **Property** tab.
 
    Your home is listed with its value and when it was last updated. Under it is **Follow house
    prices in your area**.
@@ -83,7 +83,7 @@ To stop without typing a value, untick the box and select **Save**.
 
 ## On your phone
 
-In **More**, open **Assets** and choose **Property**. Tap **Follow house prices in your area**
+In **More**, open **Things you own** and choose **Property**. Tap **Follow house prices in your area**
 under your home: the form opens with the box ticked, and **Area** and **Place** under it.
 
 ![Edit asset in the mobile app: the value $372,000 on Jun 1, 2025, Follow house prices in your area ticked, State and Ohio chosen.](../images/follow-house-prices-for-your-home--phone-form.png)

@@ -230,6 +230,7 @@ void main() {
 
       expect(find.text('Greenfield Market'), findsWidgets);
       expect(find.text('Add spending'), findsNothing);
+      expect(find.byTooltip('Add spending'), findsNothing);
       // No ⋯ menu: Move money, Pay a card and Import a file are all writes.
       expect(find.byTooltip('More actions'), findsNothing);
       expect(find.text('Move money'), findsNothing);
@@ -378,16 +379,11 @@ void main() {
       final before = server.served.length;
       // Nothing was attempted yet: no standing banner (only the stale label, once it is stale).
       expect(find.text("You're offline — this needs a connection"), findsNothing);
-      // The button stays readable over the rows: opaque, not the translucent divider colour.
-      final fab = tester.widget<FloatingActionButton>(find.byType(FloatingActionButton));
-      expect(fab.backgroundColor?.a, 1.0);
-      expect(fab.onPressed, isNotNull, reason: 'a tap explains, rather than doing nothing');
-
       await addSpending(tester);
 
       expect(find.text("You're offline — this needs a connection"), findsOneWidget);
       expect(find.widgetWithText(AppBar, 'Add spending'), findsNothing, reason: 'no sheet opened');
-      expect(find.widgetWithText(FloatingActionButton, 'Add spending'), findsOneWidget);
+      expect(find.byTooltip('Add spending'), findsOneWidget);
       expect(server.served.length, before);
     });
   });
@@ -609,30 +605,40 @@ void main() {
   });
 
   group('more', () {
-    testWidgets("lists the rest in the web's order, with Admin for the administrator", (
+    testWidgets('groups the places the bar has no room for, with Admin for the administrator', (
       tester,
     ) async {
       await signedIn(tester);
       await tapText(tester, 'More');
 
       final labels = [
-        'Debt plan',
+        'Every week',
+        'Check-in',
+        'Needs you',
+        'Plans',
         'Goals',
-        'Envelopes',
-        'Categories',
+        'Debt plan',
+        'What if…',
+        'Your money',
+        'Net worth',
+        'Things you own',
         'Insights',
-        'Import',
-        'Household',
-        'Devices',
+        'Settings',
         'Preferences',
+        'Household',
         'Admin',
+        'Categories',
+        'Devices',
+        'Import',
+        "What's new",
         'About',
       ];
       final ys = [for (final l in labels) tester.getTopLeft(find.text(l)).dy];
       expect(ys, [...ys]..sort());
-      // Reached from Home's card and Assets, as on the web; Banks only where bank connections
-      // are in use (0.8.0).
-      expect(find.text('Net worth'), findsNothing);
+      // Envelopes, Bills & income and Accounts are tabs of the bar's places, not More's.
+      expect(find.text('Envelopes'), findsNothing);
+      // Banks only where bank connections are in use (0.8.0).
+      expect(find.text('Banks'), findsNothing);
     });
 
     testWidgets('hides Admin from anyone else', (tester) async {

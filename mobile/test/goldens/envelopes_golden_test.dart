@@ -20,8 +20,7 @@ Future<TestPhone> _envelopes(
   String who = 'owner',
 }) async {
   final phone = await signedInPhone(tester, v, file: 'envelopes', state: state, who: who);
-  await tapText(tester, 'More');
-  await tapText(tester, 'Envelopes');
+  await openTab(tester, 'Budget');
   return phone;
 }
 
@@ -65,8 +64,7 @@ final List<Scenario> scenarios = [
   Scenario('envelopes-error', bothThemes, (tester, v) async {
     final phone = await signedInPhone(tester, v, file: 'envelopes', state: 'envelopes');
     (phone.server as FixtureServer).offlineAfter = 'GET /api/envelopes/periods';
-    await tapText(tester, 'More');
-    await tapText(tester, 'Envelopes');
+    await openTab(tester, 'Budget');
     return phone;
   }),
 

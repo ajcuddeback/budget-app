@@ -568,6 +568,7 @@ void main() {
       await pumpApp(tester, phone);
       await openTab(tester, 'Transactions');
       expect(find.text(l.transactions_addSpending), findsNothing);
+      expect(find.byTooltip(l.shell_addSpending), findsNothing);
       expect(shape.formQueries, isEmpty);
     });
   });

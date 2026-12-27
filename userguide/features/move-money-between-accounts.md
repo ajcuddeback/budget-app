@@ -17,7 +17,7 @@ the same as every other thing you record here.
 
 ## Steps
 
-1. Select **Transactions** in the menu across the top.
+1. Select **Transactions** in the menu on the left.
 
    You'll see **Your transactions**.
 

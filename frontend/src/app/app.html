@@ -173,7 +173,7 @@
         places[id].label | t
       }}</a>
     }
-    <button type="button" aria-haspopup="dialog" (click)="openDrawer()">
+    <button type="button" aria-haspopup="dialog" [class.current]="inMore()" (click)="openDrawer()">
       {{ 'nav.more' | t }}
     </button>
   </nav>

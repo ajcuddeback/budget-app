@@ -264,6 +264,7 @@ void main() {
       final (server, _) = await ledger(tester, shape, who: 'viewer', state: 'viewer');
 
       expect(find.text(l.transactions_addSpending), findsNothing);
+      expect(find.byTooltip(l.shell_addSpending), findsNothing);
       await openRow(tester, 'Greenfield Market');
       // The row is a fact, with nothing to press.
       expect(inDetail(find.text(l.transactions_panel_match)), findsOneWidget);

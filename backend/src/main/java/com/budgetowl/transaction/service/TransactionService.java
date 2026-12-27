@@ -45,9 +45,11 @@ import com.budgetowl.tag.service.TagView;
 import com.budgetowl.transaction.domain.Transaction;
 import com.budgetowl.transaction.domain.TransactionStatus;
 import com.budgetowl.transaction.persistence.CurrencyTotal;
+import com.budgetowl.transaction.persistence.DayCurrencyTotal;
 import com.budgetowl.transaction.persistence.SplitLineRow;
 import com.budgetowl.transaction.persistence.TransactionAccount;
 import com.budgetowl.transaction.persistence.TransactionRepository;
+import com.budgetowl.transaction.service.TransactionPage.DayTotal;
 import com.budgetowl.transaction.service.TransactionSplits.SplitLine;
 import com.budgetowl.transaction.service.TransactionView.BillLink;
 import com.budgetowl.transaction.service.TransactionView.CardItemLink;
@@ -60,6 +62,7 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.Currency;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -68,6 +71,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -197,6 +201,7 @@ public class TransactionService {
         // search the caller had also set — a data bug on a financial screen, found in review.
         UUID tagId = filter.tagId();
         tags.requireTagIfAny(householdId, tagId);
+        requirePayeeIfAny(householdId, filter.payeeId());
         Page<Transaction> found =
                 transactions.findLedger(
                         householdId,
@@ -207,6 +212,9 @@ public class TransactionService {
                         filter.fromOrEarliest(),
                         filter.toOrLatest(),
                         likePattern(filter.search()),
+                        filter.bankOnly(),
+                        filter.handOnly(),
+                        filter.payeeId(),
                         pageable);
 
         List<TransactionView> views = views(householdId, found.getContent());
@@ -217,7 +225,40 @@ public class TransactionService {
                 found.getSize(),
                 found.getTotalElements(),
                 found.getTotalPages(),
-                tagId == null ? null : tagTotal(householdId, filter, tagId));
+                tagId == null ? null : tagTotal(householdId, filter, tagId),
+                dayTotals(householdId, filter, views));
+    }
+
+    /**
+     * How many rows the ledger holds under {@code filter}, over every page: the ledger's own count,
+     * for a caller that shows only the number ("Needs you"'s summary, 0.9.0). Any member.
+     *
+     * @throws NotFoundException for a tag or payee that is not this household's
+     */
+    @Transactional(readOnly = true)
+    public long count(UUID actorId, LedgerFilter filter) {
+        UUID householdId = memberships.requireMembership(actorId).household().id();
+        tags.requireTagIfAny(householdId, filter.tagId());
+        requirePayeeIfAny(householdId, filter.payeeId());
+        return transactions.countLedger(
+                householdId,
+                filter.accountId(),
+                filter.categoryId(),
+                filter.uncategorisedOnly(),
+                filter.tagId(),
+                filter.fromOrEarliest(),
+                filter.toOrLatest(),
+                likePattern(filter.search()),
+                filter.bankOnly(),
+                filter.handOnly(),
+                filter.payeeId());
+    }
+
+    /** A payee filter names one of this household's payees, or it is a {@code 404}. */
+    private void requirePayeeIfAny(UUID householdId, UUID payeeId) {
+        if (payeeId != null && payees.findByIdAndHouseholdId(payeeId, householdId).isEmpty()) {
+            throw new NotFoundException("no such payee");
+        }
     }
 
     @Transactional(readOnly = true)
@@ -1402,12 +1443,61 @@ public class TransactionService {
                         tagId,
                         filter.fromOrEarliest(),
                         filter.toOrLatest(),
-                        likePattern(filter.search()));
+                        likePattern(filter.search()),
+                        filter.bankOnly(),
+                        filter.handOnly(),
+                        filter.payeeId());
         if (totals.size() != 1) {
             return null;
         }
         CurrencyTotal only = totals.getFirst();
         return Money.of(only.total(), Currency.getInstance(only.currency()));
+    }
+
+    /**
+     * Each day on this page with every row the filter matches on that day summed, on whichever page
+     * those rows fall (0.9.0): one grouped query over the page's own days, so a page costs one more
+     * query however many days it spans, and a day split across two pages shows the same total on
+     * both. Newest day first, as the page is. A day whose rows mix currencies has a null total.
+     */
+    private List<DayTotal> dayTotals(
+            UUID householdId, LedgerFilter filter, List<TransactionView> views) {
+        if (views.isEmpty()) {
+            return List.of();
+        }
+        Set<LocalDate> days = new TreeSet<>(Comparator.reverseOrder());
+        views.forEach(view -> days.add(view.date()));
+        Map<LocalDate, List<DayCurrencyTotal>> byDay = new HashMap<>();
+        for (DayCurrencyTotal row :
+                transactions.ledgerDayTotals(
+                        householdId,
+                        filter.accountId(),
+                        filter.categoryId(),
+                        filter.uncategorisedOnly(),
+                        filter.tagId(),
+                        filter.fromOrEarliest(),
+                        filter.toOrLatest(),
+                        likePattern(filter.search()),
+                        filter.bankOnly(),
+                        filter.handOnly(),
+                        filter.payeeId(),
+                        days)) {
+            byDay.computeIfAbsent(row.date(), day -> new ArrayList<>()).add(row);
+        }
+        List<DayTotal> totals = new ArrayList<>(days.size());
+        for (LocalDate day : days) {
+            List<DayCurrencyTotal> rows = byDay.getOrDefault(day, List.of());
+            if (rows.size() == 1) {
+                DayCurrencyTotal only = rows.getFirst();
+                totals.add(
+                        new DayTotal(
+                                day,
+                                Money.of(only.total(), Currency.getInstance(only.currency()))));
+            } else {
+                totals.add(new DayTotal(day, null));
+            }
+        }
+        return List.copyOf(totals);
     }
 
     /**

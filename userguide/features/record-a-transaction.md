@@ -13,7 +13,7 @@ the thing you'll do most, so it's built to be quick — and you never have to ti
 
 ## Steps
 
-1. Select **Transactions** in the menu across the top.
+1. Select **Transactions** in the menu on the left.
 
    You'll see the **Transactions** screen. It's also where Budget Owl starts when you sign in.
 

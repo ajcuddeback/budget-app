@@ -51,7 +51,7 @@ void main() {
         prepare: (server) {
           if (advice != null) server.advice = adviceAnswer(advice);
         },
-        on: (p) => p.tap('Budget'),
+        on: (p) => p.openBills(),
       );
 
   group('the Budget tab', () {

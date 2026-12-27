@@ -3,6 +3,11 @@
     <h1 class="page-title">{{ 'preferences.title' | t }}</h1>
     <p class="page-lede">{{ 'preferences.lede' | t }}</p>
   </div>
+  <!-- Reached from here since 0.9.0's sidebar has no More menu (mobile-app.md, "Redesign (A)"). -->
+  <p class="cluster">
+    <a class="link" routerLink="/devices">{{ 'nav.devices' | t }}</a>
+    <a class="link" routerLink="/whats-new">{{ 'nav.whatsNew' | t }}</a>
+  </p>
 
   @if (auth.membership(); as membership) {
     <section class="card" aria-labelledby="preferences-heading">

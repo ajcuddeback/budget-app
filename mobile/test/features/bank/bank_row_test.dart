@@ -22,7 +22,7 @@ void main() {
   }) => Plans.open(tester, file: file, state: state, prepare: bank.on, on: on);
 
   Future<Plans> bills(WidgetTester tester, BankRowServer bank, {String state = 'plans'}) =>
-      open(tester, bank, file: 'bills', state: state, on: (p) => p.tap('Budget'));
+      open(tester, bank, file: 'bills', state: state, on: (p) => p.openBills());
 
   Future<void> choose(WidgetTester tester, Finder field, String item) async {
     await tapVisible(tester, field);
@@ -152,7 +152,7 @@ void main() {
           };
           bank.on(server);
         },
-        on: (p) => p.tap('Budget'),
+        on: (p) => p.openBills(),
       );
       await tapVisible(tester, below(tester, find.text('Mark paid'), 'Electricity'));
 

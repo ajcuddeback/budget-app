@@ -17,7 +17,7 @@ doesn't change what's left in your plan for the month, because it wasn't planned
 
 ## Steps
 
-1. Select **Accounts** in the menu across the top, then select the card's name.
+1. Select **Accounts** in the menu on the left, then select the card's name.
 
 2. Scroll to **Cash back** and select **Record cash back**.
 

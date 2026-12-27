@@ -28,8 +28,9 @@ Future<void> editRow(WidgetTester tester, String text) async {
 }
 
 /// Opens *Add spending* from the screen's floating button.
+/// Presses the shell's + (its tooltip is *Add spending*), which opens the form on the ledger.
 Future<void> addSpending(WidgetTester tester) =>
-    tapVisible(tester, find.widgetWithText(FloatingActionButton, _l.transactions_addSpending));
+    tapVisible(tester, find.byTooltip(_l.shell_addSpending));
 
 /// Opens the app bar's ⋯ menu and picks [label] (Move money, Pay a card, Import a file).
 Future<void> moreAction(WidgetTester tester, String label) async {

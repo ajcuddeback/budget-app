@@ -28,7 +28,7 @@ void main() {
     who: who,
     prepare: prepare,
     on: (p) async {
-      await p.tap('Budget');
+      await p.openBills();
       if (paid) await tapVisible(tester, find.textContaining('Paid ('));
     },
   );

@@ -9,7 +9,7 @@ You need to be an **owner** or a **member** of your household.
 
 ## Steps
 
-1. Select **Transactions** in the menu across the top.
+1. Select **Transactions** in the menu on the left.
 
 2. Select **Needs a category** among the filters above the list.
 

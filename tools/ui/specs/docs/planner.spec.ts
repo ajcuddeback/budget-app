@@ -1,7 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../helpers/doc-capture.js';
 import { mockApi } from '../../helpers/mock-api.js';
-import { openMore } from '../../helpers/nav.js';
 
 /**
  * Screens for try-changes-in-the-planner. The mock's `planner: 'demo'` option gives two scenarios
@@ -27,12 +26,10 @@ test('@doc planner: make a scenario', async ({ page, doc }) => {
   doc.guide('try-changes-in-the-planner');
   await open(page, '/planner');
   await expect(page.getByRole('link', { name: 'New job in March' })).toBeVisible();
-  await openMore(page);
-  await doc.capture('list', 'The Planner page: a list of two scenarios, Pay Tesla off early and New job in March, each with how many changes it has.', {
-    highlight: page.getByRole('link', { name: 'Planner' }).first(),
+  await doc.capture('list', 'The What if… page: a list of two scenarios, Pay Tesla off early and New job in March, each with how many changes it has.', {
+    highlight: page.getByRole('navigation', { name: 'Plans pages' }).getByRole('link', { name: 'What if…' }),
     step: 1,
   });
-  await page.keyboard.press('Escape');
 
   await page.getByRole('button', { name: 'New scenario' }).click();
   await dialog(page).getByLabel('Name').fill('Raise in October');

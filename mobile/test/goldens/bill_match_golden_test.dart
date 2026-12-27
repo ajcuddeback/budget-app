@@ -112,7 +112,7 @@ final List<Scenario> scenarios = [
     cardHeldBill(server);
     final phone = TestPhone(server: server)..signedIn('owner');
     await pumpPhone(tester, v, phone);
-    await tapText(tester, 'Budget');
+    await openBillsTab(tester);
     await tapVisible(tester, below(tester, find.text('Mark paid'), 'Electricity'));
     return phone;
   }),
@@ -221,7 +221,7 @@ final List<Scenario> scenarios = [
       };
     final phone = TestPhone(server: server)..signedIn('owner');
     await pumpPhone(tester, v, phone);
-    await tapText(tester, 'Budget');
+    await openBillsTab(tester);
     await scrollTo(tester, 'Electricity');
     await tapVisible(tester, find.byTooltip('Actions for Electricity'));
     await tapText(tester, 'Edit');

@@ -32,7 +32,7 @@ Future<TestPhone> _phone(
 Future<TestPhone> _settings(WidgetTester tester, Variant v, BankShape shape) async {
   final phone = await _phone(tester, v, shape);
   await tapText(tester, 'More');
-  await tapText(tester, 'Bank connections');
+  await tapText(tester, 'Banks');
   return phone;
 }
 
@@ -269,7 +269,7 @@ final List<Scenario> scenarios = [
     PlanLinkShape().on(server);
     BankRowServer().on(server);
     final phone = await pumpPhone(tester, v, TestPhone(server: server)..signedIn('owner'));
-    await tapText(tester, 'Budget');
+    await openBillsTab(tester);
     await tapVisible(tester, below(tester, find.text('Mark paid'), 'Electricity'));
     await tapVisible(tester, find.byType(DropdownButtonFormField<String>).first);
     await tester.tap(find.textContaining('Everyday Checking').last);

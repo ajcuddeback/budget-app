@@ -316,7 +316,7 @@ final List<Scenario> scenarios = [
       };
     final phone = TestPhone(server: server)..signedIn('owner');
     await pumpPhone(tester, v, phone);
-    await tapText(tester, 'Budget');
+    await openBillsTab(tester);
     await tapVisible(tester, find.textContaining('Paid ('));
     await revealIn(tester, find.textContaining('Paid by a card payment').first);
     await tester.drag(find.byType(Scrollable).last, const Offset(0, 260));

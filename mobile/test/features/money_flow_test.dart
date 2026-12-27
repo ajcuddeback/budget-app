@@ -60,10 +60,7 @@ void main() {
     await settle(tester);
   }
 
-  Future<void> envelopes(WidgetTester tester) async {
-    await tap(tester, 'More');
-    await tap(tester, 'Envelopes');
-  }
+  Future<void> envelopes(WidgetTester tester) => openTab(tester, 'Budget');
 
   group('envelopes: Paid with', () {
     testWidgets('records the spending in the account, and the next log opens on it', (
@@ -246,7 +243,7 @@ void main() {
   });
 
   group('bills: Paid from', () {
-    Future<void> billsTab(WidgetTester tester) => tap(tester, 'Budget');
+    Future<void> billsTab(WidgetTester tester) => openBillsTab(tester);
 
     // Fully paid bills sit behind the Paid line until it is opened.
     Future<void> openPaid(WidgetTester tester) => tapVisible(tester, find.textContaining('Paid ('));

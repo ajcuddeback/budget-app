@@ -7,6 +7,7 @@ import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/http/reachability.dart';
 import 'package:budget_owl/core/l10n/l10n.dart';
 import 'package:budget_owl/core/money/money.dart';
+import 'package:budget_owl/core/routing/router.dart';
 import 'package:budget_owl/core/session/last_account.dart';
 import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/core/theme/app_theme.dart';
@@ -67,7 +68,10 @@ import 'package:material_ui/material_ui.dart';
 /// - **A row says what it fulfils in the plan**, and spending that fulfils nothing can be put in
 ///   an envelope. A plan item's "Paid from …" opens here on that transaction's account and day.
 class TransactionsScreen extends ConsumerStatefulWidget {
-  const TransactionsScreen({super.key});
+  const TransactionsScreen({this.add = false, super.key});
+
+  /// Opened by the shell's + button (`?do=add`): record a transaction once the accounts are in.
+  final bool add;
 
   @override
   ConsumerState<TransactionsScreen> createState() => _TransactionsScreenState();
@@ -106,6 +110,15 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
   int _pages = 1;
   String? _notice;
   String? _actionError;
+
+  /// The + button's request has been answered; cleared once the address no longer asks.
+  bool _added = false;
+
+  @override
+  void didUpdateWidget(TransactionsScreen old) {
+    super.didUpdateWidget(old);
+    if (!widget.add) _added = false;
+  }
 
   CalendarDate get _today => CalendarDate.of(ref.read(clockProvider)());
 
@@ -334,7 +347,6 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final c = context.colors;
     final role = ref.watch(signedInProvider)?.membership?.role;
     final canWrite = role?.canWrite ?? false;
     final online = canWriteNow(ref);
@@ -382,25 +394,20 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
       ),
     );
 
-    final fab = !canWrite || open.isEmpty
-        ? null
-        : Semantics(
-            enabled: online,
-            // Offline it stays tappable (a tap says why it cannot record) and opaque: the
-            // divider token is translucent, so a FAB drawn with it let the row beneath show
-            // through and both became unreadable. Surface and muted are the design's own
-            // quiet pair; there is no disabled-colour token.
-            child: FloatingActionButton.extended(
-              backgroundColor: online ? null : c.surface,
-              foregroundColor: online ? null : c.muted,
-              shape: online ? null : StadiumBorder(side: BorderSide(color: c.fieldBorder)),
-              onPressed: online
-                  ? addSpending
-                  : () => setState(() => _actionError = writesOffNow(context, ref)),
-              icon: const Icon(Icons.add),
-              label: Text(l.transactions_addSpending),
-            ),
-          );
+    if (widget.add && !_added && accountsSnapshot.data != null) {
+      _added = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        if (!mounted) return;
+        // Dropped from the address at once, so Back or a rebuild never opens it again.
+        context.go(Routes.transactions);
+        if (!canWrite || open.isEmpty) return;
+        if (!online) {
+          setState(() => _actionError = writesOffNow(context, ref));
+          return;
+        }
+        await addSpending();
+      });
+    }
 
     final canMove = canWrite && open.length >= 2;
     // One account's money into one to five cards: still a transfer, never spending (#66). Not
@@ -410,7 +417,6 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
 
     return Screen(
       title: l.transactions_title,
-      floatingActionButton: fab,
       onRefresh: () => Future.wait([
         for (var i = 0; i < _pages; i++)
           ref.read(ledgerProvider(_query.copyWith(page: i)).notifier).refresh(),

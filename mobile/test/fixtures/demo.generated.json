@@ -1103,7 +1103,72 @@
       "totalElements" : 20,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-20",
+        "total" : "-92.1500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-16",
+        "total" : "0.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-15",
+        "total" : "-128.3000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-12",
+        "total" : "-104.7500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-09",
+        "total" : "-41.2000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-05",
+        "total" : "-62.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-03",
+        "total" : "-86.4000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-01",
+        "total" : "1750.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-24",
+        "total" : "-33.1500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-17",
+        "total" : "-126.8500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-16",
+        "total" : "0.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-15",
+        "total" : "-101.3000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-11",
+        "total" : "-71.2000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-05",
+        "total" : "-62.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-03",
+        "total" : "-98.6000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-01",
+        "total" : "1750.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "demo",
@@ -1524,7 +1589,52 @@
       "totalElements" : 13,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-20",
+        "total" : "-92.1500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-16",
+        "total" : "-500.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-15",
+        "total" : "-128.3000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-12",
+        "total" : "-104.7500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-03",
+        "total" : "-86.4000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-01",
+        "total" : "1750.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-17",
+        "total" : "-126.8500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-16",
+        "total" : "-300.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-15",
+        "total" : "-101.3000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-03",
+        "total" : "-98.6000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-01",
+        "total" : "1750.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "demo",
@@ -2714,7 +2824,28 @@
       "totalElements" : 5,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-09",
+        "total" : "-41.2000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-05",
+        "total" : "-62.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-24",
+        "total" : "-33.1500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-11",
+        "total" : "-71.2000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-05",
+        "total" : "-62.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "demo",
@@ -2763,7 +2894,12 @@
       "totalElements" : 1,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-20",
+        "total" : "-92.1500",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "demo",
@@ -2905,7 +3041,24 @@
       "totalElements" : 4,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-12",
+        "total" : "-104.7500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-03",
+        "total" : "-86.4000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-17",
+        "total" : "-126.8500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-03",
+        "total" : "-98.6000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "demo",
@@ -3247,7 +3400,40 @@
       "totalElements" : 10,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-20",
+        "total" : "-92.1500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-16",
+        "total" : "0.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-15",
+        "total" : "-128.3000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-12",
+        "total" : "-104.7500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-09",
+        "total" : "-41.2000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-05",
+        "total" : "-62.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-03",
+        "total" : "-86.4000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-01",
+        "total" : "1750.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "demo",
@@ -4093,7 +4279,28 @@
       "totalElements" : 5,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-20",
+        "total" : "-92.1500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-12",
+        "total" : "-104.7500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-03",
+        "total" : "-86.4000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-17",
+        "total" : "-126.8500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-03",
+        "total" : "-98.6000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "demo",
@@ -5207,7 +5414,72 @@
       "totalElements" : 20,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-20",
+        "total" : "-92.1500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-16",
+        "total" : "0.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-15",
+        "total" : "-128.3000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-12",
+        "total" : "-104.7500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-09",
+        "total" : "-41.2000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-05",
+        "total" : "-62.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-03",
+        "total" : "-86.4000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-01",
+        "total" : "1750.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-24",
+        "total" : "-33.1500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-17",
+        "total" : "-126.8500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-16",
+        "total" : "0.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-15",
+        "total" : "-101.3000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-11",
+        "total" : "-71.2000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-05",
+        "total" : "-62.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-03",
+        "total" : "-98.6000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-01",
+        "total" : "1750.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "viewer",
@@ -5628,7 +5900,52 @@
       "totalElements" : 13,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-20",
+        "total" : "-92.1500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-16",
+        "total" : "-500.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-15",
+        "total" : "-128.3000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-12",
+        "total" : "-104.7500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-03",
+        "total" : "-86.4000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-01",
+        "total" : "1750.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-17",
+        "total" : "-126.8500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-16",
+        "total" : "-300.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-15",
+        "total" : "-101.3000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-03",
+        "total" : "-98.6000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-01",
+        "total" : "1750.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "viewer",
@@ -7762,7 +8079,72 @@
       "totalElements" : 21,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-20",
+        "total" : "-96.6500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-16",
+        "total" : "0.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-15",
+        "total" : "-128.3000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-12",
+        "total" : "-104.7500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-09",
+        "total" : "-41.2000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-05",
+        "total" : "-62.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-03",
+        "total" : "-86.4000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-01",
+        "total" : "1750.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-24",
+        "total" : "-33.1500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-17",
+        "total" : "-126.8500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-16",
+        "total" : "0.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-15",
+        "total" : "-101.3000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-11",
+        "total" : "-71.2000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-05",
+        "total" : "-62.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-03",
+        "total" : "-98.6000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-01",
+        "total" : "1750.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "added",
@@ -8214,7 +8596,52 @@
       "totalElements" : 14,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-20",
+        "total" : "-96.6500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-16",
+        "total" : "-500.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-15",
+        "total" : "-128.3000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-12",
+        "total" : "-104.7500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-03",
+        "total" : "-86.4000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-01",
+        "total" : "1750.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-17",
+        "total" : "-126.8500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-16",
+        "total" : "-300.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-15",
+        "total" : "-101.3000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-03",
+        "total" : "-98.6000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-01",
+        "total" : "1750.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "added",
@@ -10313,7 +10740,72 @@
       "totalElements" : 20,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-20",
+        "total" : "-92.1500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-16",
+        "total" : "0.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-15",
+        "total" : "-128.3000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-12",
+        "total" : "-104.7500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-09",
+        "total" : "-41.2000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-05",
+        "total" : "-62.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-03",
+        "total" : "-86.4000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-01",
+        "total" : "1750.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-24",
+        "total" : "-33.1500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-17",
+        "total" : "-126.8500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-16",
+        "total" : "0.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-15",
+        "total" : "-101.3000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-11",
+        "total" : "-71.2000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-05",
+        "total" : "-62.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-03",
+        "total" : "-98.6000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-01",
+        "total" : "1750.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "deleted",
@@ -10734,7 +11226,52 @@
       "totalElements" : 13,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-20",
+        "total" : "-92.1500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-16",
+        "total" : "-500.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-15",
+        "total" : "-128.3000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-12",
+        "total" : "-104.7500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-03",
+        "total" : "-86.4000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-01",
+        "total" : "1750.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-17",
+        "total" : "-126.8500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-16",
+        "total" : "-300.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-15",
+        "total" : "-101.3000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-03",
+        "total" : "-98.6000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-01",
+        "total" : "1750.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "deleted",
@@ -12780,7 +13317,72 @@
       "totalElements" : 20,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-20",
+        "total" : "-92.1500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-16",
+        "total" : "0.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-15",
+        "total" : "-128.3000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-12",
+        "total" : "-104.7500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-09",
+        "total" : "-41.2000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-05",
+        "total" : "-62.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-03",
+        "total" : "-86.4000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-01",
+        "total" : "1750.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-24",
+        "total" : "-33.1500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-17",
+        "total" : "-126.8500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-16",
+        "total" : "0.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-15",
+        "total" : "-101.3000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-11",
+        "total" : "-71.2000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-05",
+        "total" : "-62.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-03",
+        "total" : "-98.6000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-01",
+        "total" : "1750.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "categorised",
@@ -13201,7 +13803,52 @@
       "totalElements" : 13,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-20",
+        "total" : "-92.1500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-16",
+        "total" : "-500.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-15",
+        "total" : "-128.3000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-12",
+        "total" : "-104.7500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-03",
+        "total" : "-86.4000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-01",
+        "total" : "1750.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-17",
+        "total" : "-126.8500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-16",
+        "total" : "-300.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-15",
+        "total" : "-101.3000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-03",
+        "total" : "-98.6000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-01",
+        "total" : "1750.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "categorised",
@@ -15185,7 +15832,72 @@
       "totalElements" : 20,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-20",
+        "total" : "-92.1500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-16",
+        "total" : "0.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-15",
+        "total" : "-128.3000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-12",
+        "total" : "-104.7500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-09",
+        "total" : "-41.2000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-05",
+        "total" : "-62.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-03",
+        "total" : "-86.4000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-01",
+        "total" : "1750.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-24",
+        "total" : "-33.1500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-17",
+        "total" : "-126.8500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-16",
+        "total" : "0.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-15",
+        "total" : "-101.3000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-11",
+        "total" : "-71.2000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-05",
+        "total" : "-62.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-03",
+        "total" : "-98.6000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-01",
+        "total" : "1750.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "cleared",
@@ -15606,7 +16318,52 @@
       "totalElements" : 13,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-20",
+        "total" : "-92.1500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-16",
+        "total" : "-500.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-15",
+        "total" : "-128.3000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-12",
+        "total" : "-104.7500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-03",
+        "total" : "-86.4000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-01",
+        "total" : "1750.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-17",
+        "total" : "-126.8500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-16",
+        "total" : "-300.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-15",
+        "total" : "-101.3000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-03",
+        "total" : "-98.6000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-01",
+        "total" : "1750.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "cleared",
@@ -17624,7 +18381,72 @@
       "totalElements" : 22,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-20",
+        "total" : "-92.1500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-16",
+        "total" : "0.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-15",
+        "total" : "-128.3000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-12",
+        "total" : "-104.7500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-09",
+        "total" : "-41.2000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-05",
+        "total" : "-62.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-03",
+        "total" : "-86.4000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-01",
+        "total" : "1750.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-24",
+        "total" : "-33.1500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-17",
+        "total" : "-126.8500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-16",
+        "total" : "0.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-15",
+        "total" : "-101.3000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-11",
+        "total" : "-71.2000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-05",
+        "total" : "-62.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-03",
+        "total" : "-98.6000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-01",
+        "total" : "1750.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "moved",
@@ -18076,7 +18898,52 @@
       "totalElements" : 14,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-20",
+        "total" : "-292.1500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-16",
+        "total" : "-500.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-15",
+        "total" : "-128.3000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-12",
+        "total" : "-104.7500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-03",
+        "total" : "-86.4000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-01",
+        "total" : "1750.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-17",
+        "total" : "-126.8500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-16",
+        "total" : "-300.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-15",
+        "total" : "-101.3000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-03",
+        "total" : "-98.6000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-01",
+        "total" : "1750.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "moved",
@@ -20211,7 +21078,72 @@
       "totalElements" : 22,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-20",
+        "total" : "-92.1500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-16",
+        "total" : "0.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-15",
+        "total" : "-128.3000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-12",
+        "total" : "-104.7500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-09",
+        "total" : "-41.2000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-05",
+        "total" : "-62.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-03",
+        "total" : "-86.4000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-01",
+        "total" : "1750.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-24",
+        "total" : "-33.1500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-17",
+        "total" : "-126.8500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-16",
+        "total" : "0.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-15",
+        "total" : "-101.3000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-11",
+        "total" : "-71.2000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-05",
+        "total" : "-62.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-03",
+        "total" : "-98.6000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-01",
+        "total" : "1750.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "transfer-edited",
@@ -20663,7 +21595,52 @@
       "totalElements" : 14,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-20",
+        "total" : "-342.1500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-16",
+        "total" : "-500.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-15",
+        "total" : "-128.3000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-12",
+        "total" : "-104.7500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-03",
+        "total" : "-86.4000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-01",
+        "total" : "1750.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-17",
+        "total" : "-126.8500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-16",
+        "total" : "-300.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-15",
+        "total" : "-101.3000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-03",
+        "total" : "-98.6000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-01",
+        "total" : "1750.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "transfer-edited",
@@ -22687,7 +23664,72 @@
       "totalElements" : 20,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-20",
+        "total" : "-92.1500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-16",
+        "total" : "0.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-15",
+        "total" : "-128.3000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-12",
+        "total" : "-104.7500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-09",
+        "total" : "-41.2000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-05",
+        "total" : "-62.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-03",
+        "total" : "-86.4000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-01",
+        "total" : "1750.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-24",
+        "total" : "-33.1500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-17",
+        "total" : "-126.8500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-16",
+        "total" : "0.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-15",
+        "total" : "-101.3000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-11",
+        "total" : "-71.2000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-05",
+        "total" : "-62.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-03",
+        "total" : "-98.6000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-01",
+        "total" : "1750.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "transfer-deleted",
@@ -23108,7 +24150,52 @@
       "totalElements" : 13,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-20",
+        "total" : "-92.1500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-16",
+        "total" : "-500.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-15",
+        "total" : "-128.3000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-12",
+        "total" : "-104.7500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-03",
+        "total" : "-86.4000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-01",
+        "total" : "1750.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-17",
+        "total" : "-126.8500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-16",
+        "total" : "-300.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-15",
+        "total" : "-101.3000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-03",
+        "total" : "-98.6000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-01",
+        "total" : "1750.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "transfer-deleted",
@@ -25126,7 +26213,72 @@
       "totalElements" : 22,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-20",
+        "total" : null,
+        "currency" : null
+      }, {
+        "date" : "2026-08-16",
+        "total" : "0.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-15",
+        "total" : "-128.3000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-12",
+        "total" : "-104.7500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-09",
+        "total" : "-41.2000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-05",
+        "total" : "-62.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-03",
+        "total" : "-86.4000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-01",
+        "total" : "1750.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-24",
+        "total" : "-33.1500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-17",
+        "total" : "-126.8500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-16",
+        "total" : "0.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-15",
+        "total" : "-101.3000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-11",
+        "total" : "-71.2000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-05",
+        "total" : "-62.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-03",
+        "total" : "-98.6000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-01",
+        "total" : "1750.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "crossed",
@@ -25578,7 +26730,52 @@
       "totalElements" : 14,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-20",
+        "total" : "-192.1500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-16",
+        "total" : "-500.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-15",
+        "total" : "-128.3000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-12",
+        "total" : "-104.7500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-03",
+        "total" : "-86.4000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-01",
+        "total" : "1750.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-17",
+        "total" : "-126.8500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-16",
+        "total" : "-300.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-15",
+        "total" : "-101.3000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-03",
+        "total" : "-98.6000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-01",
+        "total" : "1750.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "crossed",
@@ -27784,7 +28981,72 @@
       "totalElements" : 22,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-20",
+        "total" : null,
+        "currency" : null
+      }, {
+        "date" : "2026-08-16",
+        "total" : "0.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-15",
+        "total" : "-128.3000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-12",
+        "total" : "-104.7500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-09",
+        "total" : "-41.2000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-05",
+        "total" : "-62.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-03",
+        "total" : "-86.4000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-01",
+        "total" : "1750.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-24",
+        "total" : "-33.1500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-17",
+        "total" : "-126.8500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-16",
+        "total" : "0.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-15",
+        "total" : "-101.3000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-11",
+        "total" : "-71.2000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-05",
+        "total" : "-62.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-03",
+        "total" : "-98.6000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-01",
+        "total" : "1750.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "split",
@@ -28236,7 +29498,52 @@
       "totalElements" : 14,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-20",
+        "total" : "-192.1500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-16",
+        "total" : "-500.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-15",
+        "total" : "-128.3000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-12",
+        "total" : "-104.7500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-03",
+        "total" : "-86.4000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-01",
+        "total" : "1750.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-17",
+        "total" : "-126.8500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-16",
+        "total" : "-300.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-15",
+        "total" : "-101.3000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-03",
+        "total" : "-98.6000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-01",
+        "total" : "1750.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "split",
@@ -30493,7 +31800,72 @@
       "totalElements" : 22,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-20",
+        "total" : null,
+        "currency" : null
+      }, {
+        "date" : "2026-08-16",
+        "total" : "0.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-15",
+        "total" : "-128.3000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-12",
+        "total" : "-104.7500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-09",
+        "total" : "-41.2000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-05",
+        "total" : "-62.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-03",
+        "total" : "-86.4000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-01",
+        "total" : "1750.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-24",
+        "total" : "-33.1500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-17",
+        "total" : "-126.8500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-16",
+        "total" : "0.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-15",
+        "total" : "-101.3000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-11",
+        "total" : "-71.2000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-05",
+        "total" : "-62.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-03",
+        "total" : "-98.6000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-01",
+        "total" : "1750.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "paired",
@@ -30945,7 +32317,52 @@
       "totalElements" : 14,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-20",
+        "total" : "-192.1500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-16",
+        "total" : "-500.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-15",
+        "total" : "-128.3000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-12",
+        "total" : "-104.7500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-03",
+        "total" : "-86.4000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-01",
+        "total" : "1750.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-17",
+        "total" : "-126.8500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-16",
+        "total" : "-300.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-15",
+        "total" : "-101.3000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-03",
+        "total" : "-98.6000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-01",
+        "total" : "1750.0000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "paired",

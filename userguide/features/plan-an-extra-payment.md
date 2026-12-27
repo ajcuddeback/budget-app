@@ -13,7 +13,7 @@ month, and only that month, so your payoff dates move sooner before you have the
 
 ## Add a planned extra to one debt
 
-1. Select **More** in the menu across the top, then **Debt plan**, then open the debt.
+1. Select **Plans** in the menu on the left, then **Debt plan**, then open the debt.
 
 2. Select the **Payments** tab.
 
@@ -52,7 +52,7 @@ You can add more than one for the same month. They add up.
 You can also add one while you are looking at the month's budget. This is where you can choose
 **Let the plan decide**.
 
-1. Select **Budget** in the menu across the top.
+1. Select **Budget** in the menu on the left, then **Bills & income**.
 
 2. In the **What's left this month** card, select **Debt payments**.
 
@@ -153,7 +153,7 @@ with the debt each goes to. A **Let the plan decide** row says which debt it is 
 
 When a planned extra reaches a debt, that debt's own page shows what it does to the balance.
 
-1. Select **More** in the menu across the top, then **Debt plan**, then open the debt.
+1. Select **Plans** in the menu on the left, then **Debt plan**, then open the debt.
 
 2. Find the **Balance over time** chart.
 

@@ -486,6 +486,8 @@ class PaidDownOnceIT extends ApiTestBase {
         assertThat(payments(loan)).as("but the loan is not paid down a second time").isEqualTo(1);
         JsonNode asks = claimAsks(loan);
         assertThat(asks).hasSize(1);
+        assertThat(NeedsYouCounts.assertSummaryMatchesReads(loan.owner()).get("claimAsks").asLong())
+                .isEqualTo(1);
         JsonNode ask = asks.get(0);
         assertThat(ask.get("dueDate").asString()).isEqualTo(NINETEENTH.toString());
         assertThat(ask.get("paymentDate").asString())
@@ -1444,6 +1446,8 @@ class PaidDownOnceIT extends ApiTestBase {
         assertThat(claimAsks(loan)).isEmpty();
         JsonNode asks = heldAsks(loan);
         assertThat(asks).as("never silent").hasSize(1);
+        assertThat(NeedsYouCounts.assertSummaryMatchesReads(loan.owner()).get("heldAsks").asLong())
+                .isEqualTo(1);
         return asks.get(0);
     }
 
