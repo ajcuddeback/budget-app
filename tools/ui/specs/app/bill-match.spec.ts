@@ -23,6 +23,21 @@ const billNamed = (page: import('@playwright/test').Page, name: string) =>
     .filter({ has: page.getByText(name, { exact: true }) })
     .first();
 
+/**
+ * Opens a bill's form from its row (Redesign A): Paid shows the latest three until Show all, and
+ * Edit is under the row's More.
+ */
+async function editBill(page: import('@playwright/test').Page, name: string): Promise<void> {
+  const row = billNamed(page, name);
+  await expect(page.getByRole('region', { name: 'Paid', exact: true })).toBeVisible();
+  const showAll = page.getByRole('button', { name: /^Show all/ });
+  if (!(await row.isVisible()) && (await showAll.isVisible())) {
+    await showAll.click();
+  }
+  await row.locator('summary').filter({ hasText: `More for ${name}` }).click();
+  await row.getByRole('button', { name: 'Edit', exact: true }).click();
+}
+
 for (const theme of ['light', 'dark'] as const) {
   test.describe(`statement names, ${theme}`, () => {
     test.beforeEach(async ({ page }) => {
@@ -35,8 +50,7 @@ for (const theme of ['light', 'dark'] as const) {
     test('the bill form: how it shows on your statement, with a preview', async ({ page, ui }) => {
       await mockApi(page, { session: 'owner', billMatches: 'demo' });
       await page.goto('/bills?period=2026-08');
-      await page.getByRole('button', { name: /^Paid \(/ }).click();
-      await billNamed(page, 'Phone').getByRole('button', { name: 'Edit' }).click();
+      await editBill(page, 'Phone');
 
       const dialog = page.getByRole('dialog', { name: 'Edit bill' });
       const field = dialog.getByLabel('How it shows on your statement');

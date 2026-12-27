@@ -148,9 +148,13 @@ test('@doc bank loan', async ({ page, doc }) => {
   const loan = cards.nth(3);
   await loan.getByLabel('Use it as').selectOption('LOAN');
   await loan.getByLabel('Debt', { exact: true }).selectOption('deb-0002');
-  await doc.capture('existing', 'Auto Loan (5512) with Use it as set to A loan, and Car loan chosen.', {
-    focus: loan,
-  });
+  await doc.capture(
+    'existing',
+    'Auto Loan (5512) with Use it as set to A loan, and Car loan chosen.',
+    {
+      focus: loan,
+    },
+  );
   await loan.getByLabel('Debt', { exact: true }).selectOption('');
   await expect(loan.getByLabel('Monthly payment')).toBeVisible();
   await doc.capture(
@@ -271,11 +275,13 @@ test('@doc bank balance', async ({ page, doc }) => {
   doc.guide('sync-your-bank-and-check-balances');
   await stage(page, {});
   await page.goto('/accounts');
-  const line = page.getByRole('button', { name: /^Bank says \$2,510\.15 · Budget Owl says/ });
+  const line = page.getByRole('button', {
+    name: /^Your bank says \$2,510\.15, which is \$30\.00 more\./,
+  });
   await expect(line).toBeVisible();
   await doc.capture(
     'difference',
-    "Accounts, with one line giving the bank's balance and Budget Owl's.",
+    "Accounts, with one line giving the bank's balance and how much more it is.",
     {
       highlight: line,
       step: 2,
@@ -514,11 +520,13 @@ test('@doc bank row paycheck', async ({ page, doc }) => {
   doc.guide('use-the-banks-row');
   await stage(page, {});
   await page.goto('/bills');
+  // Salary's paycheck under Coming in (Redesign A), with Received on its row.
   await page
-    .getByRole('region', { name: 'Income' })
-    .locator('.paycheck')
+    .getByRole('region', { name: 'Coming in', exact: true })
+    .getByRole('listitem')
+    .filter({ has: page.getByText('Salary', { exact: true }) })
+    .getByRole('button', { name: /^Received/ })
     .first()
-    .getByRole('button', { name: 'Received' })
     .click();
   await offered(page);
   await doc.capture(

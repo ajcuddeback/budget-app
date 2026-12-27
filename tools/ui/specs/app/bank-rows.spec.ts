@@ -48,6 +48,19 @@ const billNamed = (page: Page, name: string) =>
     .filter({ hasText: name })
     .first();
 
+/**
+ * Salary's paycheck still to come in, under Coming in (Redesign A): rows are ordered by date
+ * across every source now, so the source is named rather than taken as the first. Received is
+ * the paycheck row's one control in the open; everything else is under its More.
+ */
+const firstPaycheck = (page: Page) =>
+  page
+    .getByRole('region', { name: 'Coming in', exact: true })
+    .getByRole('listitem')
+    .filter({ has: page.getByText('Salary', { exact: true }) })
+    .filter({ has: page.getByRole('button', { name: /^Received/ }) })
+    .first();
+
 async function markPaid(page: Page, ui: Ui, tag: string) {
   const { calls } = await start(page);
   await page.goto('/bills');
@@ -71,12 +84,7 @@ async function markPaid(page: Page, ui: Ui, tag: string) {
 async function paycheck(page: Page, ui: Ui, tag: string) {
   const { calls } = await start(page);
   await page.goto('/bills');
-  await page
-    .getByRole('region', { name: 'Income' })
-    .locator('.paycheck')
-    .first()
-    .getByRole('button', { name: 'Received' })
-    .click();
+  await firstPaycheck(page).getByRole('button', { name: /^Received/ }).click();
   await expect(offer(page)).toContainText('DEPOSIT 8841');
   await check(page, ui, `bank-row-paycheck-${tag}`);
   await sheet(page).getByRole('button', { name: 'Received' }).click();
@@ -241,12 +249,7 @@ test.describe('bank rows, the other ways', () => {
       }),
     );
     await page.goto('/bills');
-    await page
-      .getByRole('region', { name: 'Income' })
-      .locator('.paycheck')
-      .first()
-      .getByRole('button', { name: 'Received' })
-      .click();
+    await firstPaycheck(page).getByRole('button', { name: /^Received/ }).click();
     await expect(offer(page)).toContainText('DEPOSIT 8841');
     await sheet(page).getByRole('button', { name: 'Received' }).click();
     await expect(sheet(page).getByRole('alert')).toContainText('The bank rows changed.');

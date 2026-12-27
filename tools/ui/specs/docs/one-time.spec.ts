@@ -15,8 +15,8 @@ test('@doc add a one-time income', async ({ page, doc }) => {
   doc.guide('add-a-one-time-income-or-bill');
   await mockApi(page, { session: 'owner', oneTime: true });
   await page.goto('/bills');
-  const add = page.getByRole('button', { name: 'Add an income source' }).first();
-  await doc.capture('add-income-button', 'The Add an income source button at the top of the Income card.', {
+  const add = page.getByRole('button', { name: 'Add a paycheck' }).first();
+  await doc.capture('add-income-button', 'The Add button at the top of the Coming in card.', {
     highlight: add,
     step: 1,
   });
@@ -57,11 +57,13 @@ test('@doc one-time items on the Budget page', async ({ page, doc }) => {
   doc.guide('add-a-one-time-income-or-bill');
   await mockApi(page, { session: 'owner', oneTime: true });
   await page.goto('/bills');
-  const income = page.getByRole('region', { name: 'Income' });
+  const income = page.getByRole('region', { name: 'Coming in', exact: true });
   const refund = income.getByRole('listitem').filter({ hasText: 'Tax refund' }).first();
-  await expect(refund).toContainText('One time');
+  // The tag and the "Once, on" line are under the row's More (Redesign A).
+  await refund.locator('summary').filter({ hasText: 'More for Tax refund' }).click();
+  await expect(refund.getByText('One time', { exact: true })).toBeVisible();
   await refund.scrollIntoViewIfNeeded();
-  await doc.capture('income-row', 'The Tax refund in the Income card with a One time tag and the line Once, on its date.', {
+  await doc.capture('income-row', 'The Tax refund in the Coming in card with More open: a One time tag and the line Once, on its date.', {
     highlight: refund,
     step: 1,
   });
@@ -71,9 +73,10 @@ test('@doc one-time items on the Budget page', async ({ page, doc }) => {
     .getByRole('listitem')
     .filter({ hasText: 'Vet visit' })
     .first();
-  await expect(vet).toContainText('One time');
+  await vet.locator('summary').filter({ hasText: 'More for Vet visit' }).click();
+  await expect(vet.getByText('One time', { exact: true })).toBeVisible();
   await vet.scrollIntoViewIfNeeded();
-  await doc.capture('bill-row', 'The Vet visit in Your bills with a One time tag and the line Once, on its date.', {
+  await doc.capture('bill-row', 'The Vet visit in Your bills with More open: a One time tag and the line Once, on its date.', {
     highlight: vet,
     step: 1,
   });
@@ -84,7 +87,7 @@ test('@doc mark a one-time income received', async ({ page, doc }) => {
   await mockApi(page, { session: 'owner', oneTime: true });
   await page.goto('/bills');
   const refund = page
-    .getByRole('region', { name: 'Income' })
+    .getByRole('region', { name: 'Coming in', exact: true })
     .getByRole('listitem')
     .filter({ hasText: 'Tax refund' })
     .first();
@@ -102,13 +105,15 @@ test('@doc mark a one-time income received', async ({ page, doc }) => {
   await dialog.getByRole('button', { name: 'Received', exact: true }).click();
   await expect(dialog).toHaveCount(0);
   const done = page
-    .getByRole('region', { name: 'Income' })
+    .getByRole('region', { name: 'Coming in', exact: true })
     .getByRole('listitem')
     .filter({ hasText: 'Tax refund' })
     .first();
+  // Undo and "In Everyday Checking" are under the paycheck's More (Redesign A).
+  await done.locator('summary').filter({ hasText: 'More for Tax refund' }).click();
   await expect(done.getByRole('button', { name: 'Undo' })).toBeVisible();
   await done.scrollIntoViewIfNeeded();
-  await doc.capture('received-row', 'The Tax refund paycheck tagged Received, with In Everyday Checking and an Undo button.', {
+  await doc.capture('received-row', 'The Tax refund paycheck, Received, with More open showing In Everyday Checking and an Undo button.', {
     highlight: done,
   });
 });
@@ -156,13 +161,13 @@ test('@doc two one-time incomes with the same name', async ({ page, doc }) => {
   doc.guide('add-a-one-time-income-or-bill');
   await mockApi(page, { session: 'owner', twoBonuses: true });
   await page.goto('/bills');
-  const income = page.getByRole('region', { name: 'Income' });
+  const income = page.getByRole('region', { name: 'Coming in', exact: true });
   const bonuses = income.getByRole('listitem').filter({ hasText: /^\s*Bonus/ });
   await expect(bonuses).toHaveCount(2);
   await bonuses.first().scrollIntoViewIfNeeded();
   await doc.capture(
     'two-bonuses',
-    'The Income card with two one-time sources both named Bonus, each showing its date beside the name.',
+    'The Coming in card with two one-time sources both named Bonus, each showing its date under the name.',
     { highlight: bonuses.first(), step: 1 },
   );
 });

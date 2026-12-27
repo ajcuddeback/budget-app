@@ -1,6 +1,21 @@
 import { mockApi } from '../../helpers/mock-api.js';
 import { expect, test } from '../../helpers/ui-test.js';
 
+type Page = import('@playwright/test').Page;
+type Locator = import('@playwright/test').Locator;
+
+/** Council tax's row this month: a row per occurrence since the redesign (A). */
+const councilTax = (page: Page) =>
+  page
+    .getByRole('region', { name: 'Your bills' })
+    .getByRole('listitem')
+    .filter({ has: page.getByText('Council tax', { exact: true }) })
+    .first();
+
+/** Opens the row's More, where the corrections are (it was "Correct this"). */
+const openMore = (row: Locator) =>
+  row.locator('summary').filter({ hasText: 'More for Council tax' }).click();
+
 /**
  * Attaching a recorded transaction to the bill or paycheck it paid (#112):
  * `docs/features/bills-and-income.md`, "Attaching an existing transaction".
@@ -140,6 +155,10 @@ test.describe('plan link, as a viewer', () => {
     await expect(page.locator('.ledger').getByText('Greenfield Market').first()).toBeVisible();
     await expect(page.getByRole('button', { name: /Link to a/ })).toHaveCount(0);
     await page.goto('/bills');
+    // The corrections live under a row's More (Redesign A): open it, so "none" means none.
+    const bill = councilTax(page);
+    await openMore(bill);
+    await expect(bill.getByRole('button', { name: /Amount history/ })).toBeVisible();
     await expect(
       page.getByRole('button', { name: 'Use a transaction already recorded' }),
     ).toHaveCount(0);
@@ -151,12 +170,8 @@ test.describe('use a transaction already recorded, on Bills', () => {
     const calls = await mockApi(page, { session: 'owner' });
     await page.goto('/bills');
 
-    const bill = page
-      .getByRole('region', { name: 'Your bills' })
-      .getByRole('listitem')
-      .filter({ hasText: 'Council tax' })
-      .first();
-    await bill.getByText('Correct this').first().click();
+    const bill = councilTax(page);
+    await openMore(bill);
     await bill.getByRole('button', { name: 'Use a transaction already recorded' }).click();
 
     const dialog = page.getByRole('dialog');
@@ -190,12 +205,8 @@ test.describe('use a transaction already recorded, on Bills', () => {
   test('is also offered beside Paid from, in the other-amount sheet', async ({ page }) => {
     await mockApi(page, { session: 'owner' });
     await page.goto('/bills');
-    const bill = page
-      .getByRole('region', { name: 'Your bills' })
-      .getByRole('listitem')
-      .filter({ hasText: 'Council tax' })
-      .first();
-    await bill.getByText('Correct this').first().click();
+    const bill = councilTax(page);
+    await openMore(bill);
     await bill.getByRole('button', { name: 'Paid a different amount' }).click();
 
     await page
@@ -228,12 +239,8 @@ test.describe('plan link, in the dark theme', () => {
     expect(await ui.a11y('plan link in dark')).toBe(0);
 
     await page.goto('/bills');
-    const bill = page
-      .getByRole('region', { name: 'Your bills' })
-      .getByRole('listitem')
-      .filter({ hasText: 'Council tax' })
-      .first();
-    await bill.getByText('Correct this').first().click();
+    const bill = councilTax(page);
+    await openMore(bill);
     await bill.getByRole('button', { name: 'Use a transaction already recorded' }).click();
     await expect(page.getByRole('dialog').getByText('Greenfield Market')).toBeVisible();
     await ui.shot('bills-use-transaction-dark');

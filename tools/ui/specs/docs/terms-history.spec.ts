@@ -18,14 +18,17 @@ async function setUp(page: Page): Promise<void> {
 
 async function openPhoneEdit(page: Page): Promise<void> {
   await page.goto('/bills?period=2026-08');
-  await page.getByRole('button', { name: /^Paid \(/ }).click();
-  await page
+  // Paid shows the latest three until Show all, and Edit is under the row's More (Redesign A).
+  await expect(page.getByRole('region', { name: 'Paid', exact: true })).toBeVisible();
+  const showAll = page.getByRole('button', { name: /^Show all/ });
+  if (await showAll.isVisible()) await showAll.click();
+  const phone = page
     .getByRole('region', { name: 'Your bills' })
     .getByRole('listitem')
     .filter({ has: page.getByText('Phone', { exact: true }) })
-    .first()
-    .getByRole('button', { name: 'Edit' })
-    .click();
+    .first();
+  await phone.locator('summary').filter({ hasText: 'More for Phone' }).click();
+  await phone.getByRole('button', { name: 'Edit', exact: true }).click();
 }
 
 const scrollDialogToEnd = (page: Page) =>

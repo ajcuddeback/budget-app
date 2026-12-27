@@ -7,7 +7,7 @@ import {
     DEMO_PERIOD_SUMMARY_SHORT,
     DEMO_PERIOD_SUMMARY_WITH_EXTRA,
 } from '../../fixtures/demo-data.js';
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 /**
  * Screens for the slice 7 guides: see-whats-left-this-month, add-a-bill, mark-a-bill-paid and
@@ -23,10 +23,44 @@ test.beforeEach(async ({ page }) => {
   await mockApi(page, { session: 'owner' });
 });
 
-const bill = (page: Page, name: string) => page.locator('.bill').filter({ hasText: name });
+/**
+ * Since the redesign (A) a bill has a row per occurrence, grouped by status: Still to pay (with
+ * Paid inside it), Paid, and Not due this month, all in the region "Your bills". Income is
+ * "Coming in". Matched on the row's exact name, never on a class.
+ */
+const rowsIn = (page: Page, section: string, name: string) =>
+  page
+    .getByRole('region', { name: section, exact: true })
+    .getByRole('listitem')
+    .filter({ has: page.getByText(name, { exact: true }) });
 
-const whatsLeft = (page: Page) =>
-  page.locator('section').filter({ hasText: "What's left this month" }).first();
+/** Every row of one bill, whatever its status. */
+const bill = (page: Page, name: string) => rowsIn(page, 'Your bills', name);
+
+/** A bill's rows still to pay: the ones with Mark paid on them. */
+const due = (page: Page, name: string) =>
+  rowsIn(page, 'Still to pay', name).filter({
+    has: page.getByRole('button', { name: /Mark paid/ }),
+  });
+
+/** A bill's paid rows, the latest first. */
+const paid = (page: Page, name: string) => rowsIn(page, 'Paid', name);
+
+/** One income source's rows under Coming in. */
+const source = (page: Page, name: string) => rowsIn(page, 'Coming in', name);
+
+/** A row's More: every correction, and the bill's or the source's own controls and facts. */
+const more = (row: Locator, name: string) =>
+  row.locator('summary').filter({ hasText: `More for ${name}` });
+
+/** Paid shows the latest three until Show all. */
+async function showAllPaid(page: Page): Promise<void> {
+  await expect(page.getByRole('region', { name: 'Paid', exact: true })).toBeVisible();
+  const showAll = page.getByRole('button', { name: /^Show all/ });
+  if (await showAll.isVisible()) await showAll.click();
+}
+
+const whatsLeft = (page: Page) => page.getByRole('region', { name: "What's left this month" });
 
 test('@doc the bills page, and the figure it leads with', async ({ page, doc }) => {
   doc.guide('see-whats-left-this-month');
@@ -277,12 +311,13 @@ test('@doc retiring, restoring and deleting a bill', async ({ page, doc }) => {
   doc.guide('add-a-bill');
 
   await page.goto('/bills');
-  // Phone is fully paid this month, so it sits behind the Paid line.
-  await page.getByRole('button', { name: /^Paid \(\d+\)/ }).click();
-  const phone = bill(page, 'Phone');
+  // Phone is paid this month, so it is under Paid; its own controls are under its More.
+  await showAllPaid(page);
+  const phone = paid(page, 'Phone').first();
+  await more(phone, 'Phone').click();
   await doc.capture(
     'bill-actions',
-    'The Phone bill, with Edit, Retire and Delete beside its name and budgeted amount.',
+    'The Phone row under Paid with More open, showing Edit, Retire and Delete under what the bill is.',
     { highlight: phone.getByRole('button', { name: 'Retire' }), step: 2 },
   );
 
@@ -294,14 +329,16 @@ test('@doc retiring, restoring and deleting a bill', async ({ page, doc }) => {
   );
   await page.getByRole('button', { name: 'Cancel' }).click();
 
-  const retired = page.locator('.row.retired').filter({ hasText: 'Old gym' });
+  const retired = rowsIn(page, 'Not due this month', 'Old gym').first();
   await doc.capture(
     'retired-list',
-    'The Retired bills list at the foot of the Your bills card, with a Restore button.',
+    'The Retired bills list in the Not due this month card, with a Restore button.',
     { highlight: retired.getByRole('button', { name: 'Restore' }) },
   );
 
-  await bill(page, 'Council tax').getByRole('button', { name: 'Delete' }).click();
+  const council = bill(page, 'Council tax').first();
+  await more(council, 'Council tax').click();
+  await council.getByRole('button', { name: 'Delete' }).click();
   await doc.capture(
     'delete-confirm',
     'The Delete Council tax? window, saying your transactions are kept because a bill is a plan, not a payment.',
@@ -313,15 +350,17 @@ test('@doc marking a bill paid', async ({ page, doc }) => {
   doc.guide('mark-a-bill-paid');
 
   await page.goto('/bills');
-  const cleaner = bill(page, 'Cleaner');
+  // The weeks still to pay, each its own row with Mark paid; the weeks paid are under Paid.
+  const cleaner = due(page, 'Cleaner');
+  await expect(cleaner).toHaveCount(2);
   await doc.capture(
     'weekly',
-    'The Cleaner bill: one row for each week of the month, each with its own date, status and Mark paid button.',
-    { highlight: cleaner, step: 2 },
+    'Still to pay, with a row for each Cleaner week not yet paid, each with its own date and Mark paid button, and the weeks already paid under Paid.',
+    { highlight: page.getByRole('region', { name: 'Still to pay', exact: true }), step: 2 },
   );
 
-  const third = cleaner.locator('.occurrence').nth(2);
-  await doc.capture('mark-paid', 'The third week of the Cleaner bill, with its Mark paid button ringed.', {
+  const third = cleaner.first();
+  await doc.capture('mark-paid', 'The first Cleaner week still to pay, with its Mark paid button ringed.', {
     highlight: third.getByRole('button', { name: 'Mark paid' }),
     step: 3,
   });
@@ -346,18 +385,19 @@ test('@doc marking a bill paid', async ({ page, doc }) => {
   await ask.getByRole('button', { name: 'Record it' }).click();
   await expect(page.getByText('Marked paid.')).toBeVisible();
   await doc.capture('banner', 'A banner at the top of the page reading Marked paid.', {
-    focus: page.locator('.alert-success'),
+    focus: page.getByRole('status').filter({ hasText: 'Marked paid.' }),
   });
-  await expect(cleaner.getByRole('button', { name: 'Mark paid' })).toHaveCount(1);
+  await expect(cleaner).toHaveCount(1);
+  // Paid lists the latest first, so the week just marked is at its top.
   await doc.capture(
     'marked',
-    'The Cleaner bill with the third week now tagged Paid and You recorded this, and no Mark paid button left on that row.',
-    { highlight: cleaner.locator('.occurrence').nth(2), step: 4 },
+    'The Cleaner week just marked, now under Paid with You recorded this, and no Mark paid button on its row.',
+    { highlight: paid(page, 'Cleaner').first(), step: 4 },
   );
 
   // The account is remembered, but the bill has none of its own, so the window opens again with
   // the last-used account already chosen, and Record it confirms.
-  await cleaner.locator('.occurrence').nth(3).getByRole('button', { name: 'Mark paid' }).click();
+  await cleaner.first().getByRole('button', { name: 'Mark paid' }).click();
   const again = page.getByRole('dialog');
   await expect(again.getByLabel('Paid from')).toHaveValue('acc-0001');
   await doc.capture(
@@ -383,14 +423,13 @@ test('@doc Mark paid is one tap when the bill has an account', async ({ page, do
     },
   });
   await page.goto('/bills');
-  const cleaner = bill(page, 'Cleaner');
-  await cleaner.locator('.occurrence').nth(2).getByRole('button', { name: 'Mark paid' }).click();
+  await due(page, 'Cleaner').first().getByRole('button', { name: 'Mark paid' }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.getByText('Marked paid.')).toBeVisible();
   await doc.capture(
     'one-tap',
-    'The Cleaner bill after one tap on Mark paid: a banner reading Marked paid, and the row tagged Paid from Everyday Checking.',
-    { focus: cleaner },
+    'Still to pay after one tap on Mark paid: a banner reading Marked paid, and the Cleaner week now at the top of Paid.',
+    { focus: page.getByRole('region', { name: 'Still to pay', exact: true }) },
   );
 });
 
@@ -404,8 +443,8 @@ test('@doc Mark paid with no account to pay from', async ({ page, doc }) => {
       : route.fallback(),
   );
   await page.goto('/bills');
-  const cleaner = bill(page, 'Cleaner');
-  await cleaner.locator('.occurrence').nth(2).getByRole('button', { name: 'Mark paid' }).click();
+  const row = due(page, 'Cleaner').first();
+  await row.getByRole('button', { name: 'Mark paid' }).click();
   const ask = page.getByRole('dialog');
   await expect(ask.getByText('Add an account to record this payment.')).toBeVisible();
   await doc.capture(
@@ -414,8 +453,7 @@ test('@doc Mark paid with no account to pay from', async ({ page, doc }) => {
     { focus: ask },
   );
   await ask.getByRole('button', { name: 'Cancel' }).click();
-  const row = cleaner.locator('.occurrence').nth(2);
-  await row.getByText('Correct this').click();
+  await more(row, 'Cleaner').click();
   await row.getByRole('button', { name: 'Paid a different amount…' }).click();
   const different = page.getByRole('dialog');
   await expect(different.getByText('Add an account to record this payment.')).toBeVisible();
@@ -446,11 +484,14 @@ test('@doc Paid, no transaction on an older bill', async ({ page, doc }) => {
     },
   });
   await page.goto('/bills');
-  const row = bill(page, 'Cleaner').locator('.occurrence').first();
+  await showAllPaid(page);
+  const row = paid(page, 'Cleaner').filter({ hasText: 'Paid, no transaction' }).first();
   await expect(row.getByText('Paid, no transaction')).toBeVisible();
+  // Link a transaction is a correction, so it is under the row's More.
+  await more(row, 'Cleaner').click();
   await doc.capture(
     'paid-no-transaction',
-    'The first Cleaner row tagged Paid and Paid, no transaction, with a Link a transaction button beside it.',
+    'The first Cleaner week under Paid, tagged Paid, no transaction, with More open and a Link a transaction button in it.',
     { highlight: row.getByRole('button', { name: /Link a transaction/ }), focus: row, step: 1 },
   );
   await row.getByRole('button', { name: /Link a transaction/ }).click();
@@ -466,27 +507,29 @@ test('@doc correcting what was recorded against a bill', async ({ page, doc }) =
   doc.guide('mark-a-bill-paid');
 
   await page.goto('/bills');
-  const cleaner = bill(page, 'Cleaner');
-  const first = cleaner.locator('.occurrence').first();
+  // The first Cleaner week, paid: the last of Cleaner's rows under Paid, which lists the latest
+  // first. The corrections are under each row's More (Redesign A; it was "Correct this").
+  await showAllPaid(page);
+  const first = paid(page, 'Cleaner').last();
 
-  await doc.capture('correct-this', 'The first Cleaner row, with Correct this beneath it.', {
-    highlight: first.getByText('Correct this'),
+  await doc.capture('correct-this', 'The first Cleaner week under Paid, with More at the end of its row.', {
+    highlight: more(first, 'Cleaner'),
     step: 6,
   });
 
-  const unpaid = cleaner.locator('.occurrence').nth(2);
-  await unpaid.getByText('Correct this').click();
+  const unpaid = due(page, 'Cleaner').first();
+  await more(unpaid, 'Cleaner').click();
   await doc.capture(
     'correct-due',
-    'Correct this opened on a row still to pay, showing Paid a different amount, Paid from another account, Use a transaction already recorded and Skip.',
+    'More opened on a row still to pay, showing Paid a different amount, Paid from another account, Use a transaction already recorded and Skip.',
     { focus: unpaid },
   );
-  await unpaid.getByText('Correct this').click();
+  await more(unpaid, 'Cleaner').click();
 
-  await first.getByText('Correct this').click();
+  await more(first, 'Cleaner').click();
   await doc.capture(
     'correct-open',
-    'Correct this opened, showing Paid a different amount, Skip, Mark as due and Forget.',
+    'More opened on a paid row, showing Paid a different amount, Skip, Mark as due and Forget.',
     {},
   );
 
@@ -506,7 +549,7 @@ test('@doc correcting what was recorded against a bill', async ({ page, doc }) =
   );
   await dialog.getByRole('button', { name: 'Cancel' }).click();
 
-  // Correct this is a <details> and stays open across the dialog, so clicking the summary again
+  // More is a <details> and stays open across the dialog, so clicking the summary again
   // would collapse it and hide Forget.
   await first.getByRole('button', { name: 'Forget' }).click();
   await doc.capture(
@@ -520,12 +563,13 @@ test('@doc a bill paid from an account', async ({ page, doc }) => {
   doc.guide('mark-a-bill-paid');
 
   await page.goto('/bills');
-  // Fully paid bills are folded into the Paid line.
-  await page.getByRole('button', { name: /^Paid \(\d+\)/ }).click();
-  const rent = page.locator('.bill').filter({ has: page.locator('.row-title', { hasText: /^Rent$/ }) });
+  // Rent is under Paid; the account that paid it is under its More, with the date it was paid.
+  await showAllPaid(page);
+  const rent = paid(page, 'Rent').first();
+  await more(rent, 'Rent').click();
   await doc.capture(
     'paid-from-row',
-    'The Rent row tagged Paid, with Paid from Everyday Checking beside the date it was paid.',
+    'The Rent row under Paid with More open, showing Paid from Everyday Checking under the date it was paid.',
     { highlight: rent.getByRole('link', { name: 'Paid from Everyday Checking' }), focus: rent },
   );
 
@@ -549,13 +593,14 @@ test('@doc skipping a bill this month', async ({ page, doc }) => {
   doc.guide('mark-a-bill-paid');
 
   await page.goto('/bills');
-  const cleaner = bill(page, 'Cleaner');
-  const last = cleaner.locator('.occurrence').last();
-  await last.getByText('Correct this').click();
+  // The last Cleaner week, still to pay; Skip is under its More.
+  const last = due(page, 'Cleaner').last();
+  await more(last, 'Cleaner').click();
   await last.getByRole('button', { name: 'Skip' }).click();
   await expect(page.getByText('Skipped for this month.')).toBeVisible();
-  await doc.capture('skipped', 'The last row of the Cleaner bill, now tagged Skipped and You recorded this.', {
-    highlight: cleaner.locator('.occurrence').last(),
+  // A skipped week is not due, so it moves to Not due this month.
+  await doc.capture('skipped', 'The last Cleaner week, now under Not due this month, tagged Skipped and not counted this month.', {
+    highlight: rowsIn(page, 'Not due this month', 'Cleaner').first(),
   });
 });
 
@@ -563,22 +608,22 @@ test('@doc a bill that is overdue, and one paid for more than budgeted', async (
   doc.guide('mark-a-bill-paid');
 
   await page.goto('/bills');
-  await doc.capture('overdue', 'The Council tax bill, its row tagged Due and Overdue.', {
-    focus: bill(page, 'Council tax'),
+  await doc.capture('overdue', 'The Council tax row under Still to pay, tagged Overdue, with how many days late.', {
+    focus: rowsIn(page, 'Still to pay', 'Council tax').first(),
   });
 
-  await page.getByRole('button', { name: /^Paid \(\d+\)/ }).click();
+  await showAllPaid(page);
   await doc.capture(
     'surprising',
-    'The Phone bill row showing Budgeted and Paid side by side, tagged Not what was budgeted.',
-    { focus: bill(page, 'Phone') },
+    'The Phone row under Paid showing what was paid and Budgeted beneath it, tagged Not what was budgeted.',
+    { focus: paid(page, 'Phone').first() },
   );
 
-  await doc.capture('totals', 'The three totals above the bills list: bills this month, still to pay and overdue.', {
-    focus: page.locator('section').filter({ hasText: 'Your bills' }).first().locator('.terms'),
+  await doc.capture('totals', 'The three tiles above the lists: coming in, bills this month, and still to pay with what is overdue.', {
+    focus: page.locator('dl').filter({ hasText: 'Bills this month' }).first(),
   });
 
-  const vet = bill(page, 'Vet');
+  const vet = rowsIn(page, 'Not due this month', 'Vet').first();
   await doc.capture('irregular', 'The Vet bill, with no dates of its own and a Record a payment button.', {
     highlight: vet.getByRole('button', { name: 'Record a payment' }),
     step: 2,
@@ -598,11 +643,11 @@ test('@doc adding an income source on the bills page', async ({ page, doc }) => 
   await page.goto('/bills');
   await doc.capture(
     'income-block',
-    'The Income card: what is expected this month, each source, and the Add an income source button.',
-    { highlight: page.getByRole('button', { name: 'Add an income source' }), step: 2 },
+    'The Coming in card: each paycheck this month, and the Add button.',
+    { highlight: page.getByRole('button', { name: 'Add a paycheck' }), step: 2 },
   );
 
-  await page.getByRole('button', { name: 'Add an income source' }).click();
+  await page.getByRole('button', { name: 'Add a paycheck' }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByLabel('Name').fill('Pension');
   await dialog.getByLabel('Amount each time').fill('410');
@@ -615,7 +660,7 @@ test('@doc adding an income source on the bills page', async ({ page, doc }) => 
   );
   await dialog.getByRole('button', { name: 'Cancel' }).click();
 
-  await page.getByRole('button', { name: 'Add an income source' }).click();
+  await page.getByRole('button', { name: 'Add a paycheck' }).click();
   await dialog.getByLabel('Hourly').check();
   await dialog.getByLabel('Name').fill('Weekend shifts');
   await dialog.getByLabel('Take-home per hour').fill('18.50');
@@ -628,14 +673,19 @@ test('@doc adding an income source on the bills page', async ({ page, doc }) => 
   );
   await dialog.getByRole('button', { name: 'Cancel' }).click();
 
-  const weekend = page.locator('.row').filter({ hasText: 'Weekend work' }).first();
+  // A row per paycheck under Coming in, by date across every source.
+  const weekend = source(page, 'Weekend work');
+  await expect(weekend).toHaveCount(2);
   await doc.capture(
     'arrivals',
-    'The Weekend work income source with a row per paycheck: one received, one still planned with a Received button.',
-    { focus: weekend },
+    'The Coming in card with a row per paycheck: Weekend work received once, and still planned once with a Received button.',
+    { focus: page.getByRole('region', { name: 'Coming in', exact: true }) },
   );
 
-  await weekend.locator('.paycheck').nth(1).getByRole('button', { name: 'Received' }).click();
+  await weekend
+    .getByRole('button', { name: /^Received/ })
+    .first()
+    .click();
   await expect(page.getByRole('dialog').getByText('This income has no account.')).toBeVisible();
   await doc.capture(
     'received-no-account',
@@ -671,8 +721,8 @@ test('@doc adding an income source on the bills page', async ({ page, doc }) => 
     });
   });
 
-  const salary = page.locator('.row').filter({ hasText: 'Salary' }).first();
-  await salary.locator('.paycheck').first().getByRole('button', { name: 'Received' }).click();
+  const salary = source(page, 'Salary').first();
+  await salary.getByRole('button', { name: /^Received/ }).click();
   const received = page.getByRole('dialog');
   const deposit = received.getByLabel('Add to Everyday Checking');
   await expect(deposit).toBeChecked();
@@ -699,19 +749,17 @@ test('@doc adding an income source on the bills page', async ({ page, doc }) => 
     { focus: received },
   );
   await received.getByRole('button', { name: 'Received', exact: true }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  // "In Everyday Checking" and Undo are under the paycheck's More.
+  await more(salary, 'Salary').click();
   await expect(salary.getByText('In Everyday Checking')).toBeVisible();
   await doc.capture(
     'received-row',
-    'The Salary paycheck tagged Received, showing the plan and what arrived, with In Everyday Checking and an Undo button.',
+    'The Salary paycheck, Received, showing the plan and what arrived, with More open: In Everyday Checking and an Undo button.',
     { focus: salary },
   );
 
-  await page
-    .locator('.row')
-    .filter({ hasText: 'Salary' })
-    .first()
-    .getByRole('button', { name: 'Edit' })
-    .click();
+  await salary.getByRole('button', { name: 'Edit', exact: true }).click();
   const edit = page.getByRole('dialog');
   await edit.getByLabel('Amount each time').fill('3400');
   await edit.getByLabel('From a date').check();
@@ -722,17 +770,20 @@ test('@doc adding an income source on the bills page', async ({ page, doc }) => 
   );
   await edit.getByRole('button', { name: 'Cancel' }).click();
 
-  await weekend.getByRole('button', { name: 'Retire' }).click();
+  await more(weekend.first(), 'Weekend work').click();
+  await weekend.first().getByRole('button', { name: 'Retire' }).click();
   await doc.capture(
     'retire',
     'The Retire window, asking for the last day the income source counts.',
   );
   await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click();
 
+  // Retired sources sit collapsed at the foot of Coming in.
+  await page.locator('summary').filter({ hasText: 'Retired income sources' }).click();
   await doc.capture(
     'retired',
-    'The Retired income sources list, with a Restore button beside the one that is retired.',
-    { focus: page.locator('.row.retired').filter({ hasText: 'Old retainer' }) },
+    'The Retired income sources list opened, with a Restore button beside the one that is retired.',
+    { focus: page.getByRole('region', { name: 'Coming in', exact: true }).getByRole('listitem').filter({ hasText: 'Old retainer' }) },
   );
 });
 
