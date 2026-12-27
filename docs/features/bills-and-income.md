@@ -1864,7 +1864,9 @@ User guide: *add-a-bill*, *mark-a-bill-paid*, *add-your-income* are recaptured.
 
 ### What was built (phase 5a)
 
-Web `features/bills/` (the ordering and counting in `data/bills-month.ts`, no money arithmetic).
+Web `features/bills/` and phone `features/bills/`, both from one ordering and counting rule
+(`data/bills-month.ts`, `domain/bills_month.dart`, the same test cases; no money arithmetic). The
+phone is one column in the same order, with each row's *More* as a sheet.
 Where it reads the sections above differently, and why:
 
 - **Skipped occurrences count in neither tile number**, as the server's `total` leaves them out.
@@ -1895,5 +1897,8 @@ Where it reads the sections above differently, and why:
   button, with the *Which bill is it?* picker opening under them. The card's one line joins the
   amount, cadence and next date with where it was seen. Every answer calls what it called before.
   No payee avatars: the section above does not ask for them.
+- **On the phone, *See all* under Looks like a bill opens Needs you** (`/more/bank`), as the web's
+  opens `/bank-connections/questions`. Offline with no cached income, the *Coming in* tile is left
+  out and its section says why.
 - **Not yet:** the *Needs you* bill question under Still to pay, kind 6's *"Adding it plans …
   No money moves."* line (new copy in every language), and the screenshot recapture.
