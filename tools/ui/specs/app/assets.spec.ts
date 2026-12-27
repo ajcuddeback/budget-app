@@ -1,6 +1,5 @@
 import { mockApi } from '../../helpers/mock-api.js';
 import { expect, test } from '../../helpers/ui-test.js';
-import { openMore } from '../../helpers/nav.js';
 
 /**
  * Things you own, net worth, the debt page's equity line and the live-prices switch:
@@ -24,7 +23,7 @@ test.describe('assets, as an owner', () => {
 
     await expect(page.getByRole('heading', { level: 1, name: 'Things you own' })).toBeVisible();
     await expect(page.getByTestId('assets-worth')).toHaveText(
-      /^Worth \$[\d,]+\.\d\d today\. It counts toward your net worth\.$/,
+      /^\s*Worth \$[\d,]+\.\d\d today\. It counts toward your net worth\.\s*$/,
     );
     await expect(page.locator('.group-title')).toHaveText([
       'Home and vehicles',
@@ -41,8 +40,12 @@ test.describe('assets, as an owner', () => {
     await expect(car.getByTestId('debt')).toContainText(/Yours outright\s*\$5,850\.00/);
     await expect(car.getByRole('button', { name: /^Update the value/ })).toBeVisible();
     await expect(car.getByRole('link', { name: /^Estimate the value/ })).toBeVisible();
-    await openMore(page);
-    await expect(page.getByRole('link', { name: 'Assets' }).first()).toBeVisible();
+    // Things you own is the Accounts place's second tab (#180).
+    await expect(
+      page
+        .getByRole('navigation', { name: 'Accounts pages' })
+        .getByRole('link', { name: 'Things you own' }),
+    ).toHaveAttribute('aria-current', 'page');
 
     await ui.shot('assets-list');
     expect(await ui.a11y('things you own, the list')).toBe(0);

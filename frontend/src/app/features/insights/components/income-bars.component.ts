@@ -82,12 +82,13 @@ interface BarView {
       box-shadow: inset 0 0 0 1px var(--bar);
     }
 
+    /* Twelve months on a phone leave a column a hair narrower than "May": the name spills,
+       centred, into the gap beside it rather than being cut ("Ma"). */
     .label {
+      display: flex;
+      justify-content: center;
       font-size: var(--text-micro);
       color: var(--ink-2);
-      text-align: center;
-      overflow: hidden;
-      text-overflow: clip;
       white-space: nowrap;
     }
   `,

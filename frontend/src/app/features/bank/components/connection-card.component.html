@@ -108,11 +108,13 @@
 
     <ng-content />
 
-    <h3 class="section-title">{{ 'bank.fromThisBank' | t }}</h3>
+    <h3 class="section-title" [id]="'bank-accounts-' + connection().id">
+      {{ 'bank.fromThisBank' | t }}
+    </h3>
     @if (empty()) {
       <p class="card-note">{{ 'bank.noLinks' | t }}</p>
     } @else {
-      <ul class="rows">
+      <ul class="rows" [attr.aria-labelledby]="'bank-accounts-' + connection().id">
         @for (link of connection().links; track link.id) {
           <li class="row">
             <app-avatar [name]="link.accountName" icon="bank" size="sm" />

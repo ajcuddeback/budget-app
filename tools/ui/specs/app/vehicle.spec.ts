@@ -154,7 +154,8 @@ test.describe('the VIN lookup', () => {
 
     await expect(page.getByRole('heading', { name: 'VIN lookup' })).toBeVisible();
     await expect(page.getByTestId('vin-lookup-sent')).toContainText(
-      'Only when a member taps Look up, your server sends the VIN to vpic.nhtsa.dot.gov.',
+      // The button is Fill in from the VIN since #180; the disclosure names it (98f35ed8).
+      'Only when a member taps Fill in from the VIN, your server sends the VIN to vpic.nhtsa.dot.gov.',
     );
     await page.getByRole('heading', { name: 'VIN lookup' }).scrollIntoViewIfNeeded();
     await ui.shot('admin-vin-lookup');

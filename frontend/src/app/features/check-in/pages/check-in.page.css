@@ -76,6 +76,11 @@
   font-weight: var(--weight-bold);
 }
 
+/* A step's own number sits on its card, which is --surface already: sink it, so the circle shows. */
+.step-number {
+  background: var(--surface-sunk);
+}
+
 .is-done .pill-mark,
 .step-number.is-done {
   background: var(--positive);
@@ -168,9 +173,14 @@
   gap: var(--space-2);
 }
 
-.btn.is-chosen {
+/* The answer given: a soft fill, so its text is ink, whatever the button's own colours were
+   (a chosen primary keeps --on-brand otherwise, unreadable on --brand-soft). */
+.btn.is-chosen,
+.btn.is-chosen:hover:not(:disabled),
+.btn.is-chosen:active:not(:disabled) {
   border-color: var(--brand);
   background: var(--brand-soft);
+  color: var(--ink);
 }
 
 .group-title {

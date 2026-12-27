@@ -310,8 +310,11 @@ test.describe('the Sold list and selling a whole asset, as an owner', () => {
     const name = sold.getByRole('link', { name: /Platinum coins\s+Buy and sell/ });
     await expect(name).toBeVisible();
     await expect(name).toHaveAttribute('href', '/assets/ast-0006/entries');
-    // A metal's sale is undone in its history, not from the list.
-    await expect(sold.getByRole('button')).toHaveCount(0);
+    // A metal's sale is undone in its history, not from the list. The Sold list is one list
+    // for every kind now (#180), so the flat's own Undo sits beside it: platinum's row has none.
+    const platinum = sold.getByRole('listitem').filter({ hasText: 'Platinum coins' });
+    await expect(platinum).toHaveCount(1);
+    await expect(platinum.getByRole('button')).toHaveCount(0);
     await expect(page.locator('.asset-link', { hasText: 'Platinum coins' })).toHaveCount(0);
     await ui.shot('assets-sold-metals');
     expect(await ui.a11y('assets, sold metals')).toBe(0);
@@ -343,7 +346,9 @@ test.describe('the Sold list and selling a whole asset, as an owner', () => {
     await expect(
       page.getByText('Sale undone. Elm Street flat is back in your assets.'),
     ).toBeVisible();
-    await expect(page.locator('section[aria-labelledby="assets-sold"]')).toHaveCount(0);
+    // Sold platinum keeps the one Sold list; the flat has left it.
+    await expect(sold).toContainText('Platinum coins');
+    await expect(sold).not.toContainText('Elm Street flat');
     await expect(page.locator('.asset-link', { hasText: 'Elm Street flat' })).toBeVisible();
     ui.noErrors();
   });

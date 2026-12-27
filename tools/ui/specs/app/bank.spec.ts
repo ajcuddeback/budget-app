@@ -154,12 +154,14 @@ async function checkIn(page: Page, ui: Ui, tag: string) {
   await expect(page.getByRole('button', { name: 'Same one' })).toBeVisible();
   // The server counts the bank's questions in the step, so the tag and the heading agree.
   const step = page.locator('#step-whats-new');
-  const waiting = (await step.locator('.section-head .tag').innerText()).match(/\d+/)?.[0];
-  await expect(step.locator('.step-heading')).toContainText(waiting ?? 'no count');
+  // The status chip sits beside the step's heading (#180), which now carries the count itself.
+  const status = step.locator('.section-head app-chip');
+  const waiting = (await status.innerText()).match(/\d+/)?.[0];
+  await expect(step.getByRole('heading', { level: 2 })).toContainText(waiting ?? 'no count');
   await check(ui, `bank-check-in-${tag}`);
   await page.getByRole('button', { name: 'Same one' }).click();
   await expect(page.getByText('Matched to your entry.')).toBeVisible();
-  await expect(step.locator('.section-head .tag')).toContainText(`${Number(waiting) - 1}`);
+  await expect(status).toContainText(`${Number(waiting) - 1}`);
 }
 
 /** Rule 28a: the bank's row is already in the balance, and the same money was then typed. */

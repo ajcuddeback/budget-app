@@ -35,8 +35,13 @@ test.describe('things you own, with a home, as an owner', () => {
       'Everything else',
     ]);
     const homes = page.locator('section.group').first();
-    await expect(homes.getByText('Maple Street house', { exact: true })).toBeVisible();
-    await expect(homes.getByText('Subaru Outback', { exact: true })).toBeVisible();
+    // Each card is titled by its name; the actions repeat it for a screen reader.
+    await expect(
+      homes.getByRole('heading', { level: 3, name: 'Maple Street house', exact: true }),
+    ).toBeVisible();
+    await expect(
+      homes.getByRole('heading', { level: 3, name: 'Subaru Outback', exact: true }),
+    ).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Metals over time' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Add something' })).toBeVisible();
 
