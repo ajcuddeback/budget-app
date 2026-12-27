@@ -44,8 +44,8 @@ test.describe("what's new", () => {
   });
 
   test('Home notice in dark', async ({ page, ui }) => {
+    await page.addInitScript(() => localStorage.setItem('budget-owl.theme', 'dark'));
     await page.goto('/home');
-    await page.getByRole('button', { name: /dark theme/i }).click();
 
     await expect(page.getByText('Updated to 0.5.1')).toBeVisible();
     await ui.shot('whats-new-home-notice-dark');
