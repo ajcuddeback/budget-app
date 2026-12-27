@@ -1272,7 +1272,9 @@ shown where bank connections are in use, as today's More entry is.
   row are cut: no field carries the first two, and the third needs the budgeted provider call.
 
 **Built** (web and phone, phase 6), as above, with these differences: the `h1` stays *Bank
-connections* and the tabs are not added until the Settings shell lands (phase 1); *Next check* reads
+connections*, under the Settings place's tabs from phase 1 (`../plans/redesign-a.md`, decision 11);
+each account's sub line and the space under the accounts are left for 0.8.2's status line and
+*Pending at the bank* group (decision 12); *Next check* reads
 `nextSyncAt` when the server sends it and otherwise the `nextCheckAt` it already sends (#174), so
 *"About every 6 hours"* shows only for a server that sends neither, and a `null` says nothing;
 *Last updated* is not shown, because no server sends `lastActivityOn` yet; the per-account bank

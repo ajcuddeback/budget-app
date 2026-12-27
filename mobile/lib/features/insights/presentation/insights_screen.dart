@@ -560,7 +560,11 @@ class _Tile extends StatelessWidget {
             FittedBox(
               fit: BoxFit.scaleDown,
               alignment: AlignmentDirectional.centerStart,
-              child: Text(figure, textDirection: context.amountDirection, style: text.headlineSmall),
+              child: Text(
+                figure,
+                textDirection: context.amountDirection,
+                style: text.headlineSmall,
+              ),
             ),
             Text(note, style: text.bodySmall?.copyWith(color: muted)),
           ],
