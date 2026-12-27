@@ -133,15 +133,17 @@ HistoryAnswer releaseNotesOf(List<String> versions) => (
 );
 
 /// Makes the server say it runs [versions]. [also] answers anything else first, as a test's own
-/// hand-written route; a write it answers has its body kept in `handBodies`.
+/// hand-written route; a write it answers has its body kept in `handBodies`. A route set before
+/// (a members answer, say) still answers what neither does.
 void serveReleases(
   FixtureServer server,
   List<String> versions, {
   HistoryAnswer? Function(String method, Uri uri, Object? body)? also,
 }) {
+  final before = server.intercept;
   server.intercept = (method, uri, body) {
     if (method == 'GET' && uri.path == '/api/release-notes') return releaseNotesOf(versions);
-    return also?.call(method, uri, body);
+    return also?.call(method, uri, body) ?? before?.call(method, uri, body);
   };
 }
 
