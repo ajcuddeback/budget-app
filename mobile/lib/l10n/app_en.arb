@@ -10771,6 +10771,10 @@
       }
     }
   },
+  "debt_chart_colMonth": "Month",
+  "@debt_chart_colMonth": {
+    "description": "Web en.json \"debt.chart.colMonth\"."
+  },
   "debt_chart_detailAssumes": "The first line assumes {amount} a month.",
   "@debt_chart_detailAssumes": {
     "description": "Web en.json \"debt.chart.detailAssumes\".",
@@ -10784,6 +10788,10 @@
   "@debt_chart_help": {
     "description": "Web en.json \"debt.chart.help\"."
   },
+  "debt_chart_hideTable": "Hide the table",
+  "@debt_chart_hideTable": {
+    "description": "Web en.json \"debt.chart.hideTable\"."
+  },
   "debt_chart_inYourPlan": "In your plan, with planned extras",
   "@debt_chart_inYourPlan": {
     "description": "Web en.json \"debt.chart.inYourPlan\"."
@@ -10796,6 +10804,18 @@
         "type": "String"
       }
     }
+  },
+  "debt_chart_legend_cleared": "A debt cleared",
+  "@debt_chart_legend_cleared": {
+    "description": "Web en.json \"debt.chart.legend.cleared\"."
+  },
+  "debt_chart_legend_minimums": "Minimums only",
+  "@debt_chart_legend_minimums": {
+    "description": "Web en.json \"debt.chart.legend.minimums\"."
+  },
+  "debt_chart_legend_plan": "Your plan",
+  "@debt_chart_legend_plan": {
+    "description": "Web en.json \"debt.chart.legend.plan\"."
   },
   "debt_chart_marker": "Debt-free {month}",
   "@debt_chart_marker": {
@@ -10872,7 +10892,11 @@
       }
     }
   },
-  "debt_chart_snowballSame": "Snowball gives the same date.",
+  "debt_chart_showTable": "Show as a table",
+  "@debt_chart_showTable": {
+    "description": "Web en.json \"debt.chart.showTable\"."
+  },
+  "debt_chart_snowballSame": "Smallest first gives the same date.",
   "@debt_chart_snowballSame": {
     "description": "Web en.json \"debt.chart.snowballSame\"."
   },
@@ -10884,6 +10908,10 @@
         "type": "String"
       }
     }
+  },
+  "debt_chart_tableCaption": "What is still owed at the start of each month",
+  "@debt_chart_tableCaption": {
+    "description": "Web en.json \"debt.chart.tableCaption\"."
   },
   "debt_chart_withExtra": "{name} with your extra",
   "@debt_chart_withExtra": {
@@ -10897,6 +10925,23 @@
   "debt_chartHeading": "Balance to zero",
   "@debt_chartHeading": {
     "description": "Web en.json \"debt.chartHeading\"."
+  },
+  "debt_chip_bank": "Bank",
+  "@debt_chip_bank": {
+    "description": "Web en.json \"debt.chip.bank\"."
+  },
+  "debt_chip_byHand": "By hand · {date}",
+  "@debt_chip_byHand": {
+    "description": "Web en.json \"debt.chip.byHand\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_chip_estimate": "Estimate",
+  "@debt_chip_estimate": {
+    "description": "Web en.json \"debt.chip.estimate\"."
   },
   "debt_clears_atPayment": "{month} at {amount} a month",
   "@debt_clears_atPayment": {
@@ -10927,7 +10972,7 @@
   "@debt_clears_never": {
     "description": "Web en.json \"debt.clears.never\"."
   },
-  "debt_clears_on": "Clears {month}",
+  "debt_clears_on": "Gone {month}",
   "@debt_clears_on": {
     "description": "Web en.json \"debt.clears.on\".",
     "placeholders": {
@@ -10981,7 +11026,7 @@
   "@debt_col_rung": {
     "description": "Web en.json \"debt.col.rung\"."
   },
-  "debt_compareHeading": "Avalanche or snowball",
+  "debt_compareHeading": "Highest rate first or smallest first",
   "@debt_compareHeading": {
     "description": "Web en.json \"debt.compareHeading\"."
   },
@@ -11179,7 +11224,7 @@
   "@debt_empty_counted": {
     "description": "Web en.json \"debt.empty.counted\"."
   },
-  "debt_empty_heading": "Nothing owed here yet",
+  "debt_empty_heading": "No debts. Nothing to plan.",
   "@debt_empty_heading": {
     "description": "Web en.json \"debt.empty.heading\"."
   },
@@ -11322,6 +11367,121 @@
     "description": "Web en.json \"debt.extraSaves.sameMonth\".",
     "placeholders": {
       "interest": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_extras_change": "Change",
+  "@debt_extras_change": {
+    "description": "Web en.json \"debt.extras.change\"."
+  },
+  "debt_extras_changeNamed": "Change the planned extra for {month}",
+  "@debt_extras_changeNamed": {
+    "description": "Web en.json \"debt.extras.changeNamed\".",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_extras_heading": "Planned extras",
+  "@debt_extras_heading": {
+    "description": "Web en.json \"debt.extras.heading\"."
+  },
+  "debt_extras_monthly": "{amount} every month",
+  "@debt_extras_monthly": {
+    "description": "Web en.json \"debt.extras.monthly\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_extras_monthlyNote": "Goes to the debt at the top of the order.",
+  "@debt_extras_monthlyNote": {
+    "description": "Web en.json \"debt.extras.monthlyNote\"."
+  },
+  "debt_extras_noMonthly": "No extra every month yet",
+  "@debt_extras_noMonthly": {
+    "description": "Web en.json \"debt.extras.noMonthly\"."
+  },
+  "debt_extras_note": "When a {amount} payment reaches {name}, Budget Owl asks if it's this one.",
+  "@debt_extras_note": {
+    "description": "Web en.json \"debt.extras.note\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_extras_paid": "Planned for {month} · paid",
+  "@debt_extras_paid": {
+    "description": "Web en.json \"debt.extras.paid\".",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_extras_paidIt": "I've paid it",
+  "@debt_extras_paidIt": {
+    "description": "Web en.json \"debt.extras.paidIt\"."
+  },
+  "debt_extras_paidItNamed": "I've paid it: {amount} to {name}",
+  "@debt_extras_paidItNamed": {
+    "description": "Web en.json \"debt.extras.paidItNamed\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_extras_partly": "Planned for {month} · {paid} of {amount} paid",
+  "@debt_extras_partly": {
+    "description": "Web en.json \"debt.extras.partly\".",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "paid": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_extras_planOne": "Plan one",
+  "@debt_extras_planOne": {
+    "description": "Web en.json \"debt.extras.planOne\"."
+  },
+  "debt_extras_planOneLabel": "Plan one extra payment",
+  "@debt_extras_planOneLabel": {
+    "description": "Web en.json \"debt.extras.planOneLabel\"."
+  },
+  "debt_extras_to": "{amount} to {name}",
+  "@debt_extras_to": {
+    "description": "Web en.json \"debt.extras.to\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_extras_waiting": "Planned for {month} · waiting for the payment",
+  "@debt_extras_waiting": {
+    "description": "Web en.json \"debt.extras.waiting\".",
+    "placeholders": {
+      "month": {
         "type": "String"
       }
     }
@@ -11956,7 +12116,23 @@
       }
     }
   },
-  "debt_lede": "Minimums come from your bills; the extra from what's left after goals.",
+  "debt_interest_baseline": "Minimums only",
+  "@debt_interest_baseline": {
+    "description": "Web en.json \"debt.interest.baseline\"."
+  },
+  "debt_interest_heading": "Interest",
+  "@debt_interest_heading": {
+    "description": "Web en.json \"debt.interest.heading\"."
+  },
+  "debt_interest_plan": "Your plan",
+  "@debt_interest_plan": {
+    "description": "Web en.json \"debt.interest.plan\"."
+  },
+  "debt_interest_saved": "You save",
+  "@debt_interest_saved": {
+    "description": "Web en.json \"debt.interest.saved\"."
+  },
+  "debt_lede": "Every debt, the order to clear them, and when you'll be free.",
   "@debt_lede": {
     "description": "Web en.json \"debt.lede\"."
   },
@@ -11971,6 +12147,10 @@
   "debt_monthlyAmount": "Towards debt each month",
   "@debt_monthlyAmount": {
     "description": "Web en.json \"debt.monthlyAmount\"."
+  },
+  "debt_more_heading": "More about this plan",
+  "@debt_more_heading": {
+    "description": "Web en.json \"debt.more.heading\"."
   },
   "debt_moveDown": "Move down",
   "@debt_moveDown": {
@@ -12105,6 +12285,10 @@
       }
     }
   },
+  "debt_order_heading": "Your debts, in order",
+  "@debt_order_heading": {
+    "description": "Web en.json \"debt.order.heading\"."
+  },
   "debt_orderCustom": "In the order you chose.",
   "@debt_orderCustom": {
     "description": "Web en.json \"debt.orderCustom\"."
@@ -12179,7 +12363,7 @@
       }
     }
   },
-  "debt_paying_clearsIt": "{amount} — all that is left to clear it",
+  "debt_paying_clearsIt": "{amount}, all that's left to clear it",
   "@debt_paying_clearsIt": {
     "description": "Web en.json \"debt.paying.clearsIt\".",
     "placeholders": {
@@ -12188,7 +12372,7 @@
       }
     }
   },
-  "debt_paying_minimumOnly": "{amount} minimum",
+  "debt_paying_minimumOnly": "{amount} a month",
   "@debt_paying_minimumOnly": {
     "description": "Web en.json \"debt.paying.minimumOnly\".",
     "placeholders": {
@@ -12197,7 +12381,7 @@
       }
     }
   },
-  "debt_paying_minimumPlusExtra": "{minimum} minimum + {extra} extra",
+  "debt_paying_minimumPlusExtra": "{minimum} + {extra} extra a month",
   "@debt_paying_minimumPlusExtra": {
     "description": "Web en.json \"debt.paying.minimumPlusExtra\".",
     "placeholders": {
@@ -12209,7 +12393,7 @@
       }
     }
   },
-  "debt_paying_minimumUntil": "Minimum {amount} a month until the rung above clears",
+  "debt_paying_minimumUntil": "{amount} a month until the one above is gone",
   "@debt_paying_minimumUntil": {
     "description": "Web en.json \"debt.paying.minimumUntil\".",
     "placeholders": {
@@ -12218,7 +12402,7 @@
       }
     }
   },
-  "debt_paying_none": "{amount} minimum",
+  "debt_paying_none": "{amount} a month",
   "@debt_paying_none": {
     "description": "Web en.json \"debt.paying.none\".",
     "placeholders": {
@@ -12469,6 +12653,94 @@
       }
     }
   },
+  "debt_plan_belowMinimums": "Below the minimums. This plan doesn't clear your debts.",
+  "@debt_plan_belowMinimums": {
+    "description": "Web en.json \"debt.plan.belowMinimums\"."
+  },
+  "debt_plan_changePlan": "Change the plan",
+  "@debt_plan_changePlan": {
+    "description": "Web en.json \"debt.plan.changePlan\"."
+  },
+  "debt_plan_debtFree": "Debt-free by {month}.",
+  "@debt_plan_debtFree": {
+    "description": "Web en.json \"debt.plan.debtFree\".",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_plan_eachMonth": "Each month",
+  "@debt_plan_eachMonth": {
+    "description": "Web en.json \"debt.plan.eachMonth\"."
+  },
+  "debt_plan_help": "Interest saved compares your plan with paying each debt only its own minimum. It is an estimate, not your lender's figure: interest is worked out as balance × rate ÷ 12, charged monthly, and a lender may round or charge differently.",
+  "@debt_plan_help": {
+    "description": "Web en.json \"debt.plan.help\"."
+  },
+  "debt_plan_interestSaved": "Interest saved",
+  "@debt_plan_interestSaved": {
+    "description": "Web en.json \"debt.plan.interestSaved\"."
+  },
+  "debt_plan_minimums": "Minimums",
+  "@debt_plan_minimums": {
+    "description": "Web en.json \"debt.plan.minimums\"."
+  },
+  "debt_plan_onThisPlan": "On this plan",
+  "@debt_plan_onThisPlan": {
+    "description": "Web en.json \"debt.plan.onThisPlan\"."
+  },
+  "debt_plan_otherCurrencyMany": "And debts in {count} other currencies, planned on their own.",
+  "@debt_plan_otherCurrencyMany": {
+    "description": "Web en.json \"debt.plan.otherCurrencyMany\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_plan_otherCurrencyOne": "And debts in 1 other currency, planned on their own.",
+  "@debt_plan_otherCurrencyOne": {
+    "description": "Web en.json \"debt.plan.otherCurrencyOne\"."
+  },
+  "debt_plan_soonerMany": "That's {count} months sooner than minimums only.",
+  "@debt_plan_soonerMany": {
+    "description": "Web en.json \"debt.plan.soonerMany\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_plan_soonerOne": "That's 1 month sooner than minimums only.",
+  "@debt_plan_soonerOne": {
+    "description": "Web en.json \"debt.plan.soonerOne\"."
+  },
+  "debt_plan_toGoMany": "{owed} to go across {count} debts.",
+  "@debt_plan_toGoMany": {
+    "description": "Web en.json \"debt.plan.toGoMany\".",
+    "placeholders": {
+      "owed": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_plan_toGoOne": "{owed} to go on 1 debt.",
+  "@debt_plan_toGoOne": {
+    "description": "Web en.json \"debt.plan.toGoOne\".",
+    "placeholders": {
+      "owed": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_plan_yourExtra": "Your extra",
+  "@debt_plan_yourExtra": {
+    "description": "Web en.json \"debt.plan.yourExtra\"."
+  },
   "debt_progress": "{paid} paid off · {percent}% of {original}",
   "@debt_progress": {
     "description": "Web en.json \"debt.progress\".",
@@ -12579,6 +12851,18 @@
       }
     }
   },
+  "debt_rollOver_once": "{amount} once {after} is gone",
+  "@debt_rollOver_once": {
+    "description": "Web en.json \"debt.rollOver.once\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "after": {
+        "type": "String"
+      }
+    }
+  },
   "debt_rollOver_skips": "Nothing rolls onto this debt: freed money and your extra go to the next one.",
   "@debt_rollOver_skips": {
     "description": "Web en.json \"debt.rollOver.skips\"."
@@ -12588,6 +12872,30 @@
     "description": "Web en.json \"debt.rung\".",
     "placeholders": {
       "rung": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_rung_line": "{progress} · {clears}",
+  "@debt_rung_line": {
+    "description": "Web en.json \"debt.rung.line\".",
+    "placeholders": {
+      "progress": {
+        "type": "String"
+      },
+      "clears": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_rung_meta": "{rate} · {paying}",
+  "@debt_rung_meta": {
+    "description": "Web en.json \"debt.rung.meta\".",
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      },
+      "paying": {
         "type": "String"
       }
     }
@@ -12978,15 +13286,15 @@
   "@debt_split_save": {
     "description": "Web en.json \"debt.split.save\"."
   },
-  "debt_strategy_AVALANCHE": "Avalanche",
+  "debt_strategy_AVALANCHE": "Highest rate first",
   "@debt_strategy_AVALANCHE": {
     "description": "Web en.json \"debt.strategy.AVALANCHE\"."
   },
-  "debt_strategy_CUSTOM": "Your own order",
+  "debt_strategy_CUSTOM": "My order",
   "@debt_strategy_CUSTOM": {
     "description": "Web en.json \"debt.strategy.CUSTOM\"."
   },
-  "debt_strategy_SNOWBALL": "Snowball",
+  "debt_strategy_SNOWBALL": "Smallest first",
   "@debt_strategy_SNOWBALL": {
     "description": "Web en.json \"debt.strategy.SNOWBALL\"."
   },
@@ -13148,7 +13456,7 @@
   "@debt_updated": {
     "description": "Web en.json \"debt.updated\"."
   },
-  "debt_useAvalanche": "Use avalanche",
+  "debt_useAvalanche": "Use highest rate first",
   "@debt_useAvalanche": {
     "description": "Web en.json \"debt.useAvalanche\"."
   },
@@ -13191,7 +13499,7 @@
       }
     }
   },
-  "debt_yourOrder": "Your own order: debt-free {month}, with {amount} of interest along the way.",
+  "debt_yourOrder": "My order: debt-free {month}, with {amount} of interest along the way.",
   "@debt_yourOrder": {
     "description": "Web en.json \"debt.yourOrder\".",
     "placeholders": {
@@ -13203,7 +13511,7 @@
       }
     }
   },
-  "debt_yourOrder_noDate": "Your own order has no debt-free date, because {reason}.",
+  "debt_yourOrder_noDate": "My order has no debt-free date, because {reason}.",
   "@debt_yourOrder_noDate": {
     "description": "Web en.json \"debt.yourOrder.noDate\".",
     "placeholders": {
@@ -14721,17 +15029,26 @@
   "@goals_archived_body": {
     "description": "Web en.json \"goals.archived.body\"."
   },
-  "goals_archived_heading": "Archived goals",
+  "goals_archived_heading": "Finished goals",
   "@goals_archived_heading": {
     "description": "Web en.json \"goals.archived.heading\"."
   },
-  "goals_archived_hide": "Hide archived goals",
+  "goals_archived_hide": "Hide finished goals",
   "@goals_archived_hide": {
     "description": "Web en.json \"goals.archived.hide\"."
   },
-  "goals_archived_show": "Show archived goals",
+  "goals_archived_show": "Show {count} finished goals",
   "@goals_archived_show": {
-    "description": "Web en.json \"goals.archived.show\"."
+    "description": "Web en.json \"goals.archived.show\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "goals_archived_showOne": "Show 1 finished goal",
+  "@goals_archived_showOne": {
+    "description": "Web en.json \"goals.archived.showOne\"."
   },
   "goals_archivedTag": "Archived",
   "@goals_archivedTag": {
@@ -14744,6 +15061,113 @@
   "goals_backToAll": "Back to all goals",
   "@goals_backToAll": {
     "description": "Mobile only (l10n/mobile.en.json \"goals.backToAll\")."
+  },
+  "goals_card_about": "At {amount} a month, about {month}.",
+  "@goals_card_about": {
+    "description": "Web en.json \"goals.card.about\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "goals_card_madeIt": "You made it.",
+  "@goals_card_madeIt": {
+    "description": "Web en.json \"goals.card.madeIt\"."
+  },
+  "goals_card_metaKept": "Target {month} · kept in {account}",
+  "@goals_card_metaKept": {
+    "description": "Web en.json \"goals.card.metaKept\".",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "goals_card_metaNoDate": "No date",
+  "@goals_card_metaNoDate": {
+    "description": "Web en.json \"goals.card.metaNoDate\"."
+  },
+  "goals_card_metaNoDateKept": "No date · kept in {account}",
+  "@goals_card_metaNoDateKept": {
+    "description": "Web en.json \"goals.card.metaNoDateKept\".",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "goals_card_metaNoDateNotKept": "No date · not kept in an account",
+  "@goals_card_metaNoDateNotKept": {
+    "description": "Web en.json \"goals.card.metaNoDateNotKept\"."
+  },
+  "goals_card_metaNotKept": "Target {month} · not kept in an account",
+  "@goals_card_metaNotKept": {
+    "description": "Web en.json \"goals.card.metaNotKept\".",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "goals_card_metaTarget": "Target {month}",
+  "@goals_card_metaTarget": {
+    "description": "Web en.json \"goals.card.metaTarget\".",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "goals_card_of": "of {amount}",
+  "@goals_card_of": {
+    "description": "Web en.json \"goals.card.of\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "goals_card_required": "{amount} a month gets you there.",
+  "@goals_card_required": {
+    "description": "Web en.json \"goals.card.required\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "goals_card_settingAside": "You're setting aside {amount}.",
+  "@goals_card_settingAside": {
+    "description": "Web en.json \"goals.card.settingAside\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "goals_chip_behind": "Behind by {count} months",
+  "@goals_chip_behind": {
+    "description": "Web en.json \"goals.chip.behind\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "goals_chip_behindOne": "Behind by 1 month",
+  "@goals_chip_behindOne": {
+    "description": "Web en.json \"goals.chip.behindOne\"."
+  },
+  "goals_chip_onTrack": "On track",
+  "@goals_chip_onTrack": {
+    "description": "Web en.json \"goals.chip.onTrack\"."
   },
   "goals_contribute_amount": "Amount",
   "@goals_contribute_amount": {
@@ -15041,11 +15465,28 @@
   "@goals_dialog_editTitle": {
     "description": "Web en.json \"goals.dialog.editTitle\"."
   },
-  "goals_empty_body": "Money set aside for something: a trip, a deposit. Name it, set a target, watch it fill.",
+  "goals_done_action": "Mark as done",
+  "@goals_done_action": {
+    "description": "Web en.json \"goals.done.action\"."
+  },
+  "goals_done_done": "Marked as done. It's with your finished goals.",
+  "@goals_done_done": {
+    "description": "Web en.json \"goals.done.done\"."
+  },
+  "goals_done_heading": "Mark {name} as done?",
+  "@goals_done_heading": {
+    "description": "Web en.json \"goals.done.heading\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "goals_empty_body": "A trip, a laptop, a rainy-day fund.",
   "@goals_empty_body": {
     "description": "Web en.json \"goals.empty.body\"."
   },
-  "goals_empty_heading": "Nothing you are saving for yet",
+  "goals_empty_heading": "Nothing saved up for yet",
   "@goals_empty_heading": {
     "description": "Web en.json \"goals.empty.heading\"."
   },
@@ -15114,13 +15555,25 @@
   "@goals_field_target": {
     "description": "Web en.json \"goals.field.target\"."
   },
-  "goals_lede": "Money you're setting aside. The monthly amount comes off what's left to spend.",
+  "goals_lede": "Things you're saving up for, together.",
   "@goals_lede": {
     "description": "Web en.json \"goals.lede\"."
   },
   "goals_listLabel": "Your goals",
   "@goals_listLabel": {
     "description": "Web en.json \"goals.listLabel\"."
+  },
+  "goals_moves_body": "It records a transfer into the goal's account. Undo removes only that.",
+  "@goals_moves_body": {
+    "description": "Web en.json \"goals.moves.body\"."
+  },
+  "goals_moves_heading": "Setting money aside moves it.",
+  "@goals_moves_heading": {
+    "description": "Web en.json \"goals.moves.heading\"."
+  },
+  "goals_new": "New goal",
+  "@goals_new": {
+    "description": "Web en.json \"goals.new\"."
   },
   "goals_noInterest": "This assumes no interest or growth: a goal is what you put in.",
   "@goals_noInterest": {
@@ -15479,7 +15932,7 @@
   "@goals_setAside": {
     "description": "Web en.json \"goals.setAside\"."
   },
-  "goals_takeOut": "Take money out",
+  "goals_takeOut": "Take some out",
   "@goals_takeOut": {
     "description": "Web en.json \"goals.takeOut\"."
   },
@@ -19894,6 +20347,15 @@
   "@plannedExtra_upcoming_heading": {
     "description": "Web en.json \"plannedExtra.upcoming.heading\"."
   },
+  "planner_all": "Every figure for {month}",
+  "@planner_all": {
+    "description": "Web en.json \"planner.all\".",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
   "planner_apply_already": "That change was already applied or removed.",
   "@planner_apply_already": {
     "description": "Web en.json \"planner.apply.already\"."
@@ -20145,6 +20607,10 @@
   "@planner_bills_heading": {
     "description": "Web en.json \"planner.bills.heading\"."
   },
+  "planner_change_add": "Add a change",
+  "@planner_change_add": {
+    "description": "Web en.json \"planner.change.add\"."
+  },
   "planner_change_apply": "Apply to my budget…",
   "@planner_change_apply": {
     "description": "Web en.json \"planner.change.apply\"."
@@ -20181,6 +20647,103 @@
     "description": "Web en.json \"planner.change.fromMonth\".",
     "placeholders": {
       "month": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_change_line_amount": "{amount}",
+  "@planner_change_line_amount": {
+    "description": "Web en.json \"planner.change.line.amount\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_change_line_amountFrom": "{amount} from {whenValue}",
+  "@planner_change_line_amountFrom": {
+    "description": "Web en.json \"planner.change.line.amountFrom\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "whenValue": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_change_line_amountIn": "{amount} once, in {whenValue}",
+  "@planner_change_line_amountIn": {
+    "description": "Web en.json \"planner.change.line.amountIn\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "whenValue": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_change_line_fromTo": "{from} → {to}",
+  "@planner_change_line_fromTo": {
+    "description": "Web en.json \"planner.change.line.fromTo\".",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_change_line_fromToFrom": "{from} → {to} from {whenValue}",
+  "@planner_change_line_fromToFrom": {
+    "description": "Web en.json \"planner.change.line.fromToFrom\".",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "whenValue": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_change_line_fromToIn": "{from} → {to} in {whenValue}",
+  "@planner_change_line_fromToIn": {
+    "description": "Web en.json \"planner.change.line.fromToIn\".",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "whenValue": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_change_line_lastPay": "Last pay {date}",
+  "@planner_change_line_lastPay": {
+    "description": "Web en.json \"planner.change.line.lastPay\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_change_line_leftOut": "Left out of this scenario",
+  "@planner_change_line_leftOut": {
+    "description": "Web en.json \"planner.change.line.leftOut\"."
+  },
+  "planner_change_line_pause": "Nothing set aside from {whenValue}",
+  "@planner_change_line_pause": {
+    "description": "Web en.json \"planner.change.line.pause\".",
+    "placeholders": {
+      "whenValue": {
         "type": "String"
       }
     }
@@ -20407,6 +20970,14 @@
   "@planner_empty": {
     "description": "Web en.json \"planner.empty\"."
   },
+  "planner_empty_body": "Try a cheaper flat, a new job or an extra debt payment.",
+  "@planner_empty_body": {
+    "description": "Web en.json \"planner.empty.body\"."
+  },
+  "planner_empty_heading": "Nothing to compare yet",
+  "@planner_empty_heading": {
+    "description": "Web en.json \"planner.empty.heading\"."
+  },
   "planner_envelopes_add": "Add an envelope",
   "@planner_envelopes_add": {
     "description": "Web en.json \"planner.envelopes.add\"."
@@ -20608,7 +21179,7 @@
   "@planner_kind_debtPlan": {
     "description": "Web en.json \"planner.kind.debtPlan\"."
   },
-  "planner_lede": "Try changes without touching your real budget.",
+  "planner_lede": "Try changes to your plan without touching your real budget.",
   "@planner_lede": {
     "description": "Web en.json \"planner.lede\"."
   },
@@ -20719,6 +21290,10 @@
       }
     }
   },
+  "planner_listNote": "Scenarios never change your real budget.",
+  "@planner_listNote": {
+    "description": "Web en.json \"planner.listNote\"."
+  },
   "planner_mark_ADDED": "Added",
   "@planner_mark_ADDED": {
     "description": "Web en.json \"planner.mark.ADDED\"."
@@ -20783,6 +21358,27 @@
   "@planner_rename_title": {
     "description": "Web en.json \"planner.rename.title\"."
   },
+  "planner_row_by": "{name} · {count} changes",
+  "@planner_row_by": {
+    "description": "Web en.json \"planner.row.by\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_row_byOne": "{name} · 1 change",
+  "@planner_row_byOne": {
+    "description": "Web en.json \"planner.row.byOne\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "planner_row_changes": "Changes: {count}",
   "@planner_row_changes": {
     "description": "Web en.json \"planner.row.changes\".",
@@ -20791,6 +21387,19 @@
         "type": "String"
       }
     }
+  },
+  "planner_row_changesMany": "{count} changes",
+  "@planner_row_changesMany": {
+    "description": "Web en.json \"planner.row.changesMany\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_row_changesOne": "1 change",
+  "@planner_row_changesOne": {
+    "description": "Web en.json \"planner.row.changesOne\"."
   },
   "planner_row_deleteNamed": "Delete {name}",
   "@planner_row_deleteNamed": {
@@ -20822,6 +21431,19 @@
         "type": "String"
       }
     }
+  },
+  "planner_row_needsLookChip": "{count} need a look",
+  "@planner_row_needsLookChip": {
+    "description": "Web en.json \"planner.row.needsLookChip\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_row_needsLookChipOne": "1 needs a look",
+  "@planner_row_needsLookChipOne": {
+    "description": "Web en.json \"planner.row.needsLookChipOne\"."
   },
   "planner_row_rename": "Rename",
   "@planner_row_rename": {
@@ -20904,9 +21526,68 @@
       }
     }
   },
+  "planner_run_showTable": "Show as a table",
+  "@planner_run_showTable": {
+    "description": "Web en.json \"planner.run.showTable\"."
+  },
   "planner_scenarioLede": "Your real plan, plus the changes below.",
   "@planner_scenarioLede": {
     "description": "Web en.json \"planner.scenarioLede\"."
+  },
+  "planner_side_difference": "Difference",
+  "@planner_side_difference": {
+    "description": "Web en.json \"planner.side.difference\"."
+  },
+  "planner_side_differenceLess": "−{amount}",
+  "@planner_side_differenceLess": {
+    "description": "Web en.json \"planner.side.differenceLess\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_side_differenceMore": "+{amount}",
+  "@planner_side_differenceMore": {
+    "description": "Web en.json \"planner.side.differenceMore\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_side_differenceSame": "{amount}",
+  "@planner_side_differenceSame": {
+    "description": "Web en.json \"planner.side.differenceSame\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "planner_side_lessFree": "less still free",
+  "@planner_side_lessFree": {
+    "description": "Web en.json \"planner.side.lessFree\"."
+  },
+  "planner_side_moreFree": "more still free",
+  "@planner_side_moreFree": {
+    "description": "Web en.json \"planner.side.moreFree\"."
+  },
+  "planner_side_real": "Real budget",
+  "@planner_side_real": {
+    "description": "Web en.json \"planner.side.real\"."
+  },
+  "planner_side_sameFree": "No change",
+  "@planner_side_sameFree": {
+    "description": "Web en.json \"planner.side.sameFree\"."
+  },
+  "planner_side_scenario": "This scenario",
+  "@planner_side_scenario": {
+    "description": "Web en.json \"planner.side.scenario\"."
+  },
+  "planner_side_stillFree": "still free",
+  "@planner_side_stillFree": {
+    "description": "Web en.json \"planner.side.stillFree\"."
   },
   "planner_status_TARGET_CHANGED": "{name} changed in your real plan. The scenario keeps its value.",
   "@planner_status_TARGET_CHANGED": {
@@ -20930,7 +21611,7 @@
   "@planner_status_UNREADABLE": {
     "description": "Web en.json \"planner.status.UNREADABLE\"."
   },
-  "planner_title": "Planner",
+  "planner_title": "What if…",
   "@planner_title": {
     "description": "Web en.json \"planner.title\"."
   },
