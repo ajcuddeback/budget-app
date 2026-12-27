@@ -174,7 +174,7 @@ The line goes away after the next sync that works.
 
 You can open **Banks** and see each connection, its state, its messages and its balances. There
 are no buttons to sync or change anything. On **Accounts** you can open
-**Bank says … · Budget Owl says …** and read the list, but there's no **Use the bank's balance**.
+**Your bank says …** and read the list, but there's no **Use the bank's balance**.
 
 ![Bank connections as a Viewer sees it: the accounts and balances, with no buttons.](../images/sync-your-bank-and-check-balances--viewer.png)
 
