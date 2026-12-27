@@ -209,6 +209,15 @@ budgetowl:
     # without a connection. Off in the test suite.
     scheduler-enabled: true
 
+  # Admin → Logs (docs/features/logs.md, ADR-0090). The server keeps its own log in the database
+  # for the days set in Admin (14 by default) and under this row cap, clamped to 10,000-2,000,000.
+  # Levels are set in Admin, for Budget Owl's own packages only, and Debug ends by itself. The
+  # console log is unchanged. The purge and the level check are off in the test suite.
+  logs:
+    capture-enabled: ${BUDGETOWL_LOGS_CAPTURE_ENABLED:true}
+    max-rows: ${BUDGETOWL_LOGS_MAX_ROWS:200000}
+    scheduler-enabled: true
+
 logging:
   level:
     root: INFO
