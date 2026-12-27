@@ -268,16 +268,25 @@ class _BankPairInboxSectionState extends ConsumerState<BankPairInboxSection> {
 }
 
 /// What was matched on its own leaves Home's line and *Needs you*'s *Done for you*: the bank's pairs
-/// are dismissed and the bills marked paid (#163) reviewed. The pairs and the marks stand.
+/// are dismissed and the bills marked paid (#163) reviewed. The pairs and the marks stand. It is an
+/// answer like any other: refused while another is in flight ([NeedsYouAnswering]).
 Future<void> hideMatched(WidgetRef ref) async {
-  final paired = [
-    for (final p in ref.read(bankPairsProvider).data?.paired ?? <BankPairNotice>[]) p.id,
-  ];
-  final marked = [for (final m in ref.read(billMatchesProvider).data?.marked ?? <BillMark>[]) m.id];
-  await Future.wait([
-    if (paired.isNotEmpty) ref.read(bankPairsWriterProvider).dismiss(paired),
-    if (marked.isNotEmpty) ref.read(statementNamesWriterProvider).reviewed(marked),
-  ]);
+  final answering = ref.read(needsYouAnsweringProvider.notifier);
+  if (!answering.begin()) return;
+  try {
+    final paired = [
+      for (final p in ref.read(bankPairsProvider).data?.paired ?? <BankPairNotice>[]) p.id,
+    ];
+    final marked = [
+      for (final m in ref.read(billMatchesProvider).data?.marked ?? <BillMark>[]) m.id,
+    ];
+    await Future.wait([
+      if (paired.isNotEmpty) ref.read(bankPairsWriterProvider).dismiss(paired),
+      if (marked.isNotEmpty) ref.read(statementNamesWriterProvider).reviewed(marked),
+    ]);
+  } finally {
+    answering.end();
+  }
 }
 
 /// "Rent and Cleaner are marked paid.": at most two names, then how many more.
@@ -342,7 +351,10 @@ class _HomeMatchedLineState extends ConsumerState<HomeMatchedLine> {
         actions: [
           TextButton(onPressed: widget.onOpen, child: Text(l.bank_home_review)),
           if (writer)
-            TextButton(onPressed: online && !_hiding ? _hide : null, child: Text(l.bank_home_hide)),
+            TextButton(
+              onPressed: online && !_hiding && !ref.watch(needsYouAnsweringProvider) ? _hide : null,
+              child: Text(l.bank_home_hide),
+            ),
         ],
       ),
     );

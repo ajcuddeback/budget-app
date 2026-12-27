@@ -10,6 +10,7 @@ import 'package:budget_owl/features/bank/presentation/bank_pair_inbox.dart';
 import 'package:budget_owl/features/bills/data/bill_suggestions.dart';
 import 'package:budget_owl/features/bills/data/statement_names.dart';
 import 'package:budget_owl/features/bills/presentation/bill_marks_section.dart';
+import 'package:budget_owl/features/needs_you/data/answering.dart';
 import 'package:budget_owl/features/needs_you/data/needs_you_repository.dart';
 import 'package:budget_owl/features/needs_you/presentation/needs_you_list.dart';
 import 'package:budget_owl/features/transactions/data/transactions_repository.dart';
@@ -124,7 +125,9 @@ class _DoneForYouState extends ConsumerState<_DoneForYou> {
               Semantics(header: true, child: Text(l.needsYou_done_title, style: text.titleLarge)),
               if (writer)
                 TextButton(
-                  onPressed: online && !_hiding ? _hideAll : null,
+                  onPressed: online && !_hiding && !ref.watch(needsYouAnsweringProvider)
+                      ? _hideAll
+                      : null,
                   child: Text(l.needsYou_done_hideAll),
                 ),
             ],

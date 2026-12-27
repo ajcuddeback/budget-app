@@ -119,11 +119,22 @@ mixin _Answering<T extends ConsumerStatefulWidget> on ConsumerState<T> {
     }
   }
 
+  /// A refused Undo keeps its notice and its button, so it can be tried again.
   Future<void> undo() async {
     final take = done?.undo;
     if (take == null) return;
+    final answering = ref.read(needsYouAnsweringProvider.notifier);
+    if (!answering.begin()) return;
     final undone = context.l10n.needsYou_undone;
-    await answer(() async => (text: await take() ?? undone, undo: null));
+    setState(() => error = null);
+    try {
+      final said = await take();
+      if (mounted) setState(() => done = (text: said ?? undone, undo: null));
+    } on AppError catch (failure) {
+      if (mounted) setState(() => error = writeFailureText(context, ref, failure));
+    } finally {
+      answering.end();
+    }
   }
 
   /// The notice and the refusal, above the items.
@@ -208,6 +219,12 @@ class _KeptByHandSectionState extends ConsumerState<KeptByHandSection>
     final online = canWriteNow(ref);
     if (widget.items.isEmpty && done == null && error == null) return const SizedBox.shrink();
     final ready = online && !busy;
+    // The bill's account is read from these: mid-refresh they may be the cache's, so the one tap
+    // waits until they are the server's again.
+    final today = CalendarDate.of(ref.watch(clockProvider)());
+    final settled =
+        !ref.watch(accountsProvider).loading &&
+        keptPeriods(today).every((p) => !ref.watch(billsProvider(BillsQuery(p))).loading);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: SpaceTokens.s2,
@@ -232,7 +249,7 @@ class _KeptByHandSectionState extends ConsumerState<KeptByHandSection>
                   ? [
                       InboxAction(
                         l.needsYou_kept_paid,
-                        ready ? () => _paid(item) : null,
+                        ready && settled ? () => _paid(item) : null,
                         primary: true,
                       ),
                       InboxAction(

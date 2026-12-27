@@ -57,10 +57,14 @@ final class KeptLaterNotifier extends Notifier<Map<String, String>> {
   Future<void> putOff(String key) async {
     final user = _user;
     if (user == null) return;
-    state = Map.unmodifiable({..._todays(state), key: _today});
+    final mine = Map<String, String>.unmodifiable({..._todays(state), key: _today});
+    state = mine;
     try {
       final all = await _readAll().catchError((_) => <String, Object?>{});
-      all[user] = state;
+      // Signed out, or someone else signed in, while the file was read: theirs is not to be
+      // written, and a wipe may already have deleted it.
+      if (!ref.mounted || _user != user) return;
+      all[user] = mine;
       final file = await _file;
       await file.create(recursive: true);
       await file.writeAsString(jsonEncode(all), flush: true);

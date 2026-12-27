@@ -31,10 +31,9 @@ final class LocalState {
     this._servers, {
     void Function()? forgetTrust,
     Future<void> Function()? sweepTemporary,
-    Future<void> Function()? forgetChoices,
+    this._forgetChoices = const [],
   }) : _forgetTrust = forgetTrust ?? _nothing,
-       _sweepTemporary = sweepTemporary ?? _nothingAsync,
-       _forgetChoices = forgetChoices ?? _nothingAsync;
+       _sweepTemporary = sweepTemporary ?? _nothingAsync;
 
   static void _nothing() {}
 
@@ -47,9 +46,10 @@ final class LocalState {
   final void Function() _forgetTrust;
   final Future<void> Function() _sweepTemporary;
 
-  /// Deletes the accounts this person last paid with (last_account.dart): ids of theirs that
-  /// outlive the session no better than the cache does.
-  final Future<void> Function() _forgetChoices;
+  /// Deletes what this person chose on this phone: the accounts they last paid with
+  /// (last_account.dart) and the bills they put off (kept_later.dart). Each is its own step, so
+  /// one failing still deletes the other.
+  final List<Future<void> Function()> _forgetChoices;
 
   /// Deletes what the app or a plugin left in the temporary directory (TempFiles): a step of every
   /// wipe, and run once at start-up, so a CSV left by an app killed mid-share is gone at its next
@@ -83,7 +83,9 @@ final class LocalState {
     await step(_tokens.clear);
     await step(_cache.destroy);
     await step(_keys.clear);
-    await step(_forgetChoices);
+    for (final forget in _forgetChoices) {
+      await step(forget);
+    }
     try {
       await _sweepTemporary();
     } on Object catch (error) {
@@ -115,10 +117,9 @@ final localStateProvider = Provider<LocalState>(
         inbox: await ref.read(pickerInboxProvider.future),
       );
     },
-    forgetChoices: () async {
-      final support = await ref.read(supportDirectoryProvider.future);
-      await forgetLastAccounts(support);
-      await forgetKeptLater(support);
-    },
+    forgetChoices: [
+      () async => await forgetLastAccounts(await ref.read(supportDirectoryProvider.future)),
+      () async => await forgetKeptLater(await ref.read(supportDirectoryProvider.future)),
+    ],
   ),
 );

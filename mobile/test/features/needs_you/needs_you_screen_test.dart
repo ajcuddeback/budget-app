@@ -1,4 +1,11 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:budget_owl/app.dart' show noRetry;
 import 'package:budget_owl/core/routing/router.dart';
+import 'package:budget_owl/core/session/kept_later.dart';
+import 'package:budget_owl/core/session/session.dart';
+import 'package:budget_owl/features/needs_you/data/answering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -94,6 +101,22 @@ void main() {
     return (page['content']! as List<Object?>).cast<Map<String, Object?>>().firstWhere(
       (b) => b['id'] == 'bil-0003',
     );
+  }
+
+  Finder keptAnswer(String label) => find.descendant(
+    of: find.byKey(const ValueKey('kept-bil-0003:2026-08-18')),
+    matching: find.text(label),
+  );
+
+  Object? archivedChecking(Object? body) {
+    final page = body! as Map<String, Object?>;
+    return {
+      ...page,
+      'content': [
+        for (final a in (page['content']! as List<Object?>).cast<Map<String, Object?>>())
+          if (a['id'] == 'acc-0001') {...a, 'archived': true} else a,
+      ],
+    };
   }
 
   Object? withBalance(String path, Object? body, String balance) {
@@ -351,9 +374,66 @@ void main() {
       expect(find.text('Undone.'), findsOneWidget);
     });
 
-    testWidgets('a payment changed since is left as it is, and Undo says so', (tester) async {
-      final writes = <String>[];
+    // What the PUT answered, and the occurrence as the GET before Undo finds it: none is still the
+    // payment this phone recorded, so none is deleted.
+    final changes = <String, (Map<String, Object?>, Map<String, Object?>)>{
+      'relinked to another transaction': (
+        {'transactionId': 'tx-new', 'paidFromAccountId': 'acc-0001'},
+        {'transactionId': 'tx-relinked'},
+      ),
+      'recorded from another account': (
+        {'transactionId': 'tx-new', 'paidFromAccountId': 'acc-0001'},
+        {'paidFromAccountId': 'acc-0002'},
+      ),
+      'no longer paid': (
+        {'transactionId': 'tx-new', 'paidFromAccountId': 'acc-0001'},
+        {'status': 'DUE'},
+      ),
+      'the PUT named no transaction': ({'paidFromAccountId': 'acc-0001'}, <String, Object?>{}),
+    };
+    for (final MapEntry(key: name, value: (answered, now)) in changes.entries) {
+      testWidgets('Undo leaves a payment it cannot vouch for, and says so: $name', (tester) async {
+        final writes = <String>[];
+        var paid = false;
+        await open(
+          tester,
+          intercept: (method, uri, body) {
+            if (method == 'PUT' && uri.path == '$electricity/occurrences/2026-08-18') {
+              paid = true;
+              return (status: 200, body: answered);
+            }
+            if (method == 'GET' && uri.path == electricity) {
+              final bill = electricityBill(paid: true);
+              return (
+                status: 200,
+                body: {
+                  ...bill,
+                  'occurrences': [
+                    for (final o
+                        in (bill['occurrences']! as List<Object?>).cast<Map<String, Object?>>())
+                      {...o, ...now},
+                  ],
+                },
+              );
+            }
+            if (method == 'DELETE') writes.add('DELETE ${uri.path}');
+            return null;
+          },
+          transform: (path, body) => electricityByHand(path, body, paid: paid),
+        );
+
+        await tapVisible(tester, keptAnswer("It's paid"));
+        await tapVisible(tester, find.widgetWithText(TextButton, 'Undo'));
+
+        expect(writes, isEmpty);
+        expect(find.text('That payment changed since, so it was left as it is.'), findsOneWidget);
+      });
+    }
+
+    testWidgets('an Undo that fails keeps its button, to be tried again', (tester) async {
       var paid = false;
+      var failing = true;
+      final writes = <String>[];
       await open(
         tester,
         intercept: (method, uri, body) {
@@ -365,25 +445,79 @@ void main() {
             );
           }
           if (method == 'GET' && uri.path == electricity) {
-            return (status: 200, body: electricityBill(paid: true, transactionId: 'tx-relinked'));
+            return failing
+                ? (status: 500, body: {'status': 500, 'code': 'internal-error'})
+                : (status: 200, body: electricityBill(paid: true));
           }
-          if (method == 'DELETE') writes.add('DELETE ${uri.path}');
+          if (method == 'DELETE') {
+            writes.add('DELETE ${uri.path}');
+            return (status: 204, body: null);
+          }
           return null;
         },
         transform: (path, body) => electricityByHand(path, body, paid: paid),
       );
 
-      await tapVisible(
-        tester,
-        find.descendant(
-          of: find.byKey(const ValueKey('kept-bil-0003:2026-08-18')),
-          matching: find.text("It's paid"),
-        ),
-      );
+      await tapVisible(tester, keptAnswer("It's paid"));
       await tapVisible(tester, find.widgetWithText(TextButton, 'Undo'));
-
       expect(writes, isEmpty);
-      expect(find.text('That payment changed since, so it was left as it is.'), findsOneWidget);
+      expect(find.text('Electricity marked paid.'), findsOneWidget);
+
+      failing = false;
+      await tapVisible(tester, find.widgetWithText(TextButton, 'Undo'));
+      expect(writes, ['DELETE $electricity/occurrences/2026-08-18']);
+      expect(find.text('Undone.'), findsOneWidget);
+    });
+
+    final notOneTap = <String, Object? Function(String, Object?)>{
+      'its account is archived': (path, body) =>
+          electricityByHand(path, path == '/api/accounts' ? archivedChecking(body) : body),
+      'it is in another currency': (path, body) =>
+          electricityByHand(path, body, extra: {'currency': 'EUR'}),
+    };
+    for (final MapEntry(key: name, value: transform) in notOneTap.entries) {
+      testWidgets("It's paid opens Mark paid and records nothing when $name", (tester) async {
+        final writes = <String>[];
+        await open(
+          tester,
+          intercept: (method, uri, body) {
+            if (method != 'GET') writes.add('$method ${uri.path}');
+            return null;
+          },
+          transform: transform,
+        );
+
+        await tapVisible(tester, keptAnswer("It's paid"));
+        expect(find.text('How was Electricity paid?'), findsOneWidget);
+        expect(writes, isEmpty);
+      });
+    }
+
+    testWidgets('a second answer waits while one is in flight', (tester) async {
+      final writes = <String>[];
+      final (container, _) = await open(
+        tester,
+        bank: BankShape(questions: [question()]),
+        intercept: (method, uri, body) {
+          if (method != 'GET') writes.add('$method ${uri.path}');
+          return null;
+        },
+        transform: electricityByHand,
+      );
+      final answering = container.read(needsYouAnsweringProvider.notifier);
+      expect(answering.begin(), isTrue);
+      await tester.pump();
+
+      FilledButton button(Finder f) =>
+          tester.widget<FilledButton>(find.ancestor(of: f, matching: find.byType(FilledButton)));
+      expect(button(find.text('Same one')).onPressed, isNull);
+      await revealIn(tester, keptAnswer("It's paid"));
+      expect(button(keptAnswer("It's paid")).onPressed, isNull);
+      expect(writes, isEmpty);
+
+      answering.end();
+      await settle(tester);
+      expect(button(keptAnswer("It's paid")).onPressed, isNotNull);
     });
 
     testWidgets("a debt's bill always opens Mark paid, and records nothing by itself", (
@@ -505,11 +639,14 @@ void main() {
   testWidgets('a VIEWER reads every question and is offered no answer, but Sort them', (
     tester,
   ) async {
-    await open(
+    final bank = BankShape(questions: [question()], pairs: busyPairs());
+    final rules = RulesServer();
+    final (_, server) = await open(
       tester,
       who: 'viewer',
       bills: MatchShape(inbox(marked: false)),
-      bank: BankShape(questions: [question()]),
+      bank: bank,
+      rules: rules,
       intercept: (method, uri, body) =>
           method == 'GET' &&
               uri.path == '/api/transactions' &&
@@ -528,10 +665,53 @@ void main() {
     expect(find.text('An owner or member answers these.'), findsOneWidget);
     expect(find.textContaining('Metro Power'), findsOneWidget);
     expect(find.text('SQ *BLUE BOTTLE'), findsOneWidget);
-    for (final answer in ['Mark paid', 'Same one', 'Skip for good', "It's paid", 'Not yet']) {
+    expect(find.textContaining('NETFLIX.COM', skipOffstage: false), findsOneWidget);
+    for (final answer in [
+      'Mark paid',
+      'Same one',
+      'Skip for good',
+      "It's paid",
+      'Not yet',
+      'Add as a bill',
+      "It's a bill I have",
+      'Not a bill',
+      'Yes, mark it',
+      'Choose the account',
+      'Undo',
+      'Hide all',
+    ]) {
       expect(find.text(answer, skipOffstage: false), findsNothing, reason: answer);
     }
     await revealIn(tester, find.text('Sort them'));
-    expect(find.text('Sort them'), findsOneWidget);
+    await tapVisible(tester, find.text('Sort them'));
+    expect(server.served.where((r) => !r.startsWith('GET ')), isEmpty);
+    expect(bank.writes, isEmpty);
+    expect(rules.writes, isEmpty);
+  });
+
+  test('signing out forgets the bills put off, on disk and in memory', () async {
+    final server = FixtureServer.load('bills', state: 'plans')
+      // The plans recordings end before signing out; the answer is the server's 204.
+      ..intercept = (method, uri, body) =>
+          uri.path == '/api/auth/logout' ? (status: 204, body: null) : null;
+    final phone = TestPhone(server: server)..signedIn('owner');
+    final me = (fixtureBody('bills', state: 'plans', path: '/api/auth/me')! as Map)['id'];
+    final file = File('${phone.supportDirectory.path}/${KeptLaterNotifier.fileName}')
+      ..writeAsStringSync(
+        jsonEncode({
+          me: {'bil-0003:2026-08-18': '2026-08-20'},
+        }),
+      );
+    final c = ProviderContainer(overrides: phone.overrides, retry: noRetry);
+    addTearDown(c.dispose);
+    for (var i = 0; i < 400 && c.read(keptLaterProvider).isEmpty; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+    }
+    expect(c.read(keptLaterProvider), {'bil-0003:2026-08-18': '2026-08-20'});
+
+    await c.read(sessionProvider.notifier).signOut();
+
+    expect(file.existsSync(), isFalse);
+    expect(c.read(keptLaterProvider), isEmpty);
   });
 }
