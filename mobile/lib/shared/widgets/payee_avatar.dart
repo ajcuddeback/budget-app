@@ -65,39 +65,45 @@ class PayeeAvatar extends StatelessWidget {
         ? (c.surfaceSunk, c.ink2)
         : monogramColors(c, look?.pair ?? monogramPair(name));
     final mark = icon ?? look?.icon;
-    return ExcludeSemantics(
-      child: SizedBox.square(
-        dimension: side,
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: ground,
-                borderRadius: BorderRadius.circular(RadiusTokens.sm),
-              ),
-              child: Center(
-                child: mark != null
-                    ? BoIcon(mark, size: side / 2, color: ink)
-                    : Text(
-                        initials(name),
-                        textScaler: TextScaler.noScaling,
-                        style: typeface(
-                          size: scale.scale(size.letters),
-                          weight: WeightTokens.bold,
-                          height: 1,
-                          color: ink,
+    // Keeps its own size where a parent would stretch it (a list, a stretched column).
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      widthFactor: 1,
+      heightFactor: 1,
+      child: ExcludeSemantics(
+        child: SizedBox.square(
+          dimension: side,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: ground,
+                  borderRadius: BorderRadius.circular(RadiusTokens.sm),
+                ),
+                child: Center(
+                  child: mark != null
+                      ? BoIcon(mark, size: side / 2, color: ink)
+                      : Text(
+                          initials(name),
+                          textScaler: TextScaler.noScaling,
+                          style: typeface(
+                            size: scale.scale(size.letters),
+                            weight: WeightTokens.bold,
+                            height: 1,
+                            color: ink,
+                          ),
                         ),
-                      ),
+                ),
               ),
-            ),
-            if (source case final from?)
-              PositionedDirectional(
-                end: -SizeTokens.avatarBadge / 4,
-                bottom: -SizeTokens.avatarBadge / 4,
-                child: _Badge(from: from, side: scale.scale(SizeTokens.avatarBadge)),
-              ),
-          ],
+              if (source case final from?)
+                PositionedDirectional(
+                  end: -SizeTokens.avatarBadge / 4,
+                  bottom: -SizeTokens.avatarBadge / 4,
+                  child: _Badge(from: from, side: scale.scale(SizeTokens.avatarBadge)),
+                ),
+            ],
+          ),
         ),
       ),
     );

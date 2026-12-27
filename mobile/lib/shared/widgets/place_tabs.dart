@@ -43,8 +43,6 @@ class PlaceTabs extends StatelessWidget {
                   selected: i == selected,
                   child: Material(
                     color: i == selected ? c.surface : c.surfaceSunk,
-                    elevation: i == selected ? 1 : 0,
-                    shadowColor: c.ink,
                     shape: const StadiumBorder(),
                     clipBehavior: Clip.antiAlias,
                     child: InkWell(
