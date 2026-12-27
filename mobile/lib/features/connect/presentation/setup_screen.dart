@@ -99,7 +99,6 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
           );
     } on AppError catch (error) {
       // Refused or unreachable: back to the first step, where the password is typed again.
-      _password.clear();
       if (mounted) {
         setState(() {
           _error = error;
@@ -107,6 +106,8 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
         });
       }
     } finally {
+      // Cleared whatever happened, as before the steps: kept no longer than this attempt.
+      _password.clear();
       if (mounted) setState(() => _busy = false);
     }
   }

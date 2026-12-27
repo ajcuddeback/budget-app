@@ -106,6 +106,31 @@ void main() {
     expect(server.served.where((s) => !s.startsWith('GET ')), isEmpty);
   });
 
+  testWidgets('a setup that does not go through clears the password and goes back to step 1', (
+    tester,
+  ) async {
+    final server = FixtureServer.load('first-run', state: 'fresh');
+    await pumpApp(tester, TestPhone(server: server)..connected());
+    await tapText(tester, 'Set up a new server');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Your name'), 'Ada');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Email address'), 'ada@example.com');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Password'), 'correct-horse-battery');
+    await tapVisible(tester, find.widgetWithText(FilledButton, 'Continue'));
+    await tester.enterText(find.widgetWithText(TextFormField, 'Household name'), 'Rivera');
+    await tapVisible(tester, find.widgetWithText(FilledButton, 'Continue'));
+
+    // The CSRF read answers, then the connection drops before the create is sent.
+    server.offlineAfter = 'GET /api/setup/status';
+    await tapVisible(tester, find.widgetWithText(FilledButton, 'Create my household'));
+
+    expect(server.served, isNot(contains('POST /api/setup/first-user')));
+    expect(find.text('Step 1 of 3'), findsOneWidget);
+    expect(find.widgetWithText(TextFormField, 'Ada'), findsOneWidget);
+    expect(find.text('correct-horse-battery'), findsNothing);
+    final password = tester.widget<TextFormField>(find.widgetWithText(TextFormField, 'Password'));
+    expect(password.controller!.text, isEmpty);
+  });
+
   testWidgets('setup creates the owner with the CSRF pair, then signs in', (tester) async {
     final server = FixtureServer.load('first-run', state: 'fresh');
     final phone = TestPhone(server: server)..connected();
