@@ -24655,6 +24655,12 @@ abstract class AppLocalizations {
   /// **'Pick one. Budget Owl can remember the shop for next time.'**
   String get transactions_owl_body;
 
+  /// Web en.json "transactions.owl.show".
+  ///
+  /// In en, this message translates to:
+  /// **'Show them'**
+  String get transactions_owl_show;
+
   /// Web en.json "transactions.owl.title".
   ///
   /// In en, this message translates to:

@@ -13,7 +13,7 @@
               [attr.data-row-id]="item.out.id"
               (click)="opened.emit(item.out)"
             >
-              <span class="tl-avatar is-transfer" aria-hidden="true"></span>
+              <app-avatar [name]="item.in.accountName" icon="repeat" />
               <span class="tl-main">
                 <span class="tl-title">{{
                   'transactions.movedTo' | t: { name: item.in.accountName }
@@ -27,7 +27,9 @@
                 </span>
               </span>
               <span class="tl-figure">
-                <span class="tl-amount">{{ unsigned(item.out.amount) | money: item.out.currency }}</span>
+                <span class="tl-amount">{{
+                  unsigned(item.out.amount) | money: item.out.currency
+                }}</span>
                 <span class="tl-moved">{{ 'transactions.moved' | t }}</span>
               </span>
             </button>
@@ -42,17 +44,26 @@
               [attr.data-row-id]="row.id"
               (click)="opened.emit(row)"
             >
-              <span
-                class="tl-avatar"
-                [class.is-transfer]="row.transfer"
-                [class.is-correction]="row.balanceCorrection === true"
-                aria-hidden="true"
-              ></span>
+              <app-avatar
+                [name]="title(row)"
+                [category]="row.categoryName"
+                [parentCategory]="row.categoryParentName ?? null"
+                [icon]="avatarIcon(row)"
+                [source]="
+                  row.transfer || row.balanceCorrection === true
+                    ? null
+                    : row.synced
+                      ? 'bank'
+                      : 'hand'
+                "
+              />
               <span class="tl-main">
                 <!-- Isolated: an imported payee can carry right-to-left overrides. -->
                 <bdi class="tl-title" dir="auto">{{ title(row) }}</bdi>
                 @if (chip) {
-                  <span [class]="chipClass(chip)">{{ chipText(chip) }}</span>
+                  <app-chip class="tl-chip" [tone]="chip.tone" [icon]="chip.icon">{{
+                    chipText(chip)
+                  }}</app-chip>
                 }
                 <span class="tl-meta">
                   @for (fact of meta(row, chip); track $index) {

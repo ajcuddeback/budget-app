@@ -16,23 +16,10 @@
   justify-content: space-between;
 }
 
-.panel-close {
-  margin-inline-start: auto;
-  min-inline-size: var(--touch);
-  min-block-size: var(--touch);
-}
-
 .panel-head {
   display: grid;
   gap: var(--space-1);
   justify-items: start;
-}
-
-.panel-avatar {
-  inline-size: var(--avatar-lg);
-  block-size: var(--avatar-lg);
-  border-radius: var(--radius-md);
-  background: var(--surface-sunk);
 }
 
 .panel-payee {

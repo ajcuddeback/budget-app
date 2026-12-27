@@ -189,7 +189,18 @@ describe('signalsFrom', () => {
     };
     const joined = signalsFrom(
       {
-        marked: [{ id: 'm', transactionId: 'k1', billId: 'b', billName: 'Phone', dueDate: '', date: '', amount: '', accountName: '' }],
+        marked: [
+          {
+            id: 'm',
+            transactionId: 'k1',
+            billId: 'b',
+            billName: 'Phone',
+            dueDate: '',
+            date: '',
+            amount: '',
+            accountName: '',
+          },
+        ],
         asks: [
           {
             id: 'x',
@@ -199,7 +210,16 @@ describe('signalsFrom', () => {
             amount: '',
             payeeName: '',
             accountName: '',
-            choices: [{ billId: 'b', billName: 'Phone', dueDate: null, low: '', high: '', amountVaries: false }],
+            choices: [
+              {
+                billId: 'b',
+                billName: 'Phone',
+                dueDate: null,
+                low: '',
+                high: '',
+                amountVaries: false,
+              },
+            ],
           },
         ],
         asksTotal: 1,

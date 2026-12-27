@@ -22811,6 +22811,10 @@
   "@transactions_owl_body": {
     "description": "Web en.json \"transactions.owl.body\"."
   },
+  "transactions_owl_show": "Show them",
+  "@transactions_owl_show": {
+    "description": "Web en.json \"transactions.owl.show\"."
+  },
   "transactions_owl_title": "{count} transactions need a category",
   "@transactions_owl_title": {
     "description": "Web en.json \"transactions.owl.title\".",

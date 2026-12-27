@@ -4104,6 +4104,7 @@ String? lookupMessage(
     'transactions.noteHint' => l.transactions_noteHint,
     'transactions.nothingMatches' => l.transactions_nothingMatches,
     'transactions.owl.body' => l.transactions_owl_body,
+    'transactions.owl.show' => l.transactions_owl_show,
     'transactions.owl.title' => l.transactions_owl_title(a('count')),
     'transactions.owl.titleOne' => l.transactions_owl_titleOne,
     'transactions.pageOf' => l.transactions_pageOf(a('page'), a('pages')),

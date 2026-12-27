@@ -27,6 +27,7 @@ import { PlanCandidates } from '../data/plan-link.models';
 import { PlanLinkService } from '../data/plan-link.service';
 import { TransactionsService } from '../data/transactions.service';
 import { TransactionsPage } from './transactions.page';
+import { stubDialogs } from '../../../testing/dialog-stub';
 
 const CURRENT: Account = {
   id: 'a1',
@@ -102,6 +103,8 @@ const ledger = (transactions: readonly Transaction[], overrides: Partial<Ledger>
 });
 
 describe('TransactionsPage', () => {
+  stubDialogs();
+
   let auth: FakeAuth;
   // A test that fixes the clock puts it back; the rest run on the real one, which none relies on.
   afterEach(() => vi.useRealTimers());
@@ -274,7 +277,7 @@ describe('TransactionsPage', () => {
   }
 
   const panelOf = (fixture: ComponentFixture<TransactionsPage>): HTMLElement | null =>
-    root(fixture).querySelector<HTMLElement>('[role="complementary"]');
+    root(fixture).querySelector<HTMLElement>('app-detail-panel');
 
   /** Opens the detail panel on a row, as a click on it does, and hands back the panel. */
   async function openRow(
@@ -510,7 +513,7 @@ describe('TransactionsPage', () => {
     expect(text(fixture)).not.toContain('Import a file');
   });
 
-  it('opens a viewer a panel of facts with no control but Close', async () => {
+  it('opens a viewer a panel of facts with no control in it', async () => {
     const fixture = await render({ role: 'VIEWER' });
 
     const panel = await openRow(fixture, 'Tesco');
@@ -519,7 +522,7 @@ describe('TransactionsPage', () => {
     const controls = Array.from(panel.querySelectorAll('button')).map((button) =>
       button.getAttribute('aria-label'),
     );
-    expect(controls).toEqual(['Close details']);
+    expect(controls).toEqual([]);
     // Nor does it ask what the row might pay: the answer is only for somebody who can link it.
     expect(planLinks.candidates).not.toHaveBeenCalled();
   });
@@ -734,7 +737,7 @@ describe('TransactionsPage', () => {
       expect(text(fixture)).toContain('3 transactions need a category');
       service.list.mockClear();
 
-      buttonNamed(root(fixture), /3 transactions need a category/).click();
+      buttonNamed(root(fixture), /^\s*Show them\s*$/).click();
       await settle(fixture);
 
       expect(service.list).toHaveBeenCalledWith(expect.objectContaining({ uncategorised: true }));
@@ -822,12 +825,18 @@ describe('TransactionsPage', () => {
       const fixture = await render();
       const panel = await openRow(fixture, 'Tesco');
 
-      panel.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      // Escape on the modal sheet is the browser's: it closes the dialog, which says so.
+      const sheet = panel.closest('dialog')!;
+      sheet.removeAttribute('open');
+      sheet.dispatchEvent(new Event('close'));
       await settle(fixture);
       expect(panelOf(fixture)).toBeNull();
 
-      const again = await openRow(fixture, 'Tesco');
-      again.querySelector<HTMLButtonElement>('button[aria-label="Close details"]')!.click();
+      await openRow(fixture, 'Tesco');
+      // The shared sheet's own close button, beside the panel it holds.
+      root(fixture)
+        .querySelector<HTMLButtonElement>('app-sheet button[aria-label="Close"]')!
+        .click();
       await settle(fixture);
       expect(panelOf(fixture)).toBeNull();
     });

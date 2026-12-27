@@ -1,13 +1,5 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  ElementRef,
-  afterNextRender,
-  computed,
-  inject,
-  input,
-  output,
-} from '@angular/core';
+import { AvatarComponent } from '../../../shared/components/avatar.component';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { MoneyPipe } from '../../../core/i18n/format.pipes';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
@@ -32,16 +24,10 @@ import {
  */
 @Component({
   selector: 'app-detail-panel',
-  imports: [TranslatePipe, MoneyPipe],
+  imports: [TranslatePipe, MoneyPipe, AvatarComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './detail-panel.component.html',
   styleUrl: './detail-panel.component.css',
-  host: {
-    role: 'complementary',
-    tabindex: '-1',
-    '[attr.aria-label]': "i18n.t('transactions.panel.label')",
-    '(keydown.escape)': 'closed.emit()',
-  },
 })
 export class DetailPanelComponent {
   protected readonly i18n = inject(I18nService);
@@ -60,7 +46,6 @@ export class DetailPanelComponent {
   /** Match is open: the projected question replaces the rows. */
   readonly matching = input(false);
 
-  readonly closed = output<void>();
   readonly back = output<void>();
   readonly editRequested = output<Transaction>();
   readonly categoriseRequested = output<Transaction>();
@@ -72,11 +57,6 @@ export class DetailPanelComponent {
   readonly transferEditRequested = output<Transaction>();
   readonly splitRequested = output<Transaction>();
   readonly transferDeleteRequested = output<Transaction>();
-
-  constructor() {
-    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-    afterNextRender(() => host.focus());
-  }
 
   protected readonly row = computed(() => this.transaction());
   protected readonly split = computed(() => isSplit(this.row()));

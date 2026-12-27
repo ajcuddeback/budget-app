@@ -1,3 +1,5 @@
+import { OwlNoteComponent } from '../../../shared/components/owl-note.component';
+import { SheetComponent } from '../../../shared/components/sheet.component';
 import { BankPairsService } from '../../bank/data/bank-pairs.service';
 import { BankService } from '../../bank/data/bank.service';
 import { StatementNamesService } from '../../bills/data/statement-names';
@@ -5,9 +7,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
-  ElementRef,
-  Injector,
-  afterNextRender,
   computed,
   inject,
   signal,
@@ -136,6 +135,8 @@ const FORM_PLAN_DEBOUNCE_MS = 300;
     DateOnlyPipe,
     ErrorAlertComponent,
     DetailPanelComponent,
+    SheetComponent,
+    OwlNoteComponent,
     NoHouseholdComponent,
     TransactionListComponent,
     TransactionDialogComponent,
@@ -153,8 +154,6 @@ const FORM_PLAN_DEBOUNCE_MS = 300;
   styleUrl: './transactions.page.css',
 })
 export class TransactionsPage {
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
-  private readonly injector = inject(Injector);
   private readonly service = inject(TransactionsService);
   private readonly router = inject(Router);
   private readonly planLinks = inject(PlanLinkService);
@@ -324,23 +323,16 @@ export class TransactionsPage {
     }
   }
 
-  /** Closes the panel and puts focus back on the row it was opened from (transactions.md). */
+  /** Closes the panel; the sheet puts focus back on the row it was opened from. */
   protected closePanel(): void {
-    const id = this.selectedId();
     this.closePlanLink();
     this.selectedId.set(null);
     this.chosen.set(null);
-    if (id !== null) {
-      afterNextRender(
-        () => {
-          const row = this.host.nativeElement.querySelector<HTMLElement>(
-            `[data-row-id="${CSS.escape(id)}"]`,
-          );
-          row?.focus();
-        },
-        { injector: this.injector },
-      );
-    }
+  }
+
+  /** The panel's accessible name: the payee, or the account for a row with none. */
+  protected panelLabel(row: Transaction): string {
+    return row.payeeName ?? row.accountName;
   }
 
   /**
@@ -636,7 +628,9 @@ export class TransactionsPage {
     }
     this.loadingMore.set(true);
     try {
-      const next = await firstValueFrom(this.service.list({ ...this.query(), page: this.page() + 1 }));
+      const next = await firstValueFrom(
+        this.service.list({ ...this.query(), page: this.page() + 1 }),
+      );
       this.earlierRows.update((rows) => [...rows, ...(this.ledger()?.content ?? [])]);
       this.page.update((index) => index + 1);
       this.ledger.set(next);

@@ -17,7 +17,9 @@
             {{ 'cardPay.action' | t }}
           </button>
         }
-        <a class="btn btn-secondary pill" routerLink="/import">{{ 'transactions.importFile' | t }}</a>
+        <a class="btn btn-secondary pill" routerLink="/import">{{
+          'transactions.importFile' | t
+        }}</a>
         <button type="button" class="btn btn-primary pill" (click)="openAdd()">
           {{ 'transactions.addSpending' | t }}
         </button>
@@ -61,9 +63,13 @@
             {{ 'transactions.addSpending' | t }}
           </button>
           @if (usesBanks()) {
-            <a class="btn btn-secondary pill" routerLink="/bank-connections">{{ 'transactions.linkBank' | t }}</a>
+            <a class="btn btn-secondary pill" routerLink="/bank-connections">{{
+              'transactions.linkBank' | t
+            }}</a>
           }
-          <a class="btn btn-secondary pill" routerLink="/import">{{ 'transactions.importFile' | t }}</a>
+          <a class="btn btn-secondary pill" routerLink="/import">{{
+            'transactions.importFile' | t
+          }}</a>
         </div>
       }
     </section>
@@ -76,7 +82,11 @@
       </div>
     }
 
-    <form class="filters" [attr.aria-label]="'transactions.filtersLabel' | t" (submit)="$event.preventDefault()">
+    <form
+      class="filters"
+      [attr.aria-label]="'transactions.filtersLabel' | t"
+      (submit)="$event.preventDefault()"
+    >
       <label class="visually-hidden" for="filter-search">{{ 'transactions.search' | t }}</label>
       <input
         id="filter-search"
@@ -113,7 +123,9 @@
         >
           <option value="">{{ 'transactions.allAccounts' | t }}</option>
           @for (account of accounts(); track account.id) {
-            <option [value]="account.id" [selected]="account.id === filterAccountId()">{{ account.name }}</option>
+            <option [value]="account.id" [selected]="account.id === filterAccountId()">
+              {{ account.name }}
+            </option>
           }
         </select>
         <label class="visually-hidden" for="filter-month">{{ 'transactions.from' | t }}</label>
@@ -125,7 +137,10 @@
           (change)="setMonth($any($event.target).value)"
         />
         <details class="filter-more">
-          <summary class="filter-chip" [class.is-on]="filterCategoryId() !== '' || filterTagId() !== '' || customDates()">
+          <summary
+            class="filter-chip"
+            [class.is-on]="filterCategoryId() !== '' || filterTagId() !== '' || customDates()"
+          >
             {{ 'transactions.filter.more' | t }}
           </summary>
           <div class="filter-more-body">
@@ -141,7 +156,10 @@
                 @for (category of pickableCategories(); track category.id) {
                   <option [value]="category.id">
                     @if (category.parentName) {
-                      {{ 'transactions.categoryPath' | t: { parent: category.parentName, name: category.name } }}
+                      {{
+                        'transactions.categoryPath'
+                          | t: { parent: category.parentName, name: category.name }
+                      }}
                     } @else {
                       {{ category.name }}
                     }
@@ -161,18 +179,32 @@
                   <option value="">{{ 'transactions.allTags' | t }}</option>
                   @for (tag of tags(); track tag.id) {
                     <!-- [selected] as well: the tags can arrive after the select first renders. -->
-                    <option [value]="tag.id" [selected]="tag.id === filterTagId()">{{ tag.name }}</option>
+                    <option [value]="tag.id" [selected]="tag.id === filterTagId()">
+                      {{ tag.name }}
+                    </option>
                   }
                 </select>
               </div>
             }
             <div class="field">
               <label for="filter-from">{{ 'transactions.from' | t }}</label>
-              <input id="filter-from" class="input" type="date" [value]="filterFrom()" (change)="setFrom($any($event.target).value)" />
+              <input
+                id="filter-from"
+                class="input"
+                type="date"
+                [value]="filterFrom()"
+                (change)="setFrom($any($event.target).value)"
+              />
             </div>
             <div class="field">
               <label for="filter-to">{{ 'transactions.to' | t }}</label>
-              <input id="filter-to" class="input" type="date" [value]="filterTo()" (change)="setTo($any($event.target).value)" />
+              <input
+                id="filter-to"
+                class="input"
+                type="date"
+                [value]="filterTo()"
+                (change)="setTo($any($event.target).value)"
+              />
             </div>
           </div>
         </details>
@@ -184,17 +216,24 @@
       </div>
     </form>
 
-    @if (uncategorisedCount() > 0 && !filterUncategorised()) {
-      <button type="button" class="owl-note" (click)="toggleUncategorised()">
-        <span>
-          <strong>{{
-            uncategorisedCount() === 1
-              ? ('transactions.owl.titleOne' | t)
-              : ('transactions.owl.title' | t: { count: uncategorisedCount() })
-          }}</strong>
-          <span class="owl-note-body">{{ 'transactions.owl.body' | t }}</span>
-        </span>
-      </button>
+    @if (canWrite() && uncategorisedCount() > 0 && !filterUncategorised()) {
+      <app-owl-note
+        tone="brand"
+        [title]="
+          uncategorisedCount() === 1
+            ? ('transactions.owl.titleOne' | t)
+            : ('transactions.owl.title' | t: { count: uncategorisedCount() })
+        "
+        [text]="'transactions.owl.body' | t"
+      >
+        <button
+          type="button"
+          class="btn btn-secondary btn-small owl-note"
+          (click)="toggleUncategorised()"
+        >
+          {{ 'transactions.owl.show' | t }}
+        </button>
+      </app-owl-note>
     }
 
     <div class="ledger-layout" [class.has-panel]="selected() !== null">
@@ -231,11 +270,18 @@
             }
           }
           @if (hasMore()) {
-            <button type="button" class="btn btn-secondary pill" [disabled]="loadingMore()" (click)="showMore()">
+            <button
+              type="button"
+              class="btn btn-secondary pill"
+              [disabled]="loadingMore()"
+              (click)="showMore()"
+            >
               {{ 'transactions.showMore' | t }}
             </button>
           } @else if (filterMonth() !== '') {
-            <p class="ledger-end">{{ 'transactions.endSince' | t: { date: (filterFrom() | dateOnly) } }}</p>
+            <p class="ledger-end">
+              {{ 'transactions.endSince' | t: { date: (filterFrom() | dateOnly) } }}
+            </p>
             <button type="button" class="btn btn-secondary pill" (click)="showEarlierMonth()">
               {{ 'transactions.showMonth' | t: { month: earlierMonthName() } }}
             </button>
@@ -244,7 +290,7 @@
       </div>
 
       @if (selected(); as row) {
-        <div class="panel-slot">
+        <app-sheet [label]="panelLabel(row)" (closed)="closePanel()">
           <app-detail-panel
             [transaction]="row"
             [partner]="selectedPartner()"
@@ -255,7 +301,6 @@
             [candidates]="planCandidates()"
             [busy]="busyId() === row.id"
             [matching]="planTarget() !== null"
-            (closed)="closePanel()"
             (back)="backFromMatch()"
             (editRequested)="openEdit($event)"
             (categoriseRequested)="openEdit($event)"
@@ -281,7 +326,7 @@
               />
             }
           </app-detail-panel>
-        </div>
+        </app-sheet>
       }
     </div>
   }

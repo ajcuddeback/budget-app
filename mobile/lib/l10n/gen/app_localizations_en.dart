@@ -14946,6 +14946,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transactions_owl_body => 'Pick one. Budget Owl can remember the shop for next time.';
 
   @override
+  String get transactions_owl_show => 'Show them';
+
+  @override
   String transactions_owl_title(String count) {
     return '$count transactions need a category';
   }

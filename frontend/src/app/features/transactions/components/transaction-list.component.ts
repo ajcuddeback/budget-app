@@ -1,3 +1,6 @@
+import { AvatarComponent } from '../../../shared/components/avatar.component';
+import { ChipComponent } from '../../../shared/components/chip.component';
+import { IconName } from '../../../shared/components/icons.generated';
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { MoneyPipe } from '../../../core/i18n/format.pipes';
 import { I18nService } from '../../../core/i18n/i18n.service';
@@ -29,7 +32,7 @@ import { Transaction, tagsOf } from '../data/transaction.models';
  */
 @Component({
   selector: 'app-transaction-list',
-  imports: [TranslatePipe, MoneyPipe],
+  imports: [TranslatePipe, MoneyPipe, AvatarComponent, ChipComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './transaction-list.component.html',
   styleUrl: './transaction-list.component.css',
@@ -140,7 +143,11 @@ export class TransactionListComponent {
     ].join(', ');
   }
 
-  protected chipClass(chip: RowChip): string {
-    return `tl-chip tone-${chip.tone}`;
+  /** A transfer leg draws `repeat`, a correction a pencil; anything else its category or initials. */
+  protected avatarIcon(row: Transaction): IconName | null {
+    if (row.transfer) {
+      return 'repeat';
+    }
+    return row.balanceCorrection === true ? 'pencil' : null;
   }
 }

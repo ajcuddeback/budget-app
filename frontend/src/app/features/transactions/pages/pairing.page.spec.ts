@@ -22,6 +22,7 @@ import { TransactionsService } from '../data/transactions.service';
 import { Transfer } from '../data/transfer.models';
 import { TransfersService } from '../data/transfers.service';
 import { TransactionsPage } from './transactions.page';
+import { stubDialogs } from '../../../testing/dialog-stub';
 
 const CURRENT: Account = {
   id: 'a1',
@@ -128,6 +129,8 @@ const ledger = (transactions: readonly Transaction[]): Ledger => ({
 });
 
 describe('TransactionsPage — pairing two rows into a transfer', () => {
+  stubDialogs();
+
   const service = {
     list: vi.fn(),
     get: vi.fn(),
@@ -207,7 +210,7 @@ describe('TransactionsPage — pairing two rows into a transfer', () => {
     }
     row.click();
     await settle(fixture);
-    const panel = root(fixture).querySelector<HTMLElement>('[role="complementary"]');
+    const panel = root(fixture).querySelector<HTMLElement>('app-detail-panel');
     if (!panel) {
       throw new Error(`the panel did not open on ${payee}`);
     }

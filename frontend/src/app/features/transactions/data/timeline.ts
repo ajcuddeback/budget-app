@@ -56,7 +56,9 @@ export function signalsFrom(
     sameOne,
     pairQuestions: new Set((pairs?.questions ?? []).map((question) => question.row.transactionId)),
     waiting: new Set(
-      (pairs?.waiting ?? []).filter((one) => one.state === 'WAITING').map((one) => one.row.transactionId),
+      (pairs?.waiting ?? [])
+        .filter((one) => one.state === 'WAITING')
+        .map((one) => one.row.transactionId),
     ),
     matched: new Set([
       ...(inbox?.marked ?? []).map((mark) => mark.transactionId),

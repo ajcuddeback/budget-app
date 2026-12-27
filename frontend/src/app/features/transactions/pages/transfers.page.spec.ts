@@ -25,6 +25,7 @@ import { TransactionsService } from '../data/transactions.service';
 import { Transfer } from '../data/transfer.models';
 import { TransfersService } from '../data/transfers.service';
 import { TransactionsPage } from './transactions.page';
+import { stubDialogs } from '../../../testing/dialog-stub';
 
 const CURRENT: Account = {
   id: 'a1',
@@ -160,6 +161,8 @@ const ledger = (transactions: readonly Transaction[], overrides: Partial<Ledger>
 });
 
 describe('TransactionsPage — transfers', () => {
+  stubDialogs();
+
   let auth: FakeAuth;
   const service = {
     list: vi.fn(),
@@ -254,6 +257,15 @@ describe('TransactionsPage — transfers', () => {
     );
   }
 
+  /** The open form or confirmation: any dialog but the shared sheet the panel sits in. */
+  function formDialog(fixture: ComponentFixture<TransactionsPage>): HTMLElement | null {
+    return (
+      Array.from(root(fixture).querySelectorAll<HTMLElement>('dialog')).find(
+        (dialog) => dialog.closest('app-sheet') === null,
+      ) ?? null
+    );
+  }
+
   /** Opens the detail panel on a row by the start of its accessible name. */
   async function openRow(
     fixture: ComponentFixture<TransactionsPage>,
@@ -265,7 +277,7 @@ describe('TransactionsPage — transfers', () => {
     }
     row.click();
     await settle(fixture);
-    const panel = root(fixture).querySelector<HTMLElement>('[role="complementary"]');
+    const panel = root(fixture).querySelector<HTMLElement>('app-detail-panel');
     if (!panel) {
       throw new Error(`the panel did not open on ${name}`);
     }
@@ -513,7 +525,7 @@ describe('TransactionsPage — transfers', () => {
     const fixture = await render();
 
     await openSheet(fixture);
-    const dialog = root(fixture).querySelector<HTMLElement>('dialog')!;
+    const dialog = formDialog(fixture)!;
 
     // A transfer is not spending, and the API refuses a category rather than ignoring one.
     expect(dialog.textContent).not.toContain('Groceries');
@@ -587,7 +599,7 @@ describe('TransactionsPage — transfers', () => {
     buttonNamed(await openRow(fixture, 'Moved to'), /^\s*Edit\s*$/).click();
     await settle(fixture);
 
-    const dialog = root(fixture).querySelector<HTMLElement>('dialog')!;
+    const dialog = formDialog(fixture)!;
     expect(dialog.querySelector('#transfer-from')).toBeNull();
     expect(dialog.querySelector('#transfer-to')).toBeNull();
     // Named, so it is clear which transfer this is, and the way out is written down rather than
@@ -608,7 +620,7 @@ describe('TransactionsPage — transfers', () => {
     buttonNamed(await openRow(fixture, 'Moved to'), /^\s*Edit\s*$/).click();
     await settle(fixture);
 
-    const dialog = root(fixture).querySelector<HTMLElement>('dialog')!;
+    const dialog = formDialog(fixture)!;
     expect(dialog.textContent).toContain('1.162');
     // Never "the rate you got": the bank's rate had its fee inside it (ADR-0022).
     expect(dialog.textContent).toContain("Not your bank's rate");
@@ -643,10 +655,10 @@ describe('TransactionsPage — transfers', () => {
     buttonNamed(await openRow(fixture, 'Moved to'), /^\s*Delete\s*$/).click();
     await settle(fixture);
 
-    const confirmation = root(fixture).querySelector('dialog');
+    const confirmation = formDialog(fixture);
     expect(confirmation?.textContent).toContain('Both halves go');
 
-    root(fixture).querySelector<HTMLButtonElement>('dialog .btn-danger')!.click();
+    formDialog(fixture)!.querySelector<HTMLButtonElement>('.btn-danger')!.click();
     await settle(fixture);
 
     expect(transfers.remove).toHaveBeenCalledWith('g1');
@@ -662,7 +674,7 @@ describe('TransactionsPage — transfers', () => {
 
     buttonNamed(await openRow(fixture, 'Moved to'), /^\s*Delete\s*$/).click();
     await settle(fixture);
-    root(fixture).querySelector<HTMLButtonElement>('dialog .btn-danger')!.click();
+    formDialog(fixture)!.querySelector<HTMLButtonElement>('.btn-danger')!.click();
     await settle(fixture);
 
     // Two balances moved, not one, so the account list this page shows names from is re-read.
@@ -740,7 +752,7 @@ describe('TransactionsPage — transfers', () => {
 
     // A patch would bump the pair's version for nothing, and make somebody else's edit stale.
     expect(transfers.update).not.toHaveBeenCalled();
-    expect(root(fixture).querySelector('dialog')).toBeNull();
+    expect(formDialog(fixture)).toBeNull();
   });
 
   // --------------------------------------------------------------------------------- roles

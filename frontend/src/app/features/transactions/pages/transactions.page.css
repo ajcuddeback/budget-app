@@ -87,25 +87,6 @@
   box-shadow: var(--shadow-3);
 }
 
-.owl-note {
-  display: flex;
-  gap: var(--space-3);
-  align-items: center;
-  padding: var(--space-4);
-  border: 0;
-  border-radius: var(--radius-lg);
-  background: var(--brand-softer);
-  color: var(--ink);
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-}
-
-.owl-note-body {
-  display: block;
-  color: var(--ink-2);
-}
-
 .ledger-layout {
   display: grid;
   gap: var(--space-5);
@@ -135,35 +116,11 @@
   font-weight: var(--weight-bold);
 }
 
-/* Below 64 rem the panel rises from the bottom as a sheet. */
-.panel-slot {
-  position: fixed;
-  z-index: 10;
-  inset-inline: 0;
-  inset-block-end: 0;
-  max-block-size: 92vh;
-  overflow-y: auto;
-  border-start-start-radius: var(--radius-xl);
-  border-start-end-radius: var(--radius-xl);
-  box-shadow: var(--shadow-3);
-}
-
-.panel-slot > app-detail-panel {
-  border-radius: inherit;
-}
-
+/* From 64 rem the sheet is a side panel in the page's flow, beside the timeline. */
 @media (min-width: 64rem) {
   .ledger-layout.has-panel {
     grid-template-columns: minmax(0, 1fr) var(--panel-w);
-  }
-
-  .panel-slot {
-    position: sticky;
-    inset-block-start: var(--space-5);
-    inset-inline: auto;
-    max-block-size: calc(100vh - 2 * var(--space-5));
-    border-radius: var(--radius-xl);
-    overflow: hidden auto;
+    align-items: start;
   }
 }
 

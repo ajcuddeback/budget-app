@@ -118,7 +118,6 @@ const CANDIDATES: PlanCandidates = {
 };
 
 type Output =
-  | 'closed'
   | 'back'
   | 'editRequested'
   | 'categoriseRequested'
@@ -132,7 +131,6 @@ type Output =
   | 'transferDeleteRequested';
 
 const OUTPUTS: readonly Output[] = [
-  'closed',
   'back',
   'editRequested',
   'categoriseRequested',
@@ -204,14 +202,6 @@ async function render(
 }
 
 describe('DetailPanelComponent: an ordinary row', () => {
-  it('is a labelled complementary region that takes focus when it opens', async () => {
-    const { root } = await render(SHOP);
-
-    expect(root.getAttribute('role')).toBe('complementary');
-    expect(root.getAttribute('aria-label')).toBe('Transaction details');
-    expect(document.activeElement).toBe(root);
-  });
-
   it('heads the panel with the payee, the signed amount, the day and the account with its last four', async () => {
     const { root } = await render(SHOP);
 
@@ -220,11 +210,10 @@ describe('DetailPanelComponent: an ordinary row', () => {
     expect(root.textContent).toContain('Wednesday 11 Nov · Current •4412');
   });
 
-  it('offers rows 3 to 6 and the transfer pairing, and nothing else but Close', async () => {
+  it('offers rows 3 to 6 and the transfer pairing, and nothing else', async () => {
     const { buttonNames } = await render(SHOP);
 
     expect(buttonNames()).toEqual([
-      'Close details',
       'What was it?',
       'Put in an envelope',
       'Match to a bill or debt',
@@ -333,17 +322,6 @@ describe('DetailPanelComponent: an ordinary row', () => {
     expect(buttonNames()).not.toContain('This is a transfer…');
     expect(buttonNames().some((name) => name.includes('Put in an envelope'))).toBe(false);
   });
-
-  it('reports Close, and Escape, as closed', async () => {
-    const { fixture, root, emitted } = await render(SHOP);
-
-    root.querySelector<HTMLButtonElement>('button[aria-label="Close details"]')!.click();
-    await settle(fixture);
-    root.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
-    await settle(fixture);
-
-    expect(emitted.map((one) => one.output)).toEqual(['closed', 'closed']);
-  });
 });
 
 describe('DetailPanelComponent: where the row came from', () => {
@@ -393,7 +371,7 @@ describe('DetailPanelComponent: a transfer leg and a balance correction', () => 
     const { buttonNames, root } = await render(LEG);
 
     expect(root.textContent).toContain('Money moved between your own accounts.');
-    expect(buttonNames()).toEqual(['Close details', 'Edit', 'Split into two rows', 'Delete']);
+    expect(buttonNames()).toEqual(['Edit', 'Split into two rows', 'Delete']);
   });
 
   it.each([
@@ -411,7 +389,7 @@ describe('DetailPanelComponent: a transfer leg and a balance correction', () => 
   it('offers nothing on a leg that arrives without its pair named, and says why', async () => {
     const { buttonNames, root } = await render({ ...LEG, transferGroupId: null });
 
-    expect(buttonNames()).toEqual(['Close details']);
+    expect(buttonNames()).toEqual([]);
     expect(root.textContent).toContain('Both halves of a transfer change together');
   });
 
@@ -428,7 +406,7 @@ describe('DetailPanelComponent: a transfer leg and a balance correction', () => 
     const { buttonNames, root } = await render(CORRECTION);
 
     expect(root.textContent).toContain('Made the balance match the bank. Not income or spending.');
-    expect(buttonNames()).toEqual(['Close details', 'Edit', 'Delete']);
+    expect(buttonNames()).toEqual(['Edit', 'Delete']);
   });
 
   it.each([
@@ -444,13 +422,13 @@ describe('DetailPanelComponent: a transfer leg and a balance correction', () => 
 });
 
 describe('DetailPanelComponent: a viewer', () => {
-  it('sees the facts of every row as text, and no button but Close', async () => {
+  it('sees the facts of every row as text, and no button', async () => {
     const { buttonNames, root } = await render(
       { ...SHOP, status: 'PENDING' },
       { canWrite: false, envelopes: [FOOD], candidates: CANDIDATES },
     );
 
-    expect(buttonNames()).toEqual(['Close details']);
+    expect(buttonNames()).toEqual([]);
     expect(root.textContent).toContain('What was it?');
     expect(root.textContent).toContain('Groceries');
     expect(root.textContent).toContain('Food has £116.70 left');
@@ -460,11 +438,11 @@ describe('DetailPanelComponent: a viewer', () => {
 
   it('gets no button on a transfer leg or a correction either', async () => {
     const leg = await render(LEG, { canWrite: false });
-    expect(leg.buttonNames()).toEqual(['Close details']);
+    expect(leg.buttonNames()).toEqual([]);
 
     TestBed.resetTestingModule();
     const correction = await render(CORRECTION, { canWrite: false });
-    expect(correction.buttonNames()).toEqual(['Close details']);
+    expect(correction.buttonNames()).toEqual([]);
   });
 });
 
