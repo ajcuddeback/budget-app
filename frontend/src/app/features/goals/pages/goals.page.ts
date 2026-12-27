@@ -1,30 +1,51 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { ApiError, asApiError } from '../../../core/api-error';
 import { AuthService } from '../../../core/auth.service';
+import { MoneyPipe } from '../../../core/i18n/format.pipes';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
+import { LastAccountService } from '../../../core/last-account.service';
+import { amountFraction, compareAmounts } from '../../../core/money';
+import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog.component';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
-import { GoalProgressComponent } from '../../../shared/components/goal-progress.component';
 import { NoHouseholdComponent } from '../../../shared/components/no-household.component';
 import { Account } from '../../accounts/data/account.models';
 import { AccountsService } from '../../accounts/data/accounts.service';
+import { ContributionDialogComponent } from '../components/contribution-dialog.component';
 import { GoalDialogComponent } from '../components/goal-dialog.component';
+import { GoalChip, goalChip, goalLines, goalMeta } from '../data/goal-card';
 import { Goal, isPreviewAnswer } from '../data/goal.models';
 import {
+  ContributionFormValue,
+  Direction,
   GoalFormValue,
   Said,
+  buildContribution,
   buildCreateGoal,
   buildDraftPreview,
   projectionSaid,
 } from '../data/goal-patch';
 import { GoalsService } from '../data/goals.service';
 
-/** One goal on the list, with its projection already in words. */
+/** One goal card, its words already chosen. */
 interface GoalRow {
   readonly goal: Goal;
-  readonly said: readonly Said[];
+  readonly meta: Said;
+  readonly chip: GoalChip | null;
+  readonly lines: readonly Said[];
+  /** The bar's fill, 0 to 100. The one place an amount becomes a number: a ratio, aria-hidden. */
+  readonly filled: number;
+  /** Saved is below zero after a large withdrawal: drawn in the negative role. */
+  readonly negative: boolean;
+}
+
+/** A contribution being entered from a card. */
+interface Contributing {
+  readonly goal: Goal;
+  readonly direction: Direction;
 }
 
 /** Goals in one currency. There is only one group unless the household saves in several. */
@@ -34,27 +55,30 @@ interface CurrencyGroup {
 }
 
 /**
- * `/goals` — what the household is saving for, and when each gets there.
+ * `/goals` — what the household is saving for, as a grid of cards (*Redesign (A)*).
  *
  * - **Grouped by currency only when there is more than one**, the accounts rule, and **never
- *   totalled across goals**: there is no "total saved" figure, because a sum of savings goals is a
- *   number with nothing to act on.
- * - **Each row is the home card's goal row** plus its projection in words. Every reason code has a
- *   sentence and none is a blank.
+ *   totalled across goals**: a sum of savings goals is a number with nothing to act on.
+ * - **Each card says one fact a line**, from the server's figures. The chip compares two months;
+ *   the client never subtracts two amounts. The full projection sentence is on the goal's page.
+ * - **Set money aside and Take some out** open the goal page's own dialog and send the same body
+ *   (CLAUDE.md #13: a set-aside from an account records the transfer).
  * - **The empty state says what a goal is for**, and never draws a $0 of $0 bar.
- * - **Archived goals sit behind a toggle**, muted, in their own section — and the page says they
- *   are no longer part of this month's plan.
+ * - **Finished (archived) goals sit behind a toggle**, in their own section.
  * - **A `VIEWER` sees every figure and no control.**
  */
 @Component({
   selector: 'app-goals-page',
   imports: [
+    NgTemplateOutlet,
     RouterLink,
     TranslatePipe,
     ErrorAlertComponent,
     NoHouseholdComponent,
-    GoalProgressComponent,
+    MoneyPipe,
     GoalDialogComponent,
+    ContributionDialogComponent,
+    ConfirmDialogComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './goals.page.html',
@@ -65,6 +89,7 @@ export class GoalsPage {
   private readonly accountsService = inject(AccountsService);
   private readonly auth = inject(AuthService);
   private readonly i18n = inject(I18nService);
+  private readonly lastAccount = inject(LastAccountService);
 
   protected readonly loading = signal(true);
   protected readonly loadError = signal<ApiError | null>(null);
@@ -80,6 +105,10 @@ export class GoalsPage {
   protected readonly previewSaid = signal<readonly Said[]>([]);
   protected readonly previewUnavailable = signal(false);
   protected readonly notice = signal<Said | null>(null);
+  protected readonly contributing = signal<Contributing | null>(null);
+  protected readonly markingDone = signal<Goal | null>(null);
+  /** A failed *Mark as done*: the confirmation closes and the page says why. */
+  protected readonly actionError = signal<ApiError | null>(null);
 
   /** Which preview answer is current. A slow answer to an older question is dropped. */
   private previewRequest = 0;
@@ -100,6 +129,27 @@ export class GoalsPage {
   );
 
   protected readonly empty = computed(() => this.active().length === 0);
+
+  /** Today as `YYYY-MM-DD`, in the viewer's own calendar — a date is a calendar question. */
+  protected readonly today = computed(() => {
+    const now = new Date();
+    return `${now.getFullYear()}-${`${now.getMonth() + 1}`.padStart(2, '0')}-${`${now.getDate()}`.padStart(2, '0')}`;
+  });
+
+  /** What "From" may name for the goal being contributed to: open accounts in its currency. */
+  protected readonly fromAccounts = computed(() => {
+    const currency = this.contributing()?.goal.currency;
+    return this.accounts().filter((account) => !account.archived && account.currency === currency);
+  });
+
+  protected readonly lastFrom = computed(() =>
+    this.lastAccount.pick('goal-contribution', this.fromAccounts()),
+  );
+
+  protected readonly keptIn = computed(() => {
+    const goal = this.contributing()?.goal;
+    return goal?.accountId ? (this.accountById(goal.accountId) ?? null) : null;
+  });
 
   /**
    * The active goals, grouped by currency in the server's own order within each group. One group
@@ -146,6 +196,68 @@ export class GoalsPage {
     ]);
     this.goals.set(goals.content);
     this.accounts.set(accounts.content);
+  }
+
+  protected openContribute(goal: Goal, direction: Direction): void {
+    this.resetDialog();
+    this.contributing.set({ goal, direction });
+  }
+
+  protected async submitContribution(form: ContributionFormValue): Promise<void> {
+    const contributing = this.contributing();
+    if (contributing === null) {
+      return;
+    }
+    const { goal, direction } = contributing;
+    await this.write(
+      () =>
+        firstValueFrom(this.goalsService.contribute(goal.id, buildContribution(form, direction))),
+      { key: direction === 'in' ? 'goals.contribute.recordedIn' : 'goals.contribute.recordedOut' },
+    );
+    if (direction === 'in' && goal.accountId) {
+      this.lastAccount.remember('goal-contribution', form.fromAccountId);
+    }
+  }
+
+  protected askMarkDone(goal: Goal): void {
+    this.resetDialog();
+    this.markingDone.set(goal);
+  }
+
+  /** *Mark as done* is archiving: the goal keeps its history and joins the finished goals. */
+  protected async markDone(): Promise<void> {
+    const goal = this.markingDone();
+    if (goal === null) {
+      return;
+    }
+    this.dialogBusy.set(true);
+    try {
+      await firstValueFrom(this.goalsService.archive(goal.id));
+      this.resetDialog();
+      this.notice.set({ key: 'goals.done.done' });
+      await this.read();
+    } catch (thrown) {
+      this.resetDialog();
+      this.actionError.set(asApiError(thrown));
+    } finally {
+      this.dialogBusy.set(false);
+    }
+  }
+
+  /** One write from a dialog: busy while in flight, the error kept in the dialog, then re-read. */
+  private async write(send: () => Promise<unknown>, done: Said): Promise<void> {
+    this.dialogBusy.set(true);
+    this.dialogError.set(null);
+    try {
+      await send();
+      this.resetDialog();
+      this.notice.set(done);
+      await this.read();
+    } catch (thrown) {
+      this.dialogError.set(asApiError(thrown));
+    } finally {
+      this.dialogBusy.set(false);
+    }
   }
 
   protected toggleArchived(): void {
@@ -224,7 +336,10 @@ export class GoalsPage {
   }
 
   private resetDialog(): void {
+    this.actionError.set(null);
     this.adding.set(false);
+    this.contributing.set(null);
+    this.markingDone.set(null);
     this.dialogBusy.set(false);
     this.dialogError.set(null);
     // A preview belongs to the dialog that asked for it.
@@ -238,7 +353,20 @@ export class GoalsPage {
     month: (period: string) => this.i18n.formatMonth(period),
   };
 
+  private accountById(id: string): Account | undefined {
+    return this.accounts().find((account) => account.id === id);
+  }
+
   private row(goal: Goal): GoalRow {
-    return { goal, said: projectionSaid(goal, this.formatters, 'may-change') };
+    const account = goal.accountId === null ? undefined : this.accountById(goal.accountId);
+    const fraction = amountFraction(goal.saved, goal.targetAmount) ?? 0;
+    return {
+      goal,
+      meta: goalMeta(goal, account?.name ?? null, this.formatters),
+      chip: goalChip(goal),
+      lines: goalLines(goal, this.formatters),
+      filled: Math.min(Math.max(fraction, 0), 1) * 100,
+      negative: compareAmounts(goal.saved, '0') === -1,
+    };
   }
 }

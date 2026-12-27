@@ -273,7 +273,7 @@ void main() {
       tester,
       find.byWidgetPredicate((w) => w is Semantics && w.properties.label == 'Open Emergency fund'),
     );
-    await p.tap('Take money out');
+    await p.tap('Take some out');
     await tester.enterText(find.widgetWithText(TextFormField, 'Amount'), '50');
     await tester.pump();
     await choose(tester, find.byType(DropdownButtonFormField<String>).last, 'Everyday Checking');
