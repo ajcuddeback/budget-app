@@ -2,11 +2,14 @@ package com.budgetowl.logs.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /** Every pattern of docs/features/logs.md rule 6, and the ordinary lines that must survive. */
@@ -214,7 +217,7 @@ class LogRedactorTest {
     void the_lines_budget_owl_writes_itself_survive_the_new_rules() {
         String[] lines = {
             "request refused code=not-found correlationId=0f9c2d1e-aaaa-bbbb-cccc-111122223333",
-            "log level changed byUserId=0f9c2d1e-aaaa-bbbb-cccc-111122223333 area=DEBT level=WARN"
+            "log level changed byUserId=0f9c2d1e-aaaa-bbbb-cccc-111122223333 area=DEBT level=DEBUG"
                     + " expiresAt=null",
             "bank sync link done runId=0f9c2d1e-aaaa-bbbb-cccc-111122223333 fetched=12 written=10"
                     + " skipped=2 held=0 rejected=0",
@@ -274,5 +277,139 @@ class LogRedactorTest {
         assertThat(LogRedactor.cap(null, 4)).isNull();
         // An emoji is two chars; the cut falls inside it and moves back.
         assertThat(LogRedactor.cap("ab\uD83D\uDE00cd", 4)).isEqualTo("ab…");
+    }
+
+    // ------------------------------------------------- the security review's holes (ADR-0090)
+
+    /** Each line, and the part of it that must not survive. */
+    static Stream<Arguments> reviewedLeaks() {
+        return Stream.of(
+                Arguments.of(
+                        "Field error in object 'registerRequest' on field 'password':"
+                                + " rejected value [correct horse battery staple]",
+                        "horse"),
+                Arguments.of(
+                        "Field error in object 'req' on field 'lastFour': rejected value [9876]",
+                        "9876"),
+                Arguments.of("IBAN DE89370400440532013000", "DE89370400440532013000"),
+                Arguments.of("IBAN DE89 3704 0044 0532 0130 00", "3704 0044"),
+                Arguments.of("acct 123456789012 routing 021000021", "123456789012"),
+                Arguments.of("acct 123456789012 routing 021000021", "021000021"),
+                Arguments.of("pass=hunter2", "hunter2"),
+                Arguments.of("db_pass: hunter2", "hunter2"),
+                Arguments.of("pwd=hunter2", "hunter2"),
+                Arguments.of("newPwd='hunter2'", "hunter2"),
+                Arguments.of("mobile token bo_mt_3f9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c", "3f9a8b7c"),
+                Arguments.of("token bo_0123456789abcdef", "0123456789abcdef"),
+                Arguments.of("binding parameter (1:VARCHAR) <- [hunter2hunter2]", "hunter2"),
+                Arguments.of("binding parameter [1] as [VARCHAR] - [hunter2hunter2]", "hunter2"),
+                Arguments.of("rejected value [a]b] with a bracket", "a]b"),
+                // The reviewer's other probes that a rule can catch.
+                Arguments.of("header cookie -> BUDGETOWL_SESSION=YmFkYmFkYmFk", "YmFkYmFkYmFk"),
+                Arguments.of("BUDGETOWL_SESSION=8f1c2a3b-4d5e-6f70-8192-a3b4c5d6e7f8", "8f1c2a3b"),
+                Arguments.of(
+                        "remember-me=YWRhQGV4YW1wbGUuY29tOjE3MDAwMDAwMDA6U0hBMjU2OmFiY2RlZg",
+                        "YWRhQGV4"),
+                Arguments.of(
+                        "access url https://user123:pass%20with space@bridge.simplefin.org/x",
+                        "pass%20with"),
+                Arguments.of("Invalid header value Basic%20dXNlcjpwYXNzd29yZA%3D%3D", "dXNlcjpw"),
+                Arguments.of("card 4111 1111 1111 1111 declined", "1111 1111"),
+                Arguments.of("card 4111-1111-1111-1111 declined", "1111-1111"),
+                Arguments.of(
+                        "insert into users (email, password_hash) values ('ada@example.com',"
+                                + " '$2a$12$abcdefghijABCDEFGHIJ0123456789abcdefghijABCDEFGHIJ012')",
+                        "abcdefghijABCDEFGHIJ"));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("reviewedLeaks")
+    void each_hole_the_review_found_is_closed(String line, String secret) {
+        String redacted = LogRedactor.redact(line);
+
+        assertThat(redacted).contains(LogRedactor.REDACTED).doesNotContain(secret);
+    }
+
+    @Test
+    void a_rejected_value_and_a_bound_parameter_keep_the_words_around_them() {
+        assertThat(LogRedactor.redact("rejected value [ada]; codes [x.email]"))
+                .isEqualTo("rejected value [redacted]; codes [x.email]");
+        assertThat(LogRedactor.redact("on field 'email': rejected value [ada]; codes [x.email]"))
+                .isEqualTo("on field 'email': [redacted]; codes [x.email]");
+        assertThat(LogRedactor.redact("binding parameter (1:VARCHAR) <- [hunter2hunter2]"))
+                .isEqualTo("binding parameter (1:VARCHAR) <- [redacted]");
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+            strings = {
+                "runId=00000000-0000-0000-0000-0000000000a1 rows=12 written=3",
+                "householdId=12345678-1234-1234-1234-123456789012 count=1234567",
+                "request refused code=not-found correlationId=0f9c2d1e4b5a6978a1b2c3d4e5f60718",
+                "at com.budgetowl.logs.web.LogController.export(LogController.java:1234)",
+                "took 1234567ns at 2026-12-27T09:00:00.123456789Z on port 8080",
+                "http://localhost:8080/api started on thread http-nio-8080-exec-12",
+                "jdbc:postgresql://db:5432/budgetowl ready",
+                "compass bypass passed=12 spin=3",
+            })
+    void ordinary_ids_counts_and_short_numbers_survive(String line) {
+        assertThat(LogRedactor.redact(line)).isEqualTo(line);
+    }
+
+    /**
+     * The reviewer measured 50 to 120 ms on 8,000 characters of {@code a.a.a.…}. Every hostile
+     * shape here is one line of about 8,000 characters (the most a pattern ever sees), and each
+     * must redact in under 20 ms once warm: the best of several runs, so a busy machine's pause is
+     * not counted against the redactor.
+     */
+    @ParameterizedTest(name = "{0}")
+    @CsvSource(
+            delimiter = '|',
+            value = {
+                "a.a.a.|a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.|190",
+                "tokens|token=x|1100",
+                "token spaces|'token= '|1100",
+                "names|'aname=b '|1000",
+                "words|'a '|4000",
+                "dots|.|7990",
+                "dashes|-|7990",
+                "letters|a|7990",
+                "ab1|ab1|2660",
+                "a@|a@|3990",
+                "schemes|a://|1990",
+                "jwts|eyJaaaa.|990",
+                "dollars|$1,|2600",
+                "digits|1,|3990",
+                "colons|a:|4000",
+                "quoted keys|\"a\":|2000",
+                "rejected|rejected value [|500",
+                "arrows|<- [|2000",
+                "ibans|'AB12 '|1600",
+                "cards|'1234 '|1600",
+                "basic|'Basic '|1300",
+                "key details|Key (|1600",
+                "user-info|https://a:b|700",
+            })
+    void eight_thousand_hostile_characters_redact_in_under_20_ms(
+            String shape, String piece, int times) {
+        String hostile = piece.repeat(times);
+        for (int warm = 0; warm < 20; warm++) {
+            LogRedactor.redact(hostile);
+        }
+        long best = Long.MAX_VALUE;
+        for (int run = 0; run < 7; run++) {
+            long started = System.nanoTime();
+            LogRedactor.redact(hostile);
+            best = Math.min(best, System.nanoTime() - started);
+        }
+
+        assertThat(hostile.length()).isBetween(7_000, LogRedactor.MAXIMUM_INPUT + 200);
+        assertThat(best / 1_000_000.0).as(shape).isLessThan(20.0);
+    }
+
+    @Test
+    void a_long_word_before_a_separator_is_still_read_by_its_end() {
+        assertThat(LogRedactor.redact("x".repeat(200) + "password=hunter2"))
+                .doesNotContain("hunter2");
     }
 }

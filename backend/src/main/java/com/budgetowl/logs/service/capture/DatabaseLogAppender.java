@@ -3,7 +3,9 @@ package com.budgetowl.logs.service.capture;
 import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.UnsynchronizedAppenderBase;
+import com.budgetowl.common.AuditLog;
 import com.budgetowl.logs.domain.CorrelationIds;
+import com.budgetowl.logs.domain.LevelScope;
 import com.budgetowl.logs.domain.LogArea;
 import com.budgetowl.logs.domain.LogRedactor;
 import com.budgetowl.logs.domain.LogRow;
@@ -33,8 +35,13 @@ import org.slf4j.LoggerFactory;
  * <p><b>No recursion.</b> The writer's own events (the JDBC driver's, the pool's, this class's) are
  * never captured: they would feed themselves.
  *
- * <p>Redaction and the caps run on the writer thread, after the snapshot, so a request pays for
- * formatting its message and nothing more.
+ * <p><b>Redaction and the caps run on the writer thread</b>, after the snapshot, so a request pays
+ * for formatting its message and copying its exception, and no pattern runs on its thread.
+ *
+ * <p><b>Only Info and above from anyone else's code.</b> Below Info, a logger outside {@code
+ * com.budgetowl} is never stored, whatever it is set to: Hibernate's SQL and bind lines, Spring
+ * Web's and Tomcat's request plumbing print values and credentials there. Hibernate's SQL and bind
+ * loggers ({@link #NEVER_STORED}) are never stored at any level. The console log is unchanged.
  */
 public final class DatabaseLogAppender extends UnsynchronizedAppenderBase<ILoggingEvent> {
 
@@ -44,8 +51,12 @@ public final class DatabaseLogAppender extends UnsynchronizedAppenderBase<ILoggi
     /** Rows in one insert. */
     static final int BATCH_SIZE = 500;
 
-    /** The log feature's own loggers: its audit lines are never rate-limited. */
-    static final String AUDIT_LOGGERS = "com.budgetowl.logs.";
+    /**
+     * Never stored, at any level, whatever they are set to: the SQL Hibernate runs and the values
+     * it binds, which can be a password hash, an email, an amount.
+     */
+    static final List<String> NEVER_STORED =
+            List.of("org.hibernate.SQL", "org.hibernate.orm.jdbc.bind", "org.hibernate.type");
 
     /**
      * At most this many events a second are kept in each budget (below Warn, and Warn and above);
@@ -67,7 +78,7 @@ public final class DatabaseLogAppender extends UnsynchronizedAppenderBase<ILoggi
             String logger,
             String thread,
             String message,
-            String exception,
+            ExceptionSummary.Snapshot exception,
             String correlationId,
             String householdId) {}
 
@@ -78,6 +89,7 @@ public final class DatabaseLogAppender extends UnsynchronizedAppenderBase<ILoggi
     private final AtomicLong stored = new AtomicLong();
     private final Window ordinary;
     private final Window serious;
+    private final Window audit;
     private final long flushEveryMillis;
 
     private volatile Thread writer;
@@ -95,6 +107,7 @@ public final class DatabaseLogAppender extends UnsynchronizedAppenderBase<ILoggi
         this.flushEveryMillis = flushEveryMillis;
         this.ordinary = new Window(nanoTime.getAsLong());
         this.serious = new Window(nanoTime.getAsLong());
+        this.audit = new Window(nanoTime.getAsLong());
         setName("BUDGETOWL_DATABASE");
     }
 
@@ -142,7 +155,7 @@ public final class DatabaseLogAppender extends UnsynchronizedAppenderBase<ILoggi
 
     @Override
     protected void append(ILoggingEvent event) {
-        if (Thread.currentThread() == writer || stopping) {
+        if (Thread.currentThread() == writer || stopping || !kept(event)) {
             return;
         }
         if (!withinRate(event)) {
@@ -164,14 +177,40 @@ public final class DatabaseLogAppender extends UnsynchronizedAppenderBase<ILoggi
     }
 
     /**
+     * Whether an event is stored at all. Not a drop: nothing is counted, since nothing was lost
+     * that the stored copy keeps. Budget Owl's own lines are kept at every level they are logged
+     * at; anyone else's from Info up, and Hibernate's SQL and bind lines never.
+     */
+    static boolean kept(ILoggingEvent event) {
+        String logger = event.getLoggerName();
+        if (logger != null && LevelScope.isBudgetOwl(logger)) {
+            return true;
+        }
+        if (logger != null && underAny(logger, NEVER_STORED)) {
+            return false;
+        }
+        return event.getLevel().isGreaterOrEqual(Level.INFO);
+    }
+
+    private static boolean underAny(String logger, List<String> names) {
+        for (String name : names) {
+            if (logger.equals(name) || logger.startsWith(name + ".")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
      * Three budgets, so one kind of line cannot crowd out another: Info and below, Warn and above,
-     * and the log's own audit lines (who changed a level, who downloaded), which are never limited.
-     * A caller sending refused requests fills the Warn budget, not the audit trail's.
+     * and the audit trail ({@link AuditLog}: sign-ins, who changed a level, who downloaded). A
+     * caller sending refused requests fills the Warn budget, and a flood of anything else leaves
+     * the audit trail's own untouched. The audit trail has a budget too, since a sign-in that fails
+     * is something anyone can cause.
      */
     private boolean withinRate(ILoggingEvent event) {
-        String logger = event.getLoggerName();
-        if (logger != null && logger.startsWith(AUDIT_LOGGERS)) {
-            return true;
+        if (AuditLog.isAudit(event.getLoggerName())) {
+            return audit.allows(nanoTime.getAsLong());
         }
         return event.getLevel().isGreaterOrEqual(Level.WARN)
                 ? serious.allows(nanoTime.getAsLong())
@@ -208,7 +247,7 @@ public final class DatabaseLogAppender extends UnsynchronizedAppenderBase<ILoggi
                 event.getLoggerName(),
                 event.getThreadName(),
                 message == null ? "" : message,
-                ExceptionSummary.of(event.getThrowableProxy()),
+                ExceptionSummary.snapshot(event.getThrowableProxy()),
                 mdc == null ? null : mdc.get(CorrelationIds.MDC_KEY),
                 mdc == null ? null : mdc.get(CorrelationIds.HOUSEHOLD_MDC_KEY));
     }
@@ -288,7 +327,7 @@ public final class DatabaseLogAppender extends UnsynchronizedAppenderBase<ILoggi
             return null;
         }
         String logger = captured.logger() == null ? "" : captured.logger();
-        String exception = captured.exception();
+        String exception = captured.exception() == null ? null : captured.exception().render();
         return new LogRow(
                 UUID.randomUUID(),
                 captured.at(),

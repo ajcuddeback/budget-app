@@ -7,6 +7,7 @@ import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.LoggerContext;
 import ch.qos.logback.classic.spi.LoggingEvent;
 import ch.qos.logback.classic.util.LogbackMDCAdapter;
+import com.budgetowl.common.AuditLog;
 import com.budgetowl.logs.domain.CorrelationIds;
 import com.budgetowl.logs.domain.LogArea;
 import com.budgetowl.logs.domain.LogRow;
@@ -210,8 +211,7 @@ class DatabaseLogAppenderTest {
     void a_flood_of_warnings_never_crowds_out_the_audit_lines_or_the_info_ones()
             throws InterruptedException {
         started(rows -> batches.add(List.copyOf(rows)), 5_000);
-        ch.qos.logback.classic.Logger audit =
-                context.getLogger("com.budgetowl.logs.service.LogSettingsService");
+        ch.qos.logback.classic.Logger audit = context.getLogger(AuditLog.NAME);
 
         for (int i = 0; i < DatabaseLogAppender.EVENTS_PER_SECOND + 100; i++) {
             appender.doAppend(
@@ -335,5 +335,145 @@ class DatabaseLogAppenderTest {
 
         assertThat(stored()).isEmpty();
         assertThat(appender.droppedSinceStart()).isZero();
+    }
+
+    // ------------------------------------------------- the security review (ADR-0090)
+
+    @Test
+    void below_info_nothing_from_anyone_elses_code_is_stored_whatever_it_is_set_to()
+            throws InterruptedException {
+        started(rows -> batches.add(List.copyOf(rows)), 5_000);
+        String[][] quiet = {
+            {"org.hibernate.SQL", "DEBUG", "select u.email from users u where u.id=?"},
+            {"org.hibernate.orm.jdbc.bind", "TRACE", "binding parameter (1:VARCHAR) <- [hunter2]"},
+            {"org.hibernate.type.descriptor.sql", "TRACE", "binding [hunter2]"},
+            {"org.springframework.web.servlet.DispatcherServlet", "DEBUG", "GET /api/x"},
+            {"org.apache.coyote.http11.Http11InputBuffer", "DEBUG", "Cookie: s=1"},
+            {"org.apache.tomcat.util.http.Rfc6265CookieProcessor", "TRACE", "s=1"},
+            {"com.zaxxer.hikari.pool.HikariPool", "DEBUG", "pool stats"},
+        };
+        for (String[] line : quiet) {
+            appender.doAppend(
+                    new LoggingEvent(
+                            "x",
+                            context.getLogger(line[0]),
+                            Level.toLevel(line[1]),
+                            line[2],
+                            null,
+                            null));
+        }
+        // Hibernate's SQL and bind loggers are never stored, even at Info or above.
+        appender.doAppend(
+                new LoggingEvent(
+                        "x",
+                        context.getLogger("org.hibernate.SQL"),
+                        Level.INFO,
+                        "insert into users values (?)",
+                        null,
+                        null));
+        appender.doAppend(
+                new LoggingEvent(
+                        "x",
+                        context.getLogger("org.hibernate.orm.jdbc.bind"),
+                        Level.WARN,
+                        "binding parameter (1:VARCHAR) <- [hunter2]",
+                        null,
+                        null));
+        // What is kept: anyone's Info and above, and our own Debug.
+        appender.doAppend(
+                new LoggingEvent(
+                        "x",
+                        context.getLogger("org.springframework.web.servlet.DispatcherServlet"),
+                        Level.WARN,
+                        "kept framework warning",
+                        null,
+                        null));
+        LoggingEvent ownDebug =
+                new LoggingEvent("x", logger, Level.DEBUG, "kept own debug", null, null);
+        appender.doAppend(ownDebug);
+        awaitStored(2);
+        Thread.sleep(100);
+
+        assertThat(stored())
+                .extracting(LogRow::message)
+                .containsExactlyInAnyOrder("kept framework warning", "kept own debug");
+        assertThat(appender.droppedSinceStart()).as("not stored is not dropped").isZero();
+    }
+
+    @Test
+    void the_audit_trail_has_a_budget_of_its_own_that_no_flood_can_spend()
+            throws InterruptedException {
+        started(rows -> batches.add(List.copyOf(rows)), 5_000);
+        Logger audit = context.getLogger(AuditLog.NAME);
+
+        for (int i = 0; i < DatabaseLogAppender.EVENTS_PER_SECOND + 50; i++) {
+            appender.doAppend(event("ordinary " + i));
+            appender.doAppend(new LoggingEvent("x", logger, Level.WARN, "warn " + i, null, null));
+        }
+        appender.doAppend(
+                new LoggingEvent(
+                        "x", audit, Level.INFO, "authentication succeeded userId=x", null, null));
+        appender.doAppend(
+                new LoggingEvent(
+                        "x", audit, Level.INFO, "logs downloaded byUserId=x rows=3", null, null));
+        awaitStored(2 * DatabaseLogAppender.EVENTS_PER_SECOND + 2);
+        Thread.sleep(100);
+
+        assertThat(stored())
+                .extracting(LogRow::message)
+                .contains("authentication succeeded userId=x", "logs downloaded byUserId=x rows=3");
+    }
+
+    @Test
+    void the_audit_trails_own_budget_is_bounded_too() throws InterruptedException {
+        started(rows -> batches.add(List.copyOf(rows)), 5_000);
+        Logger audit = context.getLogger(AuditLog.NAME);
+
+        for (int i = 0; i < DatabaseLogAppender.EVENTS_PER_SECOND + 30; i++) {
+            appender.doAppend(
+                    new LoggingEvent(
+                            "x", audit, Level.INFO, "authentication failed " + i, null, null));
+        }
+        awaitStored(DatabaseLogAppender.EVENTS_PER_SECOND);
+        Thread.sleep(100);
+
+        assertThat(stored()).hasSize(DatabaseLogAppender.EVENTS_PER_SECOND);
+        assertThat(appender.droppedSinceStart()).isEqualTo(30);
+    }
+
+    @Test
+    void a_database_exception_anywhere_in_the_chain_keeps_no_message() throws InterruptedException {
+        started(rows -> batches.add(List.copyOf(rows)), 5_000);
+        RuntimeException[] thrown = {
+            new IllegalStateException(
+                    "outer says hunter2",
+                    new org.springframework.orm.jpa.JpaSystemException(
+                            new jakarta.persistence.PersistenceException("inner says hunter2"))),
+            new org.springframework.dao.CannotAcquireLockException(
+                    "could not lock row for ada@example.com hunter2",
+                    new java.sql.SQLException("deadlock on hunter2")),
+            new RuntimeException(
+                    "wrapped hunter2",
+                    new org.hibernate.exception.LockAcquisitionException(
+                            "lock hunter2", new java.sql.SQLException("x hunter2"))),
+        };
+
+        for (RuntimeException exception : thrown) {
+            appender.doAppend(
+                    new LoggingEvent("x", logger, Level.ERROR, "failed", exception, null));
+        }
+        awaitStored(thrown.length);
+
+        assertThat(stored())
+                .extracting(LogRow::exception)
+                .allSatisfy(
+                        exception ->
+                                assertThat(exception)
+                                        .doesNotContain("hunter2")
+                                        .doesNotContain("says")
+                                        .doesNotContain("ada@"));
+        assertThat(stored().getFirst().exception())
+                .startsWith("java.lang.IllegalStateException")
+                .contains("Caused by: org.springframework.orm.jpa.JpaSystemException");
     }
 }
