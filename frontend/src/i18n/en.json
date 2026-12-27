@@ -414,6 +414,8 @@
   "common.delete": "Delete",
   "common.previous": "Previous",
   "common.next": "Next",
+  "common.previousMonth": "Previous month",
+  "common.nextMonth": "Next month",
   "nav.categories": "Categories",
   "nav.transactions": "Transactions",
   "title.categories": "Categories",
