@@ -1,5 +1,8 @@
 import 'package:budget_owl/core/routing/destinations.dart';
 import 'package:budget_owl/core/session/session.dart';
+import 'package:budget_owl/features/admin/presentation/log_entry_screen.dart';
+import 'package:budget_owl/features/admin/presentation/log_settings_screen.dart';
+import 'package:budget_owl/features/admin/presentation/logs_screen.dart';
 import 'package:budget_owl/features/admin/presentation/system_health_screen.dart';
 import 'package:budget_owl/features/assets/presentation/asset_values_screen.dart';
 import 'package:budget_owl/features/assets/presentation/holding_route.dart';
@@ -117,8 +120,25 @@ final Map<String, List<RouteBase>> _detailRoutes = {
   '/more/preferences': [
     GoRoute(path: 'notifications', builder: (_, _) => const NotificationsScreen()),
   ],
-  // System health (ADR-0070), under Admin so the administrator-only redirect above covers it.
-  '/more/admin': [GoRoute(path: 'health', builder: (_, _) => const SystemHealthScreen())],
+  // System health (ADR-0070) and Logs (ADR-0090), under Admin so the administrator-only redirect
+  // above covers them. An entry is addressed by the server's id, never by anything it says.
+  '/more/admin': [
+    GoRoute(path: 'health', builder: (_, _) => const SystemHealthScreen()),
+    GoRoute(
+      path: 'logs',
+      builder: (_, _) => const LogsScreen(),
+      routes: [
+        GoRoute(path: 'settings', builder: (_, _) => const LogSettingsScreen()),
+        GoRoute(
+          path: 'entry/:id',
+          builder: (_, state) {
+            final id = state.pathParameters['id']!;
+            return LogEntryScreen(key: ValueKey(id), id: id);
+          },
+        ),
+      ],
+    ),
+  ],
   '/more/goals': [
     GoRoute(
       path: ':id',

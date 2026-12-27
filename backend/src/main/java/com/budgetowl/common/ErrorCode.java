@@ -726,6 +726,12 @@ public enum ErrorCode {
     RECORD_BUSY("record-busy", 409, "Someone else is changing this right now"),
 
     /**
+     * A download of the stored log is already running on this instance (docs/features/logs.md): one
+     * at a time, so a burst of downloads cannot hold the database or the heap. Try again.
+     */
+    LOG_EXPORT_BUSY("log-export-busy", 409, "Another download of the logs is still running"),
+
+    /**
      * The {@code Idempotency-Key} header is not 8 to 128 characters of {@code A-Za-z0-9_-}, or it
      * was sent more than once (ADR-0063). Nothing was written.
      */

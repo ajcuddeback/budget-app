@@ -173,5 +173,9 @@
   "health.megabytes": "{count} MB",
   "health.gigabytes": "{count} GB",
   "health.terabytes": "{count} TB",
-  "health.open": "Storage, backups and background jobs"
+  "health.open": "Storage, backups and background jobs",
+  "logs.phone.back": "Back to Logs",
+  "logs.phone.notOnServer": "This server doesn't have Logs yet. Update it to the latest release.",
+  "logs.phone.entryGone": "This entry is no longer kept. It may have been cleaned up.",
+  "logs.phone.pageOf": "Page {page} of {pages}"
 }

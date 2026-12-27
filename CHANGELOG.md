@@ -18,6 +18,7 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 - **See charges still pending at your bank.** A linked account or card lists them, and never counts them until they post. (#184)
 - **New transactions from your bank are marked New**, and the account says how many came in and which day they were filed under. (#184)
 - **Know when your bank has gone quiet.** If it sends nothing new for a day and a half, the account and Bank connections say so. (#184)
+- **See what your server has been doing.** Admin → Logs shows its recent activity, can add more detail for a while, and keeps a year's record of who changed it. Nothing leaves your server. (#185)
 
 ### Fixed
 
@@ -189,13 +190,13 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ### What's new
 
-- **Marking a debt's bill paid can record the debt payment too.** A ticked *Also record this against* box moves the debt's balance and history. (#127)
+- **Marking a debt's bill paid can record the debt payment too.** A ticked _Also record this against_ box moves the debt's balance and history. (#127)
 - Marking that bill unpaid again takes back only the debt payment it recorded. (#127)
 
 ### Upgrading
 
 - No data change. The server accepts one new optional field, so update the server before the phone. A phone a release behind marks bills paid as before.
-- Bills you already marked paid are not changed. To record one, mark it unpaid and then paid with the box ticked, or use *Add a past payment* on the debt.
+- Bills you already marked paid are not changed. To record one, mark it unpaid and then paid with the box ticked, or use _Add a past payment_ on the debt.
 - A security fix for the tools that build the web app. Nothing changes in how it works.
 
 ## [0.6.6] - 2026-12-15
@@ -203,7 +204,7 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 ### What's new
 
 - **Planned extra debt payments can be changed or removed from Budget and the Debt plan page**, including Let the plan decide ones. (#124)
-- **A debt's balance chart shows your planned extra payments** as an *In your plan* line. *Gone by* still uses your regular payment. (#126)
+- **A debt's balance chart shows your planned extra payments** as an _In your plan_ line. _Gone by_ still uses your regular payment. (#126)
 
 ### Upgrading
 

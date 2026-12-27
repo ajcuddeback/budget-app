@@ -5,6 +5,7 @@ import com.budgetowl.auth.domain.AuthTokenSummary;
 import com.budgetowl.auth.domain.CredentialTransport;
 import com.budgetowl.auth.persistence.AuthTokenRepository;
 import com.budgetowl.calendar.persistence.CalendarFeedRepository;
+import com.budgetowl.common.AuditLog;
 import com.budgetowl.common.NotFoundException;
 import com.budgetowl.common.OpaqueToken;
 import com.budgetowl.household.persistence.HouseholdRepository;
@@ -176,7 +177,7 @@ public class DeviceService {
             return Optional.empty();
         }
         held.get().revokeAt(now);
-        log.info("device revoked userId={} kind={}", userId, CredentialTransport.BEARER);
+        AuditLog.LOG.info("device revoked userId={} kind={}", userId, CredentialTransport.BEARER);
         return Optional.of(CredentialTransport.BEARER);
     }
 
@@ -189,7 +190,7 @@ public class DeviceService {
             return Optional.empty();
         }
         sessions.deleteById(match.get().getId());
-        log.info("device revoked userId={} kind={}", userId, CredentialTransport.SESSION);
+        AuditLog.LOG.info("device revoked userId={} kind={}", userId, CredentialTransport.SESSION);
         return Optional.of(CredentialTransport.SESSION);
     }
 

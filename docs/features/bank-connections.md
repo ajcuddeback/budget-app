@@ -3,7 +3,7 @@
 - **Status:** In progress. Phases A (keys, sealing, the SimpleFIN client), B (the engine and
   API), B2 (use the bank's row) and C (the web screens) are built
 - **Owner:** Repository owner
-- **Last updated:** 2026-12-25 (the Admin switch and the server's own key, #158, ADR-0077; why a call
+- **Last updated:** 2026-12-27 (what a sync logs, ADR-0090; before that the Admin switch and the server's own key, #158, ADR-0077; why a call
   to SimpleFIN failed, version 2 answers, #159; transfers and card payments matched after a sync,
   #162, ADR-0082)
 - **Related:** [ADR-0020](../adr/0020-bank-connections-use-user-credentials.md) (your own credentials, read-only,
@@ -238,6 +238,23 @@ It uses your own SimpleFIN account, can only read, and your instance talks to Si
     usable `transacted_at`**. That row is pending, dated by `transacted_at`, never listed as
     `BAD_DATE` for somebody to type by hand. A row with neither date usable is still `BAD_DATE`,
     and a flag that is not a boolean is still `BAD_PENDING` (rule 18).
+
+#### What a sync logs
+
+`BankSyncWriter` logs counts, ids and fixed reason codes only — never an amount, payee, description
+or account name, at any level. These lines are what Admin → Logs shows under Bank sync
+([logs.md](logs.md) rule 8); `DEBUG` is reached by raising Bank sync there, and expires.
+
+| Level | Line | When |
+| --- | --- | --- |
+| `INFO` | `bank sync link done runId= connectionId= linkId= fetched= written= skipped= held= rejected= watermark=` | Once per linked account the sync wrote. `fetched` is the rows the bank sent |
+| `INFO` | `bank sync link not written runId= linkId= reason=MISSING\|CURRENCY_MISMATCH\|TOO_MANY_ROWS` | A link whose account the bank did not return, whose currency no longer matches (18b), or with too many rows (18c) |
+| `DEBUG` | `bank sync row rejected runId= linkId= position= reason=` | One per rejected row, by its position in the bank's list and a `RejectedRow.Reason` (`BAD_ID`, `DUPLICATE_ID`, `BAD_AMOUNT`, `ZERO_AMOUNT`, `BAD_DATE`, `FUTURE_DATE`, `NOT_A_ROW`, `BAD_PENDING`) |
+| `DEBUG` | `bank sync link rows linkId= inWindow= alreadySynced= alreadyImported= stillWaitingForAnswer= new=` | Once per link: how the rows in the window split before writing |
+| `INFO` | `bank sync done runId= householdId= connectionId= written= skipped= held= rejected=` | Once per connection, the totals (`runId` added with Logs) |
+
+A sync's lines share one correlation id (the job run's, or the request's for Sync now) and carry the
+household id in MDC.
 
 ### What a synced row does
 

@@ -574,6 +574,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'Who can sign in to this server, and how. Everything else is done on the machine.';
 
   @override
+  String get admin_logs_heading => 'Logs';
+
+  @override
+  String get admin_logs_lede => 'What the server did, kept for a set number of days.';
+
+  @override
+  String get admin_logs_open => 'Open Logs';
+
+  @override
   String get admin_metalPrices_heading => 'Live metal prices';
 
   @override
@@ -10424,6 +10433,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get health_job_INVESTMENT_PRICES => 'Investment prices';
 
   @override
+  String get health_job_LOG_PURGE => 'Log clean-up';
+
+  @override
   String get health_job_METAL_PRICES => 'Live metal prices';
 
   @override
@@ -12084,6 +12096,341 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get login_title => 'Sign in';
+
+  @override
+  String get logs_area_APP => 'The whole app';
+
+  @override
+  String get logs_area_AUTH => 'Sign-in and accounts';
+
+  @override
+  String get logs_area_BANK_SYNC => 'Bank sync';
+
+  @override
+  String get logs_area_DEBT => 'Debt';
+
+  @override
+  String get logs_area_FRAMEWORK => 'Server software';
+
+  @override
+  String get logs_area_IMPORTS => 'Imports';
+
+  @override
+  String get logs_area_OTHER => 'Other Budget Owl';
+
+  @override
+  String get logs_area_PLANNER => 'Planner';
+
+  @override
+  String get logs_area_WEB_REQUESTS => 'Web requests';
+
+  @override
+  String get logs_back => 'Back to Admin';
+
+  @override
+  String logs_changes_by(String who, String time) {
+    return '$who · $time';
+  }
+
+  @override
+  String get logs_changes_downloadJson => 'Downloaded as a JSON file';
+
+  @override
+  String get logs_changes_downloadText => 'Downloaded as a text file';
+
+  @override
+  String get logs_changes_empty => 'No changes yet.';
+
+  @override
+  String get logs_changes_gone => 'A removed account';
+
+  @override
+  String get logs_changes_heading => 'Changes to logging';
+
+  @override
+  String get logs_changes_lede =>
+      'Who changed these settings or downloaded the logs. Kept for a year, whatever is set above.';
+
+  @override
+  String logs_changes_level(String area, String level) {
+    return '$area set to $level';
+  }
+
+  @override
+  String logs_changes_levelNormal(String area) {
+    return '$area back to normal';
+  }
+
+  @override
+  String get logs_changes_other => 'A change to logging';
+
+  @override
+  String logs_changes_retention(String days) {
+    return 'Logs kept for $days days';
+  }
+
+  @override
+  String get logs_changes_you => 'You';
+
+  @override
+  String get logs_download_busy => 'Another download is still running. Try again in a moment.';
+
+  @override
+  String get logs_download_failed => 'Couldn\'t download the logs. Try again.';
+
+  @override
+  String get logs_download_heading => 'Download';
+
+  @override
+  String get logs_download_hint => 'Downloads what the filters show, up to 5,000 entries.';
+
+  @override
+  String get logs_download_json => 'JSON file';
+
+  @override
+  String get logs_download_privacy =>
+      'No names, emails or amounts. Look it over before you share it.';
+
+  @override
+  String get logs_download_text => 'Text file';
+
+  @override
+  String get logs_download_truncated => 'Only the newest 5,000 entries were included.';
+
+  @override
+  String get logs_entry_area => 'Area';
+
+  @override
+  String get logs_entry_close => 'Close';
+
+  @override
+  String get logs_entry_correlationId => 'Request id';
+
+  @override
+  String get logs_entry_exception => 'Error details';
+
+  @override
+  String get logs_entry_heading => 'Log entry';
+
+  @override
+  String get logs_entry_level => 'Level';
+
+  @override
+  String get logs_entry_logger => 'Logger';
+
+  @override
+  String get logs_entry_message => 'Message';
+
+  @override
+  String get logs_entry_noCorrelationId => 'None';
+
+  @override
+  String get logs_entry_showRequest => 'Show everything from this request';
+
+  @override
+  String get logs_entry_thread => 'Thread';
+
+  @override
+  String get logs_entry_time => 'Time';
+
+  @override
+  String get logs_filters_area => 'Area';
+
+  @override
+  String get logs_filters_area_ALL => 'All areas';
+
+  @override
+  String get logs_filters_clear => 'Clear';
+
+  @override
+  String get logs_filters_heading => 'Filters';
+
+  @override
+  String get logs_filters_level => 'Level';
+
+  @override
+  String get logs_filters_level_ALL => 'Everything';
+
+  @override
+  String get logs_filters_level_DEBUG => 'Debug and above';
+
+  @override
+  String get logs_filters_level_ERROR => 'Errors only';
+
+  @override
+  String get logs_filters_level_INFO => 'Info and above';
+
+  @override
+  String get logs_filters_level_WARN => 'Warnings and errors';
+
+  @override
+  String get logs_filters_oneRequest => 'Showing one request';
+
+  @override
+  String get logs_filters_search => 'Search';
+
+  @override
+  String get logs_filters_searchHint => 'A word from the message';
+
+  @override
+  String get logs_filters_time => 'Time';
+
+  @override
+  String get logs_filters_time_DAY => 'Last 24 hours';
+
+  @override
+  String get logs_filters_time_FORTNIGHT => 'Last 14 days';
+
+  @override
+  String get logs_filters_time_HOUR => 'Last hour';
+
+  @override
+  String get logs_filters_time_MONTH => 'Last 30 days';
+
+  @override
+  String get logs_filters_time_QUARTER => 'Last 90 days';
+
+  @override
+  String get logs_lede => 'What the server did. Only the administrator can see this.';
+
+  @override
+  String get logs_level_DEBUG => 'Debug';
+
+  @override
+  String get logs_level_ERROR => 'Error';
+
+  @override
+  String get logs_level_INFO => 'Info';
+
+  @override
+  String get logs_level_TRACE => 'Trace';
+
+  @override
+  String get logs_level_WARN => 'Warning';
+
+  @override
+  String logs_list_count(String count) {
+    return 'Entries: $count';
+  }
+
+  @override
+  String get logs_list_empty => 'Nothing logged in this time.';
+
+  @override
+  String get logs_list_heading => 'Entries';
+
+  @override
+  String get logs_list_loadFailed => 'Couldn\'t load the logs. Try again.';
+
+  @override
+  String get logs_list_newer => 'Newer';
+
+  @override
+  String get logs_list_older => 'Older';
+
+  @override
+  String get logs_list_retry => 'Try again';
+
+  @override
+  String get logs_phone_back => 'Back to Logs';
+
+  @override
+  String get logs_phone_entryGone => 'This entry is no longer kept. It may have been cleaned up.';
+
+  @override
+  String get logs_phone_notOnServer =>
+      'This server doesn\'t have Logs yet. Update it to the latest release.';
+
+  @override
+  String logs_phone_pageOf(String page, String pages) {
+    return 'Page $page of $pages';
+  }
+
+  @override
+  String get logs_settings_detail_apply => 'Apply';
+
+  @override
+  String get logs_settings_detail_duration => 'For how long';
+
+  @override
+  String get logs_settings_detail_heading => 'Detail';
+
+  @override
+  String get logs_settings_detail_lede =>
+      'More detail helps find a problem. Debug and Trace switch off by themselves.';
+
+  @override
+  String logs_settings_detail_levelFor(String area) {
+    return 'Level: $area';
+  }
+
+  @override
+  String get logs_settings_detail_normal => 'Back to normal';
+
+  @override
+  String get logs_settings_detail_saved => 'Saved.';
+
+  @override
+  String logs_settings_detail_until(String level, String time) {
+    return '$level until $time, then back to normal';
+  }
+
+  @override
+  String get logs_settings_heading => 'Log settings';
+
+  @override
+  String get logs_settings_retention_heading => 'Keep logs for';
+
+  @override
+  String logs_settings_retention_hint(String min, String max) {
+    return 'From $min to $max days. Older entries are deleted.';
+  }
+
+  @override
+  String logs_settings_retention_invalid(String min, String max) {
+    return 'Enter a number of days from $min to $max.';
+  }
+
+  @override
+  String get logs_settings_retention_label => 'Days';
+
+  @override
+  String get logs_settings_retention_save => 'Save';
+
+  @override
+  String logs_settings_retention_saved(String days) {
+    return 'Saved. Logs are kept for $days days.';
+  }
+
+  @override
+  String get logs_settings_retention_stale => 'Someone else changed this. The latest is shown.';
+
+  @override
+  String get logs_settings_saveFailed => 'Couldn\'t save. Try again.';
+
+  @override
+  String get logs_settings_storage_bytes => 'Space used';
+
+  @override
+  String get logs_settings_storage_dropped => 'Entries skipped while busy';
+
+  @override
+  String get logs_settings_storage_heading => 'Storage';
+
+  @override
+  String get logs_settings_storage_maxRows => 'Most entries kept';
+
+  @override
+  String get logs_settings_storage_none => 'None yet';
+
+  @override
+  String get logs_settings_storage_oldest => 'Oldest entry';
+
+  @override
+  String get logs_settings_storage_rows => 'Entries stored';
+
+  @override
+  String get logs_title => 'Logs';
 
   @override
   String get members_heading => 'Members';
@@ -14465,6 +14812,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get title_login => 'Sign in';
+
+  @override
+  String get title_logs => 'Logs';
 
   @override
   String get title_netWorth => 'Net worth';

@@ -18,11 +18,12 @@ Owl** and created the very first account on it. That person, and only that perso
 
    ![The More menu open, with the Admin link near the end circled and numbered 1.](../images/see-who-can-sign-in--admin-link.png)
 
-   The **Administration** screen opens. It has four blocks: **This instance**, **System health**,
-   **Signing in** and **Accounts**. **System health** has its own guide:
-   [Check your server's health](check-your-servers-health.md).
+   The **Administration** screen opens. It has five blocks: **This instance**, **System health**,
+   **Logs**, **Signing in** and **Accounts**. **System health** and **Logs** have their own
+   guides: [Check your server's health](check-your-servers-health.md) and
+   [Read your server's logs](read-your-servers-logs.md).
 
-   ![The whole Administration screen, showing the This instance, System health, Signing in and Accounts blocks one under the other.](../images/see-who-can-sign-in--admin-page.png)
+   ![The whole Administration screen, showing the This instance, System health, Logs, Signing in and Accounts blocks one under the other.](../images/see-who-can-sign-in--admin-page.png)
 
 ## What This instance tells you
 

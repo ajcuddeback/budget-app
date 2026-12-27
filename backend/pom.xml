@@ -258,6 +258,9 @@
                  that cannot be made (its parent never exists): the key stays unavailable. -->
             <budgetowl.connections.key-dir>${project.build.directory}/no-key-folder/keys</budgetowl.connections.key-dir>
             <budgetowl.notifications.scheduler-enabled>false</budgetowl.notifications.scheduler-enabled>
+            <!-- Admin → Logs: the purge and the level check are called by the tests themselves. -->
+            <budgetowl.logs.scheduler-enabled>false</budgetowl.logs.scheduler-enabled>
+            <budgetowl.logs.level-check-enabled>false</budgetowl.logs.level-check-enabled>
             <!-- System health's backup record: a file the tests write and remove themselves. -->
             <budgetowl.health.backup-status-file>${project.build.directory}/health-status/last-backup</budgetowl.health.backup-status-file>
           </systemPropertyVariables>
@@ -288,6 +291,9 @@
                  that cannot be made (its parent never exists): the key stays unavailable. -->
             <budgetowl.connections.key-dir>${project.build.directory}/no-key-folder/keys</budgetowl.connections.key-dir>
             <budgetowl.notifications.scheduler-enabled>false</budgetowl.notifications.scheduler-enabled>
+            <!-- Admin → Logs: the purge and the level check are called by the tests themselves. -->
+            <budgetowl.logs.scheduler-enabled>false</budgetowl.logs.scheduler-enabled>
+            <budgetowl.logs.level-check-enabled>false</budgetowl.logs.level-check-enabled>
             <!-- System health's backup record: a file the tests write and remove themselves. One
                  folder per fork, so two JVMs (-Dit.forks) never write the same file. -->
             <budgetowl.health.backup-status-file>${project.build.directory}/health-status-${surefire.forkNumber}/last-backup</budgetowl.health.backup-status-file>

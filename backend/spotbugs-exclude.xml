@@ -75,6 +75,15 @@
     <Class name="com.budgetowl.debt.persistence.DebtAnchorRepository"/>
     <Bug pattern="EI_EXPOSE_REP2"/>
   </Match>
+  <!-- The same injected JdbcTemplate, in Admin -> Logs' repositories (ADR-0090). -->
+  <Match>
+    <Or>
+      <Class name="com.budgetowl.logs.persistence.AppLogRepository"/>
+      <Class name="com.budgetowl.logs.persistence.LogSettingsRepository"/>
+      <Class name="com.budgetowl.logs.persistence.AdminAuditRepository"/>
+    </Or>
+    <Bug pattern="EI_EXPOSE_REP2"/>
+  </Match>
   <!-- The same injected JdbcTemplate, in System health's fixed queries (ADR-0070). -->
   <Match>
     <Class name="com.budgetowl.admin.persistence.DatabaseHealthRepository"/>
