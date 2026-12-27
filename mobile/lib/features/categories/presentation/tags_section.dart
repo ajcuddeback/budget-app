@@ -7,6 +7,7 @@ import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/tags/data/tags.dart';
 import 'package:budget_owl/features/transactions/data/plan_link_repository.dart' show isNoSuchRoute;
 import 'package:budget_owl/features/transactions/domain/requests.dart' show maxTagLength;
+import 'package:budget_owl/features/transactions/domain/transaction.dart' show LedgerQuery;
 import 'package:budget_owl/features/transactions/presentation/ledger_focus.dart';
 import 'package:budget_owl/shared/widgets/grouped_row.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
@@ -216,7 +217,7 @@ class _TagsSectionState extends ConsumerState<TagsSection> {
   }
 
   void _showTransactions(HouseholdTag tag) {
-    ref.read(ledgerTagFocusProvider.notifier).tagId = tag.id;
+    ref.read(ledgerFilterFocusProvider.notifier).filter = LedgerQuery(tagId: tag.id);
     context.go(Routes.transactions);
   }
 
