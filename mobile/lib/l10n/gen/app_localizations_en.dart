@@ -14818,6 +14818,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transactions_filter_anyTime => 'Any time';
 
   @override
+  String get transactions_filter_month => 'Month';
+
+  @override
   String get transactions_filter_more => 'More';
 
   @override

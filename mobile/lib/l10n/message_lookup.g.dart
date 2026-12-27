@@ -4068,6 +4068,7 @@ String? lookupMessage(
     'transactions.envelope' => l.transactions_envelope,
     'transactions.envelopeHint' => l.transactions_envelopeHint,
     'transactions.filter.anyTime' => l.transactions_filter_anyTime,
+    'transactions.filter.month' => l.transactions_filter_month,
     'transactions.filter.more' => l.transactions_filter_more,
     'transactions.filter.needsCategory' => l.transactions_filter_needsCategory(a('count')),
     'transactions.filterButton' => l.transactions_filterButton,

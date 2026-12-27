@@ -24439,6 +24439,12 @@ abstract class AppLocalizations {
   /// **'Any time'**
   String get transactions_filter_anyTime;
 
+  /// Web en.json "transactions.filter.month".
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get transactions_filter_month;
+
   /// Web en.json "transactions.filter.more".
   ///
   /// In en, this message translates to:
