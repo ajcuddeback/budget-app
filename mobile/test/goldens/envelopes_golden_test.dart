@@ -147,7 +147,14 @@ final List<Scenario> scenarios = [
   Scenario('envelopes-paid-from', _sheet, (tester, v) async {
     final phone = await _envelopes(tester, v, state: 'paid-with');
     await tapVisible(tester, find.widgetWithText(EnvelopeCard, 'Groceries'));
-    await revealIn(tester, find.text('Paid from Everyday Checking').first);
+    // At double text the line starts below the sheet's fold; `.first` throws on an empty finder,
+    // so scroll the sheet until it is built, then bring the first one into view.
+    final paid = find.text('Paid from Everyday Checking');
+    for (var i = 0; i < 30 && paid.evaluate().isEmpty; i++) {
+      await tester.drag(find.byType(Scrollable).last, const Offset(0, -200));
+      await tester.pumpAndSettle();
+    }
+    await revealIn(tester, paid.first);
     return phone;
   }),
 
