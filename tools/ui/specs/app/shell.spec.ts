@@ -202,7 +202,8 @@ test.describe('app shell, signed in', () => {
 
   test('Settings links the pages the sidebar does not list', async ({ page }) => {
     for (const [from, link, to] of [
-      ['/preferences', 'Devices', /\/devices$/],
+      // Devices is Review, beside Signed-in devices (authentication-and-households.md, Redesign (A)).
+      ['/preferences', 'Review', /\/devices$/],
       ['/preferences', "What's new", /\/whats-new$/],
       ['/household', 'Categories', /\/categories$/],
     ] as const) {
