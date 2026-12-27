@@ -16,47 +16,105 @@ final class InboxAction {
 /// One thing in "Needs you": a title, one line of detail and at most two answers (the 0.8.0
 /// simplicity rule). Any feature that asks the person to decide something uses this shape, so the
 /// inbox reads the same whoever asks. [child] is anything shown only once asked for (a short list to
-/// choose from). A reader who may not answer is given no [actions].
+/// choose from). A reader who may not answer is given no [actions], and so sees no [note].
+///
+/// The redesign's card (bank-connections.md, *Needs you*), the web's `app-inbox-item`: a [leading]
+/// avatar or icon, the [amount] at the end, and under the answers one line saying what the tap
+/// moves, which a screen reader hears as the primary answer's hint.
 class InboxItem extends StatelessWidget {
   const InboxItem({
     required this.title,
     this.detail,
+    this.amount,
+    this.leading,
     this.actions = const [],
+    this.note,
     this.child,
     super.key,
   });
 
   final String title;
   final String? detail;
+
+  /// The figure the question is about, already formatted: *"$184.60"*.
+  final String? amount;
+  final Widget? leading;
   final List<InboxAction> actions;
+
+  /// What the primary answer moves, in one line: *"'It's paid' takes $118.00 from Checking."*
+  final String? note;
   final Widget? child;
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final text = Theme.of(context).textTheme;
-    return Card(
-      margin: EdgeInsetsDirectional.zero,
+    final shown = actions.take(2).toList();
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: c.surfaceSunk,
+        borderRadius: BorderRadius.circular(RadiusTokens.md),
+      ),
       child: Padding(
         padding: const EdgeInsetsDirectional.all(SpaceTokens.s4),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: SpaceTokens.s2,
+          spacing: SpaceTokens.s3,
           children: [
-            Semantics(header: true, child: Text(title, style: text.titleMedium)),
-            if (detail case final line?)
-              Text(line, style: text.bodyMedium?.copyWith(color: context.colors.muted)),
-            if (actions.isNotEmpty)
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: SpaceTokens.s3,
+              children: [
+                ?leading,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Semantics(
+                        header: true,
+                        child: Text(
+                          title,
+                          style: text.bodyLarge?.copyWith(
+                            fontSize: TypeScaleTokens.bodyLg,
+                            fontWeight: const FontWeight(WeightTokens.bold),
+                          ),
+                        ),
+                      ),
+                      if (detail case final line?)
+                        Text(line, style: text.bodySmall?.copyWith(color: c.ink2)),
+                    ],
+                  ),
+                ),
+                if (amount case final figure?)
+                  Text(
+                    figure,
+                    style: text.bodyMedium?.copyWith(
+                      fontWeight: const FontWeight(WeightTokens.bold),
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+              ],
+            ),
+            if (shown.isNotEmpty) ...[
               Wrap(
                 spacing: SpaceTokens.s2,
                 runSpacing: SpaceTokens.s2,
                 children: [
-                  for (final action in actions.take(2))
+                  for (final action in shown)
                     if (action.primary)
-                      FilledButton(onPressed: action.onPressed, child: Text(action.label))
+                      Semantics(
+                        hint: note,
+                        child: FilledButton(onPressed: action.onPressed, child: Text(action.label)),
+                      )
                     else
                       OutlinedButton(onPressed: action.onPressed, child: Text(action.label)),
                 ],
               ),
+              if (note case final line?)
+                ExcludeSemantics(
+                  child: Text(line, style: text.bodySmall?.copyWith(color: c.ink3)),
+                ),
+            ],
             ?child,
           ],
         ),

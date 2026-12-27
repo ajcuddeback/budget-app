@@ -6585,7 +6585,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get common_next => 'Next';
 
   @override
+  String get common_nextMonth => 'Next month';
+
+  @override
   String get common_previous => 'Previous';
+
+  @override
+  String get common_previousMonth => 'Previous month';
 
   @override
   String get common_retry => 'Try again';
