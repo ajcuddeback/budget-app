@@ -1,73 +1,185 @@
 /* Every value here is a design token (design/README.md). */
 
-.filters {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-  gap: var(--space-3);
-  padding-block-end: var(--space-3);
-  border-block-end: 1px solid var(--color-divider);
-}
-
-.filter-search {
-  grid-column: 1 / -1;
-}
-
-.filter-actions {
-  grid-column: 1 / -1;
-  gap: var(--space-2);
+.page-head {
+  display: flex;
   flex-wrap: wrap;
-}
-
-/* A pressed filter reads as pressed without relying on colour alone. */
-.filter-actions [aria-pressed='true'] {
-  border-color: var(--color-primary);
-  font-weight: 600;
-}
-
-.ledger-foot {
+  gap: var(--space-4);
+  align-items: flex-end;
   justify-content: space-between;
-  gap: var(--space-3);
-  flex-wrap: wrap;
-  padding-block-start: var(--space-3);
-  border-block-start: 1px solid var(--color-divider);
 }
 
-.ledger-count {
-  margin: 0;
-  color: var(--color-muted);
+.page-head .page-title {
+  font-family: var(--font-display);
+  font-size: var(--text-display);
 }
 
-.ledger-total {
-  margin: 0;
+.page-head .page-lede {
+  color: var(--ink-2);
 }
 
-.total-amount {
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-}
-
-.pager {
-  justify-content: center;
-  gap: var(--space-3);
-}
-
-.pager-position {
-  color: var(--color-muted);
-}
-
-@media (max-width: 40rem) {
-  .filters {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* Record and Move money sit together, and wrap together on a narrow screen. */
 .head-actions {
   gap: var(--space-2);
   flex-wrap: wrap;
 }
 
-/* The tag's total sits on its own line under the page's: it is a different figure. */
-.tag-total {
-  flex-basis: 100%;
+.pill {
+  border-radius: var(--radius-pill);
+}
+
+.filters {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.filter-search {
+  max-inline-size: 28rem;
+}
+
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.filter-chip {
+  min-block-size: var(--touch);
+  padding: 0 var(--chip-pad-x);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-small);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+}
+
+/* An active chip reads as on with a check and its colour, never colour alone. */
+.filter-chip[aria-pressed='true'],
+.filter-chip.is-on {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+
+.filter-more {
+  position: relative;
+}
+
+.filter-more > summary {
+  display: inline-flex;
+  align-items: center;
+  list-style: none;
+}
+
+.filter-more-body {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: calc(100% + var(--space-2));
+  inset-inline-start: 0;
+  display: grid;
+  gap: var(--space-3);
+  min-inline-size: 18rem;
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-3);
+}
+
+.owl-note {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-4);
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--brand-softer);
+  color: var(--ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.owl-note-body {
+  display: block;
+  color: var(--ink-2);
+}
+
+.ledger-layout {
+  display: grid;
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.ledger {
+  display: grid;
+  gap: var(--space-5);
+  min-inline-size: 0;
+}
+
+.ledger-foot {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: center;
+  text-align: center;
+}
+
+.ledger-foot p {
+  margin: 0;
+  color: var(--ink-3);
+}
+
+.total-amount {
+  font-variant-numeric: var(--numeric);
+  font-weight: var(--weight-bold);
+}
+
+/* Below 64 rem the panel rises from the bottom as a sheet. */
+.panel-slot {
+  position: fixed;
+  z-index: 10;
+  inset-inline: 0;
+  inset-block-end: 0;
+  max-block-size: 92vh;
+  overflow-y: auto;
+  border-start-start-radius: var(--radius-xl);
+  border-start-end-radius: var(--radius-xl);
+  box-shadow: var(--shadow-3);
+}
+
+.panel-slot > app-detail-panel {
+  border-radius: inherit;
+}
+
+@media (min-width: 64rem) {
+  .ledger-layout.has-panel {
+    grid-template-columns: minmax(0, 1fr) var(--panel-w);
+  }
+
+  .panel-slot {
+    position: sticky;
+    inset-block-start: var(--space-5);
+    inset-inline: auto;
+    max-block-size: calc(100vh - 2 * var(--space-5));
+    border-radius: var(--radius-xl);
+    overflow: hidden auto;
+  }
+}
+
+.skeleton {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.skeleton-day {
+  block-size: calc(3 * var(--touch-lg));
+  border-radius: var(--radius-lg);
+  background: var(--surface-sunk);
+}
+
+.empty {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
 }

@@ -1,0 +1,159 @@
+<div class="panel-bar">
+  @if (matching()) {
+    <button type="button" class="btn btn-ghost btn-small" (click)="back.emit()">
+      <span aria-hidden="true">‹</span> {{ 'transactions.panel.back' | t }}
+    </button>
+  }
+  <button
+    type="button"
+    class="btn btn-ghost btn-small panel-close"
+    [attr.aria-label]="'transactions.panel.close' | t"
+    (click)="closed.emit()"
+  >
+    <span aria-hidden="true">×</span>
+  </button>
+</div>
+
+@if (matching()) {
+  <ng-content />
+} @else {
+  <header class="panel-head">
+    <span class="panel-avatar" aria-hidden="true"></span>
+    <h2 class="panel-payee"><bdi dir="auto">{{ title() }}</bdi></h2>
+    <p class="panel-amount">{{ amountShown() | money: row().currency }}</p>
+    <p class="panel-where">{{ where() }}</p>
+  </header>
+
+  <section class="panel-box" [class.is-bank]="row().synced" [class.is-hand]="!row().synced">
+    @if (isTransfer()) {
+      <p>{{ 'transactions.panel.transferBox' | t }}</p>
+      @if (canWrite()) {
+        @if (transferGroupId()) {
+          <div class="cluster">
+            <button type="button" class="btn btn-secondary btn-small" [disabled]="busy()" (click)="transferEditRequested.emit(row())">
+              {{ 'common.edit' | t }}
+            </button>
+            <!-- Undoes a pair, however it was made (file-import.md rule 12). -->
+            <button type="button" class="btn btn-secondary btn-small" [disabled]="busy()" (click)="splitRequested.emit(row())">
+              {{ 'transactions.split' | t }}
+            </button>
+            <button type="button" class="btn btn-danger btn-small" [disabled]="busy()" (click)="transferDeleteRequested.emit(row())">
+              {{ 'common.delete' | t }}
+            </button>
+          </div>
+        } @else {
+          <p class="field-hint">{{ 'transactions.transferPairOnly' | t }}</p>
+        }
+      }
+    } @else if (isCorrection()) {
+      <p>{{ 'transactions.balanceCorrectionHint' | t }}</p>
+      @if (canWrite()) {
+        <div class="cluster">
+          <!-- Only its note can change, and deleting it is the undo. -->
+          <button type="button" class="btn btn-secondary btn-small" [disabled]="busy()" (click)="editRequested.emit(row())">
+            {{ 'common.edit' | t }}
+          </button>
+          <button type="button" class="btn btn-danger btn-small" [disabled]="busy()" (click)="deleteRequested.emit(row())">
+            {{ 'common.delete' | t }}
+          </button>
+        </div>
+      }
+    } @else if (row().synced) {
+      <p>{{ (pending() ? 'transactions.panel.fromBankPending' : 'transactions.panel.fromBank') | t }}</p>
+      @if (checkedAt(); as when) {
+        <p>{{ 'transactions.panel.checkedAt' | t: { when } }}</p>
+      }
+      @if (pending()) {
+        <p>{{ 'transactions.panel.mayChange' | t }}</p>
+      }
+    } @else {
+      <p>{{ 'transactions.panel.byHand' | t }}</p>
+      @if (pending()) {
+        <p>{{ 'transactions.status.PENDING' | t }}</p>
+        @if (canWrite()) {
+          <div>
+            <button type="button" class="btn btn-secondary btn-small" [disabled]="busy()" (click)="markClearedRequested.emit(row())">
+              <span aria-hidden="true">✓</span> {{ 'transactions.markCleared' | t }}
+            </button>
+          </div>
+        }
+      }
+    }
+  </section>
+
+  @if (ordinary()) {
+    <ul class="panel-rows">
+      @if (categoryShown(); as category) {
+        <li>
+          @if (canWrite()) {
+            <button type="button" class="panel-row" [disabled]="busy()" (click)="categoriseRequested.emit(row())">
+              <span class="panel-row-label">{{ 'transactions.panel.whatWasIt' | t }}</span>
+              <span class="panel-row-value">{{ category }}</span>
+              <span class="panel-row-action">{{ 'transactions.panel.other' | t }}</span>
+            </button>
+          } @else {
+            <div class="panel-row">
+              <span class="panel-row-label">{{ 'transactions.panel.whatWasIt' | t }}</span>
+              <span class="panel-row-value">{{ category }}</span>
+            </div>
+          }
+        </li>
+      }
+      @if (envelopeOffered() || row().envelope) {
+        <li>
+          @if (canWrite() && !row().envelope) {
+            <button type="button" class="panel-row" [disabled]="busy()" (click)="putInEnvelopeRequested.emit(row())">
+              <span class="panel-row-label">{{ 'transactions.panel.putInEnvelope' | t }}</span>
+              <span class="panel-row-value">{{ envelopeLine() }}</span>
+              <span class="panel-row-action" aria-hidden="true">›</span>
+            </button>
+          } @else {
+            <div class="panel-row">
+              <span class="panel-row-label">{{ 'transactions.panel.putInEnvelope' | t }}</span>
+              <span class="panel-row-value">{{ envelopeLine() }}</span>
+            </div>
+          }
+        </li>
+      }
+      @if (matchOffered()) {
+        <li>
+          @if (canWrite()) {
+            <button type="button" class="panel-row" [disabled]="busy()" (click)="matchRequested.emit(row())">
+              <span class="panel-row-label">{{ 'transactions.panel.match' | t }}</span>
+              <span class="panel-row-value">{{ matchLine() }}</span>
+              <span class="panel-row-action" aria-hidden="true">›</span>
+            </button>
+          } @else {
+            <div class="panel-row">
+              <span class="panel-row-label">{{ 'transactions.panel.match' | t }}</span>
+              <span class="panel-row-value">{{ matchLine() }}</span>
+            </div>
+          }
+        </li>
+      }
+      <li>
+        @if (canWrite()) {
+          <button type="button" class="panel-row" [disabled]="busy()" (click)="editRequested.emit(row())">
+            <span class="panel-row-label">{{ 'transactions.panel.extras' | t }}</span>
+            <span class="panel-row-value">{{ extrasLine() }}</span>
+            <span class="panel-row-action" aria-hidden="true">›</span>
+          </button>
+        } @else {
+          <div class="panel-row">
+            <span class="panel-row-label">{{ 'transactions.panel.extras' | t }}</span>
+            <span class="panel-row-value">{{ extrasLine() }}</span>
+          </div>
+        }
+      </li>
+    </ul>
+
+    @if (canWrite() && !split()) {
+      <!-- A split row is never half of a transfer (rule 15). -->
+      <div class="panel-foot">
+        <button type="button" class="btn btn-ghost btn-small" [disabled]="busy()" (click)="pairRequested.emit(row())">
+          {{ 'transactions.pair' | t }}
+        </button>
+      </div>
+    }
+  }
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { NO_SIGNALS, RowSignals, dayWord, rowChip, timelineDays } from './timeline';
+import { NO_SIGNALS, RowSignals, dayWord, rowChip, signalsFrom, timelineDays } from './timeline';
 import { Transaction } from './transaction.models';
 
 const ROW: Transaction = {
@@ -172,5 +172,70 @@ describe('dayWord', () => {
     expect(dayWord('2026-08-20', '2026-08-20', '2026-08-19')).toBe('transactions.today');
     expect(dayWord('2026-08-19', '2026-08-20', '2026-08-19')).toBe('transactions.yesterday');
     expect(dayWord('2026-08-18', '2026-08-20', '2026-08-19')).toBeNull();
+  });
+});
+
+describe('signalsFrom', () => {
+  it('joins the Needs you reads by transaction id', () => {
+    const row = {
+      transactionId: 'p1',
+      accountId: 'a',
+      accountName: 'Visa',
+      date: '2026-08-20',
+      amount: '-5.0000',
+      currency: 'USD',
+      payeeName: null,
+      note: null,
+    };
+    const joined = signalsFrom(
+      {
+        marked: [{ id: 'm', transactionId: 'k1', billId: 'b', billName: 'Phone', dueDate: '', date: '', amount: '', accountName: '' }],
+        asks: [
+          {
+            id: 'x',
+            reason: 'OUT_OF_RANGE',
+            transactionId: 'b1',
+            date: '',
+            amount: '',
+            payeeName: '',
+            accountName: '',
+            choices: [{ billId: 'b', billName: 'Phone', dueDate: null, low: '', high: '', amountVaries: false }],
+          },
+        ],
+        asksTotal: 1,
+        currency: 'USD',
+      },
+      [
+        {
+          id: 'q',
+          connectionId: '',
+          linkId: '',
+          accountId: '',
+          accountName: '',
+          date: '',
+          amount: '',
+          currency: '',
+          payeeName: null,
+          note: null,
+          match: null,
+          bankRowId: 's1',
+          matchToken: '',
+          createdAt: '',
+        },
+      ],
+      {
+        paired: [],
+        questions: [{ row, candidates: [] }],
+        waiting: [
+          { row: { ...row, transactionId: 'w1' }, state: 'WAITING', askFrom: '' },
+          { row: { ...row, transactionId: 'w2' }, state: 'ASK', askFrom: '' },
+        ],
+      },
+    );
+    expect(joined.billAsks.get('b1')).toBe('Phone');
+    expect([...joined.sameOne]).toEqual(['s1']);
+    expect([...joined.pairQuestions]).toEqual(['p1']);
+    expect([...joined.waiting]).toEqual(['w1']);
+    expect([...joined.matched]).toEqual(['k1']);
   });
 });

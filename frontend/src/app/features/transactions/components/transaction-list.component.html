@@ -1,332 +1,77 @@
-<ul class="ledger">
-  @for (transaction of transactions(); track transaction.id) {
-    <li class="ledger-row" [class.is-busy]="busyId() === transaction.id">
-      <div class="row-main">
-        <p class="row-primary">
-          <span class="row-payee">
-            @if (isCorrection(transaction)) {
-              <!-- Not "No payee": a correction has none by nature. -->
-              <span class="badge">{{ 'transactions.balanceCorrection' | t }}</span>
-            } @else if (transaction.transfer) {
-              <!-- Not "No payee": a transfer has none by nature, and a blank where a name goes
-                   reads as data somebody forgot to enter. -->
-              {{ transferDirectionKey(transaction) | t }}
-            } @else if (transaction.payeeName) {
-              <!-- Isolated: an imported payee can carry right-to-left overrides, and they must not
-                   reorder the amount beside it. -->
-              <bdi dir="auto">{{ transaction.payeeName }}</bdi>
-            } @else {
-              <span class="unnamed">{{ 'transactions.noPayee' | t }}</span>
-            }
-            @if (tagsOf(transaction).length > 0) {
-              <!-- After the payee, small: a label a person chose, rendered as text. -->
-              <span class="row-tags">
-                <span class="visually-hidden">{{ 'transactions.tagsSaid' | t }}</span>
-                @for (tag of tagsOf(transaction); track tag.id) {
-                  <span class="tag tag-neutral row-tag"
-                    ><bdi dir="auto">{{ tag.name }}</bdi></span
-                  >
+@for (day of days(); track day.date) {
+  <section class="day" [attr.aria-labelledby]="'day-' + day.date">
+    <h2 class="day-head" [id]="'day-' + day.date">{{ dayHeading(day.date) }}</h2>
+    <ul class="day-card">
+      @for (item of day.items; track itemId(item)) {
+        <li>
+          @if (item.kind === 'transfer') {
+            <button
+              type="button"
+              class="tl-row"
+              [class.is-selected]="selectedId() === item.out.id || selectedId() === item.in.id"
+              [attr.aria-label]="transferLabel(item.out, item.in)"
+              (click)="opened.emit(item.out)"
+            >
+              <span class="tl-avatar is-transfer" aria-hidden="true"></span>
+              <span class="tl-main">
+                <span class="tl-title">{{
+                  'transactions.movedTo' | t: { name: item.in.accountName }
+                }}</span>
+                <span class="tl-meta">
+                  <span>{{
+                    'transactions.transferPath'
+                      | t: { from: item.out.accountName, to: item.in.accountName }
+                  }}</span>
+                  <span>{{ 'transactions.betweenAccounts' | t }}</span>
+                </span>
+              </span>
+              <span class="tl-figure">
+                <span class="tl-amount">{{ unsigned(item.out.amount) | money: item.out.currency }}</span>
+                <span class="tl-moved">{{ 'transactions.moved' | t }}</span>
+              </span>
+            </button>
+          } @else {
+            @let row = item.row;
+            @let chip = chipOf(row);
+            <button
+              type="button"
+              class="tl-row"
+              [class.is-selected]="selectedId() === row.id"
+              [attr.aria-label]="rowLabel(row, chip)"
+              (click)="opened.emit(row)"
+            >
+              <span
+                class="tl-avatar"
+                [class.is-transfer]="row.transfer"
+                [class.is-correction]="row.balanceCorrection === true"
+                aria-hidden="true"
+              ></span>
+              <span class="tl-main">
+                <!-- Isolated: an imported payee can carry right-to-left overrides. -->
+                <bdi class="tl-title" dir="auto">{{ title(row) }}</bdi>
+                @if (chip) {
+                  <span [class]="chipClass(chip)">{{ chipText(chip) }}</span>
+                }
+                <span class="tl-meta">
+                  @for (fact of meta(row, chip); track $index) {
+                    <span>{{ fact }}</span>
+                  }
+                  @for (tag of tagsOf(row); track tag.id) {
+                    <bdi class="tl-tag" dir="auto">{{ tag.name }}</bdi>
+                  }
+                </span>
+              </span>
+              <span class="tl-figure">
+                @if (row.transfer || row.balanceCorrection === true || isOutgoing(row)) {
+                  <span class="tl-amount">{{ row.amount | money: row.currency }}</span>
+                } @else {
+                  <span class="tl-amount is-in">+{{ row.amount | money: row.currency }}</span>
                 }
               </span>
-            }
-          </span>
-          <span
-            class="row-amount"
-            [class.outgoing]="outgoing(transaction)"
-            [class.incoming]="!outgoing(transaction) && !transaction.transfer"
-          >
-            {{ transaction.amount | money: transaction.currency }}
-          </span>
-        </p>
-
-        <p class="row-secondary">
-          <span class="row-date">{{ transaction.date | dateOnly }}</span>
-
-          @if (showAccount()) {
-            <span class="row-sep" aria-hidden="true">·</span>
-            <span class="row-account">{{ transaction.accountName }}</span>
-          }
-
-          <span class="row-sep" aria-hidden="true">·</span>
-          @if (isCorrection(transaction)) {
-            <span class="row-category">{{ 'transactions.balanceCorrectionHint' | t }}</span>
-          } @else if (transaction.transfer) {
-            <!-- A transfer is neither income nor spending, so no category could be right for it.
-                 Saying "needs a category" here would put an unanswerable task in front of
-                 somebody; the badge below says what it actually is. -->
-            <span class="row-category">{{ 'transactions.betweenAccounts' | t }}</span>
-          } @else if (isSplit(transaction)) {
-            <!-- Where its category would be: Split, then where the lines went (#96). -->
-            @let summary = splitSummary(transaction);
-            <span class="row-category">
-              <span class="badge">{{ 'transactions.splitBadge' | t }}</span>
-              @if (summary.names) {
-                {{
-                  (summary.more > 0 ? 'transactions.splitMore' : 'transactions.splitNames')
-                    | t: { names: summary.names, count: summary.more }
-                }}
-              }
-            </span>
-            @if (needsCategory(transaction)) {
-              <span class="row-sep" aria-hidden="true">·</span>
-              <span class="needs-category">{{ 'transactions.needsCategory' | t }}</span>
-            }
-          } @else if (transaction.investment; as moved) {
-            <!-- Money moved to or from an investment (#161): neither spending nor income, so it
-                 needs no category. Opens the investment. -->
-            <a class="row-category" [routerLink]="['/assets', moved.assetId, 'holdings']">{{
-              (moved.kind === 'CONTRIBUTION' ? 'moves.row.movedTo' : 'moves.row.cameFrom')
-                | t: { name: moved.name }
-            }}</a>
-          } @else if (transaction.categoryName) {
-            <span class="row-category">
-              @if (transaction.categoryParentName) {
-                <!-- Composed through a template so a right-to-left locale can reorder it. -->
-                {{
-                  'transactions.categoryPath'
-                    | t
-                      : {
-                          parent: transaction.categoryParentName,
-                          name: transaction.categoryName,
-                        }
-                }}
-              } @else {
-                {{ transaction.categoryName }}
-              }
-            </span>
-          } @else if (waitingIds().has(transaction.id)) {
-            <span class="row-category">{{ 'bank.pairs.waiting' | t }}</span>
-          } @else {
-            <!-- A state to act on, not a blank to skim past. -->
-            <span class="needs-category">{{ 'transactions.needsCategory' | t }}</span>
-          }
-
-          @if (transaction.status !== 'CLEARED') {
-            <span class="row-sep" aria-hidden="true">·</span>
-            <span class="badge">{{ statusKey(transaction.status) | t }}</span>
-          }
-
-          @if (transaction.transfer) {
-            <span class="row-sep" aria-hidden="true">·</span>
-            <span class="badge">{{ 'transactions.transfer' | t }}</span>
-          }
-
-          @if (transaction.synced) {
-            <span class="row-sep" aria-hidden="true">·</span>
-            <span class="badge">{{ 'bank.synced' | t }}</span>
-          }
-
-          @if (transaction.cardCharge; as charge) {
-            <span class="row-sep" aria-hidden="true">·</span>
-            <span class="badge">{{ chargeKey(charge) | t }}</span>
-          }
-        </p>
-
-        @if (
-          transaction.envelope ||
-          transaction.bill ||
-          transaction.income ||
-          transaction.cardItem ||
-          transaction.goal ||
-          transaction.debtPayment
-        ) {
-          <!-- What this fulfils in the plan. Each opens the page it is planned on. -->
-          <p class="cluster row-chips">
-            @if (transaction.cardItem; as item) {
-              <!-- A card item: unpaid with its age, or which payment paid it. Opens the card. -->
-              <a class="tag" [routerLink]="['/accounts', transaction.accountId, 'card']">
-                @if (item.paid) {
-                  @if (item.paidFromAccountName && item.paidOn) {
-                    {{
-                      'card.paidChip'
-                        | t: { account: item.paidFromAccountName, date: (item.paidOn | dateOnly) }
-                    }}
-                  } @else {
-                    {{ 'card.paid' | t }}
-                  }
-                } @else {
-                  @let age = unpaidAge(transaction.date);
-                  {{ age.key | t: age.params }}
-                }
-              </a>
-            }
-            @if (transaction.envelope; as envelope) {
-              <a class="tag" routerLink="/envelopes" [queryParams]="{ period: envelope.period }">{{
-                'transactions.fulfilsEnvelope' | t: { name: envelope.name }
-              }}</a>
-            }
-            @if (transaction.bill; as bill) {
-              <a
-                class="tag"
-                routerLink="/bills"
-                [queryParams]="{ period: periodOf(bill.dueDate) }"
-                >{{ 'transactions.fulfilsBill' | t: { name: bill.name } }}</a
-              >
-            }
-            @if (transaction.income; as income) {
-              <a
-                class="tag"
-                routerLink="/bills"
-                [queryParams]="{ period: periodOf(income.payDate) }"
-                >{{ 'transactions.fulfilsIncome' | t: { name: income.name } }}</a
-              >
-            }
-            @if (transaction.goal; as goal) {
-              <a class="tag" [routerLink]="['/goals', goal.goalId]">{{
-                'moneyFlow.goalChip' | t: { name: goal.name }
-              }}</a>
-            }
-            @if (transaction.debtPayment; as debt) {
-              <a class="tag" [routerLink]="['/debt-plan', debt.debtId]">{{
-                'transactions.fulfilsDebt' | t: { name: debt.name }
-              }}</a>
-            }
-          </p>
-        }
-
-        @if (transaction.note) {
-          <p class="row-note">{{ transaction.note }}</p>
-        }
-      </div>
-
-      @if (canWrite()) {
-        <div class="cluster row-actions">
-          @if (isCorrection(transaction)) {
-            <!-- Only its note can change, and deleting it is the undo. -->
-            <button
-              type="button"
-              class="btn btn-secondary btn-small"
-              [disabled]="busyId() === transaction.id"
-              (click)="editRequested.emit(transaction)"
-            >
-              {{ 'common.edit' | t }}
-            </button>
-            <button
-              type="button"
-              class="btn btn-danger btn-small"
-              [disabled]="busyId() === transaction.id"
-              (click)="deleteRequested.emit(transaction)"
-            >
-              {{ 'common.delete' | t }}
-            </button>
-          } @else if (transaction.transfer) {
-            @if (groupId(transaction); as transferGroupId) {
-              <!-- Both act on the pair. A leg on its own is refused by the server. -->
-              <button
-                type="button"
-                class="btn btn-secondary btn-small"
-                [disabled]="busyId() === transaction.id"
-                (click)="transferEditRequested.emit(transaction)"
-              >
-                {{ 'common.edit' | t }}
-              </button>
-              <!-- Undoes a pair, however it was made: nothing records whether it came from
-                   Move money or from two statement rows (file-import.md rule 12). -->
-              <button
-                type="button"
-                class="btn btn-secondary btn-small"
-                [disabled]="busyId() === transaction.id"
-                (click)="splitRequested.emit(transaction)"
-              >
-                {{ 'transactions.split' | t }}
-              </button>
-              <button
-                type="button"
-                class="btn btn-danger btn-small"
-                [disabled]="busyId() === transaction.id"
-                (click)="transferDeleteRequested.emit(transaction)"
-              >
-                {{ 'common.delete' | t }}
-              </button>
-            } @else {
-              <!-- The ledger has not said which transfer this is half of, so there is nothing
-                   honest to offer: a leg cannot be edited or deleted alone. -->
-              <p class="row-hint">{{ 'transactions.transferPairOnly' | t }}</p>
-            }
-          } @else {
-            @if (canPutInEnvelope(transaction)) {
-              <button
-                type="button"
-                class="btn btn-secondary btn-small"
-                [disabled]="busyId() === transaction.id"
-                (click)="putInEnvelopeRequested.emit(transaction)"
-              >
-                {{ 'transactions.putInEnvelope' | t }}
-              </button>
-            }
-            @if (canLinkToPlan(transaction)) {
-              <button
-                type="button"
-                class="btn btn-secondary btn-small"
-                [attr.aria-label]="
-                  'planLink.openFor'
-                    | t
-                      : {
-                          action: (planLinkKey(transaction) | t),
-                          payee: transaction.payeeName ?? transaction.accountName,
-                        }
-                "
-                [disabled]="busyId() === transaction.id"
-                (click)="planLinkRequested.emit(transaction)"
-              >
-                {{ planLinkKey(transaction) | t }}
-              </button>
-            }
-            @if (transaction.status === 'PENDING') {
-              <button
-                type="button"
-                class="btn btn-secondary btn-small"
-                [attr.aria-label]="
-                  'transactions.markClearedFor'
-                    | t: { payee: transaction.payeeName ?? transaction.accountName }
-                "
-                [disabled]="busyId() === transaction.id"
-                (click)="markClearedRequested.emit(transaction)"
-              >
-                <span aria-hidden="true">✓</span>
-                {{ 'transactions.markCleared' | t }}
-              </button>
-            }
-            @if (canCategorise(transaction)) {
-              <button
-                type="button"
-                class="btn btn-secondary btn-small"
-                [disabled]="busyId() === transaction.id"
-                (click)="categoriseRequested.emit(transaction)"
-              >
-                {{ 'transactions.categorise' | t }}
-              </button>
-            }
-            <button
-              type="button"
-              class="btn btn-secondary btn-small"
-              [disabled]="busyId() === transaction.id"
-              (click)="editRequested.emit(transaction)"
-            >
-              {{ 'common.edit' | t }}
-            </button>
-            @if (!isSplit(transaction)) {
-              <!-- A split row is never paired into a transfer (rule 15). -->
-              <button
-                type="button"
-                class="btn btn-secondary btn-small"
-                [disabled]="busyId() === transaction.id"
-                (click)="pairRequested.emit(transaction)"
-              >
-                {{ 'transactions.pair' | t }}
-              </button>
-            }
-            <button
-              type="button"
-              class="btn btn-danger btn-small"
-              [disabled]="busyId() === transaction.id"
-              (click)="deleteRequested.emit(transaction)"
-            >
-              {{ 'common.delete' | t }}
             </button>
           }
-        </div>
+        </li>
       }
-    </li>
-  }
-</ul>
+    </ul>
+  </section>
+}

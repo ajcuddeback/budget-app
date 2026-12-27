@@ -1,4 +1,7 @@
 import { MessageKey } from '../../../core/i18n/messages';
+import { BankPairOverview } from '../../bank/data/bank-pairs.models';
+import { BankQuestion } from '../../bank/data/bank.models';
+import { BillMatchInbox } from '../../bills/data/statement-names';
 import { Transaction, isSplit, splitsOf, transferGroupIdOf } from './transaction.models';
 
 /**
@@ -28,6 +31,39 @@ export const NO_SIGNALS: RowSignals = {
   waiting: new Set(),
   matched: new Set(),
 };
+
+/** Joins the three *Needs you* reads into what the rows need to know. Any may be absent. */
+export function signalsFrom(
+  inbox: BillMatchInbox | null,
+  questions: readonly BankQuestion[],
+  pairs: BankPairOverview | null,
+): RowSignals {
+  const billAsks = new Map<string, string | null>();
+  for (const ask of inbox?.asks ?? []) {
+    billAsks.set(ask.transactionId, ask.choices.length === 1 ? ask.choices[0].billName : null);
+  }
+  const sameOne = new Set<string>();
+  for (const question of questions) {
+    if (question.bankRowId) {
+      sameOne.add(question.bankRowId);
+    }
+    if (question.match) {
+      sameOne.add(question.match.transactionId);
+    }
+  }
+  return {
+    billAsks,
+    sameOne,
+    pairQuestions: new Set((pairs?.questions ?? []).map((question) => question.row.transactionId)),
+    waiting: new Set(
+      (pairs?.waiting ?? []).filter((one) => one.state === 'WAITING').map((one) => one.row.transactionId),
+    ),
+    matched: new Set([
+      ...(inbox?.marked ?? []).map((mark) => mark.transactionId),
+      ...(pairs?.paired ?? []).flatMap((pair) => [pair.from.transactionId, pair.to.transactionId]),
+    ]),
+  };
+}
 
 export type ChipTone = 'accent' | 'warning' | 'positive' | 'brand';
 
