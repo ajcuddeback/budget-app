@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { DateOnlyPipe, MoneyPipe } from '../../../core/i18n/format.pipes';
+import { MoneyPipe } from '../../../core/i18n/format.pipes';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import type { Debt } from '../../debt/data/debt.models';
@@ -13,7 +13,7 @@ import { OwedRow } from '../data/accounts-overview';
  */
 @Component({
   selector: 'app-owed-list',
-  imports: [RouterLink, TranslatePipe, MoneyPipe, DateOnlyPipe],
+  imports: [RouterLink, TranslatePipe, MoneyPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ul class="rows">
@@ -34,7 +34,7 @@ import { OwedRow } from '../data/accounts-overview';
                 <span class="chip chip-bank">{{ 'accounts.owed.bank' | t }}</span>
               } @else {
                 <span class="chip chip-hand">{{
-                  'accounts.owed.byHandOn' | t: { date: (row.debt.balanceAsOf | dateOnly) }
+                  'accounts.owed.byHandOn' | t: { date: shortDate(row.debt.balanceAsOf) }
                 }}</span>
               }
               @if (row.estimate) {
@@ -64,6 +64,14 @@ export class OwedListComponent {
   private readonly i18n = inject(I18nService);
 
   readonly rows = input.required<readonly OwedRow[]>();
+
+  /** "August 20" this year; with the year when the balance is older, so it never reads as new. */
+  protected shortDate(day: string): string {
+    const [year, month, date] = day.split('-').map(Number);
+    return year === new Date().getFullYear()
+      ? this.i18n.formatMonthDay(month, date)
+      : this.i18n.formatDate(day);
+  }
 
   /** "Ally · 6.4% · $342.00 a month": each part only when the debt has it. */
   protected meta(debt: Debt): string {

@@ -24,6 +24,11 @@
   .layout {
     grid-template-columns: 2fr 1fr;
   }
+  /* The archived accounts sit under the groups, in the left column, so their balances line up
+     with the figures above rather than at the far edge of the page. */
+  .archived {
+    inline-size: calc((100% - var(--space-5)) * 2 / 3);
+  }
 }
 
 /* Phone and tablet: the currency card first, and no owl note. */

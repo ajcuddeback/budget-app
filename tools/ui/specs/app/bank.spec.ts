@@ -114,7 +114,7 @@ async function difference(page: Page, ui: Ui, tag: string) {
   await check(ui, `bank-correct-balance-${tag}`);
   await dialog.getByRole('button', { name: 'Correct balance', exact: true }).click();
   await expect(page.getByText('Balance corrected.')).toBeVisible();
-  await expect(page.getByText(/Bank says/)).toHaveCount(0);
+  await expect(page.getByText(/Your bank says/)).toHaveCount(0);
 
   await page.goto('/transactions');
   await expect(page.locator('.ledger').getByText('Synced').first()).toBeVisible();
@@ -404,7 +404,7 @@ test.describe('bank connections, other people and other servers', () => {
   test('a viewer opens the balance gap and is offered no correction', async ({ page, ui }) => {
     await start(page, {}, 'viewer');
     await page.goto('/accounts');
-    await page.getByRole('button', { name: /Bank says \$2,510\.15/ }).click();
+    await page.getByRole('button', { name: /Your bank says \$2,510\.15/ }).click();
     await expect(page.getByRole('link', { name: /Fuel Stop/ })).toBeVisible();
     await expect(page.getByRole('button', { name: /^Use the bank's balance/ })).toHaveCount(0);
     await check(ui, 'bank-viewer-gap');

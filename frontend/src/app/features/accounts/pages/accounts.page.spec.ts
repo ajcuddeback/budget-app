@@ -229,7 +229,7 @@ describe('AccountsPage', () => {
       currency: 'GBP',
       balance: '8200.0000',
       balanceSource: 'ESTIMATED',
-      balanceAsOf: '2026-08-20',
+      balanceAsOf: '2025-08-20',
       apr: '6.4',
       minimumPayment: '185.0000',
       payment: '342.0000',
@@ -311,7 +311,7 @@ describe('AccountsPage', () => {
       expect(titles(owed)).toEqual(['Car loan']);
       expect(owed?.textContent).toContain('Ally · 6.4% · £342.00 a month');
       expect(owed?.textContent).toContain('£8,200.00');
-      expect(owed?.textContent).toContain('By hand · 20 Aug 2026');
+      expect(owed?.textContent).toContain('By hand · 20 Aug 2025');
       expect(owed?.querySelector('.chip-warning')?.textContent).toContain('Estimate');
       expect(owed?.querySelector('a[href="/debt-plan/d1"]')).toBeTruthy();
       // The card is shown once, with its account.
@@ -329,6 +329,13 @@ describe('AccountsPage', () => {
 
       expect(owed?.querySelector('.row-sub')?.textContent?.trim()).toBe('£185.00 minimum');
       expect(owed?.querySelector('.chip-bank')?.textContent).toContain('Bank');
+    });
+
+    it('dates a balance from this year without the year', async () => {
+      const fixture = await render({ accounts: [SAVINGS] });
+      await answer(fixture, [{ ...LOAN, balanceAsOf: `${new Date().getFullYear()}-03-05` }]);
+
+      expect(section(fixture, 'What you owe')?.textContent).toContain('By hand · 5 March');
     });
 
     it('fails only its own group when the debts cannot be read', async () => {

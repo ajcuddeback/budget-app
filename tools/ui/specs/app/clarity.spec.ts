@@ -9,7 +9,8 @@ import { expect, test } from '../../helpers/ui-test.js';
  *   one line on their row that opens the right form; a VIEWER sees neither.
  * - A bank-valued investment says the day of the bank's figure and, apart, when Budget Owl last
  *   checked with the bank.
- * - Bank connections says when the next automatic check is; an account no bank keeps says so.
+ * - Bank connections says when the next automatic check is; on Accounts, the linked group says
+ *   when it last and next checks, and the kept-by-hand group says no bank keeps them.
  *
  * Both viewports run; the dark theme is its own describe.
  */
@@ -89,10 +90,15 @@ test.describe('figures from the bank', () => {
     await ui.shot('clarity-banks');
 
     await page.goto('/accounts');
+    // The redesign (accounts.md, Redesign (A)) says it once per group rather than on every row.
     await expect(
-      page.getByText('Not connected to your bank. Add its transactions yourself.').first(),
+      page
+        .getByRole('region', { name: 'Kept by hand' })
+        .getByText("These don't link to a bank. Add spending as you go, or import a statement."),
     ).toBeVisible();
-    await expect(page.getByText('Checked with your bank today at').first()).toBeVisible();
+    const linked = page.getByRole('region', { name: 'Linked to your bank' });
+    await expect(linked.getByText(/Last check today at/)).toBeVisible();
+    await expect(linked.getByText(/Next check around /)).toBeVisible();
     await ui.shot('clarity-accounts');
     expect(await ui.a11y('accounts with bank lines')).toBe(0);
     await ui.noOverflow();
@@ -112,7 +118,9 @@ test.describe('in the dark theme', () => {
 
     await mockBank(page, {});
     await page.goto('/accounts');
-    await expect(page.getByText('Checked with your bank today at').first()).toBeVisible();
+    await expect(
+      page.getByRole('region', { name: 'Linked to your bank' }).getByText(/Last check today at/),
+    ).toBeVisible();
     await ui.shot('clarity-accounts-dark');
     expect(await ui.a11y('accounts, dark')).toBe(0);
     ui.noErrors();

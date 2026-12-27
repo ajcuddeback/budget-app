@@ -15,13 +15,15 @@
   color: var(--ink-2);
 }
 
-/* The figure and, under it, where it comes from. */
+/* The figure and, under it, where it comes from. Pushed to the end even when a long chip wraps it
+   onto a line of its own (a phone), so money stays right-aligned down the column. */
 .row-figure {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   gap: var(--space-1);
   flex: none;
+  margin-inline-start: auto;
 }
 
 /* Money is scanned down a column, so the digits are one width (Nunito, tabular). */
@@ -86,6 +88,12 @@
 
 .row-menu > summary {
   list-style: none;
+}
+
+/* Alone on its line (a linked row has no pills), the ghost button's words line up with the row's
+   name above rather than sitting a button's padding in from it. */
+.row-actions > .row-menu:first-child > summary {
+  margin-inline-start: calc(-1 * var(--space-4));
 }
 
 .row-menu > summary::-webkit-details-marker {
