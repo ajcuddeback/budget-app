@@ -16,7 +16,7 @@
     @if (canWrite()) {
       <!-- A quick action: it opens the Envelopes page on its dialog. Home itself writes nothing. -->
       <div class="cluster quick-actions">
-        <a class="btn btn-secondary" routerLink="/envelopes" [queryParams]="{ add: 'this-month' }">
+        <a class="btn btn-secondary" routerLink="/budget" [queryParams]="{ add: 'this-month' }">
           {{ 'envelopes.addToThisMonth' | t }}
         </a>
       </div>
@@ -87,7 +87,7 @@
         <app-home-card
           heading="home.envelopes.heading"
           headingId="home-envelopes-heading"
-          link="/envelopes"
+          link="/budget"
           [state]="envelopesState()"
           (retry)="envelopes.reload()"
         >

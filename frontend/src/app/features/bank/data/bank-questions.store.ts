@@ -1,7 +1,8 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import { Observable, firstValueFrom } from 'rxjs';
 import { ApiError, asApiError, isOldServer } from '../../../core/api-error';
 import { MessageKey } from '../../../core/i18n/messages';
+import { ShellState } from '../../../core/shell/shell-state.service';
 import { BankAnswer, BankQuestion } from './bank.models';
 import { BankService } from './bank.service';
 import {
@@ -55,6 +56,16 @@ export class BankQuestionsStore {
   readonly needsYou = computed(
     () => this.total() + this.pairQuestions().length + this.asks().length,
   );
+
+  constructor() {
+    // What this read and every answer leave open is the shell's count too: no read of its own.
+    const shell = inject(ShellState);
+    effect(() => {
+      if (this.loaded()) {
+        shell.reportBankQuestions(this.total(), this.pairQuestions().length + this.asks().length);
+      }
+    });
+  }
 
   async load(): Promise<void> {
     this.loading.set(true);

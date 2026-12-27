@@ -47,7 +47,7 @@
 
     @if (connection().openQuestions > 0) {
       <p>
-        <a class="link" routerLink="/bank-connections/questions">
+        <a class="link" routerLink="/needs-you">
           {{
             (connection().openQuestions === 1 ? 'bank.needsYouOne' : 'bank.needsYou')
               | t: { count: connection().openQuestions }
