@@ -33,7 +33,10 @@ const MOST = 4;
               </span>
             } @else {
               <span class="figure">
-                {{ 'home.envelopes.left' | t: { amount: envelope.remaining | money: envelope.currency } }}
+                {{
+                  'home.envelopes.left'
+                    | t: { amount: envelope.remaining | money: envelope.currency }
+                }}
               </span>
             }
           </li>

@@ -250,7 +250,7 @@ export class HomePage {
   });
 
   protected readonly needsYouShown = computed(
-    () => this.needsYou.count() > 0 || this.needsYou.banksInUse(),
+    () => this.needsYou.count() > 0 || this.needsYou.banksInUse() || this.needsYou.saying(),
   );
 
   constructor() {

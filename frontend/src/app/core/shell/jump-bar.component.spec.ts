@@ -36,6 +36,8 @@ describe('JumpBarComponent', () => {
       providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
     navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    // The test DOM does not lay out, so it has no scrolling; the arrows keep the active row in view.
+    Element.prototype.scrollIntoView ??= () => undefined;
     // The test DOM has no media queries; the jump bar is a desktop one.
     window.matchMedia = ((query: string) => ({ matches: true, media: query })) as typeof matchMedia;
   });

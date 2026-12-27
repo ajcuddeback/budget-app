@@ -672,7 +672,9 @@ export class BillsPage {
   private async loadSuggestions(): Promise<void> {
     const page = await firstValueFrom(this.bills.suggestions(this.today())).catch(() => null);
     this.suggestions.set(page?.content ?? []);
-    const asked = this.suggestions().find((one) => this.suggestionKey(one) === this.askedSuggestion);
+    const asked = this.suggestions().find(
+      (one) => this.suggestionKey(one) === this.askedSuggestion,
+    );
     this.askedSuggestion = null;
     if (asked && this.canWrite()) {
       this.addSuggested(asked);

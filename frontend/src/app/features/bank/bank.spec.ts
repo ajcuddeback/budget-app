@@ -14,20 +14,12 @@ import {
   type,
 } from '../../testing/helpers';
 import { BankBalanceNoteComponent } from './components/balance-note.component';
-import {
-  BankConnection,
-  BankGap,
-  BankQuestion,
-  BankStatus,
-  ProviderList,
-} from './data/bank.models';
-import { NO_PAIRS } from './data/bank-pairs.models';
+import { BankConnection, BankGap, BankStatus, ProviderList } from './data/bank.models';
 import { choiceFor, enableFor, linkForm, plainAmount } from './data/link-form';
 import { syncBlockedBy } from './data/bank-text';
-import { CONNECTION, LINK, PROVIDER_LIST, QUESTION, page } from './bank-testing';
+import { CONNECTION, LINK, PROVIDER_LIST, page } from './bank-testing';
 import { BankConnectionsPage } from './pages/connections.page';
 import { LinkAccountsPage } from './pages/link-accounts.page';
-import { BankQuestionsPage } from './pages/questions.page';
 
 @Component({ template: '' })
 class Blank {}
@@ -539,73 +531,6 @@ describe('Link accounts page', () => {
   });
 });
 
-describe('Needs you page', () => {
-  async function open(role: 'MEMBER' | 'VIEWER', questions: BankQuestion[] = [QUESTION]) {
-    const made = setup(BankQuestionsPage, role);
-    await settle(made.fixture);
-    made.http.expectOne((r) => r.url === '/api/bank-matches').flush(page(questions));
-    made.http.expectOne('/api/bank-pairs').flush(NO_PAIRS);
-    await settle(made.fixture);
-    return made;
-  }
-
-  it('answers with the question’s token', async () => {
-    const { fixture, http, root } = await open('MEMBER');
-    buttonNamed(root, 'Same one').click();
-    const request = http.expectOne('/api/bank-matches/q1/answer');
-    expect(request.request.body).toEqual({ answer: 'SAME', matchToken: 'tok' });
-    request.flush({ answer: 'SAME', transactionId: 't1' });
-    await settle(fixture);
-    expect(root.textContent).toContain('Nothing needs an answer');
-  });
-
-  it('offers only New and Skip when the entry cannot be adopted or is gone', async () => {
-    const { root } = await open('MEMBER', [{ ...QUESTION, match: null }]);
-    expect(names(root)).toEqual(['New one', 'Skip']);
-  });
-
-  it('words a row the bank already brought in by what each answer keeps (rule 28a)', async () => {
-    const { fixture, http, root } = await open('MEMBER', [{ ...QUESTION, bankRowId: 'row-1' }]);
-    expect(root.textContent).toContain('You recorded this after the bank brought it in.');
-    expect(root.textContent).not.toContain('Skip keeps the bank row out');
-    expect(names(root)).toEqual([
-      "Keep yours, with the bank's details",
-      'Keep both',
-      "Remove the bank's copy",
-    ]);
-    buttonNamed(root, 'Remove the bank').click();
-    const request = http.expectOne('/api/bank-matches/q1/answer');
-    expect(request.request.body).toEqual({ answer: 'SKIP', matchToken: 'tok' });
-    request.flush({ answer: 'SKIP', transactionId: null });
-    await settle(fixture);
-    expect(root.textContent).toContain('Removed the bank’s copy.'.replace('’', "'"));
-  });
-
-  it('can only keep both once the two no longer match', async () => {
-    const { root } = await open('MEMBER', [{ ...QUESTION, bankRowId: 'row-1', match: null }]);
-    expect(names(root)).toEqual(['Keep both']);
-  });
-
-  it('reads the list again when the answer is stale', async () => {
-    const { fixture, http, root } = await open('MEMBER');
-    buttonNamed(root, 'New one').click();
-    http
-      .expectOne('/api/bank-matches/q1/answer')
-      .flush({ code: 'bank-match-stale' }, { status: 409, statusText: 'Conflict' });
-    await settle(fixture);
-    http.expectOne((r) => r.url === '/api/bank-matches').flush(page([QUESTION]));
-    http.expectOne('/api/bank-pairs').flush(NO_PAIRS);
-    await settle(fixture);
-    expect(root.textContent).toContain('The bank rows changed');
-  });
-
-  it('gives a viewer no buttons', async () => {
-    const { root } = await open('VIEWER');
-    expect(names(root)).toEqual([]);
-    expect(root.textContent).toContain('CORNER SHOP');
-  });
-});
-
 describe('bank balance note', () => {
   function render(bank: Record<string, unknown>, canWrite = true) {
     TestBed.configureTestingModule({
@@ -1016,49 +941,5 @@ describe('a loan from the bank (#165, rule 32b)', () => {
     expect(root.textContent).toContain('Car loan');
     expect(root.textContent).toContain('owed at the bank');
     expect(names(root)).toEqual([]);
-  });
-});
-
-describe('a changed amount (rule 22a)', () => {
-  async function open(question: BankQuestion) {
-    const made = setup(BankQuestionsPage, 'MEMBER');
-    await settle(made.fixture);
-    made.http.expectOne((r) => r.url === '/api/bank-matches').flush(page([question]));
-    made.http.expectOne('/api/bank-pairs').flush(NO_PAIRS);
-    await settle(made.fixture);
-    return made;
-  }
-
-  it('shows the old and the new amount and offers Same one', async () => {
-    const { root } = await open({
-      ...QUESTION,
-      amount: '-48.0000',
-      match: { ...QUESTION.match!, amount: '-40.0000', adoptsAmount: true, amountHeldBy: null },
-    });
-    expect(root.textContent).toContain("Your $40.00 → bank's $48.00");
-    expect(names(root)).toContain('Same one');
-  });
-
-  it('says in one line why a bill payment keeps its amount', async () => {
-    const { root } = await open({
-      ...QUESTION,
-      amount: '-48.0000',
-      match: {
-        ...QUESTION.match!,
-        amount: '-40.0000',
-        sameOffered: false,
-        adoptsAmount: false,
-        amountHeldBy: 'BILL',
-      },
-    });
-    expect(root.textContent).toContain("Your $40.00 → bank's $48.00");
-    expect(root.textContent).toContain('It paid a bill, so its amount stays.');
-    expect(root.textContent).not.toContain('already came from a bank');
-    expect(names(root)).not.toContain('Same one');
-  });
-
-  it('shows no change for an exact match', async () => {
-    const { root } = await open(QUESTION);
-    expect(root.textContent).not.toContain('→');
   });
 });

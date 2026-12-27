@@ -36,7 +36,9 @@ interface Said {
               <span class="row-head">
                 <span class="row-title" dir="auto">{{ goal.name }}</span>
                 @if (goal.reached) {
-                  <app-chip tone="positive" icon="check">{{ 'home.goalsDebt.reached' | t }}</app-chip>
+                  <app-chip tone="positive" icon="check">{{
+                    'home.goalsDebt.reached' | t
+                  }}</app-chip>
                 }
               </span>
               <span class="row-sub">{{ line(goal) }}</span>

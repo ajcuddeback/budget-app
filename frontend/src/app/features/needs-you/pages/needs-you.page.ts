@@ -36,23 +36,30 @@ import { NeedsYouStore } from '../data/needs-you.store';
         <p class="page-lede">{{ 'needsYou.lede' | t }}</p>
       </div>
 
-      @if (bank.loadError(); as failure) {
-        <app-error-alert [error]="failure" />
-        <div>
-          <button type="button" class="btn btn-secondary" (click)="store.load()">
-            {{ 'common.retry' | t }}
-          </button>
-        </div>
-      } @else if (!store.loaded()) {
+      @if (!store.loaded()) {
         <div class="shapes" role="status" [attr.aria-label]="'common.loading' | t">
           <div class="shape"></div>
           <div class="shape"></div>
           <div class="shape"></div>
         </div>
       } @else {
-        @if (store.count() > 0) {
-          <section class="card" aria-labelledby="needs-you-count">
-            <h2 class="card-title" id="needs-you-count">{{ countText() }}</h2>
+        <!-- A failed read hides only its own kind: the rest are still listed below it. -->
+        @if (bank.loadError() ?? bills.loadError(); as failure) {
+          <app-error-alert [error]="failure" />
+          <div>
+            <button type="button" class="btn btn-secondary" (click)="store.load()">
+              {{ 'common.retry' | t }}
+            </button>
+          </div>
+        }
+        @if (store.count() > 0 || store.saying()) {
+          <section
+            class="card"
+            [attr.aria-labelledby]="store.count() > 0 ? 'needs-you-count' : null"
+          >
+            @if (store.count() > 0) {
+              <h2 class="card-title" id="needs-you-count">{{ countText() }}</h2>
+            }
             @if (!canWrite()) {
               <p class="card-note">{{ 'needsYou.readOnly' | t }}</p>
             }

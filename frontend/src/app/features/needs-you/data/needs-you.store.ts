@@ -124,6 +124,19 @@ export class NeedsYouStore {
   private readonly wrote = signal(0);
   /** Changes after every answer that landed here, so Home re-reads its hero and Coming up. */
   readonly answered = computed(() => this.wrote() + this.bank.answered() + this.bills.answered());
+  /**
+   * An answer has something to say: what it did (with its Undo), or why it was refused. Shown even
+   * once no question is left, so answering the last one still says so and can be undone.
+   */
+  readonly saying = computed(
+    () =>
+      this.notice() !== null ||
+      this.error() !== null ||
+      this.bank.notice() !== null ||
+      this.bank.answerError() !== null ||
+      this.bills.notice() !== null ||
+      this.bills.answerError() !== null,
+  );
 
   readonly kept = computed(() => {
     const today = currentDate();

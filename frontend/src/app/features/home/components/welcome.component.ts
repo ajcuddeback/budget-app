@@ -59,7 +59,9 @@ interface Step {
               <h2 class="card-title">{{ step.title | t }}</h2>
               <p class="muted">{{ step.detail | t }}</p>
               @if (step.done) {
-                <app-chip class="lead" tone="positive" icon="check">{{ 'home.welcome.stepDone' | t }}</app-chip>
+                <app-chip class="lead" tone="positive" icon="check">{{
+                  'home.welcome.stepDone' | t
+                }}</app-chip>
               } @else {
                 <div class="cluster">
                   @for (link of step.links; track link.label; let first = $first) {
@@ -199,9 +201,7 @@ export class HomeWelcomeComponent {
         done: steps.envelopes,
         title: 'home.welcome.envelopeTitle',
         detail: 'home.welcome.envelopeDetail',
-        links: [
-          { label: 'home.welcome.addEnvelope', to: '/budget', query: { add: 'this-month' } },
-        ],
+        links: [{ label: 'home.welcome.addEnvelope', to: '/budget', query: { add: 'this-month' } }],
       },
     ];
   });

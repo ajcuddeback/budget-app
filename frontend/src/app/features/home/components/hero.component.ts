@@ -52,7 +52,8 @@ const MARK = '\u0000';
             @if (said.amount) {
               <span class="amount">{{ said.amount }}</span>
             }
-            {{ said.after }}
+            <!-- Its own element, so no space comes before it: "by £180.50." ends at its stop. -->
+            <span>{{ said.after }}</span>
           </h1>
           @if (kind() === 'empty') {
             @if (canWrite()) {

@@ -30,7 +30,9 @@ import { StatementNamesService } from '../../bills/data/statement-names';
         <span class="icon"><app-icon name="check-cal" /></span>
         <div class="text">
           <p class="title">
-            {{ (week.status === 'COMPLETED' ? 'home.checkIn.titleDone' : 'home.checkIn.title') | t }}
+            {{
+              (week.status === 'COMPLETED' ? 'home.checkIn.titleDone' : 'home.checkIn.title') | t
+            }}
           </p>
           <p class="small">{{ waiting().key | t: waiting().params }}</p>
         </div>

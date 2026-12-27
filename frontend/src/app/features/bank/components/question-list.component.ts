@@ -115,7 +115,11 @@ let nextId = 0;
               @if (!question.bankRowId || question.match) {
                 @if (skipping() === question.id) {
                   <!-- Skip is for good, so it is asked once more before it is sent. -->
-                  <span class="cluster" role="group" [attr.aria-label]="'bank.question.skipAsk' | t">
+                  <span
+                    class="cluster"
+                    role="group"
+                    [attr.aria-label]="'bank.question.skipAsk' | t"
+                  >
                     <button
                       type="button"
                       class="btn btn-secondary btn-small"
@@ -124,7 +128,11 @@ let nextId = 0;
                     >
                       {{ 'bank.question.skipConfirm' | t }}
                     </button>
-                    <button type="button" class="btn btn-ghost btn-small" (click)="skipping.set(null)">
+                    <button
+                      type="button"
+                      class="btn btn-ghost btn-small"
+                      (click)="skipping.set(null)"
+                    >
                       {{ 'common.cancel' | t }}
                     </button>
                   </span>
