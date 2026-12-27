@@ -1,0 +1,146 @@
+<div class="stack">
+  <a class="link back" routerLink="/admin">{{ 'logs.back' | t }}</a>
+  <div>
+    <h1 class="page-title">{{ 'logs.title' | t }}</h1>
+    <p class="page-lede">{{ 'logs.lede' | t }}</p>
+  </div>
+
+  <section class="card" aria-labelledby="logs-filters-heading">
+    <h2 class="card-title" id="logs-filters-heading">{{ 'logs.filters.heading' | t }}</h2>
+    <app-log-filters
+      [form]="form"
+      [oneRequest]="oneRequest()"
+      (searched)="applyForm()"
+      (clearRequest)="clearRequest()"
+    />
+  </section>
+
+  <section class="card" aria-labelledby="logs-entries-heading">
+    <div class="section-head entries-head">
+      <h2 class="card-title" id="logs-entries-heading" tabindex="-1" #entriesHeading>
+        {{ 'logs.list.heading' | t }}
+      </h2>
+      @if (list(); as page) {
+        @if (page.totalElements > 0) {
+          <p class="muted count">
+            {{ 'logs.list.count' | t: { count: (page.totalElements | count) } }}
+          </p>
+        }
+      }
+    </div>
+
+    <div aria-live="polite">
+      @if (listLoading() && !list()) {
+        <p role="status">{{ 'common.loading' | t }}</p>
+      } @else if (listError()) {
+        <div class="alert" role="alert">
+          <p>{{ 'logs.list.loadFailed' | t }}</p>
+        </div>
+        <div class="retry">
+          <button type="button" class="btn btn-secondary" (click)="load()">
+            {{ 'logs.list.retry' | t }}
+          </button>
+        </div>
+      } @else if (rows().length === 0) {
+        <p class="empty">{{ 'logs.list.empty' | t }}</p>
+      }
+    </div>
+
+    @if (!listError() && rows().length > 0) {
+      <app-log-entry-list
+        [rows]="rows()"
+        [attr.aria-busy]="listLoading()"
+        (opened)="openEntry($event)"
+      />
+    }
+
+    @if (hasNewer() || hasOlder()) {
+      <nav class="cluster paging" [attr.aria-label]="'logs.list.heading' | t">
+        <button
+          type="button"
+          class="btn btn-secondary btn-small"
+          [disabled]="!hasNewer() || listLoading()"
+          (click)="newer()"
+        >
+          {{ 'logs.list.newer' | t }}
+        </button>
+        <button
+          type="button"
+          class="btn btn-secondary btn-small"
+          [disabled]="!hasOlder() || listLoading()"
+          (click)="older()"
+        >
+          {{ 'logs.list.older' | t }}
+        </button>
+      </nav>
+    }
+  </section>
+
+  <section class="card" aria-labelledby="logs-download-heading">
+    <h2 class="card-title" id="logs-download-heading">{{ 'logs.download.heading' | t }}</h2>
+    <p class="card-note">{{ 'logs.download.hint' | t }}</p>
+    <div class="cluster">
+      <button
+        type="button"
+        class="btn btn-secondary"
+        [disabled]="downloading() !== null"
+        (click)="download('TEXT')"
+      >
+        {{ 'logs.download.text' | t }}
+      </button>
+      <button
+        type="button"
+        class="btn btn-secondary"
+        [disabled]="downloading() !== null"
+        (click)="download('JSON')"
+      >
+        {{ 'logs.download.json' | t }}
+      </button>
+    </div>
+    <div aria-live="polite">
+      @if (downloadTruncated()) {
+        <p class="note">{{ 'logs.download.truncated' | t }}</p>
+      }
+      @if (downloadFailed()) {
+        <p class="note field-error">{{ 'logs.download.failed' | t }}</p>
+      }
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="logs-settings-heading">
+    <h2 class="card-title" id="logs-settings-heading">{{ 'logs.settings.heading' | t }}</h2>
+    @if (settings(); as current) {
+      <app-log-settings
+        [settings]="current"
+        [levels]="levelRows()"
+        [durations]="durations()"
+        [busyArea]="busyArea()"
+        [levelNotice]="levelNotice()"
+        [retentionBusy]="retentionBusy()"
+        [retentionNotice]="retentionNotice()"
+        [revision]="settingsRevision()"
+        (levelApplied)="applyLevel($event)"
+        (levelReset)="resetLevel($event)"
+        (retentionSaved)="saveRetention($event)"
+      />
+    } @else if (settingsError(); as failure) {
+      <app-error-alert [error]="failure" />
+      <div class="retry">
+        <button type="button" class="btn btn-secondary" (click)="loadSettings()">
+          {{ 'common.retry' | t }}
+        </button>
+      </div>
+    } @else {
+      <p role="status">{{ 'common.loading' | t }}</p>
+    }
+  </section>
+</div>
+
+@if (selectedId()) {
+  <app-log-entry-dialog
+    [entry]="entryView()"
+    [error]="detailError()"
+    (closed)="closeEntry()"
+    (showRequest)="showRequest($event)"
+  />
+}

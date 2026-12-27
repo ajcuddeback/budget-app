@@ -53,6 +53,8 @@ import {
   DEMO_ADMIN_ACCOUNTS,
   DEMO_TIME_ZONES,
   DEMO_INSTANCE,
+  DEMO_LOG_ENTRIES,
+  DEMO_LOG_SETTINGS,
   DEMO_SYSTEM_HEALTH,
   DEMO_SYSTEM_HEALTH_ATTENTION,
   DEMO_SYSTEM_HEALTH_FAILED,
@@ -783,6 +785,11 @@ export type MockOptions = {
   /** What Admin → System health answers: healthy (default), something to look at, no backup, or a failed one. */
   health?: 'healthy' | 'attention' | 'no-backup' | 'failed';
   /**
+   * Admin → Logs (docs/features/logs.md): `demo` (default) holds a morning of lines, `empty` has
+   * logged nothing in any window. Level and retention writes are kept per page.
+   */
+  logs?: 'demo' | 'empty';
+  /**
    * A member's notifications (#152): `unset` (default) has no destination; `saved` has an ntfy
    * one; `failing` has one whose last send failed; `off` is an instance with them switched off.
    * Writes are kept per page, so a save shows when the screen reads it back.
@@ -809,6 +816,123 @@ export type MockOptions = {
 
 /** When a saved setting says it changed. A constant, because a capture has to be the same twice. */
 const SETTINGS_SAVED_AT = '2026-11-20T09:15:00Z';
+
+type LogEntryFixture = (typeof DEMO_LOG_ENTRIES)[number];
+
+interface LogState {
+  entries: readonly LogEntryFixture[];
+  settings: ReturnType<typeof structuredClone<typeof DEMO_LOG_SETTINGS>>;
+}
+
+const LOG_RANK: Readonly<Record<string, number>> = {
+  TRACE: 0,
+  DEBUG: 1,
+  INFO: 2,
+  WARN: 3,
+  ERROR: 4,
+};
+
+/** The filters as `LogsController` applies them: the lowest level, one area, text, one request. */
+function filteredLogs(entries: readonly LogEntryFixture[], url: URL): LogEntryFixture[] {
+  const level = url.searchParams.get('level');
+  const area = url.searchParams.get('area');
+  const q = url.searchParams.get('q')?.toLowerCase();
+  const correlationId = url.searchParams.get('correlationId');
+  return entries.filter(
+    (entry) =>
+      (!level || LOG_RANK[entry.level] >= LOG_RANK[level]) &&
+      (!area || entry.area === area) &&
+      (!q || entry.message.toLowerCase().includes(q) || entry.logger.toLowerCase().includes(q)) &&
+      (!correlationId || entry.correlationId === correlationId),
+  );
+}
+
+function summary(entry: LogEntryFixture) {
+  const { exception: _exception, householdId: _householdId, ...rest } = entry;
+  return rest;
+}
+
+function answerLogs(
+  route: Route,
+  method: string,
+  url: URL,
+  field: (name: string) => unknown,
+  state: LogState,
+): Promise<void> {
+  const path = url.pathname;
+  if (method === 'GET' && path === '/api/admin/logs') {
+    const matching = filteredLogs(state.entries, url);
+    const size = Math.min(Number(url.searchParams.get('size') ?? 50) || 50, 200);
+    const pageIndex = Math.max(0, Number(url.searchParams.get('page') ?? 0) || 0);
+    return json(route, 200, {
+      content: matching.slice(pageIndex * size, (pageIndex + 1) * size).map(summary),
+      page: pageIndex,
+      size,
+      totalElements: matching.length,
+      totalPages: Math.ceil(matching.length / size),
+      from: url.searchParams.get('from') ?? '2026-08-06T12:00:00Z',
+      to: url.searchParams.get('to') ?? '2026-08-20T12:00:00Z',
+    });
+  }
+  if (method === 'GET' && path === '/api/admin/logs/export') {
+    const matching = filteredLogs(state.entries, url);
+    const asJson = url.searchParams.get('format') === 'JSON';
+    return route.fulfill({
+      status: 200,
+      contentType: asJson ? 'application/json' : 'text/plain',
+      headers: {
+        'Content-Disposition': `attachment; filename="budget-owl-logs.${asJson ? 'json' : 'txt'}"`,
+        'X-Log-Export-Truncated': 'false',
+      },
+      body: asJson
+        ? JSON.stringify(matching)
+        : matching.map((e) => `${e.loggedAt} ${e.level} [${e.area}] ${e.message}`).join('\n'),
+    });
+  }
+  if (method === 'GET' && path === '/api/admin/logs/settings') {
+    return json(route, 200, state.settings);
+  }
+  if (method === 'PATCH' && path === '/api/admin/logs/settings') {
+    if (field('version') !== state.settings.version) {
+      return problem(route, DEMO_PROBLEMS.staleVersion);
+    }
+    const days = field('retentionDays');
+    if (typeof days !== 'number' || days < 1 || days > 90) {
+      return problem(route, { status: 400 });
+    }
+    state.settings.retentionDays = days;
+    state.settings.version += 1;
+    return json(route, 200, state.settings);
+  }
+  const levelPath = /^\/api\/admin\/logs\/levels\/([A-Z_]+)$/.exec(path);
+  if (method === 'PUT' && levelPath) {
+    const level = String(field('level'));
+    const expires = level === 'DEBUG' || level === 'TRACE';
+    const hours =
+      typeof field('durationHours') === 'number' ? (field('durationHours') as number) : 24;
+    state.settings.levels = state.settings.levels.map((row) =>
+      row.area === levelPath[1]
+        ? {
+            ...row,
+            level,
+            expiresAt: expires
+              ? new Date(Date.parse('2026-08-20T12:00:00Z') + hours * 3_600_000).toISOString()
+              : null,
+            changedAt: '2026-08-20T12:00:00Z',
+          }
+        : row,
+    );
+    return json(route, 200, state.settings);
+  }
+  if (method === 'GET') {
+    const id = path.slice('/api/admin/logs/'.length);
+    const entry = state.entries.find((candidate) => candidate.id === id);
+    if (entry) {
+      return json(route, 200, entry);
+    }
+  }
+  return problem(route, DEMO_PROBLEMS.notFound);
+}
 
 function json(
   route: Route,
@@ -950,8 +1074,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       ? DEMO_DEBT_SPLIT_ANSWERED
       : (DEMO_DEBT_DETAIL[id as keyof typeof DEMO_DEBT_DETAIL] ??
         DEMO_DEBT_STATE_DETAIL[id as keyof typeof DEMO_DEBT_STATE_DETAIL])) as
-      | { debt: Record<string, unknown> }
-      | undefined;
+      { debt: Record<string, unknown> } | undefined;
   /** A bill as the list reads it: today's row in force, and the next change already scheduled. */
   const billAsOfToday = <T extends { id: string }>(bill: T): T => {
     const rows = billTerms.get(bill.id);
@@ -1366,6 +1489,20 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
     });
   }
 
+  // Admin → Logs: the entries are fixed, the settings change with each write on this page.
+  const logState: LogState = {
+    entries: options.logs === 'empty' ? [] : DEMO_LOG_ENTRIES,
+    settings: structuredClone(DEMO_LOG_SETTINGS),
+  };
+  if (options.logs === 'empty') {
+    logState.settings.storage = {
+      ...logState.settings.storage,
+      rows: 0,
+      oldestAt: null,
+      bytes: 8_192,
+    };
+  }
+
   await page.route('**/api/**', async (route: Route) => {
     const url = new URL(route.request().url());
     const method = route.request().method();
@@ -1755,6 +1892,10 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
                 ? DEMO_SYSTEM_HEALTH_FAILED
                 : DEMO_SYSTEM_HEALTH;
         return json(route, 200, health);
+      }
+      // ---- logs (docs/features/logs.md) -------------------------------------------------------
+      if (url.pathname.startsWith('/api/admin/logs')) {
+        return answerLogs(route, method, url, field, logState);
       }
       if (at === 'GET /api/admin/settings') {
         return json(route, 200, settingsResponse());

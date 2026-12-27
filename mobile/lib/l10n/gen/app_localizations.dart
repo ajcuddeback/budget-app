@@ -1064,6 +1064,24 @@ abstract class AppLocalizations {
   /// **'Who can sign in to this server, and how. Everything else is done on the machine.'**
   String get admin_lede;
 
+  /// Web en.json "admin.logs.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Logs'**
+  String get admin_logs_heading;
+
+  /// Web en.json "admin.logs.lede".
+  ///
+  /// In en, this message translates to:
+  /// **'What the server did, kept for a set number of days.'**
+  String get admin_logs_lede;
+
+  /// Web en.json "admin.logs.open".
+  ///
+  /// In en, this message translates to:
+  /// **'Open Logs'**
+  String get admin_logs_open;
+
   /// Web en.json "admin.metalPrices.heading".
   ///
   /// In en, this message translates to:
@@ -16934,6 +16952,12 @@ abstract class AppLocalizations {
   /// **'Investment prices'**
   String get health_job_INVESTMENT_PRICES;
 
+  /// Web en.json "health.job.LOG_PURGE".
+  ///
+  /// In en, this message translates to:
+  /// **'Log clean-up'**
+  String get health_job_LOG_PURGE;
+
   /// Web en.json "health.job.METAL_PRICES".
   ///
   /// In en, this message translates to:
@@ -19686,6 +19710,540 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sign in'**
   String get login_title;
+
+  /// Web en.json "logs.area.APP".
+  ///
+  /// In en, this message translates to:
+  /// **'The whole app'**
+  String get logs_area_APP;
+
+  /// Web en.json "logs.area.AUTH".
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in and accounts'**
+  String get logs_area_AUTH;
+
+  /// Web en.json "logs.area.BANK_SYNC".
+  ///
+  /// In en, this message translates to:
+  /// **'Bank sync'**
+  String get logs_area_BANK_SYNC;
+
+  /// Web en.json "logs.area.DEBT".
+  ///
+  /// In en, this message translates to:
+  /// **'Debt'**
+  String get logs_area_DEBT;
+
+  /// Web en.json "logs.area.FRAMEWORK".
+  ///
+  /// In en, this message translates to:
+  /// **'Server software'**
+  String get logs_area_FRAMEWORK;
+
+  /// Web en.json "logs.area.IMPORTS".
+  ///
+  /// In en, this message translates to:
+  /// **'Imports'**
+  String get logs_area_IMPORTS;
+
+  /// Web en.json "logs.area.OTHER".
+  ///
+  /// In en, this message translates to:
+  /// **'Other Budget Owl'**
+  String get logs_area_OTHER;
+
+  /// Web en.json "logs.area.PLANNER".
+  ///
+  /// In en, this message translates to:
+  /// **'Planner'**
+  String get logs_area_PLANNER;
+
+  /// Web en.json "logs.area.WEB_REQUESTS".
+  ///
+  /// In en, this message translates to:
+  /// **'Web requests'**
+  String get logs_area_WEB_REQUESTS;
+
+  /// Web en.json "logs.back".
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Admin'**
+  String get logs_back;
+
+  /// Web en.json "logs.download.failed".
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t download the logs. Try again.'**
+  String get logs_download_failed;
+
+  /// Web en.json "logs.download.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get logs_download_heading;
+
+  /// Web en.json "logs.download.hint".
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads what the filters show, up to 5,000 entries.'**
+  String get logs_download_hint;
+
+  /// Web en.json "logs.download.json".
+  ///
+  /// In en, this message translates to:
+  /// **'JSON file'**
+  String get logs_download_json;
+
+  /// Web en.json "logs.download.text".
+  ///
+  /// In en, this message translates to:
+  /// **'Text file'**
+  String get logs_download_text;
+
+  /// Web en.json "logs.download.truncated".
+  ///
+  /// In en, this message translates to:
+  /// **'Only the newest 5,000 entries were included.'**
+  String get logs_download_truncated;
+
+  /// Web en.json "logs.entry.area".
+  ///
+  /// In en, this message translates to:
+  /// **'Area'**
+  String get logs_entry_area;
+
+  /// Web en.json "logs.entry.close".
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get logs_entry_close;
+
+  /// Web en.json "logs.entry.correlationId".
+  ///
+  /// In en, this message translates to:
+  /// **'Request id'**
+  String get logs_entry_correlationId;
+
+  /// Web en.json "logs.entry.exception".
+  ///
+  /// In en, this message translates to:
+  /// **'Error details'**
+  String get logs_entry_exception;
+
+  /// Web en.json "logs.entry.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Log entry'**
+  String get logs_entry_heading;
+
+  /// Web en.json "logs.entry.level".
+  ///
+  /// In en, this message translates to:
+  /// **'Level'**
+  String get logs_entry_level;
+
+  /// Web en.json "logs.entry.logger".
+  ///
+  /// In en, this message translates to:
+  /// **'Logger'**
+  String get logs_entry_logger;
+
+  /// Web en.json "logs.entry.message".
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get logs_entry_message;
+
+  /// Web en.json "logs.entry.noCorrelationId".
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get logs_entry_noCorrelationId;
+
+  /// Web en.json "logs.entry.showRequest".
+  ///
+  /// In en, this message translates to:
+  /// **'Show everything from this request'**
+  String get logs_entry_showRequest;
+
+  /// Web en.json "logs.entry.thread".
+  ///
+  /// In en, this message translates to:
+  /// **'Thread'**
+  String get logs_entry_thread;
+
+  /// Web en.json "logs.entry.time".
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get logs_entry_time;
+
+  /// Web en.json "logs.filters.area".
+  ///
+  /// In en, this message translates to:
+  /// **'Area'**
+  String get logs_filters_area;
+
+  /// Web en.json "logs.filters.area.ALL".
+  ///
+  /// In en, this message translates to:
+  /// **'All areas'**
+  String get logs_filters_area_ALL;
+
+  /// Web en.json "logs.filters.clear".
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get logs_filters_clear;
+
+  /// Web en.json "logs.filters.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get logs_filters_heading;
+
+  /// Web en.json "logs.filters.level".
+  ///
+  /// In en, this message translates to:
+  /// **'Level'**
+  String get logs_filters_level;
+
+  /// Web en.json "logs.filters.level.ALL".
+  ///
+  /// In en, this message translates to:
+  /// **'Everything'**
+  String get logs_filters_level_ALL;
+
+  /// Web en.json "logs.filters.level.DEBUG".
+  ///
+  /// In en, this message translates to:
+  /// **'Debug and above'**
+  String get logs_filters_level_DEBUG;
+
+  /// Web en.json "logs.filters.level.ERROR".
+  ///
+  /// In en, this message translates to:
+  /// **'Errors only'**
+  String get logs_filters_level_ERROR;
+
+  /// Web en.json "logs.filters.level.INFO".
+  ///
+  /// In en, this message translates to:
+  /// **'Info and above'**
+  String get logs_filters_level_INFO;
+
+  /// Web en.json "logs.filters.level.WARN".
+  ///
+  /// In en, this message translates to:
+  /// **'Warnings and errors'**
+  String get logs_filters_level_WARN;
+
+  /// Web en.json "logs.filters.oneRequest".
+  ///
+  /// In en, this message translates to:
+  /// **'Showing one request'**
+  String get logs_filters_oneRequest;
+
+  /// Web en.json "logs.filters.search".
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get logs_filters_search;
+
+  /// Web en.json "logs.filters.searchHint".
+  ///
+  /// In en, this message translates to:
+  /// **'A word from the message'**
+  String get logs_filters_searchHint;
+
+  /// Web en.json "logs.filters.time".
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get logs_filters_time;
+
+  /// Web en.json "logs.filters.time.DAY".
+  ///
+  /// In en, this message translates to:
+  /// **'Last 24 hours'**
+  String get logs_filters_time_DAY;
+
+  /// Web en.json "logs.filters.time.FORTNIGHT".
+  ///
+  /// In en, this message translates to:
+  /// **'Last 14 days'**
+  String get logs_filters_time_FORTNIGHT;
+
+  /// Web en.json "logs.filters.time.HOUR".
+  ///
+  /// In en, this message translates to:
+  /// **'Last hour'**
+  String get logs_filters_time_HOUR;
+
+  /// Web en.json "logs.filters.time.MONTH".
+  ///
+  /// In en, this message translates to:
+  /// **'Last 30 days'**
+  String get logs_filters_time_MONTH;
+
+  /// Web en.json "logs.filters.time.QUARTER".
+  ///
+  /// In en, this message translates to:
+  /// **'Last 90 days'**
+  String get logs_filters_time_QUARTER;
+
+  /// Web en.json "logs.lede".
+  ///
+  /// In en, this message translates to:
+  /// **'What the server did. Only the administrator can see this.'**
+  String get logs_lede;
+
+  /// Web en.json "logs.level.DEBUG".
+  ///
+  /// In en, this message translates to:
+  /// **'Debug'**
+  String get logs_level_DEBUG;
+
+  /// Web en.json "logs.level.ERROR".
+  ///
+  /// In en, this message translates to:
+  /// **'Error'**
+  String get logs_level_ERROR;
+
+  /// Web en.json "logs.level.INFO".
+  ///
+  /// In en, this message translates to:
+  /// **'Info'**
+  String get logs_level_INFO;
+
+  /// Web en.json "logs.level.TRACE".
+  ///
+  /// In en, this message translates to:
+  /// **'Trace'**
+  String get logs_level_TRACE;
+
+  /// Web en.json "logs.level.WARN".
+  ///
+  /// In en, this message translates to:
+  /// **'Warning'**
+  String get logs_level_WARN;
+
+  /// Web en.json "logs.list.count".
+  ///
+  /// In en, this message translates to:
+  /// **'Entries: {count}'**
+  String logs_list_count(String count);
+
+  /// Web en.json "logs.list.empty".
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing logged in this time.'**
+  String get logs_list_empty;
+
+  /// Web en.json "logs.list.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Entries'**
+  String get logs_list_heading;
+
+  /// Web en.json "logs.list.loadFailed".
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the logs. Try again.'**
+  String get logs_list_loadFailed;
+
+  /// Web en.json "logs.list.newer".
+  ///
+  /// In en, this message translates to:
+  /// **'Newer'**
+  String get logs_list_newer;
+
+  /// Web en.json "logs.list.older".
+  ///
+  /// In en, this message translates to:
+  /// **'Older'**
+  String get logs_list_older;
+
+  /// Web en.json "logs.list.retry".
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get logs_list_retry;
+
+  /// Mobile only (l10n/mobile.en.json "logs.phone.back").
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Logs'**
+  String get logs_phone_back;
+
+  /// Mobile only (l10n/mobile.en.json "logs.phone.entryGone").
+  ///
+  /// In en, this message translates to:
+  /// **'This entry is no longer kept. It may have been cleaned up.'**
+  String get logs_phone_entryGone;
+
+  /// Mobile only (l10n/mobile.en.json "logs.phone.notOnServer").
+  ///
+  /// In en, this message translates to:
+  /// **'This server doesn\'t have Logs yet. Update it to the latest release.'**
+  String get logs_phone_notOnServer;
+
+  /// Mobile only (l10n/mobile.en.json "logs.phone.pageOf").
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page} of {pages}'**
+  String logs_phone_pageOf(String page, String pages);
+
+  /// Web en.json "logs.settings.detail.apply".
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get logs_settings_detail_apply;
+
+  /// Web en.json "logs.settings.detail.duration".
+  ///
+  /// In en, this message translates to:
+  /// **'For how long'**
+  String get logs_settings_detail_duration;
+
+  /// Web en.json "logs.settings.detail.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Detail'**
+  String get logs_settings_detail_heading;
+
+  /// Web en.json "logs.settings.detail.lede".
+  ///
+  /// In en, this message translates to:
+  /// **'More detail helps find a problem. Debug and Trace switch off by themselves.'**
+  String get logs_settings_detail_lede;
+
+  /// Web en.json "logs.settings.detail.levelFor".
+  ///
+  /// In en, this message translates to:
+  /// **'Level: {area}'**
+  String logs_settings_detail_levelFor(String area);
+
+  /// Web en.json "logs.settings.detail.normal".
+  ///
+  /// In en, this message translates to:
+  /// **'Back to normal'**
+  String get logs_settings_detail_normal;
+
+  /// Web en.json "logs.settings.detail.saved".
+  ///
+  /// In en, this message translates to:
+  /// **'Saved.'**
+  String get logs_settings_detail_saved;
+
+  /// Web en.json "logs.settings.detail.until".
+  ///
+  /// In en, this message translates to:
+  /// **'{level} until {time}, then back to normal'**
+  String logs_settings_detail_until(String level, String time);
+
+  /// Web en.json "logs.settings.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Log settings'**
+  String get logs_settings_heading;
+
+  /// Web en.json "logs.settings.retention.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Keep logs for'**
+  String get logs_settings_retention_heading;
+
+  /// Web en.json "logs.settings.retention.hint".
+  ///
+  /// In en, this message translates to:
+  /// **'From {min} to {max} days. Older entries are deleted.'**
+  String logs_settings_retention_hint(String min, String max);
+
+  /// Web en.json "logs.settings.retention.invalid".
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number of days from {min} to {max}.'**
+  String logs_settings_retention_invalid(String min, String max);
+
+  /// Web en.json "logs.settings.retention.label".
+  ///
+  /// In en, this message translates to:
+  /// **'Days'**
+  String get logs_settings_retention_label;
+
+  /// Web en.json "logs.settings.retention.save".
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get logs_settings_retention_save;
+
+  /// Web en.json "logs.settings.retention.saved".
+  ///
+  /// In en, this message translates to:
+  /// **'Saved. Logs are kept for {days} days.'**
+  String logs_settings_retention_saved(String days);
+
+  /// Web en.json "logs.settings.retention.stale".
+  ///
+  /// In en, this message translates to:
+  /// **'Someone else changed this. The latest is shown.'**
+  String get logs_settings_retention_stale;
+
+  /// Web en.json "logs.settings.saveFailed".
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save. Try again.'**
+  String get logs_settings_saveFailed;
+
+  /// Web en.json "logs.settings.storage.bytes".
+  ///
+  /// In en, this message translates to:
+  /// **'Space used'**
+  String get logs_settings_storage_bytes;
+
+  /// Web en.json "logs.settings.storage.dropped".
+  ///
+  /// In en, this message translates to:
+  /// **'Entries skipped while busy'**
+  String get logs_settings_storage_dropped;
+
+  /// Web en.json "logs.settings.storage.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Storage'**
+  String get logs_settings_storage_heading;
+
+  /// Web en.json "logs.settings.storage.maxRows".
+  ///
+  /// In en, this message translates to:
+  /// **'Most entries kept'**
+  String get logs_settings_storage_maxRows;
+
+  /// Web en.json "logs.settings.storage.none".
+  ///
+  /// In en, this message translates to:
+  /// **'None yet'**
+  String get logs_settings_storage_none;
+
+  /// Web en.json "logs.settings.storage.oldest".
+  ///
+  /// In en, this message translates to:
+  /// **'Oldest entry'**
+  String get logs_settings_storage_oldest;
+
+  /// Web en.json "logs.settings.storage.rows".
+  ///
+  /// In en, this message translates to:
+  /// **'Entries stored'**
+  String get logs_settings_storage_rows;
+
+  /// Web en.json "logs.title".
+  ///
+  /// In en, this message translates to:
+  /// **'Logs'**
+  String get logs_title;
 
   /// Web en.json "members.heading".
   ///
@@ -23652,6 +24210,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sign in'**
   String get title_login;
+
+  /// Web en.json "title.logs".
+  ///
+  /// In en, this message translates to:
+  /// **'Logs'**
+  String get title_logs;
 
   /// Web en.json "title.netWorth".
   ///

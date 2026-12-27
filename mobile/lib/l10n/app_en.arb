@@ -763,6 +763,18 @@
   "@admin_lede": {
     "description": "Web en.json \"admin.lede\"."
   },
+  "admin_logs_heading": "Logs",
+  "@admin_logs_heading": {
+    "description": "Web en.json \"admin.logs.heading\"."
+  },
+  "admin_logs_lede": "What the server did, kept for a set number of days.",
+  "@admin_logs_lede": {
+    "description": "Web en.json \"admin.logs.lede\"."
+  },
+  "admin_logs_open": "Open Logs",
+  "@admin_logs_open": {
+    "description": "Web en.json \"admin.logs.open\"."
+  },
   "admin_metalPrices_heading": "Live metal prices",
   "@admin_metalPrices_heading": {
     "description": "Web en.json \"admin.metalPrices.heading\"."
@@ -15713,6 +15725,10 @@
   "@health_job_INVESTMENT_PRICES": {
     "description": "Web en.json \"health.job.INVESTMENT_PRICES\"."
   },
+  "health_job_LOG_PURGE": "Log clean-up",
+  "@health_job_LOG_PURGE": {
+    "description": "Web en.json \"health.job.LOG_PURGE\"."
+  },
   "health_job_METAL_PRICES": "Live metal prices",
   "@health_job_METAL_PRICES": {
     "description": "Web en.json \"health.job.METAL_PRICES\"."
@@ -18265,6 +18281,409 @@
   "login_title": "Sign in",
   "@login_title": {
     "description": "Web en.json \"login.title\"."
+  },
+  "logs_area_APP": "The whole app",
+  "@logs_area_APP": {
+    "description": "Web en.json \"logs.area.APP\"."
+  },
+  "logs_area_AUTH": "Sign-in and accounts",
+  "@logs_area_AUTH": {
+    "description": "Web en.json \"logs.area.AUTH\"."
+  },
+  "logs_area_BANK_SYNC": "Bank sync",
+  "@logs_area_BANK_SYNC": {
+    "description": "Web en.json \"logs.area.BANK_SYNC\"."
+  },
+  "logs_area_DEBT": "Debt",
+  "@logs_area_DEBT": {
+    "description": "Web en.json \"logs.area.DEBT\"."
+  },
+  "logs_area_FRAMEWORK": "Server software",
+  "@logs_area_FRAMEWORK": {
+    "description": "Web en.json \"logs.area.FRAMEWORK\"."
+  },
+  "logs_area_IMPORTS": "Imports",
+  "@logs_area_IMPORTS": {
+    "description": "Web en.json \"logs.area.IMPORTS\"."
+  },
+  "logs_area_OTHER": "Other Budget Owl",
+  "@logs_area_OTHER": {
+    "description": "Web en.json \"logs.area.OTHER\"."
+  },
+  "logs_area_PLANNER": "Planner",
+  "@logs_area_PLANNER": {
+    "description": "Web en.json \"logs.area.PLANNER\"."
+  },
+  "logs_area_WEB_REQUESTS": "Web requests",
+  "@logs_area_WEB_REQUESTS": {
+    "description": "Web en.json \"logs.area.WEB_REQUESTS\"."
+  },
+  "logs_back": "Back to Admin",
+  "@logs_back": {
+    "description": "Web en.json \"logs.back\"."
+  },
+  "logs_download_failed": "Couldn't download the logs. Try again.",
+  "@logs_download_failed": {
+    "description": "Web en.json \"logs.download.failed\"."
+  },
+  "logs_download_heading": "Download",
+  "@logs_download_heading": {
+    "description": "Web en.json \"logs.download.heading\"."
+  },
+  "logs_download_hint": "Downloads what the filters show, up to 5,000 entries.",
+  "@logs_download_hint": {
+    "description": "Web en.json \"logs.download.hint\"."
+  },
+  "logs_download_json": "JSON file",
+  "@logs_download_json": {
+    "description": "Web en.json \"logs.download.json\"."
+  },
+  "logs_download_text": "Text file",
+  "@logs_download_text": {
+    "description": "Web en.json \"logs.download.text\"."
+  },
+  "logs_download_truncated": "Only the newest 5,000 entries were included.",
+  "@logs_download_truncated": {
+    "description": "Web en.json \"logs.download.truncated\"."
+  },
+  "logs_entry_area": "Area",
+  "@logs_entry_area": {
+    "description": "Web en.json \"logs.entry.area\"."
+  },
+  "logs_entry_close": "Close",
+  "@logs_entry_close": {
+    "description": "Web en.json \"logs.entry.close\"."
+  },
+  "logs_entry_correlationId": "Request id",
+  "@logs_entry_correlationId": {
+    "description": "Web en.json \"logs.entry.correlationId\"."
+  },
+  "logs_entry_exception": "Error details",
+  "@logs_entry_exception": {
+    "description": "Web en.json \"logs.entry.exception\"."
+  },
+  "logs_entry_heading": "Log entry",
+  "@logs_entry_heading": {
+    "description": "Web en.json \"logs.entry.heading\"."
+  },
+  "logs_entry_level": "Level",
+  "@logs_entry_level": {
+    "description": "Web en.json \"logs.entry.level\"."
+  },
+  "logs_entry_logger": "Logger",
+  "@logs_entry_logger": {
+    "description": "Web en.json \"logs.entry.logger\"."
+  },
+  "logs_entry_message": "Message",
+  "@logs_entry_message": {
+    "description": "Web en.json \"logs.entry.message\"."
+  },
+  "logs_entry_noCorrelationId": "None",
+  "@logs_entry_noCorrelationId": {
+    "description": "Web en.json \"logs.entry.noCorrelationId\"."
+  },
+  "logs_entry_showRequest": "Show everything from this request",
+  "@logs_entry_showRequest": {
+    "description": "Web en.json \"logs.entry.showRequest\"."
+  },
+  "logs_entry_thread": "Thread",
+  "@logs_entry_thread": {
+    "description": "Web en.json \"logs.entry.thread\"."
+  },
+  "logs_entry_time": "Time",
+  "@logs_entry_time": {
+    "description": "Web en.json \"logs.entry.time\"."
+  },
+  "logs_filters_area": "Area",
+  "@logs_filters_area": {
+    "description": "Web en.json \"logs.filters.area\"."
+  },
+  "logs_filters_area_ALL": "All areas",
+  "@logs_filters_area_ALL": {
+    "description": "Web en.json \"logs.filters.area.ALL\"."
+  },
+  "logs_filters_clear": "Clear",
+  "@logs_filters_clear": {
+    "description": "Web en.json \"logs.filters.clear\"."
+  },
+  "logs_filters_heading": "Filters",
+  "@logs_filters_heading": {
+    "description": "Web en.json \"logs.filters.heading\"."
+  },
+  "logs_filters_level": "Level",
+  "@logs_filters_level": {
+    "description": "Web en.json \"logs.filters.level\"."
+  },
+  "logs_filters_level_ALL": "Everything",
+  "@logs_filters_level_ALL": {
+    "description": "Web en.json \"logs.filters.level.ALL\"."
+  },
+  "logs_filters_level_DEBUG": "Debug and above",
+  "@logs_filters_level_DEBUG": {
+    "description": "Web en.json \"logs.filters.level.DEBUG\"."
+  },
+  "logs_filters_level_ERROR": "Errors only",
+  "@logs_filters_level_ERROR": {
+    "description": "Web en.json \"logs.filters.level.ERROR\"."
+  },
+  "logs_filters_level_INFO": "Info and above",
+  "@logs_filters_level_INFO": {
+    "description": "Web en.json \"logs.filters.level.INFO\"."
+  },
+  "logs_filters_level_WARN": "Warnings and errors",
+  "@logs_filters_level_WARN": {
+    "description": "Web en.json \"logs.filters.level.WARN\"."
+  },
+  "logs_filters_oneRequest": "Showing one request",
+  "@logs_filters_oneRequest": {
+    "description": "Web en.json \"logs.filters.oneRequest\"."
+  },
+  "logs_filters_search": "Search",
+  "@logs_filters_search": {
+    "description": "Web en.json \"logs.filters.search\"."
+  },
+  "logs_filters_searchHint": "A word from the message",
+  "@logs_filters_searchHint": {
+    "description": "Web en.json \"logs.filters.searchHint\"."
+  },
+  "logs_filters_time": "Time",
+  "@logs_filters_time": {
+    "description": "Web en.json \"logs.filters.time\"."
+  },
+  "logs_filters_time_DAY": "Last 24 hours",
+  "@logs_filters_time_DAY": {
+    "description": "Web en.json \"logs.filters.time.DAY\"."
+  },
+  "logs_filters_time_FORTNIGHT": "Last 14 days",
+  "@logs_filters_time_FORTNIGHT": {
+    "description": "Web en.json \"logs.filters.time.FORTNIGHT\"."
+  },
+  "logs_filters_time_HOUR": "Last hour",
+  "@logs_filters_time_HOUR": {
+    "description": "Web en.json \"logs.filters.time.HOUR\"."
+  },
+  "logs_filters_time_MONTH": "Last 30 days",
+  "@logs_filters_time_MONTH": {
+    "description": "Web en.json \"logs.filters.time.MONTH\"."
+  },
+  "logs_filters_time_QUARTER": "Last 90 days",
+  "@logs_filters_time_QUARTER": {
+    "description": "Web en.json \"logs.filters.time.QUARTER\"."
+  },
+  "logs_lede": "What the server did. Only the administrator can see this.",
+  "@logs_lede": {
+    "description": "Web en.json \"logs.lede\"."
+  },
+  "logs_level_DEBUG": "Debug",
+  "@logs_level_DEBUG": {
+    "description": "Web en.json \"logs.level.DEBUG\"."
+  },
+  "logs_level_ERROR": "Error",
+  "@logs_level_ERROR": {
+    "description": "Web en.json \"logs.level.ERROR\"."
+  },
+  "logs_level_INFO": "Info",
+  "@logs_level_INFO": {
+    "description": "Web en.json \"logs.level.INFO\"."
+  },
+  "logs_level_TRACE": "Trace",
+  "@logs_level_TRACE": {
+    "description": "Web en.json \"logs.level.TRACE\"."
+  },
+  "logs_level_WARN": "Warning",
+  "@logs_level_WARN": {
+    "description": "Web en.json \"logs.level.WARN\"."
+  },
+  "logs_list_count": "Entries: {count}",
+  "@logs_list_count": {
+    "description": "Web en.json \"logs.list.count\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "logs_list_empty": "Nothing logged in this time.",
+  "@logs_list_empty": {
+    "description": "Web en.json \"logs.list.empty\"."
+  },
+  "logs_list_heading": "Entries",
+  "@logs_list_heading": {
+    "description": "Web en.json \"logs.list.heading\"."
+  },
+  "logs_list_loadFailed": "Couldn't load the logs. Try again.",
+  "@logs_list_loadFailed": {
+    "description": "Web en.json \"logs.list.loadFailed\"."
+  },
+  "logs_list_newer": "Newer",
+  "@logs_list_newer": {
+    "description": "Web en.json \"logs.list.newer\"."
+  },
+  "logs_list_older": "Older",
+  "@logs_list_older": {
+    "description": "Web en.json \"logs.list.older\"."
+  },
+  "logs_list_retry": "Try again",
+  "@logs_list_retry": {
+    "description": "Web en.json \"logs.list.retry\"."
+  },
+  "logs_phone_back": "Back to Logs",
+  "@logs_phone_back": {
+    "description": "Mobile only (l10n/mobile.en.json \"logs.phone.back\")."
+  },
+  "logs_phone_entryGone": "This entry is no longer kept. It may have been cleaned up.",
+  "@logs_phone_entryGone": {
+    "description": "Mobile only (l10n/mobile.en.json \"logs.phone.entryGone\")."
+  },
+  "logs_phone_notOnServer": "This server doesn't have Logs yet. Update it to the latest release.",
+  "@logs_phone_notOnServer": {
+    "description": "Mobile only (l10n/mobile.en.json \"logs.phone.notOnServer\")."
+  },
+  "logs_phone_pageOf": "Page {page} of {pages}",
+  "@logs_phone_pageOf": {
+    "description": "Mobile only (l10n/mobile.en.json \"logs.phone.pageOf\").",
+    "placeholders": {
+      "page": {
+        "type": "String"
+      },
+      "pages": {
+        "type": "String"
+      }
+    }
+  },
+  "logs_settings_detail_apply": "Apply",
+  "@logs_settings_detail_apply": {
+    "description": "Web en.json \"logs.settings.detail.apply\"."
+  },
+  "logs_settings_detail_duration": "For how long",
+  "@logs_settings_detail_duration": {
+    "description": "Web en.json \"logs.settings.detail.duration\"."
+  },
+  "logs_settings_detail_heading": "Detail",
+  "@logs_settings_detail_heading": {
+    "description": "Web en.json \"logs.settings.detail.heading\"."
+  },
+  "logs_settings_detail_lede": "More detail helps find a problem. Debug and Trace switch off by themselves.",
+  "@logs_settings_detail_lede": {
+    "description": "Web en.json \"logs.settings.detail.lede\"."
+  },
+  "logs_settings_detail_levelFor": "Level: {area}",
+  "@logs_settings_detail_levelFor": {
+    "description": "Web en.json \"logs.settings.detail.levelFor\".",
+    "placeholders": {
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "logs_settings_detail_normal": "Back to normal",
+  "@logs_settings_detail_normal": {
+    "description": "Web en.json \"logs.settings.detail.normal\"."
+  },
+  "logs_settings_detail_saved": "Saved.",
+  "@logs_settings_detail_saved": {
+    "description": "Web en.json \"logs.settings.detail.saved\"."
+  },
+  "logs_settings_detail_until": "{level} until {time}, then back to normal",
+  "@logs_settings_detail_until": {
+    "description": "Web en.json \"logs.settings.detail.until\".",
+    "placeholders": {
+      "level": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "logs_settings_heading": "Log settings",
+  "@logs_settings_heading": {
+    "description": "Web en.json \"logs.settings.heading\"."
+  },
+  "logs_settings_retention_heading": "Keep logs for",
+  "@logs_settings_retention_heading": {
+    "description": "Web en.json \"logs.settings.retention.heading\"."
+  },
+  "logs_settings_retention_hint": "From {min} to {max} days. Older entries are deleted.",
+  "@logs_settings_retention_hint": {
+    "description": "Web en.json \"logs.settings.retention.hint\".",
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "logs_settings_retention_invalid": "Enter a number of days from {min} to {max}.",
+  "@logs_settings_retention_invalid": {
+    "description": "Web en.json \"logs.settings.retention.invalid\".",
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "logs_settings_retention_label": "Days",
+  "@logs_settings_retention_label": {
+    "description": "Web en.json \"logs.settings.retention.label\"."
+  },
+  "logs_settings_retention_save": "Save",
+  "@logs_settings_retention_save": {
+    "description": "Web en.json \"logs.settings.retention.save\"."
+  },
+  "logs_settings_retention_saved": "Saved. Logs are kept for {days} days.",
+  "@logs_settings_retention_saved": {
+    "description": "Web en.json \"logs.settings.retention.saved\".",
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "logs_settings_retention_stale": "Someone else changed this. The latest is shown.",
+  "@logs_settings_retention_stale": {
+    "description": "Web en.json \"logs.settings.retention.stale\"."
+  },
+  "logs_settings_saveFailed": "Couldn't save. Try again.",
+  "@logs_settings_saveFailed": {
+    "description": "Web en.json \"logs.settings.saveFailed\"."
+  },
+  "logs_settings_storage_bytes": "Space used",
+  "@logs_settings_storage_bytes": {
+    "description": "Web en.json \"logs.settings.storage.bytes\"."
+  },
+  "logs_settings_storage_dropped": "Entries skipped while busy",
+  "@logs_settings_storage_dropped": {
+    "description": "Web en.json \"logs.settings.storage.dropped\"."
+  },
+  "logs_settings_storage_heading": "Storage",
+  "@logs_settings_storage_heading": {
+    "description": "Web en.json \"logs.settings.storage.heading\"."
+  },
+  "logs_settings_storage_maxRows": "Most entries kept",
+  "@logs_settings_storage_maxRows": {
+    "description": "Web en.json \"logs.settings.storage.maxRows\"."
+  },
+  "logs_settings_storage_none": "None yet",
+  "@logs_settings_storage_none": {
+    "description": "Web en.json \"logs.settings.storage.none\"."
+  },
+  "logs_settings_storage_oldest": "Oldest entry",
+  "@logs_settings_storage_oldest": {
+    "description": "Web en.json \"logs.settings.storage.oldest\"."
+  },
+  "logs_settings_storage_rows": "Entries stored",
+  "@logs_settings_storage_rows": {
+    "description": "Web en.json \"logs.settings.storage.rows\"."
+  },
+  "logs_title": "Logs",
+  "@logs_title": {
+    "description": "Web en.json \"logs.title\"."
   },
   "members_heading": "Members",
   "@members_heading": {
@@ -21940,6 +22359,10 @@
   "title_login": "Sign in",
   "@title_login": {
     "description": "Web en.json \"title.login\"."
+  },
+  "title_logs": "Logs",
+  "@title_logs": {
+    "description": "Web en.json \"title.logs\"."
   },
   "title_netWorth": "Net worth",
   "@title_netWorth": {

@@ -65,10 +65,12 @@ final pickerInboxProvider = FutureProvider<PickerInbox?>((ref) async {
   }
 });
 
-/// Only the files this app names: `budget-owl-<report>-<from>-<to>.csv`.
+/// Only the files this app names: `budget-owl-<report>-<from>-<to>.csv`, and a log export,
+/// `budget-owl-logs-<yyyymmdd>-<hhmmss>.txt` or `.json` (logs.md, Download).
 bool isExportName(String name) =>
     RegExp(r'^budget-owl-(income-and-spending|spending-by-category)-\d{4}-\d{2}-\d{4}-\d{2}\.csv$')
-        .hasMatch(name);
+        .hasMatch(name) ||
+    RegExp(r'^budget-owl-logs-\d{8}-\d{6}\.(txt|json)$').hasMatch(name);
 
 /// Whether [path] lies strictly inside [root], after normalising both (no `..` escapes).
 bool isInsideDirectory(String path, String root) {

@@ -188,12 +188,12 @@ class LogRedactorTest {
     @ParameterizedTest
     @ValueSource(
             strings = {
-                "{\"password\":\"correct horse battery staple\"}",
-                "password = 'correct horse battery staple'",
-                "{\\\"password\\\":\\\"correct horse battery staple\\\"}",
-                "newPassword=correct horse battery staple",
-                "setupTokenHash: correct horse battery staple",
-                "code_verifier=correct horse battery staple",
+                "{\"password\":\"correct horse example staple\"}",
+                "password = 'correct horse example staple'",
+                "{\\\"password\\\":\\\"correct horse example staple\\\"}",
+                "newPassword=correct horse example staple",
+                "setupTokenHash: correct horse example staple",
+                "code_verifier=correct horse example staple",
             })
     void a_secret_with_spaces_or_in_escaped_json_is_removed_whole(String line) {
         assertThat(LogRedactor.redact(line))

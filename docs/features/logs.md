@@ -302,9 +302,13 @@ folder.
    Info and above, Warnings and errors, Errors only), _Area_ (All, then rule 4's labels), and a
    _Search_ box. A "Showing one request" chip with Clear when a correlation id is applied.
 2. **Entries**: time, a level tag, the area, and the message on one line, newest first, 50 a page
-   with Newer/Older. Empty: "Nothing logged in this time." Clicking an entry opens it.
+   with Newer/Older ("Entries: N", hidden at none). The window is fixed when the filters change, so
+   paging never shifts rows. Empty: "Nothing logged in this time." Clicking an entry opens it.
 3. **An entry**: the full message, the exception summary when there is one, then the facts (time,
-   level, area, logger, thread, correlation id) and **Show everything from this request**.
+   level, area, logger, thread, correlation id) and **Show everything from this request**, which
+   applies that correlation id alone over Last 90 days ending now, clearing level, area and search:
+   a job's run can last minutes, and a narrower window could cut part of it off. Web and phone
+   behave the same.
 4. **Download**: Text file or JSON file, of what the filters show.
 5. **Log settings** card: _Detail_ — the app overall and each area, each with its level and, for
    Debug and Trace, how long ("Debug until 14:30, then back to Info"), and _Back to normal_;
