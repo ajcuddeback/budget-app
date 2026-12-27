@@ -91,17 +91,23 @@ class _JarState extends State<Jar> with SingleTickerProviderStateMixin {
     final level = jarLevel(widget.remaining, widget.amount);
     final scale = MediaQuery.textScalerOf(context);
     final size = Size(scale.scale(widget.size.width), scale.scale(widget.size.height));
-    return ExcludeSemantics(
-      child: CustomPaint(
-        size: size,
-        painter: _JarPainter(level: level, colors: c, risen: _risen),
-        child: SizedBox.fromSize(
+    // Keeps its own size where a parent would stretch it (a list, a stretched column).
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      widthFactor: 1,
+      heightFactor: 1,
+      child: ExcludeSemantics(
+        child: CustomPaint(
           size: size,
-          child: level.state == JarState.over
-              ? Center(
-                  child: BoIcon(BoIcons.alert, size: size.width / 2.5, color: c.jarOver),
-                )
-              : null,
+          painter: _JarPainter(level: level, colors: c, risen: _risen),
+          child: SizedBox.fromSize(
+            size: size,
+            child: level.state == JarState.over
+                ? Center(
+                    child: BoIcon(BoIcons.alert, size: size.width / 2.5, color: c.jarOver),
+                  )
+                : null,
+          ),
         ),
       ),
     );

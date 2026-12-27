@@ -67,32 +67,56 @@ class InboxItem extends StatelessWidget {
               children: [
                 ?leading,
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Semantics(
-                        header: true,
-                        child: Text(
-                          title,
-                          style: text.bodyLarge?.copyWith(
-                            fontSize: TypeScaleTokens.bodyLg,
+                  // The amount sits after the words while they have room, and under them when not
+                  // (a narrow phone, large text), as the web's wrapping row does.
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final words = Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Semantics(
+                            header: true,
+                            child: Text(
+                              title,
+                              style: text.bodyLarge?.copyWith(
+                                fontSize: TypeScaleTokens.bodyLg,
+                                fontWeight: const FontWeight(WeightTokens.bold),
+                              ),
+                            ),
+                          ),
+                          if (detail case final line?)
+                            Text(line, style: text.bodySmall?.copyWith(color: c.ink2)),
+                        ],
+                      );
+                      final figure = switch (amount) {
+                        final shown? => Text(
+                          shown,
+                          style: text.bodyMedium?.copyWith(
                             fontWeight: const FontWeight(WeightTokens.bold),
+                            fontFeatures: const [FontFeature.tabularFigures()],
                           ),
                         ),
-                      ),
-                      if (detail case final line?)
-                        Text(line, style: text.bodySmall?.copyWith(color: c.ink2)),
-                    ],
+                        null => null,
+                      };
+                      final roomy =
+                          constraints.maxWidth >=
+                          MediaQuery.textScalerOf(context).scale(_wordsMinWidth);
+                      return roomy
+                          ? Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              spacing: SpaceTokens.s3,
+                              children: [
+                                Expanded(child: words),
+                                ?figure,
+                              ],
+                            )
+                          : Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [words, ?figure],
+                            );
+                    },
                   ),
                 ),
-                if (amount case final figure?)
-                  Text(
-                    figure,
-                    style: text.bodyMedium?.copyWith(
-                      fontWeight: const FontWeight(WeightTokens.bold),
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
-                  ),
               ],
             ),
             if (shown.isNotEmpty) ...[
@@ -102,9 +126,10 @@ class InboxItem extends StatelessWidget {
                 children: [
                   for (final action in shown)
                     if (action.primary)
-                      Semantics(
-                        hint: note,
-                        child: FilledButton(onPressed: action.onPressed, child: Text(action.label)),
+                      FilledButton(
+                        onPressed: action.onPressed,
+                        // Inside the button, so the hint joins the button's own node.
+                        child: Semantics(hint: note, child: Text(action.label)),
                       )
                     else
                       OutlinedButton(onPressed: action.onPressed, child: Text(action.label)),
@@ -122,6 +147,9 @@ class InboxItem extends StatelessWidget {
     );
   }
 }
+
+/// Below this width (at normal text size) an inbox item's words take the whole line: the web's 12 rem.
+const double _wordsMinWidth = 200;
 
 /// One quiet line on Home: what the app did or what needs a look, a way to see it, and, when the
 /// reader may, a way to hide it. Never one line per item: the caller counts.
