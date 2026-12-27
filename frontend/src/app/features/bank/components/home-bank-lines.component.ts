@@ -24,7 +24,7 @@ import { BillMatchesStore } from '../../bills/data/bill-matches.store';
     @if (matched() > 0) {
       <app-inbox-line
         [text]="matchedText()"
-        link="/bank-connections/questions"
+        link="/needs-you"
         [linkLabel]="i18n.t('bank.home.review')"
         [dismissLabel]="canWrite() ? i18n.t('bank.home.hide') : null"
         [busy]="hiding()"

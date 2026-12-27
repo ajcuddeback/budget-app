@@ -3,8 +3,10 @@ import {
   Component,
   ResourceRef,
   computed,
+  effect,
   inject,
   signal,
+  untracked,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { rxResource } from '@angular/core/rxjs-interop';
@@ -12,6 +14,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Observable, firstValueFrom } from 'rxjs';
 import { ApiError, asApiError } from '../../../core/api-error';
 import { AuthService } from '../../../core/auth.service';
+import { pageAction } from '../../../core/shell/page-action';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { MessageKey, MessageParams } from '../../../core/i18n/messages';
 import { MoneyPipe } from '../../../core/i18n/format.pipes';
@@ -273,8 +276,22 @@ export class EnvelopesPage {
     };
   });
 
+  /** "New envelope" from the jump bar. */
+  private readonly asked = pageAction();
+
   constructor() {
     void this.load();
+    effect(() => {
+      if (this.asked() !== 'envelope' || this.loading()) {
+        return;
+      }
+      untracked(() => {
+        this.asked.set(null);
+        if (this.canWrite()) {
+          this.openAdd();
+        }
+      });
+    });
   }
 
   protected async load(): Promise<void> {

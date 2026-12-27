@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth.service';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
@@ -23,7 +22,6 @@ import { BillMatchesStore } from '../../bills/data/bill-matches.store';
 @Component({
   selector: 'app-bank-questions-page',
   imports: [
-    RouterLink,
     TranslatePipe,
     ErrorAlertComponent,
     BankMatchedListComponent,
@@ -37,7 +35,6 @@ import { BillMatchesStore } from '../../bills/data/bill-matches.store';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="stack">
-      <a class="link" routerLink="/bank-connections">{{ 'bank.back' | t }}</a>
       <div>
         <h1 class="page-title">{{ 'bank.questions.title' | t }}</h1>
         <p class="page-lede">{{ 'bank.questions.lede' | t }}</p>
