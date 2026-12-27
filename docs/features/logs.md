@@ -1,9 +1,11 @@
 # Feature: Logs (Admin → Logs)
 
-- **Status:** Shipped in 0.8.2 — API, web, phone and user guide
+- **Status:** In progress for 0.8.2 — backend built (API, capture, levels, purge); web and phone in
+  progress in this same change; user guide not yet written
 - **Owner:** Repository owner
 - **Last updated:** 2026-12-27
-- **Related:** ADR-0090 (where logs live and how they are kept safe), ADR-0029 (one instance
+- **Related:** [ADR-0090](../adr/0090-logs-are-stored-in-the-instances-own-database-redacted-at-write-time.md)
+  (where logs live and how they are kept safe), ADR-0029 (one instance
   administrator), ADR-0070 (System health), ADR-0016 (nothing leaves the instance),
   [admin-console.md](admin-console.md), [system-health.md](system-health.md),
   [bank-connections.md](bank-connections.md) (the sync summary's field names),
@@ -60,7 +62,7 @@ to. One row per event:
 | `logger` | 200 chars | Full logger name, kept for the detail view |
 | `thread` | 100 chars | |
 | `message` | 2,000 chars | After redaction (rule 6), then cut with `…` |
-| `exception` | 4,000 chars | A summary: each cause's class and redacted message, and up to 12 frames from our own code. Never the whole trace |
+| `exception` | 4,000 chars | A summary (`ExceptionSummary`): up to 5 causes, each its class and redacted message (500 chars at most), and up to 12 frames from our own code in all. Never the whole trace |
 | `correlationId` | 64 chars, `[A-Za-z0-9-]` | The request's or the job run's (rule 7) |
 | `householdId` | uuid | Where the code had resolved one; otherwise none |
 
@@ -74,7 +76,9 @@ migration lines) are only in the console log.
 
 ### 3. Capture never slows a request
 
-A Logback appender hands each event to a bounded in-memory queue (10,000 events) and returns. One
+A Logback appender (`DatabaseLogAppender`, in `com.budgetowl.logs.service.capture`, attached to the
+root logger by `LogCaptureInstaller`) hands each event to a bounded in-memory queue (5,000 events)
+and returns. One
 background thread writes batches of up to 500 rows every second. If the queue is full, or more than
 200 events a second arrive, the event is **dropped and counted**; if the database refuses a batch,
 the batch is dropped and counted. The count since start is shown on the page. A log line is never
@@ -109,11 +113,15 @@ Raw logger names are not the interface. The page and the level settings speak in
   is removed and the area falls back to the app's level, and the app to `INFO`. `ERROR`, `WARN` and
   `INFO` do not expire.
 - Setting an area to its default (`INFO`) removes its stored row.
-- **Never raised, whatever is asked:** any logger outside `com.budgetowl`. The deny-list is hard-coded
-  and tested: Apache HttpClient (`org.apache.hc`, its wire and headers log), Hibernate's SQL and bind
-  parameters (`org.hibernate`), Spring Security's filter debug (`org.springframework.security`),
-  Tomcat's request plumbing (`org.apache.coyote`, `org.apache.tomcat`, `org.apache.catalina`),
-  the JDBC driver and pool (`org.postgresql`, `com.zaxxer`), the root logger. A name that is not
+- **Never raised, whatever is asked:** any logger outside `com.budgetowl`. On top of that, the
+  deny-list `LogLevelControl.DENIED` is hard-coded and tested: Apache HttpClient (`org.apache.hc`,
+  `org.apache.http` — wire and headers), Hibernate's SQL and bind parameters (`org.hibernate`),
+  Spring Security's and Spring Web's filter debug (`org.springframework.security`,
+  `org.springframework.web`), `org.springframework.jdbc`, Tomcat's request plumbing
+  (`org.apache.coyote`, `org.apache.tomcat`, `org.apache.catalina`), the JDBC driver and pool
+  (`org.postgresql`, `com.zaxxer`), Flyway (`org.flywaydb`), the JDK's HTTP and security event
+  loggers (`sun.net.www.protocol.http`, `jdk.internal.httpclient`, `jdk.event.security`), and the
+  root logger. A name that is not
   under `com.budgetowl`, or is on the list, is refused before `LoggingSystem` sees it. The
   pins in `application.yml` and the turbo filters (`HttpClientLogSilencer`,
   `CredentialPathLogFilter`) stay in front regardless.
@@ -128,15 +136,24 @@ unit test:
 
 - a URL's user-info (`https://user:pass@host` → `https://[redacted]@host`) — a SimpleFIN access URL
   carries its credential there;
-- `Authorization`, `Proxy-Authorization`, `Cookie`, `Set-Cookie` and `X-XSRF-TOKEN` values;
+- `Authorization`, `Proxy-Authorization`, `Cookie`, `Set-Cookie`, `X-XSRF-TOKEN` and `X-CSRF-TOKEN`
+  values;
 - `Bearer …` tokens;
 - anything shaped like a JWT (`eyJ….….…`);
-- `key=value` / `key: value` / `"key":"value"` where the key names a secret: password, secret,
-  token (any `…token`, so `setupToken`), api key, access key, client secret, credential, session;
+- `key=value` / `key: value` / `"key":"value"` where the key names a secret: password, passwd,
+  passphrase, secret (so `clientSecret`), token (any `…token`, so `setupToken`), api key, access key,
+  private key, credential, session id;
+- the same shapes where the key names a person or money: amount, balance, payee, description,
+  memo, email, display name, name;
 - long opaque runs: 40 or more characters of a base64/hex alphabet with a digit in them (a
   SimpleFIN setup token is base64 of a URL);
 - email addresses;
+- an amount after a currency symbol (`$`, `€`, `£`, `¥`);
 - PostgreSQL's `Key (column)=(value)` detail, which quotes the row a constraint refused.
+
+A bare number is not redacted (ids, counts and statuses look the same), so a handled exception's
+message such as `For input string: "1234.56"` can be stored; ADR-0090 records this as the known
+residual gap.
 
 The log statements themselves were audited for what is unsafe at `DEBUG` (bank, auth, imports); see
 the ADR's "audit" section.
@@ -147,8 +164,8 @@ the ADR's "audit" section.
   (`correlationId`) and sends it back as `X-Correlation-Id`. An error response's `correlationId` is
   the same id, so "the error said `4f2c…`" finds every line of that request. An id the client sends
   is never used.
-- **Background jobs:** every run through `JobRecorder` gets its own id, so one bank sync pass reads
-  as one story.
+- **Background jobs:** every run through `JobRecorder.run` gets its own id, so one bank sync pass
+  reads as one story. A run started inside a request keeps the request's id.
 - `householdId` is put in MDC where the bank sync knows it.
 - At `DEBUG`, `WEB_REQUESTS` logs one line per request: method, the **route pattern** (never the raw
   path — ids and tokens stay out), status and duration.
@@ -157,11 +174,12 @@ the ADR's "audit" section.
 
 Each linked account a sync touches logs one counts-only line at `INFO`:
 
-`bank sync link done runId=… connectionId=… linkId=… fetched=… pending=… leftOut=… written=…
-skipped=… held=… rejected=… watermark=…`
+`bank sync link done runId=… connectionId=… linkId=… fetched=… written=… skipped=… held=…
+rejected=… watermark=…`
 
-(`leftOut` is rows dated before the link's sync-from date; the names follow
-[bank-connections.md](bank-connections.md)'s run counts.) The reasons — why a row was skipped,
+(The names follow [bank-connections.md](bank-connections.md)'s run counts, which lists every bank
+sync line.) The `pending` and `leftOut` counts come from a parallel 0.8.2 branch and are appended
+to this line when the two merge. The reasons — why a row was skipped,
 held or rejected — are at `DEBUG`, by row position and reason code. No amount, payee, description or
 account name, at any level.
 
@@ -320,15 +338,30 @@ sheet), and **Log settings** with the same three blocks.
 
 ## Testing notes
 
+Unit tests:
+
 - `LogRedactorTest` — every pattern, and that ordinary lines (UUIDs, class names, counts) survive.
+- `LogAreaTest` — logger name to area (a missing logger is `FRAMEWORK`), the minimum-level filter,
+  `q` matched as text and never as a pattern, a stored `DEBUG` level ending at its expiry.
 - `DatabaseLogAppenderTest` — batching, every cap, dropping when the queue is full, the rate cap,
   dropping on a failed batch, and no recursion from the writer's own thread.
 - `LogLevelControlTest` — area mapping, the deny-list refused, nothing outside `com.budgetowl`.
-- `LogLevelServiceTest` — apply, persist, expiry under a fixed clock, fall back to `INFO`.
+
+API integration tests (`com.budgetowl.api`):
+
+- `LogLevelExpiryIT` — a `DEBUG` level ends by itself and falls back to `INFO`, a level still running
+  is put back after a restart and one that ended while the server was down is not, the app level
+  raises every area and an area can still be quieter.
 - `LogPurgeIT` — retention honoured, the row cap honoured, concurrent purges.
 - `LogsIT` — the authorisation matrix (unauthenticated, `VIEWER`, `MEMBER`, a second `OWNER`, CSRF,
   bearer), validation, paging, filters, `q` with `%` and `_`, export, the level and retention
   writes, the audit line, and a captured line that is stored redacted.
-- `LogsUpgradeIT` — V100 against the demo fixture data: 14 days, `INFO`, nothing else changed.
-- Web `logs.page.spec.ts`, phone `logs_screen_test.dart`, and `tools/ui/specs/app/logs.spec.ts`
-  in both viewports and both themes.
+
+Persistence:
+
+- `persistence/LogsUpgradeIT` — V100 against the demo fixture data: 14 days, `INFO`, nothing else changed.
+
+Clients (in progress in this same change):
+
+- Web `logs.page.spec.ts` and `logs-data.spec.ts` (exist), phone `logs_test.dart` (exists), and
+  `tools/ui/specs/app/logs.spec.ts` in both viewports and both themes (not yet written).

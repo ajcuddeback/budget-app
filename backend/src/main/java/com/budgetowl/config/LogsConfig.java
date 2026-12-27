@@ -1,9 +1,9 @@
 package com.budgetowl.config;
 
-import com.budgetowl.logs.capture.LogCaptureInstaller;
 import com.budgetowl.logs.persistence.AppLogRepository;
 import com.budgetowl.logs.service.LogPurge;
 import com.budgetowl.logs.service.LogSettingsService;
+import com.budgetowl.logs.service.capture.LogCaptureInstaller;
 import java.time.Duration;
 import java.time.Instant;
 import org.slf4j.LoggerFactory;

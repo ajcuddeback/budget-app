@@ -313,6 +313,20 @@ public final class MoneyMovements {
                 "tried");
         every(
                 reasons,
+                "AppLogRepository",
+                "the server's own log for Admin -> Logs: no money is ever logged (ADR-0090)",
+                "deleteOldestBeyond",
+                "deleteOlderThan",
+                "insertBatch");
+        every(
+                reasons,
+                "LogSettingsRepository",
+                "how long logs are kept and the log levels set in Admin (ADR-0090)",
+                "deleteLevel",
+                "saveLevel",
+                "updateRetention");
+        every(
+                reasons,
                 "IdempotencyKeyRepository",
                 "the replay record of a retried request, not the request's own write",
                 "complete",

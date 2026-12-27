@@ -428,9 +428,24 @@ that combination is rejected by browsers anyway and signals a misunderstanding.
   password, a bank setup token, a notification token) are kept out by redacted `toString`s and the
   pins above, and `CredentialDisclosureIT`, `BankDisclosureIT` and `NotificationLogDisclosureIT`
   capture the log at `DEBUG` to prove it.
+- **The stored log (Admin → Logs) is a second copy, and it is scrubbed before it is written
+  ([ADR-0090](../adr/0090-logs-are-stored-in-the-instances-own-database-redacted-at-write-time.md),
+  [logs.md](../features/logs.md)).** Log events also go to the instance's own `app_logs` table, and
+  nowhere else: nothing leaves the instance. `LogRedactor` removes URL user-info, credential
+  headers, bearer tokens, JWTs, secret-named and person- or money-named `key=value` pairs,
+  PostgreSQL's `Key (…)=(…)` detail, emails, currency amounts and long opaque runs before a row is
+  stored, and every field is capped. Redaction is the second line, not a licence: the rules above
+  still decide what a log statement may say. Only `com.budgetowl` loggers can be raised from the
+  page, a hard-coded deny-list (`LogLevelControl.DENIED`) refuses HttpClient, Hibernate, Spring
+  Security and Web, Tomcat, JDBC, the pool, Flyway, the JDK's HTTP loggers and root whatever is
+  asked, and the pins and turbo filters above stay in front. `DEBUG` and `TRACE` expire (1–72 hours,
+  24 by default). Every route is the instance administrator's, and each level change, retention
+  change and download is logged with the actor's id.
 - Error responses are RFC 7807 `application/problem+json` with a generic message. Stack traces,
   SQL, and framework internals never reach the client. The correlation id does — so support can
-  find the real error in the logs.
+  find the real error in the logs. It is the id `CorrelationIdFilter` made for the request (never
+  one the client sent) and returned as `X-Correlation-Id`, so it finds every stored line of that
+  request.
 - Log authentication events (success, failure, logout, lockout) with user id and source IP.
   These are the audit trail.
 

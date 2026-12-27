@@ -5,6 +5,8 @@
 - **Deciders:** Repository owner (issue #70)
 - **Amends:** `docs/features/admin-console.md`, "Out of scope: backups, upgrades, logs, metrics",
   and its rule "The console holds no financial data … not a count of them"
+- **Amended by:** [ADR-0090](0090-logs-are-stored-in-the-instances-own-database-redacted-at-write-time.md) —
+  logs are no longer out of scope: Admin → Logs ([logs.md](../features/logs.md)). Upgrades stay out.
 
 ## Context
 

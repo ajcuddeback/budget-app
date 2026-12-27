@@ -1808,3 +1808,20 @@ the code. Weighting cannot fix a slow runner, so `tools/ci/shards.mjs timings` k
 fastest run, and more, smaller shards limit what one slow runner costs. Downloading a run's
 artifacts from a cloud session goes through `productionresultssa<N>.blob.core.windows.net`, and `N`
 changes from run to run, so the environment may need another host allowed. *Added 2026-12-26.*
+
+## A bare Logback `LoggerContext` in a test has no MDC adapter
+
+A `new LoggerContext()` built by hand in a unit test (as `DatabaseLogAppenderTest` does) has no MDC
+adapter until one is set, so `ILoggingEvent.getMDCPropertyMap()` throws. `DatabaseLogAppender`
+catches that as an unreadable event and **counts it dropped**, so the test sees nothing stored and
+no error. Call `context.setMDCAdapter(new LogbackMDCAdapter())` before logging through it.
+*Added 2026-12-27 — ADR-0090.*
+
+## The test suite's application contexts share one Logback context, so log ITs re-install capture
+
+Spring's test context cache keeps several application contexts alive at once, and they all log
+through the one JVM-wide Logback `LoggerContext`. `LogCaptureInstaller.install()` replaces any
+appender of the same name on root, so whichever context installed last owns capture, and every
+line is written through *that* context's repository. An IT that reads stored lines (`LogsIT`) calls
+`capture.install()` in `@BeforeEach` to get its own context's writer; without it, the lines it
+expects are written, or not, by another cached context's appender. *Added 2026-12-27 — ADR-0090.*

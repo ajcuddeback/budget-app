@@ -106,3 +106,4 @@ in `memory/gotchas.md`. Reach for an ADR when the _reasoning_ is what needs pres
 | [0083](0083-a-bill-is-matched-by-its-statement-name-the-amount-only-decides-auto-vs-flag.md) | A bill is matched by its statement name; the amount only decides auto or ask | Accepted | 2026-12-25 |
 | [0084](0084-ci-shards-the-slow-suites-and-the-required-check-proves-they-add-up.md) | CI shards the slow suites, and the required check proves the shards add up | Accepted | 2026-12-26 |
 | [0086](0086-money-that-moves-everything-follows.md) | Money that moves, everything follows: every consumer stated and tested, ownership followed both ways | Accepted | 2026-12-26 |
+| [0090](0090-logs-are-stored-in-the-instances-own-database-redacted-at-write-time.md) | Logs are stored in the instance's own database, redacted at write time | Accepted | 2026-12-27 |

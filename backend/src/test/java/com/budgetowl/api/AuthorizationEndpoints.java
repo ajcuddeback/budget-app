@@ -93,7 +93,9 @@ final class AuthorizationEndpoints {
                                 // Money moved to and from an investment (#161).
                                 InvestmentMoveIT.everyRoute(),
                                 // Statement names and the bill-match inbox (#163).
-                                BillStatementNameIT.everyRoute())
+                                BillStatementNameIT.everyRoute(),
+                                // Admin -> Logs (ADR-0090): the administrator's only.
+                                LogsIT.everyRoute())
                         .flatMap(List::stream)
                         .map(endpoint -> endpoint.withEveryPlaceholderAs(any));
         // One entry per route: a feature's list and the fixed list below may both name one.
