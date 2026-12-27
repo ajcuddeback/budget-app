@@ -86,7 +86,7 @@ const REASONS: Record<string, MessageKey> = {
             <div class="why">
               <p class="card-note">
                 {{ 'bills.committed.noEnvelopes' | t: { month: monthName() } }}
-                <a class="link" routerLink="/envelopes" [queryParams]="{ period: period() }">{{
+                <a class="link" routerLink="/budget" [queryParams]="{ period: period() }">{{
                   'bills.committed.addEnvelope' | t
                 }}</a>
               </p>
@@ -181,7 +181,7 @@ const REASONS: Record<string, MessageKey> = {
               }
               @if (part.key === 'envelopes') {
                 <p class="card-note">
-                  <a class="link" routerLink="/envelopes" [queryParams]="{ period: period() }">{{
+                  <a class="link" routerLink="/budget" [queryParams]="{ period: period() }">{{
                     'bills.committed.envelopesFor' | t: { month: monthName() }
                   }}</a>
                 </p>
@@ -308,15 +308,10 @@ const REASONS: Record<string, MessageKey> = {
         @for (item of part.line.notCounted; track item.id) {
           <li class="item">
             @if (item.repeatsFrom) {
-              <a
-                class="link"
-                routerLink="/envelopes"
-                [queryParams]="{ period: item.repeatsFrom }"
-                >{{
-                  'bills.committed.repeatsFrom'
-                    | t: { name: item.name, month: formatMonth(item.repeatsFrom) }
-                }}</a
-              >
+              <a class="link" routerLink="/budget" [queryParams]="{ period: item.repeatsFrom }">{{
+                'bills.committed.repeatsFrom'
+                  | t: { name: item.name, month: formatMonth(item.repeatsFrom) }
+              }}</a>
             } @else {
               <a
                 class="link"
@@ -517,7 +512,7 @@ export class CommittedPartsComponent {
       case 'bills':
         return { path: '/bills', fragment: 'bill-' + item.id };
       case 'envelopes':
-        return { path: '/envelopes', query: { period: this.period() } };
+        return { path: '/budget', query: { period: this.period() } };
       case 'debtPayments':
         return { path: '/debt-plan/' + item.id };
       case 'goals':

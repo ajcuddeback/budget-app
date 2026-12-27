@@ -201,7 +201,7 @@ describe('EnvelopesCardComponent', () => {
       'Groceries £42.10 left of £750.00',
     ]);
     expect(text(fixture)).toContain('All envelopes (5)');
-    expect(links(fixture)).toEqual(['/envelopes']);
+    expect(links(fixture)).toEqual(['/budget']);
   });
 
   it('breaks a tie by name', async () => {

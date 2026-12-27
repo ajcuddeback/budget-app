@@ -88,8 +88,8 @@ describe('CommittedPartsComponent and envelopes', () => {
       link.getAttribute('href'),
     ]);
     expect(links).toEqual([
-      ['Add one', '/envelopes?period=2026-12'],
-      ['Groceries repeats from January 2027', '/envelopes?period=2027-01'],
+      ['Add one', '/budget?period=2026-12'],
+      ['Groceries repeats from January 2027', '/budget?period=2027-01'],
     ]);
   });
 
@@ -108,7 +108,7 @@ describe('CommittedPartsComponent and envelopes', () => {
 
     const link = root.querySelector('#committed-envelopes a')!;
     expect(link.textContent?.trim()).toBe('Open envelopes for December 2026');
-    expect(link.getAttribute('href')).toBe('/envelopes?period=2026-12');
+    expect(link.getAttribute('href')).toBe('/budget?period=2026-12');
   });
 });
 

@@ -72,7 +72,7 @@
 
     @if (server.needsYou > 0) {
       <p>
-        <a class="link" routerLink="/bank-connections/questions">
+        <a class="link" routerLink="/needs-you">
           {{
             (server.needsYou === 1 ? 'bank.needsYouOne' : 'bank.needsYou')
               | t: { count: server.needsYou }

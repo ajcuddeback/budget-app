@@ -342,3 +342,14 @@ export function sameNames(
   const right = b.map(key).sort();
   return left.length === right.length && left.every((one, index) => one === right[index]);
 }
+
+/** Every question card the bill inbox puts on *Needs you*, one per card. */
+export function billQuestionCount(inbox: BillMatchInbox): number {
+  return (
+    inbox.asksTotal +
+    (inbox.cardExtras?.length ?? 0) +
+    (inbox.cardPaymentAsks?.length ?? 0) +
+    (inbox.claimAsks?.length ?? 0) +
+    (inbox.heldAsks?.length ?? 0)
+  );
+}
