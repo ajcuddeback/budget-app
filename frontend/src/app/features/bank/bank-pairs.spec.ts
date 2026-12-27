@@ -196,7 +196,7 @@ describe('Home bank lines', () => {
     expect(text(root)).toContain('Budget Owl matched 1 thing from your bank');
     expect(text(root)).not.toContain('need');
     expect(root.querySelectorAll('a').length).toBe(1);
-    expect(root.querySelector('a')?.getAttribute('href')).toBe('/bank-connections/questions');
+    expect(root.querySelector('a')?.getAttribute('href')).toBe('/needs-you');
   });
 
   it('hides the matched line for every pair it counted', async () => {

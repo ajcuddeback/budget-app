@@ -151,7 +151,7 @@
               </a>
             }
             @if (transaction.envelope; as envelope) {
-              <a class="tag" routerLink="/envelopes" [queryParams]="{ period: envelope.period }">{{
+              <a class="tag" routerLink="/budget" [queryParams]="{ period: envelope.period }">{{
                 'transactions.fulfilsEnvelope' | t: { name: envelope.name }
               }}</a>
             }

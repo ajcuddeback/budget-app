@@ -46,9 +46,7 @@ const MOST = 3;
         }
       </ul>
       <p class="more">
-        <a class="link" routerLink="/envelopes">{{
-          'home.envelopes.all' | t: { count: count() }
-        }}</a>
+        <a class="link" routerLink="/budget">{{ 'home.envelopes.all' | t: { count: count() } }}</a>
       </p>
     }
   `,
