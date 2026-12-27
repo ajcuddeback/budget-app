@@ -241,7 +241,7 @@ class _KeptByHandSectionState extends ConsumerState<KeptByHandSection>
                       ),
                     ]
                   : const [],
-              child: Align(
+              top: Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: StatusChip(
                   tone: ChipTone.byHand,
