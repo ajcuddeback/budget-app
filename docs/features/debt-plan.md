@@ -2191,7 +2191,9 @@ item links to it. Bills, envelopes and paychecks did this first; manual debt pay
   `PAID` with the payment's row, linked, and the payment names the occurrence. Otherwise the bill
   stayed due and *Paid from* would take the money out a second time. One date due is answered on
   its own; with two (a weekly or fortnightly bill), the sheet asks *Which bill date did this pay?*
-  from the preview's `billDatesDue` and sends `billDueDate`; with none chosen nothing is marked.
+  from the preview's `billDatesDue` and sends `billDueDate`; with none chosen, the date nearest
+  the payment within the claim window is marked (*Keyed on the bill date*, below), and with none
+  near, nothing is (`DebtPaymentAnswersBillIT`, on a fixed clock).
   Deleting the payment returns that date to due, whether it recorded its row or used the bank's.
   Un-paying, skipping or detaching the bill leaves the payment: it is the person's, and the bill was
   its answer (`debt_payments.marked_its_bill`, V93). A date a payment still names is not answered
