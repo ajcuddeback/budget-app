@@ -35,6 +35,13 @@ Future<TestPhone> _settings(WidgetTester tester, Variant v, BankShape shape) asy
   return phone;
 }
 
+/// Scrolls so [finder] starts at the top of the screen.
+Future<void> _toTop(WidgetTester tester, Finder finder) async {
+  await revealIn(tester, finder);
+  await Scrollable.ensureVisible(tester.element(finder), alignment: 0);
+  await settle(tester);
+}
+
 Future<void> _down(WidgetTester tester, double by) async {
   await tester.drag(find.byType(Scrollable).last, Offset(0, -by));
   await settle(tester);
@@ -322,7 +329,8 @@ final List<Scenario> scenarios = [
   Scenario('bank-account-difference', everyWay, (tester, v) async {
     final phone = await _phone(tester, v, BankShape(), transform: withBankOnChecking);
     await tapText(tester, 'Accounts');
-    await revealIn(tester, find.textContaining('Bank says'));
+    // The linked group at the top: its row, the chip and the gap line under it.
+    await _toTop(tester, find.text('Linked to your bank'));
     return phone;
   }),
 
@@ -337,10 +345,11 @@ final List<Scenario> scenarios = [
           uri.path.endsWith('/bank-gap') ? (status: 200, body: gapBody()) : null,
     );
     await tapText(tester, 'Accounts');
-    await revealIn(tester, find.textContaining('Bank says'));
-    await tester.tap(find.textContaining('Bank says'));
+    await revealIn(tester, find.textContaining('Your bank says'));
+    await tester.tap(find.textContaining('Your bank says'));
     await settle(tester);
-    await revealIn(tester, find.text('Corner Diner'));
+    // The opened line at the top, with what the bank lacks under it.
+    await _toTop(tester, find.textContaining('Your bank says'));
     return phone;
   }),
 

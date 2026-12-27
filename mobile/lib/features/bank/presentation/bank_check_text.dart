@@ -1,6 +1,8 @@
 import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/core/l10n/l10n.dart';
+import 'package:budget_owl/features/bank/domain/bank.dart';
 import 'package:budget_owl/features/bank/domain/bank_check.dart';
+import 'package:budget_owl/l10n/gen/app_localizations.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -52,4 +54,37 @@ String? nextCheckText(BuildContext context, DateTime? at, DateTime now) {
   return _today(at, now)
       ? l.bank_next_today(_time(context, at))
       : l.bank_next_on(_day(context, at), _time(context, at));
+}
+
+/// Why *Sync now* (Banks) or *Check now* (Accounts) is held for a connection, or null when it may be
+/// asked. The server's own answer comes first, so nothing is sent to be refused; then the
+/// connection's state, as the web's.
+String? checkHeld(AppLocalizations l, BankConnection c, DateTime now, String locale) {
+  final until = c.syncNowAllowedAt;
+  switch (c.syncNowBlockedReason) {
+    case 'connections-not-configured':
+      return l.bank_syncBlocked_key;
+    case 'bank-connections-off':
+      return l.bank_syncBlocked_off;
+    case 'connection-suspended':
+      return l.bank_syncBlocked_suspended;
+    case 'sync-in-progress':
+      return l.bank_syncBlocked_inProgress;
+    case 'rate-limited':
+      if (until == null) return l.bank_syncBlocked_limited;
+      // A cached copy whose time has passed holds nothing.
+      if (until.isAfter(now)) {
+        final when = DateFormat.MMMd(locale).add_jm().format(until.toLocal());
+        return l.bank_syncBlocked_until(when);
+      }
+  }
+  return switch (c.status) {
+    BankState.suspended => l.bank_syncBlocked_suspended,
+    BankState.keyUnavailable => l.bank_syncBlocked_key,
+    BankState.needsReconnect => l.bank_syncBlocked_reconnect,
+    _ =>
+      c.links.isEmpty && c.investments.isEmpty && c.loans.isEmpty
+          ? l.bank_syncBlocked_noLinks
+          : null,
+  };
 }

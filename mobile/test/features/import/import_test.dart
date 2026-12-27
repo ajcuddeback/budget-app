@@ -145,6 +145,25 @@ void main() {
     });
   });
 
+  testWidgets("Import a statement on an account's row opens Import with that account chosen", (
+    tester,
+  ) async {
+    final server = FixtureServer.load('import', state: 'ready');
+    await pumpApp(tester, TestPhone(server: server)..signedIn('owner'));
+    await openTab(tester, 'Accounts');
+
+    // Rows keep the server's order: Everyday Checking's pill comes before Travel Card's.
+    await tapVisible(tester, find.text('Import a statement').first);
+
+    expect(find.text('Choose an account'), findsNothing);
+    expect(find.text('Everyday Checking •4417'), findsOneWidget);
+    expect(
+      tester.widget<DropdownButton<String>>(find.byType(DropdownButton<String>)).value,
+      'acc-everyday-checking',
+    );
+    expect(server.misses, isEmpty);
+  });
+
   group('an OFX statement', () {
     testWidgets('previews, takes the likely match as a New one, imports, undoes', (tester) async {
       final picker = FakePicker(

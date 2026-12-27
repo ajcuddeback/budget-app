@@ -22,9 +22,9 @@ import 'package:budget_owl/features/assets/domain/asset.dart';
 import 'package:budget_owl/features/bank/data/bank_repository.dart';
 import 'package:budget_owl/features/bank/domain/bank.dart';
 import 'package:budget_owl/features/bank/presentation/bank_balance_note.dart';
+import 'package:budget_owl/features/bank/presentation/bank_check_text.dart';
 import 'package:budget_owl/features/debt/data/debt_repository.dart';
 import 'package:budget_owl/features/debt/domain/debt.dart';
-import 'package:budget_owl/l10n/gen/app_localizations.dart';
 import 'package:budget_owl/shared/figures.dart';
 import 'package:budget_owl/shared/widgets/credit_usage_view.dart';
 import 'package:budget_owl/shared/widgets/grouped_row.dart';
@@ -327,36 +327,6 @@ List<MapEntry<String, List<Account>>> groupByCurrency(List<Account> accounts) {
     byCurrency.putIfAbsent(account.currency, () => []).add(account);
   }
   return byCurrency.entries.toList()..sort((a, b) => a.key.compareTo(b.key));
-}
-
-/// Why *Check now* is held for a connection, or null when it may be asked. The server's own answer
-/// comes first, so nothing is sent to be refused; then the connection's state. The Banks screen's
-/// rule, word for word (its `_syncBlocked`), so the two never say different things.
-String? checkHeld(AppLocalizations l, BankConnection c, DateTime now, String locale) {
-  final until = c.syncNowAllowedAt;
-  switch (c.syncNowBlockedReason) {
-    case 'connections-not-configured':
-      return l.bank_syncBlocked_key;
-    case 'bank-connections-off':
-      return l.bank_syncBlocked_off;
-    case 'connection-suspended':
-      return l.bank_syncBlocked_suspended;
-    case 'sync-in-progress':
-      return l.bank_syncBlocked_inProgress;
-    case 'rate-limited':
-      if (until == null) return l.bank_syncBlocked_limited;
-      // A cached copy whose time has passed holds nothing.
-      if (until.isAfter(now)) {
-        final when = DateFormat.MMMd(locale).add_jm().format(until.toLocal());
-        return l.bank_syncBlocked_until(when);
-      }
-  }
-  return switch (c.status) {
-    BankState.suspended => l.bank_syncBlocked_suspended,
-    BankState.keyUnavailable => l.bank_syncBlocked_key,
-    BankState.needsReconnect => l.bank_syncBlocked_reconnect,
-    _ => null,
-  };
 }
 
 /// The accounts read: three group shapes while loading, the true error with nothing to show, and
@@ -923,12 +893,14 @@ class _AccountRow extends ConsumerWidget {
               ],
             ),
           ),
-        if (linked && !matches && bank != null)
+        // Always beside a linked row: with no gap it still says the day of the bank's figure, when
+        // that is not the day of the check, and that the bank cannot be reached, when it cannot.
+        if (linked && bank != null)
           Padding(
             padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),
             child: BankBalanceNote(
               account: account,
-              plain: true,
+              checkShown: false,
               onCorrect: onCorrect == null || account.archived ? null : () => onCorrect!(account),
             ),
           ),
