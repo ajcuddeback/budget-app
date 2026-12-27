@@ -1,5 +1,6 @@
 import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/features/debt/domain/debt.dart';
+import 'package:budget_owl/features/debt/domain/planned_extra.dart';
 import 'package:budget_owl/features/debt/domain/requests.dart';
 import 'package:budget_owl/shared/figures.dart';
 import 'package:budget_owl/shared/said.dart';
@@ -85,6 +86,20 @@ Said? progressOf(Debt debt, Formats f) {
     'percent': f.rate(debt.progressPercent),
     'original': f.money(debt.originalBalance!, debt.currency),
   });
+}
+
+/// "42% paid", for a rung: **absent** without an original balance.
+Said? progressShortOf(Debt debt, Formats f) {
+  if (debt.progressPercent == null || debt.originalBalance == null) return null;
+  return Said('debt.progressShort', {'percent': f.rate(debt.progressPercent)});
+}
+
+/// The rung's bar: the server's percentage as a fraction of the bar, for drawing only. Clamped;
+/// the percentage beside it is the server's figure either way.
+double? progressFraction(Debt debt) {
+  if (debt.progressPercent == null || debt.originalBalance == null) return null;
+  final fraction = amountFraction(debt.progressPercent!, '100');
+  return fraction?.clamp(0, 1).toDouble();
 }
 
 /// What kind of figure the balance is. **No two sources read the same**; a stale estimate is read
@@ -331,7 +346,7 @@ LadderRow rowOf(
   paying: rung == null
       ? Said('debt.paying.none', {'amount': f.money(debt.minimumPayment, debt.currency)})
       : payingOf(rung, debt.currency, f),
-  progress: progressOf(debt, f),
+  progress: progressShortOf(debt, f),
   balanceNote: balanceNoteOf(debt, f),
   canMoveUp: canMoveUp,
   canMoveDown: canMoveDown,
@@ -345,12 +360,9 @@ Said? rollOverOf(Rung rung, String currency, Formats f) {
   if (rung.noRollOver) return const Said('debt.rollOver.skips');
   final rollOver = rung.rollOver;
   if (rollOver == null) return null;
-  return Said('debt.rollOver.from', {
-    'month': f.month(rollOver.fromMonth),
+  return Said('debt.rollOver.once', {
     'after': rollOver.afterName,
     'amount': f.money(rollOver.amount, currency),
-    'own': f.money(rollOver.ownPayment, currency),
-    'rolled': f.money(rollOver.rolledIn, currency),
   });
 }
 
@@ -540,3 +552,143 @@ List<String>? movedOrder(Plan plan, DebtList debts, String currency, String id, 
 List<String> rankedOrder(Plan plan, DebtList debts, Formats f) => [
   for (final g in plan.currencies) ...ladderOf(g, debts, f).map((r) => r.debt.id),
 ];
+
+// ---------------------------------------------------------------------------- redesign (A)
+
+/// A figure on the plan card: its label key, its wire amount, and whether it is our estimate.
+typedef PlanFigure = ({String label, String amount, bool estimate});
+
+/// The plan card: the sentence (or null when the plan does not clear), what is left, how much
+/// sooner than minimums only (null when none), the four figures, and the other currencies.
+typedef PlanCardView = ({
+  Said? debtFree,
+  Said toGo,
+  Said? sooner,
+  List<PlanFigure> figures,
+  Said? otherCurrencies,
+});
+
+/// The plan card, for the plan currency's group and the order in force. Every figure is the
+/// server's. Interest saved is left out when the server has none, and it is always an estimate.
+PlanCardView? planCardOf(Plan plan, Formats f) {
+  final group = plan.planGroup;
+  if (group == null) return null;
+  final month = group.selected.debtFreeMonth;
+  final owed = f.money(group.owed, group.currency);
+  final count = group.selected.rungs.length;
+  final sooner = group.interestSaved?.monthsSooner;
+  final saved = group.interestSaved?.saved;
+  final others = plan.currencies.length - 1;
+  return (
+    debtFree: month == null ? null : Said('debt.plan.debtFree', {'month': f.month(month)}),
+    toGo: count == 1
+        ? Said('debt.plan.toGoOne', {'owed': owed})
+        : Said('debt.plan.toGoMany', {'owed': owed, 'count': f.count(count)}),
+    sooner: sooner == null || sooner <= 0
+        ? null
+        : sooner == 1
+        ? const Said('debt.plan.soonerOne')
+        : Said('debt.plan.soonerMany', {'count': f.count(sooner)}),
+    figures: [
+      (label: 'debt.plan.eachMonth', amount: plan.monthlyAmount, estimate: false),
+      (label: 'debt.plan.minimums', amount: plan.minimums, estimate: false),
+      (label: 'debt.plan.yourExtra', amount: plan.extraAmount, estimate: false),
+      if (saved != null) (label: 'debt.plan.interestSaved', amount: saved, estimate: true),
+    ],
+    otherCurrencies: !plan.mixedCurrency || others < 1
+        ? null
+        : others == 1
+        ? const Said('debt.plan.otherCurrencyOne')
+        : Said('debt.plan.otherCurrencyMany', {'count': f.count(others)}),
+  );
+}
+
+/// The Interest card: minimums only, the plan, and what it saves, each an estimate; or, when there
+/// is no saving to show, the reason in its place.
+typedef InterestView = ({
+  String currency,
+  List<({String label, String amount})> rows,
+  List<Said> reasons,
+});
+
+InterestView? interestOf(Plan plan, Formats f) {
+  final group = plan.planGroup;
+  final saved = group?.interestSaved;
+  if (group == null || saved == null) return null;
+  final excluded = excludedNoRateOf(saved, f);
+  final amount = saved.saved;
+  if (saved.reason != null || amount == null) {
+    return (
+      currency: group.currency,
+      rows: const [],
+      reasons: [Said(savedReasonKey(saved.reason)), ?excluded],
+    );
+  }
+  return (
+    currency: group.currency,
+    rows: [
+      (label: 'debt.interest.baseline', amount: saved.baselineInterest ?? '0'),
+      (label: 'debt.interest.plan', amount: saved.planInterest ?? '0'),
+      (label: 'debt.interest.saved', amount: amount),
+    ],
+    reasons: [?excluded],
+  );
+}
+
+/// Where a balance comes from, for its chip.
+enum BalanceChip { estimate, bank, byHand }
+
+/// *Estimate* for a figure rolled forward or past its cap, *Bank* for one the bank or a card's
+/// ledger keeps, else *By hand* with the day it was true.
+({BalanceChip chip, Said said}) balanceChipOf(Debt debt, Formats f) {
+  if (debt.estimated) return (chip: BalanceChip.estimate, said: const Said('debt.chip.estimate'));
+  if (debt.balanceSource == 'LINKED_STATEMENT' ||
+      debt.balanceFromAccount ||
+      debt.bankCheck != null) {
+    return (chip: BalanceChip.bank, said: const Said('debt.chip.bank'));
+  }
+  return (
+    chip: BalanceChip.byHand,
+    said: Said('debt.chip.byHand', {'date': f.date(debt.balanceAsOf)}),
+  );
+}
+
+/// A planned extra's row in words: its title, its status, the note about the payment it waits
+/// for, which debt *I've paid it* opens (this month, unpaid, and a debt to pay only), and the name.
+typedef ExtraWords = ({Said title, Said status, Said? asks, String? payDebtId, String goesTo});
+
+ExtraWords extraWordsOf(PlannedExtra extra, {required String thisMonth, required Formats f}) {
+  final amount = f.money(extra.amount, extra.currency);
+  final month = f.month(extra.month);
+  final goesTo = extra.debtId != null ? extra.debtName : extra.target?.name;
+  final debtId = extra.debtId ?? extra.target?.debtId;
+  final progress = plannedExtraProgress(extra);
+  final waiting = progress != PlannedExtraProgress.paid && !extra.notNeeded;
+  return (
+    title: goesTo != null
+        ? Said('debt.extras.to', {'amount': amount, 'name': goesTo})
+        : Said('plannedExtra.forDebt', {'name': amount}),
+    status: switch (progress) {
+      PlannedExtraProgress.paid => Said('debt.extras.paid', {'month': month}),
+      PlannedExtraProgress.unpaid => Said('debt.extras.waiting', {'month': month}),
+      PlannedExtraProgress.partly => Said('debt.extras.partly', {
+        'month': month,
+        'paid': f.money(extra.paid, extra.currency),
+        'amount': amount,
+      }),
+    },
+    asks: waiting && goesTo != null
+        ? Said('debt.extras.note', {
+            'amount': f.money(extra.remaining, extra.currency),
+            'name': goesTo,
+          })
+        : null,
+    payDebtId: waiting && debtId != null && extra.month == thisMonth ? debtId : null,
+    goesTo: goesTo ?? '',
+  );
+}
+
+/// *"$260.00 every month"*, the plan's own extra, or that there is none yet.
+Said monthlyExtraOf(Plan plan, Formats f) => compareWire(plan.extraAmount, '0') == 0
+    ? const Said('debt.extras.noMonthly')
+    : Said('debt.extras.monthly', {'amount': f.money(plan.extraAmount, plan.currency)});

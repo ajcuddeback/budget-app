@@ -299,7 +299,7 @@ final List<Scenario> scenarios = [
     final phone = await pumpPhone(tester, v, TestPhone(server: server)..signedIn('owner'));
     await tapText(tester, 'More');
     await tapText(tester, 'Debt plan');
-    await tapVisible(tester, below(tester, find.text('Open'), 'RUNG 1'));
+    await tapVisible(tester, find.byKey(const ValueKey('rung-open-1')));
     await tapText(tester, 'Log a payment');
     await settlePreview(tester);
     await tapText(tester, 'Not tracked here');

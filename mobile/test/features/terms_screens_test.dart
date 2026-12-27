@@ -2,7 +2,6 @@ import 'package:budget_owl/features/debt/presentation/debt_detail_screen.dart' s
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../goldens/plans_golden_helpers.dart' show below;
 import '../support/fixture_server.dart';
 import '../support/harness.dart';
 import '../support/terms_shape.dart';
@@ -49,7 +48,7 @@ void main() {
         await p.tap('Debt plan');
       },
     );
-    await tapVisible(tester, below(tester, find.text('Open'), 'RUNG 1'));
+    await tapVisible(tester, find.byKey(const ValueKey('rung-open-1')));
     if (terms) await p.tap('Terms');
     return p;
   }

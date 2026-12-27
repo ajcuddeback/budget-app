@@ -48,8 +48,8 @@ final List<Scenario> scenarios = [
     await pumpPhone(tester, v, phone);
     await tapText(tester, 'More');
     await tapText(tester, 'Debt plan');
-    await tapText(tester, 'Your debts');
-    await tapVisible(tester, below(tester, find.text('Open'), 'RUNG 1'));
+    await tapText(tester, 'Your debts, in order');
+    await tapVisible(tester, find.byKey(const ValueKey('rung-open-1')));
     await tapText(tester, 'Terms');
     await scrollTo(tester, 'Changes over time');
     return phone;

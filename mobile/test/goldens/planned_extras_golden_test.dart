@@ -32,8 +32,59 @@ Future<TestPhone> extrasPhone(
   await pumpPhone(tester, v, phone);
   await tapText(tester, 'More');
   await tapText(tester, 'Debt plan');
-  await tapText(tester, 'Your debts');
-  await tapVisible(tester, below(tester, find.text('Open'), 'RUNG 1'));
+  await tapText(tester, 'Your debts, in order');
+  await tapVisible(tester, find.byKey(const ValueKey('rung-open-1')));
+  return phone;
+}
+
+/// The Debt plan with the demo's planned extras.
+Future<TestPhone> extrasPlanPhone(
+  WidgetTester tester,
+  Variant v, {
+  String who = 'owner',
+  String state = 'plans',
+}) async {
+  final shape = PlannedExtrasShape(demoPlannedExtras());
+  final server = FixtureServer.load('debt', state: state)
+    ..plannedExtras = shape.answer
+    // The plan's own rows: this month's part-paid Visa, a Let the plan decide in December, and
+    // one no debt is left to take.
+    ..transform = (path, body) {
+      if (path != '/api/debt-plan' || body is! Map) return null;
+      return {
+        ...(body as JsonMap),
+        'plannedExtras': [
+          plannedExtraJson(
+            id: 'pex-2',
+            month: '2026-08',
+            amount: '500.0000',
+            paid: '200.0000',
+            remaining: '300.0000',
+          ),
+          plannedExtraJson(
+            id: 'pex-4',
+            month: '2026-12',
+            amount: '2000.0000',
+            debtId: null,
+            debtName: null,
+            target: {'debtId': 'deb-0001', 'name': 'Visa', 'reason': null},
+          ),
+          plannedExtraJson(
+            id: 'pex-5',
+            month: '2027-01',
+            amount: '40.0000',
+            debtId: null,
+            debtName: null,
+            target: {'debtId': null, 'name': null, 'reason': 'no-rung'},
+            notNeeded: true,
+          ),
+        ],
+      };
+    };
+  final phone = TestPhone(server: server)..signedIn(who);
+  await pumpPhone(tester, v, phone);
+  await tapText(tester, 'More');
+  await tapText(tester, 'Debt plan');
   return phone;
 }
 
@@ -125,6 +176,20 @@ final List<Scenario> scenarios = [
     bothThemes,
     (tester, v) => budgetExtrasPhone(tester, v, who: 'viewer'),
   ),
+
+  // The Debt plan's own Planned extras card: I've paid it on this month's row, Change, Delete,
+  // the monthly extra's row and Plan one; and a viewer's, with none of them.
+  Scenario('debt-plan-extras', [light, dark, rtl, large], (tester, v) async {
+    final phone = await extrasPlanPhone(tester, v);
+    await scrollTo(tester, 'Planned extras');
+    return phone;
+  }),
+
+  Scenario('debt-plan-extras-viewer', bothThemes, (tester, v) async {
+    final phone = await extrasPlanPhone(tester, v, who: 'viewer', state: 'viewer');
+    await scrollTo(tester, 'Planned extras');
+    return phone;
+  }),
 
   Scenario('planned-extras-card', [light, dark, rtl, large], (tester, v) async {
     final phone = await extrasPhone(tester, v);

@@ -5,11 +5,13 @@ import 'package:budget_owl/features/debt/domain/debt.dart';
 import 'package:budget_owl/features/debt/domain/requests.dart';
 import 'package:budget_owl/features/debt/presentation/debt_detail_screen.dart'
     show DebtTab, debtTabsOf;
+import 'package:budget_owl/shared/widgets/months_line_chart.dart';
+import 'package:budget_owl/shared/widgets/status_chip.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../goldens/plans_golden_helpers.dart' show below, settlePreview, withInYourPlan;
+import '../../goldens/plans_golden_helpers.dart' show settlePreview, withInYourPlan;
 import '../../support/harness.dart';
 import '../plans_harness.dart';
 import '../recorded.dart';
@@ -30,10 +32,22 @@ void main() {
         },
       );
 
+  /// How many minimums-only lines Balance to zero draws.
+  int baselines(WidgetTester tester) => tester
+      .widget<MonthsLineChart>(find.byType(MonthsLineChart, skipOffstage: false).first)
+      .series
+      .where((line) => line.baseline)
+      .length;
+
+  /// Opens *More about this plan*.
+  Future<void> openMore(WidgetTester tester) async {
+    await tapVisible(tester, find.text('More about this plan', skipOffstage: false));
+  }
+
   /// The page of the debt on rung 1.
   Future<Plans> detail(WidgetTester tester, {String state = 'plans', String who = 'owner'}) async {
     final p = await plan(tester, state: state, who: who);
-    await tapVisible(tester, below(tester, find.text('Open'), 'RUNG 1'));
+    await tapVisible(tester, find.byKey(const ValueKey('rung-open-1')));
     return p;
   }
 
@@ -102,7 +116,7 @@ void main() {
       on: (p) async {
         await p.tap('More');
         await p.tap('Debt plan');
-        await tapVisible(tester, below(tester, find.text('Open'), 'RUNG 1'));
+        await tapVisible(tester, find.byKey(const ValueKey('rung-open-1')));
       },
     );
 
@@ -148,16 +162,21 @@ void main() {
 
       for (final control in [
         'Add a debt',
-        'Change the extra',
+        'Pay a card',
+        'Change',
+        'Plan one',
+        "I've paid it",
+        'Pay extra',
         'Edit terms',
         'Move down',
-        'Your own order',
+        'My order',
       ]) {
         expect(find.text(control, skipOffstage: false), findsNothing, reason: control);
       }
-      expect(find.text('Your plan uses Avalanche.', skipOffstage: false), findsOneWidget);
+      expect(find.byType(SegmentedButton<Strategy>), findsNothing);
+      expect(find.text('Your plan uses Highest rate first.', skipOffstage: false), findsOneWidget);
 
-      await tapVisible(tester, below(tester, find.text('Open'), 'RUNG 1'));
+      await tapVisible(tester, find.byKey(const ValueKey('rung-open-1')));
       for (final control in ['Log a payment', 'Edit terms', 'Confirm the balance']) {
         expect(find.text(control, skipOffstage: false), findsNothing, reason: control);
       }
@@ -445,7 +464,7 @@ void main() {
             ..['recordedTransaction'] = true;
           return body;
         };
-        await tapVisible(tester, below(tester, find.text('Open'), 'RUNG 1'));
+        await tapVisible(tester, find.byKey(const ValueKey('rung-open-1')));
         await p.tap('Payments');
 
         expect(find.textContaining('Taken out of', skipOffstage: false), findsOneWidget);
@@ -775,7 +794,7 @@ void main() {
             await p.tap('Debt plan');
           },
         );
-        await tapVisible(tester, below(tester, find.text('Open'), 'RUNG 1'));
+        await tapVisible(tester, find.byKey(const ValueKey('rung-open-1')));
         return p;
       }
 
@@ -825,13 +844,13 @@ void main() {
     testWidgets('snowball, avalanche, your own order, then a move', (tester) async {
       final p = await plan(tester, state: 'stale-confirmed');
 
-      await p.press('Snowball');
+      await p.press('Smallest first');
       expect(p.server.state, 'snowball');
-      await p.press('Avalanche');
+      await p.press('Highest rate first');
       expect(p.server.state, 'avalanche');
-      await p.press('Your own order');
+      await p.press('My order');
       expect(p.server.state, 'custom');
-      await tapVisible(tester, below(tester, find.text('Move down'), 'RUNG 1'));
+      await tapVisible(tester, find.byKey(const ValueKey('rung-down-1')));
       expect(p.server.state, 'custom-moved');
       expect(p.writes, List.filled(4, 'PUT /api/debt-plan'));
     });
@@ -839,7 +858,7 @@ void main() {
     testWidgets('the extra, on top of the minimums', (tester) async {
       final p = await plan(tester, state: 'custom-moved');
 
-      await p.tap('Change the extra');
+      await tapVisible(tester, find.bySemanticsLabel('Change the extra'));
       expect(
         find.text('On top of your minimums. Minimums are always paid.', skipOffstage: false),
         findsOneWidget,
@@ -855,10 +874,8 @@ void main() {
     testWidgets('draws no extra beside the plan and says what the extra buys', (tester) async {
       await plan(tester);
 
-      expect(
-        find.text('No extra (freed minimums still roll)', skipOffstage: false),
-        findsOneWidget,
-      );
+      expect(baselines(tester), 1);
+      await openMore(tester);
       expect(
         find.textContaining('less interest than with no extra', skipOffstage: false),
         findsOneWidget,
@@ -883,6 +900,9 @@ void main() {
       tester,
     ) async {
       await plan(tester);
+      // Under More about this plan, closed until asked for.
+      expect(find.text('By type', skipOffstage: false), findsNothing);
+      await openMore(tester);
 
       expect(find.text('By type', skipOffstage: false), findsOneWidget);
       expect(find.text('Interest: before and after', skipOffstage: false), findsOneWidget);
@@ -893,7 +913,7 @@ void main() {
     testWidgets('says when the roll-over reaches each lower rung', (tester) async {
       await plan(tester);
 
-      expect(find.textContaining(' (Visa cleared)', skipOffstage: false), findsOneWidget);
+      expect(find.textContaining(' once Visa is gone', skipOffstage: false), findsOneWidget);
     });
 
     testWidgets('names the paid-off debt whose minimum the plan kept', (tester) async {
@@ -905,7 +925,8 @@ void main() {
     testWidgets('no extra draws no comparison line and claims no saving from one', (tester) async {
       await plan(tester, state: 'minimums');
 
-      expect(find.text('No extra (freed minimums still roll)', skipOffstage: false), findsNothing);
+      expect(baselines(tester), 0);
+      await openMore(tester);
       expect(find.textContaining('than with no extra', skipOffstage: false), findsNothing);
       expect(find.textContaining('Debt-free', skipOffstage: false), findsWidgets);
     });
@@ -945,7 +966,7 @@ void main() {
       await p.goOffline();
       final before = p.server.served.length;
 
-      await p.press('Snowball');
+      await p.press('Smallest first');
       await p.tap('Add a debt');
 
       expect(find.text('Save'), findsNothing);
@@ -958,11 +979,93 @@ void main() {
       await p.unconfirm();
       final before = p.server.served.length;
 
-      await p.press('Snowball');
+      await p.press('Smallest first');
 
       expect(find.textContaining(unconfirmedSentence, skipOffstage: false), findsOneWidget);
       expect(find.text(offlineSentence, skipOffstage: false), findsNothing);
       expect(p.server.served.length, before);
+    });
+  });
+
+  group('redesign (A)', () {
+    Finder chipIn(Key key) => find.descendant(
+      of: find.byKey(key, skipOffstage: false),
+      matching: find.byType(StatusChip, skipOffstage: false),
+    );
+    String chipLabel(WidgetTester tester, Finder chip) => tester.widget<StatusChip>(chip).label;
+
+    testWidgets('the plan card says when, what is left and how much sooner', (tester) async {
+      await plan(tester);
+      final plan0 = Plan.fromJson(Recorded('debt').answer('plans', '/api/debt-plan'));
+      final group = plan0.planGroup!;
+
+      expect(find.textContaining('Debt-free by ', skipOffstage: false), findsWidgets);
+      expect(find.textContaining('to go across 3 debts.', skipOffstage: false), findsOneWidget);
+      final sooner = group.interestSaved?.monthsSooner;
+      if (sooner != null && sooner > 0) {
+        expect(
+          find.textContaining('sooner than minimums only.', skipOffstage: false),
+          findsOneWidget,
+        );
+      }
+      for (final label in ['Each month', 'Minimums', 'Your extra']) {
+        expect(
+          chipIn(
+            ValueKey(
+              'plan-figure-debt.plan.${switch (label) {
+                'Each month' => 'eachMonth',
+                'Minimums' => 'minimums',
+                _ => 'yourExtra',
+              }}',
+            ),
+          ),
+          findsNothing,
+          reason: label,
+        );
+      }
+    });
+
+    testWidgets('never drops the Estimate chip from Interest saved on the plan card', (
+      tester,
+    ) async {
+      await plan(tester);
+
+      final chip = chipIn(const ValueKey('plan-figure-debt.plan.interestSaved'));
+      expect(chip, findsOneWidget);
+      expect(chipLabel(tester, chip), 'Estimate');
+    });
+
+    for (final key in ['debt.interest.baseline', 'debt.interest.plan', 'debt.interest.saved']) {
+      testWidgets('never drops the Estimate chip from $key on the Interest card', (tester) async {
+        await plan(tester);
+
+        final chip = chipIn(ValueKey('interest-$key'));
+        expect(chip, findsOneWidget);
+        expect(chipLabel(tester, chip), 'Estimate');
+      });
+    }
+
+    testWidgets('marks an estimated balance Estimate on its rung', (tester) async {
+      await plan(tester, state: 'debt-added');
+
+      expect(
+        find.descendant(
+          of: find.byType(StatusChip, skipOffstage: false),
+          matching: find.text('Estimate', skipOffstage: false),
+        ),
+        findsWidgets,
+      );
+    });
+
+    testWidgets('Plan one opens the planned-extra sheet and sends nothing until saved', (
+      tester,
+    ) async {
+      final p = await plan(tester);
+
+      await tapVisible(tester, find.bySemanticsLabel('Plan one extra payment'));
+
+      expect(find.text('Which debt'), findsOneWidget);
+      expect(p.writes, isEmpty);
     });
   });
 }

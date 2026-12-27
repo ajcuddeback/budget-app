@@ -2,7 +2,6 @@ import 'package:budget_owl/core/json/json.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../goldens/plans_golden_helpers.dart' show below;
 import '../../support/fixture_server.dart';
 import '../../support/harness.dart';
 import '../plans_harness.dart';
@@ -224,7 +223,7 @@ void main() {
           await p.tap('Debt plan');
         },
       );
-      await tapVisible(tester, below(tester, find.text('Open'), 'RUNG 1'));
+      await tapVisible(tester, find.byKey(const ValueKey('rung-open-1')));
       await p.tap('Payments');
       return p;
     }
