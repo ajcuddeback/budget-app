@@ -534,7 +534,7 @@ under a day header (`--text-small`, `--weight-bold`): *"Today · Thursday, Aug 2
 Wednesday, Aug 19"*, then *"Tuesday, Aug 18"*. Each day's rows sit on one `--surface` card
 (`--radius-lg`, `--shadow-1`), divided by `--line`. **No day total** until the ledger sends one
 (`dayTotals`, an API gap); the client does not add rows up. At the end: *"That's everything since
-August 1."* and **Show July** (moves `from`/`to` back a month), or **Show more** while pages remain.
+August 1."* and **Show July** (adds the month before to what is shown: `from` moves back a month, `to` stays, and the end line keeps offering the month before that), or **Show more** while pages remain.
 
 **A row** (at least `--touch-lg` tall, the whole row one button that opens the panel):
 

@@ -1,4 +1,5 @@
 import { DEMO_BILL_MATCHES } from '../../fixtures/bill-matches.js';
+import { editRow, openLedger } from '../../helpers/ledger.js';
 import { mockApi } from '../../helpers/mock-api.js';
 import { expect, test } from '../../helpers/ui-test.js';
 
@@ -238,15 +239,9 @@ for (const theme of ['light', 'dark'] as const) {
         corrected = route.request().postDataJSON();
         return route.fulfill({ json: { id: 'pay-0170', version: 1 } });
       });
-      await page.goto('/transactions');
-      await page
-        .locator('.ledger')
-        .getByRole('listitem')
-        .filter({ hasText: 'Greenfield Market' })
-        .getByRole('button', { name: /^Edit/ })
-        .first()
-        .click();
-      const dialog = page.getByRole('dialog');
+      await openLedger(page, '/transactions', { clock: false });
+      // The form's own Match, from Edit ("Split, tags or a note" in the row's panel).
+      const dialog = await editRow(page, 'Greenfield Market, minus $92.15');
       await dialog.getByRole('button', { name: 'Match to a bill or debt' }).click();
       const debts = dialog.getByRole('group', { name: 'Debts' });
       await expect(dialog.getByRole('group', { name: 'Bills' })).toBeVisible();

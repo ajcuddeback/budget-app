@@ -268,8 +268,22 @@ export class TransactionsPage {
     const month = from.slice(0, 7);
     return to === lastDayOf(month) ? month : '';
   });
+  /** Whole months, one or more back to back: what the end line and **Show July** can extend. */
+  protected readonly wholeMonths = computed(() => {
+    const from = this.filterFrom();
+    const to = this.filterTo();
+    return (
+      /^\d{4}-\d{2}-01$/.test(from) &&
+      /^\d{4}-\d{2}-\d{2}$/.test(to) &&
+      to === lastDayOf(to.slice(0, 7)) &&
+      from <= to
+    );
+  });
   protected readonly customDates = computed(
-    () => this.filterMonth() === '' && (this.filterFrom() !== '' || this.filterTo() !== ''),
+    () =>
+      this.filterMonth() === '' &&
+      !this.wholeMonths() &&
+      (this.filterFrom() !== '' || this.filterTo() !== ''),
   );
   protected readonly earlierMonthName = computed(() =>
     this.i18n.formatMonthName(Number(shiftPeriod(this.filterFrom().slice(0, 7), -1).slice(5))),

@@ -128,7 +128,9 @@
             </option>
           }
         </select>
-        <label class="visually-hidden" for="filter-month">{{ 'transactions.from' | t }}</label>
+        <label class="visually-hidden" for="filter-month">{{
+          'transactions.filter.month' | t
+        }}</label>
         <input
           id="filter-month"
           class="filter-chip"
@@ -278,7 +280,7 @@
             >
               {{ 'transactions.showMore' | t }}
             </button>
-          } @else if (filterMonth() !== '') {
+          } @else if (wholeMonths()) {
             <p class="ledger-end">
               {{ 'transactions.endSince' | t: { date: (filterFrom() | dateOnly) } }}
             </p>

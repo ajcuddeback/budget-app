@@ -696,6 +696,22 @@ describe('TransactionsPage', () => {
       );
     });
 
+    it('adds the month before on Show October, and keeps offering the one before that', async () => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(new Date(2026, 10, 20, 12));
+      const fixture = await render();
+      service.list.mockClear();
+
+      buttonNamed(root(fixture), /^\s*Show October\s*$/).click();
+      await settle(fixture);
+
+      expect(service.list).toHaveBeenCalledWith(
+        expect.objectContaining({ from: '2026-10-01', to: '2026-11-30', page: 0 }),
+      );
+      // Two whole months are still whole months: the end line goes on to September.
+      expect(buttonNamed(root(fixture), /^\s*Show September\s*$/)).toBeTruthy();
+    });
+
     it('asks for every date when the link that opened it names an account', async () => {
       vi.useFakeTimers({ toFake: ['Date'] });
       vi.setSystemTime(new Date(2026, 10, 20, 12));

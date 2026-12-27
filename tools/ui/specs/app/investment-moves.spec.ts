@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { DEMO_API } from '../../fixtures/demo-data.js';
+import { formDialog, openLedger, openRow, panelRow } from '../../helpers/ledger.js';
 import { mockApi } from '../../helpers/mock-api.js';
 import { expect, test } from '../../helpers/ui-test.js';
 
@@ -94,13 +95,14 @@ for (const theme of ['light', 'dark'] as const) {
     });
 
     test('a row is filed as money moved from its edit form', async ({ page, ui }) => {
-      await mockApi(page, { session: 'owner', investments: true, moves: 'demo' });
+      const calls = await mockApi(page, { session: 'owner', investments: true, moves: 'demo' });
       await withTheTransfer(page);
-      await page.goto('/transactions');
-      const row = page.getByRole('listitem').filter({ hasText: 'SOFI INVEST' });
-      await row.getByRole('button', { name: 'Add a category' }).click();
+      await openLedger(page, '/transactions', { clock: false });
+      // "What was it?" in the row's panel opens the edit form on its category.
+      const panel = await openRow(page, 'SOFI INVEST');
+      await panelRow(panel, 'What was it?').click();
 
-      const dialog = page.getByRole('dialog');
+      const dialog = formDialog(page);
       const category = dialog.getByLabel('Category');
       await expect(category.locator('optgroup[label="Moved to an investment"]')).toHaveCount(1);
       await category.selectOption('move:ast-0010');
@@ -108,6 +110,9 @@ for (const theme of ['light', 'dark'] as const) {
       expect(await ui.a11y(`file a row as money moved, ${theme}`)).toBe(0);
       await dialog.getByRole('button', { name: 'Save' }).click();
       await expect(page.getByText("Saved. It's money moved, not spending or income.")).toBeVisible();
+      expect(
+        calls.some((call) => call.path === '/api/transactions/txn-sofi/investment-move'),
+      ).toBe(true);
       ui.noErrors();
     });
 

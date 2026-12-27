@@ -950,8 +950,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       ? DEMO_DEBT_SPLIT_ANSWERED
       : (DEMO_DEBT_DETAIL[id as keyof typeof DEMO_DEBT_DETAIL] ??
         DEMO_DEBT_STATE_DETAIL[id as keyof typeof DEMO_DEBT_STATE_DETAIL])) as
-      | { debt: Record<string, unknown> }
-      | undefined;
+      { debt: Record<string, unknown> } | undefined;
   /** A bill as the list reads it: today's row in force, and the next change already scheduled. */
   const billAsOfToday = <T extends { id: string }>(bill: T): T => {
     const rows = billTerms.get(bill.id);
@@ -2465,6 +2464,16 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         totalElements: rows.length,
         totalPages: rows.length === 0 ? 0 : 1,
       });
+    }
+    // The timeline's row questions (transactions.md, *Redesign (A)*): the bank's "same one?"
+    // questions and its pairs, joined into one chip a row. A household with no bank connection has
+    // neither, which is what the real server answers. `mockBank` registers after this and answers
+    // both with its own, so a spec with a connection still sees its questions.
+    if (at === 'GET /api/bank-matches') {
+      return json(route, 200, { content: [], page: 0, size: 50, totalElements: 0, totalPages: 0 });
+    }
+    if (at === 'GET /api/bank-pairs') {
+      return json(route, 200, { paired: [], questions: [], waiting: [] });
     }
     if (at === 'GET /api/transactions/payee-suggestions') {
       const typed = (url.searchParams.get('typed') ?? '').toLowerCase();

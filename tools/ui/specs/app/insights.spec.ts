@@ -156,7 +156,8 @@ test.describe('insights, as an owner', () => {
 
     await incomeCard(page).getByRole('link', { name: 'Give them a category' }).click();
     await expect(page).toHaveURL(/\/transactions\?filter=uncategorised$/);
-    await expect(page.getByRole('button', { name: /Needs a category/ })).toHaveAttribute(
+    // The chip, not a row: a row's name also says "Needs a category".
+    await expect(page.getByRole('button', { name: /^Needs a category( · \d+)?$/ })).toHaveAttribute(
       'aria-pressed',
       'true',
     );

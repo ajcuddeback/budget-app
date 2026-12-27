@@ -592,6 +592,7 @@
   "transactions.filtersLabel": "Narrow the list",
   "transactions.allAccounts": "All accounts",
   "transactions.allCategories": "All categories",
+  "transactions.filter.month": "Month",
   "transactions.from": "From",
   "transactions.to": "To",
   "transactions.search": "Search",
