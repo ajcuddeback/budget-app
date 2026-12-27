@@ -94,14 +94,47 @@ describe('HouseholdSettingsPage', () => {
 
   const text = (f: { nativeElement: HTMLElement }) => f.nativeElement.textContent ?? '';
 
+  /** Opens the owner's edit form from the Household card. */
+  async function rename(fixture: Awaited<ReturnType<typeof render>>): Promise<void> {
+    buttonNamed(fixture.nativeElement, 'Rename').click();
+    await settle(fixture);
+  }
+
   it('shows the household and its members', async () => {
     const fixture = await render();
+    const root: HTMLElement = fixture.nativeElement;
 
-    expect((fixture.nativeElement.querySelector('#household-name') as HTMLInputElement).value).toBe(
-      'Rivera Household',
+    expect(root.querySelector('h1')?.textContent).toContain('Settings');
+    expect(text(fixture)).toContain('Rivera Household · US Dollar');
+    expect(root.querySelectorAll('[aria-labelledby=members-heading] li')).toHaveLength(2);
+    expect(text(fixture)).toContain('2 people');
+    expect(text(fixture)).toContain('US Dollar. Totals use it.');
+    expect(buttonNamed(root, 'Invite someone')).toBeTruthy();
+    expect(root.querySelector('#household-name')).toBeNull();
+  });
+
+  it('says who can do what, under the role names the server sends', async () => {
+    const fixture = await render({ role: 'VIEWER' });
+    const rows = [
+      ...fixture.nativeElement.querySelectorAll('[aria-labelledby=roles-heading] li'),
+    ].map((row) =>
+      [...(row as HTMLElement).querySelectorAll('span')].map((part) => part.textContent?.trim()),
     );
-    expect(fixture.nativeElement.querySelectorAll('.rows > li')).toHaveLength(2);
-    expect(buttonNamed(fixture.nativeElement, 'Invite someone')).toBeTruthy();
+
+    expect(rows).toEqual([
+      ['Owner', 'Everything, plus people.'],
+      ['Member', 'Add, change and pay.'],
+      ['Viewer', 'Sees it all, changes nothing.'],
+    ]);
+  });
+
+  it("links to the household's categories and rules", async () => {
+    const fixture = await render({ role: 'VIEWER' });
+    const links = [...fixture.nativeElement.querySelectorAll('a.setting-link')].map((a) =>
+      (a as HTMLAnchorElement).getAttribute('href'),
+    );
+
+    expect(links).toEqual(['/categories', '/rules']);
   });
 
   it('shows an invitation prompt, and asks the server nothing, for a user with no membership', async () => {
@@ -152,21 +185,22 @@ describe('HouseholdSettingsPage', () => {
     buttonNamed(fixture.nativeElement, 'Try again').click();
     await settle(fixture);
 
-    expect(fixture.nativeElement.querySelector('#household-name')).not.toBeNull();
+    expect(text(fixture)).toContain('Rivera Household · US Dollar');
   });
 
   it('offers a member no invitations and no way to change the household', async () => {
     const fixture = await render({ role: 'MEMBER' });
 
     expect(() => buttonNamed(fixture.nativeElement, 'Invite someone')).toThrow();
-    expect(
-      (fixture.nativeElement.querySelector('#household-name') as HTMLInputElement).disabled,
-    ).toBe(true);
+    expect(() => buttonNamed(fixture.nativeElement, 'Rename')).toThrow();
+    expect(() => buttonNamed(fixture.nativeElement, 'Change')).toThrow();
+    expect(text(fixture)).toContain('Only an owner can change these.');
   });
 
   it('saves a rename, refreshes the profile, and confirms', async () => {
     const fixture = await render();
     service.update.mockReturnValue(of({ ...HOUSEHOLD, name: 'The Riveras' }));
+    await rename(fixture);
     typeInto(fixture.nativeElement, '#household-name', 'The Riveras');
 
     buttonNamed(fixture.nativeElement, 'Save').click();
@@ -175,11 +209,14 @@ describe('HouseholdSettingsPage', () => {
     expect(service.update).toHaveBeenCalledWith({ name: 'The Riveras', baseCurrency: 'USD' });
     expect(auth.refresh).toHaveBeenCalled();
     expect(text(fixture)).toContain('Household saved.');
+    expect(fixture.nativeElement.querySelector('#household-name')).toBeNull();
+    expect(text(fixture)).toContain('The Riveras');
   });
 
   it('explains a refused rename and keeps what was typed', async () => {
     const fixture = await render();
     service.update.mockReturnValue(throwError(() => apiError(403, 'owner-only')));
+    await rename(fixture);
     typeInto(fixture.nativeElement, '#household-name', 'The Riveras');
 
     buttonNamed(fixture.nativeElement, 'Save').click();
@@ -189,6 +226,20 @@ describe('HouseholdSettingsPage', () => {
       'Only an owner',
     );
     expect(text(fixture)).not.toContain('Household saved.');
+    expect((fixture.nativeElement.querySelector('#household-name') as HTMLInputElement).value).toBe(
+      'The Riveras',
+    );
+  });
+
+  it('cancels an edit without saving', async () => {
+    const fixture = await render();
+    await rename(fixture);
+
+    buttonNamed(fixture.nativeElement, 'Cancel').click();
+    await settle(fixture);
+
+    expect(service.update).not.toHaveBeenCalled();
+    expect(fixture.nativeElement.querySelector('#household-name')).toBeNull();
   });
 
   it('changes a role and shows the new one', async () => {
@@ -236,7 +287,9 @@ describe('HouseholdSettingsPage', () => {
     await settle(fixture);
 
     expect(service.removeMember).toHaveBeenCalledWith('m2');
-    expect(fixture.nativeElement.querySelectorAll('.rows > li')).toHaveLength(1);
+    expect(
+      fixture.nativeElement.querySelectorAll('[aria-labelledby=members-heading] li'),
+    ).toHaveLength(1);
     expect(fixture.nativeElement.querySelector('dialog')).toBeNull();
   });
 
@@ -264,7 +317,9 @@ describe('HouseholdSettingsPage', () => {
     expect(fixture.nativeElement.querySelector('[role=alert]').textContent).toContain(
       'at least one owner',
     );
-    expect(fixture.nativeElement.querySelectorAll('.rows > li')).toHaveLength(2);
+    expect(
+      fixture.nativeElement.querySelectorAll('[aria-labelledby=members-heading] li'),
+    ).toHaveLength(2);
   });
 
   describe('leaving', () => {

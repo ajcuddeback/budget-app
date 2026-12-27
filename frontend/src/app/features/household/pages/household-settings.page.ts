@@ -1,9 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+import { HOUSEHOLD_ROLES } from '../../../core/auth.models';
+import { CurrencyNamePipe } from '../../../core/i18n/format.pipes';
+import { ROLE_FACT_KEY, ROLE_KEY } from '../../../core/i18n/role-keys';
 import { firstValueFrom, forkJoin } from 'rxjs';
 import { ApiError, asApiError } from '../../../core/api-error';
 import { AuthService } from '../../../core/auth.service';
 import { I18nService } from '../../../core/i18n/i18n.service';
+import { MessageKey } from '../../../core/i18n/messages';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog.component';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
@@ -36,7 +40,9 @@ interface PendingRemoval {
 @Component({
   selector: 'app-household-settings-page',
   imports: [
+    RouterLink,
     TranslatePipe,
+    CurrencyNamePipe,
     ErrorAlertComponent,
     NoHouseholdComponent,
     HouseholdFormComponent,
@@ -46,7 +52,6 @@ interface PendingRemoval {
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './household-settings.page.html',
-  styleUrl: './household-settings.page.css',
 })
 export class HouseholdSettingsPage {
   private readonly service = inject(HouseholdService);
@@ -60,9 +65,17 @@ export class HouseholdSettingsPage {
   protected readonly household = signal<Household | null>(null);
   protected readonly members = signal<readonly Member[]>([]);
 
+  protected readonly peopleCountKey = computed<MessageKey>(() =>
+    this.members().length === 1 ? 'members.count.one' : 'members.count.many',
+  );
   protected readonly isOwner = computed(() => this.household()?.role === 'OWNER');
   protected readonly myMembershipId = computed(() => this.auth.membership()?.membershipId ?? '');
 
+  protected readonly roles = HOUSEHOLD_ROLES;
+  protected readonly roleKey = ROLE_KEY;
+  protected readonly roleFactKey = ROLE_FACT_KEY;
+
+  protected readonly editing = signal(false);
   protected readonly saving = signal(false);
   protected readonly saved = signal(false);
   protected readonly saveError = signal<ApiError | null>(null);
@@ -139,12 +152,19 @@ export class HouseholdSettingsPage {
     try {
       this.household.set(await firstValueFrom(this.service.update(request)));
       await this.auth.refresh();
+      this.editing.set(false);
       this.saved.set(true);
     } catch (thrown) {
       this.saveError.set(asApiError(thrown));
     } finally {
       this.saving.set(false);
     }
+  }
+
+  protected edit(): void {
+    this.saved.set(false);
+    this.saveError.set(null);
+    this.editing.set(true);
   }
 
   protected async changeRole(change: RoleChange): Promise<void> {

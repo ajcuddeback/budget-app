@@ -249,3 +249,15 @@ a.setting-link:hover .setting-label {
   flex: 1 1 0;
   min-block-size: var(--touch-lg);
 }
+
+/* An owner changes another member's role from their chip: a native select, drawn as the chip. */
+select.role-select {
+  appearance: none;
+  border: 1px solid var(--line-strong);
+  min-block-size: var(--touch);
+  padding-inline: var(--chip-pad-x);
+  font: inherit;
+  font-size: var(--text-small);
+  font-weight: var(--weight-bold);
+  cursor: pointer;
+}

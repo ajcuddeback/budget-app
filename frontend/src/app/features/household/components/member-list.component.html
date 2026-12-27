@@ -1,65 +1,84 @@
-<ul class="rows" [attr.aria-busy]="busy()">
-  @for (member of members(); track member.id) {
-    <li class="row">
-      <div class="row-main">
-        <span class="row-title">
-          {{ member.displayName }}
-          @if (member.id === myMembershipId()) {
-            <span class="tag tag-neutral">{{ 'common.you' | t }}</span>
+<ul class="settings-rows" [attr.aria-busy]="busy()">
+  @for (row of rows(); track row.member.id) {
+    <li class="setting">
+      <span class="setting-text">
+        <span class="setting-label">
+          {{ row.member.displayName }}
+          @if (row.isMe) {
+            <span class="setting-hint">{{ 'members.you' | t }}</span>
           }
         </span>
-        <span class="row-sub">{{ member.email }}</span>
-        <span class="row-sub">{{
-          'members.joined' | t: { date: (member.joinedAt | dateOnly) }
-        }}</span>
-      </div>
+        <span class="setting-hint">
+          {{ row.member.email }} ·
+          {{ 'members.joined' | t: { date: (row.member.joinedAt | dateOnly) } }}
+        </span>
+        @if (row.seesCurrency && row.seesLocale) {
+          <span class="setting-hint">{{
+            'members.seesBoth'
+              | t
+                : {
+                    currency: (row.seesCurrency | currencyName),
+                    language: (row.seesLocale | localeName),
+                  }
+          }}</span>
+        } @else if (row.seesCurrency) {
+          <span class="setting-hint">{{
+            'members.seesCurrency' | t: { currency: (row.seesCurrency | currencyName) }
+          }}</span>
+        } @else if (row.seesLocale) {
+          <span class="setting-hint">{{
+            'members.seesLanguage' | t: { language: (row.seesLocale | localeName) }
+          }}</span>
+        }
+      </span>
 
-      <div class="row-actions">
-        @if (isOwner() && member.id !== myMembershipId()) {
-          <div class="field">
-            <label class="visually-hidden" [for]="'role-' + member.id">{{
-              'members.roleFor' | t: { name: member.displayName }
-            }}</label>
-            <select
-              class="input"
-              [id]="'role-' + member.id"
-              [disabled]="busy()"
-              (change)="changeRole(member, $event)"
-            >
-              @for (role of roles; track role) {
-                <option [value]="role" [selected]="role === member.role">
-                  {{ roleKey[role] | t }}
-                </option>
-              }
-            </select>
-          </div>
+      <span class="setting-control">
+        @if (isOwner() && !row.isMe) {
+          <label class="visually-hidden" [for]="'role-' + row.member.id">{{
+            'members.roleFor' | t: { name: row.member.displayName }
+          }}</label>
+          <select
+            class="role-chip role-select"
+            [class]="chipClass[row.member.role]"
+            [id]="'role-' + row.member.id"
+            [disabled]="busy()"
+            (change)="changeRole(row.member, $event)"
+          >
+            @for (role of roles; track role) {
+              <option [value]="role" [selected]="role === row.member.role">
+                {{ roleKey[role] | t }}
+              </option>
+            }
+          </select>
           <button
             type="button"
-            class="btn btn-danger btn-small"
+            class="btn btn-ghost btn-small"
             [disabled]="busy()"
-            (click)="removeRequested.emit(member)"
+            (click)="removeRequested.emit(row.member)"
           >
             {{ 'members.remove' | t }}
-            <span class="visually-hidden">{{ member.displayName }}</span>
+            <span class="visually-hidden">{{ row.member.displayName }}</span>
           </button>
         } @else {
-          <span class="tag">{{ roleKey[member.role] | t }}</span>
-          @if (member.id === myMembershipId()) {
-            @if (isSoleOwner(member)) {
-              <span class="field-hint">{{ 'members.soleOwner' | t }}</span>
+          <span class="role-chip" [class]="chipClass[row.member.role]">{{
+            roleKey[row.member.role] | t
+          }}</span>
+          @if (row.isMe) {
+            @if (row.soleOwner) {
+              <span class="setting-hint">{{ 'members.soleOwner' | t }}</span>
             } @else {
               <button
                 type="button"
-                class="btn btn-danger btn-small"
+                class="btn btn-ghost btn-small"
                 [disabled]="busy()"
-                (click)="leaveRequested.emit(member)"
+                (click)="leaveRequested.emit(row.member)"
               >
                 {{ 'members.leave' | t }}
               </button>
             }
           }
         }
-      </div>
+      </span>
     </li>
   }
 </ul>

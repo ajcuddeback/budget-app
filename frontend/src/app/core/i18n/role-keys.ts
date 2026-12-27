@@ -13,3 +13,10 @@ export const ROLE_DESCRIPTION_KEY: Readonly<Record<HouseholdRole, MessageKey>> =
   MEMBER: 'role.MEMBER.description',
   VIEWER: 'role.VIEWER.description',
 };
+
+/** One fact a line for Household's "Who can do what". */
+export const ROLE_FACT_KEY: Readonly<Record<HouseholdRole, MessageKey>> = {
+  OWNER: 'role.OWNER.fact',
+  MEMBER: 'role.MEMBER.fact',
+  VIEWER: 'role.VIEWER.fact',
+};
