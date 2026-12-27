@@ -219,6 +219,8 @@ test.describe('app shell, signed in', () => {
     page,
   }) => {
     await page.goto('/home');
+    // Every kind of question is read before the count is final.
+    await page.waitForLoadState('networkidle');
     const inbox = isPhone(page)
       ? page.locator('header').getByRole('link', { name: /^Needs you/ })
       : main(page).getByRole('link', { name: /^Needs you/ });
