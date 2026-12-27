@@ -132,6 +132,26 @@
             </app-owl-note>
           }
 
+          <ul class="grid">
+            @for (envelope of active(); track envelope.id) {
+              <li>
+                <app-envelope-card [envelope]="envelope" (opened)="showLog(envelope)" />
+              </li>
+            }
+            @if (canWrite()) {
+              <li>
+                <button type="button" class="add-card" (click)="openAdd()">
+                  <span class="add-plus" aria-hidden="true"><app-icon name="plus" /></span>
+                  <span class="add-title">{{ 'envelopes.add' | t }}</span>
+                  <span class="add-hint">{{ 'budget.card.addHint' | t }}</span>
+                </button>
+              </li>
+            }
+          </ul>
+          <p class="jar-note">{{ 'budget.envelopes.jarNote' | t }}</p>
+
+          <!-- Last month's single envelopes, offered after the jars: the owl's fix is the one moment
+               above them (redesign-a.md, Owner decisions, 10). -->
           @if (canWrite() && couldRepeat().length > 0) {
             <section class="offer stack-tight" aria-labelledby="offer-heading">
               <h3 class="offer-heading" id="offer-heading">{{ 'envelopes.offerHeading' | t }}</h3>
@@ -153,24 +173,6 @@
               </ul>
             </section>
           }
-
-          <ul class="grid">
-            @for (envelope of active(); track envelope.id) {
-              <li>
-                <app-envelope-card [envelope]="envelope" (opened)="showLog(envelope)" />
-              </li>
-            }
-            @if (canWrite()) {
-              <li>
-                <button type="button" class="add-card" (click)="openAdd()">
-                  <span class="add-plus" aria-hidden="true"><app-icon name="plus" /></span>
-                  <span class="add-title">{{ 'envelopes.add' | t }}</span>
-                  <span class="add-hint">{{ 'budget.card.addHint' | t }}</span>
-                </button>
-              </li>
-            }
-          </ul>
-          <p class="jar-note">{{ 'budget.envelopes.jarNote' | t }}</p>
         }
       </section>
 

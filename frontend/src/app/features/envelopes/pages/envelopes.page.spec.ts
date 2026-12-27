@@ -578,6 +578,10 @@ describe('EnvelopesPage', () => {
     await settle(fixture);
 
     expect(text(fixture)).toContain('Repeat this every month?');
+    // After the jars: the owl's fix is the one thing between Still free and the envelopes.
+    const grid = root(fixture).querySelector('ul.grid')!;
+    const offer = root(fixture).querySelector('section.offer')!;
+    expect(grid.compareDocumentPosition(offer) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     buttonNamed(root(fixture), 'Repeat Fuel every month').click();
     await settle(fixture);
 

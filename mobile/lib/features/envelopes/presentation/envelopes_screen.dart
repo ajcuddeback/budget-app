@@ -144,21 +144,6 @@ class _EnvelopesScreenState extends ConsumerState<EnvelopesScreen> {
     _said(saved.notice);
   }
 
-  /// "Add envelope to this month": always the current month, whichever one is on screen.
-  Future<void> _addToThisMonth(String currency) async {
-    setState(_clear);
-    final saved = await showEnvelopeSheet(
-      context,
-      period: _thisMonth,
-      currency: currency,
-      categories: ref.read(categoriesProvider).data ?? const [],
-      quick: true,
-    );
-    if (saved == null || !mounted) return;
-    setState(() => _period = saved.period);
-    _said(saved.notice);
-  }
-
   Future<void> _logSpend(Envelope envelope, {EnvelopeEntry? editing}) async {
     setState(_clear);
     _said(await showEntrySheet(context, envelope: envelope, editing: editing));
@@ -554,17 +539,6 @@ class _EnvelopesScreenState extends ConsumerState<EnvelopesScreen> {
           ],
         ),
       ),
-      if (canWrite)
-        Gutter(
-          child: Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: OutlinedButton.icon(
-              onPressed: online ? () => _addToThisMonth(currency) : _offline,
-              icon: const Icon(Icons.add),
-              label: Text(l.envelopes_addToThisMonth),
-            ),
-          ),
-        ),
       if (stale != null)
         Gutter(
           child: StaleBanner(fetchedAt: stale.fetchedAt!, error: stale.error!),
@@ -729,8 +703,21 @@ class _EnvelopesScreenState extends ConsumerState<EnvelopesScreen> {
             ],
           ),
         ),
+      CardGrid(
+        children: [
+          for (final envelope in active)
+            EnvelopeCard(
+              envelope: envelope,
+              onTap: () => unawaited(_openLog(envelope, canWrite: canWrite)),
+            ),
+          if (canWrite)
+            AddEnvelopeCard(onTap: online ? () => unawaited(_add(period, currency)) : _offline),
+        ],
+      ),
+      Gutter(child: Text(l.budget_envelopes_jarNote, style: note)),
       if (canWrite && offered.isNotEmpty) ...[
-        // Last month's single envelopes that this month has none like (ADR-0051).
+        // Last month's single envelopes that this month has none like (ADR-0051), after the jars:
+        // the owl's fix is the one moment above them (redesign-a.md, Owner decisions, 10).
         Overline(l.envelopes_offerHeading),
         Lede(l.envelopes_offerBody(periodName(period, context.localeName))),
         for (final envelope in offered)
@@ -757,18 +744,6 @@ class _EnvelopesScreenState extends ConsumerState<EnvelopesScreen> {
             ),
           ),
       ],
-      CardGrid(
-        children: [
-          for (final envelope in active)
-            EnvelopeCard(
-              envelope: envelope,
-              onTap: () => unawaited(_openLog(envelope, canWrite: canWrite)),
-            ),
-          if (canWrite)
-            AddEnvelopeCard(onTap: online ? () => unawaited(_add(period, currency)) : _offline),
-        ],
-      ),
-      Gutter(child: Text(l.budget_envelopes_jarNote, style: note)),
     ];
   }
 

@@ -173,8 +173,14 @@ void main() {
     expect(find.widgetWithText(EnvelopeCard, 'Coffee'), findsOneWidget);
   });
 
-  testWidgets('Add envelope to this month: the amount first, repeating, one save', (tester) async {
+  testWidgets('Add envelope to this month, from Home: the amount first, repeating, one save', (
+    tester,
+  ) async {
     final (server, _, _) = await open(tester, state: 'repeating');
+    // Budget offers New envelope for the month on screen; the this-month shortcut is Home's, as on
+    // the web (redesign-a.md, Owner decisions, 11).
+    expect(find.text(l.envelopes_addToThisMonth), findsNothing);
+    await openTab(tester, 'Home');
 
     await tap(tester, l.envelopes_addToThisMonth);
     expect(find.text(l.envelopes_addToMonthTitle('August 2026')), findsOneWidget);
@@ -192,6 +198,7 @@ void main() {
 
     expect(writes(server), ['POST /api/envelopes']);
     expect(server.state, 'repeat-added');
+    await openTab(tester, 'Budget');
     expect(find.widgetWithText(EnvelopeCard, 'Pet food'), findsOneWidget);
     expect(
       find.descendant(
@@ -512,6 +519,33 @@ void main() {
       expect(errorText(l, refusal!, 'en'), 'Your role in this household is read-only.');
       expect(server.state, 'envelopes-viewer');
     });
+  });
+
+  testWidgets("offers last month's single envelopes after the jars", (tester) async {
+    final (server, _, _) = await open(
+      tester,
+      arrange: (server) => server.transform = (path, body) {
+        if (path != '/api/envelopes') return null;
+        final page = body! as Map<String, Object?>;
+        final content = page['content'];
+        if (content is! List || content.isEmpty) return null;
+        final first = content.first as Map<String, Object?>;
+        return {
+          ...page,
+          'couldRepeat': [
+            {...first, 'id': 'gifts-july', 'name': 'Gifts', 'period': '2026-07'},
+          ],
+        };
+      },
+    );
+
+    final offer = find.text(l.envelopes_offerAction('Gifts'));
+    await revealIn(tester, offer);
+    // After the jars: the owl's fix is the one thing between Still free and the envelopes.
+    final jarNote = find.text(l.budget_envelopes_jarNote);
+    expect(jarNote, findsOneWidget);
+    expect(tester.getTopLeft(offer).dy, greaterThan(tester.getTopLeft(jarNote).dy));
+    expect(server.served.where((line) => !line.startsWith('GET ')), isEmpty);
   });
 
   group('writes are refused before anything is sent', () {
