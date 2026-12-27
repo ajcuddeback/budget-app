@@ -107,6 +107,16 @@ public class BankMatchService {
         this.rules = rules;
     }
 
+    /**
+     * How many "Same one?" questions {@link #list} has over every page ({@code totalElements}), by
+     * the same predicate: "Needs you"'s summary (0.9.0). Any member.
+     */
+    @Transactional(readOnly = true)
+    public long openCount(UUID actorId) {
+        UUID householdId = memberships.requireMembership(actorId).household().id();
+        return matches.countByHouseholdId(householdId);
+    }
+
     /** Every open question, oldest row first. Any member, a viewer included. */
     @Transactional(readOnly = true)
     public BankViews.Questions list(UUID actorId, int page, int size) {

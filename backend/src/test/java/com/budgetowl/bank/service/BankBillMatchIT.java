@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.budgetowl.api.ApiClient;
 import com.budgetowl.api.ApiResponse;
+import com.budgetowl.api.NeedsYouCounts;
 import com.budgetowl.billmatch.service.BillAutoMark;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
@@ -111,6 +112,8 @@ class BankBillMatchIT extends BankTestBase {
         assertThat(inbox.body())
                 .contains("\"reason\":\"OUT_OF_RANGE\"")
                 .contains("\"asksTotal\":1");
+        assertThat(NeedsYouCounts.assertSummaryMatchesReads(home.viewer()).get("billAsks").asLong())
+                .isEqualTo(1);
         assertThat(accountBalance(home.owner(), checking)).isEqualByComparingTo("-42.10");
     }
 

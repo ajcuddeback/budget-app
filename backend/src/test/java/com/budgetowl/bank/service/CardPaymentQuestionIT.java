@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.budgetowl.api.ApiClient;
 import com.budgetowl.api.ApiResponse;
 import com.budgetowl.api.CoversMoneyWrites;
+import com.budgetowl.api.NeedsYouCounts;
 import java.math.BigDecimal;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -139,6 +140,11 @@ class CardPaymentQuestionIT extends BankTestBase {
 
         JsonNode asked = asks(world.home().viewer());
         assertThat(asked).as("a viewer reads the question").hasSize(1);
+        assertThat(
+                        NeedsYouCounts.assertSummaryMatchesReads(world.home().viewer())
+                                .get("cardPaymentAsks")
+                                .asLong())
+                .isEqualTo(1);
         JsonNode ask = asked.get(0);
         assertThat(ask.get("transactionId").asString()).isEqualTo(row.toString());
         assertThat(new BigDecimal(ask.get("amount").asString())).isEqualByComparingTo("900");

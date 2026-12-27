@@ -293,6 +293,30 @@ The ledger's envelope adds `pageTotal` and `pageTotalCurrency` to the usual four
 **It is `null` when the page mixes currencies**, never a converted figure: conversion is
 display-only (ADR-0022) and a cross-currency total is a number nobody could check.
 
+### Source, payee and day totals (0.9.0, the redesign's API gaps 4 to 6)
+
+All three are optional; a request without them is answered exactly as before, with `dayTotals`
+added. The server has them before any client relies on them (CLAUDE.md #11), and a client on an
+older server simply sees no `dayTotals` and draws no chips.
+
+- **`source=BANK|HAND`.** `BANK` is every row a bank sync wrote or adopted ("Same one"), `HAND`
+  every other row: typed, imported from a file, a transfer leg, a balance correction. It is the
+  line the row's own `synced` field draws (its `external_id` carries the bank's `sfin1:` scheme),
+  so the *From your bank* and *Typed by hand* chips can never disagree with the badges on the rows
+  they leave. Any other value is `400` naming `source`.
+- **`payeeId`.** Only that payee's rows: the payee table's own id, the one each row carries as
+  `payeeId` (a payee is matched case-insensitively when a row is saved, rule 5). A payee that is
+  not the household's is `404`, like a tag; a malformed id is `400` naming `payeeId`.
+- **`dayTotals: [{date, total, currency}]`** in the envelope, one per day on the page, newest
+  first. `total` is **every row the filters match on that day**, on this page or another, so a
+  day split across two pages shows the same whole-day figure on both and the client never adds
+  rows up; `pageTotal` still sums only the page. A string, signed, in the account's currency;
+  `total` and `currency` are both `null` when that day's rows are in more than one currency (never
+  a converted figure). Empty for an empty page. It is one grouped query over the page's own days
+  (at most 200), so a page costs one more statement however many rows, days or payees it holds.
+
+All three compose with every other filter, and with each other.
+
 A row carries what it fulfils: `envelope` (`envelopeId`, `entryId`, `name`, `period`) and `bill`
 (`billId`, `name`, `dueDate`), each null when there is none. `envelopeId` on `POST` files money
 leaving in that envelope in the same save; either both are written or neither (`money-flow.md`).
@@ -480,6 +504,12 @@ These came out of the security review of this slice and are not done:
   and every filter exercised **separately**. That last one matters: an unfiltered ledger passed
   while every filtered one 500'd, so a single "the ledger returns rows" test would have shipped a
   broken screen (`docs/memory/gotchas.md`).
+- `TransactionLedgerIT` — `source`, `payeeId` and `dayTotals` (0.9.0): each filter alone and with
+  another, `BANK` rows always `synced` and `HAND` rows never, another household's payee `404` and
+  its rows in no total, day totals to the cent, a day split across pages, a mixed-currency day,
+  the envelope's fields unchanged without the new parameters, and the statement count of a page
+  the same for 1 row as for 30 rows on 30 days with 30 payees. `DemoFixtureIT` checks the day
+  totals against the demo household's own rows.
 - `transactions-data.spec.ts` — `signedAmount` round-tripping, and the amount comparison that
   treats `-42.5` and `-42.5000` as equal without going through a `Number`.
 - `transactions.page.spec.ts`, `tools/ui/specs/app/transactions.spec.ts` — the screen in both
