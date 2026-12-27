@@ -270,6 +270,14 @@ test('@doc see and manage the people in your household', async ({ page, doc }) =
   );
 
   await page.getByLabel('Role for Jordan Rivera').selectOption('MEMBER');
+  const roleDialog = page.getByRole('dialog', { name: 'Make Jordan Rivera a member?' });
+  await expect(roleDialog).toBeVisible();
+  await doc.capture(
+    'members-role-confirm',
+    'The window asking Make Jordan Rivera a member?, with Cancel and Make member buttons.',
+    { highlight: roleDialog.getByRole('button', { name: 'Make member' }), step: 4 },
+  );
+  await roleDialog.getByRole('button', { name: 'Make member' }).click();
   await expect(page.getByLabel('Role for Jordan Rivera')).toHaveValue('MEMBER');
   await doc.capture('members-role-changed', 'Jordan Rivera now shown with the Member role.', {
     fullPage: true,

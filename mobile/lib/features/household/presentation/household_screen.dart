@@ -32,8 +32,7 @@ import 'package:material_ui/material_ui.dart';
 ///   own, and removes anyone but themselves. **A member or a viewer** reads the same screen with
 ///   none of those controls, and may leave.
 /// - **The only owner** is told why they cannot leave rather than offered a button that fails.
-/// - Removing and leaving are confirmed first, in the web's words. A role is changed by choosing
-///   it, as on the web.
+/// - Removing, leaving and changing someone's role are confirmed first, in the web's words.
 /// - **None of this is the control.** Every write is refused by the server for a role that may not
 ///   make it, and a refusal is shown here, translated, beside the thing that failed.
 /// - There is no household switcher, because an instance holds exactly one household (ADR-0026).
@@ -90,8 +89,18 @@ class _HouseholdScreenState extends ConsumerState<HouseholdScreen> {
     }
   }
 
+  /// Asks first, in the web's words (the owner's decision, 2026-12-27): *Make Sam a viewer?* and
+  /// what that role may do. Cancelling sends nothing, and the chip still shows the role they have.
   Future<void> _changeRole(Member member, Role role) async {
     if (role == member.role) return;
+    final l = context.l10n;
+    final confirmed = await confirmAction(
+      context,
+      heading: roleChangeHeading(l, role, member.displayName),
+      message: roleChangeMessage(l, role),
+      action: roleChangeAction(l, role),
+    );
+    if (!confirmed || !mounted) return;
     await _memberWrite((writer) => writer.changeRole(member, role));
   }
 
@@ -327,6 +336,27 @@ class _RolesCard extends StatelessWidget {
     );
   }
 }
+
+/// The role-change confirm's heading (`members.roleHeading.VIEWER` …): *Make Sam a viewer?*
+String roleChangeHeading(AppLocalizations l, Role role, String name) => switch (role) {
+  Role.owner => l.members_roleHeading_OWNER(name),
+  Role.member => l.members_roleHeading_MEMBER(name),
+  Role.viewer => l.members_roleHeading_VIEWER(name),
+};
+
+/// What the new role may do, in one line: *Viewers can see everything but can't change anything.*
+String roleChangeMessage(AppLocalizations l, Role role) => switch (role) {
+  Role.owner => l.members_roleMessage_OWNER,
+  Role.member => l.members_roleMessage_MEMBER,
+  Role.viewer => l.members_roleMessage_VIEWER,
+};
+
+/// The confirm button: *Make viewer*.
+String roleChangeAction(AppLocalizations l, Role role) => switch (role) {
+  Role.owner => l.members_roleConfirm_OWNER,
+  Role.member => l.members_roleConfirm_MEMBER,
+  Role.viewer => l.members_roleConfirm_VIEWER,
+};
 
 /// A role's one-line fact (`role.OWNER.fact` …): *Everything, plus people.*
 String roleFact(AppLocalizations l, Role role) => switch (role) {

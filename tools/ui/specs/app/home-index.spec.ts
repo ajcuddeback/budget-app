@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import { mockApi, type MockSession } from '../../helpers/mock-api.js';
 import { expect, test } from '../../helpers/ui-test.js';
+import { openOptionalFeatures } from '../../helpers/nav.js';
 
 /**
  * A home following the house price index: `docs/features/assets.md`, *Home value from the house
@@ -97,6 +98,7 @@ test.describe('the admin switch', () => {
   test('says what is downloaded, from whom, and that nothing is sent', async ({ page, ui }) => {
     await mockApi(page, { session: 'owner' });
     await page.goto('/admin');
+    await openOptionalFeatures(page);
     const section = page.getByRole('region', { name: 'House price index' });
     await expect(section).toBeVisible();
     await expect(section).toContainText('Off. This server downloads nothing.');

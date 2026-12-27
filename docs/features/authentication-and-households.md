@@ -810,7 +810,7 @@ in your household choose their own."* Rows in cards, each a label, one hint line
   hashing rule, keyed on `displayName`), *"Alex Rivera (you)"*, *"alex@example.test · joined June 1"*
   (`email`, `joinedAt`), *"Sees euros, in German"* when `displayCurrency` or `locale` differ from the
   household's, and a role chip. An `OWNER` changes another member's role from the chip's menu (`PATCH
-  …/members/{id}`), with the existing confirm.
+  …/members/{id}`), confirmed first (see *As built* below).
 - **Who can do what**, three rows, one fact each: *Owner* · *"Everything, plus people."*; *Member* ·
   *"Add, change and pay."*; *Viewer* · *"Sees it all, changes nothing."* The roles keep today's labels
   **Owner**, **Member** and **Viewer** (owner decision, 2026-12-26); the one-line facts say what each can do.
@@ -862,9 +862,15 @@ Then Home's first-run welcome. `owl-happy.svg` sits above step 1 only.
 - **Notifications** and **Calendar feed** are their own pages, `/preferences/notifications` and
   `/preferences/calendar`, each with a way back to Preferences. **Devices** is reached from *Signed-in
   devices* · **Review**, with the same way back.
-- **Roles**: an owner picks another member's role from a select drawn as a chip; it saves at once, as
-  before. There is no confirm, because none existed (the *"existing confirm"* above was wrong); a
-  refused change (the last owner) is explained and the select goes back.
+- **Roles**: an owner picks another member's role from a select drawn as a chip (the phone: the chip's
+  menu). **A role change asks first** (owner decision, 2026-12-27): *"Make Sam a viewer?"* with one line
+  of what the new role allows (*"Viewers can see everything but can't change anything."*, *"Members
+  can see and change the household's money."*, *"Owners can do everything, including inviting and
+  removing people."*) and **Make viewer** / **Make member** / **Make owner**, through the same confirm
+  as removing and leaving (web `ConfirmDialog`, phone `confirmAction`). **Cancel** sends nothing and
+  the select still shows the role they have. On **Make …** it saves as before; a refused change (the
+  last owner) is explained and the select goes back. The request is unchanged, so an older phone
+  that changes a role without asking still works.
 - **Sign in** draws no *Sign in with…* button: neither client has an OIDC sign-in flow yet (see *What
   the web client does*), so there is nothing to offer.
 - **First run** keeps the operator note (*"you can see everything your household records"*) on step 3,

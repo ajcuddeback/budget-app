@@ -23,6 +23,8 @@ Owl** and created the very first account on it. That person, and only that perso
    Admin opens. At the top are three tiles: **Health**, **Last backup** and **Version**. **Health**
    has its own guide: [Check your server's health](check-your-servers-health.md). Below them are
    **Optional features**, **Sign-ups and sign-in**, **People on this server** and **This server**.
+   **Optional features** is folded: its heading says how many are on, and selecting it opens the
+   list.
 
    ![The whole Admin screen: the three tiles, then Optional features, Sign-ups and sign-in, People on this server and This server.](../images/see-who-can-sign-in--admin-page.png)
 

@@ -1,5 +1,6 @@
 import { mockApi } from '../../helpers/mock-api.js';
 import { expect, test } from '../../helpers/ui-test.js';
+import { openOptionalFeatures } from '../../helpers/nav.js';
 
 /** Notifications in Settings and Admin (docs/features/notifications.md, ADR-0074). */
 test.describe('notifications', () => {
@@ -63,6 +64,7 @@ test.describe('notifications', () => {
       adminSettings: { notificationsEnabled: false },
     });
     await page.goto('/admin');
+    await openOptionalFeatures(page);
 
     const section = page.locator('section[aria-labelledby="admin-notifications-heading"]');
     await expect(section.getByText('Off. This server sends no notifications.')).toBeVisible();

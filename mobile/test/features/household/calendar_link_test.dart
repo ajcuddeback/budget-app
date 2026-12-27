@@ -85,6 +85,7 @@ void main() {
 
   testWidgets('the administrator sees the switch and what turning it off does', (tester) async {
     final (server, _) = await openFromMore(tester, 'Admin');
+    await openOptionalFeatures(tester);
 
     await revealIn(tester, find.text('Calendar links'));
     expect(find.text('Off. No calendar link works.'), findsOneWidget);

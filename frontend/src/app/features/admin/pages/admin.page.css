@@ -18,6 +18,53 @@
   border-block-start: 1px solid var(--line);
 }
 
+/* Optional features fold under their heading: the heading is the button (the disclosure
+   pattern), the count says how many are on, and the chevron turns when it is open. */
+.features-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  inline-size: 100%;
+  min-block-size: var(--touch);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.features-toggle:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-xs);
+}
+
+.features-count {
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  font-weight: var(--weight-regular);
+  color: var(--ink-2);
+  font-variant-numeric: var(--numeric);
+}
+
+.features-chevron {
+  margin-inline-start: auto;
+  color: var(--ink-3);
+  transition: transform var(--dur-base) var(--ease-out);
+}
+
+.features-toggle[aria-expanded='true'] .features-chevron {
+  transform: rotate(180deg);
+}
+
+.features-list > .subsection:first-child {
+  margin-block-start: 0;
+  padding-block-start: 0;
+  border-block-start: 0;
+}
+
 .card-note + .subsection {
   margin-block-start: 0;
   padding-block-start: 0;

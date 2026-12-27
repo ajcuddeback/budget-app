@@ -264,6 +264,93 @@ describe('AdminPage', () => {
     });
   });
 
+  describe('optional features fold', () => {
+    const SOME_ON = {
+      ...FRESH,
+      bankConnectionsEnabled: true,
+      metalPricesEnabled: true,
+      metalPricesSource: 'x',
+      securityPricesEnabled: false,
+      securityPricesSource: 'x',
+      housePriceIndexEnabled: false,
+      housePriceIndexSource: 'x',
+      vinLookupEnabled: false,
+      vinLookupSource: 'x',
+      notificationsEnabled: false,
+      calendarFeedsEnabled: true,
+    } as InstanceSettings;
+
+    const toggle = (fixture: ComponentFixture<AdminPage>) =>
+      root(fixture).querySelector('button[aria-controls=admin-features-list]') as HTMLButtonElement;
+    const list = (fixture: ComponentFixture<AdminPage>) =>
+      root(fixture).querySelector('#admin-features-list') as HTMLElement;
+
+    it('starts folded, saying how many are on, with the switches hidden', async () => {
+      const fixture = await render({ settings: SOME_ON });
+
+      expect(toggle(fixture).textContent?.replace(/\s+/g, ' ').trim()).toBe(
+        'Optional features (3 on)',
+      );
+      expect(toggle(fixture).getAttribute('aria-expanded')).toBe('false');
+      expect(list(fixture).hidden).toBe(true);
+      expect(text(fixture)).toContain('All off by default. Each says what it sends.');
+    });
+
+    it('names the card after its heading, and the heading is the button', async () => {
+      const fixture = await render({ settings: SOME_ON });
+      const card = root(fixture).querySelector('[aria-labelledby=admin-features-heading]');
+
+      expect(card?.querySelector('h2 > button')).toBe(toggle(fixture));
+      expect(toggle(fixture).id).toBe('admin-features-heading');
+    });
+
+    it('opens and folds again, and says so to a screen reader', async () => {
+      const fixture = await render({ settings: SOME_ON });
+
+      toggle(fixture).click();
+      await settle(fixture);
+      expect(toggle(fixture).getAttribute('aria-expanded')).toBe('true');
+      expect(list(fixture).hidden).toBe(false);
+
+      toggle(fixture).click();
+      await settle(fixture);
+      expect(toggle(fixture).getAttribute('aria-expanded')).toBe('false');
+      expect(list(fixture).hidden).toBe(true);
+    });
+
+    it('says all off when none is on', async () => {
+      const fixture = await render({
+        settings: {
+          ...SOME_ON,
+          bankConnectionsEnabled: false,
+          metalPricesEnabled: false,
+          calendarFeedsEnabled: false,
+        },
+      });
+
+      expect(toggle(fixture).textContent?.replace(/\s+/g, ' ').trim()).toBe(
+        'Optional features (all off)',
+      );
+    });
+
+    it('counts none on for an older server that sends no switches', async () => {
+      const fixture = await render({ settings: FRESH });
+
+      expect(toggle(fixture).textContent).toContain('(all off)');
+    });
+
+    it('writes nothing by opening or folding', async () => {
+      const fixture = await render({ settings: SOME_ON });
+
+      toggle(fixture).click();
+      await settle(fixture);
+      toggle(fixture).click();
+      await settle(fixture);
+
+      expect(admin.updateSettings).not.toHaveBeenCalled();
+    });
+  });
+
   it('says what each optional feature sends, in one line under its name', async () => {
     const fixture = await render({
       settings: {

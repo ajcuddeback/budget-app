@@ -1,6 +1,7 @@
 import { DEMO_CALENDAR_TOKEN } from '../../fixtures/demo-data.js';
 import { mockApi } from '../../helpers/mock-api.js';
 import { expect, test } from '../../helpers/ui-test.js';
+import { openOptionalFeatures } from '../../helpers/nav.js';
 
 /** Preferences → Calendar link, and Admin → Calendar links (#153, calendar-feed.md, ADR-0075). */
 test.describe('calendar link', () => {
@@ -73,6 +74,7 @@ test.describe('calendar link', () => {
   }) => {
     const calls = await mockApi(page, { session: 'owner' });
     await page.goto('/admin');
+    await openOptionalFeatures(page);
 
     const section = page.getByRole('region', { name: 'Calendar links' });
     await expect(section.getByText('ends every link for good')).toBeVisible();

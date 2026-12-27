@@ -186,8 +186,50 @@ describe('SetupPage', () => {
     expect(fixture.nativeElement.querySelector('[role=alert]').textContent).toContain(
       'commonly used passwords',
     );
-    expect(buttonNamed(fixture.nativeElement, 'Create my household').disabled).toBe(false);
+    expect(buttonNamed(fixture.nativeElement, 'Continue').disabled).toBe(false);
     expect(auth.login).not.toHaveBeenCalled();
+  });
+
+  it('clears the password and goes back to step 1 after a refusal, keeping the rest', async () => {
+    const fixture = await render();
+    const root: HTMLElement = fixture.nativeElement;
+    createFirstUser.mockReturnValue(
+      throwError(() => apiError(400, 'password-unacceptable', { reason: 'breached' })),
+    );
+    await fill(fixture);
+
+    buttonNamed(root, 'Create my household').click();
+    await settle(fixture);
+
+    expect(heading(root)).toBe("Let's get you set up");
+    expect((root.querySelector('#setup-password') as HTMLInputElement).value).toBe('');
+    expect((root.querySelector('#setup-name') as HTMLInputElement).value).toBe(' Alex Rivera ');
+    expect(root.querySelector('[role=alert]')).not.toBeNull();
+  });
+
+  it('sends the new password, not the refused one, on the next attempt', async () => {
+    const fixture = await render();
+    const root: HTMLElement = fixture.nativeElement;
+    createFirstUser.mockReturnValueOnce(
+      throwError(() => apiError(400, 'password-unacceptable', { reason: 'breached' })),
+    );
+    await fill(fixture);
+    buttonNamed(root, 'Create my household').click();
+    await settle(fixture);
+    createFirstUser.mockReturnValue(of({}));
+    const another = `${PASSPHRASE}, again`;
+
+    typeInto(root, '#setup-password', another);
+    buttonNamed(root, 'Continue').click();
+    await settle(fixture);
+    buttonNamed(root, 'Continue').click();
+    await settle(fixture);
+    buttonNamed(root, 'Create my household').click();
+    await settle(fixture);
+
+    expect(createFirstUser).toHaveBeenLastCalledWith(
+      expect.objectContaining({ password: another }),
+    );
   });
 
   it('says so when setup has already been done', async () => {

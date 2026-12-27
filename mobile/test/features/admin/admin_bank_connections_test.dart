@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/fixture_server.dart';
 import '../../support/harness.dart';
-import '../household/helpers.dart' show featureSwitch;
+import '../household/helpers.dart' show featureSwitch, openOptionalFeatures;
 
 /// Admin → Bank connections on the phone (#158, ADR-0077): the same switch as the web's, saying
 /// what the server would ask and where the key comes from, and offering no switch without a key.
@@ -44,6 +44,7 @@ void main() {
     await pumpApp(tester, phone);
     await tapVisible(tester, find.text('More').last);
     await tapVisible(tester, find.text('Admin').last);
+    await openOptionalFeatures(tester);
     return (server, sent);
   }
 

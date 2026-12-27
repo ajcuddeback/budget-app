@@ -5,8 +5,8 @@ without anyone typing them. They're off on every new server, and stay off until 
 in **Admin**. Nothing needs adding to your server's settings file: the server makes and keeps the
 key that locks each bank connection away.
 
-The steps below are for the web app. In the mobile app, open **More**, then **Admin**: the **Bank
-connections** section is the same.
+The steps below are for the web app. In the mobile app, open **More**, then **Admin**, and tap
+**Optional features** to open the list: the **Bank connections** section is the same.
 
 ![The Bank connections section of Admin in the app, switched off, with what the server would ask and a Turn on bank connections button.](../images/turn-on-bank-connections--phone.png)
 
@@ -38,13 +38,18 @@ The key that locks each bank connection away is kept by your server, and no back
 
    Admin opens.
 
-2. Find **Bank connections**, inside **This instance**.
+2. Select **Optional features**.
+
+   The list opens. Its heading says how many optional features are on, for example
+   **Optional features (all off)**.
+
+3. Find **Bank connections**.
 
    It reads _"Off. This server asks no bank for anything."_
 
    ![The Bank connections part of Admin, switched off, saying who links a bank and what the server then asks SimpleFIN.](../images/turn-on-bank-connections--off.png)
 
-3. Select **Turn on bank connections**.
+4. Select **Turn on bank connections**.
 
    You'll see _"Bank connections are on. Owners link banks on the Banks page."_ The section now
    reads _"On. Owners can link their household's bank accounts."_

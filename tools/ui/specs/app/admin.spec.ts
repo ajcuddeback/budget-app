@@ -103,6 +103,39 @@ for (const theme of THEMES) {
       ui.noErrors();
     });
 
+    test('folds the optional features under a heading that says how many are on', async ({
+      page,
+      ui,
+    }) => {
+      await mockApi(page, {
+        session: 'owner',
+        adminSettings: { metalPricesEnabled: true, calendarFeedsEnabled: true },
+      });
+      await page.goto('/admin');
+      await waitForAdminPage(page);
+
+      const toggle = page.getByRole('button', { name: /^Optional features/ });
+      await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+      await expect(toggle).toHaveAccessibleName(/^Optional features \(\d+ on\)$/);
+      await expect(page.getByText('All off by default. Each says what it sends.')).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Live metal prices' })).toBeHidden();
+      await ui.shot(`admin-features-folded-${theme}`);
+      expect(await ui.a11y(`admin, features folded, ${theme}`)).toBe(0);
+
+      await toggle.click();
+      await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+      await expect(page.getByRole('heading', { name: 'Live metal prices' })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Calendar links' })).toBeVisible();
+      await ui.shot(`admin-features-open-${theme}`);
+      expect(await ui.a11y(`admin, features open, ${theme}`)).toBe(0);
+      await ui.noOverflow();
+
+      await toggle.press('Enter');
+      await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+      await expect(page.getByRole('heading', { name: 'Live metal prices' })).toBeHidden();
+      ui.noErrors();
+    });
+
     test('offers no password-login switch while the lockout applies, and says why', async ({
       page,
       ui,

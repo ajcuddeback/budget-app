@@ -242,36 +242,82 @@ describe('HouseholdSettingsPage', () => {
     expect(fixture.nativeElement.querySelector('#household-name')).toBeNull();
   });
 
-  it('changes a role and shows the new one', async () => {
-    const fixture = await render();
-    service.changeRole.mockReturnValue(of({ ...SAM, role: 'VIEWER' }));
-    const select = fixture.nativeElement.querySelector('#role-m2') as HTMLSelectElement;
-
-    select.value = 'VIEWER';
+  function chooseRole(root: HTMLElement, role: string): void {
+    const select = root.querySelector('#role-m2') as HTMLSelectElement;
+    select.value = role;
     select.dispatchEvent(new Event('change'));
+  }
+
+  it('asks before changing a role, in words that say what the new role allows', async () => {
+    const fixture = await render();
+    const root: HTMLElement = fixture.nativeElement;
+
+    chooseRole(root, 'VIEWER');
+    await settle(fixture);
+
+    const dialog = root.querySelector('dialog') as HTMLElement;
+    expect(dialog.querySelector('h2')?.textContent?.trim()).toBe('Make Sam a viewer?');
+    expect(dialog.textContent).toContain("Viewers can see everything but can't change anything.");
+    expect(buttonNamed(dialog, 'Make viewer')).toBeTruthy();
+    expect(service.changeRole).not.toHaveBeenCalled();
+    expect((root.querySelector('#role-m2') as HTMLSelectElement).value).toBe('MEMBER');
+  });
+
+  it('names the role chosen in the question', async () => {
+    const fixture = await render();
+    const root: HTMLElement = fixture.nativeElement;
+
+    chooseRole(root, 'OWNER');
+    await settle(fixture);
+
+    const dialog = root.querySelector('dialog') as HTMLElement;
+    expect(dialog.querySelector('h2')?.textContent?.trim()).toBe('Make Sam an owner?');
+    expect(dialog.textContent).toContain('including inviting and removing people');
+    expect(buttonNamed(dialog, 'Make owner')).toBeTruthy();
+  });
+
+  it('changes the role on confirmation and shows the new one', async () => {
+    const fixture = await render();
+    const root: HTMLElement = fixture.nativeElement;
+    service.changeRole.mockReturnValue(of({ ...SAM, role: 'VIEWER' }));
+    chooseRole(root, 'VIEWER');
+    await settle(fixture);
+
+    buttonNamed(root.querySelector('dialog') as HTMLElement, 'Make viewer').click();
     await settle(fixture);
 
     expect(service.changeRole).toHaveBeenCalledWith('m2', 'VIEWER');
-    expect((fixture.nativeElement.querySelector('#role-m2') as HTMLSelectElement).value).toBe(
-      'VIEWER',
-    );
+    expect((root.querySelector('#role-m2') as HTMLSelectElement).value).toBe('VIEWER');
+    expect(root.querySelector('dialog')).toBeNull();
+  });
+
+  it('cancelling a role change sends nothing and leaves the role as it was', async () => {
+    const fixture = await render();
+    const root: HTMLElement = fixture.nativeElement;
+    chooseRole(root, 'VIEWER');
+    await settle(fixture);
+
+    buttonNamed(root.querySelector('dialog') as HTMLElement, 'Cancel').click();
+    await settle(fixture);
+
+    expect(service.changeRole).not.toHaveBeenCalled();
+    expect(root.querySelector('dialog')).toBeNull();
+    expect((root.querySelector('#role-m2') as HTMLSelectElement).value).toBe('MEMBER');
   });
 
   it('explains a refused role change and leaves the list alone', async () => {
     const fixture = await render();
+    const root: HTMLElement = fixture.nativeElement;
     service.changeRole.mockReturnValue(throwError(() => apiError(409, 'last-owner')));
-    const select = fixture.nativeElement.querySelector('#role-m2') as HTMLSelectElement;
-
-    select.value = 'VIEWER';
-    select.dispatchEvent(new Event('change'));
+    chooseRole(root, 'VIEWER');
     await settle(fixture);
 
-    expect(fixture.nativeElement.querySelector('[role=alert]').textContent).toContain(
-      'at least one owner',
-    );
-    expect((fixture.nativeElement.querySelector('#role-m2') as HTMLSelectElement).value).toBe(
-      'MEMBER',
-    );
+    buttonNamed(root.querySelector('dialog') as HTMLElement, 'Make viewer').click();
+    await settle(fixture);
+
+    expect(root.querySelector('dialog')).toBeNull();
+    expect(root.querySelector('[role=alert]')?.textContent).toContain('at least one owner');
+    expect((root.querySelector('#role-m2') as HTMLSelectElement).value).toBe('MEMBER');
   });
 
   it('asks before removing, and removes only on confirmation', async () => {

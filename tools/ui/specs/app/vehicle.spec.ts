@@ -1,5 +1,6 @@
 import { mockApi } from '../../helpers/mock-api.js';
 import { expect, test } from '../../helpers/ui-test.js';
+import { openOptionalFeatures } from '../../helpers/nav.js';
 
 /**
  * A car's details and its estimated value (#151): `docs/features/assets.md`, *Vehicle value*.
@@ -150,6 +151,7 @@ test.describe('the VIN lookup', () => {
 
   test('the admin switch says what would be sent, and to whom', async ({ page, ui }) => {
     await page.goto('/admin');
+    await openOptionalFeatures(page);
 
     await expect(page.getByRole('heading', { name: 'VIN lookup' })).toBeVisible();
     await expect(page.getByTestId('vin-lookup-sent')).toContainText(

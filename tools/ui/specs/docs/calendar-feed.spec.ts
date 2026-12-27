@@ -1,5 +1,6 @@
 import { expect, test } from '../../helpers/doc-capture.js';
 import { mockApi } from '../../helpers/mock-api.js';
+import { openOptionalFeatures } from '../../helpers/nav.js';
 
 /**
  * Screens for add-your-bills-to-your-calendar (#153, ADR-0075): a member makes a private calendar
@@ -37,6 +38,7 @@ test('@doc the administrator turns on calendar links', async ({ page, doc }) => 
   await mockApi(page, { session: 'owner', adminSettings: { calendarFeedsEnabled: false } });
 
   await page.goto('/admin');
+  await openOptionalFeatures(page);
   const section = page.locator('section[aria-labelledby="admin-calendar-feeds-heading"]');
   await expect(section).toBeVisible();
   await doc.capture(

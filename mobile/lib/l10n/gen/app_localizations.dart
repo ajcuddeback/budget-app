@@ -920,6 +920,12 @@ abstract class AppLocalizations {
   /// **'Somebody else saved first'**
   String get admin_conflictTitle;
 
+  /// Web en.json "admin.features.allOff".
+  ///
+  /// In en, this message translates to:
+  /// **'(all off)'**
+  String get admin_features_allOff;
+
   /// Web en.json "admin.features.heading".
   ///
   /// In en, this message translates to:
@@ -931,6 +937,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All off by default. Each says what it sends.'**
   String get admin_features_lede;
+
+  /// Web en.json "admin.features.onCount".
+  ///
+  /// In en, this message translates to:
+  /// **'({count} on)'**
+  String admin_features_onCount(String count);
 
   /// Web en.json "admin.field.oidcClientId".
   ///
@@ -19975,11 +19987,65 @@ abstract class AppLocalizations {
   /// **'{name} loses access straight away and is signed out everywhere. Their records stay.'**
   String members_removeMessage(String name);
 
+  /// Web en.json "members.roleConfirm.MEMBER".
+  ///
+  /// In en, this message translates to:
+  /// **'Make member'**
+  String get members_roleConfirm_MEMBER;
+
+  /// Web en.json "members.roleConfirm.OWNER".
+  ///
+  /// In en, this message translates to:
+  /// **'Make owner'**
+  String get members_roleConfirm_OWNER;
+
+  /// Web en.json "members.roleConfirm.VIEWER".
+  ///
+  /// In en, this message translates to:
+  /// **'Make viewer'**
+  String get members_roleConfirm_VIEWER;
+
   /// Web en.json "members.roleFor".
   ///
   /// In en, this message translates to:
   /// **'Role for {name}'**
   String members_roleFor(String name);
+
+  /// Web en.json "members.roleHeading.MEMBER".
+  ///
+  /// In en, this message translates to:
+  /// **'Make {name} a member?'**
+  String members_roleHeading_MEMBER(String name);
+
+  /// Web en.json "members.roleHeading.OWNER".
+  ///
+  /// In en, this message translates to:
+  /// **'Make {name} an owner?'**
+  String members_roleHeading_OWNER(String name);
+
+  /// Web en.json "members.roleHeading.VIEWER".
+  ///
+  /// In en, this message translates to:
+  /// **'Make {name} a viewer?'**
+  String members_roleHeading_VIEWER(String name);
+
+  /// Web en.json "members.roleMessage.MEMBER".
+  ///
+  /// In en, this message translates to:
+  /// **'Members can see and change the household\'s money.'**
+  String get members_roleMessage_MEMBER;
+
+  /// Web en.json "members.roleMessage.OWNER".
+  ///
+  /// In en, this message translates to:
+  /// **'Owners can do everything, including inviting and removing people.'**
+  String get members_roleMessage_OWNER;
+
+  /// Web en.json "members.roleMessage.VIEWER".
+  ///
+  /// In en, this message translates to:
+  /// **'Viewers can see everything but can\'t change anything.'**
+  String get members_roleMessage_VIEWER;
 
   /// Web en.json "members.seesBoth".
   ///

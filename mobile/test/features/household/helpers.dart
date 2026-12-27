@@ -1,5 +1,6 @@
 import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/errors/error_text.dart';
+import 'package:budget_owl/features/admin/presentation/admin_screen.dart';
 import 'package:budget_owl/l10n/gen/app_localizations_en.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -87,3 +88,14 @@ Future<void> openCalendarFeed(WidgetTester tester) =>
 /// Preferences → Reminders and calendars → Notifications.
 Future<void> openNotifications(WidgetTester tester) =>
     tapVisible(tester, find.byTooltip('Notifications'));
+
+/// Admin's *Optional features* start folded (admin-console.md, *Redesign (A)*): opens them, and
+/// leaves them open if they already are.
+Future<void> openOptionalFeatures(WidgetTester tester) async {
+  final heading = find.byType(FeaturesHeading);
+  await revealIn(tester, heading);
+  if (!tester.widget<FeaturesHeading>(heading).open) {
+    await tester.tap(heading);
+    await settle(tester);
+  }
+}

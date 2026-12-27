@@ -55,6 +55,11 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
   final _clientId = TextEditingController();
   final _secret = TextEditingController();
   bool _registrationOpen = false;
+
+  /// Optional features start folded (the owner's decision, 2026-12-27), as on the web: the heading
+  /// says how many are on, and a tap opens the rows. Each row's state lives here, not in the row,
+  /// so folding loses nothing.
+  bool _featuresOpen = false;
   bool _passwordLoginEnabled = true;
   bool _oidcEnabled = false;
   bool _provisioning = false;
@@ -350,25 +355,40 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
       o.notificationsEnabled != null ||
       o.calendarFeedsEnabled != null;
 
-  /// Optional features: one row per switch, each its name, one line saying what it sends, and the
-  /// switch; under each, the full disclosure it always carried. A switch saves at once, as its
-  /// button did, against the version the screen holds.
+  /// Optional features: folded under a heading that says how many are on; open, one row per
+  /// switch, each its name, one line saying what it sends, and the switch; under each, the full
+  /// disclosure it always carried. A switch saves at once, as its button did, against the version
+  /// the screen holds.
   Widget _features(BuildContext context, InstanceSettings opened) {
     final l = context.l10n;
     return SettingsCard(
-      title: l.admin_features_heading,
-      lede: l.admin_features_lede,
       children: [
-        if (opened.bankConnectionsEnabled != null) _bankConnections(context, opened),
-        if (opened.metalPricesSource != null) _metalPrices(context, opened),
-        if (opened.securityPricesSource != null) _securityPrices(context, opened),
-        if (opened.housePriceIndexSource != null) _houseIndex(context, opened),
-        if (opened.vinLookupSource != null) _vinLookup(context, opened),
-        if (opened.notificationsEnabled != null) _notifications(context, opened),
-        if (opened.calendarFeedsEnabled != null) _calendarFeeds(context, opened),
+        FeaturesHeading(
+          on: optionalFeaturesOn(opened),
+          open: _featuresOpen,
+          onToggle: () => setState(() => _featuresOpen = !_featuresOpen),
+        ),
+        Padding(
+          padding: const EdgeInsetsDirectional.only(bottom: SpaceTokens.s2),
+          child: Text(
+            l.admin_features_lede,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.colors.ink3),
+          ),
+        ),
+        if (_featuresOpen) ..._featureRows(context, opened),
       ],
     );
   }
+
+  List<Widget> _featureRows(BuildContext context, InstanceSettings opened) => [
+    if (opened.bankConnectionsEnabled != null) _bankConnections(context, opened),
+    if (opened.metalPricesSource != null) _metalPrices(context, opened),
+    if (opened.securityPricesSource != null) _securityPrices(context, opened),
+    if (opened.housePriceIndexSource != null) _houseIndex(context, opened),
+    if (opened.vinLookupSource != null) _vinLookup(context, opened),
+    if (opened.notificationsEnabled != null) _notifications(context, opened),
+    if (opened.calendarFeedsEnabled != null) _calendarFeeds(context, opened),
+  ];
 
   /// The instance's time zone (ADR-0053), under "This instance" as on the web. Its own save, and
   /// the list is read only when the picker opens.
@@ -1428,6 +1448,77 @@ StatusChip accountStatusChip(AppLocalizations l, String status) => switch (statu
   'DISABLED' => StatusChip(tone: ChipTone.negative, label: l.admin_status_DISABLED),
   _ => StatusChip(tone: ChipTone.info, label: l.admin_status_unknown),
 };
+
+/// How many optional features are on, for the folded heading's *"Optional features (3 on)"*. A
+/// switch an older server does not send is not on: the card draws no row for it either.
+int optionalFeaturesOn(InstanceSettings o) => [
+  o.bankConnectionsEnabled,
+  o.metalPricesEnabled,
+  o.securityPricesEnabled,
+  o.housePriceIndexEnabled,
+  o.vinLookupEnabled,
+  o.notificationsEnabled,
+  o.calendarFeedsEnabled,
+].where((on) => on ?? false).length;
+
+/// Optional features' heading, which is also the button that folds them: the name, how many are
+/// on, and a chevron that turns. A screen reader hears a heading and a button, and whether it is
+/// open.
+class FeaturesHeading extends StatelessWidget {
+  const FeaturesHeading({required this.on, required this.open, required this.onToggle, super.key});
+
+  final int on;
+  final bool open;
+  final VoidCallback onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final c = context.colors;
+    final text = Theme.of(context).textTheme;
+    final count = on == 0 ? l.admin_features_allOff : l.admin_features_onCount('$on');
+    final disableAnimations = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    return Semantics(
+      header: true,
+      button: true,
+      expanded: open,
+      label: '${l.admin_features_heading} $count',
+      excludeSemantics: true,
+      onTap: onToggle,
+      child: InkWell(
+        onTap: onToggle,
+        borderRadius: BorderRadius.circular(RadiusTokens.sm),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(text: l.admin_features_heading, style: text.titleLarge),
+                      const TextSpan(text: ' '),
+                      TextSpan(
+                        text: count,
+                        style: text.bodyMedium?.copyWith(color: c.ink2),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(width: SpaceTokens.s2),
+              AnimatedRotation(
+                turns: open ? 0.5 : 0,
+                duration: disableAnimations ? Duration.zero : MotionTokens.base,
+                child: BoIcon(BoIcons.chevD, color: c.ink3),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 /// A feature's row in Optional features: its name, one line of what it sends, the switch, and
 /// under them the disclosure it always carried, saved notices and errors included.

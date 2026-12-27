@@ -33,13 +33,18 @@ Read this before you turn it on. The **Live metal prices** section in **Admin** 
 
    Admin opens.
 
-2. Find **Live metal prices**, inside **This instance**.
+2. Select **Optional features**.
+
+   The list opens. Its heading says how many optional features are on, for example
+   **Optional features (all off)**.
+
+3. Find **Live metal prices**.
 
    It reads _"Off. This server looks nothing up."_
 
    ![The Live metal prices part of Admin, switched off, saying exactly what the server would send and to which address.](../images/turn-on-live-metal-prices--off.png)
 
-3. Select **Turn on live metal prices**.
+4. Select **Turn on live metal prices**.
 
    You'll see _"Live metal prices are on. The first prices arrive within a few minutes."_ and the
    section now reads _"On. This server looks up metal prices."_

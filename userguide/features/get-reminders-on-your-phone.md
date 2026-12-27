@@ -22,7 +22,8 @@ nothing to set up. See [Pay a credit card](pay-a-credit-card.md).
 1. Select **Settings** in the menu on the left, then select the **Admin** tab. In the mobile app,
    it's under **More** too.
 
-   Under **This instance**, find **Notifications**. It says what is sent and to whom.
+   Under **Optional features**, select the heading to open the list, and find **Notifications**.
+   It says what is sent and to whom.
 
    ![Notifications under This instance on the Admin screen: off, what is sent and to whom, a Turn on notifications button, and the switch for servers on this network.](../images/get-reminders-on-your-phone--admin.png)
 

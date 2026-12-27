@@ -30,13 +30,18 @@ Read this before you turn it on. The **House price index** section in **Admin** 
 
    Admin opens.
 
-2. Find **House price index**, inside **This instance**.
+2. Select **Optional features**.
+
+   The list opens. Its heading says how many optional features are on, for example
+   **Optional features (all off)**.
+
+3. Find **House price index**.
 
    It reads _"Off. This server downloads nothing."_
 
    ![The House price index part of Admin, switched off, saying what the server would download, from where, and that nothing is sent.](../images/turn-on-the-house-price-index--off.png)
 
-3. Select **Turn on the house price index**.
+4. Select **Turn on the house price index**.
 
    You'll see _"The house price index is on. The first download starts within a few minutes."_
    The section now reads _"On. This server downloads the house price index once a month."_ and

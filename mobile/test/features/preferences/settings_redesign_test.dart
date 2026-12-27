@@ -342,6 +342,7 @@ void main() {
 
     testWidgets("each optional feature's row says what it sends", (tester) async {
       await openAdmin(tester);
+      await openOptionalFeatures(tester);
 
       await revealIn(tester, find.text('All off by default. Each says what it sends.'));
       for (final (name, sends) in [

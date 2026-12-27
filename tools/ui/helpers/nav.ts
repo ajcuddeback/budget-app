@@ -46,3 +46,17 @@ export async function switchLook(page: Page): Promise<void> {
     await expect(page.getByRole('dialog')).toHaveCount(0);
   }
 }
+
+/**
+ * Admin's *Optional features* start folded (admin-console.md, *Redesign (A)*): opens them, once the
+ * page has loaded, and leaves them open if they already are. Returns the toggle.
+ */
+export async function openOptionalFeatures(page: Page): Promise<Locator> {
+  const toggle = page.getByRole('button', { name: /^Optional features/ });
+  await expect(toggle).toBeVisible();
+  if ((await toggle.getAttribute('aria-expanded')) !== 'true') {
+    await toggle.click();
+  }
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  return toggle;
+}

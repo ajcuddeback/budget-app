@@ -647,6 +647,10 @@
   "@admin_conflictTitle": {
     "description": "Web en.json \"admin.conflictTitle\"."
   },
+  "admin_features_allOff": "(all off)",
+  "@admin_features_allOff": {
+    "description": "Web en.json \"admin.features.allOff\"."
+  },
   "admin_features_heading": "Optional features",
   "@admin_features_heading": {
     "description": "Web en.json \"admin.features.heading\"."
@@ -654,6 +658,15 @@
   "admin_features_lede": "All off by default. Each says what it sends.",
   "@admin_features_lede": {
     "description": "Web en.json \"admin.features.lede\"."
+  },
+  "admin_features_onCount": "({count} on)",
+  "@admin_features_onCount": {
+    "description": "Web en.json \"admin.features.onCount\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
   },
   "admin_field_oidcClientId": "Client ID",
   "@admin_field_oidcClientId": {
@@ -18498,6 +18511,18 @@
       }
     }
   },
+  "members_roleConfirm_MEMBER": "Make member",
+  "@members_roleConfirm_MEMBER": {
+    "description": "Web en.json \"members.roleConfirm.MEMBER\"."
+  },
+  "members_roleConfirm_OWNER": "Make owner",
+  "@members_roleConfirm_OWNER": {
+    "description": "Web en.json \"members.roleConfirm.OWNER\"."
+  },
+  "members_roleConfirm_VIEWER": "Make viewer",
+  "@members_roleConfirm_VIEWER": {
+    "description": "Web en.json \"members.roleConfirm.VIEWER\"."
+  },
   "members_roleFor": "Role for {name}",
   "@members_roleFor": {
     "description": "Web en.json \"members.roleFor\".",
@@ -18506,6 +18531,45 @@
         "type": "String"
       }
     }
+  },
+  "members_roleHeading_MEMBER": "Make {name} a member?",
+  "@members_roleHeading_MEMBER": {
+    "description": "Web en.json \"members.roleHeading.MEMBER\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "members_roleHeading_OWNER": "Make {name} an owner?",
+  "@members_roleHeading_OWNER": {
+    "description": "Web en.json \"members.roleHeading.OWNER\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "members_roleHeading_VIEWER": "Make {name} a viewer?",
+  "@members_roleHeading_VIEWER": {
+    "description": "Web en.json \"members.roleHeading.VIEWER\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "members_roleMessage_MEMBER": "Members can see and change the household's money.",
+  "@members_roleMessage_MEMBER": {
+    "description": "Web en.json \"members.roleMessage.MEMBER\"."
+  },
+  "members_roleMessage_OWNER": "Owners can do everything, including inviting and removing people.",
+  "@members_roleMessage_OWNER": {
+    "description": "Web en.json \"members.roleMessage.OWNER\"."
+  },
+  "members_roleMessage_VIEWER": "Viewers can see everything but can't change anything.",
+  "@members_roleMessage_VIEWER": {
+    "description": "Web en.json \"members.roleMessage.VIEWER\"."
   },
   "members_seesBoth": "Sees {currency}, in {language}",
   "@members_seesBoth": {

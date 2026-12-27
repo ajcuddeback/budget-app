@@ -82,6 +82,15 @@ export class SetupFormComponent {
     return this.busy() ? 'setup.creating' : 'setup.create';
   });
 
+  /**
+   * Called by the page after a create that did not go through: the password is never left sitting
+   * in the field, and the person goes back to step 1, where it is typed again.
+   */
+  clearPassword(): void {
+    this.form.controls.password.reset('');
+    this.goTo(1);
+  }
+
   protected next(): void {
     if (this.busy()) {
       return;

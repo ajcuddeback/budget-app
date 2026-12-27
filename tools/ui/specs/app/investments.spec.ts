@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 import { mockApi, type MockSession } from '../../helpers/mock-api.js';
 import { mockBank } from '../../helpers/mock-bank.js';
 import { expect, test } from '../../helpers/ui-test.js';
+import { openOptionalFeatures } from '../../helpers/nav.js';
 
 /**
  * Investments valued from their holdings, the bank or a typed value: `docs/features/assets.md`,
@@ -150,6 +151,7 @@ test('the administrator sees the investment prices switch, off by default', asyn
 }) => {
   await mockApi(page, { session: 'owner' });
   await page.goto('/admin');
+  await openOptionalFeatures(page);
   await expect(page.getByRole('heading', { name: 'Investment prices' })).toBeVisible();
   await expect(page.getByTestId('security-prices-state')).toHaveText(
     'Off. This server looks nothing up.',

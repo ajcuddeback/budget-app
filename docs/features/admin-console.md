@@ -382,6 +382,14 @@ change is audited.
   Settings place. The tiles read `GET /api/admin/health` when the screen opens and stack
   one above another; the *Health* tile opens System health. Every switch and *New sign-ups* still
   saves through `PATCH /api/admin/settings` with the version, unchanged.
+- **Optional features start folded** (owner decision, 2026-12-27), on both clients: the card's heading
+  is the button, *"Optional features (3 on)"* (*"(all off)"* when none is), with the lede *"All off by
+  default. Each says what it sends."* under it and a chevron that turns. Seven switches, each with its
+  disclosure, were a long way to scroll past to reach sign-ups and people, and most visits change
+  none of them. Web: a `<button>` inside the `h2` with `aria-expanded` and `aria-controls`; the rows
+  are `hidden`, not removed, so a switch keeps its state across a fold. Phone: `FeaturesHeading`, a
+  heading and a button with its expanded state in semantics; the rows' state lives in the screen.
+  Only switches the server sends are counted. Nothing is remembered: each visit starts folded.
 - **Phone**: the admin screen under Settings, same rows. **Tests**: the tiles' states, no *Up to
   date*, each feature row's words, the table's columns. User guide: *check-your-servers-health*,
   *choose-how-people-sign-in*, *see-who-can-sign-in*.

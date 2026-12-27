@@ -87,14 +87,19 @@ This is for whoever runs your Budget Owl server, the one account that sees **Adm
 
 1. Select **Settings** in the menu on the left, then select the **Admin** tab.
 
-2. Find **Calendar links**, inside **This instance**.
+2. Select **Optional features**.
+
+   The list opens. Its heading says how many optional features are on, for example
+   **Optional features (all off)**.
+
+3. Find **Calendar links**.
 
    It says what a link lets anyone who has it read, and that your server sends nothing itself:
    calendar apps come to it.
 
    ![The Calendar links part of Admin, switched off, saying what a link lets anyone who has it read.](../images/add-your-bills-to-your-calendar--admin-off.png)
 
-3. Select **Turn on calendar links**.
+4. Select **Turn on calendar links**.
 
    You'll see _"Calendar links are on. Members make theirs in Preferences."_
 

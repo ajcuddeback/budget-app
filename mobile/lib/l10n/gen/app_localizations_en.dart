@@ -487,10 +487,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get admin_conflictTitle => 'Somebody else saved first';
 
   @override
+  String get admin_features_allOff => '(all off)';
+
+  @override
   String get admin_features_heading => 'Optional features';
 
   @override
   String get admin_features_lede => 'All off by default. Each says what it sends.';
+
+  @override
+  String admin_features_onCount(String count) {
+    return '($count on)';
+  }
 
   @override
   String get admin_field_oidcClientId => 'Client ID';
@@ -12143,9 +12151,43 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get members_roleConfirm_MEMBER => 'Make member';
+
+  @override
+  String get members_roleConfirm_OWNER => 'Make owner';
+
+  @override
+  String get members_roleConfirm_VIEWER => 'Make viewer';
+
+  @override
   String members_roleFor(String name) {
     return 'Role for $name';
   }
+
+  @override
+  String members_roleHeading_MEMBER(String name) {
+    return 'Make $name a member?';
+  }
+
+  @override
+  String members_roleHeading_OWNER(String name) {
+    return 'Make $name an owner?';
+  }
+
+  @override
+  String members_roleHeading_VIEWER(String name) {
+    return 'Make $name a viewer?';
+  }
+
+  @override
+  String get members_roleMessage_MEMBER => 'Members can see and change the household\'s money.';
+
+  @override
+  String get members_roleMessage_OWNER =>
+      'Owners can do everything, including inviting and removing people.';
+
+  @override
+  String get members_roleMessage_VIEWER => 'Viewers can see everything but can\'t change anything.';
 
   @override
   String members_seesBoth(String currency, String language) {

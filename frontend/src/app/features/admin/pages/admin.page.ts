@@ -24,6 +24,8 @@ import { TimeZonePickerComponent } from '../components/time-zone-picker.componen
 import { SigningInFormComponent } from '../components/signing-in-form.component';
 import { AdminAccount, InstanceInfo, InstanceSettings } from '../data/admin.models';
 import { AdminService } from '../data/admin.service';
+import { optionalFeaturesOn } from '../data/optional-features';
+import { IconComponent } from '../../../shared/components/icon.component';
 import {
   SettingsField,
   SigningInFormValue,
@@ -78,6 +80,7 @@ const FIELD_LABEL_KEY: Readonly<Record<SettingsField, MessageKey>> = {
     TimeZonePickerComponent,
     SigningInFormComponent,
     AdminAccountListComponent,
+    IconComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './admin.page.html',
@@ -97,6 +100,21 @@ export class AdminPage {
   protected readonly accounts = signal<readonly AdminAccount[]>([]);
 
   protected readonly myUserId = computed(() => this.auth.user()?.id ?? '');
+
+  /**
+   * Optional features start folded (the owner's decision, 2026-12-27): seven rows of switches are
+   * a lot to read past on the way to sign-ups and people, and most visits change none of them.
+   * The folded heading still says how many are on. Hidden, not removed, so a switch keeps its
+   * state across a fold.
+   */
+  protected readonly featuresOpen = signal(false);
+  protected readonly featuresOn = computed(() => {
+    const current = this.settings();
+    return current ? optionalFeaturesOn(current) : 0;
+  });
+  protected readonly featuresSummaryKey = computed<MessageKey>(() =>
+    this.featuresOn() === 0 ? 'admin.features.allOff' : 'admin.features.onCount',
+  );
 
   /** Read apart from the console, so a slow or failed health check never holds the page up. */
   protected readonly healthRead = signal<HealthRead>({ state: 'loading' });

@@ -1,5 +1,6 @@
 import { mockApi, openAllMetals } from '../../helpers/mock-api.js';
 import { expect, test } from '../../helpers/ui-test.js';
+import { openOptionalFeatures } from '../../helpers/nav.js';
 
 /**
  * Assets, net worth, the debt page's equity line and the live-prices switch:
@@ -131,6 +132,7 @@ test.describe('assets, as an owner', () => {
 
   test('the administrator sees what live prices would send, and where', async ({ page, ui }) => {
     await page.goto('/admin');
+    await openOptionalFeatures(page);
 
     await expect(page.getByRole('heading', { name: 'Live metal prices' })).toBeVisible();
     await expect(

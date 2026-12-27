@@ -1,9 +1,9 @@
 import { IconComponent } from '../../../shared/components/icon.component';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { HOUSEHOLD_ROLES } from '../../../core/auth.models';
+import { HOUSEHOLD_ROLES, HouseholdRole } from '../../../core/auth.models';
 import { CurrencyNamePipe } from '../../../core/i18n/format.pipes';
-import { ROLE_FACT_KEY, ROLE_KEY } from '../../../core/i18n/role-keys';
+import { ROLE_CHANGE_KEY, ROLE_FACT_KEY, ROLE_KEY } from '../../../core/i18n/role-keys';
 import { firstValueFrom, forkJoin } from 'rxjs';
 import { ApiError, asApiError } from '../../../core/api-error';
 import { AuthService } from '../../../core/auth.service';
@@ -26,10 +26,10 @@ import {
 import { buildInviteLink } from '../data/invite-link';
 import { HouseholdService } from '../data/household.service';
 
-interface PendingRemoval {
-  kind: 'remove' | 'leave';
-  member: Member;
-}
+/** A member write that waits for a yes: removing someone, leaving, or changing someone's role. */
+type PendingAction =
+  | { kind: 'remove' | 'leave'; member: Member }
+  | { kind: 'role'; member: Member; role: HouseholdRole };
 
 /**
  * The household: its name and currency, who is in it, and how to add someone. Smart — it fetches,
@@ -84,7 +84,7 @@ export class HouseholdSettingsPage {
 
   protected readonly membersBusy = signal(false);
   protected readonly membersError = signal<ApiError | null>(null);
-  protected readonly pending = signal<PendingRemoval | null>(null);
+  protected readonly pending = signal<PendingAction | null>(null);
 
   protected readonly inviting = signal(false);
   protected readonly invitation = signal<Invitation | null>(null);
@@ -101,17 +101,29 @@ export class HouseholdSettingsPage {
     if (!request) {
       return null;
     }
-    return request.kind === 'leave'
-      ? {
+    const name = request.member.displayName;
+    switch (request.kind) {
+      case 'leave':
+        return {
           heading: this.i18n.t('members.leaveHeading'),
           message: this.i18n.t('members.leaveMessage'),
           action: this.i18n.t('members.leave'),
-        }
-      : {
-          heading: this.i18n.t('members.removeHeading', { name: request.member.displayName }),
-          message: this.i18n.t('members.removeMessage', { name: request.member.displayName }),
+        };
+      case 'remove':
+        return {
+          heading: this.i18n.t('members.removeHeading', { name }),
+          message: this.i18n.t('members.removeMessage', { name }),
           action: this.i18n.t('members.remove'),
         };
+      case 'role': {
+        const keys = ROLE_CHANGE_KEY[request.role];
+        return {
+          heading: this.i18n.t(keys.heading, { name }),
+          message: this.i18n.t(keys.message),
+          action: this.i18n.t(keys.confirm),
+        };
+      }
+    }
   });
 
   constructor() {
@@ -169,17 +181,13 @@ export class HouseholdSettingsPage {
     this.editing.set(true);
   }
 
-  protected async changeRole(change: RoleChange): Promise<void> {
-    this.membersBusy.set(true);
-    this.membersError.set(null);
-    try {
-      const updated = await firstValueFrom(this.service.changeRole(change.member.id, change.role));
-      this.members.update((all) => all.map((m) => (m.id === updated.id ? updated : m)));
-    } catch (thrown) {
-      this.membersError.set(asApiError(thrown));
-    } finally {
-      this.membersBusy.set(false);
-    }
+  /**
+   * A role change asks first (the owner's decision, 2026-12-27): what the person may do changes at
+   * once, so the owner sees in words what the new role allows. Cancelling sends nothing, and the
+   * list still shows the role they have.
+   */
+  protected askToChangeRole(change: RoleChange): void {
+    this.pending.set({ kind: 'role', member: change.member, role: change.role });
   }
 
   protected askToRemove(member: Member): void {
@@ -202,6 +210,14 @@ export class HouseholdSettingsPage {
     this.membersBusy.set(true);
     this.membersError.set(null);
     try {
+      if (request.kind === 'role') {
+        const updated = await firstValueFrom(
+          this.service.changeRole(request.member.id, request.role),
+        );
+        this.pending.set(null);
+        this.members.update((all) => all.map((m) => (m.id === updated.id ? updated : m)));
+        return;
+      }
       await firstValueFrom(this.service.removeMember(request.member.id));
       this.pending.set(null);
       if (request.kind === 'leave') {

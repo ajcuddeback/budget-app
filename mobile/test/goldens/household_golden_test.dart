@@ -117,6 +117,13 @@ final List<Scenario> scenarios = [
     return phone;
   }),
 
+  Scenario('household-role-confirm', [light, dark, large], (tester, v) async {
+    final phone = await openFromMore(tester, v, 'Household');
+    await tapVisible(tester, find.byType(PopupMenuButton<Role>).first);
+    await tapText(tester, 'Viewer');
+    return phone;
+  }),
+
   Scenario('household-viewer', bothThemes, (tester, v) async {
     final phone = await openFromMore(tester, v, 'Household', who: 'viewer');
     await scrollTo(tester, 'Leave');
@@ -129,6 +136,7 @@ final List<Scenario> scenarios = [
     await scrollTo(tester, 'Alan');
     await tapVisible(tester, find.byType(PopupMenuButton<Role>).last);
     await tapText(tester, 'Member');
+    await tapText(tester, 'Make member');
     await scrollTo(tester, 'People');
     return phone;
   }),
@@ -335,6 +343,7 @@ final List<Scenario> scenarios = [
   // ---- Admin → Notifications (ADR-0074): the switch and the home-network list
   Scenario('admin-notifications', bothThemes, (tester, v) async {
     final phone = await openFromMore(tester, v, 'Admin');
+    await openFeatures(tester);
     await scrollTo(tester, 'Servers on your own network');
     return phone;
   }),
@@ -342,13 +351,23 @@ final List<Scenario> scenarios = [
   // ---- Admin → Bank connections (#158, ADR-0077): the switch, and where the key is kept
   Scenario('admin-bank-connections', bothThemes, (tester, v) async {
     final phone = await openFromMore(tester, v, 'Admin');
+    await openFeatures(tester);
     await scrollTo(tester, 'This server itself and cloud metadata addresses are always refused.');
     return phone;
   }),
 
+  // Folded by default (the owner's decision, 2026-12-27): the heading says how many are on.
   Scenario('admin-features', [light, dark, large], (tester, v) async {
     final phone = await openFromMore(tester, v, 'Admin');
-    await scrollTo(tester, 'All off by default. Each says what it sends.');
+    // The time zone is the last thing above the card: the folded card sits under it whole.
+    await scrollTo(tester, 'Time zone');
+    return phone;
+  }),
+
+  Scenario('admin-features-open', [light, dark, large], (tester, v) async {
+    final phone = await openFromMore(tester, v, 'Admin');
+    await openFeatures(tester);
+    await scrollTo(tester, 'Time zone');
     return phone;
   }),
 
@@ -481,6 +500,10 @@ final List<Scenario> scenarios = [
     return phone;
   }),
 ];
+
+/// Opens Admin's folded *Optional features*.
+Future<void> openFeatures(WidgetTester tester) =>
+    tapVisible(tester, find.text('Optional features (all off)', findRichText: true));
 
 /// Preferences for the owner of the card story (`cards.generated.json`), which records the
 /// reminders read that a phone with reminders on makes.

@@ -87,11 +87,50 @@ void main() {
       expect(writes(server), isEmpty);
     });
 
-    testWidgets('changes a role by choosing it, sending only the role', (tester) async {
+    testWidgets('a role change asks first, in the web words, and cancelling sends nothing', (
+      tester,
+    ) async {
+      final (server, _) = await openHousehold(tester);
+
+      await tapVisible(tester, find.byType(PopupMenuButton<Role>).last);
+      await tapVisible(tester, find.text('Viewer').last);
+
+      expect(find.text('Make Alan a viewer?'), findsNothing, reason: 'Alan is a viewer already');
+      expect(find.byType(AlertDialog), findsNothing);
+
+      await tapVisible(tester, find.byType(PopupMenuButton<Role>).first);
+      await tapVisible(tester, find.text('Viewer').last);
+
+      expect(find.text('Make Grace a viewer?'), findsOneWidget);
+      expect(find.text("Viewers can see everything but can't change anything."), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, 'Make viewer'), findsOneWidget);
+      expect(writes(server), isEmpty);
+
+      await tapVisible(tester, find.text('Cancel'));
+
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(writes(server), isEmpty);
+      expect(server.state, 'household');
+      // The chip still shows the role Grace has.
+      final chip = find.descendant(
+        of: find.byType(PopupMenuButton<Role>).first,
+        matching: find.text('Member'),
+      );
+      expect(chip, findsOneWidget);
+    });
+
+    testWidgets('changes a role once confirmed, sending only the role', (tester) async {
       final (server, _) = await openHousehold(tester);
 
       await tapVisible(tester, find.byType(PopupMenuButton<Role>).first);
       await tapVisible(tester, find.text('Owner').last);
+      expect(find.text('Make Grace an owner?'), findsOneWidget);
+      expect(
+        find.text('Owners can do everything, including inviting and removing people.'),
+        findsOneWidget,
+      );
+      expect(writes(server), isEmpty);
+      await tapVisible(tester, find.widgetWithText(FilledButton, 'Make owner'));
 
       expect(writes(server), ['PATCH /api/households/current/members/mem-grace']);
       expect(server.state, 'grace-owner');
@@ -360,6 +399,7 @@ void main() {
 
       await tapVisible(tester, find.byType(PopupMenuButton<Role>).last);
       await tapVisible(tester, find.text('Member').last);
+      await tapVisible(tester, find.widgetWithText(FilledButton, 'Make member'));
 
       expect(writes(server), ['PATCH /api/households/current/members/mem-alan']);
       expect(find.text('Only an owner of the household can do that.'), findsOneWidget);

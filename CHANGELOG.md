@@ -16,6 +16,8 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 - **A fresh, warmer look** on the web and the phone: softer colours, friendlier lettering, and a clear red for anything over budget or overdue. (#180)
 - **Everything is easier to find.** Home, Transactions, Budget, Accounts and Plans sit in a sidebar or a bar along the bottom, and a badge counts what needs you. (#180)
 - **Settings, sign-in and setup are simpler.** Preferences, Household and Admin share one Settings page, setup takes three short steps, and you can change your password. (#180)
+- **Changing someone's role asks first**, and says what the new role can do. (#180)
+- **Admin's optional features are folded away** under one line that says how many are on. (#180)
 
 ## [0.8.1] - 2026-12-26
 

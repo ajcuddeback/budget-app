@@ -42,13 +42,18 @@ Investments your bank values, or that you type the value of, are never asked abo
 
    Admin opens.
 
-2. Find **Investment prices**, inside **This instance**.
+2. Select **Optional features**.
+
+   The list opens. Its heading says how many optional features are on, for example
+   **Optional features (all off)**.
+
+3. Find **Investment prices**.
 
    It reads _"Off. This server looks nothing up."_
 
    ![The Investment prices part of Admin, switched off, saying exactly what the server would send and to which address.](../images/turn-on-investment-prices--off.png)
 
-3. Select **Turn on investment prices**.
+4. Select **Turn on investment prices**.
 
    You'll see _"Investment prices are on. The first prices arrive within the hour."_ and the
    section now reads _"On. This server looks up closing prices."_

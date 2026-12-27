@@ -51,8 +51,15 @@ You need to be an owner.
 
    ![The People list with the role list under Jordan Rivera circled.](../images/manage-members--members-owner.png)
 
+4. A window asks, for example, **Make Jordan Rivera a member?**, and says in one line what that
+   role can do. Select **Make member** (or **Make owner**, **Make viewer**).
+
+   ![The window "Make Jordan Rivera a member?" with Cancel and Make member buttons.](../images/manage-members--members-role-confirm.png)
+
    It saves straight away, and the list shows the role you chose. No other message appears, so check
    the list to be sure it did.
+
+   Changed your mind? Select **Cancel**. Nothing changes, and the list still shows their old role.
 
    ![The People list after the change, with Jordan Rivera now shown as Member.](../images/manage-members--members-role-changed.png)
 

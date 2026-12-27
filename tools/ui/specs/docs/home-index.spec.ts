@@ -1,5 +1,6 @@
 import { expect, test } from '../../helpers/doc-capture.js';
 import { mockApi } from '../../helpers/mock-api.js';
+import { openOptionalFeatures } from '../../helpers/nav.js';
 
 /**
  * Screens for the guides turn-on-the-house-price-index and follow-house-prices-for-your-home
@@ -17,6 +18,7 @@ test('@doc the house price index switch', async ({ page, doc }) => {
   await mockApi(page, { session: 'owner' });
 
   await page.goto('/admin');
+  await openOptionalFeatures(page);
   const section = page.locator('section[aria-labelledby="admin-house-price-index-heading"]');
   await expect(section).toBeVisible();
   await doc.capture(

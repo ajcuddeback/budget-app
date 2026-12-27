@@ -39,7 +39,7 @@
           [baseCurrency]="current.baseCurrency"
           [isOwner]="isOwner()"
           [busy]="membersBusy()"
-          (roleChanged)="changeRole($event)"
+          (roleChanged)="askToChangeRole($event)"
           (removeRequested)="askToRemove($event)"
           (leaveRequested)="askToLeave($event)"
         />

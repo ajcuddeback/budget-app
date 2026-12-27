@@ -1,5 +1,6 @@
 import { expect, test } from '../../helpers/doc-capture.js';
 import { mockApi } from '../../helpers/mock-api.js';
+import { openOptionalFeatures } from '../../helpers/nav.js';
 
 /**
  * Screens for "Get reminders on your phone" (docs/features/notifications.md, ADR-0074).
@@ -20,6 +21,7 @@ test('@doc Notifications: the administrator turns them on', async ({ page, doc }
     adminSettings: { notificationsEnabled: false, notificationsLanHosts: ['ntfy.lan'] },
   });
   await page.goto('/admin');
+  await openOptionalFeatures(page);
   const turnOn = section.getByRole('button', { name: 'Turn on notifications' });
   await expect(turnOn).toBeVisible();
   await doc.capture(
