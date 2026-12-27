@@ -12,7 +12,7 @@ import 'plans_golden_helpers.dart';
 /// variant, its states, and its sheets. `tools/mobile-check.sh` renders them; **read them**.
 void main() => runGoldens(scenarios);
 
-Future<void> _openBills(WidgetTester tester) => tapText(tester, 'Budget');
+Future<void> _openBills(WidgetTester tester) => openBillsTab(tester);
 
 Future<TestPhone> billsPhone(
   WidgetTester tester,

@@ -55,7 +55,7 @@ void main() {
     await settle(tester);
     final before = _balance(tester);
 
-    await tester.tap(find.text('Record a transaction'));
+    await tester.tap(find.byTooltip('Add spending'));
     await settle(tester);
     await tester.enterText(find.widgetWithText(TextFormField, 'Amount'), '4.50');
     await tester.enterText(find.widgetWithText(TextFormField, 'Who it was with'), 'Corner Kitchen');

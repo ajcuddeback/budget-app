@@ -51,8 +51,7 @@ Future<TestPhone> _import(
         ),
     ],
   );
-  await tester.tap(find.byIcon(Icons.more_horiz));
-  await settle(tester);
+  await openTab(tester, 'More');
   await tapVisible(tester, find.byIcon(Icons.file_upload_outlined));
   return phone;
 }

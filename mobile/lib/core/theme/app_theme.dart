@@ -345,11 +345,14 @@ ThemeData buildTheme(Brightness brightness) {
       surfaceTintColor: c.surface,
       indicatorColor: c.brandSoft,
       elevation: 0,
-      labelTextStyle: WidgetStatePropertyAll(
-        typeface(size: TypeScaleTokens.micro, weight: WeightTokens.medium, color: c.ink),
+      // The current place: a brand pill behind its icon, its label in brand at the bold weight.
+      labelTextStyle: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected)
+            ? typeface(size: TypeScaleTokens.micro, weight: WeightTokens.bold, color: c.brand)
+            : typeface(size: TypeScaleTokens.micro, weight: WeightTokens.medium, color: c.ink2),
       ),
       iconTheme: WidgetStateProperty.resolveWith(
-        (states) => IconThemeData(color: states.contains(WidgetState.selected) ? c.text : c.muted),
+        (states) => IconThemeData(color: states.contains(WidgetState.selected) ? c.brand : c.ink2),
       ),
     ),
     bottomSheetTheme: BottomSheetThemeData(

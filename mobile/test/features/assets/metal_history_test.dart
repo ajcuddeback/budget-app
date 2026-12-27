@@ -113,7 +113,7 @@ void main() {
       final phone = TestPhone(server: server)..signedIn(who);
       await pumpApp(tester, phone);
       await tapVisible(tester, find.text('More'));
-      await tapVisible(tester, find.text('Assets').last);
+      await tapVisible(tester, find.text('Things you own').last);
       return server;
     }
 

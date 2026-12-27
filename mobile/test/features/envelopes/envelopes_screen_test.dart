@@ -33,8 +33,7 @@ void main() {
     final phone = TestPhone(server: server)..signedIn(who);
     if (now != null) phone.now = now;
     final container = await pumpApp(tester, phone);
-    await tapVisible(tester, find.text('More').last);
-    await tapVisible(tester, find.text('Envelopes').last);
+    await openTab(tester, 'Budget');
     return (server, container);
   }
 
