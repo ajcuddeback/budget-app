@@ -484,6 +484,8 @@ class _BankScreenState extends ConsumerState<BankScreen> {
         const SizedBox(height: SpaceTokens.s4),
         Semantics(header: true, child: Text(l.bank_fromThisBank, style: text.titleSmall)),
         if (empty) CardNote(l.bank_noLinks),
+        // 0.8.2 (redesign-a.md, "0.8.2 additions" 1): BankStatusLine takes `said`'s place, one calm
+        // line per account, and the stale-bank notice is its expanded line (not more CardNotes).
         for (final link in c.links)
           linked(
             icon: BoIcons.bank,
@@ -538,6 +540,8 @@ class _BankScreenState extends ConsumerState<BankScreen> {
             said: l.bank_linked_balance,
             flag: link.flag == null ? null : context.message('bank.loan.flag.${link.flag}'),
           ),
+        // 0.8.2 (redesign-a.md, "0.8.2 additions" 2): a muted "Pending at the bank" group goes
+        // here, under the accounts and above Link more accounts, its rows plainly not counted.
         if (owner && status.usable && c.status != BankState.suspended) ...[
           const SizedBox(height: SpaceTokens.s3),
           Align(
