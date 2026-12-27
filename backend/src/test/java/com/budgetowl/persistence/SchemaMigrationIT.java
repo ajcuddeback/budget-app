@@ -118,7 +118,10 @@ class SchemaMigrationIT extends PersistenceTestBase {
                         "V93__debt_payment_marked_its_bill.sql",
                         "V94__debt_payment_claimed_due_date.sql",
                         "V95__bill_occurrence_debt_payment_held.sql",
-                        "V96__debt_payment_extra.sql");
+                        "V96__debt_payment_extra.sql",
+                        // 0.8.2: Admin -> Logs (ADR-0090). Numbered 100, after a gap left for the
+                        // release branch's migrations.
+                        "V100__app_logs.sql");
 
         Integer failures =
                 jdbc.queryForObject(

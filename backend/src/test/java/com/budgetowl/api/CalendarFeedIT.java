@@ -723,7 +723,8 @@ class CalendarFeedIT extends ApiTestBase {
 
     /**
      * The refusal an unknown token gets, compared whole: status, body and every header but the ones
-     * that differ per request (the date, and the fresh CSRF cookie an anonymous caller gets).
+     * that differ per request (the date, the fresh CSRF cookie an anonymous caller gets, and the
+     * request's own correlation id, which the body's blanked one already equals).
      */
     private void assertRefusedLikeAnUnknownLink(ApiResponse refused) {
         ApiResponse reference = anonymous().get("/cal/" + OpaqueToken.generate().value() + ".ics");
@@ -739,7 +740,9 @@ class CalendarFeedIT extends ApiTestBase {
                 .forEach(
                         (name, values) -> {
                             String lower = name.toLowerCase(Locale.ROOT);
-                            if (!lower.equals("date") && !lower.equals("set-cookie")) {
+                            if (!lower.equals("date")
+                                    && !lower.equals("set-cookie")
+                                    && !lower.equals("x-correlation-id")) {
                                 headers.put(lower, values);
                             }
                         });
