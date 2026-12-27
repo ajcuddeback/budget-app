@@ -329,3 +329,30 @@ Every string the mockups used that a section changed, so nobody copies it back f
 7. **Category icons:** the English keyword table now; gap 12 (a per-category icon) later.
 8. **`flutter_svg`** on the phone for the shared icon and owl files.
 9. **The jump bar is web only.**
+
+## 0.8.2 additions the redesign must carry
+
+Built on `main` in parallel (`claude/release-0.8.2` for #184, and `claude/admin-logs`) and merged into
+the redesign at integration. Each screen phase below gives them a place; none is dropped because the
+mockups predate it.
+
+1. **One bank status line per linked account**, on the Accounts row, the card page and Banks. It
+   combines the last sync, with *"N new transactions"* linking to Transactions filtered to them;
+   *"N charges pending at the bank. They'll show up once they post."*; *"N rows before {date} left
+   out by Sync from"*; and a stale-bank notice (*"Chase hasn't sent anything new since Dec 25. You
+   may need to sign in again at SimpleFIN Bridge."*). One calm line that expands, never a stack of
+   banners. A twin shared component: web `app-bank-status`, phone `BankStatusLine`.
+2. **Pending at the bank.** Muted rows, plainly *not counted*, on the account and the card page;
+   optionally a muted group at the top of Transactions.
+3. **A *New* marker** on synced rows written since the person last looked, and a *"Filed under
+   Dec 24, the date the bank gave it"* hint when a new row lands under an older date.
+4. **Why they differ** gains a *Pending at the bank* group, and **Use the bank's balance** gains a
+   double-count warning with a deliberate *Correct anyway*.
+5. **Admin → Logs**, a new admin page: a log viewer (last 14 days by default; filters for level, area,
+   text and time; a detail view; the request's trace; download), the log level by area with DEBUG
+   expiring on its own, and the retention in days. Phase 7 gives it a place in Admin's navigation on
+   the web and the phone.
+
+**Phases affected:** 3 (Transactions: the *New* marker, the date hint, the pending group), 5
+(Accounts: the status line, pending rows, *Why they differ*), 6 (Banks: the status line), 7 (Admin:
+Logs). The integration step reconciles the 0.8.2 branches with these phases.
