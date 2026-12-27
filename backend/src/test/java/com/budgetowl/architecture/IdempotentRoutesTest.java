@@ -153,6 +153,9 @@ class IdempotentRoutesTest {
                     // details and its VIN lookup (#151): no money.
                     "POST /api/calendar-feeds",
                     "PUT /api/notification-settings/destination",
+                    // 0.8.2 (#184): a member's own "seen up to" mark for New bank rows; a
+                    // repeat lands on the same mark.
+                    "PUT /api/bank-rows/seen",
                     "POST /api/notification-settings/test",
                     "PUT /api/assets/{id}/vehicle",
                     "POST /api/vin-lookup",

@@ -1,4 +1,10 @@
-import { BankConnection, BankLink, BankQuestion, ProviderList } from './data/bank.models';
+import {
+  BankConnection,
+  BankLink,
+  BankPending,
+  BankQuestion,
+  ProviderList,
+} from './data/bank.models';
 
 export const LINK: BankLink = {
   id: 'l1',
@@ -82,4 +88,23 @@ export const PROVIDER_LIST: ProviderList = {
 
 export function page<T>(content: readonly T[]) {
   return { content, page: 0, size: 100, totalElements: content.length, totalPages: 1 };
+}
+
+/** The bank's pending rows for account a1 (#184): made up, newest first, as the server sends them. */
+export function pendingRows(count: number, listed = Math.min(count, 50)): BankPending {
+  return {
+    count,
+    total: `-${count * 5}.0000`,
+    currency: 'USD',
+    entries: Array.from({ length: listed }, (_, i) => ({
+      id: `p${i + 1}`,
+      accountId: 'a1',
+      accountName: 'Checking',
+      date: `2026-08-${String(20 - (i % 19)).padStart(2, '0')}`,
+      amount: '-5.0000',
+      currency: 'USD',
+      payeeName: i === 0 ? null : `Shop ${i + 1}`,
+      description: null,
+    })),
+  };
 }

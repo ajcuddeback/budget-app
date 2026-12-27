@@ -24,7 +24,7 @@ import {
 import { NO_PAIRS } from './data/bank-pairs.models';
 import { choiceFor, enableFor, linkForm, plainAmount } from './data/link-form';
 import { syncBlockedBy } from './data/bank-text';
-import { CONNECTION, LINK, PROVIDER_LIST, QUESTION, page } from './bank-testing';
+import { CONNECTION, LINK, PROVIDER_LIST, QUESTION, page, pendingRows } from './bank-testing';
 import { BankConnectionsPage } from './pages/connections.page';
 import { LinkAccountsPage } from './pages/link-accounts.page';
 import { BankQuestionsPage } from './pages/questions.page';
@@ -155,6 +155,36 @@ describe('Bank connections page', () => {
     const { root } = await connections('OWNER', { enabled: undefined }, []);
     expect(root.querySelector('[data-testid="bank-switched-off"]')).toBeNull();
     expect(root.querySelector('input[type="password"]')).not.toBeNull();
+  });
+
+  describe('a bank gone quiet (#184, rule 33f)', () => {
+    const quietLine = (root: HTMLElement) =>
+      root.querySelector('[data-testid="bank-quiet"]')?.textContent?.replace(/\s+/g, ' ').trim();
+
+    it.each(['OWNER', 'VIEWER'] as const)('tells a %s, on the quiet link', async (role) => {
+      const quiet = { ...LINK, quietSince: '2026-08-18T12:00:00Z', leftOutRows: 2, pendingRows: 1 };
+      const { root } = await connections(role, {}, [{ ...CONNECTION, links: [quiet] }]);
+      expect(quietLine(root)).toBe(
+        "Demo Bank hasn't sent anything new since Aug 18, 2026. " +
+          'You may need to sign in again at SimpleFIN Bridge.',
+      );
+      // Nothing else new on this page.
+      expect(root.textContent).not.toContain('left out');
+      expect(root.textContent).not.toContain('pending');
+    });
+
+    it('says nothing when the link is not quiet, or the server is a release behind', async () => {
+      const { root } = await connections('OWNER', {}, [
+        {
+          ...CONNECTION,
+          links: [
+            { ...LINK, quietSince: null },
+            { ...LINK, id: 'l2' },
+          ],
+        },
+      ]);
+      expect(root.querySelector('[data-testid="bank-quiet"]')).toBeNull();
+    });
   });
 
   it('asks an owner to accept the notice before the first connect', async () => {
@@ -775,6 +805,265 @@ describe('bank balance note', () => {
     const asked = render({ ...differing, openQuestions: 2 }).root;
     expect(correct(asked)).toBeUndefined();
     expect(asked.textContent).toContain('Answer the bank questions first');
+  });
+
+  describe('the status line and pending at the bank (#184, rules 33g and 32c)', () => {
+    const status = (root: HTMLElement) =>
+      root.querySelector('[data-testid="bank-status"]')?.textContent?.replace(/\s+/g, ' ').trim();
+    const quiet = { quietSince: '2026-08-18T12:00:00Z', bankName: 'Demo Bank' };
+    const fresh = {
+      newRows: { count: 2, earliest: '2026-08-15', latest: '2026-08-15', buried: false },
+    };
+    const leftOut = { leftOutRows: 4, syncFrom: '2026-08-01' };
+
+    /** Renders, answering the pending read when the bank holds some. */
+    async function shown(bank: Record<string, unknown>, canWrite = true, pending = 0) {
+      const made = render(bank, canWrite);
+      await settle(made.fixture);
+      if (pending > 0) {
+        made.http
+          .expectOne((r) => r.url === '/api/bank-pending' && r.params.get('accountId') === 'a1')
+          .flush(pendingRows(pending));
+        await settle(made.fixture);
+      }
+      return made;
+    }
+
+    it('says the first that applies: quiet, then new, then left out, then pending', async () => {
+      const all = { pendingCount: 3, ...leftOut, ...fresh };
+      let made = await shown({ ...all, ...quiet }, true, 3);
+      expect(status(made.root)).toBe(
+        "Demo Bank hasn't sent anything new since Aug 18, 2026. " +
+          'You may need to sign in again at SimpleFIN Bridge.',
+      );
+      expect(made.root.querySelectorAll('[data-testid="bank-status"]')).toHaveLength(1);
+      TestBed.resetTestingModule();
+
+      made = await shown(all, true, 3);
+      expect(status(made.root)).toBe('2 new transactions from your bank');
+      const link = made.root.querySelector<HTMLAnchorElement>('[data-testid="bank-status"] a');
+      expect(link?.getAttribute('href')).toBe('/transactions?accountId=a1&newFromBank=1');
+      expect(text(made.root)).not.toContain('left out');
+      TestBed.resetTestingModule();
+
+      made = await shown({ pendingCount: 3, ...leftOut }, true, 3);
+      expect(status(made.root)).toBe(
+        "4 bank rows from before Aug 1, 2026 were left out because you'd recorded up to then.",
+      );
+      const change = Array.from(made.root.querySelectorAll('a')).find(
+        (a) => a.textContent?.trim() === 'Change Sync from',
+      );
+      expect(change?.getAttribute('href')).toBe('/bank-connections');
+      TestBed.resetTestingModule();
+
+      made = await shown({ pendingCount: 3 }, true, 3);
+      expect(status(made.root)).toBe(
+        "3 charges pending at the bank. They'll show up here once they post.",
+      );
+      TestBed.resetTestingModule();
+
+      made = await shown({ pendingCount: 0, leftOutRows: 0, syncFrom: '2026-08-01' });
+      expect(status(made.root)).toBeUndefined();
+    });
+
+    it('names no bank it was not told, and says one row in the singular', async () => {
+      let made = await shown({ quietSince: '2026-08-18T12:00:00Z' });
+      expect(status(made.root)).toContain("Your bank hasn't sent anything new since");
+      TestBed.resetTestingModule();
+      made = await shown({
+        newRows: { count: 1, earliest: '2026-08-15', latest: '2026-08-15', buried: false },
+      });
+      expect(status(made.root)).toBe('1 new transaction from your bank');
+      TestBed.resetTestingModule();
+      made = await shown({ leftOutRows: 1, syncFrom: '2026-08-01' });
+      expect(status(made.root)).toContain('1 bank row from before Aug 1, 2026 was left out');
+      TestBed.resetTestingModule();
+      made = await shown({ pendingCount: 1 }, true, 1);
+      expect(status(made.root)).toBe(
+        "1 charge pending at the bank. It'll show up here once it posts.",
+      );
+    });
+
+    it('says where buried rows were filed, on one day or across several', async () => {
+      let made = await shown({ newRows: { ...fresh.newRows, buried: true } });
+      expect(text(made.root)).toContain('Filed under Aug 15, 2026, the date the bank gave it.');
+      TestBed.resetTestingModule();
+      made = await shown({
+        newRows: { count: 2, earliest: '2026-08-12', latest: '2026-08-15', buried: true },
+      });
+      expect(text(made.root)).toContain(
+        'Filed under Aug 12, 2026 to Aug 15, 2026, the dates the bank gave them.',
+      );
+      TestBed.resetTestingModule();
+      made = await shown(fresh);
+      expect(text(made.root)).not.toContain('Filed under');
+    });
+
+    it('shows nothing new for a server a release behind', async () => {
+      const { root, http } = await shown(differing);
+      expect(status(root)).toBeUndefined();
+      expect(root.querySelector('.pending')).toBeNull();
+      http.expectNone((r) => r.url === '/api/bank-pending');
+    });
+
+    it('lists at most 10 pending charges, muted and not links, and counts the rest', async () => {
+      const { root } = await shown({ pendingCount: 12 }, true, 12);
+      const section = root.querySelector<HTMLElement>('section.pending');
+      expect(section?.textContent).toContain('Pending at the bank');
+      expect(section?.querySelectorAll('li')).toHaveLength(10);
+      expect(section?.querySelectorAll('a')).toHaveLength(0);
+      // The first has no payee: the usual words say so.
+      expect(section?.querySelector('li')?.textContent).toContain('No payee');
+      expect(section?.textContent).toContain('-$5.00');
+      expect(section?.textContent).toContain('And 2 more.');
+      expect(section?.textContent).toContain('Not in your balance until they post.');
+    });
+
+    it('hides the pending section while the gap is open, and shows it again once closed', async () => {
+      const { fixture, http, root } = await shown({ ...differing, pendingCount: 2 }, true, 2);
+      expect(root.querySelector('section.pending')).not.toBeNull();
+      const line = buttonNamed(root, 'Bank says $100.00 · Budget Owl says $90.00');
+      line.click();
+      await settle(fixture);
+      http.expectOne('/api/accounts/a1/bank-gap').flush({
+        ...GAP,
+        pendingAtBank: {
+          count: 2,
+          total: '-10.0000',
+          entries: [{ date: '2026-08-20', amount: '-5.0000', payeeName: 'Fuel' }],
+        },
+        unexplainedAfterPending: '0.0000',
+      });
+      await settle(fixture);
+      expect(root.querySelector('section.pending')).toBeNull();
+      expect(text(root)).not.toContain('Not in your balance until they post.');
+      expect(text(root)).toContain('Pending charges explain');
+      line.click();
+      await settle(fixture);
+      expect(root.querySelector('section.pending')).not.toBeNull();
+    });
+
+    it('says no "more" when every pending charge is listed', async () => {
+      const { root } = await shown({ pendingCount: 3 }, true, 3);
+      expect(root.querySelectorAll('section.pending li')).toHaveLength(3);
+      expect(text(root)).not.toContain('more.');
+    });
+
+    it('gives a viewer every line and the pending list, and no correction', async () => {
+      const { fixture, http, root } = await shown(
+        { ...differing, pendingCount: 2, ...fresh },
+        false,
+        2,
+      );
+      expect(status(root)).toBe('2 new transactions from your bank');
+      expect(root.querySelectorAll('section.pending li')).toHaveLength(2);
+      buttonNamed(root, 'Bank says $100.00 · Budget Owl says $90.00').click();
+      await settle(fixture);
+      http.expectOne('/api/accounts/a1/bank-gap').flush(GAP);
+      await settle(fixture);
+      expect(correct(root)).toBeUndefined();
+    });
+
+    const PENDING_GAP: BankGap = {
+      ...GAP,
+      difference: '-35.0000',
+      unexplained: '-45.0000',
+      pendingAtBank: {
+        count: 2,
+        total: '-45.0000',
+        entries: [
+          { date: '2026-08-20', amount: '-40.0000', payeeName: 'Fuel' },
+          { date: '2026-08-19', amount: '-5.0000', payeeName: null },
+        ],
+      },
+      unexplainedAfterPending: '0.0000',
+    };
+
+    async function opened(gap: BankGap, bank: Record<string, unknown> = {}, pending = 0) {
+      const made = await shown({ ...differing, ...bank }, true, pending);
+      buttonNamed(made.root, 'Bank says $100.00 · Budget Owl says $90.00').click();
+      await settle(made.fixture);
+      made.http.expectOne('/api/accounts/a1/bank-gap').flush(gap);
+      await settle(made.fixture);
+      return made;
+    }
+
+    it('counts pending charges among the reasons, and says they are the whole difference', async () => {
+      const { root } = await opened(PENDING_GAP);
+      const region = root.querySelector<HTMLElement>('.gap')!;
+      expect(text(region)).toContain('Not at the bank yet');
+      expect(text(region)).toContain('Pending at the bank');
+      expect(text(region)).toContain('Fuel');
+      expect(text(region)).toContain('Pending charges explain -$45.00.');
+      expect(text(region)).toContain('Together, these are the whole difference.');
+      // One closing line: the older one is not said as well.
+      expect(text(region)).not.toContain("That's the whole difference.");
+      expect(text(region)).not.toContain("These don't explain");
+      // Pending rows have no row to open: only the recorded one is a link.
+      expect(region.querySelectorAll('.pending-entries a')).toHaveLength(0);
+      expect(region.querySelectorAll('.pending-entries li')).toHaveLength(2);
+    });
+
+    it('says what is still unexplained once pending is counted', async () => {
+      const { root } = await opened({ ...PENDING_GAP, unexplainedAfterPending: '7.5000' });
+      expect(text(root)).toContain('$7.50 is still unexplained.');
+      expect(text(root)).not.toContain('Together, these are the whole difference.');
+    });
+
+    it('with no recorded row and no pending one, says nothing entered explains it', async () => {
+      const { root } = await opened({
+        ...GAP,
+        notAtBank: { count: 0, total: '0.0000', entries: [] },
+        unexplained: '10.0000',
+        pendingAtBank: { count: 0, total: '0.0000', entries: [] },
+        unexplainedAfterPending: '10.0000',
+      });
+      expect(text(root)).toContain('Nothing you entered explains it.');
+      expect(text(root)).not.toContain('still unexplained');
+    });
+
+    it('warns before correcting while charges are pending, and Correct anyway goes on', async () => {
+      const { fixture, root } = await opened(PENDING_GAP, { pendingCount: 2 }, 2);
+      const asked = vi.fn();
+      fixture.componentInstance.correctRequested.subscribe(asked);
+      correct(root)!.click();
+      await settle(fixture);
+      expect(asked).not.toHaveBeenCalled();
+      const warning = root.querySelector<HTMLElement>('[data-testid="bank-pending-warning"]')!;
+      expect(Array.from(warning.querySelectorAll('p')).map((p) => p.textContent?.trim())).toEqual([
+        '2 charges are still pending at the bank.',
+        "They'll arrive on their own once they post.",
+        'Correcting now would count them twice.',
+      ]);
+      expect(document.activeElement).toBe(warning);
+      buttonNamed(root, 'Correct anyway').click();
+      await settle(fixture);
+      expect(asked).toHaveBeenCalledTimes(1);
+      expect(root.querySelector('[data-testid="bank-pending-warning"]')).toBeNull();
+    });
+
+    it('Cancel puts the button back and corrects nothing', async () => {
+      const { fixture, root } = await opened(PENDING_GAP, { pendingCount: 2 }, 2);
+      const asked = vi.fn();
+      fixture.componentInstance.correctRequested.subscribe(asked);
+      correct(root)!.click();
+      await settle(fixture);
+      buttonNamed(root, 'Cancel').click();
+      await settle(fixture);
+      expect(asked).not.toHaveBeenCalled();
+      expect(root.querySelector('[data-testid="bank-pending-warning"]')).toBeNull();
+      expect(document.activeElement).toBe(correct(root));
+    });
+
+    it('with nothing pending, the bank balance opens Correct balance at once', async () => {
+      const { fixture, root } = await opened(GAP, { pendingCount: 0 });
+      const asked = vi.fn();
+      fixture.componentInstance.correctRequested.subscribe(asked);
+      correct(root)!.click();
+      await settle(fixture);
+      expect(asked).toHaveBeenCalledTimes(1);
+      expect(root.querySelector('[data-testid="bank-pending-warning"]')).toBeNull();
+    });
   });
 });
 

@@ -1,11 +1,17 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
+  Injector,
+  afterNextRender,
   computed,
+  effect,
   inject,
   input,
   output,
   signal,
+  untracked,
+  viewChild,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -15,19 +21,25 @@ import { I18nService } from '../../../core/i18n/i18n.service';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { compareAmounts } from '../../../core/money';
 import type { AccountBank } from '../../accounts/data/account.models';
-import { bankLines } from '../data/bank-check';
-import { BankGap, BankGapGroup } from '../data/bank.models';
+import { CheckSaid, bankLines } from '../data/bank-check';
+import { bankStatus } from '../data/bank-status';
+import { BankGap, BankGapGroup, BankPending, BankPendingGroup } from '../data/bank.models';
 import { BankService } from '../data/bank.service';
 
 let nextId = 0;
+
+/** How many pending rows the account shows (rule 33g); the rest are counted. */
+const PENDING_SHOWN = 10;
 
 /**
  * What the bank says about a linked account (rules 32 and 32b). When it differs from Budget Owl,
  * one line says both figures: "Bank says … · Budget Owl says …". Opening it lists what was entered
  * that no bank line matches yet, each a link to the row in Transactions, where its usual actions
  * are, and under them *Use the bank's balance*. Then, a line each, the day of the bank's balance and
- * when Budget Owl last reached the bank, or that it cannot now (#174). Every
- * figure is the server's. Nothing is ever corrected on its own: the button opens Correct balance.
+ * when Budget Owl last reached the bank, or that it cannot now (#174). Then one status line (rule
+ * 33g, #184) and, when the bank holds pending charges, what they are: shown, never counted. Every
+ * figure is the server's. Nothing is ever corrected on its own: the button opens Correct balance,
+ * and says first when pending charges would be counted twice (rule 32c).
  */
 @Component({
   selector: 'app-bank-balance-note',
@@ -63,26 +75,55 @@ let nextId = 0;
             <p class="small" role="alert">{{ 'bank.gap.loadFailed' | t }}</p>
             <ng-container [ngTemplateOutlet]="useBank" />
           } @else if (gap(); as found) {
-            @if (found.notAtBank.count > 0) {
-              <p class="small muted">{{ 'bank.gap.notAtBank' | t }}</p>
-              <ul class="entries">
-                @for (entry of found.notAtBank.entries; track entry.transactionId) {
-                  <li>
-                    <a
-                      class="link entry"
-                      routerLink="/transactions"
-                      [queryParams]="{ transaction: entry.transactionId }"
-                    >
-                      <span class="small muted">{{ entry.date | dateOnly }}</span>
-                      <bdi>{{ entry.payeeName || ('transactions.noPayee' | t) }}</bdi>
-                      <span class="amount">{{ entry.amount | money: found.currency }}</span>
-                    </a>
-                  </li>
+            @if (found.pendingAtBank; as pending) {
+              <!-- #184: the bank's pending charges are a reason too, and one closing line says
+                   what both groups leave. -->
+              @if (found.notAtBank.count > 0 || pending.count > 0) {
+                @if (found.notAtBank.count > 0) {
+                  <ng-container
+                    [ngTemplateOutlet]="notAtBankList"
+                    [ngTemplateOutletContext]="{ $implicit: found }"
+                  />
                 }
-              </ul>
-              @if (more(found.notAtBank); as count) {
-                <p class="small muted">{{ 'bank.gap.more' | t: { count: count } }}</p>
+                @if (pending.count > 0) {
+                  <p class="small muted">{{ 'bank.gap.pending' | t }}</p>
+                  <ul class="entries pending-entries">
+                    @for (entry of pending.entries; track $index) {
+                      <li class="entry">
+                        <span class="small">{{ entry.date | dateOnly }}</span>
+                        <bdi>{{ entry.payeeName || ('transactions.noPayee' | t) }}</bdi>
+                        <span class="amount">{{ entry.amount | money: found.currency }}</span>
+                      </li>
+                    }
+                  </ul>
+                  @if (morePending(pending); as count) {
+                    <p class="small muted">{{ 'bank.pending.more' | t: { count: count } }}</p>
+                  }
+                  <p class="small">
+                    {{
+                      'bank.gap.pendingExplain'
+                        | t: { amount: (pending.total | money: found.currency) }
+                    }}
+                  </p>
+                }
+                <p class="small">
+                  @if (explainedAfterPending(found)) {
+                    {{ 'bank.gap.together' | t }}
+                  } @else {
+                    {{
+                      'bank.gap.stillUnexplained'
+                        | t: { amount: (afterPending(found) | money: found.currency) }
+                    }}
+                  }
+                </p>
+              } @else {
+                <p class="small">{{ 'bank.gap.nothing' | t }}</p>
               }
+            } @else if (found.notAtBank.count > 0) {
+              <ng-container
+                [ngTemplateOutlet]="notAtBankList"
+                [ngTemplateOutletContext]="{ $implicit: found }"
+              />
               <p class="small">
                 @if (explained(found)) {
                   {{ 'bank.gap.whole' | t }}
@@ -136,6 +177,52 @@ let nextId = 0;
           {{ line.key | t: line.params }}
         </p>
       }
+      @if (quietLines(); as lines) {
+        <p class="small status" data-testid="bank-status">
+          @for (line of lines; track line.key) {
+            {{ line.key | t: line.params }}
+          }
+        </p>
+      } @else if (newRows(); as fresh) {
+        <p class="small status" data-testid="bank-status">
+          <a
+            class="link"
+            routerLink="/transactions"
+            [queryParams]="{ accountId: accountId(), newFromBank: 1 }"
+            >{{ fresh.line.key | t: fresh.line.params }}</a
+          >
+        </p>
+        @if (fresh.buried; as buried) {
+          <p class="small muted">{{ buried.key | t: buried.params }}</p>
+        }
+      } @else if (statusLine(); as line) {
+        <p class="small status" data-testid="bank-status">{{ line.key | t: line.params }}</p>
+        @if (status().kind === 'leftOut') {
+          <p class="small">
+            <a class="link" routerLink="/bank-connections">{{
+              'bank.status.changeSyncFrom' | t
+            }}</a>
+          </p>
+        }
+      }
+      @if (pendingShown(); as found) {
+        <section class="pending" [attr.aria-labelledby]="pendingId">
+          <p class="small pending-title" [id]="pendingId">{{ 'bank.pending.heading' | t }}</p>
+          <ul class="entries pending-entries">
+            @for (entry of found.entries; track entry.id) {
+              <li class="entry">
+                <span class="small">{{ entry.date | dateOnly }}</span>
+                <bdi>{{ entry.payeeName || ('transactions.noPayee' | t) }}</bdi>
+                <span class="amount">{{ entry.amount | money: entry.currency }}</span>
+              </li>
+            }
+          </ul>
+          @if (found.more > 0) {
+            <p class="small">{{ 'bank.pending.more' | t: { count: found.more } }}</p>
+          }
+          <p class="small">{{ 'bank.pending.notCounted' | t }}</p>
+        </section>
+      }
       @if (bank().openQuestions > 0) {
         <p class="small">
           <a class="link" routerLink="/bank-connections/questions">
@@ -150,17 +237,71 @@ let nextId = 0;
          them may close the gap. -->
     <ng-template #useBank>
       @if (bank().openQuestions === 0 && canWrite()) {
-        <p>
-          <button
-            type="button"
-            class="btn btn-secondary btn-small"
-            [disabled]="busy()"
-            (click)="correctRequested.emit()"
+        @if (warning()) {
+          <!-- Rule 32c: pending charges are in the bank's figure and will arrive on their own.
+               Said first, never a block: the household decides. -->
+          <div
+            #warn
+            class="warn"
+            role="group"
+            tabindex="-1"
+            [attr.aria-labelledby]="warnId"
+            data-testid="bank-pending-warning"
           >
-            {{ 'bank.note.correct' | t }}
-            <span class="visually-hidden">{{ name() }}</span>
-          </button>
-        </p>
+            @for (line of warningLines(); track line.key; let first = $first) {
+              <p class="small" [attr.id]="first ? warnId : null">{{ line.key | t: line.params }}</p>
+            }
+            <div class="cluster warn-actions">
+              <button type="button" class="btn btn-secondary btn-small" (click)="cancelWarning()">
+                {{ 'common.cancel' | t }}
+              </button>
+              <button
+                type="button"
+                class="btn btn-secondary btn-small"
+                [disabled]="busy()"
+                (click)="correctAnyway()"
+              >
+                {{ 'bank.gap.warn.correctAnyway' | t }}
+                <span class="visually-hidden">{{ name() }}</span>
+              </button>
+            </div>
+          </div>
+        } @else {
+          <p>
+            <button
+              #useButton
+              type="button"
+              class="btn btn-secondary btn-small"
+              [disabled]="busy()"
+              (click)="askToCorrect()"
+            >
+              {{ 'bank.note.correct' | t }}
+              <span class="visually-hidden">{{ name() }}</span>
+            </button>
+          </p>
+        }
+      }
+    </ng-template>
+
+    <ng-template #notAtBankList let-found>
+      <p class="small muted">{{ 'bank.gap.notAtBank' | t }}</p>
+      <ul class="entries">
+        @for (entry of found.notAtBank.entries; track entry.transactionId) {
+          <li>
+            <a
+              class="link entry"
+              routerLink="/transactions"
+              [queryParams]="{ transaction: entry.transactionId }"
+            >
+              <span class="small muted">{{ entry.date | dateOnly }}</span>
+              <bdi>{{ entry.payeeName || ('transactions.noPayee' | t) }}</bdi>
+              <span class="amount">{{ entry.amount | money: found.currency }}</span>
+            </a>
+          </li>
+        }
+      </ul>
+      @if (more(found.notAtBank); as count) {
+        <p class="small muted">{{ 'bank.gap.more' | t: { count: count } }}</p>
       }
     </ng-template>
   `,
@@ -217,6 +358,40 @@ let nextId = 0;
       font-variant-numeric: tabular-nums;
       margin-inline-start: auto;
     }
+    /* Pending at the bank: shown, never counted, so muted and never a link (rule 18d). */
+    .pending {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+      margin-block-start: var(--space-1);
+      padding-inline-start: var(--space-3);
+      border-inline-start: 2px dashed var(--color-divider);
+      color: var(--color-muted);
+    }
+    .pending-title {
+      font-weight: 600;
+    }
+    .pending-entries .entry {
+      padding-block: 0;
+      color: var(--color-muted);
+    }
+    .warn {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+      padding: var(--space-2) var(--space-3);
+      border: 1px solid var(--color-divider);
+      border-radius: var(--radius-sm);
+      background: var(--color-surface);
+    }
+    .warn:focus-visible {
+      outline: 2px solid var(--color-accent-text);
+      outline-offset: 2px;
+    }
+    .warn-actions {
+      gap: var(--space-2);
+      margin-block-start: var(--space-1);
+    }
   `,
 })
 export class BankBalanceNoteComponent {
@@ -235,7 +410,108 @@ export class BankBalanceNoteComponent {
   protected readonly open = signal(false);
   protected readonly gap = signal<BankGap | null>(null);
   protected readonly failed = signal(false);
-  protected readonly regionId = `bank-gap-${nextId++}`;
+  protected readonly regionId = `bank-gap-${nextId}`;
+  protected readonly pendingId = `bank-pending-${nextId}`;
+  protected readonly warnId = `bank-warn-${nextId++}`;
+  private readonly injector = inject(Injector);
+  private readonly warnBox = viewChild<ElementRef<HTMLElement>>('warn');
+  private readonly useButton = viewChild<ElementRef<HTMLButtonElement>>('useButton');
+
+  /** Rule 32c's warning is showing in place of *Use the bank's balance*. */
+  protected readonly warning = signal(false);
+  /** The bank's pending rows for this account, or `null` until read (or when they cannot be). */
+  protected readonly pending = signal<BankPending | null>(null);
+
+  /** The one status line (rule 33g). */
+  protected readonly status = computed(() =>
+    bankStatus(this.bank(), {
+      date: (iso) => this.i18n.formatDate(iso),
+      yourBank: this.i18n.t('bank.status.yourBank'),
+    }),
+  );
+  protected readonly quietLines = computed(() => {
+    const status = this.status();
+    return status.kind === 'quiet' ? status.lines : null;
+  });
+  protected readonly newRows = computed(() => {
+    const status = this.status();
+    return status.kind === 'new' ? status : null;
+  });
+  protected readonly statusLine = computed(() => {
+    const status = this.status();
+    return status.kind === 'leftOut' || status.kind === 'pending' ? status.line : null;
+  });
+
+  private readonly pendingCount = computed(() => this.bank().pendingCount ?? 0);
+
+  /** At most 10, newest first as the server sends them, and how many more there are. */
+  protected readonly pendingShown = computed(() => {
+    const found = this.pending();
+    // While the gap is open it lists the same charges among its reasons: said once, not twice.
+    if (this.open() || this.pendingCount() === 0 || !found || found.entries.length === 0) {
+      return null;
+    }
+    const entries = found.entries.slice(0, PENDING_SHOWN);
+    return { entries, more: Math.max(0, found.count - entries.length) };
+  });
+
+  /** Rule 32c, a line each. */
+  protected readonly warningLines = computed((): readonly CheckSaid[] => {
+    const count = this.pendingCount();
+    return count === 1
+      ? [
+          { key: 'bank.gap.warn.countOne' },
+          { key: 'bank.gap.warn.arriveOne' },
+          { key: 'bank.gap.warn.twiceOne' },
+        ]
+      : [
+          { key: 'bank.gap.warn.countMany', params: { count } },
+          { key: 'bank.gap.warn.arriveMany' },
+          { key: 'bank.gap.warn.twiceMany' },
+        ];
+  });
+
+  constructor() {
+    // Read the pending rows when the bank says there are some; a failure shows none of the list
+    // (the status line still says how many).
+    effect(() => {
+      const accountId = this.accountId();
+      const count = this.pendingCount();
+      untracked(() => void this.loadPending(accountId, count));
+    });
+  }
+
+  private async loadPending(accountId: string, count: number): Promise<void> {
+    if (count === 0) {
+      this.pending.set(null);
+      return;
+    }
+    try {
+      this.pending.set(await firstValueFrom(this.service.pending(accountId)));
+    } catch {
+      this.pending.set(null);
+    }
+  }
+
+  /** With pending charges, says first that correcting would count them twice (rule 32c). */
+  protected askToCorrect(): void {
+    if (this.pendingCount() === 0) {
+      this.correctRequested.emit();
+      return;
+    }
+    this.warning.set(true);
+    afterNextRender(() => this.warnBox()?.nativeElement.focus(), { injector: this.injector });
+  }
+
+  protected correctAnyway(): void {
+    this.warning.set(false);
+    this.correctRequested.emit();
+  }
+
+  protected cancelWarning(): void {
+    this.warning.set(false);
+    afterNextRender(() => this.useButton()?.nativeElement.focus(), { injector: this.injector });
+  }
 
   protected readonly asOfDay = computed(() => this.bank().asOfDate ?? this.bank().asOf);
 
@@ -273,6 +549,7 @@ export class BankBalanceNoteComponent {
   protected async toggle(): Promise<void> {
     const opening = !this.open();
     this.open.set(opening);
+    this.warning.set(false);
     if (!opening) {
       return;
     }
@@ -291,5 +568,17 @@ export class BankBalanceNoteComponent {
 
   protected explained(found: BankGap): boolean {
     return compareAmounts(found.unexplained, '0') === 0;
+  }
+
+  protected morePending(group: BankPendingGroup): number {
+    return Math.max(0, group.count - group.entries.length);
+  }
+
+  protected afterPending(found: BankGap): string {
+    return found.unexplainedAfterPending ?? found.unexplained;
+  }
+
+  protected explainedAfterPending(found: BankGap): boolean {
+    return compareAmounts(this.afterPending(found), '0') === 0;
   }
 }

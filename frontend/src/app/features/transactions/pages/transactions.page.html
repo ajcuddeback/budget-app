@@ -180,6 +180,20 @@
             >
               {{ 'transactions.needsCategoryFilter' | t }}
             </button>
+            @if (filterNewFromBank()) {
+              <!-- From an account's "new transactions from your bank" (rule 33d). Removing it
+                   shows the whole ledger again. -->
+              <button
+                type="button"
+                class="btn btn-secondary btn-small filter-chip"
+                data-testid="new-from-bank-filter"
+                (click)="clearNewFromBank()"
+              >
+                {{ 'transactions.newFromBank.filter' | t }}
+                <span aria-hidden="true">✕</span>
+                <span class="visually-hidden">{{ 'transactions.newFromBank.remove' | t }}</span>
+              </button>
+            }
             @if (filtered()) {
               <button type="button" class="btn btn-secondary btn-small" (click)="clearFilters()">
                 {{ 'transactions.clearFilters' | t }}

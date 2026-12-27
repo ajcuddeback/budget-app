@@ -1,5 +1,5 @@
 import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { of, Subject, throwError } from 'rxjs';
@@ -1426,6 +1426,105 @@ describe('TransactionsPage', () => {
       expect(text(fixture)).toContain('Vacation');
       expect(root(fixture).querySelector('#filter-tag')).not.toBeNull();
       expect(() => buttonNamed(root(fixture), /Edit/)).toThrow();
+    });
+  });
+
+  describe('new rows from the bank (#184, rule 33d)', () => {
+    const FRESH: Transaction = {
+      ...SHOP,
+      id: 't5',
+      payeeName: 'Late Diner',
+      synced: true,
+      newFromBank: true,
+      createdAt: '2026-11-12T08:00:00.123456Z',
+    };
+    const FRESHER: Transaction = {
+      ...FRESH,
+      id: 't6',
+      payeeName: 'Later Cafe',
+      createdAt: '2026-11-12T09:30:00Z',
+    };
+    // Synced, but seen before, or adopted by Same one: the server says not New.
+    const OLD_SYNCED: Transaction = { ...SHOP, id: 't7', payeeName: 'Seen Shop', synced: true };
+
+    const seenRequests = () =>
+      TestBed.inject(HttpTestingController).match((r) => r.url === '/api/bank-rows/seen');
+    const chipOn = (fixture: ComponentFixture<TransactionsPage>, payee: string) =>
+      Array.from(root(fixture).querySelectorAll('li.ledger-row'))
+        .find((row) => row.textContent?.includes(payee))
+        ?.querySelector('[data-testid="new-from-bank"]') ?? null;
+
+    it('marks only the rows the server flags New, with words a screen reader reads', async () => {
+      const fixture = await render({ transactions: [FRESH, OLD_SYNCED, SHOP] });
+      expect(chipOn(fixture, 'Late Diner')?.textContent).toContain('New from your bank');
+      expect(chipOn(fixture, 'Seen Shop')).toBeNull();
+      expect(chipOn(fixture, 'Tesco')).toBeNull();
+    });
+
+    it('says once that the newest New row was seen, and ignores a failure', async () => {
+      const fixture = await render({ transactions: [FRESH, FRESHER, OLD_SYNCED] });
+      await settle(fixture);
+      const sent = seenRequests();
+      expect(sent).toHaveLength(1);
+      expect(sent[0].request.method).toBe('PUT');
+      expect(sent[0].request.body).toEqual({ through: '2026-11-12T09:30:00Z' });
+      sent[0].flush({ code: 'boom' }, { status: 500, statusText: 'Server Error' });
+      await settle(fixture);
+      expect(text(fixture)).toContain('Later Cafe');
+      expect(chipOn(fixture, 'Later Cafe')).not.toBeNull();
+    });
+
+    it('a viewer marks their own place too', async () => {
+      const fixture = await render({ role: 'VIEWER', transactions: [FRESH] });
+      await settle(fixture);
+      expect(seenRequests().map((r) => r.request.body)).toEqual([
+        { through: '2026-11-12T08:00:00.123456Z' },
+      ]);
+    });
+
+    it('sends nothing when no row is New', async () => {
+      const fixture = await render({ transactions: [OLD_SYNCED, SHOP] });
+      await settle(fixture);
+      expect(seenRequests()).toHaveLength(0);
+    });
+
+    it('opens filtered from ?newFromBank=1 and offers the filter as a chip to remove', async () => {
+      const fixture = await render({
+        transactions: [FRESH],
+        query: { accountId: 'a1', newFromBank: '1' },
+      });
+      expect(service.list).toHaveBeenCalledWith(
+        expect.objectContaining({ accountId: 'a1', newFromBank: true }),
+      );
+      const chip = root(fixture).querySelector<HTMLButtonElement>(
+        '[data-testid="new-from-bank-filter"]',
+      );
+      expect(chip?.textContent).toContain('New from your bank');
+      expect(chip?.textContent).toContain('Remove this filter');
+      await settle(fixture);
+      seenRequests();
+
+      // The re-read no longer flags it (the mark moved): its marker stays for this visit.
+      service.list.mockReturnValue(of(ledger([{ ...FRESH, newFromBank: undefined }, SHOP])));
+      chip!.click();
+      await settle(fixture);
+      expect(service.list.mock.lastCall?.[0].newFromBank).toBeUndefined();
+      expect(service.list.mock.lastCall?.[0].accountId).toBe('a1');
+      expect(root(fixture).querySelector('[data-testid="new-from-bank-filter"]')).toBeNull();
+      expect(chipOn(fixture, 'Late Diner')).not.toBeNull();
+      // Already said seen: not again.
+      expect(seenRequests()).toHaveLength(0);
+    });
+
+    it('clears it with the other filters, and shows no chip without the param', async () => {
+      const plain = await render();
+      expect(root(plain).querySelector('[data-testid="new-from-bank-filter"]')).toBeNull();
+      TestBed.resetTestingModule();
+
+      const fixture = await render({ query: { newFromBank: '1' } });
+      buttonNamed(root(fixture), /Clear filters/).click();
+      await settle(fixture);
+      expect(service.list.mock.lastCall?.[0].newFromBank).toBeUndefined();
     });
   });
 });

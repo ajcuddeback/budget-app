@@ -85,6 +85,17 @@
           </div>
         }
       </dl>
+      @if (bank(); as linked) {
+        <!-- What the bank says, its status line and what it holds as pending (rule 33g). The
+             correction itself is offered on Accounts, where Correct balance lives. -->
+        <app-bank-balance-note
+          class="card-bank"
+          [bank]="linked"
+          [accountId]="one.accountId"
+          [currency]="one.currency"
+          [name]="one.name"
+        />
+      }
       @if (one.usage; as usage) {
         <!-- How full the limit is (#64), and the household's note for it (#31). -->
         <div class="usage">

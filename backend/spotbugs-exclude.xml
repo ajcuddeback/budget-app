@@ -86,9 +86,15 @@
     <Bug pattern="EI_EXPOSE_REP2"/>
   </Match>
 
-  <!-- The same injected JdbcTemplate, in the two bank connection stores (ADR-0066). -->
+  <!-- The same injected JdbcTemplate, in the bank connection stores (ADR-0066). -->
   <Match>
-    <Class name="~com\.budgetowl\.bank\.persistence\.Bank(FeedStore|Records)"/>
+    <Class name="~com\.budgetowl\.bank\.persistence\.Bank(FeedStore|PendingStore|Records)"/>
+    <Bug pattern="EI_EXPOSE_REP2"/>
+  </Match>
+
+  <!-- The same injected JdbcTemplate, in a member's New-rows mark (ADR-0087). -->
+  <Match>
+    <Class name="com.budgetowl.household.persistence.MemberBankRowsSeen"/>
     <Bug pattern="EI_EXPOSE_REP2"/>
   </Match>
 

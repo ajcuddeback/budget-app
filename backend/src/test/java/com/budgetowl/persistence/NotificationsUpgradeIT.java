@@ -12,6 +12,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -61,6 +62,12 @@ class NotificationsUpgradeIT {
 
     /** Each table's rows before the upgrade, every column, so any change shows. */
     private static final Map<String, String> BEFORE = new HashMap<>();
+
+    /**
+     * Each table's columns before the upgrade. A later release may add a column (V97 adds {@code
+     * household_members.bank_rows_seen_at}); what must not change is every value already there.
+     */
+    private static final Map<String, List<String>> COLUMNS = new HashMap<>();
 
     static {
         POSTGRES.start();
@@ -123,14 +130,35 @@ class NotificationsUpgradeIT {
         }
     }
 
+    private static List<String> columnsOf(Connection connection, String table) {
+        try (var statement =
+                connection.prepareStatement(
+                        "SELECT column_name FROM information_schema.columns WHERE table_schema ="
+                                + " current_schema() AND table_name = ? ORDER BY column_name")) {
+            statement.setString(1, table);
+            List<String> columns = new ArrayList<>();
+            try (ResultSet rows = statement.executeQuery()) {
+                while (rows.next()) {
+                    columns.add(rows.getString(1));
+                }
+            }
+            return columns;
+        } catch (SQLException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
     private static String fingerprint(Connection connection, String table) throws SQLException {
+        COLUMNS.computeIfAbsent(table, name -> columnsOf(connection, name));
         try (Statement statement = connection.createStatement();
                 ResultSet rows =
                         statement.executeQuery(
                                 "SELECT md5(coalesce(string_agg(row_to_json(t)::text, '|'"
-                                        + " ORDER BY t.id), '')) FROM "
+                                        + " ORDER BY t.id), '')) FROM (SELECT "
+                                        + String.join(", ", COLUMNS.get(table))
+                                        + " FROM "
                                         + table
-                                        + " t")) {
+                                        + ") t")) {
             rows.next();
             return rows.getString(1);
         }

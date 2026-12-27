@@ -104,6 +104,31 @@ export interface AccountBank {
   lastSyncedAt?: string;
   /** The connection is not reaching the bank now (#174). Absent from an older server. */
   checkFailing?: boolean;
+  /**
+   * #184, rule 33g. Every one is absent from a server a release behind, and then nothing new is
+   * shown. How many charges the bank holds as pending (rule 18d), and what they come to: shown,
+   * never counted.
+   */
+  pendingCount?: number;
+  pendingTotal?: string;
+  /** Rows the bank brought in that are New to the viewer (rule 33d); absent when there are none. */
+  newRows?: AccountBankNewRows;
+  /** Rows the bank sent dated before the link's sync-from, left out (rule 33e). */
+  leftOutRows?: number;
+  /** The link's sync-from date, `YYYY-MM-DD`. */
+  syncFrom?: string;
+  /** The bank's own name, for the quiet line. */
+  bankName?: string;
+  /** Since when the bank has sent nothing new (rule 33f): an instant, absent unless quiet. */
+  quietSince?: string;
+}
+
+/** New rows from the bank (rule 33d): how many, the dates they are filed under, and whether any sits below rows already there. */
+export interface AccountBankNewRows {
+  count: number;
+  earliest: string;
+  latest: string;
+  buried: boolean;
 }
 
 /** A card is the one type with terms and a page of its own. */

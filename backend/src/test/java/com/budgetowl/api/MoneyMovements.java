@@ -348,6 +348,18 @@ public final class MoneyMovements {
                 "which public price symbols to follow",
                 "forget",
                 "keep");
+        every(
+                reasons,
+                "BankPendingStore",
+                "rows still pending at the bank, kept outside the ledger; no figure reads them"
+                        + " (ADR-0087)",
+                "clear",
+                "replace");
+        every(
+                reasons,
+                "MemberBankRowsSeen",
+                "a member's own mark for which bank rows show as New; no money",
+                "markSeen");
         return Collections.unmodifiableMap(reasons);
     }
 

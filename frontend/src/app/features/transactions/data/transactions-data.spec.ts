@@ -299,6 +299,18 @@ describe('TransactionsService', () => {
     flushLedger(request);
   });
 
+  it('asks for only the rows New from the bank as newFromBank=true, and only when on (#184)', () => {
+    service.list({ newFromBank: true }).subscribe();
+    const request = http.expectOne((candidate) => candidate.url === '/api/transactions');
+    expect(request.request.params.get('newFromBank')).toBe('true');
+    flushLedger(request);
+
+    service.list({}).subscribe();
+    const plain = http.expectOne((candidate) => candidate.url === '/api/transactions');
+    expect(plain.request.params.has('newFromBank')).toBe(false);
+    flushLedger(plain);
+  });
+
   it('asks whether a new transaction is already recorded, with the payee only when typed', () => {
     service
       .duplicates({ accountId: 'a1', amount: '-42.50', date: '2026-11-11', payeeName: ' Tesco ' })
