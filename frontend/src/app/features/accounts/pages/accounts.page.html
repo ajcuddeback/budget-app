@@ -1,11 +1,24 @@
 <div class="stack">
-  <div>
-    <h1 class="page-title">{{ 'accounts.title' | t }}</h1>
-    <p class="page-lede">{{ 'accounts.lede' | t }}</p>
+  <div class="cluster page-head">
+    <div>
+      <h1 class="page-title">{{ 'accounts.title' | t }}</h1>
+      <p class="page-lede">{{ 'accounts.lede' | t }}</p>
+    </div>
+    @if (canWrite() && active().length > 0) {
+      <button type="button" class="btn btn-primary" (click)="openAdd()">
+        {{ 'accounts.add' | t }}
+      </button>
+    }
   </div>
 
   @if (loading()) {
-    <p role="status">{{ 'common.loading' | t }}</p>
+    <div class="layout" role="status" [attr.aria-label]="'common.loading' | t">
+      <div class="groups">
+        <div class="card shape"></div>
+        <div class="card shape"></div>
+        <div class="card shape"></div>
+      </div>
+    </div>
   } @else if (noHousehold()) {
     <app-no-household />
   } @else if (loadError(); as failure) {
@@ -16,96 +29,189 @@
       </button>
     </div>
   } @else {
-    <section class="card" aria-labelledby="accounts-heading">
-      <div class="cluster section-head">
-        <h2 class="card-title" id="accounts-heading">{{ 'accounts.heading' | t }}</h2>
-        @if (canWrite() && active().length > 0) {
-          <button type="button" class="btn btn-primary" (click)="openAdd()">
-            {{ 'accounts.add' | t }}
-          </button>
-        }
+    <app-error-alert [error]="actionError()" [subject]="actionErrorAccount()" />
+    @if (bankLinked()) {
+      <p>
+        <a class="link" routerLink="/bank-connections">{{ 'bank.openPage' | t }}</a>
+      </p>
+    }
+    @if (notice(); as said) {
+      <div class="alert alert-success" role="status">
+        <p>{{ said | t }}</p>
       </div>
+    }
 
-      <div class="stack">
-        <app-error-alert [error]="actionError()" [subject]="actionErrorAccount()" />
-        @if (bankLinked()) {
-          <p>
-            <a class="link" routerLink="/bank-connections">{{ 'bank.openPage' | t }}</a>
-          </p>
-        }
-        @if (notice(); as said) {
-          <div class="alert alert-success" role="status">
-            <p>{{ said | t }}</p>
+    @if (active().length === 0) {
+      <section class="card empty" aria-labelledby="accounts-empty-heading">
+        <h2 class="card-title" id="accounts-empty-heading">{{ 'accounts.empty.title' | t }}</h2>
+        <p class="card-note">{{ 'accounts.empty.body' | t }}</p>
+        @if (canWrite()) {
+          <div class="cluster">
+            <button type="button" class="btn btn-primary" (click)="openAdd()">
+              {{ 'accounts.add' | t }}
+            </button>
+            @if (bankAvailable()) {
+              <a class="btn btn-secondary" routerLink="/bank-connections">
+                {{ 'accounts.empty.linkBank' | t }}
+              </a>
+            }
           </div>
-        }
-
-        @if (active().length === 0) {
-          <!-- First run is the common case, not a fault: one line about what an account is for,
-               and one thing to do about it. -->
-          <p class="card-note">{{ 'accounts.emptyBody' | t }}</p>
-          @if (canWrite()) {
-            <div>
-              <button type="button" class="btn btn-primary" (click)="openAdd()">
-                {{ 'accounts.addFirst' | t }}
-              </button>
-            </div>
-          } @else {
-            <p class="field-hint">{{ 'accounts.emptyReadOnly' | t }}</p>
-          }
         } @else {
-          <app-account-list
-            [groups]="activeGroups()"
-            [bankInUse]="bankInUse()"
-            [showSubtotals]="multipleCurrencies()"
-            [usage]="usageById()"
-            [usageTotals]="usageTotals()"
-            [canWrite]="canWrite()"
-            [busyId]="busyId()"
-            (editRequested)="openEdit($event)"
-            (correctBalanceRequested)="openCorrection($event)"
-            (bankCorrectionRequested)="openBankCorrection($event)"
-            (archiveRequested)="askToArchive($event)"
-            (deleteRequested)="askToDelete($event)"
-          />
+          <p class="field-hint">{{ 'accounts.emptyReadOnly' | t }}</p>
+        }
+      </section>
+    } @else {
+      <div class="layout">
+        <div class="groups">
+          @if (groups().linked.length > 0) {
+            <section class="card group" aria-labelledby="linked-heading">
+              <div class="group-head">
+                <div>
+                  <h2 class="card-title" id="linked-heading">
+                    {{ 'accounts.linked.heading' | t }}
+                  </h2>
+                  <p class="group-lede">
+                    {{ 'accounts.linked.every' | t }}
+                    @if (lastCheck(); as said) {
+                      {{ said.key | t: said.params }}
+                    }
+                  </p>
+                </div>
+                @if (canWrite() && bankAvailable()) {
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-small"
+                    [disabled]="checking() || checkHeld() !== null"
+                    [attr.aria-describedby]="checkHeld() ? 'check-held' : null"
+                    (click)="checkNow()"
+                  >
+                    {{ (checking() ? 'accounts.linked.checking' : 'accounts.linked.checkNow') | t }}
+                  </button>
+                }
+              </div>
+              @if (checkHeld(); as held) {
+                <p class="small muted" id="check-held">{{ held | t }}</p>
+              }
+              <app-account-list
+                mode="linked"
+                [accounts]="groups().linked"
+                [bankNames]="bankNames()"
+                [usage]="usageById()"
+                [canWrite]="canWrite()"
+                [busyId]="busyId()"
+                (editRequested)="openEdit($event)"
+                (correctBalanceRequested)="openCorrection($event)"
+                (bankCorrectionRequested)="openBankCorrection($event)"
+                (archiveRequested)="askToArchive($event)"
+                (deleteRequested)="askToDelete($event)"
+              />
+              @if (nextCheck(); as said) {
+                <p class="small muted">{{ said.key | t: said.params }}</p>
+              }
+            </section>
+          }
+
+          @if (groups().byHand.length > 0) {
+            <section class="card group" aria-labelledby="hand-heading">
+              <div class="group-head">
+                <div>
+                  <h2 class="card-title" id="hand-heading">{{ 'accounts.hand.heading' | t }}</h2>
+                  <p class="group-lede">{{ 'accounts.hand.lede' | t }}</p>
+                </div>
+              </div>
+              <app-account-list
+                mode="hand"
+                [accounts]="groups().byHand"
+                [baseCurrency]="baseCurrency()"
+                [usage]="usageById()"
+                [canWrite]="canWrite()"
+                [busyId]="busyId()"
+                (editRequested)="openEdit($event)"
+                (correctBalanceRequested)="openCorrection($event)"
+                (archiveRequested)="askToArchive($event)"
+                (deleteRequested)="askToDelete($event)"
+              />
+            </section>
+          }
+
+          @if (groups().owed.length > 0 || debtsFailed()) {
+            <section class="card group" aria-labelledby="owed-heading">
+              <div class="group-head">
+                <div>
+                  <h2 class="card-title" id="owed-heading">{{ 'accounts.owed.heading' | t }}</h2>
+                  <p class="group-lede">{{ 'accounts.owed.lede' | t }}</p>
+                </div>
+                <a class="link" routerLink="/debt-plan">{{ 'accounts.owed.plan' | t }}</a>
+              </div>
+              @if (debtsFailed()) {
+                <p class="small" role="alert">{{ 'accounts.groupFailed' | t }}</p>
+                <div>
+                  <button type="button" class="btn btn-secondary btn-small" (click)="retryDebts()">
+                    {{ 'common.retry' | t }}
+                  </button>
+                </div>
+              } @else {
+                <app-owed-list [rows]="groups().owed" />
+              }
+            </section>
+          }
+
+          @for (total of usageTotals(); track total.usage.currency) {
+            @if (total.cardCount > 1) {
+              <!-- The household's figure (#64): its cards' balances over their limits, per currency. -->
+              <p class="small muted">{{ 'creditUsage.total' | t: totalParams(total.usage) }}</p>
+            }
+          }
+
           @if (notShown() > 0) {
             <p class="field-hint">{{ notShownKey() | t: { count: notShown() } }}</p>
           }
-        }
-      </div>
-    </section>
-
-    @if (archived().length > 0) {
-      <section class="card" aria-labelledby="archived-heading">
-        <div class="cluster section-head">
-          <h2 class="card-title" id="archived-heading">{{ 'accounts.archivedHeading' | t }}</h2>
-          <button
-            type="button"
-            class="btn btn-secondary btn-small"
-            aria-controls="archived-accounts"
-            [attr.aria-expanded]="showArchived()"
-            (click)="toggleArchived()"
-          >
-            {{
-              (showArchived() ? 'accounts.hideArchived' : 'accounts.showArchived')
-                | t: { count: archived().length }
-            }}
-          </button>
         </div>
 
+        <aside class="side">
+          @if (worth(); as read) {
+            @if (read.ok) {
+              <app-currency-card [worth]="read.value" [card]="currency()" />
+            }
+          }
+          <div class="owl-note card" role="note">
+            <p class="owl-title">{{ 'accounts.owl.title' | t }}</p>
+            <p class="small">{{ 'accounts.owl.linked' | t }}</p>
+            <p class="small">{{ 'accounts.owl.hand' | t }}</p>
+          </div>
+        </aside>
+      </div>
+    }
+
+    @if (archived().length > 0) {
+      <section class="archived" aria-label="{{ 'accounts.archivedHeading' | t }}">
+        <button
+          type="button"
+          class="btn btn-ghost btn-small"
+          aria-controls="archived-accounts"
+          [attr.aria-expanded]="showArchived()"
+          (click)="toggleArchived()"
+        >
+          {{
+            (showArchived() ? 'accounts.hideArchived' : 'accounts.showArchived')
+              | t: { count: archived().length }
+          }}
+        </button>
         <div id="archived-accounts">
           @if (showArchived()) {
-            <p class="card-note">
-              {{ (canWrite() ? 'accounts.archivedNoteWritable' : 'accounts.archivedNote') | t }}
-            </p>
-            <app-account-list
-              [groups]="archivedGroups()"
-              [archived]="true"
-              [usage]="usageById()"
-              [canWrite]="canWrite()"
-              [busyId]="busyId()"
-              (unarchiveRequested)="unarchive($event)"
-              (deleteRequested)="askToDelete($event)"
-            />
+            <div class="card group">
+              <p class="card-note">
+                {{ (canWrite() ? 'accounts.archivedNoteWritable' : 'accounts.archivedNote') | t }}
+              </p>
+              <app-account-list
+                mode="archived"
+                [accounts]="archived()"
+                [canWrite]="canWrite()"
+                [busyId]="busyId()"
+                (unarchiveRequested)="unarchive($event)"
+                (deleteRequested)="askToDelete($event)"
+              />
+            </div>
           }
         </div>
       </section>

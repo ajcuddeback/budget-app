@@ -1,5 +1,5 @@
 import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
@@ -139,6 +139,7 @@ describe('AccountsPage', () => {
     }
     return found;
   };
+  const http = () => TestBed.inject(HttpTestingController);
   const rows = (fixture: ComponentFixture<AccountsPage>): HTMLElement[] =>
     Array.from(root(fixture).querySelectorAll('.row'));
 
@@ -169,83 +170,212 @@ describe('AccountsPage', () => {
     element.dispatchEvent(new Event('change', { bubbles: true }));
   }
 
-  it('says which accounts are kept by hand once any is linked to a bank (#174)', async () => {
+  const section = (fixture: ComponentFixture<AccountsPage>, heading: string): HTMLElement | null =>
+    Array.from(root(fixture).querySelectorAll<HTMLElement>('section.group')).find((one) =>
+      one.querySelector('h2')?.textContent?.includes(heading),
+    ) ?? null;
+  const titles = (host: HTMLElement | null): string[] =>
+    Array.from(host?.querySelectorAll('.row-title') ?? []).map((t) => t.textContent?.trim() ?? '');
+
+  it('puts a linked account under Linked to your bank and the rest under Kept by hand', async () => {
     const linked: Account = {
       ...CHASE,
-      bank: { openQuestions: 0, lastSyncedAt: '2026-10-11T09:00:00Z', checkFailing: false },
+      bank: { openQuestions: 0, lastSyncedAt: '2026-10-11T09:00:00Z', difference: '0.0000' },
     };
     const fixture = await render({ accounts: [linked, SAVINGS], role: 'VIEWER' });
 
-    const byHand = [...root(fixture).querySelectorAll('[data-testid="by-hand"]')];
-    expect(byHand).toHaveLength(1);
-    expect(byHand[0].closest('.row')?.textContent).toContain('Savings');
-    expect(byHand[0].textContent).toContain(
-      'Not connected to your bank. Add its transactions yourself.',
+    expect(titles(section(fixture, 'Linked to your bank'))).toEqual(['Chase •4412']);
+    expect(titles(section(fixture, 'Kept by hand'))).toEqual(['Savings']);
+    expect(section(fixture, 'Linked to your bank')?.textContent).toContain('Matches your bank');
+    expect(section(fixture, 'Kept by hand')?.querySelector('.chip-hand')?.textContent).toContain(
+      'By hand',
     );
   });
 
-  it('says nothing about banks where no account is linked to one (#174)', async () => {
+  it('draws no Linked group where no account is linked to a bank', async () => {
     const fixture = await render({ accounts: [CHASE, SAVINGS] });
 
-    expect(root(fixture).querySelector('[data-testid="by-hand"]')).toBeNull();
+    expect(section(fixture, 'Linked to your bank')).toBeNull();
+    expect(titles(section(fixture, 'Kept by hand'))).toEqual(['Chase •4412', 'Savings']);
   });
 
   it('composes the name and the digits, and says what each account is', async () => {
     const fixture = await render();
 
     expect(rows(fixture)).toHaveLength(2);
-    expect(rows(fixture)[1].textContent).toContain('Chase •4412');
-    expect(rows(fixture)[1].textContent).toContain('Credit card');
-    expect(rows(fixture)[1].textContent).toContain('-£425.50');
+    expect(rows(fixture)[0].textContent).toContain('Chase •4412');
+    // A card says what is owed on it, as a positive figure in words.
+    expect(rows(fixture)[0].textContent).toContain('Credit card · you owe £425.50');
+    expect(rows(fixture)[0].textContent).toContain('-£425.50');
     // No digits, no bullet — and nothing from the server was pre-joined (ADR-0023).
-    expect(rows(fixture)[0].textContent).toContain('Savings');
-    expect(rows(fixture)[0].textContent).not.toContain('•');
+    expect(rows(fixture)[1].textContent).toContain('Savings');
+    expect(rows(fixture)[1].textContent).not.toContain('•');
   });
 
-  it('groups under a heading per type held, in reading order, totalling where it adds something', async () => {
-    const amex: Account = {
-      ...CHASE,
-      id: 'b1',
-      name: 'Amex',
-      lastFour: null,
-      balance: '-100.0000',
-    };
-    const current: Account = { ...SAVINGS, id: 'b2', name: 'Current', type: 'CHECKING' };
-    const fixture = await render({ accounts: [amex, CHASE, SAVINGS, current] });
-
-    const headings = Array.from(root(fixture).querySelectorAll('.type-title')).map((h) =>
-      h.textContent?.trim(),
-    );
-    expect(headings).toEqual(['Current accounts', 'Savings', 'Credit cards']);
-    // Within a group, by name.
-    expect(rows(fixture).map((r) => r.querySelector('.row-title')?.textContent?.trim())).toEqual([
-      'Current',
-      'Savings',
-      'Amex',
-      'Chase •4412',
-    ]);
-    // Only the two cards are worth a total; one account would repeat its own row. They are owed,
-    // so the total reads negative like the rows do. One currency: no currency subtotal.
-    const totals = root(fixture).querySelectorAll('.type-total');
-    expect(totals).toHaveLength(1);
-    expect(totals[0].textContent).toContain('-£525.50');
-    expect(root(fixture).querySelectorAll('.group-subtotal')).toHaveLength(0);
-  });
-
-  it('shows no type total when the currency holds a single type', async () => {
-    const second: Account = { ...SAVINGS, id: 'b3', name: 'Rainy day' };
-    const fixture = await render({ accounts: [SAVINGS, second] });
-
-    expect(root(fixture).querySelectorAll('.type-title')).toHaveLength(1);
-    expect(root(fixture).querySelectorAll('.type-total')).toHaveLength(0);
-  });
-
-  it('keeps the type groups inside each currency when there are two', async () => {
+  it('says an account in another currency is kept apart from the base currency', async () => {
     const fixture = await render({ accounts: [CHASE, SAVINGS, BERLIN] });
 
-    const groups = Array.from(root(fixture).querySelectorAll('.currency-group'));
-    expect(groups).toHaveLength(2);
-    expect(groups[1].querySelectorAll('.type-title')).toHaveLength(2);
+    const berlin = rows(fixture).find((row) => row.textContent?.includes('Berlin account'));
+    expect(berlin?.textContent).toContain('Savings · in EUR, kept apart from GBP totals');
+    expect(berlin?.textContent).toContain('€250.50');
+  });
+
+  describe('What you owe and the bank check', () => {
+    const LOAN = {
+      id: 'd1',
+      name: 'Car loan',
+      type: 'CAR_LOAN',
+      servicer: 'Ally',
+      currency: 'GBP',
+      balance: '8200.0000',
+      balanceSource: 'ESTIMATED',
+      balanceAsOf: '2026-08-20',
+      apr: '6.4',
+      minimumPayment: '185.0000',
+      payment: '342.0000',
+      accountId: null,
+      archived: false,
+    };
+    const CARD_DEBT = {
+      ...LOAN,
+      id: 'd2',
+      name: 'Chase',
+      type: 'CREDIT_CARD',
+      balanceSource: 'CONFIRMED',
+      accountId: 'a1',
+      balanceFromAccount: true,
+    };
+    const LINKED: Account = {
+      ...SAVINGS,
+      id: 'a5',
+      name: 'Everyday',
+      type: 'CHECKING',
+      bank: {
+        openQuestions: 0,
+        lastSyncedAt: '2026-10-11T06:00:00Z',
+        balance: '1030.0000',
+        ledgerBalance: '1000.0000',
+        difference: '30.0000',
+      },
+    };
+    const connection = (blocked: string | null = null) => ({
+      id: 'c1',
+      status: 'OK',
+      suspendReason: null,
+      mine: true,
+      lastSyncAt: null,
+      lastSuccessAt: null,
+      messages: [],
+      openQuestions: 0,
+      syncNowBlockedReason: blocked,
+      links: [{ id: 'k1', accountId: 'a5', bankName: 'SimpleFIN' }],
+      loans: [],
+    });
+    const connections = (blocked: string | null = null) => ({
+      content: [connection(blocked)],
+      page: 0,
+      size: 200,
+      totalElements: 1,
+      totalPages: 1,
+    });
+
+    async function answer(
+      fixture: ComponentFixture<AccountsPage>,
+      debts: object[] | 'fail',
+      bank: object = connections(),
+    ): Promise<void> {
+      const debtsRead = http().expectOne((req) => req.url === '/api/debts');
+      if (debts === 'fail') {
+        debtsRead.flush(null, { status: 500, statusText: 'Server Error' });
+      } else {
+        debtsRead.flush({
+          debts,
+          strategy: 'AVALANCHE',
+          currency: 'GBP',
+          owed: '0',
+          debtMinimums: '0',
+          debtCount: debts.length,
+        });
+      }
+      http()
+        .expectOne((req) => req.url === '/api/bank-connections')
+        .flush(bank);
+      await settle(fixture);
+    }
+
+    it('lists a loan once with its terms and keeps its Estimate chip, and a card debt not twice', async () => {
+      const fixture = await render({ accounts: [CHASE, SAVINGS] });
+      await answer(fixture, [LOAN, CARD_DEBT]);
+      const owed = section(fixture, 'What you owe');
+
+      expect(titles(owed)).toEqual(['Car loan']);
+      expect(owed?.textContent).toContain('Ally · 6.4% · £342.00 a month');
+      expect(owed?.textContent).toContain('£8,200.00');
+      expect(owed?.textContent).toContain('By hand · 20 Aug 2026');
+      expect(owed?.querySelector('.chip-warning')?.textContent).toContain('Estimate');
+      expect(owed?.querySelector('a[href="/debt-plan/d1"]')).toBeTruthy();
+      // The card is shown once, with its account.
+      expect(titles(section(fixture, 'Kept by hand'))).toContain('Chase •4412');
+    });
+
+    it('says the minimum when a debt has no payment of its own, and Bank for a bank loan', async () => {
+      const fixture = await render({ accounts: [SAVINGS] });
+      const banked = { ...connection(), loans: [{ id: 'l1', debtId: 'd1' }] };
+      await answer(fixture, [{ ...LOAN, payment: null, apr: null, servicer: null }], {
+        ...connections(),
+        content: [banked],
+      });
+      const owed = section(fixture, 'What you owe');
+
+      expect(owed?.querySelector('.row-sub')?.textContent?.trim()).toBe('£185.00 minimum');
+      expect(owed?.querySelector('.chip-bank')?.textContent).toContain('Bank');
+    });
+
+    it('fails only its own group when the debts cannot be read', async () => {
+      const fixture = await render({ accounts: [CHASE, SAVINGS] });
+      await answer(fixture, 'fail');
+
+      expect(section(fixture, 'What you owe')?.textContent).toContain(
+        "Couldn't load this part. Try again.",
+      );
+      expect(rows(fixture)).toHaveLength(2);
+    });
+
+    it('names the bank, says the gap, and checks each linked connection on Check now', async () => {
+      const fixture = await render({ accounts: [LINKED, SAVINGS] });
+      await answer(fixture, []);
+      const linked = section(fixture, 'Linked to your bank');
+
+      expect(linked?.textContent).toContain('Current account · SimpleFIN');
+      expect(linked?.textContent).toContain('Your bank says £1,030.00, which is £30.00 more.');
+      expect(linked?.textContent).not.toContain('Matches your bank');
+
+      buttonNamed(linked!, 'Check now').click();
+      await settle(fixture);
+      http()
+        .expectOne({ method: 'POST', url: '/api/bank-connections/c1/sync' })
+        .flush(connection());
+      await settle(fixture);
+      http()
+        .expectOne((req) => req.url === '/api/bank-connections')
+        .flush(connections());
+      await settle(fixture);
+      expect(text(fixture)).toContain('Checked with your bank.');
+    });
+
+    it('holds Check now with its reason, and offers a viewer no check at all', async () => {
+      const held = await render({ accounts: [LINKED] });
+      await answer(held, [], connections('sync-in-progress'));
+      const button = buttonNamed(section(held, 'Linked to your bank')!, 'Check now');
+      expect(button.disabled).toBe(true);
+      expect(text(held)).toContain(held.componentInstance['i18n'].t('bank.syncBlocked.inProgress'));
+
+      TestBed.resetTestingModule();
+      const viewer = await render({ accounts: [LINKED], role: 'VIEWER' });
+      await answer(viewer, []);
+      expect(() => buttonNamed(root(viewer), 'Check now')).toThrow();
+      expect(() => buttonNamed(root(viewer), 'Update the balance')).toThrow();
+    });
   });
 
   it('shows the balance the server computed, not the opening balance it was given', async () => {
@@ -256,29 +386,40 @@ describe('AccountsPage', () => {
     expect(text(fixture)).not.toContain('-£400.00');
   });
 
-  it('groups by currency and subtotals each group, and never totals across them', async () => {
+  it('shows the base currency as the server totals it, names the others and never adds them', async () => {
     const fixture = await render({ accounts: [CHASE, SAVINGS, BERLIN] });
-    const body = text(fixture);
+    http().expectOne('/api/net-worth').flush({
+      currency: 'GBP',
+      netWorth: '9000.0000',
+      assets: '8425.5000',
+      accounts: '574.5000',
+      debts: '0.0000',
+      assetsByKind: [],
+      notInTotal: [],
+      trend: [],
+      assetCount: 0,
+    });
+    await settle(fixture);
+    const card = root(fixture).querySelector<HTMLElement>('app-currency-card');
 
-    expect(body).toContain('British Pound (GBP)');
-    expect(body).toContain('Euro (EUR)');
-    expect(root(fixture).querySelectorAll('.group-subtotal')).toHaveLength(2);
-    expect(body).toContain('£574.50'); // -425.50 + 1000.00, exactly
-    expect(body).toContain('€250.50');
-    // The sum across currencies is 825.00 in no currency at all. It must appear nowhere, in
-    // either currency's symbol, and there must be no row claiming to be a household total.
-    expect(body).not.toContain('825');
-    expect(body.match(/Subtotal/g)).toHaveLength(2);
-    expect(body).not.toContain('Total');
+    expect(card?.textContent).toContain('Accounts in GBP');
+    expect(card?.textContent).toContain('£574.50');
+    expect(card?.textContent).toContain('Across 2 accounts.');
+    expect(card?.textContent).toContain(
+      "Berlin account is in another currency, so it's kept apart.",
+    );
+    expect(card?.textContent).toContain('£9,000.00');
+    // The sum across currencies is 825.00 in no currency at all, and appears nowhere.
+    expect(text(fixture)).not.toContain('825');
   });
 
-  it('shows no subtotal at all when there is only one currency to keep apart', async () => {
+  it('hides the currency card when the net worth cannot be read', async () => {
     const fixture = await render({ accounts: [CHASE, SAVINGS] });
+    http().expectOne('/api/net-worth').flush(null, { status: 404, statusText: 'Not Found' });
+    await settle(fixture);
 
-    // One currency means a subtotal would be a household total, which is an open question in the
-    // feature doc rather than something to invent here.
-    expect(text(fixture)).not.toContain('Subtotal');
-    expect(root(fixture).querySelectorAll('.group-subtotal')).toHaveLength(0);
+    expect(root(fixture).querySelector('app-currency-card')).toBeNull();
+    expect(rows(fixture)).toHaveLength(2);
   });
 
   it('keeps every digit of an amount a double would have rounded', async () => {
@@ -302,9 +443,10 @@ describe('AccountsPage', () => {
   it('greets a first run with one line and one thing to do', async () => {
     const fixture = await render({ accounts: [] });
 
-    expect(text(fixture)).toContain('An account is a place money sits');
+    expect(text(fixture)).toContain('No accounts yet');
+    expect(text(fixture)).toContain('Add one by hand, or link your bank to fill it in.');
     expect(root(fixture).querySelector('[role=alert]')).toBeNull();
-    expect(buttonNamed(root(fixture), 'Add your first account')).toBeTruthy();
+    expect(buttonNamed(root(fixture), 'Add an account')).toBeTruthy();
     // One primary action, not two.
     expect(root(fixture).querySelectorAll('.btn-primary')).toHaveLength(1);
   });
@@ -338,11 +480,16 @@ describe('AccountsPage', () => {
       expect(menus).toHaveLength(1);
       expect(menus[0].querySelector('summary')?.textContent).toContain('More actions');
       expect(menus[0].open).toBe(false);
-      // Nothing to press on the row itself but the menu's own button.
-      expect(Array.from(row.querySelectorAll('button')).every((b) => menus[0].contains(b))).toBe(
-        true,
-      );
     }
+    // Beside the menu, only the everyday action or two a kept-by-hand account has.
+    const pills = (row: HTMLElement) =>
+      Array.from(row.querySelectorAll('.row-actions > .btn')).map((pill) =>
+        pill.textContent?.replace(/\s+/g, ' ').trim(),
+      );
+    expect(pills(chase)).toEqual(['Pay this card Chase', 'Import a statement Chase']);
+    expect(pills(savings)).toEqual(['Update the balance Savings']);
+    expect(chase.querySelector('a[href="/accounts/a1/card?pay=a1"]')).toBeTruthy();
+    expect(chase.querySelector('a[href="/import?accountId=a1"]')).toBeTruthy();
     const labels = (row: HTMLElement) =>
       Array.from(row.querySelectorAll('.row-menu-item')).map((item) =>
         item.textContent?.replace(/\s+/g, ' ').trim(),
@@ -383,7 +530,7 @@ describe('AccountsPage', () => {
     const created: Account = { ...SAVINGS, id: 'new', name: 'Tin on the shelf', type: 'CASH' };
     service.create.mockReturnValue(of(created));
 
-    buttonNamed(root(fixture), 'Add your first account').click();
+    buttonNamed(root(fixture), 'Add an account').click();
     await settle(fixture);
     // The household's base currency is the default, never a conversion.
     expect(dialog(fixture).querySelector<HTMLSelectElement>('#account-currency')?.value).toBe(
@@ -414,7 +561,7 @@ describe('AccountsPage', () => {
     const fixture = await render({ accounts: [] });
     service.create.mockReturnValue(of(CHASE));
 
-    buttonNamed(root(fixture), 'Add your first account').click();
+    buttonNamed(root(fixture), 'Add an account').click();
     await settle(fixture);
     typeInto(dialog(fixture), '#account-name', 'Chase');
     // Typed before the type is chosen: the side follows the type until somebody picks one.
@@ -453,7 +600,7 @@ describe('AccountsPage', () => {
     const fixture = await render({ accounts: [] });
     service.create.mockReturnValue(of(SAVINGS));
 
-    buttonNamed(root(fixture), 'Add your first account').click();
+    buttonNamed(root(fixture), 'Add an account').click();
     await settle(fixture);
     typeInto(dialog(fixture), '#account-name', 'Current');
     expect(sideChosen(fixture)).toBe('Money in it');
@@ -634,7 +781,7 @@ describe('AccountsPage', () => {
     const fixture = await render({ accounts: [CHASE, SAVINGS] });
     service.archive.mockReturnValue(of({ ...CHASE, archived: true, version: 4 }));
 
-    buttonNamed(rows(fixture)[1], 'Archive').click();
+    buttonNamed(rows(fixture)[0], 'Archive').click();
     await settle(fixture);
     expect(dialog(fixture).textContent).toContain('Archive Chase?');
     expect(dialog(fixture).textContent).toContain('History is kept, but it leaves lists');
@@ -682,7 +829,7 @@ describe('AccountsPage', () => {
 
     expect(service.remove).toHaveBeenCalledWith('a1');
     expect(text(fixture)).toContain('That account has been deleted.');
-    expect(text(fixture)).toContain('An account is a place money sits');
+    expect(text(fixture)).toContain('No accounts yet');
   });
 
   it('does not offer to delete an account the server says has history', async () => {
@@ -766,7 +913,7 @@ describe('AccountsPage', () => {
   it('refuses to save a form the server would reject, and says which field', async () => {
     const fixture = await render({ accounts: [] });
 
-    buttonNamed(root(fixture), 'Add your first account').click();
+    buttonNamed(root(fixture), 'Add an account').click();
     await settle(fixture);
     typeInto(dialog(fixture), '#account-last-four', '12');
     typeInto(dialog(fixture), '#account-opening-balance', '1,00');

@@ -1,191 +1,185 @@
-@for (group of groups(); track group.currency) {
-  <div class="currency-group">
-    @if (showSubtotals()) {
-      <div class="group-head">
-        <h3 class="group-title">{{ group.currency | currencyName }} ({{ group.currency }})</h3>
-        <p class="group-subtotal">
-          <span class="small muted">{{ 'accounts.subtotal' | t }}</span>
-          @if (group.subtotal) {
-            <span class="amount">{{ group.subtotal | money: group.currency }}</span>
+<ul class="rows" [class.rows-archived]="mode() === 'archived'">
+  @for (account of accounts(); track account.id) {
+    <li class="row">
+      <div class="row-main">
+        <span class="row-title">
+          @if (isCard(account)) {
+            <a class="link" [routerLink]="['/accounts', account.id, 'card']">{{
+              title(account)
+            }}</a>
           } @else {
-            <span class="small">{{ 'accounts.subtotalUnavailable' | t }}</span>
+            {{ title(account) }}
           }
-        </p>
+        </span>
+        @let said = meta(account);
+        <span class="row-sub">{{ said.key | t: said.params }}</span>
       </div>
-    }
 
-    @for (section of sectionsOf(group); track section.type) {
-      @if (section.type !== null) {
-        <div class="type-head">
-          <p class="type-title" role="heading" [attr.aria-level]="showSubtotals() ? 4 : 3">
-            {{ typeGroupKey(section.type) | t }}
-          </p>
-          @if (section.accounts.length > 1 && group.types.length > 1) {
-            <p class="type-total">
-              <span class="small muted">{{ 'accounts.groupTotal' | t }}</span>
-              @if (section.total) {
-                <span class="amount">{{ section.total | money: group.currency }}</span>
-              } @else {
-                <span class="small">{{ 'accounts.subtotalUnavailable' | t }}</span>
-              }
+      <div class="row-figure">
+        <span class="amount">{{ account.balance | money: account.currency }}</span>
+        @if (mode() === 'linked') {
+          @if (syncedAt(account); as time) {
+            <span class="chip chip-bank">{{ time }}</span>
+          }
+        } @else if (mode() === 'hand') {
+          <span class="chip chip-hand">{{ 'accounts.hand.chip' | t }}</span>
+        }
+      </div>
+
+      @if (usage().get(account.id); as used) {
+        <div class="row-wide">
+          <app-credit-usage [usage]="used" [compact]="true" [name]="account.name" />
+        </div>
+      }
+
+      @if (mode() === 'linked' && account.bank; as bank) {
+        <div class="row-wide">
+          @if (matches(account)) {
+            <p class="matches small">
+              <span aria-hidden="true">✓</span> {{ 'accounts.linked.matches' | t }}
             </p>
           }
+          <app-bank-balance-note
+            [bank]="bank"
+            [accountId]="account.id"
+            [currency]="account.currency"
+            [name]="account.name"
+            [canWrite]="canWrite()"
+            [busy]="busyId() === account.id"
+            [checkShown]="syncedAt(account) !== null"
+            (correctRequested)="bankCorrectionRequested.emit(account)"
+          />
         </div>
-        @if (totalFor(group.currency, section.type); as total) {
-          <!-- The household's figure (#64): these cards' balances over their limits. -->
-          <p class="usage-total small">{{ 'creditUsage.total' | t: totalParams(total) }}</p>
-        }
       }
-      <ul class="rows" [class.rows-archived]="archived()">
-        @for (account of section.accounts; track account.id) {
-          <li class="row">
-            <div class="row-main">
-              <span class="row-title">
-                @if (isCard(account)) {
-                  <!-- A card has a page of its own: its unpaid items, limit and payments. -->
-                  <a class="link" [routerLink]="['/accounts', account.id, 'card']">
-                    @if (account.lastFour; as digits) {
-                      {{ 'accounts.nameWithDigits' | t: { name: account.name, digits: digits } }}
-                    } @else {
-                      {{ account.name }}
-                    }
-                  </a>
-                } @else if (account.lastFour; as digits) {
-                  {{ 'accounts.nameWithDigits' | t: { name: account.name, digits: digits } }}
-                } @else {
-                  {{ account.name }}
-                }
-              </span>
-              <span class="row-sub">
-                {{ typeKey(account.type) | t }}
-                @if (archived()) {
-                  · {{ 'accounts.archivedTag' | t }}
-                }
-              </span>
-              @if (usage().get(account.id); as used) {
-                <div class="row-usage">
-                  <app-credit-usage [usage]="used" [compact]="true" [name]="account.name" />
-                </div>
+
+      @if (canWrite()) {
+        <div class="row-wide row-actions">
+          @if (mode() === 'archived') {
+            <button
+              type="button"
+              class="btn btn-secondary btn-small"
+              [disabled]="busyId() === account.id"
+              (click)="unarchiveRequested.emit(account)"
+            >
+              {{ 'accounts.unarchive' | t }}
+              <span class="visually-hidden">{{ account.name }}</span>
+            </button>
+            @if (deletable(account)) {
+              <button
+                type="button"
+                class="btn btn-danger btn-small"
+                [disabled]="busyId() === account.id"
+                (click)="deleteRequested.emit(account)"
+              >
+                {{ 'accounts.delete' | t }}
+                <span class="visually-hidden">{{ account.name }}</span>
+              </button>
+            }
+          } @else {
+            @if (mode() === 'hand') {
+              @let actions = actionsOf(account.type);
+              @if (actions.pay) {
+                <!-- The card's page opens Pay a card at once and then drops ?pay from the address. -->
+                <a
+                  class="btn btn-secondary btn-small"
+                  [routerLink]="['/accounts', account.id, 'card']"
+                  [queryParams]="{ pay: account.id }"
+                >
+                  {{ 'accounts.hand.pay' | t }}
+                  <span class="visually-hidden">{{ account.name }}</span>
+                </a>
               }
-            </div>
-
-            <p class="row-balance">
-              <span class="amount">{{ account.balance | money: account.currency }}</span>
-            </p>
-
-            @if (canWrite()) {
-              @if (archived()) {
-                <div class="row-actions">
+              @if (actions.importStatement) {
+                <a
+                  class="btn btn-secondary btn-small"
+                  routerLink="/import"
+                  [queryParams]="{ accountId: account.id }"
+                >
+                  {{ 'accounts.hand.import' | t }}
+                  <span class="visually-hidden">{{ account.name }}</span>
+                </a>
+              }
+              @if (actions.updateBalance) {
+                <button
+                  type="button"
+                  class="btn btn-secondary btn-small"
+                  [disabled]="busyId() === account.id"
+                  (click)="correctBalanceRequested.emit(account)"
+                >
+                  {{ 'accounts.hand.update' | t }}
+                  <span class="visually-hidden">{{ account.name }}</span>
+                </button>
+              }
+            }
+            <details class="row-menu" #menu>
+              <summary class="btn btn-ghost btn-small">
+                {{ 'accounts.moreActions' | t }}
+                <span class="visually-hidden">{{ account.name }}</span>
+              </summary>
+              <ul class="row-menu-list">
+                @if (mode() !== 'hand' || !actionsOf(account.type).importStatement) {
+                  <li>
+                    <a
+                      class="row-menu-item"
+                      routerLink="/import"
+                      [queryParams]="{ accountId: account.id }"
+                    >
+                      {{ 'accounts.import' | t }}
+                      <span class="visually-hidden">{{ account.name }}</span>
+                    </a>
+                  </li>
+                }
+                <li>
                   <button
                     type="button"
-                    class="btn btn-secondary btn-small"
+                    class="row-menu-item"
                     [disabled]="busyId() === account.id"
-                    (click)="unarchiveRequested.emit(account)"
+                    (click)="choose(menu, editRequested, account)"
                   >
-                    {{ 'accounts.unarchive' | t }}
+                    {{ 'accounts.edit' | t }}
                     <span class="visually-hidden">{{ account.name }}</span>
                   </button>
-                  @if (deletable(account)) {
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    class="row-menu-item"
+                    [disabled]="busyId() === account.id"
+                    (click)="choose(menu, correctBalanceRequested, account)"
+                  >
+                    {{ 'accounts.correctBalance' | t }}
+                    <span class="visually-hidden">{{ account.name }}</span>
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    class="row-menu-item"
+                    [disabled]="busyId() === account.id"
+                    (click)="choose(menu, archiveRequested, account)"
+                  >
+                    {{ 'accounts.archive' | t }}
+                    <span class="visually-hidden">{{ account.name }}</span>
+                  </button>
+                </li>
+                @if (deletable(account)) {
+                  <li class="row-menu-danger">
                     <button
                       type="button"
-                      class="btn btn-danger btn-small"
+                      class="row-menu-item is-danger"
                       [disabled]="busyId() === account.id"
-                      (click)="deleteRequested.emit(account)"
+                      (click)="choose(menu, deleteRequested, account)"
                     >
                       {{ 'accounts.delete' | t }}
                       <span class="visually-hidden">{{ account.name }}</span>
                     </button>
-                  }
-                </div>
-              } @else {
-                <!-- One menu per account (0.8.0 simplicity pass): the row shows its figures, and
-                     the five things to do with it sit one tap away, as the nav's More does. A
-                     <details> because it needs no script and is announced without any. -->
-                <details class="row-menu" #menu>
-                  <summary class="btn btn-secondary btn-small">
-                    {{ 'accounts.moreActions' | t }}
-                    <span class="visually-hidden">{{ account.name }}</span>
-                  </summary>
-                  <ul class="row-menu-list">
-                    <li>
-                      <!-- Preselects this account on the import page. -->
-                      <a
-                        class="row-menu-item"
-                        routerLink="/import"
-                        [queryParams]="{ accountId: account.id }"
-                      >
-                        {{ 'accounts.import' | t }}
-                        <span class="visually-hidden">{{ account.name }}</span>
-                      </a>
-                    </li>
-                    <li>
-                      <button
-                        type="button"
-                        class="row-menu-item"
-                        [disabled]="busyId() === account.id"
-                        (click)="choose(menu, editRequested, account)"
-                      >
-                        {{ 'accounts.edit' | t }}
-                        <span class="visually-hidden">{{ account.name }}</span>
-                      </button>
-                    </li>
-                    <li>
-                      <button
-                        type="button"
-                        class="row-menu-item"
-                        [disabled]="busyId() === account.id"
-                        (click)="choose(menu, correctBalanceRequested, account)"
-                      >
-                        {{ 'accounts.correctBalance' | t }}
-                        <span class="visually-hidden">{{ account.name }}</span>
-                      </button>
-                    </li>
-                    <li>
-                      <button
-                        type="button"
-                        class="row-menu-item"
-                        [disabled]="busyId() === account.id"
-                        (click)="choose(menu, archiveRequested, account)"
-                      >
-                        {{ 'accounts.archive' | t }}
-                        <span class="visually-hidden">{{ account.name }}</span>
-                      </button>
-                    </li>
-                    @if (deletable(account)) {
-                      <li class="row-menu-danger">
-                        <button
-                          type="button"
-                          class="row-menu-item is-danger"
-                          [disabled]="busyId() === account.id"
-                          (click)="choose(menu, deleteRequested, account)"
-                        >
-                          {{ 'accounts.delete' | t }}
-                          <span class="visually-hidden">{{ account.name }}</span>
-                        </button>
-                      </li>
-                    }
-                  </ul>
-                </details>
-              }
-            }
-
-            @if (account.bank; as bank) {
-              <app-bank-balance-note
-                class="row-bank"
-                [bank]="bank"
-                [accountId]="account.id"
-                [currency]="account.currency"
-                [name]="account.name"
-                [canWrite]="canWrite() && !archived()"
-                [busy]="busyId() === account.id"
-                (correctRequested)="bankCorrectionRequested.emit(account)"
-              />
-            } @else if (bankInUse() && !archived()) {
-              <p class="row-bank small muted" data-testid="by-hand">{{ 'bank.byHand' | t }}</p>
-            }
-          </li>
-        }
-      </ul>
-    }
-  </div>
-}
+                  </li>
+                }
+              </ul>
+            </details>
+          }
+        </div>
+      }
+    </li>
+  }
+</ul>

@@ -659,14 +659,14 @@ describe('bank balance note', () => {
 
   it('says both figures on one line, and offers the correction under the reasons', async () => {
     const { fixture, http, root } = render(differing);
-    expect(text(root)).toContain('Bank says $100.00 · Budget Owl says $90.00');
+    expect(text(root)).toContain('Your bank says $100.00, which is $10.00 more.');
     expect(text(root)).not.toContain('Bank balance');
     // Not one more button on the row: it sits in the opened list (0.8.0).
     const region = root.querySelector<HTMLElement>('.gap');
     expect(region?.hidden).toBe(true);
     expect(correct(root)).toBeUndefined();
 
-    buttonNamed(root, 'Bank says $100.00 · Budget Owl says $90.00').click();
+    buttonNamed(root, 'Your bank says $100.00, which is $10.00 more.').click();
     await settle(fixture);
     http.expectOne('/api/accounts/a1/bank-gap').flush(GAP);
     await settle(fixture);
@@ -682,7 +682,7 @@ describe('bank balance note', () => {
 
   it('lists what the bank has not matched yet when the line is opened', async () => {
     const { fixture, http, root } = render(differing, false);
-    const line = buttonNamed(root, 'Bank says $100.00 · Budget Owl says $90.00');
+    const line = buttonNamed(root, 'Your bank says $100.00, which is $10.00 more.');
     expect(line.getAttribute('aria-expanded')).toBe('false');
 
     line.click();
@@ -691,7 +691,7 @@ describe('bank balance note', () => {
     await settle(fixture);
 
     expect(line.getAttribute('aria-expanded')).toBe('true');
-    expect(text(root)).toContain('Not at the bank yet');
+    expect(text(root)).toContain("1 charge you have isn't at the bank yet.");
     expect(text(root)).toContain('Diner');
     expect(text(root)).toContain('-$10.00');
     expect(text(root)).toContain("That's the whole difference.");
@@ -703,7 +703,7 @@ describe('bank balance note', () => {
 
   it('says what the entries do not explain, and what came after the bank date', async () => {
     const { fixture, http, root } = render(differing);
-    buttonNamed(root, 'Bank says $100.00 · Budget Owl says $90.00').click();
+    buttonNamed(root, 'Your bank says $100.00, which is $10.00 more.').click();
     await settle(fixture);
     http.expectOne('/api/accounts/a1/bank-gap').flush({
       ...GAP,
@@ -727,7 +727,7 @@ describe('bank balance note', () => {
       difference: '0.0000',
       lastSyncedAt: '2026-08-20T06:00:00Z',
     }).root;
-    expect(text(agree)).not.toContain('Bank says');
+    expect(text(agree)).not.toContain('Your bank says');
     // They agree: when the bank was last reached says all there is to say (0.8.0, #174).
     expect(text(agree)).not.toContain('Bank balance');
     expect(text(agree)).toContain('Checked with your bank on Aug 20, 2026');
@@ -737,7 +737,7 @@ describe('bank balance note', () => {
     const older = render({ balance: LINK.bankBalance, asOfDate: '2026-08-20' }).root;
     expect(text(older)).toContain('Bank balance');
     TestBed.resetTestingModule();
-    expect(text(render({ openQuestions: 0 }).root)).not.toContain('Bank says');
+    expect(text(render({ openQuestions: 0 }).root)).not.toContain('Your bank says');
   });
 
   it('says the day of the bank balance apart from when the bank was last reached (#174)', () => {

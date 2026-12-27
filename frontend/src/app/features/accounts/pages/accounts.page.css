@@ -1,2 +1,86 @@
-/* Tokens only (non-negotiable #10). The same section header the household screen uses, so the
-   two screens read as one app rather than two. */
+/* Tokens only (non-negotiable #10). */
+
+.page-head {
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+/* Desktop: the groups on the left, about 2 : 1 with the currency card and the owl note. */
+.layout {
+  display: grid;
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.groups,
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-inline-size: 0;
+}
+
+@media (min-width: 64rem) {
+  .layout {
+    grid-template-columns: 2fr 1fr;
+  }
+}
+
+/* Phone and tablet: the currency card first, and no owl note. */
+@media (max-width: 63.99rem) {
+  .side {
+    order: -1;
+  }
+  .owl-note {
+    display: none;
+  }
+}
+
+.group-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  margin-block-end: var(--space-2);
+}
+
+.group-lede {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-small);
+  color: var(--ink-2);
+}
+
+.owl-note {
+  background: var(--accent-soft);
+  box-shadow: none;
+}
+
+.owl-note p {
+  margin: 0;
+}
+
+.owl-title {
+  font-family: var(--font-display);
+  font-size: var(--text-heading);
+  font-weight: var(--weight-display);
+  color: var(--accent-ink);
+  margin-block-end: var(--space-1) !important;
+}
+
+.shape {
+  min-block-size: 9rem;
+  background: var(--surface-sunk);
+  box-shadow: none;
+}
+
+.archived {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  align-items: flex-start;
+}
+
+.archived > div {
+  align-self: stretch;
+}

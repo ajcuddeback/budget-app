@@ -13,7 +13,7 @@ import { firstValueFrom } from 'rxjs';
 import { DateOnlyPipe, MoneyPipe } from '../../../core/i18n/format.pipes';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
-import { compareAmounts } from '../../../core/money';
+import { compareAmounts, magnitude } from '../../../core/money';
 import type { AccountBank } from '../../accounts/data/account.models';
 import { bankLines } from '../data/bank-check';
 import { BankGap, BankGapGroup } from '../data/bank.models';
@@ -23,7 +23,7 @@ let nextId = 0;
 
 /**
  * What the bank says about a linked account (rules 32 and 32b). When it differs from Budget Owl,
- * one line says both figures: "Bank says … · Budget Owl says …". Opening it lists what was entered
+ * one line says both: "Your bank says …, which is … more.". Opening it lists what was entered
  * that no bank line matches yet, each a link to the row in Transactions, where its usual actions
  * are, and under them *Use the bank's balance*. Then, a line each, the day of the bank's balance and
  * when Budget Owl last reached the bank, or that it cannot now (#174). Every
@@ -46,11 +46,11 @@ let nextId = 0;
           >
             <span>
               {{
-                'bank.gap.line'
+                gapKey()
                   | t
                     : {
                         bank: (bank().balance | money: currency()),
-                        ours: (bank().ledgerBalance | money: currency()),
+                        difference: (gapSize() | money: currency()),
                       }
               }}
             </span>
@@ -64,7 +64,14 @@ let nextId = 0;
             <ng-container [ngTemplateOutlet]="useBank" />
           } @else if (gap(); as found) {
             @if (found.notAtBank.count > 0) {
-              <p class="small muted">{{ 'bank.gap.notAtBank' | t }}</p>
+              <p class="small muted">
+                {{
+                  (found.notAtBank.count === 1
+                    ? 'bank.gap.notAtBankOne'
+                    : 'bank.gap.notAtBankCount'
+                  ) | t: { count: found.notAtBank.count }
+                }}
+              </p>
               <ul class="entries">
                 @for (entry of found.notAtBank.entries; track entry.transactionId) {
                   <li>
@@ -229,6 +236,8 @@ export class BankBalanceNoteComponent {
   readonly name = input.required<string>();
   readonly canWrite = input(false);
   readonly busy = input(false);
+  /** The row already shows when the bank was last checked: only a failing check is said again. */
+  readonly checkShown = input(false);
 
   readonly correctRequested = output<void>();
 
@@ -247,12 +256,15 @@ export class BankBalanceNoteComponent {
     const bank = this.bank();
     const figureDay =
       bank.balance !== undefined && this.comparable() ? (bank.asOfDate ?? null) : null;
-    return bankLines(
+    const lines = bankLines(
       figureDay,
       { checkedAt: bank.lastSyncedAt ?? null, failing: bank.checkFailing ?? false },
       { date: (iso) => this.i18n.formatDate(iso), time: (iso) => this.i18n.formatTime(iso) },
       new Date(),
     );
+    return this.checkShown()
+      ? lines.filter((line) => !/^bank\.check\.(today|on|never)$/.test(line.key))
+      : lines;
   });
   /** Budget Owl's figure came with the bank's, so the two can be compared at all. */
   protected readonly comparable = computed(() => {
@@ -268,6 +280,14 @@ export class BankBalanceNoteComponent {
       compareAmounts(difference, '0') !== 0
     );
   });
+
+  /** Bank minus Budget Owl: more when the bank holds more. */
+  protected readonly gapKey = computed(() =>
+    compareAmounts(this.bank().difference ?? '0', '0') === 1
+      ? 'bank.gap.saysMore'
+      : 'bank.gap.saysLess',
+  );
+  protected readonly gapSize = computed(() => magnitude(this.bank().difference ?? '0'));
 
   /** Opens the reasons, reading them each time so they are never older than the line. */
   protected async toggle(): Promise<void> {
