@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.budgetowl.api.ApiClient;
 import com.budgetowl.api.ApiResponse;
 import com.budgetowl.api.CoversMoneyWrites;
+import com.budgetowl.api.NeedsYouCounts;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -64,6 +65,8 @@ class CardExtraBankIT extends BankTestBase {
 
         JsonNode asks = cardExtras(owner);
         assertThat(asks).as("the bank paired it, so Needs you asks").hasSize(1);
+        assertThat(NeedsYouCounts.assertSummaryMatchesReads(owner).get("cardExtraAsks").asLong())
+                .isEqualTo(1);
         JsonNode ask = asks.get(0);
         assertThat(ask.get("countExtra").get("amount").asString())
                 .as("the payment less the month's minimum")
