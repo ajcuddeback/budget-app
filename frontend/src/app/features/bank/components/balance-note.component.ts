@@ -10,10 +10,12 @@ import {
 import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
-import { DateOnlyPipe, DateTimePipe, MoneyPipe } from '../../../core/i18n/format.pipes';
+import { DateOnlyPipe, MoneyPipe } from '../../../core/i18n/format.pipes';
+import { I18nService } from '../../../core/i18n/i18n.service';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { compareAmounts } from '../../../core/money';
 import type { AccountBank } from '../../accounts/data/account.models';
+import { bankLines } from '../data/bank-check';
 import { BankGap, BankGapGroup } from '../data/bank.models';
 import { BankService } from '../data/bank.service';
 
@@ -23,12 +25,13 @@ let nextId = 0;
  * What the bank says about a linked account (rules 32 and 32b). When it differs from Budget Owl,
  * one line says both figures: "Bank says … · Budget Owl says …". Opening it lists what was entered
  * that no bank line matches yet, each a link to the row in Transactions, where its usual actions
- * are, and under them *Use the bank's balance*. When the two agree only "Synced …" shows. Every
+ * are, and under them *Use the bank's balance*. Then, a line each, the day of the bank's balance and
+ * when Budget Owl last reached the bank, or that it cannot now (#174). Every
  * figure is the server's. Nothing is ever corrected on its own: the button opens Correct balance.
  */
 @Component({
   selector: 'app-bank-balance-note',
-  imports: [NgTemplateOutlet, RouterLink, TranslatePipe, MoneyPipe, DateOnlyPipe, DateTimePipe],
+  imports: [NgTemplateOutlet, RouterLink, TranslatePipe, MoneyPipe, DateOnlyPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="bank-note">
@@ -120,7 +123,7 @@ let nextId = 0;
         </div>
       } @else if (bank().balance !== undefined && !comparable()) {
         <!-- Only when Budget Owl's figure is not there to compare (a server a release behind):
-             when the two agree, "Synced …" says all there is to say. -->
+             when the two agree, the lines below say all there is to say. -->
         <p class="small">
           {{
             'bank.note.balance'
@@ -128,13 +131,11 @@ let nextId = 0;
           }}
         </p>
       }
-      <p class="small muted">
-        @if (bank().lastSyncedAt; as at) {
-          {{ 'bank.note.synced' | t: { when: (at | dateTime) } }}
-        } @else {
-          {{ 'bank.note.neverSynced' | t }}
-        }
-      </p>
+      @for (line of checkLines(); track line.key) {
+        <p class="small" [class.muted]="!line.key.startsWith('bank.check.failing')">
+          {{ line.key | t: line.params }}
+        </p>
+      }
       @if (bank().openQuestions > 0) {
         <p class="small">
           <a class="link" routerLink="/bank-connections/questions">
@@ -220,6 +221,7 @@ let nextId = 0;
 })
 export class BankBalanceNoteComponent {
   private readonly service = inject(BankService);
+  private readonly i18n = inject(I18nService);
 
   readonly bank = input.required<AccountBank>();
   readonly accountId = input.required<string>();
@@ -236,6 +238,22 @@ export class BankBalanceNoteComponent {
   protected readonly regionId = `bank-gap-${nextId++}`;
 
   protected readonly asOfDay = computed(() => this.bank().asOfDate ?? this.bank().asOf);
+
+  /**
+   * The day of the bank's balance and, apart, when Budget Owl last reached the bank (#174). The
+   * day is left to the older line that already says it when the two figures cannot be compared.
+   */
+  protected readonly checkLines = computed(() => {
+    const bank = this.bank();
+    const figureDay =
+      bank.balance !== undefined && this.comparable() ? (bank.asOfDate ?? null) : null;
+    return bankLines(
+      figureDay,
+      { checkedAt: bank.lastSyncedAt ?? null, failing: bank.checkFailing ?? false },
+      { date: (iso) => this.i18n.formatDate(iso), time: (iso) => this.i18n.formatTime(iso) },
+      new Date(),
+    );
+  });
   /** Budget Owl's figure came with the bank's, so the two can be compared at all. */
   protected readonly comparable = computed(() => {
     const { ledgerBalance, difference } = this.bank();

@@ -246,12 +246,39 @@
                     <span class="tag tag-neutral">{{ 'card.lumpSum' | t }}</span>
                   </span>
                 }
+                @if (payment.plannedExtra; as counted) {
+                  <!-- What it counts toward a planned extra (#172): a planning figure. -->
+                  <span class="row-sub">
+                    {{
+                      'card.countsExtra'
+                        | t
+                          : {
+                              part: counted.part | money: payment.currency,
+                              month: counted.month | period,
+                            }
+                    }}
+                  </span>
+                  <span class="row-sub muted">{{ 'card.countsExtraHint' | t }}</span>
+                }
               </div>
               <p class="row-balance">
                 <span class="amount">{{ payment.amount | money: payment.currency }}</span>
               </p>
               @if (canWrite()) {
                 <div class="row-actions">
+                  @if (payment.plannedExtra) {
+                    <button
+                      type="button"
+                      class="btn btn-secondary btn-small"
+                      [disabled]="dialogBusy()"
+                      [attr.aria-label]="
+                        'card.stopCountingFor' | t: { date: (payment.date | dateOnly) }
+                      "
+                      (click)="stopCounting(payment)"
+                    >
+                      {{ 'card.stopCounting' | t }}
+                    </button>
+                  }
                   <button
                     type="button"
                     class="btn btn-secondary btn-small"

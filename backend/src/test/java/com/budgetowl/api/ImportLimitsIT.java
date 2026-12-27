@@ -52,6 +52,7 @@ class ImportLimitsIT extends ImportApiTestBase {
         Household household = seedHousehold();
         UUID account = createAccount(household.owner(), "Current", null);
         byte[] body = oversizedBody(account);
+        captured.list = new java.util.concurrent.CopyOnWriteArrayList<>();
         captured.start();
         root.addAppender(captured);
 

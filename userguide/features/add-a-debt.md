@@ -67,8 +67,9 @@ bank connection.
 8. Fill in **What it started at**, **Held at** and **Currency**, or leave them.
 
    All three are optional. **What it started at** is only used to show how far you've come; left
-   blank, no progress figure appears rather than a misleading 0%. **Held at** links the debt to one
-   of your accounts; **Not tracked here** is the ordinary answer.
+   blank, no progress figure appears rather than a misleading 0%. **Held at** is only for a debt
+   on a credit card, so it lists your cards; leave a loan or a mortgage on **Not tracked here**,
+   which is the ordinary answer.
 
 9. Choose **The bill that pays its minimum**.
 

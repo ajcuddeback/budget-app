@@ -86,6 +86,8 @@ Every request that records, moves or removes money (ADR-0045 owners):
 | `POST /api/debts/{id}/payments` | a debt payment and its spending (#88) |
 | `POST /api/accounts/{id}/card-payments` | one card payment, a transfer (#66) |
 | `POST /api/card-payments` | a lump sum over several cards |
+| `POST /api/bill-matches/claims/{occurrenceId}/no` | Needs you's "Was your payment on the 3rd the 19th's?" answered No: the bank's payment logged on the debt (#176) |
+| `POST /api/card-payments/from-row/{transactionId}` | Needs you's "Was this a payment to {card}?" answered Yes: Pay a card with the bank's row (#176, G11) |
 | `POST /api/accounts/{id}/card-charges` | interest or a fee on a card |
 | `POST /api/accounts/{id}/cash-back` | cash back on a card: a statement credit or a deposit (#148) |
 | `POST /api/assets` | a holding created with what was paid (#103) |

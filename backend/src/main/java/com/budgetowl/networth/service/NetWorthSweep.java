@@ -84,6 +84,8 @@ public final class NetWorthSweep {
      * @param settledOn the day it was paid off, or null
      * @param held unsettled, unarchived, in the base currency and not carried by an open account
      * @param balanceOn what it owed on a day, from an anchor; unused for a card
+     * @param readsFromItsAccount its balance is read from {@code accountId}, which carries it in
+     *     net worth whatever that account's type says now (#176 review, L5)
      */
     public record DebtSeries(
             UUID id,
@@ -95,7 +97,35 @@ public final class NetWorthSweep {
             LocalDate firstKnown,
             LocalDate settledOn,
             boolean held,
-            Function<LocalDate, Money> balanceOn) {}
+            Function<LocalDate, Money> balanceOn,
+            boolean readsFromItsAccount) {
+
+        /** A debt whose balance is its own, from its anchors. */
+        public DebtSeries(
+                UUID id,
+                String name,
+                DebtType type,
+                Currency currency,
+                UUID accountId,
+                UUID cardId,
+                LocalDate firstKnown,
+                LocalDate settledOn,
+                boolean held,
+                Function<LocalDate, Money> balanceOn) {
+            this(
+                    id,
+                    name,
+                    type,
+                    currency,
+                    accountId,
+                    cardId,
+                    firstKnown,
+                    settledOn,
+                    held,
+                    balanceOn,
+                    false);
+        }
+    }
 
     /**
      * @param firstKnown its first value (a metal: its first price on or after it was added), or
@@ -305,7 +335,8 @@ public final class NetWorthSweep {
                             debt.type(),
                             debt.accountId(),
                             paidOff,
-                            balance));
+                            balance,
+                            debt.readsFromItsAccount()));
         }
         return NetWorthRules.count(inputs.base(), assets, accounts, debts);
     }

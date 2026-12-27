@@ -166,3 +166,8 @@
   color: var(--color-accent-text-hover);
   background: color-mix(in srgb, var(--color-accent) 14%, transparent);
 }
+
+/* An account no bank keeps says so, quietly, on the same line a linked one uses (#174). */
+p.row-bank {
+  margin: 0;
+}

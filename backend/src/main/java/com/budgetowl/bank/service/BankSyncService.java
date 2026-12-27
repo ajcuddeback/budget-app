@@ -6,8 +6,10 @@ import com.budgetowl.bank.domain.ProviderAccounts;
 import com.budgetowl.bank.domain.ProviderUnavailableException;
 import com.budgetowl.bank.domain.SyncTrigger;
 import com.budgetowl.bankpair.service.BankPairService;
+import com.budgetowl.billmatch.service.BillAutoMark;
 import com.budgetowl.common.DomainException;
 import com.budgetowl.household.service.MembershipService;
+import java.util.List;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -33,6 +35,7 @@ public class BankSyncService {
     private final ProviderCallBudget budget;
     private final TransactionTemplate transaction;
     private final BankPairService pairs;
+    private final BillAutoMark billMarks;
 
     public BankSyncService(
             MembershipService memberships,
@@ -43,7 +46,9 @@ public class BankSyncService {
             BankDataProvider provider,
             ProviderCallBudget budget,
             PlatformTransactionManager transactions,
-            BankPairService pairs) {
+            BankPairService pairs,
+            BillAutoMark billMarks) {
+        this.billMarks = billMarks;
         this.memberships = memberships;
         this.lease = lease;
         this.writer = writer;
@@ -119,9 +124,13 @@ public class BankSyncService {
         boolean finished = false;
         try {
             ProviderAccounts answer = provider.fetchAccounts(plan.credential(), plan.window());
-            writer.write(plan, answer);
+            List<UUID> written = writer.write(plan, answer);
             finished = true;
+            // The declared order after a sync (#176, G4): pair transfers and card payments first,
+            // then let the bill matcher decide what is left, so it never claims a card payment's
+            // bank side before the card's own row is found.
             matchAfter(householdId, connectionId, actorId);
+            billMarks.afterPairing(householdId, written);
             return null;
         } catch (ProviderException failure) {
             ProviderFailures.warn(ProviderFailures.Call.SYNC, provider.id(), connectionId, failure);

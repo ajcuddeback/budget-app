@@ -42,6 +42,9 @@ import tools.jackson.databind.json.JsonMapper;
  * decoder is a recording stand-in: nothing here reaches the internet.
  */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
+@CoversMoneyWrites(
+        value = {"AssetService#create", "AssetService#update"},
+        writers = {com.budgetowl.asset.service.AssetService.class})
 class VehicleIT extends ApiTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
@@ -988,6 +991,7 @@ class VehicleIT extends ApiTestBase {
         long version = household.owner().get("/api/admin/settings").numberField("version");
         ListAppender<ILoggingEvent> audit = new ListAppender<>();
         Logger adminLog = (Logger) LoggerFactory.getLogger(AdminService.class);
+        audit.list = new java.util.concurrent.CopyOnWriteArrayList<>();
         audit.start();
         adminLog.addAppender(audit);
         try {

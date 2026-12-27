@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.budgetowl.api.ApiClient;
 import com.budgetowl.api.ApiResponse;
 import com.budgetowl.api.BankPairRoutes;
+import com.budgetowl.api.CoversMoneyWrites;
 import com.budgetowl.bankpair.service.BankPairService;
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -22,6 +23,14 @@ import tools.jackson.databind.json.JsonMapper;
  * Card payments and transfers matched between bank-linked accounts after a sync (ADR-0082,
  * bank-connections.md rule 28c): over real HTTP, with the fake bank.
  */
+@CoversMoneyWrites(
+        value = {
+            "BankPairService#afterSync",
+            "BankPairService#answer",
+            "BankPairService#pairAutomatically",
+            "BankPairService#undo"
+        },
+        writers = {com.budgetowl.bankpair.service.BankPairService.class})
 class BankPairIT extends BankTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
@@ -498,6 +507,65 @@ class BankPairIT extends BankTestBase {
         assertThat(accountBalance(linked.home().owner(), linked.checking()))
                 .isEqualByComparingTo("-100.00");
         assertThat(groupOf(rowIn(linked.card(), "p1"))).isNull();
+    }
+
+    /**
+     * #176, G4: a card's bill named on the bank statement never claims the bank side of the card's
+     * payment. The sync pairs first, then the bill matcher decides what is left, and the card
+     * payment marks the card's bill itself.
+     */
+    @Test
+    void aCardsBillWithAStatementNameNeverClaimsTheBankSideOfTheCardsPayment() {
+        Linked linked = linked();
+        ApiClient owner = linked.home().owner();
+        ApiResponse bill =
+                owner.post(
+                        "/api/bills",
+                        """
+                        {"name":"Amex autopay","expectedAmount":"200.00",
+                         "schedule":{"kind":"MONTHLY","dayOfMonth":%d}}
+                        """
+                                .formatted(java.time.LocalDate.parse(day(2)).getDayOfMonth()));
+        assertThat(bill.status()).as(bill.body()).isEqualTo(201);
+        UUID billId = UUID.fromString(bill.stringField("id"));
+        ok(
+                owner.put(
+                        "/api/bills/" + billId + "/statement-names",
+                        "{\"names\":[{\"matchText\":\"AMEX EPAYMENT\"}]}"));
+        ApiResponse made =
+                owner.post(
+                        "/api/debts",
+                        """
+                        {"name":"Amex","kind":"CREDIT_CARD","balance":"1000.00","balanceDate":"%s",
+                         "apr":"20.000","minimumPayment":"25.00","accountId":"%s","billId":"%s"}
+                        """
+                                .formatted(day(20), linked.card(), billId));
+        assertThat(made.status()).as(made.body()).isEqualTo(201);
+        bank("c1", "Card").row("s1", daysAgo(10), "-200.00", "GROCER");
+        sync(linked);
+
+        // Both sides arrive in one sync: the bank's, named like the bill, and the card's.
+        bank("c1", "Card").row("p1", daysAgo(2), "200.00", "PAYMENT THANK YOU");
+        bank("b1", "Everyday").row("o1", daysAgo(1), "-200.00", "AMEX EPAYMENT");
+        sync(linked);
+
+        UUID outflow = rowIn(linked.checking(), "o1");
+        assertThat(groupOf(outflow)).as("paired, not claimed by the bill").isNotNull();
+        assertThat(unpaidItems(owner, linked.card())).as("the card is paid").isZero();
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT count(*) FROM bill_match_outcomes WHERE transaction_id = ?",
+                                Long.class,
+                                outflow))
+                .as("the bill matcher never decided the bank side")
+                .isZero();
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT status FROM bill_occurrences WHERE bill_id = ?",
+                                String.class,
+                                billId))
+                .as("the card payment marked the card's bill")
+                .isEqualTo("PAID");
     }
 
     /** A debt tracked by hand and held at the card: a card payment logs a payment against it. */

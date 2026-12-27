@@ -26,6 +26,57 @@ public interface BillOccurrenceRepository extends Repository<BillOccurrence, UUI
     void delete(BillOccurrence occurrence);
 
     /**
+     * The dates an automatic mark, or Needs you's Mark paid (the review of 993b8a2f, N3), paid with
+     * a row while holding the debt's pay-down back for a payment logged by hand (V95, #176), with
+     * no debt payment answering them: what Needs you asks about, with no period (the review of
+     * 84ae9df9, M3), and what deleting that hand payment records. {@code billId} null for every
+     * bill. Newest first.
+     */
+    @Query(
+            """
+            select o from BillOccurrence o
+            where o.householdId = :householdId
+              and (:billId is null or o.billId = :billId)
+              and o.debtPaymentHeld = true
+              and o.status = com.budgetowl.bill.domain.OccurrenceStatus.PAID
+              and o.statusSource in (com.budgetowl.bill.domain.StatusSource.AUTO_MATCHED,
+                                     com.budgetowl.bill.domain.StatusSource.MANUAL)
+              and o.transactionId is not null
+              and not exists (
+                  select 1 from DebtPayment p
+                  where p.householdId = o.householdId and p.billOccurrenceId = o.id)
+            order by o.dueDate desc, o.id asc
+            """)
+    List<BillOccurrence> findDebtPaymentHeld(
+            @Param("householdId") UUID householdId, @Param("billId") UUID billId);
+
+    /**
+     * {@link #findDebtPaymentHeld} for one bill, as values: what the database holds now, never an
+     * occurrence this transaction already read. An entity query would hand back the instance in the
+     * persistence context with the state it was first read in, so a mark committed since (its row
+     * and its hold) would be invisible to the check made under the debt's lock (the security review
+     * of de30c0e5, N4).
+     */
+    @Query(
+            """
+            select new com.budgetowl.bill.persistence.HeldBillDate(o.dueDate, o.transactionId)
+            from BillOccurrence o
+            where o.householdId = :householdId
+              and o.billId = :billId
+              and o.debtPaymentHeld = true
+              and o.status = com.budgetowl.bill.domain.OccurrenceStatus.PAID
+              and o.statusSource in (com.budgetowl.bill.domain.StatusSource.AUTO_MATCHED,
+                                     com.budgetowl.bill.domain.StatusSource.MANUAL)
+              and o.transactionId is not null
+              and not exists (
+                  select 1 from DebtPayment p
+                  where p.householdId = o.householdId and p.billOccurrenceId = o.id)
+            order by o.dueDate desc
+            """)
+    List<HeldBillDate> findDebtPaymentHeldRows(
+            @Param("householdId") UUID householdId, @Param("billId") UUID billId);
+
+    /**
      * Everything recorded for one month, for every bill at once.
      *
      * <p>Batched deliberately: the Bills &amp; Income page asks about a whole month, and one query

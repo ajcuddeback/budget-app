@@ -984,6 +984,78 @@ describe('DebtDetailPage', () => {
     expect(root.querySelector('dialog [role="alert"]')).not.toBeNull();
   });
 
+  it('says a debt no bank keeps is kept by you, with Log a payment beside it (#174)', async () => {
+    const fixture = await render();
+    const line = (fixture.nativeElement as HTMLElement).querySelector(
+      '[data-testid="debt-by-hand"]',
+    );
+
+    expect(line?.textContent).toContain('Kept by you, not your bank.');
+    expect(line?.querySelector('button')?.textContent).toContain('Log a payment');
+  });
+
+  it('shows a viewer a debt kept by hand, with no Log a payment beside it (#174)', async () => {
+    const fixture = await render({ role: 'VIEWER' });
+    const line = (fixture.nativeElement as HTMLElement).querySelector(
+      '[data-testid="debt-by-hand"]',
+    );
+
+    expect(line?.textContent).toContain('Kept by you, not your bank.');
+    expect(line?.querySelector('button')).toBeNull();
+  });
+
+  it('says an estimate is one and what keeps it current, and a viewer gets no action', async () => {
+    const estimated: Debt = { ...VISA, balanceSource: 'ESTIMATED', estimatedMonths: 3 };
+    const fixture = await render({ detail: detailOf(estimated), role: 'VIEWER' });
+    const line = (fixture.nativeElement as HTMLElement).querySelector(
+      '[data-testid="debt-by-hand"]',
+    );
+
+    expect(line?.textContent).toContain('An estimate, kept by you.');
+    expect(line?.querySelector('button')).toBeNull();
+  });
+
+  it('says nothing kept by hand for a debt its bank keeps', async () => {
+    const linked: Debt = { ...VISA, balanceSource: 'LINKED_STATEMENT' };
+    const fixture = await render({ detail: detailOf(linked) });
+
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector('[data-testid="debt-by-hand"]'),
+    ).toBeNull();
+    expect(text(fixture)).toContain('Updated from your bank on');
+  });
+
+  it("says a bank-kept loan's figure day and the last check apart, a line each (#174)", async () => {
+    const linked: Debt = {
+      ...VISA,
+      balanceSource: 'LINKED_STATEMENT',
+      balanceAsOf: '2026-08-20',
+      // A day that is neither the figure's nor today, so the check names its date.
+      bankCheck: { checkedAt: '2026-08-22T15:12:00Z', failing: false },
+    };
+    const fixture = await render({ detail: detailOf(linked) });
+    const lines = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('[data-testid="debt-bank-check"]'),
+    ).map((line) => line.textContent?.trim());
+
+    expect(lines).toHaveLength(2);
+    expect(lines[0]).toContain("Your bank's latest figure is from");
+    expect(lines[1]).toContain('Checked with your bank on');
+    expect(text(fixture)).not.toContain('Updated from your bank on');
+  });
+
+  it("says plainly when a bank-kept loan's bank can't be reached (#174)", async () => {
+    const linked: Debt = {
+      ...VISA,
+      balanceSource: 'LINKED_STATEMENT',
+      bankCheck: { checkedAt: '2026-08-22T15:12:00Z', failing: true },
+    };
+    const fixture = await render({ detail: detailOf(linked) });
+
+    expect(text(fixture)).toContain("Couldn't reach your bank since");
+    expect(text(fixture)).not.toContain('Checked with your bank');
+  });
+
   it('offers to confirm an estimate, saying what it assumed', async () => {
     const estimated: Debt = {
       ...VISA,
@@ -2043,13 +2115,22 @@ describe('DebtDetailPage', () => {
       );
     });
 
-    it('offers Pay extra to nobody who cannot pay, a viewer or a debt read from a card', async () => {
+    it('offers Pay extra to nobody who cannot pay', async () => {
       const viewer = await render({ role: 'VIEWER', query: { payExtra: '1' } });
       expect((viewer.nativeElement as HTMLElement).querySelector('dialog')).toBeNull();
+      expect(() => buttonNamed(viewer.nativeElement as HTMLElement, 'Pay extra')).toThrow();
+    });
 
+    it('opens Pay a card for a debt read from a card, its planned extra counted (#172)', async () => {
       const fromCard = { ...VISA, balanceFromAccount: true, accountId: 'acct-1' };
       const card = await render({ detail: detailOf(fromCard) });
-      expect(() => buttonNamed(card.nativeElement as HTMLElement, 'Pay extra')).toThrow();
+      const root = card.nativeElement as HTMLElement;
+
+      buttonNamed(root, 'Pay extra').click();
+      await settle(card);
+
+      expect(root.querySelector('dialog h2')?.textContent).toContain('Pay a card');
+      expect(root.querySelector('app-log-payment')).toBeNull();
     });
 
     it('adds a column for planned extras to the schedule, only when a month carries one', async () => {

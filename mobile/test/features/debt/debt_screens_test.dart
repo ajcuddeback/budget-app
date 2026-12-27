@@ -1,3 +1,4 @@
+import 'package:budget_owl/core/json/json.dart';
 import 'package:budget_owl/core/routing/router.dart';
 import 'package:budget_owl/features/debt/data/debt_repository.dart';
 import 'package:budget_owl/features/debt/domain/debt.dart';
@@ -57,6 +58,79 @@ void main() {
       );
       expect(p.server.served.where((s) => s.contains('household')), isEmpty);
       expect(find.text('Debt plan'), findsWidgets);
+    });
+
+    testWidgets('a debt no bank keeps says so, with Log a payment beside it (#174)', (
+      tester,
+    ) async {
+      await detail(tester);
+
+      await revealIn(
+        tester,
+        find.text('Kept by you, not your bank. Log each payment, or mark its bill paid.'),
+      );
+      expect(find.widgetWithText(TextButton, 'Log a payment'), findsOneWidget);
+    });
+
+    testWidgets('a viewer sees a debt kept by hand and no Log a payment (#174)', (tester) async {
+      await detail(tester, state: 'viewer', who: 'viewer');
+
+      await revealIn(
+        tester,
+        find.text('Kept by you, not your bank. Log each payment, or mark its bill paid.'),
+      );
+      expect(find.widgetWithText(TextButton, 'Log a payment', skipOffstage: false), findsNothing);
+    });
+
+    Future<void> bankKept(WidgetTester tester, {required bool failing}) => Plans.open(
+      tester,
+      file: 'debt',
+      prepare: (s) => s.transform = (path, body) {
+        if (path != '/api/debts/deb-0001' || body is! Map) return null;
+        final debt = (body as JsonMap)['debt']! as JsonMap;
+        return {
+          ...body,
+          'debt': {
+            ...debt,
+            'balanceSource': 'LINKED_STATEMENT',
+            'balanceStale': false,
+            'balanceAsOf': '2026-07-31',
+            'bankCheck': {'checkedAt': '2026-08-02T15:12:00Z', 'failing': failing},
+          },
+        };
+      },
+      on: (p) async {
+        await p.tap('More');
+        await p.tap('Debt plan');
+        await tapVisible(tester, below(tester, find.text('Open'), 'RUNG 1'));
+      },
+    );
+
+    testWidgets("a loan the bank keeps says its figure's day and the last check apart (#174)", (
+      tester,
+    ) async {
+      await bankKept(tester, failing: false);
+
+      await revealIn(tester, find.textContaining("Your bank's latest figure is from"));
+      expect(find.textContaining('Checked with your bank', skipOffstage: false), findsOneWidget);
+      expect(find.textContaining('Updated from your bank', skipOffstage: false), findsNothing);
+      expect(find.textContaining('Kept by you', skipOffstage: false), findsNothing);
+    });
+
+    testWidgets("a loan whose bank can't be reached says so plainly (#174)", (tester) async {
+      await bankKept(tester, failing: true);
+
+      await revealIn(tester, find.textContaining("Couldn't reach your bank since"));
+      expect(find.textContaining('Checked with your bank', skipOffstage: false), findsNothing);
+    });
+
+    testWidgets('an estimate says it is one and what keeps it current (#174)', (tester) async {
+      await detail(tester, state: 'debt-added');
+
+      await revealIn(
+        tester,
+        find.text('An estimate, kept by you. Confirm it from a statement to keep it current.'),
+      );
     });
 
     testWidgets('a debt opens by id, with its payments', (tester) async {
@@ -130,6 +204,128 @@ void main() {
       ]);
       expect(p.server.state, 'payment-logged');
       expect(find.textContaining('Payment recorded'), findsOneWidget);
+    });
+
+    testWidgets('a payment taken out of an account asks which bill date it paid when two are due '
+        '(#176)', (tester) async {
+      final p = await detail(tester);
+      final sent = <Map<String, Object?>>[];
+      p.server.intercept = (method, uri, body) {
+        if (method == 'POST' && uri.path == '/api/debts/deb-0001/payments/preview') {
+          return (
+            status: 200,
+            body: {
+              'currency': 'USD',
+              'interest': '10.0000',
+              'principal': '435.0000',
+              'balanceBefore': '5000.0000',
+              'balanceAfter': '4565.0000',
+              'billDatesDue': ['2026-08-07', '2026-08-21'],
+            },
+          );
+        }
+        if (method == 'POST' && uri.path == '/api/debts/deb-0001/payments') {
+          final b = body! as Map<String, Object?>;
+          sent.add(b);
+          return (
+            status: 201,
+            body: {
+              'id': 'pay-new',
+              'debtId': 'deb-0001',
+              'paidDate': b['paidDate'],
+              'currency': 'USD',
+              'amount': '445.0000',
+              'interest': '10.0000',
+              'principal': '435.0000',
+              'balanceAfter': '4565.0000',
+              'provenance': 'USER_LOGGED',
+              'recordedTransaction': true,
+              'version': 0,
+            },
+          );
+        }
+        return null;
+      };
+
+      await p.tap('Log a payment');
+      await settlePreview(tester);
+      expect(
+        find.text('Which bill date did this pay?'),
+        findsNothing,
+        reason: 'no money moves yet',
+      );
+      await tapVisible(tester, find.text('Not tracked here'));
+      await tapVisible(tester, find.textContaining('Everyday Checking').last);
+      await settlePreview(tester);
+      await tapVisible(tester, find.text('None of them'));
+      await tapVisible(tester, find.text('Aug 21, 2026').last);
+      await p.tap('Record it');
+
+      expect(sent.single['billDueDate'], '2026-08-21');
+      expect(sent.single['recordTransaction'], isTrue);
+    });
+
+    testWidgets('a payment in a month its bill already paid says so and needs the person to say '
+        'it is another (#176)', (tester) async {
+      final p = await detail(tester);
+      final sent = <Map<String, Object?>>[];
+      p.server.intercept = (method, uri, body) {
+        if (method == 'POST' && uri.path == '/api/debts/deb-0001/payments/preview') {
+          return (
+            status: 200,
+            body: {
+              'currency': 'USD',
+              'interest': '10.0000',
+              'principal': '435.0000',
+              'balanceBefore': '5000.0000',
+              'balanceAfter': '4565.0000',
+              'paidByItsBill': {
+                'amount': '445.0000',
+                'paidDate': '2026-08-07',
+                'dueDate': '2026-08-07',
+              },
+            },
+          );
+        }
+        if (method == 'POST' && uri.path == '/api/debts/deb-0001/payments') {
+          final b = body! as Map<String, Object?>;
+          sent.add(b);
+          return (
+            status: 201,
+            body: {
+              'id': 'pay-new',
+              'debtId': 'deb-0001',
+              'paidDate': b['paidDate'],
+              'currency': 'USD',
+              'amount': '445.0000',
+              'interest': '10.0000',
+              'principal': '435.0000',
+              'balanceAfter': '4565.0000',
+              'provenance': 'USER_LOGGED',
+              'recordedTransaction': false,
+              'version': 0,
+            },
+          );
+        }
+        return null;
+      };
+
+      await p.tap('Log a payment');
+      await settlePreview(tester);
+      expect(find.textContaining("This debt's bill already recorded"), findsOneWidget);
+      expect(
+        find.text('Tick “This is another payment” only if you really made a second payment.'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('for the Aug 7, 2026 payment'), findsOneWidget);
+      await p.tap('Record it');
+      expect(sent, isEmpty, reason: 'not until the person says it is another payment');
+      expect(find.text('Tick this to record a second payment this month.'), findsOneWidget);
+
+      await tapVisible(tester, find.text('This is another payment'));
+      await p.tap('Record it');
+
+      expect(sent.single['confirmSecondPayment'], isTrue);
     });
 
     group('taking the payment out of an account (#88)', () {

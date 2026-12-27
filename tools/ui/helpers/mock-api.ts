@@ -100,6 +100,16 @@ import {
   DEMO_STATEMENT_PREVIEW,
 } from '../fixtures/bill-matches.js';
 import { DEMO_CASH_BACK, DEMO_CASH_BACK_REPORT } from '../fixtures/cash-back.js';
+import { AUGUST_EXTRA, CARD_EXTRA_ASK, TRAVEL_PAYS_DEBT } from '../fixtures/card-extras.js';
+import {
+  AUGUST_WINDOW,
+  CARD_PAYMENT_ASK,
+  CAR_LOAN,
+  CLAIM_ASK,
+  HELD_ASK,
+  NEXT_DUE,
+  PAID_BY_ITS_BILL,
+} from '../fixtures/money-follows.js';
 import { DEMO_MOVE_ADDED, DEMO_MOVES } from '../fixtures/moves.js';
 import {
   DEMO_BILL_SUGGESTIONS,
@@ -639,6 +649,11 @@ export type MockOptions = {
    */
   adjustBills?: (bills: Array<Record<string, any>>) => void;
   /**
+   * Adjusts the debts `GET /api/debts` returns, as {@link adjustBills} does the bills: for a shot
+   * that needs a state the demo household is not in (a debt held at a card). Called on a copy.
+   */
+  adjustDebts?: (debts: Array<Record<string, any>>) => void;
+  /**
    * Gives Rent an amount change scheduled for 1 January 2027, and serves the mortgage (`deb-9003`)
    * with its escrow answered and a rise scheduled for January 2027. Off by default, so the lists
    * the user guide is captured from say nothing about a change that is not there.
@@ -674,6 +689,28 @@ export type MockOptions = {
    * `fixtures/pay-a-card.ts`).
    */
   payACard?: 'demo' | 'unsupported';
+  /**
+   * A card payment toward a planned extra (#172). Off by default, so every other capture is what it
+   * was. `demo` (with `payACard`, `plannedExtras` and `billMatches` at `demo`) says the Travel Card
+   * pays down the Visa, asks about its 18 August payment in Needs you, and keeps what was counted
+   * per page, so Yes, Pay a card's toggle and Stop counting this show on the card's page
+   * (`fixtures/card-extras.ts`).
+   */
+  cardExtras?: 'demo';
+  /**
+   * Money that moves, everything follows (#176). Off by default, so every other capture is what it
+   * was. `demo` (with `billMatches` at `demo`) says the bank already paid the Car loan's August bill,
+   * so its log-a-payment sheet says so near 5 August and asks "Is this the Sep 5, 2026 payment?"
+   * otherwise, and Needs you asks about an early hand payment and a payment to a card kept by hand
+   * (`fixtures/money-follows.ts`), stateful per page.
+   */
+  moneyFollows?: 'demo';
+  /**
+   * "Your bank paid … Record it on Car loan?" (#176, the review of 993b8a2f): Needs you's
+   * question about a held bank payment nothing claims. Off by default, so every other capture is
+   * what it was; either answer takes the question away.
+   */
+  heldAsks?: 'demo';
   /**
    * Cash back (#148). `unsupported` (default) answers every cash back route with 404, as a server
    * a release behind does, so the card page and Insights draw no section and no other capture
@@ -913,7 +950,8 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       ? DEMO_DEBT_SPLIT_ANSWERED
       : (DEMO_DEBT_DETAIL[id as keyof typeof DEMO_DEBT_DETAIL] ??
         DEMO_DEBT_STATE_DETAIL[id as keyof typeof DEMO_DEBT_STATE_DETAIL])) as
-      { debt: Record<string, unknown> } | undefined;
+      | { debt: Record<string, unknown> }
+      | undefined;
   /** A bill as the list reads it: today's row in force, and the next change already scheduled. */
   const billAsOfToday = <T extends { id: string }>(bill: T): T => {
     const rows = billTerms.get(bill.id);
@@ -1098,6 +1136,14 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
   };
   const cashBackReport = structuredClone(DEMO_CASH_BACK_REPORT);
   const payACard = options.payACard ?? 'unsupported';
+  const cardExtras = options.cardExtras === 'demo';
+  const moneyFollows = options.moneyFollows === 'demo';
+  let claimAsks: unknown[] = moneyFollows ? [structuredClone(CLAIM_ASK)] : [];
+  let heldAsks: unknown[] = options.heldAsks === 'demo' ? [structuredClone(HELD_ASK)] : [];
+  let cardPaymentAsks: unknown[] = moneyFollows ? [structuredClone(CARD_PAYMENT_ASK)] : [];
+  /** What each card payment counts toward a planned extra in this run (#172), by transfer. */
+  const counted = new Map<string, { plannedExtraId: string; month: string; part: string }>();
+  let cardAsks: unknown[] = cardExtras ? [structuredClone(CARD_EXTRA_ASK)] : [];
   const cardUsage = options.cardUsage ?? 'unsupported';
   let thresholds = { ...DEFAULT_THRESHOLDS };
   if (cardUsage === 'full') {
@@ -1157,7 +1203,18 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
             paidThisMonth: fromCents(cents(TRAVEL_CARD_FIGURES.paidThisMonth) + paidNow),
           }
         : card;
-    return cardUsage === 'unsupported' ? page : { ...page, usage: travelUsage() };
+    const used = cardUsage === 'unsupported' ? page : { ...page, usage: travelUsage() };
+    if (!cardExtras) {
+      return used;
+    }
+    return {
+      ...used,
+      paysDebtId: TRAVEL_PAYS_DEBT,
+      payments: (used.payments as { transferGroupId: string }[]).map((one) => ({
+        ...one,
+        plannedExtra: counted.get(one.transferGroupId) ?? null,
+      })),
+    };
   };
   /** The Bills step with the cards still to ask about; every other step as it was. */
   const withCardQuestions = (week: unknown): unknown => {
@@ -1409,7 +1466,29 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
           'application/problem+json',
         );
       }
-      if (at === 'GET /api/bill-matches') return json(route, 200, billMatches);
+      if (at === 'GET /api/bill-matches') {
+        const inbox = cardExtras ? { ...billMatches, cardExtras: cardAsks } : billMatches;
+        const asked = options.heldAsks === 'demo' ? { ...inbox, heldAsks } : inbox;
+        return json(route, 200, moneyFollows ? { ...asked, claimAsks, cardPaymentAsks } : asked);
+      }
+      // "Record it on Car loan?" (#176): Yes returns the payment it logged; No records nothing.
+      const heldAnswer = /^\/api\/bill-matches\/held\/([^/]+)\/(record|leave)$/.exec(url.pathname);
+      if (heldAnswer && method === 'POST' && options.heldAsks === 'demo') {
+        heldAsks = (heldAsks as (typeof HELD_ASK)[]).filter(
+          (one) => one.occurrenceId !== heldAnswer[1],
+        );
+        return heldAnswer[2] === 'record'
+          ? json(route, 200, { paymentId: 'pay-car-0805' })
+          : route.fulfill({ status: 204 });
+      }
+      // "Was your payment on the 28th the 5th's?" (#176): either answer takes the question away.
+      const claimed = /^\/api\/bill-matches\/claims\/([^/]+)\/(yes|no)$/.exec(url.pathname);
+      if (claimed && method === 'POST' && moneyFollows) {
+        claimAsks = (claimAsks as (typeof CLAIM_ASK)[]).filter(
+          (one) => one.occurrenceId !== claimed[1],
+        );
+        return claimed[2] === 'yes' ? route.fulfill({ status: 204 }) : json(route, 201, {});
+      }
       if (at === 'POST /api/statement-names/preview')
         return json(route, 200, DEMO_STATEMENT_PREVIEW);
       const named = /^\/api\/bills\/([^/]+)\/statement-names$/.exec(url.pathname);
@@ -2005,6 +2084,116 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       // A server a release behind has no such route.
       return problem(route, DEMO_PROBLEMS.notFound);
     }
+    // "Was this a payment to {card}?" (#176, G11): Yes is Pay a card with the bank's row, No stops
+    // asking. Either takes the question away; the card's page is not changed by this mock.
+    const fromRow = /^\/api\/card-payments\/from-row\/([^/]+)(\/not-a-card-payment)?$/.exec(
+      url.pathname,
+    );
+    if (fromRow && method === 'POST' && moneyFollows) {
+      if (session === 'viewer') {
+        return json(
+          route,
+          403,
+          { status: 403, code: 'read-only-role', title: 'Read-only role' },
+          'application/problem+json',
+        );
+      }
+      const asked = (cardPaymentAsks as (typeof CARD_PAYMENT_ASK)[]).find(
+        (one) => one.transactionId === fromRow[1],
+      );
+      cardPaymentAsks = (cardPaymentAsks as (typeof CARD_PAYMENT_ASK)[]).filter(
+        (one) => one.transactionId !== fromRow[1],
+      );
+      if (fromRow[2]) {
+        return route.fulfill({ status: 204 });
+      }
+      // Pay a card's answer, with the transfer its Undo deletes.
+      return json(route, 201, {
+        groupId: null,
+        total: asked?.amount ?? '0.0000',
+        currency: asked?.currency ?? 'USD',
+        payments: [
+          {
+            accountId: String(field('cardId') ?? ''),
+            transferGroupId: `tg-from-row-${fromRow[1]}`,
+            amount: asked?.amount ?? '0.0000',
+            debtPaymentId: null,
+            debtNotUpdated: null,
+            billPaid: null,
+          },
+        ],
+      });
+    }
+    // Its Undo: the card payment's transfer goes, the bank's row stays, so it is asked again.
+    const fromRowUndo = /^\/api\/transfers\/tg-from-row-([^/]+)$/.exec(url.pathname);
+    if (fromRowUndo && method === 'DELETE' && moneyFollows) {
+      if (fromRowUndo[1] === CARD_PAYMENT_ASK.transactionId) {
+        cardPaymentAsks = [...cardPaymentAsks, structuredClone(CARD_PAYMENT_ASK)];
+      }
+      return route.fulfill({ status: 204 });
+    }
+    // Undo of "Yes, that was it" (#176): the payment claims no date, so it is asked about again.
+    const unclaimed = /^\/api\/debts\/([^/]+)\/payments\/([^/]+)\/claim$/.exec(url.pathname);
+    if (unclaimed && method === 'DELETE' && moneyFollows) {
+      if (unclaimed[2] === CLAIM_ASK.paymentId) {
+        claimAsks = [...claimAsks, structuredClone(CLAIM_ASK)];
+      }
+      return route.fulfill({ status: 204 });
+    }
+    // Undo of "Yes, record it" (#176): the payment it logged goes, and the date is not asked again.
+    if (
+      method === 'DELETE' &&
+      options.heldAsks === 'demo' &&
+      url.pathname === `/api/debts/${HELD_ASK.debtId}/payments/pay-car-0805`
+    ) {
+      return route.fulfill({ status: 204 });
+    }
+    // A card payment toward a planned extra (#172): Needs you's answer and Stop counting this.
+    const countExtra = /^\/api\/card-payments\/([^/]+)\/count-extra$/.exec(url.pathname);
+    if (countExtra && cardExtras) {
+      if (session === 'viewer') {
+        return json(
+          route,
+          403,
+          { status: 403, code: 'read-only-role', title: 'Read-only role' },
+          'application/problem+json',
+        );
+      }
+      const transfer = countExtra[1];
+      if (method === 'POST') {
+        const asked = (cardAsks as (typeof CARD_EXTRA_ASK)[]).find(
+          (one) => one.transferGroupId === transfer,
+        );
+        if (!asked) {
+          return json(
+            route,
+            409,
+            { status: 409, code: 'conflict', title: 'Conflict' },
+            'application/problem+json',
+          );
+        }
+        if (field('count') === true) {
+          counted.set(transfer, {
+            plannedExtraId: asked.countExtra.plannedExtraId,
+            month: asked.countExtra.month,
+            part: asked.countExtra.amount,
+          });
+        }
+        cardAsks = cardAsks.filter((one) => one !== asked);
+        return route.fulfill({ status: 204 });
+      }
+      if (method === 'DELETE') {
+        if (!counted.delete(transfer)) {
+          return json(
+            route,
+            409,
+            { status: 409, code: 'conflict', title: 'Conflict' },
+            'application/problem+json',
+          );
+        }
+        return route.fulfill({ status: 204 });
+      }
+    }
     if (payACard === 'demo') {
       if (at === `GET /api/accounts/${AMEX_ACCOUNT.id}/card`) {
         return json(route, 200, amexCard);
@@ -2044,7 +2233,26 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
           }
           cardsPaid.add(one.accountId);
         }
-        return json(route, 201, lumpSumResponse(asked, fromCents(total)));
+        const answer = lumpSumResponse(asked, fromCents(total));
+        if (cardExtras) {
+          // What Pay a card's toggle counted (#172), said in the answer and kept for the page.
+          const sent =
+            (field('cards') as { plannedExtraId?: string; plannedExtraPart?: string }[]) ?? [];
+          answer.payments = answer.payments.map((one, index) => {
+            const extra = sent[index]?.plannedExtraId;
+            if (extra !== AUGUST_EXTRA) {
+              return one;
+            }
+            const count = {
+              plannedExtraId: extra,
+              month: '2026-08',
+              part: sent[index]?.plannedExtraPart ?? one.amount,
+            };
+            counted.set(one.transferGroupId, count);
+            return { ...one, plannedExtra: count };
+          });
+        }
+        return json(route, 201, answer);
       }
     }
     const cardPath = /^\/api\/accounts\/([^/]+)\/(card|card-payments|card-charges|debt)$/.exec(
@@ -4050,11 +4258,13 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
     // solver arithmetic would be a second implementation, and the guide would document whichever
     // of the two happened to be wrong.
     if (at === 'GET /api/debts') {
-      return json(
-        route,
-        200,
-        customOrder ? generated(`GET /api/debts CUSTOM ${customOrder}`) : DEMO_DEBTS,
-      );
+      const listed = customOrder ? generated(`GET /api/debts CUSTOM ${customOrder}`) : DEMO_DEBTS;
+      if (options.adjustDebts && listed) {
+        const copy = structuredClone(listed) as { debts: Array<Record<string, any>> };
+        options.adjustDebts(copy.debts);
+        return json(route, 200, copy);
+      }
+      return json(route, 200, listed);
     }
     if (at === 'GET /api/debt-plan') {
       return json(
@@ -4099,6 +4309,18 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       // split is a screenshot of arithmetic the application never did.
       const amount = canonicalAmount(String(field('amount') ?? ''));
       const answer = generated(`POST /api/debts/${preview[1]}/payments/preview ${amount}`);
+      if (moneyFollows && preview[1] === CAR_LOAN && answer !== undefined) {
+        // The bank paid August's bill (#176): near 5 August the sheet is told so, elsewhere it asks
+        // which payment this is. The split is the generated one; only these fields are the story's.
+        const paidDate = String(field('paidDate') ?? '');
+        const near = paidDate >= AUGUST_WINDOW.from && paidDate <= AUGUST_WINDOW.to;
+        return json(route, 200, {
+          ...(answer as Record<string, unknown>),
+          billDatesDue: [],
+          paidByItsBill: near ? PAID_BY_ITS_BILL : null,
+          possibleDueDate: near ? null : NEXT_DUE,
+        });
+      }
       if (answer === undefined && extrasMode === 'demo') {
         // Pay extra opens on what is left of a planned extra, an amount nobody generated a split
         // for. The sheet treats a refused preview as a convenience that failed, which is the point.
@@ -4636,6 +4858,8 @@ function investmentAnswer(answer: unknown, bank: boolean): any {
       valueAsOf: '2026-08-19',
       unpricedPositions: null,
       bankLinked: true,
+      // Checked today; the brokerage's latest figure is yesterday's close (#174).
+      bankCheck: { checkedAt: '2026-08-20T10:12:00Z', failing: false },
     };
   }
   if (Array.isArray(copy['positions'])) {

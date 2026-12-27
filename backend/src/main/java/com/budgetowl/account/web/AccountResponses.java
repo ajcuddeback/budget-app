@@ -80,7 +80,8 @@ public final class AccountResponses {
             BigDecimal ledgerBalance,
             BigDecimal difference,
             int openQuestions,
-            Instant lastSyncedAt) {
+            Instant lastSyncedAt,
+            boolean checkFailing) {
 
         @Override
         public String toString() {

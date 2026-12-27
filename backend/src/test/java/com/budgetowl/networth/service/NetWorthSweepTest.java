@@ -292,6 +292,11 @@ class NetWorthSweepTest {
         assertThat(day.counted().netWorth().amount()).isEqualByComparingTo("-318.44");
     }
 
+    /**
+     * A debt that reads its balance from its account is carried by it, whatever the account's type
+     * (#176 review, L5): a debt merely "held at" checking is still owed ({@code
+     * NetWorthRulesTest}).
+     */
     @Test
     void a_debt_held_at_an_account_that_counts_is_counted_through_the_account() {
         AccountSeries account =
@@ -313,7 +318,8 @@ class NetWorthSweepTest {
                         d("2025-01-01"),
                         null,
                         false,
-                        day -> usd("900.00"));
+                        day -> usd("900.00"),
+                        true);
         Inputs inputs = inputs(List.of(account), List.of(heldThere), List.of());
 
         assertThat(NetWorthSweep.on(inputs, d("2025-02-01")).counted().netWorth().amount())

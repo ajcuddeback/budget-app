@@ -45,6 +45,12 @@ import tools.jackson.databind.json.JsonMapper;
  * <p>{@link #EXPECTED} is the budget <b>recorded from the release before the planner</b> on exactly
  * this data ({@code PlannedExtrasUpgradeIT} pins the same lines). Nothing here is computed by the
  * code under test, so a figure that moved on upgrade fails whichever side moved it.
+ *
+ * <p>One figure moved on purpose: {@code owed}. Since 0.8.1 (#176, G9) an estimated balance counts
+ * the minimum as paid in every month since the anchor with no logged payment, including months
+ * before the last payment, so the car loan's unlogged June and July and the Visa's unlogged June
+ * now come off: 25795.23 became 25147.09. The owner accepted this as a correction. Every other
+ * figure is still the recorded one.
  */
 @SpringBootTest
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
@@ -61,10 +67,10 @@ class PlannerUpgradeIT {
             String.join(
                     "\n",
                     new String[] {
-                        "budget 2026-08 left=-905.0000 committed=905.0000 debtPayments=905.0000 extra=260.0000 owed=25795.2300",
-                        "budget 2026-09 left=-905.0000 committed=905.0000 debtPayments=905.0000 extra=260.0000 owed=25795.2300",
-                        "budget 2026-12 left=-905.0000 committed=905.0000 debtPayments=905.0000 extra=260.0000 owed=25795.2300",
-                        "budget 2027-01 left=-905.0000 committed=905.0000 debtPayments=905.0000 extra=260.0000 owed=25795.2300"
+                        "budget 2026-08 left=-905.0000 committed=905.0000 debtPayments=905.0000 extra=260.0000 owed=25147.0900",
+                        "budget 2026-09 left=-905.0000 committed=905.0000 debtPayments=905.0000 extra=260.0000 owed=25147.0900",
+                        "budget 2026-12 left=-905.0000 committed=905.0000 debtPayments=905.0000 extra=260.0000 owed=25147.0900",
+                        "budget 2027-01 left=-905.0000 committed=905.0000 debtPayments=905.0000 extra=260.0000 owed=25147.0900"
                     });
 
     static {

@@ -30,6 +30,13 @@ import org.junit.jupiter.api.Test;
  * suppressing a real row, a commit that half-happens.
  */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
+@CoversMoneyWrites(
+        value = {"ImportHistoryService#undo", "ImportService#commit", "ImportWriter#write"},
+        writers = {
+            com.budgetowl.imports.service.ImportHistoryService.class,
+            com.budgetowl.imports.service.ImportService.class,
+            com.budgetowl.imports.service.ImportWriter.class
+        })
 class ImportIT extends ImportApiTestBase {
 
     // ------------------------------------------------------------------- preview writes nothing

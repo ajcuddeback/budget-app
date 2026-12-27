@@ -122,6 +122,16 @@ describe('what a payment did besides', () => {
     ]);
   });
 
+  it('says what it counts toward the month’s planned extra (#172)', () => {
+    expect(
+      effectLines(
+        { plannedExtra: { plannedExtraId: 'pe-1', month: '2026-08', part: '1400.0000' } },
+        tools,
+        'USD',
+      ),
+    ).toEqual(['cardPay.countedExtra {"part":"USD 1400.0000","month":"2026-08"}']);
+  });
+
   it('says nothing for a server that sends none of it', () => {
     expect(effectLines({}, tools)).toEqual([]);
     expect(

@@ -11,11 +11,22 @@ void main() {
     String difference = '46.6000',
     int open = 0,
     String who = 'owner',
+    String asOfDate = '2026-08-20',
+    String lastSyncedAt = '2026-08-20T10:00:00Z',
+    bool checkFailing = false,
     void Function(FixtureServer)? also,
   }) async {
     final server = FixtureServer.load('demo', state: 'demo')
       ..transform = ((path, body) =>
-          withBankOnChecking(path, body, difference: difference, open: open) ??
+          withBankOnChecking(
+            path,
+            body,
+            difference: difference,
+            open: open,
+            asOfDate: asOfDate,
+            lastSyncedAt: lastSyncedAt,
+            checkFailing: checkFailing,
+          ) ??
           withSyncedRow(path, body))
       ..intercept = (method, uri, body) => meAs(who, method, uri);
     also?.call(server);
@@ -112,11 +123,39 @@ void main() {
     tester,
   ) async {
     await accounts(tester, difference: '0.0000');
-    await revealIn(tester, find.textContaining('Synced'));
+    await revealIn(tester, find.textContaining('Checked with your bank today at'));
     // The two agree, so the bank's figure is not repeated (0.8.0).
     expect(find.textContaining('Bank balance'), findsNothing);
     expect(find.textContaining('Bank says'), findsNothing);
     expect(find.widgetWithText(TextButton, "Use the bank's balance"), findsNothing);
+  });
+
+  testWidgets('a balance from an earlier day says its day apart from the last check (#174)', (
+    tester,
+  ) async {
+    await accounts(tester, difference: '0.0000', asOfDate: '2026-08-18');
+    await revealIn(tester, find.text("Your bank's latest figure is from Aug 18, 2026"));
+    await revealIn(tester, find.textContaining('Checked with your bank today at'));
+  });
+
+  testWidgets('a bank that cannot be reached says so in place of the check (#174)', (tester) async {
+    await accounts(tester, lastSyncedAt: '2026-08-18T10:00:00Z', checkFailing: true);
+    await revealIn(
+      tester,
+      find.text("Couldn't reach your bank since Aug 18, 2026. See Bank connections."),
+    );
+    expect(find.textContaining('Checked with your bank', skipOffstage: false), findsNothing);
+  });
+
+  testWidgets('accounts no bank keeps say so once one is linked, to a viewer too (#174)', (
+    tester,
+  ) async {
+    await accounts(tester, who: 'viewer');
+    final byHand = find.text('Not connected to your bank. Add its transactions yourself.');
+    await revealIn(tester, byHand.first);
+    // Everyday Checking is linked and says when it was checked instead.
+    expect(byHand, findsWidgets);
+    await revealIn(tester, find.textContaining('Checked with your bank today at'));
   });
 
   testWidgets('a viewer sees the figures and their reasons, and no correction', (tester) async {

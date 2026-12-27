@@ -132,6 +132,11 @@ public final class BillResponses {
      * @param endDate the last day an occurrence can fall on, or null (#85). Optional for a client:
      *     one that ignores it sees no occurrence after it, as the figures do
      * @param ended the end date has gone by today, so the bill reads as ended. Derived per request
+     * @param debtPrompt whether marking this bill paid offers "Also record this against {debtName}"
+     *     (#176, L6): the server's one rule, so a client never offers a box the server refuses.
+     *     False for a debt the plan reads from a card, one held at a card (paid with Pay a card),
+     *     and one paid off, archived or in another currency. Absent from an older server, where a
+     *     client reads {@code debtName} instead
      */
     public record BillResponse(
             UUID id,
@@ -165,7 +170,8 @@ public final class BillResponses {
             boolean ended,
             @com.fasterxml.jackson.annotation.JsonInclude(
                             com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
-                    LoggedPaymentResponse existingPayment) {
+                    LoggedPaymentResponse existingPayment,
+            boolean debtPrompt) {
 
         /** Redacted — amounts are financial data. */
         @Override
@@ -214,7 +220,8 @@ public final class BillResponses {
                     view.version(),
                     view.endDate(),
                     view.ended(),
-                    debt == null ? null : LoggedPaymentResponse.of(debt.logged()));
+                    debt == null ? null : LoggedPaymentResponse.of(debt.logged()),
+                    debt != null && debt.debtPrompt());
         }
     }
 

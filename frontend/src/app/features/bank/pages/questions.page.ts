@@ -7,6 +7,7 @@ import { BankMatchedListComponent } from '../components/matched-list.component';
 import { BankPairInboxComponent } from '../components/pair-inbox.component';
 import { BankQuestionListComponent } from '../components/question-list.component';
 import { BankQuestionsStore } from '../data/bank-questions.store';
+import { BillAnswerNoticeComponent } from '../../bills/components/answer-notice.component';
 import { BillMarksListComponent } from '../../bills/components/bill-marks-list.component';
 import {
   BillAnswer,
@@ -28,6 +29,7 @@ import { BillMatchesStore } from '../../bills/data/bill-matches.store';
     BankMatchedListComponent,
     BankPairInboxComponent,
     BankQuestionListComponent,
+    BillAnswerNoticeComponent,
     BillMarksListComponent,
     BillQuestionListComponent,
   ],
@@ -41,12 +43,24 @@ import { BillMatchesStore } from '../../bills/data/bill-matches.store';
         <p class="page-lede">{{ 'bank.questions.lede' | t }}</p>
       </div>
 
-      <app-error-alert [error]="store.answerError()" />
-      <app-error-alert [error]="bills.answerError()" />
+      <!-- Each only when it has something to say: an empty one is still a gap in the stack. -->
+      @if (store.answerError(); as failure) {
+        <app-error-alert [error]="failure" />
+      }
+      @if (bills.answerError(); as failure) {
+        <app-error-alert [error]="failure" />
+      }
       @if (store.notice(); as said) {
         <div class="alert alert-success" role="status">
           <p>{{ said | t }}</p>
         </div>
+      }
+      @if (bills.notice(); as said) {
+        <app-bill-answer-notice
+          [notice]="said"
+          [busy]="bills.busyId() !== null"
+          (undone)="bills.undoAnswer()"
+        />
       }
 
       @if (store.loadError(); as failure) {
@@ -103,10 +117,18 @@ import { BillMatchesStore } from '../../bills/data/bill-matches.store';
             />
             <app-bill-question-list
               [asks]="bills.asks()"
+              [cardAsks]="bills.cardAsks()"
               [currency]="bills.currency()"
               [canAnswer]="canWrite()"
               [busyId]="bills.busyId()"
               (answered)="answerBill($event)"
+              [cardPaymentAsks]="bills.cardPaymentAsks()"
+              [claimAsks]="bills.claimAsks()"
+              (claimAnswered)="bills.answerClaim($event.ask, $event.same)"
+              [heldAsks]="bills.heldAsks()"
+              (heldAnswered)="bills.answerHeld($event.ask, $event.record)"
+              (cardAnswered)="bills.countCardExtra($event.ask, $event.count)"
+              (cardPaymentAnswered)="bills.answerCardPayment($event.ask, $event.cardId)"
             />
           </section>
           @if (store.hidden() > 0) {

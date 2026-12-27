@@ -129,19 +129,23 @@ public class BankSyncWriter {
     /** What one link's rows came to. */
     private record Outcome(SyncCounts counts, boolean partial) {}
 
+    /**
+     * @return the rows written, for the bill matcher once they have been paired (#176, G4)
+     */
     @Transactional
-    void write(BankSyncPlan plan, ProviderAccounts answer) {
+    List<UUID> write(BankSyncPlan plan, ProviderAccounts answer) {
+        List<UUID> written = new ArrayList<>();
         UUID householdId = plan.householdId();
         BankConnection connection =
                 connections
                         .findByIdAndHouseholdIdForUpdate(plan.connectionId(), householdId)
                         .orElse(null);
         if (connection == null || !connection.holdsLease(plan.leaseToken())) {
-            return;
+            return written;
         }
         if (!guard.enforce(connection)) {
             records.endRun(householdId, plan.runId(), "SUSPENDED", 0, 0, 0, 0, clock.instant());
-            return;
+            return written;
         }
         Map<String, ProviderAccount> byHash = new HashMap<>();
         answer.accounts()
@@ -185,7 +189,8 @@ public class BankSyncWriter {
             if (account == null || account.isArchived()) {
                 continue;
             }
-            Outcome outcome = link(plan, link, account, byHash.get(link.providerAccountHash()));
+            Outcome outcome =
+                    link(plan, link, account, byHash.get(link.providerAccountHash()), written);
             total = total.plus(outcome.counts());
             partial |= outcome.partial();
         }
@@ -224,6 +229,7 @@ public class BankSyncWriter {
                 total.skipped(),
                 total.held(),
                 total.rejected());
+        return written;
     }
 
     /**
@@ -359,7 +365,11 @@ public class BankSyncWriter {
     }
 
     private Outcome link(
-            BankSyncPlan plan, BankAccountLink link, Account account, ProviderAccount bank) {
+            BankSyncPlan plan,
+            BankAccountLink link,
+            Account account,
+            ProviderAccount bank,
+            List<UUID> written) {
         if (bank == null) {
             link.flagged(LinkFlag.MISSING);
             return new Outcome(SyncCounts.NONE, true);
@@ -385,7 +395,7 @@ public class BankSyncWriter {
                         row.reason().name());
             }
         }
-        SyncCounts counts = process(link, account, bank);
+        SyncCounts counts = process(link, account, bank, written);
         // A bank that has gone stale reports an old balance date; the watermark waits with it.
         bank.balanceAt()
                 .ifPresentOrElse(
@@ -404,7 +414,8 @@ public class BankSyncWriter {
         }
     }
 
-    private SyncCounts process(BankAccountLink link, Account account, ProviderAccount bank) {
+    private SyncCounts process(
+            BankAccountLink link, Account account, ProviderAccount bank, List<UUID> collected) {
         UUID householdId = account.householdId();
         List<Row> wanted = wanted(link, account, bank);
         if (wanted.isEmpty()) {
@@ -472,7 +483,9 @@ public class BankSyncWriter {
                             line.note(),
                             candidate));
         }
-        List<Transaction> saved = rows.write(account, written.stream().map(Row::line).toList());
+        List<Transaction> saved =
+                rows.write(account, written.stream().map(Row::line).toList(), true);
+        saved.forEach(row -> collected.add(row.id()));
         List<BankFeedStore.Seen> remembered = new ArrayList<>(saved.size());
         for (int index = 0; index < saved.size(); index++) {
             remembered.add(

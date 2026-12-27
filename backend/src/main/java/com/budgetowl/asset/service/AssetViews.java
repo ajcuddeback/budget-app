@@ -6,6 +6,7 @@ import com.budgetowl.asset.domain.AssetValuation;
 import com.budgetowl.asset.domain.AssetValueSource;
 import com.budgetowl.asset.domain.EstimateStart;
 import com.budgetowl.asset.domain.MassUnit;
+import com.budgetowl.common.BankCheck;
 import com.budgetowl.common.Money;
 import com.budgetowl.instance.domain.HousePriceArea;
 import com.budgetowl.instance.domain.HousePriceSeries;
@@ -53,6 +54,8 @@ public final class AssetViews {
      * @param unpricedPositions an investment valued from its holdings: positions held with no
      *     price, which add nothing; null for anything else
      * @param bankLinked an investment a bank connection values (rule 32a)
+     * @param bankCheck for such an investment, when its connection last reached the bank and
+     *     whether it is failing to now (#174); null for anything else
      * @param estimate the automatic estimate adding value entries to it, or null (V77, V78)
      * @param homeIndex the house price index area a home follows or last followed, or null
      * @param vehicle what a vehicle is and how its value is estimated; null for anything else
@@ -88,6 +91,7 @@ public final class AssetViews {
             Integer positionCount,
             Integer unpricedPositions,
             boolean bankLinked,
+            BankCheck bankCheck,
             AssetEstimate estimate,
             HomeIndexView homeIndex,
             VehicleView vehicle) {

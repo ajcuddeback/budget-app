@@ -206,7 +206,7 @@ public class PlanLinkCandidateService {
                 };
         Picked picked = picked(household, false, accountId, dueDate, matcher);
         Debt debt =
-                debts.payingDebtOf(householdId, billId, household.baseCurrency())
+                debts.promptedFor(householdId, billId, household.baseCurrency())
                         .filter(any -> !debts.paidAndLogged(householdId, billId, dueDate))
                         .orElse(null);
         return new TransactionPicks(
@@ -451,7 +451,8 @@ public class PlanLinkCandidateService {
             if (each.debtId() != null && !debtNames.containsKey(each.debtId())) {
                 debtNames.put(
                         each.debtId(),
-                        debts.inPlan(household.id(), each.debtId(), household.baseCurrency())
+                        // Only where the box applies (L6): never a card's, which Pay a card pays.
+                        debts.prompted(household.id(), each.debtId(), household.baseCurrency())
                                 .map(debt -> debt.name())
                                 .orElse(null));
             }

@@ -45,13 +45,24 @@ public class ConnectionGuard {
     /** Why it may not be used, or empty. Writes nothing to the connection. */
     @Transactional
     public Optional<SuspendReason> reasonToSuspend(BankConnection connection) {
+        return reasonToSuspend(connection, records.storedRestoreMarker());
+    }
+
+    /**
+     * As {@link #reasonToSuspend(BankConnection)}, with the instance's restore marker already read
+     * ({@link BankRecords#storedRestoreMarker()}), so a list reads it once.
+     */
+    public Optional<SuspendReason> reasonToSuspend(
+            BankConnection connection, Optional<UUID> restoreMarker) {
         if (!ownerStillStands(connection)) {
             return Optional.of(SuspendReason.OWNER_LOST_ROLE);
         }
         if (connection.suspendReason().isPresent()) {
             return connection.suspendReason();
         }
-        if (!connection.confirmedMarker().equals(records.restoreMarker())) {
+        // Read, never made here, so the Banks page and every figure from the bank can ask inside a
+        // read-only transaction (#174). No marker at all is a restore, as a new one would be.
+        if (!restoreMarker.map(connection.confirmedMarker()::equals).orElse(false)) {
             return Optional.of(SuspendReason.RESTORED);
         }
         return Optional.empty();

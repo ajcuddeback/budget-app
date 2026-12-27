@@ -100,6 +100,7 @@
         <p>{{ said.key | t: said.params }}</p>
       </div>
     }
+    <app-card-payment-notice [lines]="cardNotice()" />
 
     <div class="tablist" role="tablist" [attr.aria-label]="'debt.detail.tabs.label' | t">
       @for (item of tabs(); track item.id) {
@@ -136,11 +137,29 @@
               <span class="headline-label">{{ balanceSourceLabel() | t }}</span>
             </p>
             @if (one.balanceSource === 'LINKED_STATEMENT') {
-              <!-- Kept by a loan at the bank (#165, bank-connections.md rule 32b). -->
-              <p class="card-note">
-                {{
-                  'debt.balanceSource.LINKED_STATEMENT' | t: { date: (one.balanceAsOf | dateOnly) }
-                }}
+              <!-- Kept by a loan at the bank (#165, bank-connections.md rule 32b): the bank's day
+                 and the last check, a line each (#174, rule 33b). -->
+              @for (line of bankCheckLines(); track line.key) {
+                <p class="card-note" data-testid="debt-bank-check">
+                  {{ line.key | t: line.params }}
+                </p>
+              } @empty {
+                <p class="card-note">
+                  {{
+                    'debt.balanceSource.LINKED_STATEMENT'
+                      | t: { date: (one.balanceAsOf | dateOnly) }
+                  }}
+                </p>
+              }
+            } @else if (!fromCard()) {
+              <!-- Kept by hand: say so, and what keeps it current (#174). -->
+              <p class="card-note by-hand" data-testid="debt-by-hand">
+                {{ (estimated() ? 'debt.byHand.estimate' : 'debt.byHand') | t }}
+                @if (!estimated() && canWrite()) {
+                  <button type="button" class="btn btn-secondary btn-small" (click)="openLog()">
+                    {{ 'debt.detail.logPayment' | t }}
+                  </button>
+                }
               </p>
             }
             @if (progress(); as said) {
@@ -693,6 +712,16 @@
     [previewUnavailable]="previewUnavailable()"
     (previewAsked)="askPreview($event)"
     (submitted)="submitPayment($event)"
+    (closed)="closeDialogs()"
+  />
+}
+
+@if (payingCard(); as card) {
+  <!-- Pay extra on a card's debt is Pay a card, its planned extra counted (#172). -->
+  <app-pay-a-card-sheet
+    [cardId]="card"
+    [countExtra]="true"
+    (paid)="cardPaid($event)"
     (closed)="closeDialogs()"
   />
 }

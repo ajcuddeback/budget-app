@@ -7,6 +7,7 @@ import {
   input,
   output,
   signal,
+  untracked,
 } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -62,6 +63,9 @@ export class VehicleCardComponent {
   readonly canWrite = input(false);
   /** Null while unknown, or from a server a release behind: no Look up then. */
   readonly lookup = input<VinLookupStatus | null>(null);
+
+  /** `edit` opens the form at once, `estimate` with Estimate its value ticked (#173). Once. */
+  readonly openWith = input<string | undefined>(undefined);
 
   /** The asset as the server saved it. */
   readonly saved = output<Asset>();
@@ -148,7 +152,23 @@ export class VehicleCardComponent {
 
   protected readonly canLookUp = computed(() => this.lookup()?.enabled === true);
 
+  private opened = false;
+
   constructor() {
+    // Arrived from a row's way in (#173): the form, once, for a writer.
+    effect(() => {
+      const how = this.openWith();
+      if (this.opened || !this.canWrite() || (how !== 'edit' && how !== 'estimate')) {
+        return;
+      }
+      this.opened = true;
+      untracked(() => {
+        this.edit();
+        if (how === 'estimate') {
+          this.form.controls.estimate.setValue(true);
+        }
+      });
+    });
     // The purchase is required only while an estimate is asked for.
     effect(() => {
       const on = this.estimateOn();

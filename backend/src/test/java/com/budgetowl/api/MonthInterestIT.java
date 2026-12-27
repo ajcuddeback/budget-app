@@ -29,6 +29,9 @@ import tools.jackson.databind.JsonNode;
  * a fact of the test rather than of the day it runs.
  */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
+@CoversMoneyWrites(
+        value = {"DebtService#confirmBalance"},
+        writers = {com.budgetowl.debt.service.DebtService.class})
 class MonthInterestIT extends CheckInTestBase {
 
     private static final Instant AUG_21 = Instant.parse("2026-08-21T12:00:00Z");

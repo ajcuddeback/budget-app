@@ -151,12 +151,36 @@
                               }
                             </span>
                           }
-                          <span class="row-sub">{{ row.source.key | t: row.source.params }}</span>
+                          @for (line of row.source; track line.key) {
+                            <span class="row-sub">{{ line.key | t: line.params }}</span>
+                          }
                           @if (row.index; as index) {
                             <span class="row-sub">{{ index.key | t: index.params }}</span>
                           }
                           @if (row.equity; as equity) {
                             <span class="row-sub equity">{{ equity.key | t: equity.params }}</span>
+                          }
+                          @switch (row.prompt) {
+                            @case ('car') {
+                              <a
+                                class="link row-sub prompt"
+                                [routerLink]="['/assets', row.asset.id, 'values']"
+                                [queryParams]="{ details: 'estimate' }"
+                              >
+                                {{ 'assets.vehicle.prompt' | t }}
+                                <span class="visually-hidden">{{ row.asset.name }}</span>
+                              </a>
+                            }
+                            @case ('home') {
+                              <button
+                                type="button"
+                                class="row-sub prompt"
+                                (click)="openFollow(row.asset)"
+                              >
+                                {{ 'assets.index.follow' | t }}
+                                <span class="visually-hidden">{{ row.asset.name }}</span>
+                              </button>
+                            }
                           }
                           @if (row.otherCurrency) {
                             <span class="row-sub">
@@ -300,6 +324,7 @@
     [accounts]="accounts()"
     [livePricesEnabled]="livePrices()"
     [houseIndex]="houseIndex()"
+    [startFollowing]="startFollowing()"
     [busy]="dialogBusy()"
     [error]="dialogError()"
     (submitted)="submit($event)"

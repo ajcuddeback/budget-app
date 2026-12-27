@@ -15,6 +15,7 @@ import 'package:budget_owl/features/accounts/presentation/correct_balance_sheet.
 import 'package:budget_owl/features/bank/presentation/bank_balance_note.dart';
 import 'package:budget_owl/shared/widgets/credit_usage_view.dart';
 import 'package:budget_owl/shared/widgets/grouped_row.dart';
+import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:budget_owl/shared/widgets/write_failure.dart';
@@ -295,6 +296,8 @@ class _AccountsBody extends StatelessWidget {
     ];
     final groups = groupByCurrency(active);
     final notShown = accounts.totalElements - accounts.length;
+    // Any account is linked to a bank, so the others say they are kept by hand (#174).
+    final bankInUse = accounts.any((a) => a.bank != null);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -337,6 +340,11 @@ class _AccountsBody extends StatelessWidget {
                       account: type.accounts[i],
                       onCorrect: onCorrect == null ? null : () => onCorrect!(type.accounts[i]),
                     ),
+                  )
+                else if (bankInUse)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.symmetric(horizontal: SpaceTokens.s6),
+                    child: CardNote(l.bank_byHand),
                   ),
               ],
             ],

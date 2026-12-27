@@ -97,25 +97,30 @@ void main() {
     expect(find.text(l.checkIn_phone_usingTransaction), findsOneWidget);
   });
 
-  testWidgets('the debt prompt re-sends the answer without forgetting how it was paid', (
-    tester,
-  ) async {
-    final o = await open(tester, debt: 'Car loan');
+  testWidgets(
+    'the debt prompt starts ticked, as Bills, and re-sends the answer without forgetting how it '
+    'was paid (#176)',
+    (tester) async {
+      final o = await open(tester, debt: 'Car loan');
 
-    await tapVisible(tester, find.text(l.checkIn_overdue_markPaid).first);
-    await chooseAccount(tester, 'Chase');
-    await tapVisible(tester, find.widgetWithText(FilledButton, l.checkIn_overdue_markPaid));
-    await tapVisible(tester, find.text(l.checkIn_recordAgainst('Car loan')));
+      await tapVisible(tester, find.text(l.checkIn_overdue_markPaid).first);
+      await chooseAccount(tester, 'Chase');
+      await tapVisible(tester, find.widgetWithText(FilledButton, l.checkIn_overdue_markPaid));
 
-    expect(o.sent, hasLength(2));
-    expect(o.sent.last, {
-      'choice': 'MARK_PAID',
-      'recordDebtPayment': true,
-      'paidFromAccountId': 'acc-chase',
-      'requireTransaction': true,
-      'version': 0,
-    });
-  });
+      expect(o.sent.single['recordDebtPayment'], isTrue);
+
+      await tapVisible(tester, find.text(l.checkIn_recordAgainst('Car loan')));
+
+      expect(o.sent, hasLength(2));
+      expect(o.sent.last, {
+        'choice': 'MARK_PAID',
+        'recordDebtPayment': false,
+        'paidFromAccountId': 'acc-chase',
+        'requireTransaction': true,
+        'version': 0,
+      });
+    },
+  );
 
   testWidgets('a Mark paid answer refused for want of a payment says so', (tester) async {
     final o = await open(

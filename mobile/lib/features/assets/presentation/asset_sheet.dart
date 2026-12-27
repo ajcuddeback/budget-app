@@ -31,6 +31,8 @@ class AssetSheet extends ConsumerStatefulWidget {
     required this.livePrices,
     this.paidFields = false,
     this.asset,
+    this.startFollowing = false,
+    this.onCarDetails,
     super.key,
   });
 
@@ -42,6 +44,13 @@ class AssetSheet extends ConsumerStatefulWidget {
 
   /// Offer **What you paid** and **From** on a new metal holding: only a server that has them (#103).
   final bool paidFields;
+
+  /// Opened from a home's "Follow house prices in your area": the box starts ticked (#173).
+  final bool startFollowing;
+
+  /// A car's VIN, price paid and estimate are in their own sheet: this closes this one and opens
+  /// it (#173). Null offers no way there.
+  final VoidCallback? onCarDetails;
 
   @override
   ConsumerState<AssetSheet> createState() => _AssetSheetState();
@@ -67,7 +76,9 @@ class _AssetSheetState extends ConsumerState<AssetSheet> {
   final _paid = TextEditingController();
   String? _paidFrom;
   late String _asOf = widget.asset?.valueAsOf ?? '';
-  late bool _followIndex = widget.asset?.followsIndex ?? false;
+  late bool _followIndex =
+      (widget.asset?.followsIndex ?? false) ||
+      (widget.startFollowing && widget.asset?.kind == 'PROPERTY');
   late String _indexArea = widget.asset?.homeIndex?.area ?? 'STATE';
   late String? _indexPlaceId = widget.asset?.homeIndex?.placeId;
   AppError? _error;
@@ -428,6 +439,19 @@ class _AssetSheetState extends ConsumerState<AssetSheet> {
           ],
         ],
         if (_indexOffered(houseIndex)) ..._indexFields(context, houseIndex),
+        if (widget.onCarDetails case final open? when _kind == 'VEHICLE') ...[
+          fieldGap,
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+                open();
+              },
+              child: Text(l.assets_vehicle_detailsLink),
+            ),
+          ),
+        ],
         fieldGap,
         DropdownButtonFormField<String?>(
           initialValue: _debtId,
@@ -487,6 +511,7 @@ class _AssetSheetState extends ConsumerState<AssetSheet> {
             ? l.assets_index_fromValue
             : l.assets_index_what,
       ),
+      CardNote(l.assets_index_noAddress),
       if (_followIndex && loaded) ...[
         fieldGap,
         DropdownButtonFormField<String>(

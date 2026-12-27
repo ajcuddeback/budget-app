@@ -221,6 +221,9 @@ going to this debt, the box is offered for it too.
 **Pay extra** is a shortcut for money on top of your plan. It is the same window as **Log a
 payment**, with the amount empty and the planned extra already counted.
 
+On a credit card whose balance comes from its account, **Pay extra** opens **Pay a card** instead,
+with the planned extra already counted. See [Pay a card](pay-a-card.md#count-it-toward-a-planned-extra).
+
 1. Open the debt.
 
 2. Select **Pay extra**, next to **Log a payment**.
@@ -277,7 +280,8 @@ its month. Remove the payment first.
 The row now says **Debt: Car loan**. To undo it, open the row again and select **Remove** next to
 **Paid toward Car loan**. The payment comes off the debt and the row stays in your account.
 
-A credit card whose balance comes from its account isn't listed. Pay it with **Pay a card**.
+A credit card whose balance comes from its account isn't listed. Pay it with **Pay a card**, which
+can count the payment toward the planned extra. See [Pay a card](pay-a-card.md#count-it-toward-a-planned-extra).
 
 ## When a bill payment is more than usual
 

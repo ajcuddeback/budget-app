@@ -62,10 +62,21 @@ public final class CardRequests {
         }
     }
 
-    /** One card's share of a lump sum. */
+    /**
+     * One card's share of a lump sum. The three planned extra fields are optional (#172): without
+     * them the payment is recorded as before.
+     *
+     * @param plannedExtraId the planned extra this payment counts toward
+     * @param plannedExtraPart how much of it; absent for what is left, capped at the payment
+     * @param countExtra {@code false} when the sheet offered the planned extra and it was left off,
+     *     so Needs you does not ask about this payment
+     */
     public record CardAmountRequest(
             @NotNull UUID accountId,
-            @NotBlank @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String amount) {
+            @NotBlank @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String amount,
+            UUID plannedExtraId,
+            @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String plannedExtraPart,
+            Boolean countExtra) {
 
         @Override
         public String toString() {

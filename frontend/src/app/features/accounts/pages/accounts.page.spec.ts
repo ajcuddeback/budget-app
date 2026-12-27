@@ -169,6 +169,27 @@ describe('AccountsPage', () => {
     element.dispatchEvent(new Event('change', { bubbles: true }));
   }
 
+  it('says which accounts are kept by hand once any is linked to a bank (#174)', async () => {
+    const linked: Account = {
+      ...CHASE,
+      bank: { openQuestions: 0, lastSyncedAt: '2026-10-11T09:00:00Z', checkFailing: false },
+    };
+    const fixture = await render({ accounts: [linked, SAVINGS], role: 'VIEWER' });
+
+    const byHand = [...root(fixture).querySelectorAll('[data-testid="by-hand"]')];
+    expect(byHand).toHaveLength(1);
+    expect(byHand[0].closest('.row')?.textContent).toContain('Savings');
+    expect(byHand[0].textContent).toContain(
+      'Not connected to your bank. Add its transactions yourself.',
+    );
+  });
+
+  it('says nothing about banks where no account is linked to one (#174)', async () => {
+    const fixture = await render({ accounts: [CHASE, SAVINGS] });
+
+    expect(root(fixture).querySelector('[data-testid="by-hand"]')).toBeNull();
+  });
+
   it('composes the name and the digits, and says what each account is', async () => {
     const fixture = await render();
 

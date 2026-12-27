@@ -24,6 +24,19 @@ import tools.jackson.databind.json.JsonMapper;
 
 /** "Use the bank's row" (rule 30 of docs/features/bank-connections.md), action by action. */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
+@CoversMoneyWrites(
+        value = {
+            "BankSyncService#syncNow",
+            "BankSyncWriter#write",
+            "IncomeService#receive(UUID, UUID, LocalDate, String, UUID, Boolean, boolean, String)",
+            "PlanLinkService#markBillPaidFromBankRow"
+        },
+        writers = {
+            com.budgetowl.bank.service.BankSyncService.class,
+            com.budgetowl.bank.service.BankSyncWriter.class,
+            com.budgetowl.income.service.IncomeService.class,
+            com.budgetowl.planlink.service.PlanLinkService.class
+        })
 class BankRowIT extends ApiTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();

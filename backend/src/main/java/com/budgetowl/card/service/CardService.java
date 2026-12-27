@@ -111,6 +111,8 @@ public class CardService {
 
     private final CardPaymentRepeats repeats;
 
+    private final CardPaymentExtras extras;
+
     public CardService(
             MembershipService memberships,
             AccountService accountService,
@@ -127,7 +129,9 @@ public class CardService {
             CardUsageService usage,
             Clock clock,
             BankRows bankRows,
-            CardPaymentRepeats repeats) {
+            CardPaymentRepeats repeats,
+            CardPaymentExtras extras) {
+        this.extras = extras;
         this.repeats = repeats;
         this.bankRows = bankRows;
         this.memberships = memberships;
@@ -208,6 +212,14 @@ public class CardService {
         LocalDate today = LocalDate.now(clock);
         YearMonth thisMonth = YearMonth.from(today);
         Integer dueDay = card.cardTerms().dueDay();
+        UUID ledgerDebtId =
+                debts.findByHouseholdIdAndAccountIdAndBalanceFromAccountTrue(householdId, card.id())
+                        .map(Debt::id)
+                        .orElse(null);
+        UUID paysDebtId =
+                ledgerDebtId != null
+                        ? ledgerDebtId
+                        : debtLinks.manualDebt(householdId, card.id()).map(Debt::id).orElse(null);
 
         return new CardView(
                 card.id(),
@@ -225,14 +237,13 @@ public class CardService {
                 List.copyOf(items),
                 truncated,
                 payments(householdId, card),
-                debts.findByHouseholdIdAndAccountIdAndBalanceFromAccountTrue(householdId, card.id())
-                        .map(Debt::id)
-                        .orElse(null),
+                ledgerDebtId,
                 paidIn(householdId, card, thisMonth),
                 paidIn(householdId, card, thisMonth.minusMonths(1)),
                 debtLinks.minimumPayment(householdId, card.id(), thisMonth).orElse(null),
                 dueDay == null ? null : CardsDue.nextDueDate(today, dueDay),
-                used);
+                used,
+                paysDebtId);
     }
 
     /**
@@ -674,6 +685,16 @@ public class CardService {
                             names.get(row.fromAccountId()),
                             row.itemsPaid() == null ? 0 : row.itemsPaid(),
                             row.groupId()));
+        }
+        // What each counts toward a planned extra (#172), for the page's Stop counting this.
+        Map<UUID, CardPaymentExtras.Counted> counted =
+                extras.countedOf(householdId, card.currency(), views);
+        if (!counted.isEmpty()) {
+            views.replaceAll(
+                    view ->
+                            counted.containsKey(view.transferGroupId())
+                                    ? view.counting(counted.get(view.transferGroupId()))
+                                    : view);
         }
         return List.copyOf(views);
     }

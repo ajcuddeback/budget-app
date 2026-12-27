@@ -20,6 +20,8 @@ final class InvestmentFake {
     this.empty = false,
     this.feedOn = false,
     this.moves = false,
+    this.bankCheck,
+    this.bankValueAsOf = '2026-08-20',
     ValuesFake? values,
   }) : values = values ?? ValuesFake(canWrite: canWrite);
 
@@ -30,6 +32,12 @@ final class InvestmentFake {
   final bool unsupported;
   final bool empty;
   final bool feedOn;
+
+  /// The investment's `bankCheck` (#174); none, as a server a release behind sends.
+  final Map<String, Object?>? bankCheck;
+
+  /// The day of the bank's figure, for a bank-valued investment.
+  final String bankValueAsOf;
 
   /// Answers `/api/assets/{id}/moves` (#161) with two moves and a growth line; without it the
   /// route answers 404, as a server a release behind does.
@@ -284,7 +292,7 @@ final class InvestmentFake {
       'currency': 'USD',
       'valuation': bank ? 'MANUAL' : 'HOLDINGS',
       'value': empty ? null : '19680.3600',
-      'valueAsOf': bank ? '2026-08-20' : null,
+      'valueAsOf': bank ? bankValueAsOf : null,
       'debtId': null,
       'debtName': null,
       'debtBalance': null,
@@ -295,6 +303,7 @@ final class InvestmentFake {
       'positionCount': empty ? 0 : 4,
       'unpricedPositions': 0,
       'bankLinked': bank,
+      'bankCheck': ?bankCheck,
       'version': 6,
     };
     return {

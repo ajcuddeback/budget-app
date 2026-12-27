@@ -5,6 +5,7 @@ import com.budgetowl.card.domain.CreditUsage;
 import com.budgetowl.card.domain.UsageThresholds;
 import com.budgetowl.card.service.CardUsageService;
 import com.budgetowl.common.AmountText;
+import com.budgetowl.common.BankCheck;
 import com.budgetowl.common.CalendarRange;
 import com.budgetowl.common.Change;
 import com.budgetowl.common.ConflictException;
@@ -119,6 +120,7 @@ public class DebtService {
     private final DebtTermsHistoryService termHistory;
     private final PlannedExtraLedger plannedExtras;
     private final CardUsageService cardUsage;
+    private final DebtBankFeed bankFeed;
 
     public DebtService(
             MembershipService memberships,
@@ -130,7 +132,8 @@ public class DebtService {
             DebtLocks locks,
             DebtTermsHistoryService termHistory,
             PlannedExtraLedger plannedExtras,
-            CardUsageService cardUsage) {
+            CardUsageService cardUsage,
+            DebtBankFeed bankFeed) {
         this.memberships = memberships;
         this.debts = debts;
         this.payments = payments;
@@ -141,6 +144,7 @@ public class DebtService {
         this.termHistory = termHistory;
         this.plannedExtras = plannedExtras;
         this.cardUsage = cardUsage;
+        this.bankFeed = bankFeed;
     }
 
     // ----------------------------------------------------------------------------------- debts
@@ -325,6 +329,9 @@ public class DebtService {
                         ? null
                         : links.requireAccount(requested.accountId(), household.id());
         if (account != null) {
+            // Any account is accepted (#176 review, L4): an older phone lists every account, and
+            // the API only grows. Net worth counts a debt held anywhere but a card (NetWorthRules);
+            // the current clients offer cards only.
             requireCardNotInThePlan(household.id(), account);
         }
         Currency currency = currencyFor(requested.currency(), account, household);
@@ -987,7 +994,12 @@ public class DebtService {
      * rather than once per debt (#64): the household's thresholds, and the card accounts the
      * request's revolving debts are held at, in one query.
      */
-    private record CardLimits(UsageThresholds thresholds, Map<UUID, Account> cards) {
+    /**
+     * What the views of a set of debts look up once: the cards they are held at, with the usage
+     * thresholds, and when the bank behind each loan it keeps was last reached (#174, rule 33b).
+     */
+    private record CardLimits(
+            UsageThresholds thresholds, Map<UUID, Account> cards, Map<UUID, BankCheck> bankChecks) {
 
         /** The card [debt] is held at, whose limit is the debt's. */
         Optional<Account> heldAt(Debt debt) {
@@ -1005,7 +1017,9 @@ public class DebtService {
             }
         }
         return new CardLimits(
-                cardUsage.thresholds(householdId), links.cardsAmong(householdId, held));
+                cardUsage.thresholds(householdId),
+                links.cardsAmong(householdId, held),
+                bankFeed.checks(householdId));
     }
 
     /**
@@ -1099,6 +1113,7 @@ public class DebtService {
                 debt.creditLimit().orElse(null),
                 card.isPresent(),
                 creditUsage(debt, card, facts.balance(), limits.thresholds()),
+                limits.bankChecks().get(debt.id()),
                 debt.version());
     }
 

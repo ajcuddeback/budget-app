@@ -10,6 +10,9 @@ import java.time.LocalDate;
  *
  * @param ledgerBalance ours at the end of {@code asOfDate}, the figure Correct balance uses
  * @param difference the bank's balance minus ours; nothing is ever corrected from it
+ * @param lastSyncedAt the connection's last successful sync
+ * @param checkFailing the connection is not reaching the bank now (#174, {@link
+ *     com.budgetowl.common.BankCheck})
  */
 public record AccountBank(
         Money balance,
@@ -18,7 +21,8 @@ public record AccountBank(
         Money ledgerBalance,
         Money difference,
         int openQuestions,
-        Instant lastSyncedAt) {
+        Instant lastSyncedAt,
+        boolean checkFailing) {
 
     @Override
     public String toString() {

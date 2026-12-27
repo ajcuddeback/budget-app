@@ -73,10 +73,22 @@ final List<Scenario> scenarios = [
     return phone;
   }),
 
-  // Valued by the bank: the note says so.
-  Scenario('investment-holdings-bank', [
-    light,
-  ], (tester, v) => _holdings(tester, v, fake: InvestmentFake(bank: true))),
+  // Valued by the bank: the day of the bank's figure and, apart, when it was last checked (#174),
+  // and the note that the bank sets it.
+  Scenario(
+    'investment-holdings-bank',
+    [light],
+    (tester, v) => _holdings(
+      tester,
+      v,
+      fake: InvestmentFake(
+        bank: true,
+        bankCheck: {'checkedAt': '2026-08-20T10:12:00Z', 'failing': false},
+        // The brokerage valued the account at yesterday's close.
+        bankValueAsOf: '2026-08-19',
+      ),
+    ),
+  ),
 
   // A bank-kept holding open: its opening entry is the bank's first figure, and says so (#90).
   Scenario('investment-holding-sheet-bank', [light], (tester, v) async {

@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { map } from 'rxjs';
 import { ApiError } from '../../../core/api-error';
 import { MessageKey } from '../../../core/i18n/messages';
@@ -59,11 +60,14 @@ const NOT_BLANK = /\S/u;
  * - **The secured debt is picked from a list**, never guessed from a name or a type.
  * - **A home may follow the house price index** for a state or a metro area (#150), from the value
  *   and date above; typing a new value stops it until it is ticked again.
+ * - **A car's details** (VIN, price paid, estimate) are on its own page; editing one links there
+ *   (#173).
  */
 @Component({
   selector: 'app-asset-dialog',
   imports: [
     ReactiveFormsModule,
+    RouterLink,
     TranslatePipe,
     ModalDirective,
     FieldErrorComponent,
@@ -110,6 +114,8 @@ export class AssetDialogComponent {
   readonly livePricesEnabled = input(false);
   /** The house price index, when the server has it switched on (#150); `null` otherwise. */
   readonly houseIndex = input<HousePriceIndex | null>(null);
+  /** Opened from a home's "Follow house prices in your area": the box starts ticked (#173). */
+  readonly startFollowing = input(false);
   readonly busy = input(false);
   readonly error = input<ApiError | null>(null);
 
@@ -184,6 +190,11 @@ export class AssetDialogComponent {
       (this.houseIndex()?.enabled === true || this.asset()?.estimate === 'HOUSE_PRICE_INDEX'),
   );
   protected readonly following = computed(() => this.formValue().followIndex);
+  /** The car whose details page Edit links to (#173); null for anything else, or a sold car. */
+  protected readonly carDetails = computed(() => {
+    const asset = this.asset();
+    return asset?.kind === 'VEHICLE' && asset.vehicle && !asset.sold ? asset.id : null;
+  });
   protected readonly indexLoaded = computed(() => {
     const index = this.houseIndex();
     return index !== null && index.states.length + index.metros.length > 0;
@@ -215,7 +226,13 @@ export class AssetDialogComponent {
   constructor() {
     effect(() => {
       const asset = this.asset();
-      untracked(() => this.fill(asset));
+      const follow = this.startFollowing();
+      untracked(() => {
+        this.fill(asset);
+        if (follow && asset?.kind === 'PROPERTY') {
+          this.form.controls.followIndex.setValue(true);
+        }
+      });
     });
     // A new investment starts valued from its holdings; any other kind never is.
     // A typed value stops the estimate (#63): the box clears to say so, and ticking it again
