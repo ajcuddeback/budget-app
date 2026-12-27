@@ -12,7 +12,6 @@ import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog.component';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
 import { NoHouseholdComponent } from '../../../shared/components/no-household.component';
-import { SettingsTabsComponent } from '../../preferences/settings-tabs.component';
 import { HouseholdFormComponent } from '../components/household-form.component';
 import { InviteDialogComponent } from '../components/invite-dialog.component';
 import { MemberListComponent, RoleChange } from '../components/member-list.component';
@@ -50,7 +49,6 @@ interface PendingRemoval {
     MemberListComponent,
     InviteDialogComponent,
     ConfirmDialogComponent,
-    SettingsTabsComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './household-settings.page.html',

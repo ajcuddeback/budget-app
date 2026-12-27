@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { NEVER, Subject, of, throwError } from 'rxjs';
+import { Subject, of, throwError } from 'rxjs';
 import { AuthService } from '../../core/auth.service';
 import { ThemeService } from '../../core/theme.service';
 import {
@@ -16,7 +16,6 @@ import {
   settle,
   type as typeInto,
 } from '../../testing/helpers';
-import { BankService } from '../bank/data/bank.service';
 import { Device } from '../devices/data/device.models';
 import { DevicesService } from '../devices/data/devices.service';
 import { HouseholdService } from '../household/data/household.service';
@@ -157,7 +156,6 @@ describe('PreferencesPage', () => {
         { provide: HouseholdService, useValue: households },
         { provide: PasswordService, useValue: passwords },
         { provide: DevicesService, useValue: devices },
-        { provide: BankService, useValue: { status: () => NEVER } },
         {
           provide: ReleaseNotesService,
           useValue: { list: () => of([{ version: '0.9.0', date: '', whatsNew: [], fixed: [] }]) },
@@ -193,24 +191,6 @@ describe('PreferencesPage', () => {
     for (const cut of ['Week starts on', 'Hide amounts', 'Changed ', 'Updated ']) {
       expect(text(fixture)).not.toContain(cut);
     }
-  });
-
-  it('shows the Settings tabs, without Admin for a household member', async () => {
-    const fixture = await render({ ...OWNER, instanceAdmin: false });
-    const tabs = [...fixture.nativeElement.querySelectorAll('nav a')].map((a) =>
-      (a as HTMLElement).textContent?.trim(),
-    );
-
-    expect(tabs).toEqual(['Preferences', 'Household']);
-  });
-
-  it('adds Admin for an instance administrator', async () => {
-    const fixture = await render({ ...OWNER, instanceAdmin: true });
-    const tabs = [...fixture.nativeElement.querySelectorAll('nav a')].map((a) =>
-      (a as HTMLElement).textContent?.trim(),
-    );
-
-    expect(tabs).toEqual(['Preferences', 'Household', 'Admin']);
   });
 
   it('counts the other signed-in devices, and links to review them', async () => {

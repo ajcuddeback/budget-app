@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
-import { NEVER, Subject, of, throwError } from 'rxjs';
+import { Subject, of, throwError } from 'rxjs';
 import { AuthService } from '../../../core/auth.service';
 import { Membership } from '../../../core/auth.models';
 import {
@@ -16,7 +16,6 @@ import {
   type as typeInto,
 } from '../../../testing/helpers';
 import { Household, Invitation, Member } from '../data/household.models';
-import { BankService } from '../../bank/data/bank.service';
 import { HouseholdService } from '../data/household.service';
 import { HouseholdSettingsPage } from './household-settings.page';
 
@@ -84,7 +83,6 @@ describe('HouseholdSettingsPage', () => {
         provideHttpClientTesting(),
         { provide: AuthService, useValue: auth },
         { provide: HouseholdService, useValue: service },
-        { provide: BankService, useValue: { status: () => NEVER } },
       ],
     });
     router = TestBed.inject(Router);
@@ -157,7 +155,6 @@ describe('HouseholdSettingsPage', () => {
         provideHttpClientTesting(),
         { provide: AuthService, useValue: auth },
         { provide: HouseholdService, useValue: service },
-        { provide: BankService, useValue: { status: () => NEVER } },
       ],
     });
     const fixture = TestBed.createComponent(HouseholdSettingsPage);
@@ -178,7 +175,6 @@ describe('HouseholdSettingsPage', () => {
         provideHttpClientTesting(),
         { provide: AuthService, useValue: auth },
         { provide: HouseholdService, useValue: service },
-        { provide: BankService, useValue: { status: () => NEVER } },
       ],
     });
     const fixture = TestBed.createComponent(HouseholdSettingsPage);

@@ -24,7 +24,6 @@ import { ReleaseNotesService } from '../../whats-new/data/release-notes.service'
 import { PasswordFormComponent } from '../components/password-form.component';
 import { PreferencesFormComponent } from '../components/preferences-form.component';
 import { ChangePasswordRequest, PasswordService } from '../data/password.service';
-import { SettingsTabsComponent } from '../settings-tabs.component';
 
 /**
  * Settings → Preferences: what this person sees and how they sign in. Just theirs; others in the
@@ -40,7 +39,6 @@ import { SettingsTabsComponent } from '../settings-tabs.component';
     NoHouseholdComponent,
     PasswordFormComponent,
     PreferencesFormComponent,
-    SettingsTabsComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './preferences.page.html',

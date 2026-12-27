@@ -6,7 +6,6 @@ import { AuthService } from '../../../core/auth.service';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { MessageKey } from '../../../core/i18n/messages';
 import { AdminTilesComponent, HealthRead } from '../components/admin-tiles.component';
-import { SettingsTabsComponent } from '../../preferences/settings-tabs.component';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog.component';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
@@ -67,7 +66,6 @@ const FIELD_LABEL_KEY: Readonly<Record<SettingsField, MessageKey>> = {
   imports: [
     TranslatePipe,
     AdminTilesComponent,
-    SettingsTabsComponent,
     ErrorAlertComponent,
     ConfirmDialogComponent,
     InstanceFactsComponent,

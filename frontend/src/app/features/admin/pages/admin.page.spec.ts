@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { NEVER, Observable, of, throwError } from 'rxjs';
+import { Observable, of, throwError } from 'rxjs';
 import { CurrentUser } from '../../../core/auth.models';
 import { AuthService } from '../../../core/auth.service';
 import { I18nService } from '../../../core/i18n/i18n.service';
@@ -23,7 +23,6 @@ import {
 } from '../data/admin.models';
 import { AdminService } from '../data/admin.service';
 import { SystemHealth } from '../data/health.models';
-import { BankService } from '../../bank/data/bank.service';
 import { AdminPage } from './admin.page';
 
 /** Not a credential: a fixture string, typed into the form to prove where it goes. */
@@ -153,7 +152,6 @@ describe('AdminPage', () => {
         provideHttpClientTesting(),
         { provide: AuthService, useValue: auth },
         { provide: AdminService, useValue: admin },
-        { provide: BankService, useValue: { status: () => NEVER } },
       ],
     });
     await TestBed.inject(I18nService).use('en-GB');

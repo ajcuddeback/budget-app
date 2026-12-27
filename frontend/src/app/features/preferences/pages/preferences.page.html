@@ -1,5 +1,4 @@
 <h1 class="page-title">{{ 'settings.title' | t }}</h1>
-<app-settings-tabs />
 
 @if (auth.membership(); as membership) {
   <p class="page-lede">{{ 'preferences.lede' | t: { name: auth.user()?.displayName ?? '' } }}</p>
