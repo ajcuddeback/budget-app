@@ -1,0 +1,226 @@
+import { MessageKey } from '../../../core/i18n/messages';
+import { Transaction, isSplit, splitsOf, transferGroupIdOf } from './transaction.models';
+
+/**
+ * The redesigned ledger's rules, kept out of the templates so each is tested once
+ * (transactions.md, *Redesign (A)*): one chip per row, rows grouped by day, and a transfer whose two
+ * legs are both on the page drawn as one row.
+ */
+
+/** What the *Needs you* reads say about rows on this page, joined by transaction id. */
+export interface RowSignals {
+  /** `GET /api/bill-matches` asks: the bill named when there is one choice, else `null`. */
+  readonly billAsks: ReadonlyMap<string, string | null>;
+  /** `GET /api/bank-matches`: the rows a "same one?" question is about. */
+  readonly sameOne: ReadonlySet<string>;
+  /** `GET /api/bank-pairs` questions: "Which account paid this?". */
+  readonly pairQuestions: ReadonlySet<string>;
+  /** `GET /api/bank-pairs` card payments still waiting for the bank's side. */
+  readonly waiting: ReadonlySet<string>;
+  /** Marked by a statement name, or paired by the matcher: "Matched by Budget Owl". */
+  readonly matched: ReadonlySet<string>;
+}
+
+export const NO_SIGNALS: RowSignals = {
+  billAsks: new Map(),
+  sameOne: new Set(),
+  pairQuestions: new Set(),
+  waiting: new Set(),
+  matched: new Set(),
+};
+
+export type ChipTone = 'accent' | 'warning' | 'positive' | 'brand';
+
+export interface RowChip {
+  readonly key: MessageKey;
+  readonly params?: Readonly<Record<string, string | number>>;
+  readonly tone: ChipTone;
+  readonly icon: 'sparkle' | 'clock' | 'tag' | 'check' | 'jar' | 'split' | 'target' | 'card';
+}
+
+/** How many line categories a split chip names before it says "+N". */
+const SPLIT_NAMES_SHOWN = 2;
+
+/**
+ * The one chip a row carries: the first rung that applies, or `null` (the category then leads the
+ * meta line). The order is the spec's: a question about the row, then waiting for the bank, then
+ * needs a category, then what it fulfils.
+ */
+export function rowChip(row: Transaction, signals: RowSignals): RowChip | null {
+  const bill = signals.billAsks.get(row.id);
+  if (bill !== undefined) {
+    return bill === null
+      ? { key: 'transactions.chip.whichBill', tone: 'accent', icon: 'sparkle' }
+      : {
+          key: 'transactions.chip.isItBill',
+          params: { name: bill },
+          tone: 'accent',
+          icon: 'sparkle',
+        };
+  }
+  if (signals.sameOne.has(row.id)) {
+    return { key: 'transactions.chip.alreadyTyped', tone: 'accent', icon: 'sparkle' };
+  }
+  if (signals.pairQuestions.has(row.id)) {
+    return { key: 'transactions.chip.whichAccount', tone: 'accent', icon: 'sparkle' };
+  }
+  if (signals.waiting.has(row.id)) {
+    return { key: 'bank.pairs.waiting', tone: 'warning', icon: 'clock' };
+  }
+  if (
+    !row.transfer &&
+    row.balanceCorrection !== true &&
+    !row.investment &&
+    !isSplit(row) &&
+    row.categoryId === null
+  ) {
+    return { key: 'transactions.needsCategory', tone: 'accent', icon: 'tag' };
+  }
+  return fulfilsChip(row);
+}
+
+function fulfilsChip(row: Transaction): RowChip | null {
+  if (row.bill) {
+    return {
+      key: 'transactions.chip.paidBill',
+      params: { name: row.bill.name },
+      tone: 'positive',
+      icon: 'check',
+    };
+  }
+  if (row.envelope) {
+    return {
+      key: 'transactions.chip.envelope',
+      params: { name: row.envelope.name },
+      tone: 'brand',
+      icon: 'jar',
+    };
+  }
+  if (row.income) {
+    return {
+      key: 'transactions.chip.received',
+      params: { name: row.income.name },
+      tone: 'positive',
+      icon: 'check',
+    };
+  }
+  if (row.debtPayment) {
+    return {
+      key: 'transactions.chip.paidDebt',
+      params: { name: row.debtPayment.name },
+      tone: 'positive',
+      icon: 'check',
+    };
+  }
+  if (row.goal) {
+    return {
+      key: 'transactions.chip.setAside',
+      params: { name: row.goal.name },
+      tone: 'brand',
+      icon: 'target',
+    };
+  }
+  if (isSplit(row)) {
+    const names: string[] = [];
+    for (const line of splitsOf(row)) {
+      if (line.categoryName !== null && !names.includes(line.categoryName)) {
+        names.push(line.categoryName);
+      }
+    }
+    const more = names.length - SPLIT_NAMES_SHOWN;
+    return more > 0
+      ? {
+          key: 'transactions.chip.splitMore',
+          params: { names: names.slice(0, SPLIT_NAMES_SHOWN).join(', '), count: more },
+          tone: 'brand',
+          icon: 'split',
+        }
+      : {
+          key: 'transactions.chip.split',
+          params: { names: names.join(', ') },
+          tone: 'brand',
+          icon: 'split',
+        };
+  }
+  if (row.investment) {
+    return {
+      key: row.investment.kind === 'CONTRIBUTION' ? 'moves.row.movedTo' : 'moves.row.cameFrom',
+      params: { name: row.investment.name },
+      tone: 'brand',
+      icon: 'target',
+    };
+  }
+  if (row.cardItem?.paid) {
+    return { key: 'card.paid', tone: 'positive', icon: 'check' };
+  }
+  return null;
+}
+
+/** One line of the timeline: an ordinary row, or a transfer with both legs on the page. */
+export type TimelineItem =
+  | { readonly kind: 'row'; readonly row: Transaction }
+  | { readonly kind: 'transfer'; readonly out: Transaction; readonly in: Transaction };
+
+export interface TimelineDay {
+  /** `YYYY-MM-DD`. */
+  readonly date: string;
+  readonly items: readonly TimelineItem[];
+}
+
+/**
+ * The page's rows under their days, in the order the server sent them (newest first). With
+ * `collapse`, the two legs of a transfer that are both on the page become one item, where the
+ * first of them was; a leg whose partner is elsewhere stays a row of its own.
+ */
+export function timelineDays(rows: readonly Transaction[], collapse: boolean): TimelineDay[] {
+  const legs = new Map<string, Transaction[]>();
+  if (collapse) {
+    for (const row of rows) {
+      const group = transferGroupIdOf(row);
+      if (group !== null) {
+        legs.set(group, [...(legs.get(group) ?? []), row]);
+      }
+    }
+  }
+  const days: { date: string; items: TimelineItem[] }[] = [];
+  const placed = new Set<string>();
+  for (const row of rows) {
+    const group = transferGroupIdOf(row);
+    const pair = group === null ? undefined : legs.get(group);
+    let item: TimelineItem;
+    if (pair && pair.length === 2) {
+      if (placed.has(group!)) {
+        continue;
+      }
+      placed.add(group!);
+      const out = pair.find(isOutgoing) ?? pair[0];
+      item = { kind: 'transfer', out, in: pair.find((leg) => leg !== out)! };
+    } else {
+      item = { kind: 'row', row };
+    }
+    const last = days.at(-1);
+    if (last && last.date === row.date) {
+      last.items.push(item);
+    } else {
+      days.push({ date: row.date, items: [item] });
+    }
+  }
+  return days;
+}
+
+/** "Today", "Yesterday", or nothing: the word before a day heading's date. */
+export function dayWord(date: string, today: string, yesterday: string): MessageKey | null {
+  if (date === today) {
+    return 'transactions.today';
+  }
+  return date === yesterday ? 'transactions.yesterday' : null;
+}
+
+export function isOutgoing(row: Transaction): boolean {
+  return row.amount.trimStart().startsWith('-');
+}
+
+/** A transaction's amount with its sign dropped, for a transfer that is drawn as moved. */
+export function unsigned(amount: string): string {
+  return amount.trimStart().replace(/^[-+]/, '');
+}

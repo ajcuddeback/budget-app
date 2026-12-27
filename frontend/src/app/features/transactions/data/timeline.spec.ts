@@ -1,0 +1,176 @@
+import { describe, expect, it } from 'vitest';
+import { NO_SIGNALS, RowSignals, dayWord, rowChip, timelineDays } from './timeline';
+import { Transaction } from './transaction.models';
+
+const ROW: Transaction = {
+  id: 't1',
+  accountId: 'a1',
+  accountName: 'Everyday Checking',
+  date: '2026-08-20',
+  amount: '-92.1500',
+  currency: 'USD',
+  payeeId: null,
+  payeeName: 'Greenfield Market',
+  categoryId: null,
+  categoryName: null,
+  categoryParentName: null,
+  note: null,
+  status: 'CLEARED',
+  transfer: false,
+  transferGroupId: null,
+  createdAt: '2026-08-20T09:00:00Z',
+  updatedAt: '2026-08-20T09:00:00Z',
+  version: 0,
+};
+
+const FILED: Transaction = { ...ROW, categoryId: 'c1', categoryName: 'Groceries' };
+
+function signals(extra: Partial<RowSignals>): RowSignals {
+  return { ...NO_SIGNALS, ...extra };
+}
+
+describe('rowChip: one chip, the first rung that applies', () => {
+  it('rung 1: a bill ask names the bill, and outranks everything below it', () => {
+    const chip = rowChip(
+      ROW,
+      signals({ billAsks: new Map([['t1', 'Phone']]), waiting: new Set(['t1']) }),
+    );
+    expect(chip).toEqual({
+      key: 'transactions.chip.isItBill',
+      params: { name: 'Phone' },
+      tone: 'accent',
+      icon: 'sparkle',
+    });
+  });
+
+  it('rung 1: a bill ask with several bills asks which', () => {
+    expect(rowChip(ROW, signals({ billAsks: new Map([['t1', null]]) }))?.key).toBe(
+      'transactions.chip.whichBill',
+    );
+  });
+
+  it('rung 1: a bank "same one?" question, then a pair question', () => {
+    expect(rowChip(FILED, signals({ sameOne: new Set(['t1']) }))?.key).toBe(
+      'transactions.chip.alreadyTyped',
+    );
+    expect(rowChip(FILED, signals({ pairQuestions: new Set(['t1']) }))?.key).toBe(
+      'transactions.chip.whichAccount',
+    );
+  });
+
+  it('rung 2: waiting for the payment from the bank, ahead of needs a category', () => {
+    expect(rowChip(ROW, signals({ waiting: new Set(['t1']) }))).toMatchObject({
+      key: 'bank.pairs.waiting',
+      tone: 'warning',
+    });
+  });
+
+  it('rung 3: needs a category when unfiled, unsplit and not a transfer', () => {
+    expect(rowChip(ROW, NO_SIGNALS)).toMatchObject({
+      key: 'transactions.needsCategory',
+      icon: 'tag',
+    });
+    expect(rowChip({ ...ROW, transfer: true, transferGroupId: 'g' }, NO_SIGNALS)).toBeNull();
+    expect(rowChip({ ...ROW, balanceCorrection: true }, NO_SIGNALS)).toBeNull();
+  });
+
+  it('rung 4: what the row fulfils, positive for paid and received, brand for the rest', () => {
+    const bill = rowChip(
+      { ...FILED, bill: { billId: 'b', name: 'Cleaner', dueDate: '2026-08-20' }, envelope: null },
+      NO_SIGNALS,
+    );
+    expect(bill).toMatchObject({ key: 'transactions.chip.paidBill', tone: 'positive' });
+    const envelope = rowChip(
+      {
+        ...FILED,
+        envelope: { envelopeId: 'e', entryId: 'x', name: 'Groceries', period: '2026-08' },
+      },
+      NO_SIGNALS,
+    );
+    expect(envelope).toMatchObject({ key: 'transactions.chip.envelope', tone: 'brand' });
+    const income = rowChip(
+      {
+        ...FILED,
+        amount: '3200.0000',
+        income: { incomeSourceId: 'i', name: 'Salary', payDate: '2026-08-20' },
+      },
+      NO_SIGNALS,
+    );
+    expect(income).toMatchObject({ key: 'transactions.chip.received', tone: 'positive' });
+    const goal = rowChip(
+      { ...FILED, goal: { goalId: 'g', name: 'Japan', contributionId: 'c' } },
+      NO_SIGNALS,
+    );
+    expect(goal).toMatchObject({ key: 'transactions.chip.setAside', tone: 'brand' });
+  });
+
+  it('rung 4: a split names two categories, then says how many more', () => {
+    const line = (id: string, name: string) => ({
+      id,
+      categoryId: id,
+      categoryName: name,
+      categoryParentName: null,
+      amount: '-1.0000',
+    });
+    const split = {
+      ...ROW,
+      splits: [line('1', 'Utilities'), line('2', 'Transport'), line('3', 'Pets')],
+    };
+    expect(rowChip(split, NO_SIGNALS)).toEqual({
+      key: 'transactions.chip.splitMore',
+      params: { names: 'Utilities, Transport', count: 1 },
+      tone: 'brand',
+      icon: 'split',
+    });
+  });
+
+  it('rung 5: a filed row that fulfils nothing has no chip', () => {
+    expect(rowChip(FILED, NO_SIGNALS)).toBeNull();
+  });
+});
+
+describe('timelineDays', () => {
+  const out = { ...ROW, id: 'o', amount: '-500.0000', transfer: true, transferGroupId: 'g1' };
+  const into = {
+    ...out,
+    id: 'i',
+    amount: '500.0000',
+    accountId: 'a2',
+    accountName: 'Emergency Fund',
+  };
+
+  it('groups rows by date in the order the server sent them', () => {
+    const days = timelineDays(
+      [ROW, { ...ROW, id: 't2' }, { ...ROW, id: 't3', date: '2026-08-19' }],
+      true,
+    );
+    expect(days.map((day) => [day.date, day.items.length])).toEqual([
+      ['2026-08-20', 2],
+      ['2026-08-19', 1],
+    ]);
+  });
+
+  it('collapses a transfer with both legs on the page into one item, out leg first', () => {
+    const [day] = timelineDays([into, ROW, out], true);
+    expect(day.items).toEqual([
+      { kind: 'transfer', out, in: into },
+      { kind: 'row', row: ROW },
+    ]);
+  });
+
+  it('keeps the legs apart when filtered to one account, or when a partner is off the page', () => {
+    expect(timelineDays([out, into], false)[0].items.map((item) => item.kind)).toEqual([
+      'row',
+      'row',
+    ]);
+    expect(timelineDays([out], true)[0].items).toEqual([{ kind: 'row', row: out }]);
+  });
+});
+
+describe('dayWord', () => {
+  it('says today and yesterday, and nothing for older days', () => {
+    expect(dayWord('2026-08-20', '2026-08-20', '2026-08-19')).toBe('transactions.today');
+    expect(dayWord('2026-08-19', '2026-08-20', '2026-08-19')).toBe('transactions.yesterday');
+    expect(dayWord('2026-08-18', '2026-08-20', '2026-08-19')).toBeNull();
+  });
+});
