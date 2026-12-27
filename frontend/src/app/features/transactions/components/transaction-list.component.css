@@ -70,17 +70,23 @@
 }
 
 .tl-meta {
+  overflow: clip;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-1) var(--space-2);
+  gap: var(--space-1) var(--space-4);
   font-size: var(--text-small);
   color: var(--ink-3);
 }
 
+/* The dot sits in the gap before a fact, so one that wraps to a new line starts past the clip
+   edge and its dot is not drawn: a line never begins with "·". */
 .tl-meta > span + span::before {
   content: '·';
-  margin-inline-end: var(--space-2);
+  display: inline-block;
+  inline-size: var(--space-4);
+  margin-inline-start: calc(-1 * var(--space-4));
+  text-align: center;
 }
 
 .tl-tag {
