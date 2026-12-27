@@ -21,6 +21,7 @@ import { AdminAccount, accountStatusKey } from '../data/admin.models';
   styles: `
     .table-scroll {
       overflow-x: auto;
+      container-type: inline-size;
     }
     .people {
       inline-size: 100%;
@@ -49,8 +50,27 @@ import { AdminAccount, accountStatusKey } from '../data/admin.models';
       color: var(--ink-2);
       overflow-wrap: anywhere;
     }
+    .joined {
+      white-space: nowrap;
+    }
     .person {
       display: block;
+    }
+    /* Shown only where the Email column is not: one copy is ever in the page's reading order. */
+    .email-line {
+      display: none;
+      font-weight: var(--weight-regular);
+      font-size: var(--text-small);
+      color: var(--ink-2);
+      overflow-wrap: anywhere;
+    }
+    @container (width < 30rem) {
+      .email {
+        display: none;
+      }
+      .email-line {
+        display: block;
+      }
     }
     .you {
       font-weight: var(--weight-regular);

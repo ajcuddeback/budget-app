@@ -796,7 +796,7 @@ in your household choose their own."* Rows in cards, each a label, one hint line
   /api/auth/devices`, `kind` and `current`) · **Review**; *Sign out* · *"On this device only."* ·
   **Sign out**.
 - **Reminders and calendars**: rows opening Notifications and Calendar feed (their own pages).
-- **About**: *"Budget Owl 0.9.0"* (`GET /api/meta`) · **What's new**; *"Your data"* · *"Stored on your
+- **About**: *"Budget Owl 0.9.0"* (`GET /api/release-notes`; see *As built*) · **What's new**; *"Your data"* · *"Stored on your
   server only."*
 - Cut from the mockup, because nothing is built behind them: *Week starts on* (the check-in uses ISO
   weeks), *Hide amounts on open*, *"Changed 3 months ago"* and *"Updated 2 days ago"*. Each would be a
@@ -842,6 +842,35 @@ a reload starts over and **no endpoint changes**: the last step sends the existi
    this server's admin."*, and **Create my household**.
 
 Then Home's first-run welcome. `owl-happy.svg` sits above step 1 only.
+
+### As built (web), where it differs from the text above
+
+- **Tabs** are drawn by the shell (`mobile-app.md`, *Redesign (A)*), not by each page.
+- **Language and Show amounts in save as they change**; there is no Save button. A change made while
+  an earlier one is still saving is sent once that save is done (the latest only), and the screen keeps
+  showing it rather than snapping back.
+- **Theme** gained a real *Match device*: it is the default, and choosing it stores nothing, so the
+  page follows the device's setting live. *Light* and *Dark* are stored on the device as before.
+- **Password**: **Change** opens the form in place (*Current password*, *New password*, the existing
+  12-character rule, *"Changing it signs you out everywhere, here too."*). On success the server has
+  already ended every session, this one included, so the client clears its own state and goes to
+  sign-in with *"Password changed. Sign in again with the new one."*; it does not call logout, which
+  would be refused. A wrong current password (`403 current-password-incorrect`) says so, clears that
+  field, and signs nobody out.
+- **About** reads the version from `GET /api/release-notes` (the newest release), because
+  `GET /api/meta` carries no app version. With none, the row says *"Budget Owl"* alone.
+- **Notifications** and **Calendar feed** are their own pages, `/preferences/notifications` and
+  `/preferences/calendar`, each with a way back to Preferences. **Devices** is reached from *Signed-in
+  devices* · **Review**, with the same way back.
+- **Roles**: an owner picks another member's role from a select drawn as a chip; it saves at once, as
+  before. There is no confirm, because none existed (the *"existing confirm"* above was wrong); a
+  refused change (the last owner) is explained and the select goes back.
+- **Sign in** draws no *Sign in with…* button: neither client has an OIDC sign-in flow yet (see *What
+  the web client does*), so there is nothing to offer.
+- **First run** keeps the operator note (*"you can see everything your household records"*) on step 3,
+  above **Create my household**. Each step checks its own fields before **Continue**, and **Back**
+  keeps what was typed.
+- **Join** takes the same centred card as Sign in; its words and calls are unchanged.
 
 ### Phone and tests
 

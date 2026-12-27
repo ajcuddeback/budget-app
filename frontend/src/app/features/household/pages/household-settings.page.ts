@@ -1,3 +1,4 @@
+import { IconComponent } from '../../../shared/components/icon.component';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { HOUSEHOLD_ROLES } from '../../../core/auth.models';
@@ -49,6 +50,7 @@ interface PendingRemoval {
     MemberListComponent,
     InviteDialogComponent,
     ConfirmDialogComponent,
+    IconComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './household-settings.page.html',

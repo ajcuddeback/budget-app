@@ -5,7 +5,7 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version number
 [Semantic Versioning](https://semver.org/). `deploy/upgrade.sh` prints the sections that are new
 to you after an upgrade.
 
-Admin → This instance shows the version your server runs. A number such as `0.2.0+1a2b3c4` means
+Settings → Admin → This server shows the version your server runs. A number such as `0.2.0+1a2b3c4` means
 a build from between two releases: version 0.2.0 plus the changes made since, up to commit
 `1a2b3c4`.
 
@@ -14,6 +14,7 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 ### What's new
 
 - **A fresh, warmer look** on the web and the phone: softer colours, friendlier lettering, and a clear red for anything over budget or overdue. (#180)
+- **Settings, sign-in and first-time setup are simpler.** Preferences, Household and Admin share one Settings page with tabs, setup takes three short steps, and you can change your password from Preferences. (#180)
 
 ## [0.8.1] - 2026-12-26
 

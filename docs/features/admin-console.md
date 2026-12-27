@@ -370,6 +370,14 @@ change is audited.
   is dropped (one household per instance, ADR-0026) and *Last seen* is cut (no field). Footer:
   *"Admins manage accounts, never household money."*
 - **System health** keeps its own page, linked from the tile, restyled with the same tokens.
+- **As built (web)**: the tiles read `GET /api/admin/health` on each console load, separately from
+  the console's own reads, so a slow or failed health read never holds the page; it shows *"Checking…"*,
+  then the result, or *"Couldn't check"*. *Version* comes from the console's instance read
+  (`GET /api/admin/instance`), which already has it. The System health card is gone; the *Health* tile
+  is the way in. A seventh feature row, *Calendar feeds* · *"A private link for each member's
+  calendar app."*, sits after *Notifications* (the switch existed; the mockup predates it). The page
+  is two columns from 64 rem: features and sign-ups on the left, people and *This server* (the
+  instance facts and the time zone) on the right; one column below that.
 - **Phone**: the admin screen under Settings, same rows. **Tests**: the tiles' states, no *Up to
   date*, each feature row's words, the table's columns. User guide: *check-your-servers-health*,
   *choose-how-people-sign-in*, *see-who-can-sign-in*.

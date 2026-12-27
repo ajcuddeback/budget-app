@@ -6,7 +6,7 @@
       <thead>
         <tr>
           <th scope="col">{{ 'admin.column.name' | t }}</th>
-          <th scope="col">{{ 'admin.column.email' | t }}</th>
+          <th scope="col" class="email">{{ 'admin.column.email' | t }}</th>
           <th scope="col">{{ 'admin.column.joined' | t }}</th>
         </tr>
       </thead>
@@ -20,6 +20,7 @@
                   <span class="you">{{ 'members.you' | t }}</span>
                 }
               </span>
+              <span class="email-line">{{ account.email }}</span>
               <span class="chips">
                 @if (account.instanceAdmin) {
                   <app-chip tone="brand" icon="key">{{ 'admin.administratorTag' | t }}</app-chip>
@@ -29,8 +30,8 @@
                 }}</app-chip>
               </span>
             </th>
-            <td>{{ account.email }}</td>
-            <td>{{ account.createdAt | dateOnly }}</td>
+            <td class="email">{{ account.email }}</td>
+            <td class="joined">{{ account.createdAt | dateOnly }}</td>
           </tr>
         }
       </tbody>
