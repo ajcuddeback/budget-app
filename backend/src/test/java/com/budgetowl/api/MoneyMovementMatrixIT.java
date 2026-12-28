@@ -197,8 +197,9 @@ class MoneyMovementMatrixIT extends ApiTestBase {
                         """
                         SELECT p.debt_id, t.date FROM debt_payments p
                           JOIN transactions t ON t.id = p.plan_link_transaction_id
-                         WHERE p.household_id = ? AND p.bill_occurrence_id IS NOT NULL
-                           AND NOT p.recorded_transaction
+                          JOIN bill_occurrences o ON o.id = p.bill_occurrence_id
+                         WHERE p.household_id = ? AND NOT p.recorded_transaction
+                           AND NOT o.recorded_transaction
                         """,
                         household)) {
             claimedBy(
@@ -208,6 +209,24 @@ class MoneyMovementMatrixIT extends ApiTestBase {
                     ((java.sql.Date) linked.get("date")).toLocalDate(),
                     null,
                     "linked");
+        }
+        // A tick with the debt box on (re-review of 75c911d6): tied to its date, naming no bank
+        // row, or the row the tick recorded itself.
+        for (Map<String, Object> ticked :
+                jdbc.queryForList(
+                        """
+                        SELECT p.debt_id, o.due_date FROM debt_payments p
+                          JOIN bill_occurrences o ON o.id = p.bill_occurrence_id
+                         WHERE p.household_id = ?
+                           AND (p.plan_link_transaction_id IS NULL OR o.recorded_transaction)
+                        """,
+                        household)) {
+            claimed.computeIfAbsent(
+                            ticked.get("debt_id")
+                                    + " "
+                                    + ((java.sql.Date) ticked.get("due_date")).toLocalDate(),
+                            key -> new ArrayList<>())
+                    .add("typed");
         }
         List<String> twice = new ArrayList<>();
         claimed.forEach(
