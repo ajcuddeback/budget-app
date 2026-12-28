@@ -5,6 +5,7 @@ import { firstValueFrom } from 'rxjs';
 import { isApiError } from './api-error';
 import { CurrentUser, LoginRequest } from './auth.models';
 import { I18nService } from './i18n/i18n.service';
+import { FIX_LEFT_KEY } from '../features/envelopes/data/budget';
 import { NOT_YET_KEY } from '../features/needs-you/data/kept-by-hand';
 
 /**
@@ -127,12 +128,13 @@ export class AuthService {
 
 /**
  * What one person said on this browser that no server holds: *Needs you*'s "Not yet" (bill ids
- * and due dates, no amounts). Forgotten when a session ends or another begins, as the phone does,
- * so the next person on a shared computer is asked afresh.
+ * and due dates, no amounts) and Budget's "Leave it" (envelope ids). Forgotten when a session ends
+ * or another begins, as the phone does, so the next person on a shared computer is asked afresh.
  */
 function forgetDeviceAnswers(): void {
   try {
     localStorage.removeItem(NOT_YET_KEY);
+    localStorage.removeItem(FIX_LEFT_KEY);
   } catch {
     // Storage that cannot be reached holds nothing to forget.
   }

@@ -4,6 +4,12 @@ import { Bill, PeriodSummary, isNegative } from '../../bills/data/bills.models';
 import { Envelope } from './envelope.models';
 
 /**
+ * Envelopes whose over-plan note someone answered "Leave it" for, on this browser: an id names one
+ * month's copy. One person's answer, so it is forgotten when a session ends (`AuthService`).
+ */
+export const FIX_LEFT_KEY = 'budget-owl.budget.fix-left';
+
+/**
  * The envelope the owl offers to fix: the one furthest over (the most negative `remaining`), ties
  * broken by name so the same month always shows the same note. `null` when none is over.
  */

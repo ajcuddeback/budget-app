@@ -54,7 +54,7 @@ import {
   patchIsEmpty,
   startsRepeating,
 } from '../data/envelope-patch';
-import { furthestOver, repeatAll } from '../data/budget';
+import { FIX_LEFT_KEY, furthestOver, repeatAll } from '../data/budget';
 import { Envelope, EnvelopeEntry, EnvelopePage as EnvelopeList } from '../data/envelope.models';
 import { EnvelopesService } from '../data/envelopes.service';
 
@@ -75,8 +75,6 @@ interface Raised {
   previousAmount: string;
 }
 
-/** Envelopes whose over-plan note was left, on this device: an id names one month's copy. */
-const LEFT_KEY = 'budget-owl.budget.fix-left';
 const LEFT_KEPT = 50;
 
 type PendingAction =
@@ -820,7 +818,7 @@ export class EnvelopesPage {
 
 function readLeft(): readonly string[] {
   try {
-    const stored: unknown = JSON.parse(localStorage.getItem(LEFT_KEY) ?? '[]');
+    const stored: unknown = JSON.parse(localStorage.getItem(FIX_LEFT_KEY) ?? '[]');
     return Array.isArray(stored) ? stored.filter((id): id is string => typeof id === 'string') : [];
   } catch {
     // Blocked site data or a stray value: the note shows again, which breaks nothing.
@@ -832,7 +830,7 @@ function readLeft(): readonly string[] {
 function rememberLeft(id: string): readonly string[] {
   const next = [...readLeft().filter((kept) => kept !== id), id].slice(-LEFT_KEPT);
   try {
-    localStorage.setItem(LEFT_KEY, JSON.stringify(next));
+    localStorage.setItem(FIX_LEFT_KEY, JSON.stringify(next));
   } catch {
     // As above: forgetting a dismissal breaks nothing.
   }

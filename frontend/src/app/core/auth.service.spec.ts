@@ -167,11 +167,15 @@ describe('AuthService', () => {
     });
   });
 
-  describe("forgets Needs you's Not yet, which only one person said", () => {
+  describe("forgets Needs you's Not yet and Budget's Leave it, which only one person said", () => {
     const KEY = 'budgetowl.needsYou.notYet';
+    const LEFT = 'budget-owl.budget.fix-left';
     const said = JSON.stringify({ 'rent:2026-08-18': '2026-08-20' });
 
-    beforeEach(() => localStorage.setItem(KEY, said));
+    beforeEach(() => {
+      localStorage.setItem(KEY, said);
+      localStorage.setItem(LEFT, JSON.stringify(['env-1']));
+    });
 
     it('on signing out', async () => {
       const out = auth.logout({ redirect: false });
@@ -179,6 +183,7 @@ describe('AuthService', () => {
       await out;
 
       expect(localStorage.getItem(KEY)).toBeNull();
+      expect(localStorage.getItem(LEFT)).toBeNull();
     });
 
     it('when the session ends', async () => {
@@ -188,6 +193,7 @@ describe('AuthService', () => {
       await auth.sessionEnded();
 
       expect(localStorage.getItem(KEY)).toBeNull();
+      expect(localStorage.getItem(LEFT)).toBeNull();
     });
 
     it('when someone signs in, but not when a signed-in page reloads', async () => {
@@ -195,12 +201,14 @@ describe('AuthService', () => {
       http.expectOne('/api/auth/me').flush(OWNER);
       await loading;
       expect(localStorage.getItem(KEY)).toBe(said);
+      expect(localStorage.getItem(LEFT)).not.toBeNull();
 
       const login = auth.login({ email: 'sam@example.test', password: PASSPHRASE });
       http.expectOne('/api/auth/login').flush(OWNER);
       await login;
 
       expect(localStorage.getItem(KEY)).toBeNull();
+      expect(localStorage.getItem(LEFT)).toBeNull();
     });
   });
 
