@@ -56,8 +56,9 @@ export interface ChartSeries {
    * greyscale (WCAG 1.4.1). Absent, the debt plan's colours apply.
    *
    * The colour itself is the page's: `--chart-tone-accent` and `--chart-tone-accent-2`, falling
-   * back to the chart roles (`--chart-2`, `--chart-1`), so a page can step a tone for contrast or for dark mode without this
-   * component knowing why.
+   * back to `--chart-2` and `--jar-fill` (not `--chart-1`, which is the brand the main line is
+   * drawn in; the phone's second accent is `jarFill` too), so a page can step a tone for contrast
+   * or for dark mode without this component knowing why.
    */
   readonly tone?: 'accent' | 'accent-2';
   /**
@@ -482,7 +483,7 @@ const COINCIDENT_TOLERANCE = 0.005;
     }
 
     .chart-line.tone-accent-2 {
-      stroke: var(--chart-tone-accent-2, var(--chart-1));
+      stroke: var(--chart-tone-accent-2, var(--jar-fill));
     }
 
     .chart-mark {
@@ -585,7 +586,7 @@ const COINCIDENT_TOLERANCE = 0.005;
     }
 
     .chart-swatch.tone-accent-2 {
-      border-color: var(--chart-tone-accent-2, var(--chart-1));
+      border-color: var(--chart-tone-accent-2, var(--jar-fill));
     }
 
     /* Prose where the picture would have been, not an empty box with an axis around it. */
