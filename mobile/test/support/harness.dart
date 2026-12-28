@@ -403,6 +403,15 @@ Future<void> openTab(WidgetTester tester, String label) async {
   await settle(tester);
 }
 
+/// Closes the sheet on top, a bottom sheet or a full-screen one, as its close button or a swipe
+/// down would. Not a tap at a fixed point: the shell's own controls can sit there.
+Future<void> closeSheet(WidgetTester tester) async {
+  final bottom = find.byType(BottomSheet);
+  final top = bottom.evaluate().isNotEmpty ? bottom.last : find.byType(Scaffold).last;
+  Navigator.of(tester.element(top)).pop();
+  await settle(tester);
+}
+
 /// Opens Bills & income, Budget's second tab (0.9.0's places), as its own address: going through
 /// This month first would read the envelopes, which a bills fixture does not record.
 Future<void> openBillsTab(WidgetTester tester) async {

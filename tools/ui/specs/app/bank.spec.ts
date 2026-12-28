@@ -96,14 +96,14 @@ async function difference(page: Page, ui: Ui, tag: string) {
   await start(page, {});
   await page.goto('/accounts');
   const line = page.getByRole('button', {
-    name: /Bank says \$2,510\.15 · Budget Owl says \$2,480\.15/,
+    name: /Your bank says \$2,510\.15, which is \$30\.00 more\./,
   });
   await expect(line).toBeVisible();
   await expect(line).toHaveAttribute('aria-expanded', 'false');
   await check(ui, `bank-accounts-difference-${tag}`);
   await line.click();
   await expect(line).toHaveAttribute('aria-expanded', 'true');
-  await expect(page.getByText('Not at the bank yet, often still pending')).toBeVisible();
+  await expect(page.getByText("2 charges you have aren't at the bank yet.")).toBeVisible();
   await expect(page.getByRole('link', { name: /Lantern Cafe/ })).toHaveAttribute(
     'href',
     '/transactions?transaction=txn-gap-1',
@@ -117,7 +117,7 @@ async function difference(page: Page, ui: Ui, tag: string) {
   await check(ui, `bank-correct-balance-${tag}`);
   await dialog.getByRole('button', { name: 'Correct balance', exact: true }).click();
   await expect(page.getByText('Balance corrected.')).toBeVisible();
-  await expect(page.getByText(/Bank says/)).toHaveCount(0);
+  await expect(page.getByText(/Your bank says/)).toHaveCount(0);
 
   await page.goto('/transactions');
   // A synced row says where it came from in its detail panel (the row's badge is drawn, not said).
@@ -411,7 +411,7 @@ test.describe('bank connections, other people and other servers', () => {
   test('a viewer opens the balance gap and is offered no correction', async ({ page, ui }) => {
     await start(page, {}, 'viewer');
     await page.goto('/accounts');
-    await page.getByRole('button', { name: /Bank says \$2,510\.15/ }).click();
+    await page.getByRole('button', { name: /Your bank says \$2,510\.15/ }).click();
     await expect(page.getByRole('link', { name: /Fuel Stop/ })).toBeVisible();
     await expect(page.getByRole('button', { name: /^Use the bank's balance/ })).toHaveCount(0);
     await check(ui, 'bank-viewer-gap');

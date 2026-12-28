@@ -19,7 +19,7 @@ transaction is recorded, and your balance doesn't change.
 
 ## Tell a bill how it shows on your statement
 
-1. Go to **Budget** and select **Edit** on the bill.
+1. Go to **Budget**, select **More** on the bill's row, then select **Edit**.
 
 2. Under **How it shows on your statement**, type the name your bank uses for it, or part of it.
 
@@ -81,6 +81,9 @@ time. A loan your bank can't sync works this way too: see
 
 If the name matches but something isn't certain, the payment waits on the **Needs you** page.
 You can answer it there, on the **Needs you** card on **Home**, or in your weekly check-in.
+
+If the question is about a bill you still have to pay this month, it's also on **Bills & income**,
+just under **Still to pay**. The buttons are the same, and so is what they do.
 
 ![Under Needs you in the check-in: Phone, $184.60 on Aug 19, 2026. Usually $98.00 to $142.00. Is it this bill? With Mark paid and Not this bill.](../images/match-bills-to-your-bank-statement--needs-you.png)
 

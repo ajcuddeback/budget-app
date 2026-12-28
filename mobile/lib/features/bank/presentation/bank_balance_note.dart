@@ -19,15 +19,21 @@ import 'package:material_ui/material_ui.dart';
 /// What the bank says about a linked account, beside ours (rules 32 and 32b). Draws nothing for an
 /// account with no `bank` field: not linked, or a server older than bank connections.
 ///
-/// When the two differ, one line says both figures: "Bank says … · Budget Owl says …". Tapping it
-/// lists what was entered that no bank line matches yet, each opening its row in Transactions, where
-/// its usual actions are, and under them *Use the bank's balance*. Then, a line each, the day of the
-/// bank's balance and when Budget Owl last reached the bank, or that it cannot now (#174). **Nothing is ever corrected by itself**: [onCorrect] opens Correct balance with
-/// the bank's figure in it.
+/// When the two differ, one line in a sunk box says *"Your bank says $2,510.15, which is $30.00
+/// more."* (accounts.md, *Redesign (A)*, the web's wording on every page). Tapping it opens on *"2
+/// charges you have aren't at the bank yet."* and lists them, each opening its row in Transactions,
+/// where its usual actions are, and under them *Use the bank's balance*. Then, a line each, the day
+/// of the bank's balance and when Budget Owl last reached the bank, or that it cannot now (#174).
+/// **Nothing is ever corrected by itself**: [onCorrect] opens Correct balance with the bank's figure
+/// in it.
 class BankBalanceNote extends ConsumerStatefulWidget {
-  const BankBalanceNote({required this.account, this.onCorrect, super.key});
+  const BankBalanceNote({required this.account, this.onCorrect, this.checkShown = true, super.key});
 
   final Account account;
+
+  /// False on the Accounts tab, whose row chip already says when the bank was last reached: the
+  /// *Checked with your bank* line is left out there. A failing check is said either way.
+  final bool checkShown;
 
   /// Null when the person may not correct it (a viewer, an archived account, offline).
   final VoidCallback? onCorrect;
@@ -53,43 +59,81 @@ class _BankBalanceNoteState extends ConsumerState<BankBalanceNote> {
     final comparable = ours != null && difference != null;
     final differs =
         balance != null && ours != null && difference != null && difference.amount.sign != 0;
+    final now = ref.watch(clockProvider)();
+    final check = BankCheck(checkedAt: synced, failing: bank.checkFailing);
+    // Where a chip says when the bank was last reached; a failing check still says so here.
+    final checked = widget.checkShown ? null : checkedText(context, synced, now);
+    final gapLine = !differs
+        ? null
+        : difference.isNegative
+        ? l.bank_gap_saysLess(
+            context.money(balance),
+            context.money(Money(difference.amount.abs(), difference.currency)),
+          )
+        : l.bank_gap_saysMore(
+            context.money(balance),
+            context.money(Money(difference.amount.abs(), difference.currency)),
+          );
+    final Widget? gap = gapLine == null
+        ? null
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Semantics(
+                button: true,
+                expanded: _open,
+                child: InkWell(
+                  onTap: () => setState(() => _open = !_open),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 48),
+                    child: Row(
+                      spacing: SpaceTokens.s2,
+                      children: [
+                        Icon(
+                          Icons.info_outline,
+                          // Grows with the text, as the words beside it do.
+                          size: MediaQuery.textScalerOf(context)
+                              .scale(SizeTokens.chipIcon + SpaceTokens.s1),
+                          color: context.colors.ink2,
+                        ),
+                        Expanded(
+                          child: Sentence(
+                            gapLine,
+                            style: text.titleSmall?.copyWith(color: context.colors.ink),
+                          ),
+                        ),
+                        Icon(
+                          _open ? Icons.expand_less : Icons.expand_more,
+                          color: context.colors.ink2,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              if (_open)
+                _GapReasons(
+                  accountId: account.id,
+                  // Under the reasons, not on the row; not while bank questions may close the gap.
+                  onCorrect: bank.openQuestions > 0 ? null : widget.onCorrect,
+                ),
+            ],
+          );
     return Semantics(
       container: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (differs) ...[
-            Semantics(
-              button: true,
-              expanded: _open,
-              child: InkWell(
-                onTap: () => setState(() => _open = !_open),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 48),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Sentence(
-                          l.bank_gap_line(context.money(balance), context.money(ours)),
-                          style: text.titleSmall?.copyWith(color: context.colors.accentText),
-                        ),
-                      ),
-                      Icon(
-                        _open ? Icons.expand_less : Icons.expand_more,
-                        color: context.colors.accentText,
-                      ),
-                    ],
-                  ),
-                ),
+          if (gap != null)
+            Container(
+              padding: const EdgeInsetsDirectional.symmetric(horizontal: SpaceTokens.s3),
+              decoration: BoxDecoration(
+                color: context.colors.surfaceSunk,
+                borderRadius: BorderRadius.circular(RadiusTokens.md),
               ),
-            ),
-            if (_open)
-              _GapReasons(
-                accountId: account.id,
-                // Under the reasons, not on the row; not while bank questions may close the gap.
-                onCorrect: bank.openQuestions > 0 ? null : widget.onCorrect,
-              ),
-          ] else if (balance != null && bank.asOfDate != null && !comparable)
+              child: gap,
+            )
+          else if (balance != null && bank.asOfDate != null && !comparable)
             // Only when Budget Owl's figure is not there to compare (a server a release behind):
             // when the two agree, the lines below say all there is to say.
             CardNote(l.bank_note_balance(context.money(balance), context.date(bank.asOfDate!))),
@@ -98,10 +142,10 @@ class _BankBalanceNoteState extends ConsumerState<BankBalanceNote> {
           for (final line in bankLines(
             context,
             figureDay: balance != null && comparable ? bank.asOfDate : null,
-            check: BankCheck(checkedAt: synced, failing: bank.checkFailing),
-            now: ref.watch(clockProvider)(),
+            check: check,
+            now: now,
           ))
-            CardNote(line),
+            if (line != checked) CardNote(line),
           if (bank.openQuestions > 0) ...[
             CardNote(l.bank_note_answerFirst),
             Align(
@@ -156,7 +200,11 @@ class _GapReasons extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (notAtBank.count > 0) ...[
-            CardNote(l.bank_gap_notAtBank),
+            CardNote(
+              notAtBank.count == 1
+                  ? l.bank_gap_notAtBankOne
+                  : l.bank_gap_notAtBankCount('${notAtBank.count}'),
+            ),
             for (final entry in notAtBank.entries) _GapRow(entry: entry),
             if (notAtBank.more > 0) CardNote(l.bank_gap_more('${notAtBank.more}')),
             Padding(

@@ -347,6 +347,13 @@ class AccountBalanceIT extends ApiTestBase {
         }
 
         @Override
+        public Map<UUID, java.time.LocalDate> lastActivityByAccount(
+                UUID householdId, Collection<UUID> accountIds) {
+            householdsAsked.add(householdId);
+            return Map.of();
+        }
+
+        @Override
         public boolean hasCashBack(UUID householdId, UUID accountId) {
             return false;
         }

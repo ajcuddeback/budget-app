@@ -14,6 +14,7 @@ import '../goldens/plans_golden_helpers.dart' show below;
 import '../support/fixture_server.dart';
 import '../support/harness.dart';
 import '../support/ledger.dart';
+import 'bills_finders.dart';
 
 /// Money flow, step 1 (money-flow.md): a payment recorded once, from the plan or from the ledger,
 /// against the exchanges `MobileAccountsFixtureIT` (envelopes) and `MobilePlansFixtureIT` (bills)
@@ -248,11 +249,11 @@ void main() {
   group('bills: Paid from', () {
     Future<void> billsTab(WidgetTester tester) => openBillsTab(tester);
 
-    // Fully paid bills sit behind the Paid line until it is opened.
-    Future<void> openPaid(WidgetTester tester) => tapVisible(tester, find.textContaining('Paid ('));
+    // The oldest paid rows sit behind Show all until it is opened.
+    Future<void> openPaid(WidgetTester tester) => showAllPaid(tester);
 
-    Future<void> correct(WidgetTester tester, String anchor) =>
-        tapVisible(tester, below(tester, find.text(l.bills_moreActions), anchor));
+    /// A bill's corrections, and its facts, are in its More.
+    Future<void> correct(WidgetTester tester, String name) => tapVisible(tester, more(name).first);
 
     testWidgets('the payment sheet records it in the account, and the next Mark paid opens on it '
         'to confirm', (tester) async {
@@ -273,7 +274,9 @@ void main() {
 
       expect(writes(server), ['PUT /api/bills/bil-0002/occurrences/2026-08-12']);
       expect(server.state, 'paid-from');
+      await correct(tester, 'Phone');
       expect(find.text(l.moneyFlow_paidFrom('Everyday Checking')), findsOneWidget);
+      await closeSheet(tester);
       expect(rememberedOn(phone), {
         ownerId('bills', 'paid-from'): {'bill-payment': 'acc-0001'},
       });
@@ -320,6 +323,7 @@ void main() {
       await billsTab(tester);
       await openPaid(tester);
 
+      await correct(tester, 'Phone');
       await tap(tester, l.moneyFlow_paidFrom('Everyday Checking'));
 
       expect(server.served, contains('GET /api/transactions/gen-0006'));

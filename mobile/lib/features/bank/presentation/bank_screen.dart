@@ -25,7 +25,6 @@ import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:budget_owl/shared/widgets/write_failure.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 /// Settings → Bank connections (bank-connections.md, UI).
@@ -321,7 +320,7 @@ class _BankScreenState extends ConsumerState<BankScreen> {
     };
     final title = banks.isEmpty ? l.bank_unnamed : banks.join(', ');
     final detail = _detail(context, c);
-    final blocked = _syncBlocked(context, c);
+    final blocked = checkHeld(l, c, ref.watch(clockProvider)(), context.localeName);
     final linkable =
         status.usable && c.status != BankState.suspended && c.status != BankState.keyUnavailable;
     final lastSuccess = c.lastSuccessAt;
@@ -477,40 +476,6 @@ class _BankScreenState extends ConsumerState<BankScreen> {
         ],
       ],
     );
-  }
-
-  /// Why Sync now is held, or null. The server's own answer comes first, so nothing is sent to be
-  /// refused; then the connection's state, as the web's.
-  String? _syncBlocked(BuildContext context, BankConnection c) {
-    final l = context.l10n;
-    final until = c.syncNowAllowedAt;
-    switch (c.syncNowBlockedReason) {
-      case 'connections-not-configured':
-        return l.bank_syncBlocked_key;
-      case 'bank-connections-off':
-        return l.bank_syncBlocked_off;
-      case 'connection-suspended':
-        return l.bank_syncBlocked_suspended;
-      case 'sync-in-progress':
-        return l.bank_syncBlocked_inProgress;
-      case 'rate-limited':
-        if (until == null) return l.bank_syncBlocked_limited;
-        // A cached copy whose time has passed holds nothing.
-        if (until.isAfter(ref.watch(clockProvider)())) {
-          final local = until.toLocal();
-          final when = DateFormat.MMMd(context.localeName).add_jm().format(local);
-          return l.bank_syncBlocked_until(when);
-        }
-    }
-    return switch (c.status) {
-      BankState.suspended => l.bank_syncBlocked_suspended,
-      BankState.keyUnavailable => l.bank_syncBlocked_key,
-      BankState.needsReconnect => l.bank_syncBlocked_reconnect,
-      _ =>
-        c.links.isEmpty && c.investments.isEmpty && c.loans.isEmpty
-            ? l.bank_syncBlocked_noLinks
-            : null,
-    };
   }
 
   /// Why the last call to SimpleFIN failed (rule 33a); a reason this app does not know still

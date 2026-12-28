@@ -448,6 +448,23 @@ public interface TransactionRepository extends Repository<Transaction, UUID> {
             @Param("accountIds") Collection<UUID> accountIds);
 
     /**
+     * The newest row's date per account, whatever its status: a balance correction is a row, so it
+     * counts (redesign API gap 3, *"By hand · Aug 9"*). One grouped read for the whole list.
+     */
+    @Query(
+            """
+            select new com.budgetowl.transaction.persistence.AccountLastActivity(
+                       t.accountId, max(t.date))
+            from Transaction t
+            where t.householdId = :householdId
+              and t.accountId in :accountIds
+            group by t.accountId
+            """)
+    List<AccountLastActivity> lastActivityByAccount(
+            @Param("householdId") UUID householdId,
+            @Param("accountIds") Collection<UUID> accountIds);
+
+    /**
      * Whether this one account has any transaction. Used by the delete and re-denominate guards.
      */
     @Query(

@@ -16,9 +16,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accounts_add => 'Add an account';
 
   @override
-  String get accounts_addFirst => 'Add your first account';
-
-  @override
   String get accounts_addTitle => 'Add an account';
 
   @override
@@ -170,6 +167,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accounts_currency => 'Currency';
 
   @override
+  String accounts_currencyCard_across(String count) {
+    return 'Across $count accounts.';
+  }
+
+  @override
+  String get accounts_currencyCard_acrossOne => 'Across 1 account.';
+
+  @override
+  String accounts_currencyCard_apartMany(String count) {
+    return '$count accounts in other currencies are kept apart.';
+  }
+
+  @override
+  String accounts_currencyCard_apartOne(String name) {
+    return '$name is in another currency, so it\'s kept apart.';
+  }
+
+  @override
+  String accounts_currencyCard_heading(String currency) {
+    return 'Accounts in $currency';
+  }
+
+  @override
+  String get accounts_currencyCard_netWorth => 'Net worth, with what you own and owe';
+
+  @override
   String get accounts_currencyHint =>
       'The currency this account is held in. Nothing is ever converted behind your back.';
 
@@ -206,8 +229,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accounts_editTitle => 'Edit account';
 
   @override
-  String get accounts_emptyBody =>
-      'An account is a place money sits: current, savings, card or cash. Add yours to start.';
+  String get accounts_empty_body => 'Add one by hand, or link your bank to fill it in.';
+
+  @override
+  String get accounts_empty_linkBank => 'Link a bank';
+
+  @override
+  String get accounts_empty_title => 'No accounts yet';
 
   @override
   String get accounts_emptyReadOnly =>
@@ -232,7 +260,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accounts_group_unknown => 'Other';
 
   @override
-  String get accounts_groupTotal => 'Total';
+  String get accounts_groupFailed => 'Couldn\'t load this part. Try again.';
+
+  @override
+  String get accounts_hand_add => 'Add spending';
+
+  @override
+  String accounts_hand_cardOwe(String amount) {
+    return 'Credit card · you owe $amount';
+  }
+
+  @override
+  String get accounts_hand_chip => 'By hand';
+
+  @override
+  String accounts_hand_foreign(String typeValue, String currency, String baseValue) {
+    return '$typeValue · in $currency, kept apart from $baseValue totals';
+  }
+
+  @override
+  String get accounts_hand_heading => 'Kept by hand';
+
+  @override
+  String get accounts_hand_import => 'Import a statement';
+
+  @override
+  String get accounts_hand_lede =>
+      'These don\'t link to a bank. Add spending as you go, or import a statement.';
+
+  @override
+  String get accounts_hand_pay => 'Pay this card';
+
+  @override
+  String get accounts_hand_update => 'Update the balance';
 
   @override
   String get accounts_heading => 'Your accounts';
@@ -254,7 +314,50 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accounts_lastFourNone => 'none';
 
   @override
-  String get accounts_lede => 'Where your household\'s money sits. Add each account once.';
+  String get accounts_lede => 'Where your money sits, and how each one stays up to date.';
+
+  @override
+  String get accounts_linked_checkNow => 'Check now';
+
+  @override
+  String get accounts_linked_checked => 'Checked with your bank.';
+
+  @override
+  String get accounts_linked_checking => 'Checking…';
+
+  @override
+  String get accounts_linked_every => 'Updated about every 6 hours.';
+
+  @override
+  String get accounts_linked_heading => 'Linked to your bank';
+
+  @override
+  String accounts_linked_lastOn(String date, String time) {
+    return 'Last check $date at $time.';
+  }
+
+  @override
+  String accounts_linked_lastToday(String time) {
+    return 'Last check today at $time.';
+  }
+
+  @override
+  String get accounts_linked_matches => 'Matches your bank';
+
+  @override
+  String accounts_linked_meta(String typeValue, String bank) {
+    return '$typeValue · $bank';
+  }
+
+  @override
+  String accounts_linked_nextOn(String date, String time) {
+    return 'Next check $date around $time.';
+  }
+
+  @override
+  String accounts_linked_nextToday(String time) {
+    return 'Next check around $time.';
+  }
 
   @override
   String get accounts_moreActions => 'More actions';
@@ -293,6 +396,51 @@ class AppLocalizationsEn extends AppLocalizations {
       'What you owed when you started tracking, as your bank shows it.';
 
   @override
+  String accounts_owed_apr(String apr) {
+    return '$apr%';
+  }
+
+  @override
+  String get accounts_owed_bank => 'Bank';
+
+  @override
+  String accounts_owed_byHandOn(String date) {
+    return 'By hand · $date';
+  }
+
+  @override
+  String get accounts_owed_estimate => 'Estimate';
+
+  @override
+  String get accounts_owed_heading => 'What you owe';
+
+  @override
+  String get accounts_owed_lede => 'Loans and cards you owe on, from your lender\'s statement.';
+
+  @override
+  String accounts_owed_minimum(String amount) {
+    return '$amount minimum';
+  }
+
+  @override
+  String accounts_owed_payment(String amount) {
+    return '$amount a month';
+  }
+
+  @override
+  String get accounts_owed_plan => 'Debt plan';
+
+  @override
+  String get accounts_owl_hand =>
+      'By hand works for anything, like a mortgage your bank can\'t share.';
+
+  @override
+  String get accounts_owl_linked => 'Linked accounts fill in for you.';
+
+  @override
+  String get accounts_owl_title => 'Linked or by hand?';
+
+  @override
   String get accounts_save => 'Save account';
 
   @override
@@ -326,12 +474,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accounts_statementDay => 'Statement day';
-
-  @override
-  String get accounts_subtotal => 'Subtotal';
-
-  @override
-  String get accounts_subtotalUnavailable => 'Subtotal unavailable';
 
   @override
   String get accounts_title => 'Accounts';
@@ -2669,11 +2811,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String bank_gap_line(String bank, String ours) {
-    return 'Bank says $bank · Budget Owl says $ours';
-  }
-
-  @override
   String get bank_gap_loadFailed => 'Couldn\'t load the reasons. Try again.';
 
   @override
@@ -2682,7 +2819,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get bank_gap_notAtBank => 'Not at the bank yet, often still pending';
+  String bank_gap_notAtBankCount(String count) {
+    return '$count charges you have aren\'t at the bank yet.';
+  }
+
+  @override
+  String get bank_gap_notAtBankOne => '1 charge you have isn\'t at the bank yet.';
 
   @override
   String get bank_gap_nothing => 'Nothing you entered explains it.';
@@ -2690,6 +2832,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String bank_gap_rest(String amount) {
     return 'These don\'t explain $amount of it.';
+  }
+
+  @override
+  String bank_gap_saysLess(String bank, String difference) {
+    return 'Your bank says $bank, which is $difference less.';
+  }
+
+  @override
+  String bank_gap_saysMore(String bank, String difference) {
+    return 'Your bank says $bank, which is $difference more.';
   }
 
   @override
@@ -4144,9 +4296,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_income_fromWhenHint => 'Paychecks before it keep the pay they had.';
 
   @override
-  String get bills_income_heading => 'Income';
-
-  @override
   String get bills_income_hourlyRate => 'Take-home per hour';
 
   @override
@@ -4215,9 +4364,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_income_plannedLabel => 'Planned';
 
   @override
-  String get bills_income_plannedTag => 'Planned';
-
-  @override
   String bills_income_range(String low, String high) {
     return '$low to $high';
   }
@@ -4244,12 +4390,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bills_income_receivedDone => 'Paycheck marked received.';
-
-  @override
-  String get bills_income_receivedLabel => 'Received';
-
-  @override
-  String get bills_income_receivedTag => 'Received';
 
   @override
   String get bills_income_recordDepositFirst =>
@@ -4391,26 +4531,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_month => 'Month';
 
   @override
-  String get bills_moreActions => 'Correct this';
-
-  @override
   String get bills_name => 'Name';
 
   @override
   String get bills_nameHint => 'What you would call it out loud — “Rent”, “Phone”.';
 
   @override
-  String get bills_nextMonth => 'Next month';
-
-  @override
   String get bills_noCategory => 'No category';
-
-  @override
-  String get bills_noneIrregular =>
-      'No set date, so nothing is due. Record a payment when one happens.';
-
-  @override
-  String get bills_noneThisMonth => 'Nothing due this month.';
 
   @override
   String get bills_notCounted => 'not counted this month';
@@ -4488,11 +4615,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bills_paidDate => 'Date paid';
-
-  @override
-  String bills_paidFold(String count, String amount) {
-    return 'Paid ($count) · $amount';
-  }
 
   @override
   String get bills_paidFrom => 'Paid from';
@@ -4593,9 +4715,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bills_phone_useDepositNone => 'No unlinked deposits near this date.';
-
-  @override
-  String get bills_previousMonth => 'Previous month';
 
   @override
   String get bills_recordIt => 'Record it';
@@ -4766,6 +4885,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_suggest_notABill => 'Not a bill';
 
   @override
+  String bills_suggest_note(String amount, String cadence) {
+    return 'Adding it plans $amount $cadence. No money moves.';
+  }
+
+  @override
   String bills_suggest_seen(String count, String account) {
     return 'Seen $count times in $account';
   }
@@ -4786,6 +4910,156 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bills_surprising => 'Not what was budgeted';
+
+  @override
+  String get bills_tab_add => 'Add';
+
+  @override
+  String get bills_tab_addPaycheck => 'Add a paycheck';
+
+  @override
+  String bills_tab_billCount(String count) {
+    return '$count bills';
+  }
+
+  @override
+  String get bills_tab_billCountOne => '1 bill';
+
+  @override
+  String bills_tab_billsPaid(String paid, String count) {
+    return '$paid of $count paid';
+  }
+
+  @override
+  String get bills_tab_comingIn => 'Coming in';
+
+  @override
+  String get bills_tab_dayLate => '1 day late';
+
+  @override
+  String bills_tab_daysLate(String count) {
+    return '$count days late';
+  }
+
+  @override
+  String bills_tab_dueWhen(String schedule, String whenValue) {
+    return '$schedule · $whenValue';
+  }
+
+  @override
+  String bills_tab_empty(String month) {
+    return 'Nothing planned for $month yet.';
+  }
+
+  @override
+  String bills_tab_expected(String whenValue, String account) {
+    return 'Expected $whenValue · $account';
+  }
+
+  @override
+  String bills_tab_expectedNoAccount(String whenValue) {
+    return 'Expected $whenValue';
+  }
+
+  @override
+  String bills_tab_matched(String date, String account) {
+    return 'Matched from your bank · $date · $account';
+  }
+
+  @override
+  String bills_tab_matchedNoAccount(String date) {
+    return 'Matched from your bank · $date';
+  }
+
+  @override
+  String get bills_tab_more => 'More';
+
+  @override
+  String bills_tab_moreFor(String name) {
+    return 'More for $name';
+  }
+
+  @override
+  String get bills_tab_noPaycheckHeading => 'No paycheck this month';
+
+  @override
+  String bills_tab_noPaychecks(String month) {
+    return 'No paychecks in $month.';
+  }
+
+  @override
+  String get bills_tab_noSetDate => 'No set date. Record it when it happens.';
+
+  @override
+  String get bills_tab_notDueHeading => 'Not due this month';
+
+  @override
+  String bills_tab_nothingPaid(String month) {
+    return 'Nothing paid yet in $month.';
+  }
+
+  @override
+  String bills_tab_nothingToPay(String month) {
+    return 'Nothing left to pay in $month.';
+  }
+
+  @override
+  String bills_tab_overdueAmount(String amount) {
+    return '$amount overdue';
+  }
+
+  @override
+  String bills_tab_paychecksReceived(String received, String count) {
+    return '$received of $count paychecks received';
+  }
+
+  @override
+  String bills_tab_paychecksReceivedOne(String received) {
+    return '$received of 1 paycheck received';
+  }
+
+  @override
+  String bills_tab_paysDebt(String debt) {
+    return 'Pays the $debt';
+  }
+
+  @override
+  String bills_tab_paysDebtFrom(String debt, String account) {
+    return 'Pays the $debt · from $account';
+  }
+
+  @override
+  String get bills_tab_planHeading => 'How the month adds up';
+
+  @override
+  String bills_tab_received(String date) {
+    return 'Received $date';
+  }
+
+  @override
+  String bills_tab_recorded(String date) {
+    return 'You recorded this · $date';
+  }
+
+  @override
+  String get bills_tab_seeAll => 'See all';
+
+  @override
+  String get bills_tab_seeAllLabel => 'See all in Needs you';
+
+  @override
+  String bills_tab_showAll(String count) {
+    return 'Show all $count';
+  }
+
+  @override
+  String get bills_tab_showFewer => 'Show fewer';
+
+  @override
+  String get bills_tab_today => 'today';
+
+  @override
+  String get bills_tab_tomorrow => 'tomorrow';
 
   @override
   String get bills_termBills => 'Bills this month';

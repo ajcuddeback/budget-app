@@ -14,6 +14,7 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 ### What's new
 
 - **A fresh, warmer look** on the web and the phone: softer colours, friendlier lettering, and a clear red for anything over budget or overdue. (#180)
+- **Accounts and Bills & income, rearranged.** Accounts are grouped by linked, kept by hand and what you owe; bills show what's still to pay, what's paid and what's coming in. (#180)
 - **Everything is easier to find.** Home, Transactions, Budget, Accounts and Plans sit in a sidebar or a bar along the bottom, and a badge counts what needs you. (#180)
 - **A new Home and a Needs you page**: Home tells you in one sentence how the month is going, and every question Budget Owl has for you is in one place, answered in one tap. (#180)
 - **Transactions read like a timeline.** Each day is one card, each row says the one thing that matters, and a tap opens everything you can do with it. (#180)

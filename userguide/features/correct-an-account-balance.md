@@ -25,7 +25,8 @@ leaves a visible entry, which is usually what you want when the account has been
 
 1. Select **Accounts** in the menu on the left.
 
-2. Find the account, select **More actions**, then **Correct balance**.
+2. Find the account, select **More actions**, then **Correct balance**. A savings or cash account
+   kept by hand also has **Update the balance** on its row, which opens the same window.
 
    ![The Accounts screen with the Everyday Checking row's More actions menu open and Correct balance circled.](../images/correct-an-account-balance--button.png)
 
@@ -65,9 +66,9 @@ leaves a visible entry, which is usually what you want when the account has been
    ![The window filled in with 2500, August 10, and a note. Budget Owl has $3,305.35, Correction -$805.35, and Today's balance will be $1,674.80. Correct balance is circled.](../images/correct-an-account-balance--figures.png)
 
    The window closes and you'll see **Balance corrected.** The account shows its new balance, and
-   the subtotal for its currency changes with it.
+   the **Accounts in USD** figure changes with it.
 
-   ![The Accounts screen after the correction: Everyday Checking shows $1,674.80 and the US Dollar subtotal is $7,476.36.](../images/correct-an-account-balance--saved.png)
+   ![The Accounts screen after the correction: Everyday Checking shows $1,674.80.](../images/correct-an-account-balance--saved.png)
 
 In the example, the bank said 2,500.00 on August 10. Budget Owl had 3,305.35 for that day, so the
 correction is -805.35. Entries after August 10 still count, so today's balance is 1,674.80.

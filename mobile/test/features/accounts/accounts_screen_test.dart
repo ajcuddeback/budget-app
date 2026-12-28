@@ -1,20 +1,24 @@
 import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/errors/error_text.dart';
 import 'package:budget_owl/core/http/reachability.dart';
-import 'package:budget_owl/core/money/money.dart';
+import 'package:budget_owl/core/json/json.dart';
 import 'package:budget_owl/features/accounts/data/accounts.dart';
 import 'package:budget_owl/features/accounts/domain/requests.dart';
-import 'package:budget_owl/features/accounts/presentation/accounts_screen.dart' show groupByType;
 import 'package:budget_owl/l10n/gen/app_localizations_en.dart';
+import 'package:budget_owl/shared/widgets/owl_note.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../support/bank_shape.dart';
 import '../../support/fixture_server.dart';
 import '../../support/harness.dart';
 
 /// The Accounts tab against `accounts.generated.json`: what is shown, what is sent, and what is
-/// refused before anything is sent.
+/// refused before anything is sent. The redesign's three groups (accounts.md, *Redesign (A)*) read
+/// `/api/debts` and `/api/bank-connections` too, which that recording predates: debts answer as a
+/// server a release behind does (404) unless a test hands over the debt recording's own body, and
+/// bank connections come from `bank_shape.dart`.
 void main() {
   final l = AppLocalizationsEn();
   final household =
@@ -23,16 +27,51 @@ void main() {
               as Map<String, Object?>)['householdId']!
           as String;
 
+  /// `/api/debts` as a server older than the plan answers it, unless [debts] is a recorded body.
+  HistoryAnswer? Function(String, Uri, Object?) answering({
+    Object? debts,
+    HistoryAnswer? Function(String, Uri, Object?)? also,
+  }) => (method, uri, body) {
+    final taken = also?.call(method, uri, body);
+    if (taken != null) return taken;
+    if (method == 'GET' && uri.path == '/api/debts') {
+      return debts == null
+          ? (status: 404, body: {'status': 404, 'code': 'request-rejected'})
+          : (status: 200, body: debts);
+    }
+    return null;
+  };
+
   Future<(FixtureServer, ProviderContainer)> open(
     WidgetTester tester, {
     String state = 'accounts',
     String who = 'owner',
+    Object? debts,
+    HistoryAnswer? Function(String, Uri, Object?)? also,
+    BankShape? bank,
+    Size size = const Size(390, 844),
   }) async {
-    final server = FixtureServer.load('accounts', state: state);
-    final container = await pumpApp(tester, TestPhone(server: server)..signedIn(who));
+    final server = FixtureServer.load('accounts', state: state)
+      ..intercept = answering(debts: debts, also: also)
+      ..bank = bank?.call;
+    final container = await pumpApp(tester, TestPhone(server: server)..signedIn(who), size: size);
     await tapVisible(tester, find.text('Accounts').last);
     return (server, container);
   }
+
+  /// The debt recording's list in [state], each debt changed by [change].
+  JsonMap debtsIn(String state, [JsonMap? Function(JsonMap debt)? change]) {
+    final page =
+        fixtureBody('debt', state: state, path: '/api/debts?includeArchived=false')! as JsonMap;
+    return {
+      ...page,
+      'debts': [
+        for (final d in (page['debts']! as List<Object?>).cast<JsonMap>()) change?.call(d) ?? d,
+      ],
+    };
+  }
+
+  double top(WidgetTester tester, String text) => tester.getTopLeft(find.text(text).first).dy;
 
   Future<void> tap(WidgetTester tester, String text) => tapVisible(tester, find.text(text).last);
 
@@ -46,87 +85,194 @@ void main() {
   List<String> writes(FixtureServer server) =>
       server.served.where((line) => !line.startsWith('GET ')).toList();
 
-  testWidgets("groups by currency, each balance the server's, and totals nothing", (tester) async {
-    await open(tester);
-
-    expect(find.text('EUR'), findsOneWidget);
-    expect(find.text('USD'), findsOneWidget);
-    expect(find.text('€1,200.00'), findsOneWidget);
-    expect(find.text(r'$4,755.35'), findsOneWidget);
-    expect(find.text('Travel Card •8820'), findsOneWidget);
-    expect(find.textContaining('Subtotal'), findsNothing);
-    // The archived ones are behind the toggle, not mixed in.
-    expect(find.text('Gift Card'), findsNothing);
-  });
-
-  testWidgets('each currency lists its types in reading order, under a heading each', (
+  testWidgets("each balance is the server's, in its own currency, and nothing is totalled", (
     tester,
   ) async {
     await open(tester);
 
-    double top(String text) => tester.getTopLeft(find.text(text)).dy;
-    expect(find.text('CURRENT ACCOUNTS'), findsOneWidget);
-    expect(find.text('CREDIT CARDS'), findsOneWidget);
-    // USD holds a current account, savings and a card: in that order, whatever the names sort to.
-    expect(top('CURRENT ACCOUNTS'), lessThan(top('Everyday Checking •4417')));
-    expect(top('Everyday Checking •4417'), lessThan(top('Emergency Fund')));
-    expect(top('Emergency Fund'), lessThan(top('Travel Card •8820')));
-    expect(top('CREDIT CARDS'), lessThan(top('Travel Card •8820')));
-    // One account in each type here: a total would only repeat its row.
-    expect(find.textContaining(l.accounts_groupTotal), findsNothing);
+    expect(find.text('€1,200.00'), findsOneWidget);
+    expect(find.text(r'$4,755.35'), findsOneWidget);
+    expect(find.text('\u2212\u2060\$256.44'), findsOneWidget);
+    expect(find.text('Travel Card •8820'), findsOneWidget);
+    expect(find.textContaining('Subtotal'), findsNothing);
+    // The old per-currency and per-type headings are gone: the currency card replaces them.
+    expect(find.text('EUR'), findsNothing);
+    expect(find.text('CURRENT ACCOUNTS'), findsNothing);
+    expect(find.text('CREDIT CARDS'), findsNothing);
+    // Every account here is kept by hand, under that one heading, after the currency card.
+    expect(find.text(l.accounts_hand_heading), findsOneWidget);
+    expect(find.text(l.accounts_linked_heading), findsNothing);
+    expect(top(tester, 'Accounts in USD'), lessThan(top(tester, l.accounts_hand_heading)));
+    expect(top(tester, l.accounts_hand_heading), lessThan(top(tester, 'Berlin Savings')));
+    // An older server has no debts route: the group is left out, not an error.
+    expect(find.text(l.accounts_owed_heading), findsNothing);
+    expect(find.text(l.accounts_groupFailed), findsNothing);
+    // The archived ones are behind the toggle, not mixed in.
+    expect(find.text('Gift Card'), findsNothing);
   });
 
-  group('groupByType', () {
-    Account account(String id, String type, String balance, {String currency = 'USD'}) => Account(
-      id: id,
-      name: id,
-      type: type,
-      currency: currency,
-      balance: Money.fromWire(balance, currency),
-      archived: false,
-      version: 0,
+  group('the currency card', () {
+    final recorded = fixtureBody('accounts', state: 'accounts', path: '/api/net-worth')! as JsonMap;
+
+    testWidgets(
+      'shows the server figure for the base currency, and names the other, never adding it',
+      (tester) async {
+        // A figure no sum of the rows makes, so the card can only be showing the server's.
+        await open(
+          tester,
+          also: (method, uri, body) => uri.path == '/api/net-worth'
+              ? (status: 200, body: {...recorded, 'accounts': '9999.0100', 'netWorth': '8888.0200'})
+              : null,
+        );
+
+        expect(find.text('Accounts in USD'), findsOneWidget);
+        expect(find.text(r'$9,999.01'), findsOneWidget);
+        expect(find.text('Across 3 accounts.'), findsOneWidget);
+        expect(
+          find.text("Berlin Savings is in another currency, so it's kept apart."),
+          findsOneWidget,
+        );
+        expect(find.text(l.accounts_currencyCard_netWorth), findsOneWidget);
+        expect(find.text(r'$8,888.02'), findsOneWidget);
+        // Neither the base currency's rows added up, nor every row with the euros in.
+        expect(find.text(r'$10,118.91'), findsNothing);
+        expect(find.text(r'$11,318.91'), findsNothing);
+      },
     );
 
-    test('orders types as people read them, and puts one it does not know last', () {
-      final groups = groupByType([
-        account('a', 'BROKERAGE', '1'),
-        account('b', 'CASH', '1'),
-        account('c', 'CREDIT_CARD', '1'),
-        account('d', 'SAVINGS', '1'),
-        account('e', 'CHECKING', '1'),
-        account('f', 'INVESTMENT', '1'),
-      ]);
+    testWidgets('names how many accounts are apart when there are several', (tester) async {
+      final accounts =
+          fixtureBody(
+                'accounts',
+                state: 'accounts',
+                path: '/api/accounts?includeArchived=true&page=0&size=200',
+              )!
+              as JsonMap;
+      await open(
+        tester,
+        also: (method, uri, body) => method == 'GET' && uri.path == '/api/accounts'
+            ? (
+                status: 200,
+                body: {
+                  ...accounts,
+                  'content': [
+                    for (final a in (accounts['content']! as List<Object?>).cast<JsonMap>())
+                      if (a['id'] == 'acc-emergency-fund') {...a, 'currency': 'GBP'} else a,
+                  ],
+                },
+              )
+            : null,
+      );
 
-      expect(groups.map((g) => g.type), [
-        'CHECKING',
-        'SAVINGS',
-        'CREDIT_CARD',
-        'CASH',
-        'INVESTMENT',
-        'BROKERAGE',
-      ]);
+      expect(find.text('Across 2 accounts.'), findsOneWidget);
+      expect(find.text('2 accounts in other currencies are kept apart.'), findsOneWidget);
+      expect(find.textContaining('Berlin Savings is in'), findsNothing);
     });
 
-    test('totals a type exactly, and only where that adds something', () {
-      final groups = groupByType([
-        account('a', 'CREDIT_CARD', '-0.1000'),
-        account('b', 'CREDIT_CARD', '-0.2000'),
-        account('c', 'SAVINGS', '10.0000'),
-        account('d', 'CASH', '5.0000'),
-        account('e', 'CASH', '7.5000'),
-      ]);
+    testWidgets('is left out when net worth cannot be read, and the rows stay', (tester) async {
+      await open(
+        tester,
+        also: (method, uri, body) => uri.path == '/api/net-worth'
+            ? (status: 500, body: {'status': 500, 'code': 'internal-error'})
+            : null,
+      );
 
-      expect(groups.map((g) => g.type), ['SAVINGS', 'CREDIT_CARD', 'CASH']);
-      expect(groups[0].total, isNull, reason: 'one account repeats its row');
-      expect(groups[1].total, Money.fromWire('-0.3', 'USD'), reason: 'owed, and exactly -0.3');
-      expect(groups[2].total, Money.fromWire('12.5', 'USD'));
+      expect(find.text('Accounts in USD'), findsNothing);
+      expect(find.text(r'$4,755.35'), findsOneWidget);
+    });
+  });
+
+  group('no accounts yet', () {
+    final recorded =
+        fixtureBody(
+              'accounts',
+              state: 'accounts',
+              path: '/api/accounts?includeArchived=true&page=0&size=200',
+            )!
+            as JsonMap;
+    HistoryAnswer? none(String method, Uri uri, Object? body) =>
+        method == 'GET' && uri.path == '/api/accounts'
+        ? (status: 200, body: {...recorded, 'content': <Object?>[], 'totalElements': 0})
+        : null;
+
+    testWidgets('says what to do, and offers Link a bank where bank connections are on', (
+      tester,
+    ) async {
+      await open(
+        tester,
+        also: none,
+        bank: BankShape(connections: []),
+      );
+
+      expect(find.text(l.accounts_empty_title), findsOneWidget);
+      expect(find.text(l.accounts_empty_body), findsOneWidget);
+      expect(find.text('Add an account'), findsOneWidget);
+      expect(find.text(l.accounts_empty_linkBank), findsOneWidget);
+      // No figure to show beside nothing.
+      expect(find.text('Accounts in USD'), findsNothing);
     });
 
-    test('no total when the currency holds one type: it would repeat the currency', () {
-      final groups = groupByType([account('a', 'CASH', '5.0000'), account('b', 'CASH', '7.5000')]);
+    testWidgets('leaves Link a bank out on a server without bank connections', (tester) async {
+      await open(tester, also: none);
 
-      expect(groups.single.total, isNull);
+      expect(find.text(l.accounts_empty_title), findsOneWidget);
+      expect(find.text(l.accounts_empty_linkBank), findsNothing);
     });
+  });
+
+  testWidgets('a kept-by-hand row says one fact, carries By hand, and offers what fits its type', (
+    tester,
+  ) async {
+    await open(tester);
+
+    expect(find.text(r'Credit card · you owe $256.44'), findsOneWidget);
+    expect(find.text('Savings · in EUR, kept apart from USD totals'), findsOneWidget);
+    expect(find.text('Current account'), findsOneWidget);
+    // Dated where the account has a row (lastActivityOn); plain By hand where it has none.
+    expect(find.text(l.accounts_hand_chip), findsNWidgets(2));
+    expect(find.text(l.accounts_owed_byHandOn('Aug 3')), findsOneWidget);
+    expect(find.text(l.accounts_owed_byHandOn('Aug 9')), findsOneWidget);
+    // Every hand-kept account takes a row in the open.
+    expect(find.text(l.accounts_hand_add), findsNWidgets(4));
+    // A card is paid and imported; checking is imported; savings is updated.
+    expect(find.text(l.accounts_hand_pay), findsOneWidget);
+    expect(find.text(l.accounts_hand_import), findsNWidgets(2));
+    expect(find.text(l.accounts_hand_update), findsNWidgets(2));
+  });
+
+  testWidgets('Add spending opens Record a transaction on that account', (tester) async {
+    await open(
+      tester,
+      // The ledger opens filtered to the account, behind the form.
+      also: (method, uri, body) => method == 'GET' && uri.path == '/api/transactions'
+          ? (
+              status: 200,
+              body: {
+                'content': <Object?>[],
+                'page': 0,
+                'size': 50,
+                'totalElements': 0,
+                'totalPages': 0,
+              },
+            )
+          : null,
+    );
+
+    // Rows keep the server's order: Berlin Savings, then Emergency Fund.
+    await tapVisible(tester, find.text(l.accounts_hand_add).at(1));
+
+    expect(find.text(l.transactions_addTitle), findsOneWidget);
+    // The account field starts on the row's account.
+    expect(find.text('Emergency Fund (USD)'), findsOneWidget);
+  });
+
+  testWidgets('Update the balance opens Correct balance on that account', (tester) async {
+    await open(tester);
+
+    // Rows keep the server's order: Berlin Savings, then Emergency Fund.
+    await tapVisible(tester, find.text(l.accounts_hand_update).at(1));
+
+    expect(find.text(l.accounts_correctBalance_heading('Emergency Fund')), findsOneWidget);
   });
 
   testWidgets('Delete is offered only where the server said the account is empty', (tester) async {
@@ -183,11 +329,13 @@ void main() {
     Future<List<Object?>> creating(WidgetTester tester) async {
       final (server, _) = await open(tester);
       final bodies = <Object?>[];
-      server.intercept = (method, uri, body) {
-        if (method != 'POST' || uri.path != '/api/accounts') return null;
-        bodies.add(body);
-        return (status: 201, body: travelCard);
-      };
+      server.intercept = answering(
+        also: (method, uri, body) {
+          if (method != 'POST' || uri.path != '/api/accounts') return null;
+          bodies.add(body);
+          return (status: 201, body: travelCard);
+        },
+      );
       await tap(tester, 'Add an account');
       return bodies;
     }
@@ -236,11 +384,13 @@ void main() {
     ) async {
       final (server, _) = await open(tester);
       final bodies = <Object?>[];
-      server.intercept = (method, uri, body) {
-        if (method != 'PATCH' || uri.path != '/api/accounts/acc-travel-card') return null;
-        bodies.add(body);
-        return (status: 200, body: {...travelCard, 'name': 'Travel Rewards'});
-      };
+      server.intercept = answering(
+        also: (method, uri, body) {
+          if (method != 'PATCH' || uri.path != '/api/accounts/acc-travel-card') return null;
+          bodies.add(body);
+          return (status: 200, body: {...travelCard, 'name': 'Travel Rewards'});
+        },
+      );
       await tap(tester, 'Travel Card •8820');
       await tap(tester, 'Edit');
 
@@ -408,6 +558,11 @@ void main() {
 
       expect(find.text(r'$4,755.35'), findsOneWidget);
       expect(find.text('Add an account'), findsNothing);
+      // Reads everything, and no row offers a write.
+      expect(find.text(l.accounts_hand_chip), findsWidgets);
+      expect(find.text(l.accounts_hand_pay), findsNothing);
+      expect(find.text(l.accounts_hand_import), findsNothing);
+      expect(find.text(l.accounts_hand_update), findsNothing);
       await tap(tester, 'Everyday Checking •4417');
       expect(find.text('Edit'), findsNothing);
       expect(find.text('Archive'), findsNothing);
@@ -439,6 +594,215 @@ void main() {
       expect(refusal?.status, 403);
       expect(errorText(l, refusal!, 'en'), 'Your role in this household is read-only.');
       expect(server.state, 'accounts-viewer');
+    });
+  });
+
+  group('linked to your bank', () {
+    Future<(FixtureServer, BankShape)> linked(
+      WidgetTester tester, {
+      String difference = '46.6000',
+      BankShape? bank,
+      String who = 'owner',
+    }) async {
+      final shape = bank ?? BankShape();
+      final server = FixtureServer.load('demo', state: 'demo')
+        ..transform = ((path, body) => withBankOnChecking(path, body, difference: difference))
+        ..bank = shape.call
+        ..intercept = (method, uri, body) => meAs(who, method, uri);
+      await pumpApp(tester, TestPhone(server: server)..signedIn('owner'));
+      await openTab(tester, 'Accounts');
+      return (server, shape);
+    }
+
+    testWidgets('a linked row names its bank, and the gap says how much more the bank has', (
+      tester,
+    ) async {
+      await linked(tester);
+
+      expect(find.text(l.accounts_linked_heading), findsOneWidget);
+      expect(find.text(l.accounts_linked_every), findsOneWidget);
+      expect(find.text('Current account · SoFi'), findsOneWidget);
+      expect(find.text(r'Your bank says $3,650.00, which is $46.60 more.'), findsOneWidget);
+      expect(find.text(l.accounts_linked_matches), findsNothing);
+      // The others are kept by hand, under their own heading, below.
+      expect(
+        top(tester, l.accounts_linked_heading),
+        lessThan(top(tester, l.accounts_hand_heading)),
+      );
+      // A hand chip is dated once the account has activity.
+      expect(find.textContaining(RegExp(r'^By hand($| · )')), findsNWidgets(3));
+    });
+
+    testWidgets('a bank with less says less', (tester) async {
+      await linked(tester, difference: '-46.6000');
+
+      expect(find.text(r'Your bank says $3,650.00, which is $46.60 less.'), findsOneWidget);
+    });
+
+    testWidgets('no difference reads "Matches your bank", with no gap to open', (tester) async {
+      await linked(tester, difference: '0.0000');
+
+      expect(find.text(l.accounts_linked_matches), findsOneWidget);
+      expect(find.textContaining('Your bank says'), findsNothing);
+    });
+
+    testWidgets('Check now asks the bank once for the connection that feeds the account', (
+      tester,
+    ) async {
+      final (_, shape) = await linked(tester);
+
+      await tapVisible(tester, find.text(l.accounts_linked_checkNow));
+
+      expect(shape.writes.map((w) => w.$1), ['POST /api/bank-connections/conn-1/sync']);
+      expect(find.text(l.accounts_linked_checked), findsOneWidget);
+    });
+
+    testWidgets('Check now is held, with its reason, and sends nothing', (tester) async {
+      final (_, shape) = await linked(
+        tester,
+        bank: BankShape(connections: [connection(syncNowBlockedReason: 'sync-in-progress')]),
+      );
+
+      expect(find.text(l.bank_syncBlocked_inProgress), findsOneWidget);
+      await tapVisible(tester, find.text(l.accounts_linked_checkNow));
+      expect(shape.writes, isEmpty);
+    });
+
+    testWidgets('a VIEWER reads the groups, with no Add, Check now or row actions', (tester) async {
+      await linked(tester, who: 'viewer');
+
+      expect(find.text(l.accounts_linked_heading), findsOneWidget);
+      expect(find.text(l.accounts_hand_heading), findsOneWidget);
+      expect(find.text('Add an account'), findsNothing);
+      expect(find.text(l.accounts_linked_checkNow), findsNothing);
+      expect(find.text(l.accounts_hand_pay), findsNothing);
+      expect(find.text(l.accounts_hand_import), findsNothing);
+      expect(find.text(l.accounts_hand_update), findsNothing);
+    });
+  });
+
+  group('what you owe', () {
+    testWidgets(
+      'lists each debt with its lender, rate and payment, and where its balance is from',
+      (tester) async {
+        await open(
+          tester,
+          debts: debtsIn('plans'),
+          bank: BankShape(
+            connections: [
+              {
+                ...connection(links: []),
+                'loans': [
+                  {
+                    'id': 'lln-1',
+                    'debtId': 'deb-0002',
+                    'debtName': 'Car loan',
+                    'bankName': 'SoFi',
+                    'bankAccountName': 'Auto Loan',
+                    'createdDebt': false,
+                    'flag': null,
+                    'bankBalance': '10650.0000',
+                    'currency': 'USD',
+                    'balanceAsOf': '2026-08-20T09:00:00Z',
+                  },
+                ],
+              },
+            ],
+          ),
+        );
+
+        expect(find.text(l.accounts_owed_heading), findsOneWidget);
+        expect(find.text(l.accounts_owed_plan), findsOneWidget);
+        expect(find.text(r'Ally · 6.4% · $342.00 a month'), findsOneWidget);
+        expect(find.text(r'Nelnet · 4.5% · $118.00 a month'), findsOneWidget);
+        expect(find.text(r'Chase · 22.9% · $445.00 a month'), findsOneWidget);
+        expect(find.text(r'$10,650.00'), findsOneWidget);
+        // The car loan is kept from the bank; the other two by hand, with the statement's day.
+        expect(find.text(l.accounts_owed_bank), findsOneWidget);
+        // Two debts' statement days, and two accounts' newest rows.
+        expect(find.textContaining('By hand · '), findsNWidgets(4));
+        expect(find.text(l.accounts_owed_estimate), findsNothing);
+        // The two debts no bank sends are kept up from their own page, said in the open; the
+        // bank's car loan is not. Savings and Berlin Savings carry the other two.
+        expect(find.text(l.accounts_hand_update), findsNWidgets(4));
+        expect(
+          top(tester, l.accounts_hand_heading),
+          lessThan(top(tester, l.accounts_owed_heading)),
+        );
+      },
+    );
+
+    testWidgets('Update the balance on a debt kept by hand opens its page', (tester) async {
+      final opened = <String>[];
+      await open(
+        tester,
+        debts: debtsIn('plans'),
+        // The debt's page is its own screen's to test: here, only that it is the one asked for.
+        also: (method, uri, body) {
+          if (method == 'GET' && uri.path == '/api/bills') {
+            return (status: 404, body: {'status': 404, 'code': 'request-rejected'});
+          }
+          if (method != 'GET' || !uri.path.startsWith('/api/debts/')) return null;
+          opened.add(uri.path);
+          return (status: 404, body: {'status': 404, 'code': 'not-found'});
+        },
+      );
+
+      // After the two savings accounts' own: Car loan, the first debt.
+      await tapVisible(tester, find.text(l.accounts_hand_update).at(2));
+
+      expect(opened, isNotEmpty);
+      expect(opened.first, startsWith('/api/debts/deb-0002'));
+      expect(find.text(l.accounts_owed_heading), findsNothing);
+    });
+
+    testWidgets('a viewer is offered no Add spending and no Update the balance', (tester) async {
+      await open(tester, state: 'accounts-viewer', who: 'viewer', debts: debtsIn('plans'));
+
+      expect(find.text(l.accounts_hand_add), findsNothing);
+      expect(find.text(l.accounts_hand_update), findsNothing);
+    });
+
+    testWidgets('an estimated balance keeps its Estimate chip', (tester) async {
+      await open(tester, debts: debtsIn('debt-added'));
+
+      expect(find.text('Store card'), findsOneWidget);
+      expect(find.text(l.accounts_owed_estimate), findsOneWidget);
+    });
+
+    testWidgets('a card debt that follows its account is listed once, with the account', (
+      tester,
+    ) async {
+      await open(
+        tester,
+        debts: debtsIn(
+          'plans',
+          (d) => d['name'] == 'Visa'
+              ? {...d, 'accountId': 'acc-travel-card', 'balanceFromAccount': true}
+              : null,
+        ),
+      );
+
+      expect(find.text('Travel Card •8820'), findsOneWidget);
+      expect(find.text('Visa'), findsNothing);
+      expect(find.text('Car loan'), findsOneWidget);
+    });
+
+    testWidgets('a debts read that fails says so in its own card, and nothing else goes', (
+      tester,
+    ) async {
+      await open(
+        tester,
+        also: (method, uri, body) => uri.path == '/api/debts'
+            ? (status: 500, body: {'status': 500, 'code': 'internal-error'})
+            : null,
+      );
+
+      expect(find.text(l.accounts_owed_heading), findsOneWidget);
+      expect(find.text(l.accounts_groupFailed), findsOneWidget);
+      expect(find.text('Accounts in USD'), findsOneWidget);
+      expect(find.text(l.accounts_hand_heading), findsOneWidget);
+      expect(find.text(r'$4,755.35'), findsOneWidget);
     });
   });
 
@@ -486,6 +850,23 @@ void main() {
         isA<AppError>(),
       );
       expect(writes(server), isEmpty);
+    });
+  });
+
+  group('the owl note', () {
+    testWidgets('is left out on a phone', (tester) async {
+      await open(tester);
+
+      expect(find.byType(OwlNote), findsNothing);
+      expect(find.text(l.accounts_owl_title, skipOffstage: false), findsNothing);
+    });
+
+    testWidgets('says linked or by hand on a screen as wide as a tablet', (tester) async {
+      await open(tester, size: const Size(820, 1180));
+
+      await revealIn(tester, find.byType(OwlNote));
+      expect(find.text(l.accounts_owl_title), findsOneWidget);
+      expect(find.text('${l.accounts_owl_linked} ${l.accounts_owl_hand}'), findsOneWidget);
     });
   });
 }

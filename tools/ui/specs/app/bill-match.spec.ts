@@ -24,6 +24,24 @@ const billNamed = (page: import('@playwright/test').Page, name: string) =>
     .filter({ has: page.getByText(name, { exact: true }) })
     .first();
 
+/**
+ * Opens a bill's form from its row (Redesign A): Paid shows the latest three until Show all, and
+ * Edit is under the row's More.
+ */
+async function editBill(page: import('@playwright/test').Page, name: string): Promise<void> {
+  const row = billNamed(page, name);
+  await expect(page.getByRole('region', { name: 'Paid', exact: true })).toBeVisible();
+  const showAll = page.getByRole('button', { name: /^Show all/ });
+  if (!(await row.isVisible()) && (await showAll.isVisible())) {
+    await showAll.click();
+  }
+  await row
+    .locator('summary')
+    .filter({ hasText: `More for ${name}` })
+    .click();
+  await row.getByRole('button', { name: 'Edit', exact: true }).click();
+}
+
 for (const theme of ['light', 'dark'] as const) {
   test.describe(`statement names, ${theme}`, () => {
     test.beforeEach(async ({ page }) => {
@@ -36,8 +54,7 @@ for (const theme of ['light', 'dark'] as const) {
     test('the bill form: how it shows on your statement, with a preview', async ({ page, ui }) => {
       await mockApi(page, { session: 'owner', billMatches: 'demo' });
       await page.goto('/bills?period=2026-08');
-      await page.getByRole('button', { name: /^Paid \(/ }).click();
-      await billNamed(page, 'Phone').getByRole('button', { name: 'Edit' }).click();
+      await editBill(page, 'Phone');
 
       const dialog = page.getByRole('dialog', { name: 'Edit bill' });
       const field = dialog.getByLabel('How it shows on your statement');
@@ -94,6 +111,65 @@ for (const theme of ['light', 'dark'] as const) {
 
       await ask.getByRole('button', { name: 'Mark paid' }).click();
       await expect(page.getByText('Phone: $184.60 on Aug 19, 2026')).toHaveCount(0);
+      ui.noErrors();
+    });
+
+    test('the same question on Bills & income, under Still to pay', async ({ page, ui }) => {
+      await mockApi(page, { session: 'owner', billMatches: 'demo' });
+      // The demo's question is about Phone, already paid; this one is about a Cleaner still due.
+      let answered = false;
+      const cleanerAsk = {
+        ...DEMO_BILL_MATCHES.asks[0],
+        id: 'ask-0021',
+        amount: '52.0000',
+        payeeName: 'SPARKLE CLEAN',
+        choices: [
+          {
+            billId: 'bil-0002',
+            billName: 'Cleaner',
+            dueDate: '2026-08-21',
+            low: '40.0000',
+            high: '40.0000',
+            amountVaries: false,
+          },
+        ],
+      };
+      await page.route('**/api/bill-matches', (route) =>
+        route.request().method() === 'GET'
+          ? route.fulfill({
+              json: {
+                ...DEMO_BILL_MATCHES,
+                asks: answered ? [] : [cleanerAsk, ...DEMO_BILL_MATCHES.asks],
+                asksTotal: answered ? 1 : 2,
+              },
+            })
+          : route.fallback(),
+      );
+      await page.route('**/api/bill-matches/ask-0021/mark-paid', (route) => {
+        answered = true;
+        return route.fulfill({ status: 204 });
+      });
+      await page.goto('/bills?period=2026-08');
+
+      const asked = page.getByTestId('bill-asks');
+      const ask = asked
+        .getByRole('listitem')
+        .filter({ hasText: 'Cleaner: $52.00 on Aug 19, 2026' });
+      await expect(ask).toBeVisible();
+      await expect(ask.getByText('Usually $40.00. Is it this bill?')).toBeVisible();
+      // Phone's question is about a date already paid, so it stays on Needs you alone.
+      await expect(asked.getByText(/^Phone:/)).toHaveCount(0);
+      // It sits under the Still to pay list, inside its card.
+      const due = page.getByRole('region', { name: /Still to pay/ });
+      await expect(due.getByTestId('bill-asks')).toHaveCount(1);
+      await ask.scrollIntoViewIfNeeded();
+      await ui.shot(`bills-bill-question-${theme}`);
+      expect(await ui.a11y(`bills with a bill question, ${theme}`)).toBe(0);
+      await ui.noOverflow();
+
+      await ask.getByRole('button', { name: 'Mark paid' }).click();
+      await expect(asked).toHaveCount(0);
+      expect(answered, 'Mark paid answered the question').toBe(true);
       ui.noErrors();
     });
   });

@@ -68,10 +68,14 @@ import 'package:material_ui/material_ui.dart';
 /// - **A row says what it fulfils in the plan**, and spending that fulfils nothing can be put in
 ///   an envelope. A plan item's "Paid from …" opens here on that transaction's account and day.
 class TransactionsScreen extends ConsumerStatefulWidget {
-  const TransactionsScreen({this.add = false, super.key});
+  const TransactionsScreen({this.add = false, this.addTo, super.key});
 
   /// Opened by the shell's + button (`?do=add`): record a transaction once the accounts are in.
   final bool add;
+
+  /// `?accountId=` with `?do=add`, from Accounts' *Add spending*: the form opens on that account,
+  /// and the ledger on it. Honoured only when it names one of the household's open accounts.
+  final String? addTo;
 
   @override
   ConsumerState<TransactionsScreen> createState() => _TransactionsScreenState();
@@ -389,12 +393,12 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
     final firstMonth = firstWholeMonthOf(_query);
     final isDefault = _query == _monthQuery(today);
 
-    Future<void> addSpending() async => _said(
+    Future<void> addSpending({String? on}) async => _said(
       await showTransactionSheet(
         context,
         accounts: accounts,
         categories: categories,
-        defaultAccountId: defaultAccountId,
+        defaultAccountId: on ?? defaultAccountId,
       ),
     );
 
@@ -405,11 +409,14 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
         // Dropped from the address at once, so Back or a rebuild never opens it again.
         context.go(Routes.transactions);
         if (!canWrite || open.isEmpty) return;
+        final asked = widget.addTo;
+        final onAsked = asked != null && open.any((a) => a.id == asked);
+        if (onAsked) _filter(LedgerQuery(accountId: asked));
         if (!online) {
           setState(() => _actionError = writesOffNow(context, ref));
           return;
         }
-        await addSpending();
+        await addSpending(on: onAsked ? asked : null);
       });
     }
 

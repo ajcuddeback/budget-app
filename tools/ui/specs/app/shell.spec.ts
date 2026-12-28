@@ -330,15 +330,16 @@ test.describe('app shell, signed in', () => {
     test.skip(!isPhone(page), 'the + button is on phone-width windows');
     for (const path of ['/home', '/transactions', '/budget']) {
       await page.goto(path);
-      await expect(page.getByRole('link', { name: 'Add spending' })).toBeVisible();
+      await expect(page.getByRole('link', { name: 'Add spending', exact: true })).toBeVisible();
     }
+    // Accounts' own Add spending pills name their account; the + button is not there.
     await page.goto('/accounts');
-    await expect(page.getByRole('link', { name: 'Add spending' })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Add spending', exact: true })).toHaveCount(0);
 
     await page.goto('/home');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await ui.shot('shell-phone-home');
-    await page.getByRole('link', { name: 'Add spending' }).click();
+    await page.getByRole('link', { name: 'Add spending', exact: true }).click();
     await expect(page).toHaveURL(/\/transactions$/);
     await expect(page.getByRole('dialog', { name: 'Add spending' })).toBeVisible();
     ui.noErrors();

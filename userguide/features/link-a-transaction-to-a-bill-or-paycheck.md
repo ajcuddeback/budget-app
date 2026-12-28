@@ -140,8 +140,8 @@ debt**. It's there for money in, too, where it links a paycheck.
 
 ### A paycheck you already marked received
 
-If you marked a paycheck received without adding or choosing its deposit, its row on **Bills &
-Income** says **No deposit**. You can still link the deposit when it shows up in **Transactions**.
+If you marked a paycheck received without adding or choosing its deposit, its row under **Coming
+in** on **Budget** says **No deposit**. You can still link the deposit when it shows up in **Transactions**.
 In the steps above, that paycheck is in the list with the tag **Received, no deposit**. Pick it and
 select **Mark paycheck received**. The paycheck is counted once, at the amount of the deposit, and
 the **No deposit** tag goes.
@@ -178,9 +178,11 @@ When Budget Owl can tell which payment it was, **Mark paid** offers it for you, 
 recorded?**. See [Mark a bill paid](mark-a-bill-paid.md#if-the-payment-is-already-in-transactions).
 Otherwise, pick it yourself:
 
-1. Go to **Budget** and find the bill in **Your bills**.
+1. Go to **Budget** and find the bill's date under **Still to pay**.
 
-2. Select **Correct this** on the date, then **Use a transaction already recorded**.
+2. Select **More** on the row.
+
+3. Select **Use a transaction already recorded**.
 
    ![The Council tax row opened under Correct this, with Use a transaction already recorded circled beside Paid a different amount and Paid from another account.](../images/link-a-transaction-to-a-bill-or-paycheck--bills-button.png)
 
@@ -192,9 +194,9 @@ Otherwise, pick it yourself:
 
    ![The Use a transaction already recorded window listing Greenfield Market for $186.00 and Corner Kitchen for $41.20, each with a Use this one button.](../images/link-a-transaction-to-a-bill-or-paycheck--bills-picker.png)
 
-3. Select **Use this one** beside the payment.
+4. Select **Use this one** beside the payment.
 
-   The window closes and the bill's date is marked paid, using that transaction.
+   The window closes and the bill's date moves to **Paid**, marked paid using that transaction.
 
 ## Refunds
 
@@ -216,8 +218,9 @@ sees it but can't select it.
 **Unlink says a bill payment recorded it.**
 The screen reads "A bill payment recorded this. Un-pay the bill on Budget instead." You marked the
 bill paid from an account, so the bill made that transaction and owns it. Go to the bill on
-**Budget** and undo the payment there, under **Correct this**. A paycheck says the same with "Undo
-the paycheck on Budget instead." See [Mark a bill paid](mark-a-bill-paid.md).
+**Budget** and undo the payment there, under **More** on its row under **Paid**. A paycheck says the same with "Undo
+the paycheck on Budget instead.": select **More** on the paycheck's row under **Coming in**, then
+**Undo**. See [Mark a bill paid](mark-a-bill-paid.md).
 
 **The bill I paid isn't in the list.**
 The list shows only bills that are still to pay near the date of the transaction. Choose the nearest

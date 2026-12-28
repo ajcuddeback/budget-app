@@ -1,98 +1,84 @@
 /* Tokens only — a hex or a raw px a token already carries is non-negotiable #10. */
 
-.currency-group + .currency-group {
-  margin-block-start: var(--space-6);
-}
-
-/* The currency's own heading and its own subtotal, on one line at any width. There is no row
-   below these that adds two of them together, and there must never be (ADR-0022). */
-.group-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
+.row {
+  /* The icon, the name and the figure share a top edge, as the mockup sets them. */
+  align-items: flex-start;
   gap: var(--space-2) var(--space-4);
-  padding-block-end: var(--space-2);
-  border-block-end: 1px solid var(--color-divider);
+  border-block-end-color: var(--line);
 }
 
-.group-title {
-  font-size: 1.125rem;
-  margin: 0;
+/* The name gives way before the figure does: beside the icon on a phone, a 14rem name would push
+   the balance onto a line of its own. Long names wrap inside the column instead. */
+.row-main {
+  flex-basis: 8rem;
 }
 
-.group-subtotal {
+.row-title {
+  font-size: var(--text-body-lg);
+  font-weight: var(--weight-medium);
+}
+
+.row-sub {
+  font-size: var(--text-small);
+  color: var(--ink-2);
+}
+
+/* The figure and, under it, where it comes from. Pushed to the end even when a long chip wraps it
+   onto a line of its own (a phone), so money stays right-aligned down the column. */
+.row-figure {
   display: flex;
-  align-items: baseline;
-  gap: var(--space-2);
-  margin: 0;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-1);
+  flex: none;
+  margin-inline-start: auto;
 }
 
-.row-balance {
-  margin: 0;
-  /* Wide enough that the figures line up under each other rather than drifting with the name. */
-  flex: 0 1 9rem;
-  text-align: end;
-}
-
-/* Money is scanned down a column, so the digits have to be one width. */
+/* Money is scanned down a column, so the digits are one width (Nunito, tabular). */
 .amount {
-  font-variant-numeric: tabular-nums;
-  font-weight: 700;
+  font-variant-numeric: var(--numeric);
+  font-weight: var(--weight-bold);
   overflow-wrap: anywhere;
 }
 
-/* Archived accounts are still readable — AA against the surface — just quieter. The tag beside
-   the name says so in words, because colour alone is never the message. */
-.rows-archived .row-title,
-.rows-archived .amount {
-  font-weight: 400;
-  color: var(--color-muted);
+/* The type's icon on a quiet tile. Decorative: the meta line says the type in words. Shared with
+   What you owe, whose rows draw the debt's type the same way. */
+.row-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--avatar-md);
+  block-size: var(--avatar-md);
+  border-radius: var(--radius-md);
+  background: var(--surface-sunk);
+  color: var(--ink-2);
+  font-size: calc(var(--avatar-md) / 2);
 }
 
-@media (max-width: 30rem) {
-  .row-balance {
-    flex: 1 1 auto;
-    text-align: start;
-  }
+/* Wrapped onto lines of their own, the usage, gap and actions start under the name, not the icon. */
+.row:has(> .row-icon) > .row-wide {
+  padding-inline-start: calc(var(--avatar-md) + var(--space-4));
 }
 
-/* A type's heading and total, one line like the currency's but quieter: it is a level down. */
-.type-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-1) var(--space-4);
-  margin-block: var(--space-4) var(--space-1);
-}
-
-.type-title {
-  font-size: 1rem;
-  font-weight: 700;
-  margin: 0;
-}
-
-.type-total {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-2);
-  margin: 0;
-}
-
-/* What the bank says takes a line of its own under the row. */
-.row-bank {
+/* What the bank says, a card's usage and the actions each take a line of their own. */
+.row-wide {
   flex: 1 0 100%;
 }
 
-/* A card's usage under its name (#64): the figure and a thin bar, no note. */
-.row-usage {
-  margin-block-start: var(--space-2);
+.matches {
+  margin: 0;
 }
 
-.usage-total {
-  margin: 0 0 var(--space-2);
-  color: var(--color-muted);
+.row-actions .btn {
+  border-radius: var(--radius-pill);
+}
+
+/* Archived accounts are still readable — AA against the surface — just quieter. The meta line
+   says so in words, because colour alone is never the message. */
+.rows-archived .row-title,
+.rows-archived .amount {
+  font-weight: var(--weight-regular);
+  color: var(--ink-2);
 }
 
 /* One menu per account (0.8.0): the button sits on the balance's line, and its list opens over
@@ -104,6 +90,12 @@
 
 .row-menu > summary {
   list-style: none;
+}
+
+/* Alone on its line (a linked row has no pills), the ghost button's words line up with the row's
+   name above rather than sitting a button's padding in from it. */
+.row-actions > .row-menu:first-child > summary {
+  margin-inline-start: calc(-1 * var(--space-4));
 }
 
 .row-menu > summary::-webkit-details-marker {
@@ -119,10 +111,10 @@
   margin: var(--space-1) 0 0;
   padding: var(--space-2);
   list-style: none;
-  background: var(--color-surface);
-  border: 1px solid var(--color-divider);
+  background: var(--surface-raised);
+  border: 1px solid var(--line);
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-3);
 }
 
 .row-menu-item {
@@ -133,7 +125,7 @@
   border: 0;
   border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--color-text);
+  color: var(--ink);
   font: inherit;
   text-align: start;
   text-decoration: none;
@@ -141,7 +133,7 @@
 }
 
 .row-menu-item:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--color-text) 7%, transparent);
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
 }
 
 .row-menu-item:disabled {
@@ -154,7 +146,7 @@
 .row-menu-danger {
   margin-block-start: var(--space-1);
   padding-block-start: var(--space-1);
-  border-block-start: 1px solid var(--color-divider);
+  border-block-start: 1px solid var(--line);
 }
 
 .row-menu-item.is-danger {
@@ -165,9 +157,4 @@
 .row-menu-item.is-danger:hover:not(:disabled) {
   color: var(--negative);
   background: var(--negative-soft);
-}
-
-/* An account no bank keeps says so, quietly, on the same line a linked one uses (#174). */
-p.row-bank {
-  margin: 0;
 }

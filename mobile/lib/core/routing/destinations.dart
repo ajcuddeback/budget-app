@@ -81,9 +81,12 @@ final Destination transactions = Destination(
   path: '/transactions',
   label: (l) => l.place_transactions,
   icon: Icons.receipt_long_outlined,
-  // `?do=add`, from the + button: open Record a transaction.
-  screen: (context) =>
-      TransactionsScreen(add: GoRouterState.of(context).uri.queryParameters['do'] == 'add'),
+  // `?do=add`, from the + button: open Record a transaction. With `?accountId=`, from Accounts'
+  // Add spending, on that account.
+  screen: (context) {
+    final query = GoRouterState.of(context).uri.queryParameters;
+    return TransactionsScreen(add: query['do'] == 'add', addTo: query['accountId']);
+  },
 );
 
 final Destination thisMonth = Destination(

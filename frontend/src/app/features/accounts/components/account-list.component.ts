@@ -8,40 +8,34 @@ import {
   output,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { CurrencyNamePipe, MoneyPipe } from '../../../core/i18n/format.pipes';
+import { MoneyPipe } from '../../../core/i18n/format.pipes';
 import { I18nService } from '../../../core/i18n/i18n.service';
-import { MessageParams } from '../../../core/i18n/messages';
+import { MessageKey, MessageParams } from '../../../core/i18n/messages';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
+import { compareAmounts, magnitude, sameAmount } from '../../../core/money';
 import { BankBalanceNoteComponent } from '../../bank/components/balance-note.component';
+import { ChipComponent } from '../../../shared/components/chip.component';
 import { CreditUsageComponent } from '../../../shared/components/credit-usage.component';
+import { IconComponent } from '../../../shared/components/icon.component';
 import { CreditUsage } from '../../../shared/credit-usage';
-import { CurrencyGroup } from '../data/account-grouping';
-import {
-  Account,
-  accountGroupKey,
-  accountTypeKey,
-  isCard,
-  isKnownToHaveHistory,
-} from '../data/account.models';
+import { Account, accountTypeKey, isCard, isKnownToHaveHistory } from '../data/account.models';
+import { accountIcon, handActions, shortDay } from '../data/accounts-overview';
 
-/** A run of rows under one optional type heading. */
-interface Section {
-  type: string | null;
-  accounts: readonly Account[];
-  total: string | null;
+/** Which group the rows belong to: it decides the meta line, the chip and the actions. */
+export type AccountListMode = 'linked' | 'hand' | 'archived';
+
+interface Said {
+  key: MessageKey;
+  params?: MessageParams;
 }
 
 /**
- * The accounts, grouped by currency.
+ * The rows of one Accounts group (accounts.md, *Redesign (A)*). Presentational: the page fetches,
+ * decides and writes; this renders and reports what was asked for.
  *
- * Presentational: it renders what it is given and reports what the person asked for. Every
- * decision about what is *allowed* — and every request — belongs to the page above it, and to the
- * server above that.
- *
- * Two rules are visible in the template and are not incidental. **Balances are never summed across
- * groups** (ADR-0022): each group carries its own subtotal, computed in its own currency, and
- * there is no total row. And the name and the digits are composed through a translated template
- * rather than concatenated, so a right-to-left locale can put them in the other order (ADR-0023).
+ * A row is the type's icon, the name, one meta fact, the server's balance and a chip saying where the figure comes
+ * from. A kept-by-hand row carries its one or two everyday actions as pills; the rarer ones (edit,
+ * correct, archive, delete) sit in the row's menu. Nothing here adds two balances together.
  */
 @Component({
   selector: 'app-account-list',
@@ -49,9 +43,10 @@ interface Section {
     RouterLink,
     TranslatePipe,
     MoneyPipe,
-    CurrencyNamePipe,
     BankBalanceNoteComponent,
+    ChipComponent,
     CreditUsageComponent,
+    IconComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './account-list.component.html',
@@ -65,21 +60,17 @@ export class AccountListComponent {
   private readonly i18n = inject(I18nService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
-  readonly groups = input.required<readonly CurrencyGroup[]>();
-  /** Only with more than one currency present: with one group a subtotal would be a household
-   * total, and whether this screen shows one is still an open question in the feature doc. */
-  readonly showSubtotals = input(false);
-  /** Archived rows: muted, labelled, and offered un-archiving rather than archiving. */
-  readonly archived = input(false);
+  readonly accounts = input.required<readonly Account[]>();
+  readonly mode = input.required<AccountListMode>();
+  /** The household's base currency: an account in another one says it is kept apart. */
+  readonly baseCurrency = input('');
+  /** The bank behind each linked account, by account id, from `GET /api/bank-connections`. */
+  readonly bankNames = input<ReadonlyMap<string, string>>(new Map());
   readonly canWrite = input(false);
-  /** Some account is linked to a bank: the ones that are not say they are kept by hand (#174). */
-  readonly bankInUse = input(false);
   /** The account a request is in flight for, so only its own buttons go quiet. */
   readonly busyId = input<string | null>(null);
-  /** Usage of each card with a limit, by account id (#64). A card not in it shows nothing new. */
+  /** Usage of each card with a limit, by account id (#64). */
   readonly usage = input<ReadonlyMap<string, CreditUsage>>(new Map());
-  /** Per currency, the household's cards with a limit taken together. Never summed across. */
-  readonly usageTotals = input<readonly { usage: CreditUsage; cardCount: number }[]>([]);
 
   readonly editRequested = output<Account>();
   readonly correctBalanceRequested = output<Account>();
@@ -88,59 +79,81 @@ export class AccountListComponent {
   readonly unarchiveRequested = output<Account>();
   readonly deleteRequested = output<Account>();
 
-  protected readonly typeKey = accountTypeKey;
-  protected readonly typeGroupKey = accountGroupKey;
-
-  /**
-   * What the list draws under a currency: the accounts by type, or, for archived ones, a single
-   * unheaded run — they are a separate section, and grouping them would only repeat the headings.
-   * A total shows only where it adds something: a type with one account would repeat the row, and
-   * a currency with one type would repeat the currency's subtotal.
-   */
-  protected sectionsOf(group: CurrencyGroup): readonly Section[] {
-    return this.archived() ? [{ type: null, accounts: group.accounts, total: null }] : group.types;
-  }
   protected readonly isCard = isCard;
+  protected readonly actionsOf = handActions;
+  protected readonly iconOf = accountIcon;
 
-  /** The cards' total in this currency, shown under *Credit cards* when two or more make it. */
-  protected totalFor(currency: string, type: string | null): CreditUsage | null {
-    if (type !== 'CREDIT_CARD' || this.archived()) {
-      return null;
+  protected title(account: Account): string {
+    return account.lastFour
+      ? this.i18n.t('accounts.nameWithDigits', { name: account.name, digits: account.lastFour })
+      : account.name;
+  }
+
+  /** The row's one meta fact. */
+  protected meta(account: Account): Said {
+    const type = this.i18n.t(accountTypeKey(account.type));
+    if (this.mode() === 'linked') {
+      const bank = this.bankNames().get(account.id);
+      return bank
+        ? { key: 'accounts.linked.meta', params: { type, bank } }
+        : { key: accountTypeKey(account.type) };
     }
-    const total = this.usageTotals().find((one) => one.usage.currency === currency);
-    return total && total.cardCount > 1 ? total.usage : null;
+    if (this.mode() === 'archived') {
+      return {
+        key: 'accounts.linked.meta',
+        params: { type, bank: this.i18n.t('accounts.archivedTag') },
+      };
+    }
+    const base = this.baseCurrency();
+    if (base && account.currency !== base) {
+      return {
+        key: 'accounts.hand.foreign',
+        params: { type, currency: account.currency, base },
+      };
+    }
+    if (isCard(account) && compareAmounts(account.balance, '0') === -1) {
+      return {
+        key: 'accounts.hand.cardOwe',
+        params: { amount: this.i18n.formatMoney(magnitude(account.balance), account.currency) },
+      };
+    }
+    return { key: accountTypeKey(account.type) };
   }
 
-  protected totalParams(total: CreditUsage): MessageParams {
-    return {
-      percent: this.i18n.formatPercent(total.utilization),
-      limit: this.i18n.formatMoney(total.creditLimit, total.currency),
-      available: this.i18n.formatMoney(total.available, total.currency),
-    };
+  /** *By hand · Aug 9* once the server sends the newest row's date; else *By hand*. */
+  protected handChip(account: Account): string {
+    const day = account.lastActivityOn;
+    return day
+      ? this.i18n.t('accounts.owed.byHandOn', { date: shortDay(day, this.i18n) })
+      : this.i18n.t('accounts.hand.chip');
   }
 
-  /**
-   * Delete is offered only for an account with nothing to lose. The server decides again, and
-   * answers `409 account-not-empty` naming archiving as the alternative if the UI offered it
-   * wrongly — see {@link isKnownToHaveHistory} for why absent information is not a yes.
-   */
+  protected syncedAt(account: Account): string | null {
+    const at = account.bank?.lastSyncedAt;
+    return at ? this.i18n.formatTime(at) : null;
+  }
+
+  /** The bank and Budget Owl agree to the cent. Absent figures are not agreement. */
+  protected matches(account: Account): boolean {
+    const difference = account.bank?.difference;
+    return difference !== undefined && sameAmount(difference, '0');
+  }
+
+  /** Delete only where the server said there is nothing to lose; it decides again either way. */
   protected deletable(account: Account): boolean {
     return !isKnownToHaveHistory(account);
   }
 
-  /**
-   * A menu item was picked: the menu shuts and focus goes back to its button before the request
-   * goes up, so the dialog that opens hands focus back to something on the page when it closes.
-   */
+  /** The menu shuts and focus goes back to its button before the request goes up. */
   protected choose(menu: HTMLDetailsElement, request: OutputEmitterRef<Account>, account: Account) {
     menu.open = false;
     menu.querySelector('summary')?.focus();
     request.emit(account);
   }
 
-  /** Shuts any open row menu; from the keyboard, focus goes back to the button that opened it. */
   protected closeMenus(refocus: boolean, keep?: Node): void {
-    for (const menu of this.openMenus()) {
+    const open = this.host.nativeElement.querySelectorAll<HTMLDetailsElement>('details[open]');
+    for (const menu of Array.from(open)) {
       if (keep && menu.contains(keep)) {
         continue;
       }
@@ -154,11 +167,5 @@ export class AccountListComponent {
 
   protected closeMenusOutside(event: Event): void {
     this.closeMenus(false, event.target as Node);
-  }
-
-  private openMenus(): HTMLDetailsElement[] {
-    return Array.from(
-      this.host.nativeElement.querySelectorAll<HTMLDetailsElement>('details[open]'),
-    );
   }
 }

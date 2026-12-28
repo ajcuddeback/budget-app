@@ -1,8 +1,8 @@
 # Mark a bill paid
 
-Each bill shows a row for every date it falls on this month, and you tick each one off as you pay
-it. One button does the ordinary case, and if it didn't go the way you planned, there's a way to
-say that too.
+Every date a bill falls on this month is its own row under **Still to pay**, and you tick each one
+off as you pay it. One button does the ordinary case, and if it didn't go the way you planned,
+there's a way to say that too.
 
 **Marking a bill paid always records a payment.** Either Budget Owl records it in the account you
 say it was paid from, or it uses a transaction you've already recorded. It never marks a bill paid
@@ -21,18 +21,17 @@ You do this on **Budget**. For a bill your bank can't settle for you, Budget Owl
 
 1. Select **Budget** in the menu on the left, then **Bills & income**.
 
-2. Find the bill in **Your bills**.
+2. Find the bill under **Still to pay**.
 
    ![The Cleaner bill circled: Every Friday, $40.00 budgeted, with a row for each of the four Fridays in the month.](../images/mark-a-bill-paid--weekly.png)
 
-   Under the bill's name and budgeted amount is **one row per date**. A weekly bill has four or
-   five rows in a month, each with its own date and its own buttons — the two Fridays that have
-   been paid, and the two still to come.
+   Each row is **one date**: the day and month on the left, then the bill's name, how often it's
+   due and when, and the amount. Overdue rows come first, then the rest by date. A weekly bill has
+   four or five dates in a month, and each is its own row with its own **Mark paid**.
 
-   Once every date of a bill this month is paid or skipped, the bill leaves the list and joins a
-   single line at the end, such as **Paid (3) · $1,844.30**: how many bills, and what they came
-   to. Select that line to see those bills again, and select it again to fold them away. It starts
-   folded each time you open the page.
+   A date you've paid moves down to **Paid**, under the rows still to pay. **Paid** shows the
+   latest three. Select **Show all** to see every date paid this month, and **Show fewer** to fold
+   them away again.
 
 3. Select **Mark paid** on the row you've paid.
 
@@ -55,12 +54,14 @@ You do this on **Budget**. For a bill your bank can't settle for you, Budget Owl
    If the bill's account has since been archived, **Mark paid** opens the **What did you pay for**
    window instead and asks which account you paid from this time.
 
-4. Check the row.
+4. Find the row under **Paid**.
 
    ![The Dec 18 row circled, now tagged Paid and You recorded this, showing $40.00, Paid on Dec 18, 2026 and a Paid from Everyday Checking link.](../images/mark-a-bill-paid--marked.png)
 
-   The row is now tagged **Paid** and **You recorded this**, says what was paid and when, and names
-   the account in **Paid from**. It has no **Mark paid** button left. Every other row is untouched.
+   The row has moved from **Still to pay** to **Paid**. It's tagged **Paid**, says **You recorded
+   this** and the date, and shows what was paid. It has no **Mark paid** button. Select **More** on
+   it to see the date it was **Paid on** and the account in **Paid from**. Every other row is
+   untouched.
 
    ![A banner at the top of the page reading Marked paid.](../images/mark-a-bill-paid--banner.png)
 
@@ -179,7 +180,7 @@ so its balance and history move too.** It is ticked for you.
   still leaves your account.
 
 The box is greyed out until you choose an account in **Paid from**, and a bill that doesn't pay a
-debt doesn't show it. You'll see the same box under **Correct this**, whether you choose
+debt doesn't show it. You'll see the same box under **More** on the row, whether you choose
 **Paid a different amount**, **Paid from another account** or **Use a transaction already recorded**.
 
 **A bill that pays a credit card.** When the bill's debt is held at a card, **Mark paid** doesn't
@@ -192,48 +193,55 @@ purchases and its debt, and marks this bill paid in one step. If you've already 
 payment, select **Use a transaction already recorded** instead.
 
 **Marking it unpaid takes the debt payment back.** If you use **Mark as due**, **Skip** or **Forget**
-on that row, the debt payment recorded for that bill date is removed too, including one from a
+under **More** on that row, the debt payment recorded for that bill date is removed too, including one from a
 linked transaction or the weekly check-in. So the debt's balance goes back up. Deleting a
 transaction that **Paid from** recorded removes it as well. Payments you added on the debt's own
 page stay where they are.
 
 **Payments from before this change aren't updated.** A bill you marked paid earlier didn't touch
-the debt. To fix one, use **Correct this**, select **Mark as due**, then select **Mark paid** again
-with the box ticked. Or open the debt, go to its **Payments** tab, and select **Add a past
+the debt. To fix one, select **More** on its row under **Paid**, select **Mark as due**, then select
+**Mark paid** again with the box ticked. Or open the debt, go to its **Payments** tab, and select **Add a past
 payment**.
 
 ## What you'll see
 
 ![The Rent row tagged Paid, with Paid from Everyday Checking beside the date it was paid.](../images/mark-a-bill-paid--paid-from-row.png)
 
-A row paid from an account says **Paid from** and the account. Select it to see the transaction.
-It keeps the account it was really paid from, even if you change the bill's account later.
+Select **More** on a row paid from an account, and it says **Paid from** and the account. Select
+that to see the transaction. It keeps the account it was really paid from, even if you change the
+bill's account later.
 
-A bill with a web address says **Pay at** and the site, so you can go and pay it from here. It
-opens in a new tab.
+A row under **Still to pay** for a bill with a web address says **Pay at** and the site, so you can
+go and pay it from here. It opens in a new tab.
 
 ![The Car payment bill with Pay at ally.com under its name.](../images/mark-a-bill-paid--pay-at.png)
 
-To see only the bills one account pays, choose it in **Show bills paid from** above the list. A
-line under it says what they come to this month: _On Travel Card: Phone · $163.10 this month_.
+To see only the bills one account pays, choose it in **Show bills paid from**, at the top of
+**Still to pay**. A line under it says what they come to this month: _On Travel Card: Phone · $163.10 this month_.
 
 ![Show bills paid from set to Travel Card, with On Travel Card: Phone · $163.10 this month underneath.](../images/mark-a-bill-paid--by-account.png)
 
-**You recorded this** on a row means exactly that: somebody in your household said so. Budget Owl
-never fills a row in on its own, so you can always tell a figure a person entered from one that is
-only the plan.
+**You recorded this** on a row means exactly that: somebody in your household said so. A row your
+bank matched says **Matched from your bank** instead, with the date and the account. Budget Owl
+never marks a row paid on a guess, so you can always tell a figure a person entered from
+one that is only the plan.
 
-**Still to pay**, above the list, drops by what you ticked off. **What's left this month** doesn't
-move — bills count whether or not they're paid, and
+The **Still to pay** figure at the top of the page drops by what you ticked off, and **Bills this
+month** beside it counts one more paid, such as **5 of 9 paid**. **What's left this month**, further
+down under **How the month adds up**, doesn't move — bills count whether or not they're paid, and
 [there's a reason for that](see-whats-left-this-month.md#why-paying-a-bill-doesnt-make-the-figure-go-up).
 
 ## When it wasn't that simple
 
-Everything else lives under **Correct this**, on the row it applies to.
+Everything else lives under **More**, on the row it applies to.
 
-5. Select **Correct this** on the row.
+5. Select **More** on the row.
 
    ![The first Cleaner row with Correct this circled.](../images/mark-a-bill-paid--correct-this.png)
+
+   It opens under the row. It starts with the bill's details, such as its schedule and the account
+   it's paid from, then the buttons for that date, then **Edit**, **Retire** and **Delete** for
+   the whole bill.
 
 6. Pick what happened.
 
@@ -241,10 +249,10 @@ Everything else lives under **Correct this**, on the row it applies to.
 
    - **Paid a different amount…** — it went out, but not for what you budgeted.
    - **Paid from another account…** — it's still to pay, and you want to say which account it came
-     from this time. Only on a row that's still **Due**. It opens the same window as **Mark paid**
+     from this time. Only on a row under **Still to pay**. It opens the same window as **Mark paid**
      does when it asks how it was paid.
    - **Use a transaction already recorded** — you've already entered the payment in Transactions.
-     Only on a row that's still **Due**.
+     Only on a row under **Still to pay**.
    - **Skip** — it doesn't apply this month, and isn't going to be paid.
    - **Mark as due** — you ticked it off and it hadn't gone after all. This is you saying it's
      unpaid.
@@ -266,7 +274,7 @@ Everything else lives under **Correct this**, on the row it applies to.
 ## When the payment is already in your transactions
 
 If you've already recorded the payment, don't pay it from an account again; that would record the
-money a second time. Under **Correct this**, select **Use a transaction already recorded** and pick
+money a second time. Under **More** on the row, select **Use a transaction already recorded** and pick
 the payment from the list. The date is marked paid and no new transaction is made. The same button
 is in the window that **Mark paid** opens when it asks how the bill was paid. See
 [Link a transaction to a bill or paycheck](link-a-transaction-to-a-bill-or-paycheck.md).
@@ -275,18 +283,20 @@ is in the window that **Mark paid** opens when it asks how the bill was paid. Se
 
 Older bills may show a **Paid, no transaction** tag. Before this version, you could tick a bill off
 without saying where the money came from, so nothing recorded the payment. Those rows stay as they
-were, with the tag, and a **Link a transaction** button beside them.
+were, with the tag, and **Link a transaction** under **More** on the row.
 
 ![The first Cleaner row tagged Paid, Paid, no transaction and You recorded this, with a Link a transaction button circled beside it.](../images/mark-a-bill-paid--paid-no-transaction.png)
 
-1. Select **Link a transaction** on the row.
+1. Select **More** on the row.
+
+2. Select **Link a transaction**.
 
    The **Use a transaction already recorded** window opens, listing recent money out that isn't
    counted against anything yet.
 
    ![The Use a transaction already recorded window, listing Greenfield Market for $186.00 and Corner Kitchen for $41.20, each with a Use this one button.](../images/mark-a-bill-paid--link-a-transaction.png)
 
-2. Select **Use this one** beside the payment.
+3. Select **Use this one** beside the payment.
 
    The tag **Paid, no transaction** goes, and the **Link a transaction** button with it. The
    payment is now backed by a real transaction.
@@ -319,8 +329,8 @@ then come back.
 
 10. Select **Record it**.
 
-    The row now shows **both** figures — **Budgeted** and **Paid** — because the difference is the
-    useful part.
+    The row, under **Paid**, now shows what you paid, with **Budgeted** and the planned figure
+    under it, because the difference is the useful part.
 
 ![The Phone bill row: tagged Paid, Not what was budgeted and You recorded this, showing Budgeted $120.00 and Paid $163.10.](../images/mark-a-bill-paid--surprising.png)
 
@@ -332,18 +342,18 @@ other than the budgeted amount is flagged.
 ## Skipping a month
 
 A bill you're not going to pay this month — a cleaner who's away, a subscription you've paused —
-gets **Skip**, under **Correct this** on that row.
+gets **Skip**, under **More** on that row.
 
 ![The Dec 25 row of the Cleaner bill circled, tagged Skipped and You recorded this, with $40.00 struck through and labelled not counted this month.](../images/mark-a-bill-paid--skipped.png)
 
-The row is tagged **Skipped**, the bill stays where it is, and the dates either side are
+The row moves to **Not due this month** and is tagged **Skipped**. The dates either side are
 unaffected. The amount stays on the row with a line through it and the words **not counted this
 month**, so you can still see what it would have been.
 
-If it turns out you did pay after all, **Mark paid** is still there — under **Correct this**,
-along with the rest.
+If it turns out you did pay after all, **Mark paid** is still there — under **More** on the skipped
+row, along with the rest.
 
-To undo a skip, open **Correct this** again and select **Mark as due**, or **Forget**.
+To undo a skip, open **More** on the skipped row and select **Mark as due**, or **Forget**.
 
 ## Forget is not the same as Mark as due
 
@@ -360,9 +370,9 @@ to pay.
 
 ![The Council tax bill with its Dec 10, 2026 row tagged Due and Overdue, and marked down the side.](../images/mark-a-bill-paid--overdue.png)
 
-A date that's gone by with nothing recorded against it is tagged **Overdue** and marked down the
-side. Those bills are added up for you above the list, beside **Bills this month** and **Still to
-pay**.
+A date that's gone by with nothing recorded against it is tagged **Overdue** and says how late it
+is, such as **3 days late**. Overdue rows come first under **Still to pay**. What they add up to is
+shown under the **Still to pay** figure at the top of the page, such as **$186.00 overdue**.
 
 ![The three totals above the bills list: Bills this month $2,301.10, Still to pay $608.00, Overdue $186.00.](../images/mark-a-bill-paid--totals.png)
 
@@ -372,9 +382,10 @@ you paid it.
 ## A bill with no set date
 
 An irregular bill — the vet, the dentist — has no dates of its own, so there's nothing to tick
-off. You record a payment when one happens, and that's what brings the date into being.
+off. It's listed under **Not due this month**, with **No set date. Record it when it happens.** You
+record a payment when one happens, and that's what brings the date into being.
 
-11. Select **Record a payment** on the bill.
+11. Select **Record a payment** on the bill's row.
 
     ![The Vet bill, Irregular — no set date, with its Record a payment button circled.](../images/mark-a-bill-paid--irregular.png)
 
@@ -389,7 +400,8 @@ off. You record a payment when one happens, and that's what brings the date into
 
 14. Select **Record it**.
 
-    A row appears under the bill for that date, tagged **Paid**.
+    A row for that date appears under **Paid**. To record another payment the same month, select
+    **More** on that row, then **Record a payment**.
 
 ## Things that can go wrong
 
@@ -403,7 +415,7 @@ It's only on rows that have something recorded against them. There's nothing to 
 date nobody has touched.
 
 **I marked the wrong week paid.**
-Open **Correct this** on that row and select **Forget**, then tick off the right one. Each date is
+Select **More** on that row, then **Forget**, then tick off the right one. Each date is
 separate, so nothing else is affected.
 
 **"That account is in a different currency."**
@@ -422,7 +434,8 @@ A payment has to come from somewhere, and you have no accounts yet. Select **Add
 you've already recorded the payment, select **Use a transaction already recorded**.
 
 **There's no Mark paid button anywhere.**
-Your role is **Viewer**. You can read every figure, and an owner or member records the payments.
+Your role is **Viewer**. You can read every figure, and **More** shows a bill's details and
+**Amount history**, but an owner or member records the payments.
 
 ## Related
 

@@ -4,6 +4,7 @@ import com.budgetowl.account.domain.AccountType;
 import com.budgetowl.account.domain.CardTerms;
 import com.budgetowl.common.Money;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.UUID;
 
 /**
@@ -20,6 +21,8 @@ import java.util.UUID;
  *     account with +50 and -50 has history and may not be deleted. It is the client's only way to
  *     know whether Delete is offered or the currency is locked, which is why it is on the response
  *     rather than left to a 409 the user discovers by trying.
+ * @param lastActivityOn the date of the newest transaction, a balance correction included; null
+ *     while the account has none (redesign API gap 3)
  * @param bank null unless the account is linked to a bank account
  * @param version what the caller must send back on a {@code PATCH} to win the optimistic lock
  */
@@ -36,6 +39,7 @@ public record AccountView(
         Instant createdAt,
         Instant updatedAt,
         long version,
+        LocalDate lastActivityOn,
         AccountBank bank) {
 
     /**

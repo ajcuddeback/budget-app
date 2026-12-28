@@ -183,12 +183,13 @@ test('@doc use a transaction already recorded on Bills', async ({ page, doc }) =
   const bill = page
     .getByRole('region', { name: 'Your bills' })
     .getByRole('listitem')
-    .filter({ hasText: 'Council tax' })
+    .filter({ has: page.getByText('Council tax', { exact: true }) })
     .first();
-  await bill.getByText('Correct this').first().click();
+  // The corrections are under the row's More (Redesign A).
+  await bill.locator('summary').filter({ hasText: 'More for Council tax' }).click();
   await doc.capture(
     'bills-button',
-    'The Council tax row opened under Correct this, with Use a transaction already recorded circled.',
+    'The Council tax row with More open, with Use a transaction already recorded circled.',
     {
       highlight: bill.getByRole('button', { name: 'Use a transaction already recorded' }),
       step: 2,

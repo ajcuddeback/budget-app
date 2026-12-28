@@ -1,4 +1,5 @@
 import 'package:budget_owl/shared/widgets/payee_avatar.dart';
+import 'package:budget_owl/shared/widgets/status.dart' show isolated;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -38,7 +39,7 @@ void main() {
     return server;
   }
 
-  testWidgets('says both figures on one line, and opening it lists what the bank lacks', (
+  testWidgets('says how much more the bank has, and opening it lists what the bank lacks', (
     tester,
   ) async {
     final asked = <String>[];
@@ -54,14 +55,14 @@ void main() {
         return (status: 200, body: gapBody());
       },
     );
-    await revealIn(tester, find.text(r'Bank says $3,650.00 · Budget Owl says $3,603.40'));
+    await revealIn(tester, find.text(r'Your bank says $3,650.00, which is $46.60 more.'));
     expect(find.textContaining(r'Bank balance $3,650.00 as of'), findsNothing);
     expect(asked, isEmpty);
 
-    await tapVisible(tester, find.text(r'Bank says $3,650.00 · Budget Owl says $3,603.40'));
+    await tapVisible(tester, find.text(r'Your bank says $3,650.00, which is $46.60 more.'));
 
     expect(asked, ['GET /api/accounts/acc-0001/bank-gap']);
-    expect(find.text('Not at the bank yet, often still pending'), findsOneWidget);
+    expect(find.text("1 charge you have isn't at the bank yet."), findsOneWidget);
     expect(find.text('Corner Diner'), findsOneWidget);
     expect(find.text(r"These don't explain $4.00 of it."), findsOneWidget);
     expect(find.textContaining('Entered after'), findsOneWidget);
@@ -107,7 +108,7 @@ void main() {
     );
     // Not on the row: under the reasons, once the line is opened (0.8.0).
     expect(find.widgetWithText(TextButton, "Use the bank's balance"), findsNothing);
-    await tapVisible(tester, find.text(r'Bank says $3,650.00 · Budget Owl says $3,603.40'));
+    await tapVisible(tester, find.text(r'Your bank says $3,650.00, which is $46.60 more.'));
     await tapVisible(tester, find.widgetWithText(TextButton, "Use the bank's balance"));
     await tester.pump(const Duration(seconds: 1));
     await settle(tester);
@@ -121,15 +122,19 @@ void main() {
     expect(find.widgetWithText(TextButton, "Use the bank's balance"), findsNothing);
   });
 
-  testWidgets('a matching balance says only when it synced, and offers no correction', (
-    tester,
-  ) async {
+  testWidgets('a matching balance says it matches, and offers no correction', (tester) async {
     await accounts(tester, difference: '0.0000');
-    await revealIn(tester, find.textContaining('Checked with your bank today at'));
+    await revealIn(tester, find.text('Matches your bank'));
     // The two agree, so the bank's figure is not repeated (0.8.0).
     expect(find.textContaining('Bank balance'), findsNothing);
-    expect(find.textContaining('Bank says'), findsNothing);
+    expect(find.textContaining('Your bank says'), findsNothing);
     expect(find.widgetWithText(TextButton, "Use the bank's balance"), findsNothing);
+    // When it was checked is the row's chip and the group's heading, not a line under the row.
+    // intl puts a narrow no-break space before AM; the chip isolates the time, so a mirrored layout
+    // keeps it in its own order.
+    expect(find.text(isolated('10:00\u202FAM')), findsOneWidget);
+    expect(find.text('Last check today at 10:00\u202FAM.'), findsOneWidget);
+    expect(find.textContaining('Checked with your bank'), findsNothing);
   });
 
   testWidgets('a balance from an earlier day says its day apart from the last check (#174)', (
@@ -137,7 +142,8 @@ void main() {
   ) async {
     await accounts(tester, difference: '0.0000', asOfDate: '2026-08-18');
     await revealIn(tester, find.text("Your bank's latest figure is from Aug 18, 2026"));
-    await revealIn(tester, find.textContaining('Checked with your bank today at'));
+    // The check itself is the row's chip.
+    await revealIn(tester, find.text(isolated('10:00\u202FAM')));
   });
 
   testWidgets('a bank that cannot be reached says so in place of the check (#174)', (tester) async {
@@ -153,11 +159,11 @@ void main() {
     tester,
   ) async {
     await accounts(tester, who: 'viewer');
-    final byHand = find.text('Not connected to your bank. Add its transactions yourself.');
-    await revealIn(tester, byHand.first);
+    // Each of the other three carries By hand (dated once it has activity), under Kept by hand.
+    await revealIn(tester, find.text('Kept by hand'));
+    expect(find.textContaining(RegExp(r'^By hand($| · )')), findsNWidgets(3));
     // Everyday Checking is linked and says when it was checked instead.
-    expect(byHand, findsWidgets);
-    await revealIn(tester, find.textContaining('Checked with your bank today at'));
+    await revealIn(tester, find.text(isolated('10:00\u202FAM')));
   });
 
   testWidgets('a viewer sees the figures and their reasons, and no correction', (tester) async {
@@ -168,7 +174,7 @@ void main() {
           ? (status: 200, body: gapBody())
           : meAs('viewer', method, uri),
     );
-    await tapVisible(tester, find.text(r'Bank says $3,650.00 · Budget Owl says $3,603.40'));
+    await tapVisible(tester, find.text(r'Your bank says $3,650.00, which is $46.60 more.'));
     expect(find.text('Corner Diner'), findsOneWidget);
     expect(find.widgetWithText(TextButton, "Use the bank's balance"), findsNothing);
   });

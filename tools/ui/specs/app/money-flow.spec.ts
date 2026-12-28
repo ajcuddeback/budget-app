@@ -25,6 +25,16 @@ import { expect, test } from '../../helpers/ui-test.js';
  * - Each page opens with one line saying what it is for and how it connects.
  */
 
+/**
+ * Redesign A: Paid shows the latest three until Show all, and "Paid from …" sits under the row's
+ * More. Opens both, so a paid row and its account link are on screen.
+ */
+async function openPaid(page: import('@playwright/test').Page): Promise<void> {
+  await expect(page.getByRole('heading', { name: 'Paid', exact: true })).toBeVisible();
+  const showAll = page.getByRole('button', { name: /^Show all/ });
+  if (await showAll.count()) await showAll.click();
+}
+
 const OTHER_AMOUNT = 'Paid a different amount…';
 
 const PAGES = [
@@ -95,8 +105,18 @@ for (const theme of ['light', 'dark'] as const) {
 
     test('a bill paid from an account says so, and paying asks which', async ({ page, ui }) => {
       await page.goto('/bills');
-      // Fully paid bills sit behind the Paid line until it is opened.
-      await page.getByRole('button', { name: /^Paid \(\d+\)/ }).click();
+      await openPaid(page);
+      const paidFrom = page.getByRole('link', {
+        name: 'Paid from Everyday Checking',
+        includeHidden: true,
+      });
+      await page
+        .locator('li.occurrence')
+        .filter({ has: paidFrom })
+        .first()
+        .locator('summary')
+        .first()
+        .click();
 
       const rent = page.locator('.occurrence').filter({ hasText: 'Paid' }).first();
       await expect(
@@ -184,8 +204,18 @@ for (const theme of ['light', 'dark'] as const) {
       await ui.noOverflow();
 
       await page.goto('/bills');
-      // Fully paid bills sit behind the Paid line until it is opened.
-      await page.getByRole('button', { name: /^Paid \(\d+\)/ }).click();
+      await openPaid(page);
+      const paidFrom = page.getByRole('link', {
+        name: 'Paid from Everyday Checking',
+        includeHidden: true,
+      });
+      await page
+        .locator('li.occurrence')
+        .filter({ has: paidFrom })
+        .first()
+        .locator('summary')
+        .first()
+        .click();
       await expect(
         page.getByRole('link', { name: 'Paid from Everyday Checking' }).first(),
       ).toBeVisible();

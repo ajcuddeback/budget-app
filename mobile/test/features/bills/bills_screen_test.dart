@@ -1,20 +1,29 @@
 import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/features/bills/data/bills_repository.dart';
+import 'package:budget_owl/features/bills/presentation/bills_month_widgets.dart';
+import 'package:budget_owl/shared/widgets/inbox.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../goldens/plans_golden_helpers.dart' show below;
+import '../../support/bill_match_shape.dart';
 import '../../support/fixture_server.dart';
 import '../../support/harness.dart';
 import '../../support/plan_link_shape.dart';
+import '../bills_finders.dart';
 import '../plans_harness.dart';
 
-/// Bills & income through the widget tree, against `bills.generated.json`: what is shown, what is
-/// sent, and what is refused before anything is sent. Each write starts in the state the fixture
+/// Bills & income through the widget tree, against `bills.generated.json`: the redesign's tab
+/// (bills-and-income.md, *Redesign (A)*), what is shown, what is sent, and what is refused before
+/// anything is sent. Each write starts in the state the fixture
 /// chain recorded it from and must leave the server in the state that write produced.
 void main() {
-  /// The Budget page; [paid] opens the folded Paid line first, for a test about a settled bill.
+  /// [figure] in one of the figure tiles, not the same amount on a row or in What's left.
+  Finder tile(String figure) =>
+      find.descendant(of: find.byType(FigureTile), matching: find.text(figure));
+
+  /// The Budget page; [paid] opens *Show all* under Paid first, for a test about the oldest one.
   Future<Plans> bills(
     WidgetTester tester, {
     String state = 'plans',
@@ -29,7 +38,7 @@ void main() {
     prepare: prepare,
     on: (p) async {
       await p.openBills();
-      if (paid) await tapVisible(tester, find.textContaining('Paid ('));
+      if (paid) await showAllPaid(tester);
     },
   );
 
@@ -59,8 +68,9 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<void> correct(WidgetTester tester, String anchor) =>
-      tapVisible(tester, below(tester, find.text('Correct this'), anchor));
+  /// Opens the [index]th *More* for [name] (a weekly bill has one per date).
+  Future<void> openMore(WidgetTester tester, String name, {int index = 0}) =>
+      tapVisible(tester, more(name).at(index));
 
   group('reading', () {
     testWidgets('the month comes from three reads, none naming a household', (tester) async {
@@ -93,21 +103,250 @@ void main() {
     });
   });
 
-  group('bills with nothing left to do', () {
-    testWidgets('fold into one Paid line that opens and closes', (tester) async {
+  group('the tiles', () {
+    testWidgets("are the server's figures, even where the rows would add up to others", (
+      tester,
+    ) async {
+      // The rows still say $216.00 is due and $132.00 overdue; the tiles say what the server says.
+      await bills(
+        tester,
+        prepare: (server) => server.transform = (path, body) {
+          if (body is! Map<String, Object?>) return null;
+          if (path == '/api/bills') {
+            return {...body, 'total': '9999.0000', 'outstanding': '1.0000', 'overdue': '0.0000'};
+          }
+          if (path == '/api/income') return {...body, 'total': '12345.6700'};
+          return null;
+        },
+      );
+
+      expect(tile(r'$12,345.67'), findsOneWidget);
+      expect(tile(r'$9,999.00'), findsOneWidget);
+      expect(tile(r'$1.00'), findsOneWidget);
+      // Overdue is left out at zero, whatever the rows say.
+      expect(find.textContaining('overdue'), findsNothing);
+      expect(find.text('Overdue'), findsWidgets, reason: 'the rows keep their own chips');
+    });
+
+    testWidgets('count paychecks received and occurrences paid, a skipped one in neither', (
+      tester,
+    ) async {
       await bills(tester);
-      // Rent, Car payment and Phone are paid, for 1,450 + 342 + 52.30; Gym still has dates due.
-      const fold = r'Paid (3) · $1,844.30';
 
-      expect(find.text(fold, skipOffstage: false), findsOneWidget);
-      expect(find.text('Gym', skipOffstage: false), findsWidgets);
-      expect(find.text('Car payment', skipOffstage: false), findsNothing);
+      expect(tile(r'$3,802.40'), findsOneWidget);
+      expect(find.text('0 of 3 paychecks received'), findsOneWidget);
+      expect(tile(r'$2,072.30'), findsOneWidget);
+      // Rent, Car payment, Phone and Gym's first week paid; five dates due; Gym's skipped week in
+      // neither number.
+      expect(find.text('4 of 9 paid'), findsOneWidget);
+      expect(tile(r'$216.00'), findsOneWidget);
+      expect(find.text(r'$132.00 overdue'), findsOneWidget);
+    });
+  });
 
-      await tapVisible(tester, find.text(fold));
-      expect(find.text('Car payment', skipOffstage: false), findsOneWidget);
+  group('the sections', () {
+    testWidgets('Still to pay lists overdue first, then by date', (tester) async {
+      await bills(tester);
 
-      await tapVisible(tester, find.text(fold));
-      expect(find.text('Car payment', skipOffstage: false), findsNothing);
+      final order = [
+        for (final element in find.byType(FilledButton).evaluate())
+          if (find
+              .descendant(of: find.byWidget(element.widget), matching: find.text('Mark paid'))
+              .evaluate()
+              .isNotEmpty)
+            (
+              y: (element.renderObject! as RenderBox).localToGlobal(Offset.zero).dy,
+              name:
+                  (tester
+                              .widget<Text>(
+                                find.descendant(
+                                  of: find.byWidget(element.widget),
+                                  matching: find.byType(Text),
+                                ),
+                              )
+                              .semanticsLabel ??
+                          '')
+                      .replaceFirst('Mark paid ', ''),
+            ),
+      ]..sort((a, b) => a.y.compareTo(b.y));
+
+      // Gym's 17th and Electricity's 18th are late; then Gym's 24th, Internet's 25th, Gym's 31st.
+      expect(order.map((row) => row.name), ['Gym', 'Electricity', 'Gym', 'Internet', 'Gym']);
+      expect(find.text('5 bills'), findsOneWidget);
+      expect(find.text('3 days late'), findsOneWidget);
+      expect(find.text('2 days late'), findsOneWidget);
+      expect(find.text('Every Monday · Aug 24'), findsOneWidget);
+      expect(find.text('Every month · Aug 25'), findsOneWidget);
+    });
+
+    testWidgets('a bill question about a bill still to pay sits under it; Mark paid sends it', (
+      tester,
+    ) async {
+      Map<String, Object?> ask(String id, String billId, String name, String dueDate) => {
+        'id': id,
+        'reason': 'OUT_OF_RANGE',
+        'transactionId': 't-$id',
+        'date': '2026-08-16',
+        'amount': '131.2000',
+        'payeeName': 'CITY POWER',
+        'accountName': 'Everyday Checking',
+        'choices': [
+          {
+            'billId': billId,
+            'billName': name,
+            'dueDate': dueDate,
+            'low': '90.0000',
+            'high': '120.0000',
+            'amountVaries': true,
+          },
+        ],
+      };
+      final shape = MatchShape({
+        'marked': <Object?>[],
+        'asks': [
+          ask('q-due', 'bil-0003', 'Electricity', '2026-08-18'),
+          // Phone's date is already paid: that question stays on Needs you alone.
+          ask('q-paid', 'bil-0002', 'Phone', '2026-08-12'),
+        ],
+        'asksTotal': 2,
+        'currency': 'USD',
+      });
+      await bills(tester, prepare: (server) => server.intercept = shape.call);
+
+      await revealIn(tester, find.text(r'Electricity: $131.20 on Aug 16, 2026'));
+      expect(find.text(r'Usually $90.00–$120.00. Is it this bill?'), findsOneWidget);
+      expect(find.textContaining('Phone: '), findsNothing);
+      // Under Still to pay's rows, above Paid.
+      expect(
+        tester.getTopLeft(find.text(r'Electricity: $131.20 on Aug 16, 2026')).dy,
+        lessThan(tester.getTopLeft(find.text('Paid').first).dy),
+      );
+      final yes = find.descendant(
+        of: find.ancestor(
+          of: find.text(r'Electricity: $131.20 on Aug 16, 2026'),
+          matching: find.byType(InboxItem),
+        ),
+        matching: find.text('Mark paid'),
+      );
+      await tapVisible(tester, yes);
+
+      expect(shape.writes.single.$1, 'POST /api/bill-matches/q-due/mark-paid');
+      expect(shape.writes.single.$2, {'billId': 'bil-0003', 'dueDate': '2026-08-18'});
+      expect(find.text(r'Electricity: $131.20 on Aug 16, 2026'), findsNothing);
+    });
+
+    testWidgets('Paid shows the latest three, and Show all the rest', (tester) async {
+      await bills(tester);
+
+      // Phone on the 12th, Car payment on the 5th, Gym on the 3rd; Rent on the 1st waits.
+      expect(find.text('You recorded this · Aug 12'), findsOneWidget);
+      expect(find.text('You recorded this · Aug 3'), findsOneWidget);
+      expect(find.text('You recorded this · Aug 1'), findsNothing);
+
+      await tapVisible(tester, find.text('Show all 4'));
+      expect(find.text('You recorded this · Aug 1'), findsOneWidget);
+
+      await tapVisible(tester, find.text('Show fewer'));
+      expect(find.text('You recorded this · Aug 1'), findsNothing);
+    });
+
+    testWidgets(
+      'a bank match says so, a card payment keeps its words, and the rest were recorded',
+      (tester) async {
+        await bills(
+          tester,
+          paid: true,
+          prepare: (server) => server.transform = (path, body) {
+            if (path != '/api/bills' || body is! Map<String, Object?>) return null;
+            for (final bill in (body['content']! as List<Object?>).cast<Map<String, Object?>>()) {
+              final first = (bill['occurrences']! as List<Object?>).firstOrNull;
+              if (first is! Map<String, Object?>) continue;
+              if (bill['name'] == 'Phone') {
+                first
+                  ..['statusSource'] = 'AUTO_MATCHED'
+                  ..['paidFromAccountName'] = 'Everyday Checking';
+              }
+              if (bill['name'] == 'Car payment') {
+                first
+                  ..['statusSource'] = 'AUTO_MATCHED'
+                  ..['paidByCardPayment'] = {'transferGroupId': 'tg-1', 'date': '2026-08-05'};
+              }
+            }
+            return body;
+          },
+        );
+
+        expect(find.text('Matched from your bank · Aug 12 · Everyday Checking'), findsOneWidget);
+        expect(find.text('Paid by a card payment · Aug 5, 2026'), findsOneWidget);
+        expect(find.textContaining('Matched from your bank · Aug 5'), findsNothing);
+        expect(find.text('You recorded this · Aug 1'), findsOneWidget);
+      },
+    );
+
+    testWidgets('a skipped date is listed under Not due, struck through and said not to count', (
+      tester,
+    ) async {
+      await bills(tester);
+
+      await revealIn(tester, find.text('Not due this month'));
+      expect(find.text('Skipped'), findsOneWidget);
+      expect(find.text('not counted this month'), findsOneWidget);
+      // A yearly bill with nothing in August, and an irregular one with Record a payment.
+      expect(find.text('Car insurance'), findsOneWidget);
+      expect(find.text('No set date. Record it when it happens.'), findsOneWidget);
+      expect(find.text('Record a payment'), findsOneWidget);
+    });
+
+    testWidgets('Coming in lists each paycheck by date, with Received on each one due', (
+      tester,
+    ) async {
+      await bills(tester);
+
+      await revealIn(tester, find.text('Expected Aug 28 · Everyday Checking'));
+      expect(find.text('Expected Aug 7'), findsOneWidget);
+      expect(find.text('Expected Aug 14 · Everyday Checking'), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, 'Received'), findsNWidgets(3));
+      // The retired source is folded away until asked for.
+      expect(find.text('Freelance'), findsNothing);
+      await tapVisible(tester, find.text('Retired income sources'));
+      expect(find.text('Freelance'), findsOneWidget);
+    });
+
+    testWidgets('a section that cannot be read says so with its own Try again; the rest stays', (
+      tester,
+    ) async {
+      var failing = true;
+      final p = await bills(
+        tester,
+        prepare: (server) => server.intercept = (method, uri, body) =>
+            failing && method == 'GET' && uri.path == '/api/income'
+            ? (status: 500, body: <String, Object?>{'status': 500, 'code': 'internal-error'})
+            : null,
+      );
+
+      expect(find.text('Try again'), findsOneWidget);
+      expect(find.text('4 of 9 paid'), findsOneWidget, reason: 'the bills still read');
+      expect(find.textContaining('paychecks received'), findsNothing);
+      expect(find.text("What's left this month"), findsOneWidget, reason: 'and the month summary');
+      expect(find.widgetWithText(FilledButton, 'Received'), findsNothing);
+
+      failing = false;
+      await tapVisible(tester, find.text('Try again'));
+
+      expect(find.text('Try again'), findsNothing);
+      expect(find.text('0 of 3 paychecks received'), findsOneWidget);
+      expect(p.server.served.where((s) => s.startsWith('GET /api/income')).length, greaterThan(1));
+    });
+
+    testWidgets('a month with nothing planned says so, with the two ways to start', (tester) async {
+      await bills(tester, state: 'empty');
+
+      expect(find.text('Nothing planned for August 2026 yet.'), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, 'Add a bill'), findsOneWidget);
+      expect(find.widgetWithText(OutlinedButton, 'Add a paycheck'), findsOneWidget);
+      // The tiles stay, the sections give way to the one line.
+      expect(find.text('Mark paid', skipOffstage: false), findsNothing);
+      expect(find.text('Not due this month', skipOffstage: false), findsNothing);
     });
   });
 
@@ -116,11 +355,27 @@ void main() {
       final p = await bills(tester, state: 'viewer', who: 'viewer');
 
       expect(find.text('Electricity', skipOffstage: false), findsWidgets);
-      for (final control in ['Add a bill', 'Add an income source', 'Mark paid', 'Correct this']) {
+      expect(find.text('4 of 9 paid'), findsOneWidget);
+      for (final control in [
+        'Add a bill',
+        'Add',
+        'Mark paid',
+        'Received',
+        'Record a payment',
+        'Restore',
+        'Delete',
+      ]) {
         expect(find.text(control, skipOffstage: false), findsNothing, reason: control);
       }
-      expect(find.byTooltip('Actions for Rent'), findsNothing);
-      expect(find.text('Unmap', skipOffstage: false), findsNothing);
+      expect(find.byType(FilledButton), findsNothing);
+
+      // More still opens, and reads: the facts and the amount history, nothing that writes.
+      await openMore(tester, 'Internet');
+      expect(find.text('Amount history'), findsOneWidget);
+      expect(find.text('COMCAST XFINITY'), findsOneWidget);
+      for (final control in ['Skip', 'Edit', 'Retire', 'Delete', 'Unmap', 'Mark as due']) {
+        expect(find.text(control), findsNothing, reason: control);
+      }
       expect(p.writes, isEmpty);
     });
 
@@ -175,7 +430,8 @@ void main() {
       final shape = PlanLinkShape(answerPuts: true);
       final p = await bills(tester, state: 'paid', prepare: shape.on);
 
-      await correct(tester, 'Aug 17, 2026');
+      // Gym's first More is its 17th, the late date at the top of Still to pay.
+      await openMore(tester, 'Gym');
       await p.tap('Paid a different amount…');
       await tester.enterText(find.widgetWithText(TextFormField, 'Amount paid'), '14.50');
       await tapVisible(tester, find.byType(DropdownButtonFormField<String>).first);
@@ -193,15 +449,16 @@ void main() {
       });
     });
 
-    testWidgets('Skip, then Mark as due, each one tap behind Correct this', (tester) async {
+    testWidgets('Skip, then Mark as due, each one tap behind More', (tester) async {
       final p = await bills(tester, state: 'paid-other', paid: true);
 
-      await correct(tester, 'Internet');
+      await openMore(tester, 'Internet');
       await p.tap('Skip');
       expect(p.server.state, 'skipped');
       expect(find.text('Skipped for this month.'), findsOneWidget);
 
-      await correct(tester, 'Rent');
+      await showAllPaid(tester);
+      await openMore(tester, 'Rent');
       await p.tap('Mark as due');
       expect(p.server.state, 'marked-due');
       expect(find.text('Marked as due.'), findsOneWidget);
@@ -210,7 +467,7 @@ void main() {
     testWidgets('Forget asks first, then deletes the record', (tester) async {
       final p = await bills(tester, state: 'marked-due', paid: true);
 
-      await correct(tester, 'Phone');
+      await openMore(tester, 'Phone');
       await p.tap('Forget');
       expect(find.text('Forget what was recorded?'), findsOneWidget);
       await tapVisible(tester, find.widgetWithText(OutlinedButton, 'Forget'));
@@ -236,7 +493,7 @@ void main() {
         },
       );
 
-      await correct(tester, 'Phone');
+      await openMore(tester, 'Phone');
       await p.tap('Forget');
 
       expect(
@@ -250,7 +507,7 @@ void main() {
     ) async {
       final shape = PlanLinkShape(answerPuts: true);
       final p = await bills(tester, state: 'forgotten', prepare: shape.on);
-      await p.tapTooltip('Actions for Window cleaner');
+      // No date to fall on, so Record a payment is the row's one action.
       await p.tap('Record a payment');
       await tester.enterText(find.widgetWithText(TextFormField, 'Amount paid'), '25');
       await tapVisible(tester, find.byType(DropdownButtonFormField<String>).first);
@@ -283,7 +540,7 @@ void main() {
     testWidgets('an edit sends only the amount, with the version', (tester) async {
       final p = await bills(tester, state: 'bill-added');
 
-      await p.tapTooltip('Actions for Phone');
+      await openMore(tester, 'Phone');
       await p.tap('Edit');
       await tester.enterText(find.widgetWithText(TextFormField, 'Amount'), '48');
       await fromJuly(tester);
@@ -307,7 +564,7 @@ void main() {
       );
       final reads = p.server.served.where((s) => s.startsWith('GET /api/bills?')).length;
 
-      await p.tapTooltip('Actions for Phone');
+      await openMore(tester, 'Phone');
       await p.tap('Edit');
       await tester.enterText(find.widgetWithText(TextFormField, 'Amount'), '48');
       await fromJuly(tester);
@@ -327,7 +584,7 @@ void main() {
     testWidgets('retiring asks first; restoring and deleting follow', (tester) async {
       final p = await bills(tester, state: 'bill-edited');
 
-      await p.tapTooltip('Actions for Gym');
+      await openMore(tester, 'Gym');
       await p.tap('Retire');
       expect(find.text('Retire Gym?'), findsOneWidget);
       await tapVisible(tester, find.widgetWithText(FilledButton, 'Retire'));
@@ -336,7 +593,7 @@ void main() {
       await tapVisible(tester, below(tester, find.text('Restore'), 'Streaming'));
       expect(p.server.state, 'bill-restored');
 
-      await p.tapTooltip('Actions for Car insurance');
+      await openMore(tester, 'Car insurance');
       await p.tap('Delete');
       expect(find.text('Delete Car insurance?'), findsOneWidget);
       await tapVisible(tester, find.widgetWithText(OutlinedButton, 'Delete').last);
@@ -351,6 +608,8 @@ void main() {
     testWidgets("unmapping removes the charge rule, not the bill's history", (tester) async {
       final p = await bills(tester, state: 'income-deleted', paid: true);
 
+      // Internet's mapping is one of its facts, in its More.
+      await openMore(tester, 'Internet');
       await tapVisible(tester, find.text('Unmap').first);
 
       expect(p.writes, ['DELETE /api/charge-rules/rul-0001']);
@@ -358,84 +617,80 @@ void main() {
     });
   });
 
-  group('the heading', () {
-    testWidgets("tapping a bill's or an income source's name opens its actions", (tester) async {
-      final p = await bills(tester, paid: true);
+  group('More', () {
+    testWidgets("holds the bill's facts and every correction, and sends nothing by opening", (
+      tester,
+    ) async {
+      final p = await bills(tester);
 
-      await tapVisible(tester, find.text('Phone').first);
-      expect(find.text('Actions for Phone'), findsOneWidget);
-      expect(find.text('Retire'), findsOneWidget);
-      await tester.tapAt(const Offset(10, 10));
-      await settle(tester);
+      await openMore(tester, 'Electricity');
 
-      await tapVisible(tester, find.text('Salary').first);
-      expect(find.text('Actions for Salary'), findsOneWidget);
+      expect(find.text('Electricity · Aug 18, 2026'), findsOneWidget);
+      expect(find.text('Every month on day 18'), findsOneWidget);
+      for (final choice in [
+        'Paid a different amount…',
+        'Paid from another account…',
+        'Skip',
+        'Edit',
+        'Retire',
+        'Delete',
+      ]) {
+        // The sheet's list builds as it scrolls; the page behind has a Delete of its own.
+        final tile = find.widgetWithText(ListTile, choice);
+        await revealIn(tester, tile);
+        expect(tile, findsOneWidget, reason: choice);
+      }
+      // Nothing recorded on a projection, so nothing to forget or mark due.
+      expect(find.text('Forget'), findsNothing);
+      expect(find.text('Mark as due'), findsNothing);
       expect(p.writes, isEmpty);
     });
 
-    testWidgets("an occurrence's and a paycheck's buttons stay their own", (tester) async {
-      final p = await bills(tester, paid: true);
+    testWidgets("a paycheck's More says what the source is, Expected this month among it", (
+      tester,
+    ) async {
+      final p = await bills(tester);
 
-      await correct(tester, 'Internet');
-      expect(find.text('Actions for Internet'), findsNothing);
-      expect(find.text('Skip'), findsOneWidget, reason: 'the correction sheet opened instead');
-      await tester.tapAt(const Offset(10, 10));
-      await settle(tester);
+      await openMore(tester, 'Salary');
+
+      expect(find.text('Salary · Aug 14, 2026'), findsOneWidget);
+      expect(find.text(r'Expected this month $3,700.00'), findsOneWidget);
+      expect(find.text('2 arrivals this month'), findsOneWidget);
+      expect(find.text('Edit'), findsOneWidget);
+      expect(find.text('Undo'), findsNothing, reason: 'nothing received yet');
+      expect(p.writes, isEmpty);
+    });
+
+    testWidgets('reads to a screen reader as More for the row it belongs to', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await bills(tester);
+
+      await revealIn(tester, more('Internet'));
+      expect(
+        tester.getSemantics(more('Internet')),
+        isSemantics(isButton: true, hasTapAction: true, label: 'More for Internet'),
+      );
+      expect(
+        tester.getSemantics(below(tester, find.text('Mark paid'), 'Internet')),
+        isSemantics(isButton: true, label: 'Mark paid Internet'),
+      );
+      semantics.dispose();
+    });
+
+    testWidgets('Mark paid and Received stay on the row and open their own sheets', (tester) async {
+      final p = await bills(tester);
 
       await tapVisible(
         tester,
         below(tester, find.widgetWithText(FilledButton, 'Received'), 'Salary'),
       );
-      expect(find.text('Actions for Salary'), findsNothing);
       expect(find.text('Amount that arrived'), findsOneWidget);
-      await tester.tapAt(const Offset(10, 10));
-      await settle(tester);
+      await closeSheet(tester);
 
       await tapVisible(tester, below(tester, find.text('Mark paid'), 'Electricity'));
-      expect(find.text('Actions for Electricity'), findsNothing);
       // With no account to record from it asks how, and sends nothing yet (#115).
       expect(find.text('How was Electricity paid?'), findsOneWidget);
       expect(p.writes, isEmpty);
-    });
-
-    testWidgets('reads as one button that says it opens actions, the ⋮ after it', (tester) async {
-      final semantics = tester.ensureSemantics();
-      await bills(tester, paid: true);
-
-      await revealIn(tester, find.text('Phone').first);
-      expect(
-        tester.getSemantics(find.text('Phone').first),
-        isSemantics(isButton: true, hasTapAction: true, onTapHint: 'open actions'),
-      );
-      expect(
-        tester.getSemantics(find.byTooltip('Actions for Phone')),
-        isSemantics(isButton: true, tooltip: 'Actions for Phone'),
-      );
-      semantics.dispose();
-    });
-
-    testWidgets('VoiceOver hears the hint after the label', (tester) async {
-      final semantics = tester.ensureSemantics();
-      await bills(tester, paid: true);
-
-      await revealIn(tester, find.text('Phone').first);
-      expect(
-        tester.getSemantics(find.text('Phone').first),
-        isSemantics(isButton: true, hasTapAction: true, hint: 'Double tap for actions'),
-      );
-      semantics.dispose();
-    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
-
-    testWidgets('a VIEWER’s heading is not a button', (tester) async {
-      final semantics = tester.ensureSemantics();
-      await bills(tester, state: 'viewer', who: 'viewer', paid: true);
-
-      await revealIn(tester, find.text('Phone').first);
-      expect(tester.getSemantics(find.text('Phone').first), isNot(isSemantics(hasTapAction: true)));
-      await tester.tap(find.text('Phone').first);
-      await settle(tester);
-      expect(find.text('Actions for Phone'), findsNothing);
-      semantics.dispose();
     });
   });
 
@@ -443,7 +698,7 @@ void main() {
     testWidgets('add, edit, retire, restore and delete', (tester) async {
       final p = await bills(tester, state: 'bill-deleted');
 
-      await p.tap('Add an income source');
+      await p.press('Add');
       await tester.enterText(find.widgetWithText(TextFormField, 'Name'), 'Tutoring');
       await tester.enterText(find.widgetWithText(TextFormField, 'Amount each time'), '60');
       await tapVisible(tester, find.text('Every month').last);
@@ -454,7 +709,7 @@ void main() {
       expect(p.server.state, 'income-added');
       expect(find.text('Income source added.'), findsOneWidget);
 
-      await p.tapTooltip('Actions for Tutoring');
+      await openMore(tester, 'Tutoring');
       await p.tap('Edit');
       await tester.enterText(find.widgetWithText(TextFormField, 'Amount each time'), '65');
       await tester.pumpAndSettle();
@@ -465,7 +720,7 @@ void main() {
       // A pay change asks from when, and the next paycheck is the default.
       expect(find.text('From the next paycheck'), findsNothing);
 
-      await p.tapTooltip('Actions for Child benefit');
+      await openMore(tester, 'Child benefit');
       await p.tap('Retire');
       // Retiring asks for the last day it counts: here, the 1st, before its paycheck on the 7th.
       await tapVisible(tester, find.text('Last day it counts'));
@@ -475,10 +730,12 @@ void main() {
       await tapVisible(tester, find.widgetWithText(FilledButton, 'Retire'));
       expect(p.server.state, 'income-retired');
 
+      // Retired sources are folded away until asked for.
+      await tapVisible(tester, find.text('Retired income sources'));
       await tapVisible(tester, below(tester, find.text('Restore'), 'Freelance'));
       expect(p.server.state, 'income-restored');
 
-      await p.tapTooltip('Actions for Tutoring');
+      await openMore(tester, 'Tutoring');
       await p.tap('Delete');
       await tapVisible(tester, find.widgetWithText(OutlinedButton, 'Delete').last);
       expect(p.server.state, 'income-deleted');
@@ -534,8 +791,9 @@ void main() {
       final p = await bills(tester, state: 'unmapped');
       final sent = answerReceives(p);
 
-      // The salary lands on the 14th and the 28th: a row each, both planned.
-      expect(find.text('Planned'), findsWidgets);
+      // The salary lands on the 14th and the 28th: a row each, both expected.
+      expect(find.text('Expected Aug 14 · Everyday Checking'), findsOneWidget);
+      expect(find.text('Expected Aug 28 · Everyday Checking'), findsOneWidget);
       await openSalary(tester);
       expect(find.text('Amount that arrived'), findsOneWidget);
       await tester.enterText(find.widgetWithText(TextFormField, 'Amount that arrived'), '1812.40');
@@ -546,7 +804,9 @@ void main() {
         {'receivedAmount': '1812.40', 'recordDeposit': true, 'requireDeposit': true},
       ]);
 
-      await tapVisible(tester, find.widgetWithText(OutlinedButton, 'Undo'));
+      // Undo is in the paycheck's More.
+      await openMore(tester, 'Salary');
+      await p.tap('Undo');
       expect(p.server.state, 'paycheck-undone');
       expect(p.writes, [
         'PUT /api/income/inc-0001/paychecks/2026-08-14',
@@ -589,9 +849,11 @@ void main() {
       expect(sent, isEmpty);
     });
 
-    testWidgets('a received row whose deposit was recorded says "In {account}"', (tester) async {
+    testWidgets('a received row says when, and its More says "In {account}"', (tester) async {
       await bills(tester, state: 'unmapped', prepare: (s) => received(s, recorded: true));
 
+      expect(find.text('Received Aug 14'), findsOneWidget);
+      await openMore(tester, 'Salary');
       expect(find.text('In Everyday Checking'), findsOneWidget);
     });
 
@@ -600,8 +862,9 @@ void main() {
     ) async {
       await bills(tester, state: 'unmapped', prepare: (s) => received(s, recorded: false));
 
+      await openMore(tester, 'Salary');
       expect(find.text('In Everyday Checking'), findsNothing);
-      expect(find.text('Received'), findsWidgets);
+      expect(find.text('Everyday Checking'), findsOneWidget);
     });
 
     testWidgets('a paycheck with no deposit recorded shows no "In" note', (tester) async {
@@ -613,7 +876,7 @@ void main() {
     testWidgets('a viewer sees every paycheck and can receive none', (tester) async {
       await bills(tester, state: 'viewer', who: 'viewer');
 
-      expect(find.text('Planned'), findsWidgets);
+      expect(find.text('Expected Aug 14 · Everyday Checking'), findsOneWidget);
       expect(find.widgetWithText(FilledButton, 'Received'), findsNothing);
     });
   });
@@ -654,10 +917,12 @@ void main() {
 
       await p.tap('Add a bill');
       expect(find.text('Save'), findsNothing, reason: 'no sheet opened');
-      await p.tapTooltip('Actions for Gym');
+      // More opens offline, from the cached copy, with every choice that writes turned off.
+      await openMore(tester, 'Gym');
       await p.tap('Retire');
       expect(find.text('Retire Gym?'), findsNothing, reason: 'no confirmation either');
-      await p.tap('Add an income source');
+      await closeSheet(tester);
+      await p.press('Add');
       expect(find.text(offlineSentence, skipOffstage: false), findsOneWidget);
       expect(p.server.served.length, before);
     });
@@ -702,13 +967,14 @@ void main() {
     ) async {
       await bills(tester, prepare: ends);
 
-      expect(find.text('Ends Jun 30, 2027', skipOffstage: false), findsOneWidget);
+      await openMore(tester, 'Gym');
+      expect(find.text('Ends Jun 30, 2027'), findsOneWidget);
+      await closeSheet(tester);
       await revealIn(tester, find.text('Ended bills'));
       expect(find.text('Ended bills'), findsOneWidget);
-      expect(find.text('Ended Jul 31, 2026', skipOffstage: false), findsOneWidget);
+      expect(find.textContaining('Ended Jul 31, 2026', skipOffstage: false), findsOneWidget);
       // Not retired: nothing offers to restore it, and Edit opens its sheet with the end in it.
-      final edit = below(tester, find.text('Edit'), 'Ended Jul 31, 2026');
-      await tapVisible(tester, edit);
+      await tapVisible(tester, find.widgetWithText(OutlinedButton, 'Edit'));
       expect(find.text('Ends on (optional)'), findsOneWidget);
       expect(find.text('Jul 31, 2026'), findsOneWidget);
     });
@@ -717,7 +983,7 @@ void main() {
       await bills(tester, state: 'viewer', who: 'viewer', prepare: ends);
 
       await revealIn(tester, find.text('Ended bills'));
-      expect(find.text('Ended Jul 31, 2026', skipOffstage: false), findsOneWidget);
+      expect(find.textContaining('Ended Jul 31, 2026', skipOffstage: false), findsOneWidget);
       expect(find.widgetWithText(OutlinedButton, 'Edit'), findsNothing);
     });
   });

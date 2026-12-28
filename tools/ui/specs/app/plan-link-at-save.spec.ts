@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { CHECK_IN_API } from '../../fixtures/check-in-api.generated.js';
 import {
   editRow,
@@ -344,14 +344,18 @@ for (const theme of ['light', 'dark'] as const) {
       await page.addInitScript((value) => localStorage.setItem('budget-owl.theme', value), theme);
     });
 
+    /** The first Cleaner row still to pay (Redesign A: one row per Friday, Mark paid on it). */
     const cleanerRow = (page: Page) =>
       page
         .getByRole('region', { name: 'Your bills' })
         .getByRole('listitem')
-        .filter({ hasText: 'Cleaner' })
-        .getByRole('listitem')
-        .filter({ hasText: 'Mark paid' })
+        .filter({ has: page.getByText('Cleaner', { exact: true }) })
+        .filter({ has: page.getByRole('button', { name: /Mark paid/ }) })
         .first();
+
+    /** Opens a row's More, where the corrections are (Redesign A; it was "Correct this"). */
+    const openMore = (row: Locator, name: string) =>
+      row.locator('summary').filter({ hasText: `More for ${name}` }).click();
 
     test('with no remembered account, asks for one or a transaction already recorded', async ({
       page,
@@ -498,7 +502,7 @@ for (const theme of ['light', 'dark'] as const) {
       await mockApi(page, { session: 'owner', recorded: 'suggest' });
       await page.goto('/bills');
       const row = cleanerRow(page);
-      await row.getByText('Correct this').click();
+      await openMore(row, 'Cleaner');
       await row.getByRole('button', { name: 'Paid from another account…' }).click();
 
       const dialog = page.getByRole('dialog');
@@ -531,12 +535,21 @@ for (const theme of ['light', 'dark'] as const) {
       });
       await page.reload();
 
+      // Paid shows the latest three until Show all; the bare tick is the oldest Friday.
+      const showAll = page.getByRole('button', { name: /^Show all/ });
+      await expect(page.getByRole('region', { name: 'Paid', exact: true })).toBeVisible();
+      if (await showAll.isVisible()) {
+        await showAll.click();
+      }
       const row = page.getByRole('listitem').filter({ hasText: 'Paid, no transaction' }).last();
       await expect(row).toBeVisible();
+      await expect(row.getByText('Paid, no transaction')).toBeVisible();
       await ui.shot(`bills-paid-no-transaction-${theme}`);
       expect(await ui.a11y(`paid, no transaction, ${theme}`)).toBe(0);
       await ui.noOverflow();
 
+      // Link a transaction is a correction, so it is under the row's More.
+      await openMore(row, 'Cleaner');
       await row.getByRole('button', { name: /Link a transaction/ }).click();
       const dialog = page.getByRole('dialog');
       await expect(dialog.getByText('Greenfield Market')).toBeVisible();

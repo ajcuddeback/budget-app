@@ -1862,3 +1862,55 @@ tile and row shapes. Error: per section. `VIEWER`: no Add, Mark paid, Received o
 `bills_screen.dart` takes the same sections and copy. Tests: tile figures equal the endpoints;
 the counts; ordering; `AUTO_MATCHED` wording; a `VIEWER` sees no buttons. Goldens light and dark.
 User guide: *add-a-bill*, *mark-a-bill-paid*, *add-your-income* are recaptured.
+
+### What was built (phase 5a)
+
+Web `features/bills/` and phone `features/bills/`, both from one ordering and counting rule
+(`data/bills-month.ts`, `domain/bills_month.dart`, the same test cases; no money arithmetic). The
+phone is one column in the same order, with each row's *More* as a sheet.
+Where it reads the sections above differently, and why:
+
+- **Skipped occurrences count in neither tile number**, as the server's `total` leaves them out.
+  They are listed under *Not due this month* with a *Skipped* chip, the amount struck through and
+  *"not counted this month"*.
+- **The tile counts run over every bill and source the server sends**, retired ones included,
+  because `total` does too. The row lists show active bills only; a retired bill with a payment
+  this month is the one case where the two differ.
+- **A card-payment match keeps its words**, *"Paid by a card payment · Aug 3"*, not *"Matched from
+  your bank"*: it was not matched from a bank.
+- **Every correction moves into the row's *More***: Paid a different amount, Paid from another
+  account, Use a transaction already recorded, Skip, Mark as due, Forget, Link a transaction, Edit,
+  Retire, Delete, Amount history, the check-in mappings, and the bill's facts (schedule, starts and
+  ends, paid from, category, *"Changes from…"*). Only **Mark paid**, **Received** and a bill's **Pay**
+  link sit in the open. Each endpoint and request body is unchanged.
+- **A source's *"Expected this month"* is a line in its paycheck's *More*.** Sources with no paycheck
+  this month are listed under *"No paycheck this month"*; retired sources sit collapsed.
+- **What's left, the money tips, Owed and Envelopes stay**, under one quiet heading *"How the month
+  adds up"* below the columns, until Budget's *Still free* card (phase 4) takes them.
+- **Each section reads and fails on its own** (bills, income, the month summary), each with **Try
+  again**. A 403 still means no household.
+- **The shared components carry the look**: the place header's month is
+  `app-month-switcher`, still inside the *Choose a month* navigation landmark; the status chips are
+  `app-chip`, in the phone's tones: *Overdue* `negative`, *Paid* `positive`, *Not what was budgeted*,
+  *Paid, no transaction* and *No deposit* `warning`, *Skipped* `info`, *Mapped* `bank`. Each *Looks
+  like a bill* suggestion is an `app-inbox-item` (kind 6): **Add it** (primary) and **Already have
+  it** (only while there is an active bill) as its two answers, then **Not a bill** as a text
+  button, with the *Which bill is it?* picker opening under them. The card's one line joins the
+  amount, cadence and next date with where it was seen. Every answer calls what it called before.
+  No payee avatars: the section above does not ask for them.
+- **On the phone, *See all* under Looks like a bill opens Needs you** (`/more/bank`), as the web's
+  opens `/bank-connections/questions`. Offline with no cached income, the *Coming in* tile is left
+  out and its section says why.
+- ***Needs you*'s bill question under Still to pay** (kind 1): a question from `GET
+  /api/bill-matches` `asks` is shown under the Still to pay rows when any of its choices names one
+  of those occurrences (bill and due date; `asksAbout` in `data/bills-month.ts` and
+  `domain/bills_month.dart`, the same test cases). It is the same card, answers and Undo as Needs
+  you (`app-bill-question-list` / `BillQuestionsSection` with `about:`), and the same endpoints:
+  **Mark paid** marks the bill paid with the bank's charge, which is already recorded, so no money
+  is recorded twice. The month is read again after an answer. Questions about other bills, and the
+  card and debt questions, stay on Needs you alone. A failed read, or an older server, leaves only
+  this card out.
+- **Kind 6's note**: each *Looks like a bill* card says *"Adding it plans $15.49 monthly. No money
+  moves."* (`bills.suggest.note`, the suggestion's amount and cadence words) under its answers, tied
+  to **Add it**; a `VIEWER`, who has no answers, has no note (CLAUDE.md #13).
+- **Not yet:** the screenshot recapture (one pass at the end of 0.9.0).

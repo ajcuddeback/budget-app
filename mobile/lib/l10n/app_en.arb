@@ -8,10 +8,6 @@
   "@accounts_add": {
     "description": "Web en.json \"accounts.add\"."
   },
-  "accounts_addFirst": "Add your first account",
-  "@accounts_addFirst": {
-    "description": "Web en.json \"accounts.addFirst\"."
-  },
   "accounts_addTitle": "Add an account",
   "@accounts_addTitle": {
     "description": "Web en.json \"accounts.addTitle\"."
@@ -244,6 +240,50 @@
   "@accounts_currency": {
     "description": "Web en.json \"accounts.currency\"."
   },
+  "accounts_currencyCard_across": "Across {count} accounts.",
+  "@accounts_currencyCard_across": {
+    "description": "Web en.json \"accounts.currencyCard.across\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "accounts_currencyCard_acrossOne": "Across 1 account.",
+  "@accounts_currencyCard_acrossOne": {
+    "description": "Web en.json \"accounts.currencyCard.acrossOne\"."
+  },
+  "accounts_currencyCard_apartMany": "{count} accounts in other currencies are kept apart.",
+  "@accounts_currencyCard_apartMany": {
+    "description": "Web en.json \"accounts.currencyCard.apartMany\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "accounts_currencyCard_apartOne": "{name} is in another currency, so it's kept apart.",
+  "@accounts_currencyCard_apartOne": {
+    "description": "Web en.json \"accounts.currencyCard.apartOne\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "accounts_currencyCard_heading": "Accounts in {currency}",
+  "@accounts_currencyCard_heading": {
+    "description": "Web en.json \"accounts.currencyCard.heading\".",
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "accounts_currencyCard_netWorth": "Net worth, with what you own and owe",
+  "@accounts_currencyCard_netWorth": {
+    "description": "Web en.json \"accounts.currencyCard.netWorth\"."
+  },
   "accounts_currencyHint": "The currency this account is held in. Nothing is ever converted behind your back.",
   "@accounts_currencyHint": {
     "description": "Web en.json \"accounts.currencyHint\"."
@@ -289,9 +329,17 @@
   "@accounts_editTitle": {
     "description": "Web en.json \"accounts.editTitle\"."
   },
-  "accounts_emptyBody": "An account is a place money sits: current, savings, card or cash. Add yours to start.",
-  "@accounts_emptyBody": {
-    "description": "Web en.json \"accounts.emptyBody\"."
+  "accounts_empty_body": "Add one by hand, or link your bank to fill it in.",
+  "@accounts_empty_body": {
+    "description": "Web en.json \"accounts.empty.body\"."
+  },
+  "accounts_empty_linkBank": "Link a bank",
+  "@accounts_empty_linkBank": {
+    "description": "Web en.json \"accounts.empty.linkBank\"."
+  },
+  "accounts_empty_title": "No accounts yet",
+  "@accounts_empty_title": {
+    "description": "Web en.json \"accounts.empty.title\"."
   },
   "accounts_emptyReadOnly": "Your role in this household is read-only, so someone else will need to add them.",
   "@accounts_emptyReadOnly": {
@@ -321,9 +369,61 @@
   "@accounts_group_unknown": {
     "description": "Web en.json \"accounts.group.unknown\"."
   },
-  "accounts_groupTotal": "Total",
-  "@accounts_groupTotal": {
-    "description": "Web en.json \"accounts.groupTotal\"."
+  "accounts_groupFailed": "Couldn't load this part. Try again.",
+  "@accounts_groupFailed": {
+    "description": "Web en.json \"accounts.groupFailed\"."
+  },
+  "accounts_hand_add": "Add spending",
+  "@accounts_hand_add": {
+    "description": "Web en.json \"accounts.hand.add\"."
+  },
+  "accounts_hand_cardOwe": "Credit card · you owe {amount}",
+  "@accounts_hand_cardOwe": {
+    "description": "Web en.json \"accounts.hand.cardOwe\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "accounts_hand_chip": "By hand",
+  "@accounts_hand_chip": {
+    "description": "Web en.json \"accounts.hand.chip\"."
+  },
+  "accounts_hand_foreign": "{typeValue} · in {currency}, kept apart from {baseValue} totals",
+  "@accounts_hand_foreign": {
+    "description": "Web en.json \"accounts.hand.foreign\".",
+    "placeholders": {
+      "typeValue": {
+        "type": "String"
+      },
+      "currency": {
+        "type": "String"
+      },
+      "baseValue": {
+        "type": "String"
+      }
+    }
+  },
+  "accounts_hand_heading": "Kept by hand",
+  "@accounts_hand_heading": {
+    "description": "Web en.json \"accounts.hand.heading\"."
+  },
+  "accounts_hand_import": "Import a statement",
+  "@accounts_hand_import": {
+    "description": "Web en.json \"accounts.hand.import\"."
+  },
+  "accounts_hand_lede": "These don't link to a bank. Add spending as you go, or import a statement.",
+  "@accounts_hand_lede": {
+    "description": "Web en.json \"accounts.hand.lede\"."
+  },
+  "accounts_hand_pay": "Pay this card",
+  "@accounts_hand_pay": {
+    "description": "Web en.json \"accounts.hand.pay\"."
+  },
+  "accounts_hand_update": "Update the balance",
+  "@accounts_hand_update": {
+    "description": "Web en.json \"accounts.hand.update\"."
   },
   "accounts_heading": "Your accounts",
   "@accounts_heading": {
@@ -349,9 +449,87 @@
   "@accounts_lastFourNone": {
     "description": "Web en.json \"accounts.lastFourNone\"."
   },
-  "accounts_lede": "Where your household's money sits. Add each account once.",
+  "accounts_lede": "Where your money sits, and how each one stays up to date.",
   "@accounts_lede": {
     "description": "Web en.json \"accounts.lede\"."
+  },
+  "accounts_linked_checkNow": "Check now",
+  "@accounts_linked_checkNow": {
+    "description": "Web en.json \"accounts.linked.checkNow\"."
+  },
+  "accounts_linked_checked": "Checked with your bank.",
+  "@accounts_linked_checked": {
+    "description": "Web en.json \"accounts.linked.checked\"."
+  },
+  "accounts_linked_checking": "Checking…",
+  "@accounts_linked_checking": {
+    "description": "Web en.json \"accounts.linked.checking\"."
+  },
+  "accounts_linked_every": "Updated about every 6 hours.",
+  "@accounts_linked_every": {
+    "description": "Web en.json \"accounts.linked.every\"."
+  },
+  "accounts_linked_heading": "Linked to your bank",
+  "@accounts_linked_heading": {
+    "description": "Web en.json \"accounts.linked.heading\"."
+  },
+  "accounts_linked_lastOn": "Last check {date} at {time}.",
+  "@accounts_linked_lastOn": {
+    "description": "Web en.json \"accounts.linked.lastOn\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "accounts_linked_lastToday": "Last check today at {time}.",
+  "@accounts_linked_lastToday": {
+    "description": "Web en.json \"accounts.linked.lastToday\".",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "accounts_linked_matches": "Matches your bank",
+  "@accounts_linked_matches": {
+    "description": "Web en.json \"accounts.linked.matches\"."
+  },
+  "accounts_linked_meta": "{typeValue} · {bank}",
+  "@accounts_linked_meta": {
+    "description": "Web en.json \"accounts.linked.meta\".",
+    "placeholders": {
+      "typeValue": {
+        "type": "String"
+      },
+      "bank": {
+        "type": "String"
+      }
+    }
+  },
+  "accounts_linked_nextOn": "Next check {date} around {time}.",
+  "@accounts_linked_nextOn": {
+    "description": "Web en.json \"accounts.linked.nextOn\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "accounts_linked_nextToday": "Next check around {time}.",
+  "@accounts_linked_nextToday": {
+    "description": "Web en.json \"accounts.linked.nextToday\".",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
   },
   "accounts_moreActions": "More actions",
   "@accounts_moreActions": {
@@ -406,6 +584,74 @@
   "@accounts_openingOwedHint": {
     "description": "Web en.json \"accounts.openingOwedHint\"."
   },
+  "accounts_owed_apr": "{apr}%",
+  "@accounts_owed_apr": {
+    "description": "Web en.json \"accounts.owed.apr\".",
+    "placeholders": {
+      "apr": {
+        "type": "String"
+      }
+    }
+  },
+  "accounts_owed_bank": "Bank",
+  "@accounts_owed_bank": {
+    "description": "Web en.json \"accounts.owed.bank\"."
+  },
+  "accounts_owed_byHandOn": "By hand · {date}",
+  "@accounts_owed_byHandOn": {
+    "description": "Web en.json \"accounts.owed.byHandOn\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "accounts_owed_estimate": "Estimate",
+  "@accounts_owed_estimate": {
+    "description": "Web en.json \"accounts.owed.estimate\"."
+  },
+  "accounts_owed_heading": "What you owe",
+  "@accounts_owed_heading": {
+    "description": "Web en.json \"accounts.owed.heading\"."
+  },
+  "accounts_owed_lede": "Loans and cards you owe on, from your lender's statement.",
+  "@accounts_owed_lede": {
+    "description": "Web en.json \"accounts.owed.lede\"."
+  },
+  "accounts_owed_minimum": "{amount} minimum",
+  "@accounts_owed_minimum": {
+    "description": "Web en.json \"accounts.owed.minimum\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "accounts_owed_payment": "{amount} a month",
+  "@accounts_owed_payment": {
+    "description": "Web en.json \"accounts.owed.payment\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "accounts_owed_plan": "Debt plan",
+  "@accounts_owed_plan": {
+    "description": "Web en.json \"accounts.owed.plan\"."
+  },
+  "accounts_owl_hand": "By hand works for anything, like a mortgage your bank can't share.",
+  "@accounts_owl_hand": {
+    "description": "Web en.json \"accounts.owl.hand\"."
+  },
+  "accounts_owl_linked": "Linked accounts fill in for you.",
+  "@accounts_owl_linked": {
+    "description": "Web en.json \"accounts.owl.linked\"."
+  },
+  "accounts_owl_title": "Linked or by hand?",
+  "@accounts_owl_title": {
+    "description": "Web en.json \"accounts.owl.title\"."
+  },
   "accounts_save": "Save account",
   "@accounts_save": {
     "description": "Web en.json \"accounts.save\"."
@@ -454,14 +700,6 @@
   "accounts_statementDay": "Statement day",
   "@accounts_statementDay": {
     "description": "Web en.json \"accounts.statementDay\"."
-  },
-  "accounts_subtotal": "Subtotal",
-  "@accounts_subtotal": {
-    "description": "Web en.json \"accounts.subtotal\"."
-  },
-  "accounts_subtotalUnavailable": "Subtotal unavailable",
-  "@accounts_subtotalUnavailable": {
-    "description": "Web en.json \"accounts.subtotalUnavailable\"."
   },
   "accounts_title": "Accounts",
   "@accounts_title": {
@@ -3948,18 +4186,6 @@
       }
     }
   },
-  "bank_gap_line": "Bank says {bank} · Budget Owl says {ours}",
-  "@bank_gap_line": {
-    "description": "Web en.json \"bank.gap.line\".",
-    "placeholders": {
-      "bank": {
-        "type": "String"
-      },
-      "ours": {
-        "type": "String"
-      }
-    }
-  },
   "bank_gap_loadFailed": "Couldn't load the reasons. Try again.",
   "@bank_gap_loadFailed": {
     "description": "Web en.json \"bank.gap.loadFailed\"."
@@ -3973,9 +4199,18 @@
       }
     }
   },
-  "bank_gap_notAtBank": "Not at the bank yet, often still pending",
-  "@bank_gap_notAtBank": {
-    "description": "Web en.json \"bank.gap.notAtBank\"."
+  "bank_gap_notAtBankCount": "{count} charges you have aren't at the bank yet.",
+  "@bank_gap_notAtBankCount": {
+    "description": "Web en.json \"bank.gap.notAtBankCount\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "bank_gap_notAtBankOne": "1 charge you have isn't at the bank yet.",
+  "@bank_gap_notAtBankOne": {
+    "description": "Web en.json \"bank.gap.notAtBankOne\"."
   },
   "bank_gap_nothing": "Nothing you entered explains it.",
   "@bank_gap_nothing": {
@@ -3986,6 +4221,30 @@
     "description": "Web en.json \"bank.gap.rest\".",
     "placeholders": {
       "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "bank_gap_saysLess": "Your bank says {bank}, which is {difference} less.",
+  "@bank_gap_saysLess": {
+    "description": "Web en.json \"bank.gap.saysLess\".",
+    "placeholders": {
+      "bank": {
+        "type": "String"
+      },
+      "difference": {
+        "type": "String"
+      }
+    }
+  },
+  "bank_gap_saysMore": "Your bank says {bank}, which is {difference} more.",
+  "@bank_gap_saysMore": {
+    "description": "Web en.json \"bank.gap.saysMore\".",
+    "placeholders": {
+      "bank": {
+        "type": "String"
+      },
+      "difference": {
         "type": "String"
       }
     }
@@ -6230,10 +6489,6 @@
   "@bills_income_fromWhenHint": {
     "description": "Web en.json \"bills.income.fromWhenHint\"."
   },
-  "bills_income_heading": "Income",
-  "@bills_income_heading": {
-    "description": "Web en.json \"bills.income.heading\"."
-  },
   "bills_income_hourlyRate": "Take-home per hour",
   "@bills_income_hourlyRate": {
     "description": "Web en.json \"bills.income.hourlyRate\"."
@@ -6335,10 +6590,6 @@
   "@bills_income_plannedLabel": {
     "description": "Web en.json \"bills.income.plannedLabel\"."
   },
-  "bills_income_plannedTag": "Planned",
-  "@bills_income_plannedTag": {
-    "description": "Web en.json \"bills.income.plannedTag\"."
-  },
   "bills_income_range": "{low} to {high}",
   "@bills_income_range": {
     "description": "Web en.json \"bills.income.range\".",
@@ -6387,14 +6638,6 @@
   "bills_income_receivedDone": "Paycheck marked received.",
   "@bills_income_receivedDone": {
     "description": "Web en.json \"bills.income.receivedDone\"."
-  },
-  "bills_income_receivedLabel": "Received",
-  "@bills_income_receivedLabel": {
-    "description": "Web en.json \"bills.income.receivedLabel\"."
-  },
-  "bills_income_receivedTag": "Received",
-  "@bills_income_receivedTag": {
-    "description": "Web en.json \"bills.income.receivedTag\"."
   },
   "bills_income_recordDepositFirst": "Record the deposit in Transactions first, then come back and link it.",
   "@bills_income_recordDepositFirst": {
@@ -6606,10 +6849,6 @@
   "@bills_month": {
     "description": "Web en.json \"bills.month\"."
   },
-  "bills_moreActions": "Correct this",
-  "@bills_moreActions": {
-    "description": "Web en.json \"bills.moreActions\"."
-  },
   "bills_name": "Name",
   "@bills_name": {
     "description": "Web en.json \"bills.name\"."
@@ -6618,21 +6857,9 @@
   "@bills_nameHint": {
     "description": "Web en.json \"bills.nameHint\"."
   },
-  "bills_nextMonth": "Next month",
-  "@bills_nextMonth": {
-    "description": "Web en.json \"bills.nextMonth\"."
-  },
   "bills_noCategory": "No category",
   "@bills_noCategory": {
     "description": "Web en.json \"bills.noCategory\"."
-  },
-  "bills_noneIrregular": "No set date, so nothing is due. Record a payment when one happens.",
-  "@bills_noneIrregular": {
-    "description": "Web en.json \"bills.noneIrregular\"."
-  },
-  "bills_noneThisMonth": "Nothing due this month.",
-  "@bills_noneThisMonth": {
-    "description": "Web en.json \"bills.noneThisMonth\"."
   },
   "bills_notCounted": "not counted this month",
   "@bills_notCounted": {
@@ -6741,18 +6968,6 @@
   "bills_paidDate": "Date paid",
   "@bills_paidDate": {
     "description": "Web en.json \"bills.paidDate\"."
-  },
-  "bills_paidFold": "Paid ({count}) · {amount}",
-  "@bills_paidFold": {
-    "description": "Web en.json \"bills.paidFold\".",
-    "placeholders": {
-      "count": {
-        "type": "String"
-      },
-      "amount": {
-        "type": "String"
-      }
-    }
   },
   "bills_paidFrom": "Paid from",
   "@bills_paidFrom": {
@@ -6910,10 +7125,6 @@
   "bills_phone_useDepositNone": "No unlinked deposits near this date.",
   "@bills_phone_useDepositNone": {
     "description": "Mobile only (l10n/mobile.en.json \"bills.phone.useDepositNone\")."
-  },
-  "bills_previousMonth": "Previous month",
-  "@bills_previousMonth": {
-    "description": "Web en.json \"bills.previousMonth\"."
   },
   "bills_recordIt": "Record it",
   "@bills_recordIt": {
@@ -7181,6 +7392,18 @@
   "@bills_suggest_notABill": {
     "description": "Web en.json \"bills.suggest.notABill\"."
   },
+  "bills_suggest_note": "Adding it plans {amount} {cadence}. No money moves.",
+  "@bills_suggest_note": {
+    "description": "Web en.json \"bills.suggest.note\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "cadence": {
+        "type": "String"
+      }
+    }
+  },
   "bills_suggest_seen": "Seen {count} times in {account}",
   "@bills_suggest_seen": {
     "description": "Web en.json \"bills.suggest.seen\".",
@@ -7223,6 +7446,273 @@
   "bills_surprising": "Not what was budgeted",
   "@bills_surprising": {
     "description": "Web en.json \"bills.surprising\"."
+  },
+  "bills_tab_add": "Add",
+  "@bills_tab_add": {
+    "description": "Web en.json \"bills.tab.add\"."
+  },
+  "bills_tab_addPaycheck": "Add a paycheck",
+  "@bills_tab_addPaycheck": {
+    "description": "Web en.json \"bills.tab.addPaycheck\"."
+  },
+  "bills_tab_billCount": "{count} bills",
+  "@bills_tab_billCount": {
+    "description": "Web en.json \"bills.tab.billCount\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_tab_billCountOne": "1 bill",
+  "@bills_tab_billCountOne": {
+    "description": "Web en.json \"bills.tab.billCountOne\"."
+  },
+  "bills_tab_billsPaid": "{paid} of {count} paid",
+  "@bills_tab_billsPaid": {
+    "description": "Web en.json \"bills.tab.billsPaid\".",
+    "placeholders": {
+      "paid": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_tab_comingIn": "Coming in",
+  "@bills_tab_comingIn": {
+    "description": "Web en.json \"bills.tab.comingIn\"."
+  },
+  "bills_tab_dayLate": "1 day late",
+  "@bills_tab_dayLate": {
+    "description": "Web en.json \"bills.tab.dayLate\"."
+  },
+  "bills_tab_daysLate": "{count} days late",
+  "@bills_tab_daysLate": {
+    "description": "Web en.json \"bills.tab.daysLate\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_tab_dueWhen": "{schedule} · {whenValue}",
+  "@bills_tab_dueWhen": {
+    "description": "Web en.json \"bills.tab.dueWhen\".",
+    "placeholders": {
+      "schedule": {
+        "type": "String"
+      },
+      "whenValue": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_tab_empty": "Nothing planned for {month} yet.",
+  "@bills_tab_empty": {
+    "description": "Web en.json \"bills.tab.empty\".",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_tab_expected": "Expected {whenValue} · {account}",
+  "@bills_tab_expected": {
+    "description": "Web en.json \"bills.tab.expected\".",
+    "placeholders": {
+      "whenValue": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_tab_expectedNoAccount": "Expected {whenValue}",
+  "@bills_tab_expectedNoAccount": {
+    "description": "Web en.json \"bills.tab.expectedNoAccount\".",
+    "placeholders": {
+      "whenValue": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_tab_matched": "Matched from your bank · {date} · {account}",
+  "@bills_tab_matched": {
+    "description": "Web en.json \"bills.tab.matched\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_tab_matchedNoAccount": "Matched from your bank · {date}",
+  "@bills_tab_matchedNoAccount": {
+    "description": "Web en.json \"bills.tab.matchedNoAccount\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_tab_more": "More",
+  "@bills_tab_more": {
+    "description": "Web en.json \"bills.tab.more\"."
+  },
+  "bills_tab_moreFor": "More for {name}",
+  "@bills_tab_moreFor": {
+    "description": "Web en.json \"bills.tab.moreFor\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_tab_noPaycheckHeading": "No paycheck this month",
+  "@bills_tab_noPaycheckHeading": {
+    "description": "Web en.json \"bills.tab.noPaycheckHeading\"."
+  },
+  "bills_tab_noPaychecks": "No paychecks in {month}.",
+  "@bills_tab_noPaychecks": {
+    "description": "Web en.json \"bills.tab.noPaychecks\".",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_tab_noSetDate": "No set date. Record it when it happens.",
+  "@bills_tab_noSetDate": {
+    "description": "Web en.json \"bills.tab.noSetDate\"."
+  },
+  "bills_tab_notDueHeading": "Not due this month",
+  "@bills_tab_notDueHeading": {
+    "description": "Web en.json \"bills.tab.notDueHeading\"."
+  },
+  "bills_tab_nothingPaid": "Nothing paid yet in {month}.",
+  "@bills_tab_nothingPaid": {
+    "description": "Web en.json \"bills.tab.nothingPaid\".",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_tab_nothingToPay": "Nothing left to pay in {month}.",
+  "@bills_tab_nothingToPay": {
+    "description": "Web en.json \"bills.tab.nothingToPay\".",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_tab_overdueAmount": "{amount} overdue",
+  "@bills_tab_overdueAmount": {
+    "description": "Web en.json \"bills.tab.overdueAmount\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_tab_paychecksReceived": "{received} of {count} paychecks received",
+  "@bills_tab_paychecksReceived": {
+    "description": "Web en.json \"bills.tab.paychecksReceived\".",
+    "placeholders": {
+      "received": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_tab_paychecksReceivedOne": "{received} of 1 paycheck received",
+  "@bills_tab_paychecksReceivedOne": {
+    "description": "Web en.json \"bills.tab.paychecksReceivedOne\".",
+    "placeholders": {
+      "received": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_tab_paysDebt": "Pays the {debt}",
+  "@bills_tab_paysDebt": {
+    "description": "Web en.json \"bills.tab.paysDebt\".",
+    "placeholders": {
+      "debt": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_tab_paysDebtFrom": "Pays the {debt} · from {account}",
+  "@bills_tab_paysDebtFrom": {
+    "description": "Web en.json \"bills.tab.paysDebtFrom\".",
+    "placeholders": {
+      "debt": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_tab_planHeading": "How the month adds up",
+  "@bills_tab_planHeading": {
+    "description": "Web en.json \"bills.tab.planHeading\"."
+  },
+  "bills_tab_received": "Received {date}",
+  "@bills_tab_received": {
+    "description": "Web en.json \"bills.tab.received\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_tab_recorded": "You recorded this · {date}",
+  "@bills_tab_recorded": {
+    "description": "Web en.json \"bills.tab.recorded\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_tab_seeAll": "See all",
+  "@bills_tab_seeAll": {
+    "description": "Web en.json \"bills.tab.seeAll\"."
+  },
+  "bills_tab_seeAllLabel": "See all in Needs you",
+  "@bills_tab_seeAllLabel": {
+    "description": "Web en.json \"bills.tab.seeAllLabel\"."
+  },
+  "bills_tab_showAll": "Show all {count}",
+  "@bills_tab_showAll": {
+    "description": "Web en.json \"bills.tab.showAll\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_tab_showFewer": "Show fewer",
+  "@bills_tab_showFewer": {
+    "description": "Web en.json \"bills.tab.showFewer\"."
+  },
+  "bills_tab_today": "today",
+  "@bills_tab_today": {
+    "description": "Web en.json \"bills.tab.today\"."
+  },
+  "bills_tab_tomorrow": "tomorrow",
+  "@bills_tab_tomorrow": {
+    "description": "Web en.json \"bills.tab.tomorrow\"."
   },
   "bills_termBills": "Bills this month",
   "@bills_termBills": {

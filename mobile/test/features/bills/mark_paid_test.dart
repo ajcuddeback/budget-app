@@ -8,6 +8,7 @@ import '../../support/card_bill_shape.dart';
 import '../../support/fixture_server.dart';
 import '../../support/harness.dart';
 import '../../support/plan_link_shape.dart';
+import '../bills_finders.dart';
 import '../plans_harness.dart';
 
 /// A fixture bill made into one that pays the debt "Car loan". The recording's bills pay no debt,
@@ -173,7 +174,7 @@ void main() {
       await tapVisible(tester, find.widgetWithText(FilledButton, l.bills_recordIt));
       s.puts.clear();
 
-      await tapVisible(tester, below(tester, find.text('Correct this'), 'Internet'));
+      await tapVisible(tester, more('Internet').first);
       await tester.tap(find.text(l.bills_paidFromOther));
       await settle(tester);
       await chooseAccount(tester, 'Emergency Fund');
@@ -237,7 +238,7 @@ void main() {
       final s = shape();
       await bills(tester, s);
 
-      await tapVisible(tester, below(tester, find.text('Correct this'), 'Electricity'));
+      await tapVisible(tester, more('Electricity').first);
       await tester.tap(find.text(l.bills_otherAmount));
       await settle(tester);
       await tester.enterText(find.widgetWithText(TextFormField, 'Amount paid'), '95.10');
@@ -259,7 +260,7 @@ void main() {
       final s = shape();
       await bills(tester, s, prepare: noAccounts);
 
-      await tapVisible(tester, below(tester, find.text('Correct this'), 'Electricity'));
+      await tapVisible(tester, more('Electricity').first);
       await tester.tap(find.text(l.bills_otherAmount));
       await settle(tester);
 
@@ -559,13 +560,11 @@ void main() {
       );
       await bills(tester, s);
 
-      // Fully paid bills sit behind the Paid line until it is opened.
-      await tapVisible(tester, find.textContaining('Paid ('));
+      // Rent is the oldest paid row, behind Show all; Link a transaction is in its More.
+      await showAllPaid(tester);
       expect(find.text(l.bills_paidNoTransaction), findsWidgets);
-      await tapVisible(
-        tester,
-        below(tester, find.widgetWithText(OutlinedButton, l.bills_linkATransaction), 'Rent'),
-      );
+      await tapVisible(tester, more('Rent').first);
+      await tapVisible(tester, find.text(l.bills_linkATransaction));
       expect(find.text(l.bills_useTransactionLede('Rent')), findsOneWidget);
       // Rent pays no debt, so there is no debt question.
       await tapVisible(tester, find.text(l.bills_useTransactionUse));
@@ -598,11 +597,9 @@ void main() {
           };
         },
       );
-      await tapVisible(tester, find.textContaining('Paid ('));
-      await tapVisible(
-        tester,
-        below(tester, find.widgetWithText(OutlinedButton, l.bills_linkATransaction), 'Rent'),
-      );
+      await showAllPaid(tester);
+      await tapVisible(tester, more('Rent').first);
+      await tapVisible(tester, find.text(l.bills_linkATransaction));
       return s;
     }
 
@@ -656,9 +653,10 @@ void main() {
         },
       );
 
-      await tapVisible(tester, find.textContaining('Paid ('));
+      await showAllPaid(tester);
       expect(find.textContaining('Rent'), findsWidgets);
       expect(find.text(l.bills_paidNoTransaction), findsNothing);
+      await tapVisible(tester, more('Rent').first);
       expect(find.text(l.bills_linkATransaction), findsNothing);
     });
 
@@ -673,8 +671,9 @@ void main() {
         on: (p) => p.openBills(),
       );
 
-      await tapVisible(tester, find.textContaining('Paid ('));
+      await showAllPaid(tester);
       expect(find.text(l.bills_paidNoTransaction), findsWidgets);
+      await tapVisible(tester, more('Rent').first);
       expect(find.text(l.bills_linkATransaction), findsNothing);
     });
   });

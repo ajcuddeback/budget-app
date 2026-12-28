@@ -3,6 +3,7 @@ import 'package:budget_owl/core/l10n/l10n.dart';
 import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/bills/data/statement_names.dart';
+import 'package:budget_owl/features/bills/domain/bills_month.dart';
 import 'package:budget_owl/features/needs_you/data/answering.dart';
 import 'package:budget_owl/features/needs_you/domain/needs_you.dart';
 import 'package:budget_owl/features/needs_you/presentation/answer_note.dart';
@@ -35,13 +36,17 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// Under each item's answers, one line says what the primary tap moves (`needs_you.dart`).
 class BillQuestionsSection extends ConsumerStatefulWidget {
-  const BillQuestionsSection({this.gutter = true, this.shown, super.key});
+  const BillQuestionsSection({this.gutter = true, this.shown, this.about, super.key});
 
   /// False inside the check-in's step, which already has its own gutters.
   final bool gutter;
 
   /// How many of each kind to draw (Home's first three); every one when null.
   final Shown? shown;
+
+  /// On Bills & income, under Still to pay: only the bill questions about these occurrences
+  /// ([dueKey]s), and none of the card or debt questions, which stay on Needs you.
+  final Set<String>? about;
 
   @override
   ConsumerState<BillQuestionsSection> createState() => _BillQuestionsSectionState();
@@ -239,7 +244,15 @@ class _BillQuestionsSectionState extends ConsumerState<BillQuestionsSection> {
   Widget build(BuildContext context) {
     final writer = ref.watch(signedInProvider)?.membership?.role.canWrite ?? false;
     final online = canWriteNow(ref);
-    final inbox = ref.watch(billMatchesProvider).data;
+    final whole = ref.watch(billMatchesProvider).data;
+    final about = widget.about;
+    final inbox = whole == null || about == null
+        ? whole
+        : BillMatchInbox(
+            marked: const [],
+            asks: asksAbout(whole.asks, about),
+            asksTotal: whole.asksTotal,
+          );
     if (inbox == null ||
         (inbox.asks.isEmpty &&
             inbox.cardExtras.isEmpty &&

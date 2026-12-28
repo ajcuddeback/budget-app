@@ -104,12 +104,6 @@ abstract class AppLocalizations {
   /// **'Add an account'**
   String get accounts_add;
 
-  /// Web en.json "accounts.addFirst".
-  ///
-  /// In en, this message translates to:
-  /// **'Add your first account'**
-  String get accounts_addFirst;
-
   /// Web en.json "accounts.addTitle".
   ///
   /// In en, this message translates to:
@@ -350,6 +344,42 @@ abstract class AppLocalizations {
   /// **'Currency'**
   String get accounts_currency;
 
+  /// Web en.json "accounts.currencyCard.across".
+  ///
+  /// In en, this message translates to:
+  /// **'Across {count} accounts.'**
+  String accounts_currencyCard_across(String count);
+
+  /// Web en.json "accounts.currencyCard.acrossOne".
+  ///
+  /// In en, this message translates to:
+  /// **'Across 1 account.'**
+  String get accounts_currencyCard_acrossOne;
+
+  /// Web en.json "accounts.currencyCard.apartMany".
+  ///
+  /// In en, this message translates to:
+  /// **'{count} accounts in other currencies are kept apart.'**
+  String accounts_currencyCard_apartMany(String count);
+
+  /// Web en.json "accounts.currencyCard.apartOne".
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is in another currency, so it\'s kept apart.'**
+  String accounts_currencyCard_apartOne(String name);
+
+  /// Web en.json "accounts.currencyCard.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts in {currency}'**
+  String accounts_currencyCard_heading(String currency);
+
+  /// Web en.json "accounts.currencyCard.netWorth".
+  ///
+  /// In en, this message translates to:
+  /// **'Net worth, with what you own and owe'**
+  String get accounts_currencyCard_netWorth;
+
   /// Web en.json "accounts.currencyHint".
   ///
   /// In en, this message translates to:
@@ -410,11 +440,23 @@ abstract class AppLocalizations {
   /// **'Edit account'**
   String get accounts_editTitle;
 
-  /// Web en.json "accounts.emptyBody".
+  /// Web en.json "accounts.empty.body".
   ///
   /// In en, this message translates to:
-  /// **'An account is a place money sits: current, savings, card or cash. Add yours to start.'**
-  String get accounts_emptyBody;
+  /// **'Add one by hand, or link your bank to fill it in.'**
+  String get accounts_empty_body;
+
+  /// Web en.json "accounts.empty.linkBank".
+  ///
+  /// In en, this message translates to:
+  /// **'Link a bank'**
+  String get accounts_empty_linkBank;
+
+  /// Web en.json "accounts.empty.title".
+  ///
+  /// In en, this message translates to:
+  /// **'No accounts yet'**
+  String get accounts_empty_title;
 
   /// Web en.json "accounts.emptyReadOnly".
   ///
@@ -458,11 +500,65 @@ abstract class AppLocalizations {
   /// **'Other'**
   String get accounts_group_unknown;
 
-  /// Web en.json "accounts.groupTotal".
+  /// Web en.json "accounts.groupFailed".
   ///
   /// In en, this message translates to:
-  /// **'Total'**
-  String get accounts_groupTotal;
+  /// **'Couldn\'t load this part. Try again.'**
+  String get accounts_groupFailed;
+
+  /// Web en.json "accounts.hand.add".
+  ///
+  /// In en, this message translates to:
+  /// **'Add spending'**
+  String get accounts_hand_add;
+
+  /// Web en.json "accounts.hand.cardOwe".
+  ///
+  /// In en, this message translates to:
+  /// **'Credit card · you owe {amount}'**
+  String accounts_hand_cardOwe(String amount);
+
+  /// Web en.json "accounts.hand.chip".
+  ///
+  /// In en, this message translates to:
+  /// **'By hand'**
+  String get accounts_hand_chip;
+
+  /// Web en.json "accounts.hand.foreign".
+  ///
+  /// In en, this message translates to:
+  /// **'{typeValue} · in {currency}, kept apart from {baseValue} totals'**
+  String accounts_hand_foreign(String typeValue, String currency, String baseValue);
+
+  /// Web en.json "accounts.hand.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Kept by hand'**
+  String get accounts_hand_heading;
+
+  /// Web en.json "accounts.hand.import".
+  ///
+  /// In en, this message translates to:
+  /// **'Import a statement'**
+  String get accounts_hand_import;
+
+  /// Web en.json "accounts.hand.lede".
+  ///
+  /// In en, this message translates to:
+  /// **'These don\'t link to a bank. Add spending as you go, or import a statement.'**
+  String get accounts_hand_lede;
+
+  /// Web en.json "accounts.hand.pay".
+  ///
+  /// In en, this message translates to:
+  /// **'Pay this card'**
+  String get accounts_hand_pay;
+
+  /// Web en.json "accounts.hand.update".
+  ///
+  /// In en, this message translates to:
+  /// **'Update the balance'**
+  String get accounts_hand_update;
 
   /// Web en.json "accounts.heading".
   ///
@@ -503,8 +599,74 @@ abstract class AppLocalizations {
   /// Web en.json "accounts.lede".
   ///
   /// In en, this message translates to:
-  /// **'Where your household\'s money sits. Add each account once.'**
+  /// **'Where your money sits, and how each one stays up to date.'**
   String get accounts_lede;
+
+  /// Web en.json "accounts.linked.checkNow".
+  ///
+  /// In en, this message translates to:
+  /// **'Check now'**
+  String get accounts_linked_checkNow;
+
+  /// Web en.json "accounts.linked.checked".
+  ///
+  /// In en, this message translates to:
+  /// **'Checked with your bank.'**
+  String get accounts_linked_checked;
+
+  /// Web en.json "accounts.linked.checking".
+  ///
+  /// In en, this message translates to:
+  /// **'Checking…'**
+  String get accounts_linked_checking;
+
+  /// Web en.json "accounts.linked.every".
+  ///
+  /// In en, this message translates to:
+  /// **'Updated about every 6 hours.'**
+  String get accounts_linked_every;
+
+  /// Web en.json "accounts.linked.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Linked to your bank'**
+  String get accounts_linked_heading;
+
+  /// Web en.json "accounts.linked.lastOn".
+  ///
+  /// In en, this message translates to:
+  /// **'Last check {date} at {time}.'**
+  String accounts_linked_lastOn(String date, String time);
+
+  /// Web en.json "accounts.linked.lastToday".
+  ///
+  /// In en, this message translates to:
+  /// **'Last check today at {time}.'**
+  String accounts_linked_lastToday(String time);
+
+  /// Web en.json "accounts.linked.matches".
+  ///
+  /// In en, this message translates to:
+  /// **'Matches your bank'**
+  String get accounts_linked_matches;
+
+  /// Web en.json "accounts.linked.meta".
+  ///
+  /// In en, this message translates to:
+  /// **'{typeValue} · {bank}'**
+  String accounts_linked_meta(String typeValue, String bank);
+
+  /// Web en.json "accounts.linked.nextOn".
+  ///
+  /// In en, this message translates to:
+  /// **'Next check {date} around {time}.'**
+  String accounts_linked_nextOn(String date, String time);
+
+  /// Web en.json "accounts.linked.nextToday".
+  ///
+  /// In en, this message translates to:
+  /// **'Next check around {time}.'**
+  String accounts_linked_nextToday(String time);
 
   /// Web en.json "accounts.moreActions".
   ///
@@ -565,6 +727,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'What you owed when you started tracking, as your bank shows it.'**
   String get accounts_openingOwedHint;
+
+  /// Web en.json "accounts.owed.apr".
+  ///
+  /// In en, this message translates to:
+  /// **'{apr}%'**
+  String accounts_owed_apr(String apr);
+
+  /// Web en.json "accounts.owed.bank".
+  ///
+  /// In en, this message translates to:
+  /// **'Bank'**
+  String get accounts_owed_bank;
+
+  /// Web en.json "accounts.owed.byHandOn".
+  ///
+  /// In en, this message translates to:
+  /// **'By hand · {date}'**
+  String accounts_owed_byHandOn(String date);
+
+  /// Web en.json "accounts.owed.estimate".
+  ///
+  /// In en, this message translates to:
+  /// **'Estimate'**
+  String get accounts_owed_estimate;
+
+  /// Web en.json "accounts.owed.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'What you owe'**
+  String get accounts_owed_heading;
+
+  /// Web en.json "accounts.owed.lede".
+  ///
+  /// In en, this message translates to:
+  /// **'Loans and cards you owe on, from your lender\'s statement.'**
+  String get accounts_owed_lede;
+
+  /// Web en.json "accounts.owed.minimum".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} minimum'**
+  String accounts_owed_minimum(String amount);
+
+  /// Web en.json "accounts.owed.payment".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} a month'**
+  String accounts_owed_payment(String amount);
+
+  /// Web en.json "accounts.owed.plan".
+  ///
+  /// In en, this message translates to:
+  /// **'Debt plan'**
+  String get accounts_owed_plan;
+
+  /// Web en.json "accounts.owl.hand".
+  ///
+  /// In en, this message translates to:
+  /// **'By hand works for anything, like a mortgage your bank can\'t share.'**
+  String get accounts_owl_hand;
+
+  /// Web en.json "accounts.owl.linked".
+  ///
+  /// In en, this message translates to:
+  /// **'Linked accounts fill in for you.'**
+  String get accounts_owl_linked;
+
+  /// Web en.json "accounts.owl.title".
+  ///
+  /// In en, this message translates to:
+  /// **'Linked or by hand?'**
+  String get accounts_owl_title;
 
   /// Web en.json "accounts.save".
   ///
@@ -631,18 +865,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Statement day'**
   String get accounts_statementDay;
-
-  /// Web en.json "accounts.subtotal".
-  ///
-  /// In en, this message translates to:
-  /// **'Subtotal'**
-  String get accounts_subtotal;
-
-  /// Web en.json "accounts.subtotalUnavailable".
-  ///
-  /// In en, this message translates to:
-  /// **'Subtotal unavailable'**
-  String get accounts_subtotalUnavailable;
 
   /// Web en.json "accounts.title".
   ///
@@ -4526,12 +4748,6 @@ abstract class AppLocalizations {
   /// **'Entered after {date}'**
   String bank_gap_later(String date);
 
-  /// Web en.json "bank.gap.line".
-  ///
-  /// In en, this message translates to:
-  /// **'Bank says {bank} · Budget Owl says {ours}'**
-  String bank_gap_line(String bank, String ours);
-
   /// Web en.json "bank.gap.loadFailed".
   ///
   /// In en, this message translates to:
@@ -4544,11 +4760,17 @@ abstract class AppLocalizations {
   /// **'And {count} more in Transactions.'**
   String bank_gap_more(String count);
 
-  /// Web en.json "bank.gap.notAtBank".
+  /// Web en.json "bank.gap.notAtBankCount".
   ///
   /// In en, this message translates to:
-  /// **'Not at the bank yet, often still pending'**
-  String get bank_gap_notAtBank;
+  /// **'{count} charges you have aren\'t at the bank yet.'**
+  String bank_gap_notAtBankCount(String count);
+
+  /// Web en.json "bank.gap.notAtBankOne".
+  ///
+  /// In en, this message translates to:
+  /// **'1 charge you have isn\'t at the bank yet.'**
+  String get bank_gap_notAtBankOne;
 
   /// Web en.json "bank.gap.nothing".
   ///
@@ -4561,6 +4783,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'These don\'t explain {amount} of it.'**
   String bank_gap_rest(String amount);
+
+  /// Web en.json "bank.gap.saysLess".
+  ///
+  /// In en, this message translates to:
+  /// **'Your bank says {bank}, which is {difference} less.'**
+  String bank_gap_saysLess(String bank, String difference);
+
+  /// Web en.json "bank.gap.saysMore".
+  ///
+  /// In en, this message translates to:
+  /// **'Your bank says {bank}, which is {difference} more.'**
+  String bank_gap_saysMore(String bank, String difference);
 
   /// Web en.json "bank.gap.whole".
   ///
@@ -6998,12 +7232,6 @@ abstract class AppLocalizations {
   /// **'Paychecks before it keep the pay they had.'**
   String get bills_income_fromWhenHint;
 
-  /// Web en.json "bills.income.heading".
-  ///
-  /// In en, this message translates to:
-  /// **'Income'**
-  String get bills_income_heading;
-
   /// Web en.json "bills.income.hourlyRate".
   ///
   /// In en, this message translates to:
@@ -7124,12 +7352,6 @@ abstract class AppLocalizations {
   /// **'Planned'**
   String get bills_income_plannedLabel;
 
-  /// Web en.json "bills.income.plannedTag".
-  ///
-  /// In en, this message translates to:
-  /// **'Planned'**
-  String get bills_income_plannedTag;
-
   /// Web en.json "bills.income.range".
   ///
   /// In en, this message translates to:
@@ -7171,18 +7393,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Paycheck marked received.'**
   String get bills_income_receivedDone;
-
-  /// Web en.json "bills.income.receivedLabel".
-  ///
-  /// In en, this message translates to:
-  /// **'Received'**
-  String get bills_income_receivedLabel;
-
-  /// Web en.json "bills.income.receivedTag".
-  ///
-  /// In en, this message translates to:
-  /// **'Received'**
-  String get bills_income_receivedTag;
 
   /// Web en.json "bills.income.recordDepositFirst".
   ///
@@ -7418,12 +7628,6 @@ abstract class AppLocalizations {
   /// **'Month'**
   String get bills_month;
 
-  /// Web en.json "bills.moreActions".
-  ///
-  /// In en, this message translates to:
-  /// **'Correct this'**
-  String get bills_moreActions;
-
   /// Web en.json "bills.name".
   ///
   /// In en, this message translates to:
@@ -7436,29 +7640,11 @@ abstract class AppLocalizations {
   /// **'What you would call it out loud — “Rent”, “Phone”.'**
   String get bills_nameHint;
 
-  /// Web en.json "bills.nextMonth".
-  ///
-  /// In en, this message translates to:
-  /// **'Next month'**
-  String get bills_nextMonth;
-
   /// Web en.json "bills.noCategory".
   ///
   /// In en, this message translates to:
   /// **'No category'**
   String get bills_noCategory;
-
-  /// Web en.json "bills.noneIrregular".
-  ///
-  /// In en, this message translates to:
-  /// **'No set date, so nothing is due. Record a payment when one happens.'**
-  String get bills_noneIrregular;
-
-  /// Web en.json "bills.noneThisMonth".
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing due this month.'**
-  String get bills_noneThisMonth;
 
   /// Web en.json "bills.notCounted".
   ///
@@ -7591,12 +7777,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Date paid'**
   String get bills_paidDate;
-
-  /// Web en.json "bills.paidFold".
-  ///
-  /// In en, this message translates to:
-  /// **'Paid ({count}) · {amount}'**
-  String bills_paidFold(String count, String amount);
 
   /// Web en.json "bills.paidFrom".
   ///
@@ -7753,12 +7933,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No unlinked deposits near this date.'**
   String get bills_phone_useDepositNone;
-
-  /// Web en.json "bills.previousMonth".
-  ///
-  /// In en, this message translates to:
-  /// **'Previous month'**
-  String get bills_previousMonth;
 
   /// Web en.json "bills.recordIt".
   ///
@@ -8042,6 +8216,12 @@ abstract class AppLocalizations {
   /// **'Not a bill'**
   String get bills_suggest_notABill;
 
+  /// Web en.json "bills.suggest.note".
+  ///
+  /// In en, this message translates to:
+  /// **'Adding it plans {amount} {cadence}. No money moves.'**
+  String bills_suggest_note(String amount, String cadence);
+
   /// Web en.json "bills.suggest.seen".
   ///
   /// In en, this message translates to:
@@ -8077,6 +8257,222 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not what was budgeted'**
   String get bills_surprising;
+
+  /// Web en.json "bills.tab.add".
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get bills_tab_add;
+
+  /// Web en.json "bills.tab.addPaycheck".
+  ///
+  /// In en, this message translates to:
+  /// **'Add a paycheck'**
+  String get bills_tab_addPaycheck;
+
+  /// Web en.json "bills.tab.billCount".
+  ///
+  /// In en, this message translates to:
+  /// **'{count} bills'**
+  String bills_tab_billCount(String count);
+
+  /// Web en.json "bills.tab.billCountOne".
+  ///
+  /// In en, this message translates to:
+  /// **'1 bill'**
+  String get bills_tab_billCountOne;
+
+  /// Web en.json "bills.tab.billsPaid".
+  ///
+  /// In en, this message translates to:
+  /// **'{paid} of {count} paid'**
+  String bills_tab_billsPaid(String paid, String count);
+
+  /// Web en.json "bills.tab.comingIn".
+  ///
+  /// In en, this message translates to:
+  /// **'Coming in'**
+  String get bills_tab_comingIn;
+
+  /// Web en.json "bills.tab.dayLate".
+  ///
+  /// In en, this message translates to:
+  /// **'1 day late'**
+  String get bills_tab_dayLate;
+
+  /// Web en.json "bills.tab.daysLate".
+  ///
+  /// In en, this message translates to:
+  /// **'{count} days late'**
+  String bills_tab_daysLate(String count);
+
+  /// Web en.json "bills.tab.dueWhen".
+  ///
+  /// In en, this message translates to:
+  /// **'{schedule} · {whenValue}'**
+  String bills_tab_dueWhen(String schedule, String whenValue);
+
+  /// Web en.json "bills.tab.empty".
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing planned for {month} yet.'**
+  String bills_tab_empty(String month);
+
+  /// Web en.json "bills.tab.expected".
+  ///
+  /// In en, this message translates to:
+  /// **'Expected {whenValue} · {account}'**
+  String bills_tab_expected(String whenValue, String account);
+
+  /// Web en.json "bills.tab.expectedNoAccount".
+  ///
+  /// In en, this message translates to:
+  /// **'Expected {whenValue}'**
+  String bills_tab_expectedNoAccount(String whenValue);
+
+  /// Web en.json "bills.tab.matched".
+  ///
+  /// In en, this message translates to:
+  /// **'Matched from your bank · {date} · {account}'**
+  String bills_tab_matched(String date, String account);
+
+  /// Web en.json "bills.tab.matchedNoAccount".
+  ///
+  /// In en, this message translates to:
+  /// **'Matched from your bank · {date}'**
+  String bills_tab_matchedNoAccount(String date);
+
+  /// Web en.json "bills.tab.more".
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get bills_tab_more;
+
+  /// Web en.json "bills.tab.moreFor".
+  ///
+  /// In en, this message translates to:
+  /// **'More for {name}'**
+  String bills_tab_moreFor(String name);
+
+  /// Web en.json "bills.tab.noPaycheckHeading".
+  ///
+  /// In en, this message translates to:
+  /// **'No paycheck this month'**
+  String get bills_tab_noPaycheckHeading;
+
+  /// Web en.json "bills.tab.noPaychecks".
+  ///
+  /// In en, this message translates to:
+  /// **'No paychecks in {month}.'**
+  String bills_tab_noPaychecks(String month);
+
+  /// Web en.json "bills.tab.noSetDate".
+  ///
+  /// In en, this message translates to:
+  /// **'No set date. Record it when it happens.'**
+  String get bills_tab_noSetDate;
+
+  /// Web en.json "bills.tab.notDueHeading".
+  ///
+  /// In en, this message translates to:
+  /// **'Not due this month'**
+  String get bills_tab_notDueHeading;
+
+  /// Web en.json "bills.tab.nothingPaid".
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing paid yet in {month}.'**
+  String bills_tab_nothingPaid(String month);
+
+  /// Web en.json "bills.tab.nothingToPay".
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing left to pay in {month}.'**
+  String bills_tab_nothingToPay(String month);
+
+  /// Web en.json "bills.tab.overdueAmount".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} overdue'**
+  String bills_tab_overdueAmount(String amount);
+
+  /// Web en.json "bills.tab.paychecksReceived".
+  ///
+  /// In en, this message translates to:
+  /// **'{received} of {count} paychecks received'**
+  String bills_tab_paychecksReceived(String received, String count);
+
+  /// Web en.json "bills.tab.paychecksReceivedOne".
+  ///
+  /// In en, this message translates to:
+  /// **'{received} of 1 paycheck received'**
+  String bills_tab_paychecksReceivedOne(String received);
+
+  /// Web en.json "bills.tab.paysDebt".
+  ///
+  /// In en, this message translates to:
+  /// **'Pays the {debt}'**
+  String bills_tab_paysDebt(String debt);
+
+  /// Web en.json "bills.tab.paysDebtFrom".
+  ///
+  /// In en, this message translates to:
+  /// **'Pays the {debt} · from {account}'**
+  String bills_tab_paysDebtFrom(String debt, String account);
+
+  /// Web en.json "bills.tab.planHeading".
+  ///
+  /// In en, this message translates to:
+  /// **'How the month adds up'**
+  String get bills_tab_planHeading;
+
+  /// Web en.json "bills.tab.received".
+  ///
+  /// In en, this message translates to:
+  /// **'Received {date}'**
+  String bills_tab_received(String date);
+
+  /// Web en.json "bills.tab.recorded".
+  ///
+  /// In en, this message translates to:
+  /// **'You recorded this · {date}'**
+  String bills_tab_recorded(String date);
+
+  /// Web en.json "bills.tab.seeAll".
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get bills_tab_seeAll;
+
+  /// Web en.json "bills.tab.seeAllLabel".
+  ///
+  /// In en, this message translates to:
+  /// **'See all in Needs you'**
+  String get bills_tab_seeAllLabel;
+
+  /// Web en.json "bills.tab.showAll".
+  ///
+  /// In en, this message translates to:
+  /// **'Show all {count}'**
+  String bills_tab_showAll(String count);
+
+  /// Web en.json "bills.tab.showFewer".
+  ///
+  /// In en, this message translates to:
+  /// **'Show fewer'**
+  String get bills_tab_showFewer;
+
+  /// Web en.json "bills.tab.today".
+  ///
+  /// In en, this message translates to:
+  /// **'today'**
+  String get bills_tab_today;
+
+  /// Web en.json "bills.tab.tomorrow".
+  ///
+  /// In en, this message translates to:
+  /// **'tomorrow'**
+  String get bills_tab_tomorrow;
 
   /// Web en.json "bills.termBills".
   ///

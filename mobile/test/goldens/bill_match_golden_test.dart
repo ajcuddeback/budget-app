@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/bills_finders.dart';
 import '../support/bill_match_shape.dart';
 import '../support/card_bill_shape.dart';
 import '../support/debt_link_shape.dart';
@@ -223,7 +224,7 @@ final List<Scenario> scenarios = [
     await pumpPhone(tester, v, phone);
     await openBillsTab(tester);
     await scrollTo(tester, 'Electricity');
-    await tapVisible(tester, find.byTooltip('Actions for Electricity'));
+    await tapVisible(tester, more('Electricity').first);
     await tapText(tester, 'Edit');
     final label = find.text('How it shows on your statement');
     await tester.scrollUntilVisible(

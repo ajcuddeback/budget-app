@@ -44,6 +44,11 @@ enum _Busy { preview, commit, undo }
 
 class _ImportScreenState extends ConsumerState<ImportScreen> {
   String? _accountId;
+
+  /// The `account` the screen was opened for (`/more/import?account=…`, the Accounts tab's *Import a
+  /// statement*), as the web's `?accountId=`. Applied once per new value; an id that is not an open
+  /// account chooses nothing.
+  String? _wanted;
   ChosenFile? _file;
   String? _fileProblem;
 
@@ -82,6 +87,18 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
   int? _undone;
 
   bool get _online => ref.read(reachabilityProvider).canWrite;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Not under the router (a test pumping the screen alone): nothing was asked for.
+    if (GoRouter.maybeOf(context) == null) return;
+    final wanted = GoRouterState.of(context).uri.queryParameters['account'];
+    if (wanted == null || wanted.isEmpty || wanted == _wanted) return;
+    _wanted = wanted;
+    _accountId = wanted;
+    _resetPreview();
+  }
 
   Account? _selected(List<Account> open) {
     for (final account in open) {
@@ -483,6 +500,8 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
       title: l.import_stepFile,
       children: [
         DropdownButtonFormField<String>(
+          // A new account asked for in the address starts the field over on it.
+          key: ValueKey(_wanted),
           initialValue: selected?.id,
           isExpanded: true,
           decoration: InputDecoration(labelText: l.import_account),

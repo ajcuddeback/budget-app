@@ -1,5 +1,5 @@
 import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BankService } from '../../bank/data/bank.service';
 import { BankLeg, BankRowCandidate } from '../../bank/data/bank.models';
@@ -25,7 +25,7 @@ import { DebtsService } from '../../debt/data/debts.service';
 import { DebtPlanService } from '../../debt/data/debt-plan.service';
 import { PlannedExtrasService } from '../../debt/data/planned-extras.service';
 import { extra } from '../../../testing/planned-extras';
-import { currentPeriod, shiftPeriod } from '../../../core/period';
+import { currentDate, currentPeriod, shiftDate, shiftPeriod } from '../../../core/period';
 import { CheckInService } from '../../check-in/data/check-in.service';
 import { CategoriesService } from '../../categories/data/categories.service';
 import {
@@ -320,7 +320,7 @@ describe('BillsPage', () => {
       accounts?: readonly Account[];
       /** What `GET /api/bills/{id}/terms` answers; `null` is a server a release behind (404). */
       terms?: readonly BillTermsRow[] | null;
-      /** Open the folded Paid line, for tests about a bill whose rows are all settled. */
+      /** Open Paid's Show all, for tests about paid rows past the latest three. */
       paidOpen?: boolean;
       /** Over by and tips; none by default. `'fails'` is a server that cannot answer. */
       advice?: MoneyAdvice | 'fails';
@@ -328,6 +328,10 @@ describe('BillsPage', () => {
       bankRows?: readonly BankRowCandidate[];
       /** "Looks like a bill"; none by default. `'fails'` is a server a release behind (404). */
       suggestions?: readonly BillSuggestion[] | 'fails';
+      /** The bills response's own figures, over the defaults. */
+      billTotals?: Partial<Pick<BillsPage, 'total' | 'outstanding' | 'overdue'>>;
+      /** The month's reads that answer 500, each failing its own section. */
+      fails?: readonly ('bills' | 'income' | 'summary')[];
     } = {},
   ): Promise<ComponentFixture<BillsPageComponent>> {
     // The account last paid from is remembered per browser; one test's choice is not the next's.
@@ -349,7 +353,12 @@ describe('BillsPage', () => {
       fn.mockReset();
     }
 
-    bills.list.mockReturnValue(of(billsPage(options.bills ?? [RENT])));
+    const fails = (read: 'bills' | 'income' | 'summary') => options.fails?.includes(read) ?? false;
+    bills.list.mockReturnValue(
+      fails('bills')
+        ? throwError(() => apiError(500))
+        : of({ ...billsPage(options.bills ?? [RENT]), ...options.billTotals }),
+    );
     bills.termsHistory.mockReturnValue(
       options.terms === null
         ? throwError(() => apiError(404, 'not-found'))
@@ -360,8 +369,14 @@ describe('BillsPage', () => {
         ? throwError(() => apiError(404, 'not-found'))
         : of(suggestionsPage(options.suggestions ?? [])),
     );
-    income.list.mockReturnValue(of(incomeList(options.income ?? [SALARY])));
-    summaries.get.mockReturnValue(of(options.summary ?? SHORT));
+    income.list.mockReturnValue(
+      fails('income')
+        ? throwError(() => apiError(500))
+        : of(incomeList(options.income ?? [SALARY])),
+    );
+    summaries.get.mockReturnValue(
+      fails('summary') ? throwError(() => apiError(500)) : of(options.summary ?? SHORT),
+    );
     adviceService.get.mockReset();
     adviceService.dismiss.mockReset();
     adviceService.get.mockReturnValue(
@@ -427,7 +442,7 @@ describe('BillsPage', () => {
     const fixture = TestBed.createComponent(BillsPageComponent);
     await settle(fixture);
     if (options.paidOpen) {
-      buttonNamedOrNull(root(fixture), /^\s*Paid \(/)?.click();
+      buttonNamedOrNull(root(fixture), /^\s*Show all/)?.click();
       await settle(fixture);
     }
     return fixture;
@@ -437,6 +452,16 @@ describe('BillsPage', () => {
     fixture.nativeElement;
   const text = (fixture: ComponentFixture<BillsPageComponent>): string =>
     (fixture.nativeElement as HTMLElement).textContent ?? '';
+
+  /** The month switcher's step, found by its accessible name (an icon button, named by aria-label). */
+  function monthStep(host: HTMLElement, name: 'Previous month' | 'Next month'): HTMLButtonElement {
+    const nav = host.querySelector('nav[aria-label="Choose a month"]');
+    const step = nav?.querySelector<HTMLButtonElement>(`button[aria-label="${name}"]`);
+    if (!step) {
+      throw new Error(`no ${name} button in the month switcher`);
+    }
+    return step;
+  }
 
   function buttonNamedOrNull(host: HTMLElement, name: RegExp): HTMLButtonElement | null {
     return (
@@ -1525,7 +1550,7 @@ describe('BillsPage', () => {
       planLinks.billTransactions.mockReturnValue(recorded);
 
       const taps = Array.from(root(fixture).querySelectorAll('button')).filter((button) =>
-        /^\s*Mark paid\s*$/.test(button.textContent ?? ''),
+        /^\s*Mark paid\b/.test(button.textContent ?? ''),
       );
       taps[0].click();
       await settle(fixture);
@@ -1536,7 +1561,8 @@ describe('BillsPage', () => {
       recorded.next(answer());
       recorded.complete();
       await settle(fixture);
-      expect(root(fixture).querySelector('dialog')?.textContent).toContain('Mark Rent paid');
+      // Still to pay is by date across bills, so the first tap was Cleaner's 7 August.
+      expect(root(fixture).querySelector('dialog')?.textContent).toContain('Mark Cleaner paid');
     });
   });
 
@@ -1857,43 +1883,385 @@ describe('BillsPage', () => {
     // The figure stays — it is worth seeing — but nothing about the row implied it had stopped
     // counting towards the month, and a line through it alone is invisible to a screen reader.
     expect(row.textContent).toContain('not counted this month');
-    expect(row.querySelector('.pair-amount.is-discounted')).not.toBeNull();
+    expect(row.querySelector('.row-amount.is-discounted')).not.toBeNull();
   });
 
-  it('folds bills with nothing left to do into one line, and opens and closes it', async () => {
-    const settled = (id: string, name: string, status: 'PAID' | 'SKIPPED', actual: string | null) =>
-      ({
-        ...RENT,
-        id,
-        name,
-        occurrences: [due({ billId: id, status, actualAmount: actual })],
-      }) satisfies Bill;
-    const fixture = await render({
-      bills: [
-        settled('p1', 'Water', 'PAID', '30.5000'),
-        VET,
-        settled('p2', 'Gym', 'SKIPPED', null),
-        RENT,
-        settled('p3', 'Phone', 'PAID', '10.0000'),
-      ],
+  // ------------------------------------------------------------ the redesigned month (#180, A)
+
+  describe('the month as tiles and rows (Redesign A)', () => {
+    const tiles = (fixture: ComponentFixture<BillsPageComponent>): string[] =>
+      Array.from(root(fixture).querySelectorAll<HTMLElement>('.tile')).map((tile) =>
+        (tile.textContent ?? '').replace(/\s+/g, ' ').trim(),
+      );
+    const section = (fixture: ComponentFixture<BillsPageComponent>, heading: string) =>
+      root(fixture).querySelector<HTMLElement>(`section[aria-labelledby="${heading}"]`);
+    /** The names in a section's first list, in the order drawn. */
+    const titles = (host: HTMLElement | null): string[] =>
+      Array.from(host?.querySelector('ul')?.querySelectorAll<HTMLElement>(':scope > li') ?? []).map(
+        (row) => row.querySelector('.row-title')?.textContent?.trim() ?? '',
+      );
+    const paidList = (fixture: ComponentFixture<BillsPageComponent>): string[] =>
+      Array.from(root(fixture).querySelectorAll<HTMLElement>('#paid-rows > li .row-title')).map(
+        (title) => title.textContent?.trim() ?? '',
+      );
+    const bill = (id: string, name: string, occurrences: BillOccurrence[]): Bill => ({
+      ...RENT,
+      id,
+      name,
+      occurrences: occurrences.map((one) => ({ ...one, billId: id })),
     });
-    const listed = () =>
-      Array.from(root(fixture).querySelectorAll('.bill .row-title')).map((t) => t.textContent);
+    const paid = (paidDate: string, overrides: Partial<BillOccurrence> = {}) =>
+      due({ status: 'PAID', actualAmount: '30.0000', paidDate, recorded: true, ...overrides });
 
-    // Unpaid first, then the bill with nothing due; the settled three are out of the list.
-    expect(listed()).toEqual(['Rent', 'Vet']);
-    const fold = buttonNamedOrNull(root(fixture), /^\s*Paid \(3\)/);
-    expect(fold?.textContent?.trim()).toBe('Paid (3) · £40.50');
-    expect(fold?.getAttribute('aria-expanded')).toBe('false');
+    it('shows the three server figures and nothing summed here', async () => {
+      // The rows add up to £1,200 of rent; the tiles say what the server said, not that.
+      const fixture = await render({
+        billTotals: { total: '999.0000', outstanding: '321.0000', overdue: '0.0000' },
+      });
 
-    fold?.click();
-    await settle(fixture);
-    expect(listed()).toEqual(['Rent', 'Vet', 'Water', 'Gym', 'Phone']);
-    expect(fold?.getAttribute('aria-expanded')).toBe('true');
+      const [comingIn, billsTile, stillToPay] = tiles(fixture);
+      expect(comingIn).toContain('Coming in');
+      expect(comingIn).toContain('£2,200.00');
+      expect(billsTile).toContain('Bills this month');
+      expect(billsTile).toContain('£999.00');
+      expect(stillToPay).toContain('Still to pay');
+      expect(stillToPay).toContain('£321.00');
+      // Left out at zero.
+      expect(stillToPay).not.toContain('overdue');
+    });
 
-    fold?.click();
-    await settle(fixture);
-    expect(listed()).toEqual(['Rent', 'Vet']);
+    it('says what is overdue under Still to pay, in words and not colour alone', async () => {
+      const fixture = await render({ billTotals: { overdue: '186.0000' } });
+
+      const overdue = root(fixture).querySelector<HTMLElement>('.tile-overdue');
+      expect(overdue?.textContent).toContain('£186.00 overdue');
+      expect(overdue?.textContent).toContain('⚠');
+    });
+
+    it('counts paychecks received and occurrences paid, leaving skipped out of both', async () => {
+      const fixture = await render({
+        bills: [
+          bill('b2', 'Cleaner', [
+            paid('2026-08-07', { dueDate: '2026-08-07' }),
+            paid('2026-08-14', { dueDate: '2026-08-14' }),
+            due({ dueDate: '2026-08-21' }),
+            due({ dueDate: '2026-08-28', status: 'SKIPPED', recorded: true }),
+          ]),
+        ],
+        income: [
+          {
+            ...SALARY,
+            paychecks: [
+              paycheck('2026-08-05', { received: true, receivedAmount: '1100.0000' }),
+              paycheck('2026-08-19'),
+            ],
+          },
+        ],
+      });
+
+      const [comingIn, billsTile] = tiles(fixture);
+      expect(comingIn).toContain('1 of 2 paychecks received');
+      expect(billsTile).toContain('2 of 3 paid');
+    });
+
+    it('says one paycheck in the singular', async () => {
+      const fixture = await render({
+        income: [{ ...SALARY, dates: ['2026-08-05'], paychecks: [paycheck('2026-08-05')] }],
+      });
+
+      expect(tiles(fixture)[0]).toContain('0 of 1 paycheck received');
+    });
+
+    it('lists what is still to pay across bills, overdue first, then by date', async () => {
+      const today = currentDate();
+      const fixture = await render({
+        bills: [
+          bill('b1', 'Later', [due({ dueDate: shiftDate(today, 20) })]),
+          bill('b2', 'Late', [due({ dueDate: shiftDate(today, -3), overdue: true })]),
+          bill('b3', 'Latest', [due({ dueDate: shiftDate(today, -10), overdue: true })]),
+          bill('b4', 'Soon', [due({ dueDate: shiftDate(today, 5) })]),
+        ],
+      });
+
+      const stillToPay = section(fixture, 'due-heading');
+      expect(stillToPay?.querySelector('h2')?.textContent).toContain('Still to pay');
+      expect(stillToPay?.textContent).toContain('4 bills');
+      expect(titles(stillToPay)).toEqual(['Latest', 'Late', 'Soon', 'Later']);
+      const rows = occurrenceRows(fixture);
+      // One fact on the row: how late, from the date.
+      expect(rows[0].textContent).toContain('10 days late');
+      expect(rows[0].textContent).toContain('Overdue');
+      expect(rows[1].textContent).toContain('3 days late');
+      expect(rows[2].textContent).not.toContain('Overdue');
+    });
+
+    it('says how often and when, or which debt a bill pays and from where', async () => {
+      const tomorrow = shiftDate(currentDate(), 1);
+      const fixture = await render({
+        bills: [
+          { ...CLEANER, occurrences: [due({ billId: 'b2', dueDate: tomorrow })] },
+          {
+            ...RENT,
+            id: 'b5',
+            name: 'Car payment',
+            debtId: 'd1',
+            debtName: 'Car loan',
+            ...REMEMBERED,
+            occurrences: [due({ billId: 'b5', dueDate: shiftDate(tomorrow, 1) })],
+          },
+        ],
+      });
+
+      const rows = occurrenceRows(fixture);
+      expect(rows[0].querySelector('.row-sub')?.textContent).toContain('Every Friday · tomorrow');
+      expect(rows[1].querySelector('.row-sub')?.textContent).toContain(
+        'Pays the Car loan · from Current',
+      );
+    });
+
+    it('marks a row paid through the same request as before, from its own row', async () => {
+      const fixture = await render({
+        bills: [
+          { ...RENT, ...REMEMBERED },
+          {
+            ...CLEANER,
+            ...REMEMBERED,
+            occurrences: [due({ billId: 'b2', dueDate: '2026-08-07' })],
+          },
+        ],
+        accounts: [CURRENT],
+      });
+      bills.record.mockReturnValue(of(due({ status: 'PAID' })));
+
+      // Cleaner falls first, so it is the first row; its Mark paid is its own.
+      const rows = occurrenceRows(fixture);
+      expect(rows[0].textContent).toContain('Cleaner');
+      buttonNamed(rows[1].querySelector<HTMLElement>('.occurrence-actions')!, /Mark paid/).click();
+      await settle(fixture);
+
+      expect(bills.record).toHaveBeenCalledWith('b1', '2026-08-15', {
+        status: 'PAID',
+        today: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+        paidFromAccountId: 'a1',
+        requireTransaction: true,
+      });
+    });
+
+    it('says a bank match came from the bank, and a hand record that it was recorded', async () => {
+      const fixture = await render({
+        bills: [
+          bill('b1', 'Water', [
+            paid('2026-08-03', {
+              statusSource: 'AUTO_MATCHED',
+              paidFromAccountName: 'Everyday Checking',
+            }),
+          ]),
+          bill('b2', 'Phone', [paid('2026-08-07')]),
+        ],
+      });
+
+      const rows = occurrenceRows(fixture);
+      expect(rows[0].textContent).toContain('You recorded this · 7 Aug');
+      expect(rows[1].textContent).toContain('Matched from your bank · 3 Aug · Everyday Checking');
+      // The check chip says Paid in words and with its check, never by colour alone.
+      const chip = rows[0].querySelector<HTMLElement>('app-chip[data-tone="positive"]');
+      expect(chip?.textContent?.trim()).toBe('Paid');
+      expect(chip?.querySelector('app-icon')).not.toBeNull();
+    });
+
+    it('shows the latest three paid, and the rest after Show all', async () => {
+      const fixture = await render({
+        bills: [
+          bill('p1', 'Water', [paid('2026-08-01')]),
+          bill('p2', 'Gym', [paid('2026-08-09')]),
+          bill('p3', 'Phone', [paid('2026-08-04')]),
+          bill('p4', 'Power', [paid('2026-08-12')]),
+          bill('p5', 'Broadband', [paid('2026-08-02')]),
+        ],
+      });
+
+      expect(paidList(fixture)).toEqual(['Power', 'Gym', 'Phone']);
+      const toggle = buttonNamed(root(fixture), /Show all 5/);
+      expect(toggle.getAttribute('aria-expanded')).toBe('false');
+
+      toggle.click();
+      await settle(fixture);
+      expect(paidList(fixture)).toEqual(['Power', 'Gym', 'Phone', 'Broadband', 'Water']);
+      expect(toggle.getAttribute('aria-expanded')).toBe('true');
+
+      buttonNamed(root(fixture), /Show fewer/).click();
+      await settle(fixture);
+      expect(paidList(fixture)).toHaveLength(3);
+    });
+
+    it('offers no Show all for three paid or fewer', async () => {
+      const fixture = await render({ bills: [bill('p1', 'Water', [paid('2026-08-01')])] });
+
+      expect(paidList(fixture)).toEqual(['Water']);
+      expect(buttonNamedOrNull(root(fixture), /Show all/)).toBeNull();
+    });
+
+    it('lists the bills not due this month with their schedule, or no set date', async () => {
+      const yearly: Bill = {
+        ...RENT,
+        id: 'b6',
+        name: 'Car tax',
+        schedule: { ...MONTHLY, kind: 'YEARLY', month: 4, dayOfMonth: 30 },
+        occurrences: [],
+      };
+      const fixture = await render({ bills: [RENT, yearly, VET] });
+
+      const notDue = section(fixture, 'not-due-heading');
+      expect(notDue?.querySelector('h2')?.textContent).toContain('Not due this month');
+      expect(titles(notDue)).toEqual(['Car tax', 'Vet']);
+      expect(notDue?.textContent).toContain('Every year on 30 April');
+      expect(notDue?.textContent).toContain('No set date. Record it when it happens.');
+      expect(buttonNamedOrNull(notDue!, /Record a payment/)).not.toBeNull();
+      // Neither is a row to pay.
+      expect(titles(section(fixture, 'due-heading'))).toEqual(['Rent']);
+    });
+
+    it('lists a skipped occurrence under Not due, chipped Skipped, and not under Paid', async () => {
+      const fixture = await render({
+        bills: [bill('b1', 'Gym', [due({ status: 'SKIPPED', recorded: true })])],
+      });
+
+      const notDue = section(fixture, 'not-due-heading');
+      expect(titles(notDue)).toEqual(['Gym']);
+      expect(notDue?.querySelector('app-chip')?.textContent?.trim()).toBe('Skipped');
+      expect(paidList(fixture)).toEqual([]);
+    });
+
+    it('lists each paycheck under Coming in, received or expected', async () => {
+      const fixture = await render({
+        income: [
+          {
+            ...SALARY,
+            accountId: 'a1',
+            accountName: 'SoFi',
+            paychecks: [
+              paycheck('2026-08-05', { received: true, receivedAmount: '1062.4000' }),
+              paycheck('2026-08-19'),
+            ],
+          },
+        ],
+      });
+
+      const comingIn = section(fixture, 'income-heading');
+      expect(comingIn?.querySelector('h2')?.textContent).toContain('Coming in');
+      const rows = Array.from(root(fixture).querySelectorAll<HTMLElement>('.paycheck'));
+      expect(rows[0].textContent).toContain('Received 5 Aug');
+      expect(rows[0].textContent).toContain('£1,062.40');
+      expect(buttonNamedOrNull(rows[0], /^\s*Received/)).toBeNull();
+      expect(rows[1].textContent).toContain('Expected 19 Aug · SoFi');
+      expect(rows[1].textContent).toContain('£1,100.00');
+      expect(buttonNamedOrNull(rows[1], /^\s*Received/)).not.toBeNull();
+    });
+
+    it('says the month is empty, with a way to add a bill and a paycheck', async () => {
+      const fixture = await render({ bills: [], income: [] });
+
+      expect(text(fixture)).toMatch(/Nothing planned for \w+ \d{4} yet\./);
+      expect(buttonNamedOrNull(root(fixture), /Add a bill/)).not.toBeNull();
+      buttonNamed(root(fixture), /Add a paycheck/).click();
+      await settle(fixture);
+      expect(root(fixture).querySelector('dialog')?.textContent).toContain('Add an income source');
+    });
+
+    it('gives a viewer the empty month with nothing to add', async () => {
+      const fixture = await render({ role: 'VIEWER', bills: [], income: [] });
+
+      expect(text(fixture)).toContain('Nothing planned for');
+      expect(buttonNamedOrNull(root(fixture), /Add a/)).toBeNull();
+    });
+
+    it('says a failed read in its own section and keeps the rest', async () => {
+      const noBills = await render({ fails: ['bills'] });
+      const left = root(noBills).querySelector<HTMLElement>(
+        'section[aria-labelledby="bills-heading"]',
+      );
+      expect(left?.querySelector('[role="alert"]')).not.toBeNull();
+      expect(section(noBills, 'due-heading')).toBeNull();
+      // Coming in and What's left still read.
+      expect(noBills.nativeElement.querySelectorAll('.paycheck')).toHaveLength(2);
+      expect(text(noBills)).toContain('-£180.00');
+
+      const noIncome = await render({ fails: ['income'] });
+      expect(section(noIncome, 'income-heading')?.querySelector('[role="alert"]')).not.toBeNull();
+      expect(occurrenceRows(noIncome)).toHaveLength(1);
+
+      const noSummary = await render({ fails: ['summary'] });
+      expect(section(noSummary, 'plan-heading')?.querySelector('[role="alert"]')).not.toBeNull();
+      expect(occurrenceRows(noSummary)).toHaveLength(1);
+      expect(noSummary.nativeElement.querySelectorAll('.paycheck')).toHaveLength(2);
+    });
+
+    it('reads a failed section again on Try again', async () => {
+      const fixture = await render({ fails: ['bills'] });
+      bills.list.mockReturnValue(of(billsPage([RENT])));
+
+      const left = root(fixture).querySelector<HTMLElement>(
+        'section[aria-labelledby="bills-heading"]',
+      )!;
+      buttonNamed(left, /Try again/).click();
+      await settle(fixture);
+
+      expect(occurrenceRows(fixture)).toHaveLength(1);
+    });
+
+    it('shows three charges that look like bills and links to Needs you for the rest', async () => {
+      const charge = (payeeId: string, payeeName: string): BillSuggestion => ({
+        ...NETFLIX,
+        payeeId,
+        payeeName,
+      });
+      const fixture = await render({
+        suggestions: [
+          charge('p1', 'NETFLIX.COM'),
+          charge('p2', 'SPOTIFY'),
+          charge('p3', 'GYM'),
+          charge('p4', 'CLOUD'),
+        ],
+      });
+
+      const looks = section(fixture, 'suggest-heading');
+      // Each is the shared inbox card, named by its payee.
+      const cards = looks?.querySelectorAll<HTMLLIElement>('ul > li[app-inbox-item]');
+      expect(cards).toHaveLength(3);
+      expect(cards?.[0].getAttribute('aria-labelledby')).toBeTruthy();
+      expect(cards?.[0].textContent).toContain('NETFLIX.COM');
+      expect(looks?.textContent).not.toContain('CLOUD');
+      const seeAll = looks?.querySelector<HTMLAnchorElement>('a');
+      expect(seeAll?.getAttribute('href')).toBe('/bank-connections/questions');
+      expect(seeAll?.textContent).toContain('See all in Needs you');
+    });
+
+    it('keeps every correction one More away from the row', async () => {
+      const fixture = await render({
+        bills: [{ ...RENT, occurrences: [due({ recorded: true, version: 0 })] }],
+      });
+
+      const row = occurrenceRows(fixture)[0];
+      const more = row.querySelector<HTMLDetailsElement>('details.row-more')!;
+      expect(more.querySelector('summary')?.textContent).toContain('More for Rent');
+      for (const control of [
+        /Paid a different amount/,
+        /Paid from another account/,
+        /Use a transaction already recorded/,
+        /Skip/,
+        /Forget/,
+        /^\s*Edit\s*$/,
+        /Retire/,
+        /Delete/,
+      ]) {
+        expect(buttonNamedOrNull(more, control)).not.toBeNull();
+      }
+      // Only Mark paid is in the open.
+      const open = Array.from(row.querySelectorAll('button')).filter(
+        (button) => !more.contains(button),
+      );
+      expect(open.map((button) => button.textContent?.trim())).toEqual(['Mark paid Rent']);
+    });
   });
 
   it('keeps the one-tap action in the open for an occurrence that is actually due', async () => {
@@ -2066,7 +2434,7 @@ describe('BillsPage', () => {
     const fixture = await render();
     income.create.mockReturnValue(of(SALARY));
 
-    buttonNamed(root(fixture), /Add an income source/).click();
+    buttonNamed(root(fixture), /Add a paycheck/).click();
     await settle(fixture);
 
     const fill = (selector: string, value: string) => {
@@ -2094,7 +2462,7 @@ describe('BillsPage', () => {
     const fixture = await render();
     income.create.mockReturnValue(of(SALARY));
 
-    buttonNamed(root(fixture), /Add an income source/).click();
+    buttonNamed(root(fixture), /Add a paycheck/).click();
     await settle(fixture);
     const fill = (selector: string, value: string) => {
       const field = root(fixture).querySelector<HTMLInputElement | HTMLSelectElement>(selector)!;
@@ -2129,7 +2497,11 @@ describe('BillsPage', () => {
     const fixture = await render();
     income.update.mockReturnValue(of(SALARY));
 
-    buttonNamed(root(fixture), /^\s*Edit\s*$/).click();
+    // The source's Edit sits in its row's More, in Coming in.
+    const comingIn = root(fixture).querySelector<HTMLElement>(
+      '[aria-labelledby="income-heading"]',
+    )!;
+    buttonNamed(comingIn, /^\s*Edit\s*$/).click();
     await settle(fixture);
     expect(text(fixture)).not.toContain('From when?');
     const amount = root(fixture).querySelector<HTMLInputElement>('#income-amount')!;
@@ -2247,7 +2619,7 @@ describe('BillsPage', () => {
     const fixture = await render();
     const asked = bills.list.mock.lastCall?.[0] as string;
 
-    buttonNamed(root(fixture), /Previous month/).click();
+    monthStep(root(fixture), 'Previous month').click();
     await settle(fixture);
 
     const now = bills.list.mock.lastCall?.[0] as string;
@@ -2276,9 +2648,16 @@ describe('BillsPage', () => {
     expect(buttonNamedOrNull(root(fixture), /Skip/)).toBeNull();
     expect(buttonNamedOrNull(root(fixture), /Forget/)).toBeNull();
     expect(buttonNamedOrNull(root(fixture), /Add a bill/)).toBeNull();
-    expect(buttonNamedOrNull(root(fixture), /Add an income source/)).toBeNull();
+    expect(buttonNamedOrNull(root(fixture), /Add a paycheck/)).toBeNull();
     expect(buttonNamedOrNull(root(fixture), /Edit/)).toBeNull();
     expect(buttonNamedOrNull(root(fixture), /Delete/)).toBeNull();
+    expect(buttonNamedOrNull(root(fixture), /Retire/)).toBeNull();
+    expect(
+      buttonNamedOrNull(root(fixture), /Record a payment|Paid from another|Use a transaction/),
+    ).toBeNull();
+    // The facts and the amount history stay, read-only, behind each row's More.
+    expect(root(fixture).querySelectorAll('details.row-more').length).toBeGreaterThan(0);
+    expect(buttonNamedOrNull(root(fixture), /Amount history/)).not.toBeNull();
   });
 
   // ------------------------------------------------------------------------- 4. envelopes
@@ -2563,7 +2942,7 @@ describe('BillsPage', () => {
       expect(addButton(viewer)).toBeNull();
 
       const fixture = await render({ summary: withBreakdown([]) });
-      buttonNamedOrNull(root(fixture), /Previous month/)!.click();
+      monthStep(root(fixture), 'Previous month').click();
       await settle(fixture);
       expect(addButton(fixture)).toBeNull();
     });
@@ -2707,7 +3086,7 @@ describe('BillsPage', () => {
         summaries.get.mockReturnValue(
           of({ ...withBreakdown([breakdownRow()]), period: shiftPeriod(currentPeriod(), -1) }),
         );
-        buttonNamedOrNull(root(fixture), /Previous month/)!.click();
+        monthStep(root(fixture), 'Previous month').click();
         await settle(fixture);
         await open(fixture);
 
@@ -2988,9 +3367,106 @@ describe('BillsPage', () => {
     });
   });
 
+  describe('Needs you’s bill question under Still to pay (kind 1)', () => {
+    const ask = (billId: string, dueDate: string | null) => ({
+      id: 'q1',
+      reason: 'OUT_OF_RANGE',
+      transactionId: 't1',
+      date: '2026-08-14',
+      amount: '-1250.0000',
+      payeeName: 'LANDLORD LTD',
+      accountName: 'Current',
+      choices: [
+        {
+          billId,
+          billName: 'Rent',
+          dueDate,
+          low: '1200.0000',
+          high: '1200.0000',
+          amountVaries: false,
+        },
+      ],
+    });
+    const inbox = (asks: object[]) => ({
+      marked: [],
+      asks,
+      asksTotal: asks.length,
+      currency: 'GBP',
+    });
+    const http = () => TestBed.inject(HttpTestingController);
+    const asked = (fixture: ComponentFixture<BillsPageComponent>): HTMLElement | null =>
+      root(fixture).querySelector('[data-testid="bill-asks"]');
+
+    it('asks about a bill still to pay under the list, and marks it paid with the bank’s charge', async () => {
+      const fixture = await render({ bills: [RENT] });
+      http()
+        .expectOne('/api/bill-matches')
+        .flush(inbox([ask('b1', '2026-08-15')]));
+      await settle(fixture);
+
+      const card = asked(fixture);
+      expect(card?.textContent).toContain('Rent');
+      expect(card?.textContent).toContain('£1,250.00');
+      buttonNamed(card!, /^\s*Mark paid/).click();
+      await settle(fixture);
+
+      const write = http().expectOne('/api/bill-matches/q1/mark-paid');
+      expect(write.request.method).toBe('POST');
+      expect(write.request.body).toEqual(
+        expect.objectContaining({ billId: 'b1', dueDate: '2026-08-15' }),
+      );
+      write.flush(null);
+      await settle(fixture);
+      http().expectOne('/api/bill-matches').flush(inbox([]));
+      await settle(fixture);
+      // The month is read again, so a paid Rent leaves Still to pay.
+      expect(bills.list).toHaveBeenCalledTimes(2);
+      expect(asked(fixture)).toBeNull();
+    });
+
+    it('leaves a question about any other bill to Needs you', async () => {
+      const fixture = await render({ bills: [RENT] });
+      http()
+        .expectOne('/api/bill-matches')
+        .flush(inbox([ask('b9', '2026-08-15'), ask('b1', null)]));
+      await settle(fixture);
+
+      expect(asked(fixture)).toBeNull();
+    });
+
+    it('shows a viewer the question and no answer', async () => {
+      const fixture = await render({ bills: [RENT], role: 'VIEWER' });
+      http()
+        .expectOne('/api/bill-matches')
+        .flush(inbox([ask('b1', '2026-08-15')]));
+      await settle(fixture);
+
+      expect(asked(fixture)?.textContent).toContain('Rent');
+      expect(asked(fixture)?.querySelector('button')).toBeNull();
+    });
+
+    it('reads the page as before when the questions cannot be read', async () => {
+      const fixture = await render({ bills: [RENT] });
+      http().expectOne('/api/bill-matches').flush(null, { status: 404, statusText: 'Not Found' });
+      await settle(fixture);
+
+      expect(asked(fixture)).toBeNull();
+      expect(text(fixture)).toContain('Rent');
+    });
+  });
+
   describe('Looks like a bill (#98)', () => {
     const card = (fixture: ComponentFixture<BillsPageComponent>): HTMLElement | null =>
       root(fixture).querySelector('section[aria-labelledby="suggest-heading"]');
+
+    it('says adding it plans money and moves none, tied to the primary answer', async () => {
+      const fixture = await render({ suggestions: [NETFLIX] });
+
+      const note = card(fixture)?.querySelector('.inbox-note');
+      expect(note?.textContent?.trim()).toBe('Adding it plans £15.49 monthly. No money moves.');
+      const primary = buttonNamed(card(fixture)!, /Add it/);
+      expect(primary.getAttribute('aria-describedby')).toContain(note!.id);
+    });
 
     it('offers a steady charge with its amount, cadence, next date and where it was seen', async () => {
       const fixture = await render({ suggestions: [NETFLIX] });
@@ -3126,6 +3602,25 @@ describe('BillsPage', () => {
 
       expect(bills.linkSuggestion).toHaveBeenCalledWith('p1', 'a1', 'b1');
       expect(text(fixture)).toContain('Linked. Its charges now count toward that bill.');
+    });
+
+    it('answers as the inbox card does: two answers, then Not a bill as a text button', async () => {
+      const fixture = await render({ suggestions: [NETFLIX], bills: [RENT] });
+      const item = card(fixture)!.querySelector<HTMLElement>('li[app-inbox-item]')!;
+
+      const answers = Array.from(item.querySelectorAll('.cluster button')).map((b) =>
+        b.textContent?.trim(),
+      );
+      expect(answers).toEqual(['Add it', 'Already have it']);
+      expect(buttonNamed(item, /Add it/).classList).toContain('btn-primary');
+      expect(buttonNamed(item, /Not a bill/).classList).toContain('btn-ghost');
+    });
+
+    it('offers no Already have it while there is no bill to have', async () => {
+      const fixture = await render({ suggestions: [NETFLIX], bills: [] });
+
+      expect(buttonNamedOrNull(card(fixture)!, /Add it/)).not.toBeNull();
+      expect(buttonNamedOrNull(card(fixture)!, /Already have it/)).toBeNull();
     });
 
     it('shows a viewer the suggestion and no way to answer it', async () => {
