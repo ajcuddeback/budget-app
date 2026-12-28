@@ -41,3 +41,13 @@ b180bec2e89b4e7dd1985b608edeaa6383e50c46:tools/gitleaks-check.sh:generic-api-key
 # "key unavailable" test, base64 of "zyxwvutsrqponmlkjihgfedcba987654" (the alphabet backwards and
 # 9 to 4). This commit only; the test now builds its wrong key at run time.
 c2cf5e0bbc14170e3dfb3765d94563ae9f15c572:backend/src/test/java/com/budgetowl/bank/service/BankCheckIT.java:generic-api-key:230
+#
+# 0.8.2, Admin -> Logs (#185): LogRedactorTest feeds the redactor made-up secrets and asserts they
+# come out redacted, or that row ids survive. Each was read before it was listed:
+# line 60, a made-up JWT whose payload is {"sub":"1234567890"}, signed with no real key;
+# line 303, made-up "bo_mt_3f9a8b7c…" and "bo_0123456789abcdef" tokens;
+# lines 227 and 229, the audit line's tokenId, a well-known example UUID (3f2504e0-4f89-11d3-…), not a secret.
+e0e98cf9dacc6e167aed8293da39828642034371:backend/src/test/java/com/budgetowl/logs/domain/LogRedactorTest.java:jwt:60
+7575eda61faeb144a2209aece658637195f33b7a:backend/src/test/java/com/budgetowl/logs/domain/LogRedactorTest.java:generic-api-key:303
+cf9240b88fac7e02972a4626978319efcf9203aa:backend/src/test/java/com/budgetowl/logs/domain/LogRedactorTest.java:generic-api-key:227
+cf9240b88fac7e02972a4626978319efcf9203aa:backend/src/test/java/com/budgetowl/logs/domain/LogRedactorTest.java:generic-api-key:229

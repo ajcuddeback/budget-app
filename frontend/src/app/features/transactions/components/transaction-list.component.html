@@ -68,7 +68,16 @@
               />
               <span class="tl-main">
                 <!-- Isolated: an imported payee can carry right-to-left overrides. -->
-                <bdi class="tl-title" dir="auto">{{ title(row) }}</bdi>
+                <span class="tl-head">
+                  <bdi class="tl-title" dir="auto">{{ title(row) }}</bdi>
+                  @if (row.newFromBank) {
+                    <!-- Rule 33d: new from the bank since this person last looked; the row's own
+                         name says so in words. -->
+                    <span class="tl-new" data-testid="new-from-bank" aria-hidden="true">{{
+                      'transactions.newFromBank.chip' | t
+                    }}</span>
+                  }
+                </span>
                 @if (chip) {
                   <app-chip class="tl-chip" [tone]="chip.tone" [icon]="chip.icon">{{
                     chipText(chip)

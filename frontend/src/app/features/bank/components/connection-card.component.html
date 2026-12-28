@@ -118,14 +118,20 @@
         @for (link of connection().links; track link.id) {
           <li class="row">
             <app-avatar [name]="link.accountName" icon="bank" size="sm" />
-            <!--
-              0.8.2 (redesign-a.md, "0.8.2 additions" 1): the account's one calm status line,
-              app-bank-status, replaces this row-sub; the stale-bank notice is its expanded line.
-            -->
             <div class="row-main">
               <span class="row-title" dir="auto">{{ link.accountName }}</span>
               &ngsp;
-              <span class="row-sub">{{ 'bank.linked.transactions' | t }}</span>
+              @let status = linkStatus().get(link.id) ?? [];
+              @if (status.length > 0) {
+                <!-- Rule 33f, #184: the bank gone quiet, else its pending charges, never counted. -->
+                <span class="row-sub" data-testid="bank-link-status">
+                  @for (line of status; track line.key) {
+                    {{ line.key | t: line.params }}
+                  }
+                </span>
+              } @else {
+                <span class="row-sub">{{ 'bank.linked.transactions' | t }}</span>
+              }
               @if (link.unreadableRows > 0) {
                 <span class="row-sub">
                   {{
@@ -211,10 +217,6 @@
           </li>
         }
       </ul>
-      <!--
-        0.8.2 (redesign-a.md, "0.8.2 additions" 2): a muted "Pending at the bank" group goes here,
-        under the accounts and above Link more accounts, its rows plainly not counted.
-      -->
     }
 
     @if (configured() && isOwner() && !suspended()) {

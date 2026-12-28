@@ -13,6 +13,8 @@ import java.util.UUID;
  * @param search matched case-insensitively against the note and the payee's name
  * @param source only the rows the bank sent, or only the rest; null for both (0.9.0)
  * @param payeeId only this payee's rows, which the caller has checked is the household's (0.9.0)
+ * @param newFromBankOnly only the rows a bank sync wrote since the caller last looked (#184,
+ *     bank-connections.md rule 33d)
  */
 public record LedgerFilter(
         UUID accountId,
@@ -23,9 +25,10 @@ public record LedgerFilter(
         LocalDate to,
         String search,
         LedgerSource source,
-        UUID payeeId) {
+        UUID payeeId,
+        boolean newFromBankOnly) {
 
-    /** Before 0.9.0: no source or payee filter. */
+    /** Before 0.8.2 and 0.9.0: no source, payee or New filter. */
     public LedgerFilter(
             UUID accountId,
             UUID categoryId,
@@ -34,7 +37,7 @@ public record LedgerFilter(
             LocalDate from,
             LocalDate to,
             String search) {
-        this(accountId, categoryId, uncategorisedOnly, tagId, from, to, search, null, null);
+        this(accountId, categoryId, uncategorisedOnly, tagId, from, to, search, null, null, false);
     }
 
     /**

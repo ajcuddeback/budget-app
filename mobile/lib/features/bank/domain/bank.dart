@@ -268,6 +268,9 @@ final class BankLink {
     this.flag,
     this.bankBalance,
     this.balanceAsOf,
+    this.leftOutRows = 0,
+    this.pendingRows = 0,
+    this.quietSince,
   });
 
   factory BankLink.fromJson(JsonMap json) => BankLink(
@@ -283,6 +286,10 @@ final class BankLink {
     balanceAsOf: _instant(json, 'balanceAsOf'),
     unreadableRows: json.integer('unreadableRows'),
     openQuestions: json.integer('openQuestions'),
+    // #184; a server a release behind sends none.
+    leftOutRows: json.integerOr('leftOutRows', fallback: 0),
+    pendingRows: json.integerOr('pendingRows', fallback: 0),
+    quietSince: _instant(json, 'quietSince'),
   );
 
   final String id;
@@ -300,6 +307,15 @@ final class BankLink {
   final DateTime? balanceAsOf;
   final int unreadableRows;
   final int openQuestions;
+
+  /// Rows before [syncFrom] the last sync left out (rule 33e).
+  final int leftOutRows;
+
+  /// Charges pending at the bank (rule 18d).
+  final int pendingRows;
+
+  /// When the bank last sent something new, only while it has gone quiet (rule 33f).
+  final DateTime? quietSince;
 }
 
 /// One account at the bank, as Link accounts offers it.
@@ -804,6 +820,41 @@ final class GapGroup {
   int get more => count > entries.length ? count - entries.length : 0;
 }
 
+/// A charge pending at the bank, as *Why they differ* lists it (#184). No row to open: it is not
+/// in the ledger.
+final class PendingGapEntry {
+  const PendingGapEntry({required this.date, required this.amount, this.payeeName});
+
+  final CalendarDate date;
+  final Money amount;
+  final String? payeeName;
+}
+
+/// `bank-gap.pendingAtBank` (#184, rule 32b): in the bank's figure, not in ours.
+final class PendingGapGroup {
+  const PendingGapGroup({required this.count, required this.total, required this.entries});
+
+  factory PendingGapGroup.fromJson(JsonMap json, String currency) => PendingGapGroup(
+    count: json.integer('count'),
+    total: Money.fromWire(json.string('total'), currency),
+    entries: [
+      for (final entry in json.objects('entries'))
+        PendingGapEntry(
+          date: CalendarDate.parse(entry.string('date')),
+          amount: Money.fromWire(entry.string('amount'), currency),
+          payeeName: entry.stringOrNull('payeeName'),
+        ),
+    ],
+  );
+
+  final int count;
+  final Money total;
+  final List<PendingGapEntry> entries;
+
+  /// How many more there are than are listed.
+  int get more => count > entries.length ? count - entries.length : 0;
+}
+
 /// Why a linked account differs from the bank (rule 32b). Every figure is the server's.
 final class BankGap {
   const BankGap({
@@ -811,17 +862,29 @@ final class BankGap {
     required this.notAtBank,
     required this.later,
     required this.unexplained,
+    this.pendingAtBank,
+    this.unexplainedAfterPending,
   });
 
   factory BankGap.fromJson(JsonMap json) {
     final currency = json.string('currency');
+    final afterPending = json.stringOrNull('unexplainedAfterPending');
     return BankGap(
       asOfDate: CalendarDate.parse(json.string('asOfDate')),
       notAtBank: GapGroup.fromJson(json.object('notAtBank'), currency),
       later: GapGroup.fromJson(json.object('later'), currency),
       unexplained: Money.fromWire(json.string('unexplained'), currency),
+      // #184; a server a release behind sends neither.
+      pendingAtBank: switch (json.objectOrNull('pendingAtBank')) {
+        final JsonMap group => PendingGapGroup.fromJson(group, currency),
+        null => null,
+      },
+      unexplainedAfterPending: afterPending == null ? null : Money.fromWire(afterPending, currency),
     );
   }
+
+  /// What is left once both groups are counted; [unexplained] when the server sent no figure.
+  Money get afterPending => unexplainedAfterPending ?? unexplained;
 
   final CalendarDate asOfDate;
 
@@ -833,4 +896,40 @@ final class BankGap {
 
   /// What [notAtBank] does not account for; zero when it explains it all.
   final Money unexplained;
+
+  /// Charges pending at the bank (#184), or null from an older server.
+  final PendingGapGroup? pendingAtBank;
+
+  /// What is left once [notAtBank] and [pendingAtBank] are both counted.
+  final Money? unexplainedAfterPending;
+}
+
+/// One charge pending at the bank (`GET /api/bank-pending`, rule 18d). Never counted anywhere.
+final class PendingRow {
+  const PendingRow({required this.id, required this.date, required this.amount, this.payeeName});
+
+  factory PendingRow.fromJson(JsonMap json) => PendingRow(
+    id: json.string('id'),
+    date: CalendarDate.parse(json.string('date')),
+    amount: Money.fromWire(json.string('amount'), json.string('currency')),
+    payeeName: json.stringOrNull('payeeName'),
+  );
+
+  final String id;
+  final CalendarDate date;
+  final Money amount;
+  final String? payeeName;
+}
+
+/// `GET /api/bank-pending?accountId=`: newest first, at most 50; [count] covers all of them.
+final class PendingAtBank {
+  const PendingAtBank({required this.count, required this.entries});
+
+  factory PendingAtBank.fromJson(JsonMap json) => PendingAtBank(
+    count: json.integer('count'),
+    entries: [for (final entry in json.objects('entries')) PendingRow.fromJson(entry)],
+  );
+
+  final int count;
+  final List<PendingRow> entries;
 }

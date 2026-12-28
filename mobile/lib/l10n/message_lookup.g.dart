@@ -51,42 +51,43 @@ String? lookupMessage(
     'join' => _group30(l, key, args),
     'jump' => _group31(l, key, args),
     'login' => _group32(l, key, args),
-    'members' => _group33(l, key, args),
-    'moneyFlow' => _group34(l, key, args),
-    'more' => _group35(l, key, args),
-    'moves' => _group36(l, key, args),
-    'nav' => _group37(l, key, args),
-    'needsYou' => _group38(l, key, args),
-    'netWorth' => _group39(l, key, args),
-    'noHousehold' => _group40(l, key, args),
-    'notifications' => _group41(l, key, args),
-    'offline' => _group42(l, key, args),
-    'pairing' => _group43(l, key, args),
-    'password' => _group44(l, key, args),
-    'place' => _group45(l, key, args),
-    'planLink' => _group46(l, key, args),
-    'plannedExtra' => _group47(l, key, args),
-    'planner' => _group48(l, key, args),
-    'preferences' => _group49(l, key, args),
-    'privacy' => _group50(l, key, args),
-    'reminders' => _group51(l, key, args),
-    'role' => _group52(l, key, args),
-    'rules' => _group53(l, key, args),
-    'settings' => _group54(l, key, args),
-    'setup' => _group55(l, key, args),
-    'shell' => _group56(l, key, args),
-    'signIn' => _group57(l, key, args),
-    'signOut' => _group58(l, key, args),
-    'tab' => _group59(l, key, args),
-    'tags' => _group60(l, key, args),
-    'terms' => _group61(l, key, args),
-    'theme' => _group62(l, key, args),
-    'title' => _group63(l, key, args),
-    'transactions' => _group64(l, key, args),
-    'transfers' => _group65(l, key, args),
-    'trust' => _group66(l, key, args),
-    'validation' => _group67(l, key, args),
-    'whatsNew' => _group68(l, key, args),
+    'logs' => _group33(l, key, args),
+    'members' => _group34(l, key, args),
+    'moneyFlow' => _group35(l, key, args),
+    'more' => _group36(l, key, args),
+    'moves' => _group37(l, key, args),
+    'nav' => _group38(l, key, args),
+    'needsYou' => _group39(l, key, args),
+    'netWorth' => _group40(l, key, args),
+    'noHousehold' => _group41(l, key, args),
+    'notifications' => _group42(l, key, args),
+    'offline' => _group43(l, key, args),
+    'pairing' => _group44(l, key, args),
+    'password' => _group45(l, key, args),
+    'place' => _group46(l, key, args),
+    'planLink' => _group47(l, key, args),
+    'plannedExtra' => _group48(l, key, args),
+    'planner' => _group49(l, key, args),
+    'preferences' => _group50(l, key, args),
+    'privacy' => _group51(l, key, args),
+    'reminders' => _group52(l, key, args),
+    'role' => _group53(l, key, args),
+    'rules' => _group54(l, key, args),
+    'settings' => _group55(l, key, args),
+    'setup' => _group56(l, key, args),
+    'shell' => _group57(l, key, args),
+    'signIn' => _group58(l, key, args),
+    'signOut' => _group59(l, key, args),
+    'tab' => _group60(l, key, args),
+    'tags' => _group61(l, key, args),
+    'terms' => _group62(l, key, args),
+    'theme' => _group63(l, key, args),
+    'title' => _group64(l, key, args),
+    'transactions' => _group65(l, key, args),
+    'transfers' => _group66(l, key, args),
+    'trust' => _group67(l, key, args),
+    'validation' => _group68(l, key, args),
+    'whatsNew' => _group69(l, key, args),
     _ => null,
   };
 }
@@ -306,6 +307,9 @@ String? _group1(AppLocalizations l, String key, Map<String, String> args) {
     'admin.instanceHeading' => l.admin_instanceHeading,
     'admin.keepMine' => l.admin_keepMine,
     'admin.lede' => l.admin_lede,
+    'admin.logs.heading' => l.admin_logs_heading,
+    'admin.logs.lede' => l.admin_logs_lede,
+    'admin.logs.open' => l.admin_logs_open,
     'admin.metalPrices.heading' => l.admin_metalPrices_heading,
     'admin.metalPrices.off' => l.admin_metalPrices_off,
     'admin.metalPrices.on' => l.admin_metalPrices_on,
@@ -952,9 +956,20 @@ String? _group5(AppLocalizations l, String key, Map<String, String> args) {
     'bank.gap.notAtBankCount' => l.bank_gap_notAtBankCount(a('count')),
     'bank.gap.notAtBankOne' => l.bank_gap_notAtBankOne,
     'bank.gap.nothing' => l.bank_gap_nothing,
+    'bank.gap.pending' => l.bank_gap_pending,
+    'bank.gap.pendingExplain' => l.bank_gap_pendingExplain(a('amount')),
     'bank.gap.rest' => l.bank_gap_rest(a('amount')),
     'bank.gap.saysLess' => l.bank_gap_saysLess(a('bank'), a('difference')),
     'bank.gap.saysMore' => l.bank_gap_saysMore(a('bank'), a('difference')),
+    'bank.gap.stillUnexplained' => l.bank_gap_stillUnexplained(a('amount')),
+    'bank.gap.together' => l.bank_gap_together,
+    'bank.gap.warn.arriveMany' => l.bank_gap_warn_arriveMany,
+    'bank.gap.warn.arriveOne' => l.bank_gap_warn_arriveOne,
+    'bank.gap.warn.correctAnyway' => l.bank_gap_warn_correctAnyway,
+    'bank.gap.warn.countMany' => l.bank_gap_warn_countMany(a('count')),
+    'bank.gap.warn.countOne' => l.bank_gap_warn_countOne,
+    'bank.gap.warn.twiceMany' => l.bank_gap_warn_twiceMany,
+    'bank.gap.warn.twiceOne' => l.bank_gap_warn_twiceOne,
     'bank.gap.whole' => l.bank_gap_whole,
     'bank.home.hide' => l.bank_home_hide,
     'bank.home.matched' => l.bank_home_matched(a('count')),
@@ -1090,6 +1105,9 @@ String? _group5(AppLocalizations l, String key, Map<String, String> args) {
     'bank.pairs.undo' => l.bank_pairs_undo,
     'bank.pairs.undone' => l.bank_pairs_undone,
     'bank.pairs.waiting' => l.bank_pairs_waiting,
+    'bank.pending.heading' => l.bank_pending_heading,
+    'bank.pending.more' => l.bank_pending_more(a('count')),
+    'bank.pending.notCounted' => l.bank_pending_notCounted,
     'bank.prompt.waiting' => l.bank_prompt_waiting(a('count')),
     'bank.provider' => l.bank_provider,
     'bank.providerNote' => l.bank_providerNote,
@@ -1132,6 +1150,18 @@ String? _group5(AppLocalizations l, String key, Map<String, String> args) {
     'bank.row.recordNew' => l.bank_row_recordNew,
     'bank.row.use' => l.bank_row_use(a('amount'), a('date')),
     'bank.saved' => l.bank_saved,
+    'bank.status.buriedOne' => l.bank_status_buriedOne(a('date')),
+    'bank.status.buriedRange' => l.bank_status_buriedRange(a('from'), a('to')),
+    'bank.status.changeSyncFrom' => l.bank_status_changeSyncFrom,
+    'bank.status.leftOutMany' => l.bank_status_leftOutMany(a('count'), a('date')),
+    'bank.status.leftOutOne' => l.bank_status_leftOutOne(a('date')),
+    'bank.status.newMany' => l.bank_status_newMany(a('count')),
+    'bank.status.newOne' => l.bank_status_newOne,
+    'bank.status.pendingMany' => l.bank_status_pendingMany(a('count')),
+    'bank.status.pendingOne' => l.bank_status_pendingOne,
+    'bank.status.quiet' => l.bank_status_quiet(a('bank'), a('date')),
+    'bank.status.quietSignIn' => l.bank_status_quietSignIn,
+    'bank.status.yourBank' => l.bank_status_yourBank,
     'bank.syncBlocked.inProgress' => l.bank_syncBlocked_inProgress,
     'bank.syncBlocked.key' => l.bank_syncBlocked_key,
     'bank.syncBlocked.limited' => l.bank_syncBlocked_limited,
@@ -3261,6 +3291,7 @@ String? _group24(AppLocalizations l, String key, Map<String, String> args) {
     'health.job.HOUSE_PRICE_INDEX' => l.health_job_HOUSE_PRICE_INDEX,
     'health.job.IDEMPOTENCY_PURGE' => l.health_job_IDEMPOTENCY_PURGE,
     'health.job.INVESTMENT_PRICES' => l.health_job_INVESTMENT_PRICES,
+    'health.job.LOG_PURGE' => l.health_job_LOG_PURGE,
     'health.job.METAL_PRICES' => l.health_job_METAL_PRICES,
     'health.job.METAL_PRICE_COMPRESSION' => l.health_job_METAL_PRICE_COMPRESSION,
     'health.job.NET_WORTH_HISTORY' => l.health_job_NET_WORTH_HISTORY,
@@ -3836,6 +3867,116 @@ String? _group32(AppLocalizations l, String key, Map<String, String> args) {
 String? _group33(AppLocalizations l, String key, Map<String, String> args) {
   String a(String name) => args[name] ?? '';
   return switch (key) {
+    'logs.area.APP' => l.logs_area_APP,
+    'logs.area.AUTH' => l.logs_area_AUTH,
+    'logs.area.BANK_SYNC' => l.logs_area_BANK_SYNC,
+    'logs.area.DEBT' => l.logs_area_DEBT,
+    'logs.area.FRAMEWORK' => l.logs_area_FRAMEWORK,
+    'logs.area.IMPORTS' => l.logs_area_IMPORTS,
+    'logs.area.OTHER' => l.logs_area_OTHER,
+    'logs.area.PLANNER' => l.logs_area_PLANNER,
+    'logs.area.WEB_REQUESTS' => l.logs_area_WEB_REQUESTS,
+    'logs.back' => l.logs_back,
+    'logs.changes.by' => l.logs_changes_by(a('who'), a('time')),
+    'logs.changes.downloadJson' => l.logs_changes_downloadJson,
+    'logs.changes.downloadText' => l.logs_changes_downloadText,
+    'logs.changes.empty' => l.logs_changes_empty,
+    'logs.changes.gone' => l.logs_changes_gone,
+    'logs.changes.heading' => l.logs_changes_heading,
+    'logs.changes.lede' => l.logs_changes_lede,
+    'logs.changes.level' => l.logs_changes_level(a('area'), a('level')),
+    'logs.changes.levelNormal' => l.logs_changes_levelNormal(a('area')),
+    'logs.changes.other' => l.logs_changes_other,
+    'logs.changes.retention' => l.logs_changes_retention(a('days')),
+    'logs.changes.you' => l.logs_changes_you,
+    'logs.download.busy' => l.logs_download_busy,
+    'logs.download.failed' => l.logs_download_failed,
+    'logs.download.heading' => l.logs_download_heading,
+    'logs.download.hint' => l.logs_download_hint,
+    'logs.download.json' => l.logs_download_json,
+    'logs.download.privacy' => l.logs_download_privacy,
+    'logs.download.text' => l.logs_download_text,
+    'logs.download.truncated' => l.logs_download_truncated,
+    'logs.entry.area' => l.logs_entry_area,
+    'logs.entry.close' => l.logs_entry_close,
+    'logs.entry.correlationId' => l.logs_entry_correlationId,
+    'logs.entry.exception' => l.logs_entry_exception,
+    'logs.entry.heading' => l.logs_entry_heading,
+    'logs.entry.level' => l.logs_entry_level,
+    'logs.entry.logger' => l.logs_entry_logger,
+    'logs.entry.message' => l.logs_entry_message,
+    'logs.entry.noCorrelationId' => l.logs_entry_noCorrelationId,
+    'logs.entry.showRequest' => l.logs_entry_showRequest,
+    'logs.entry.thread' => l.logs_entry_thread,
+    'logs.entry.time' => l.logs_entry_time,
+    'logs.filters.area' => l.logs_filters_area,
+    'logs.filters.area.ALL' => l.logs_filters_area_ALL,
+    'logs.filters.clear' => l.logs_filters_clear,
+    'logs.filters.heading' => l.logs_filters_heading,
+    'logs.filters.level' => l.logs_filters_level,
+    'logs.filters.level.ALL' => l.logs_filters_level_ALL,
+    'logs.filters.level.DEBUG' => l.logs_filters_level_DEBUG,
+    'logs.filters.level.ERROR' => l.logs_filters_level_ERROR,
+    'logs.filters.level.INFO' => l.logs_filters_level_INFO,
+    'logs.filters.level.WARN' => l.logs_filters_level_WARN,
+    'logs.filters.oneRequest' => l.logs_filters_oneRequest,
+    'logs.filters.search' => l.logs_filters_search,
+    'logs.filters.searchHint' => l.logs_filters_searchHint,
+    'logs.filters.time' => l.logs_filters_time,
+    'logs.filters.time.DAY' => l.logs_filters_time_DAY,
+    'logs.filters.time.FORTNIGHT' => l.logs_filters_time_FORTNIGHT,
+    'logs.filters.time.HOUR' => l.logs_filters_time_HOUR,
+    'logs.filters.time.MONTH' => l.logs_filters_time_MONTH,
+    'logs.filters.time.QUARTER' => l.logs_filters_time_QUARTER,
+    'logs.lede' => l.logs_lede,
+    'logs.level.DEBUG' => l.logs_level_DEBUG,
+    'logs.level.ERROR' => l.logs_level_ERROR,
+    'logs.level.INFO' => l.logs_level_INFO,
+    'logs.level.TRACE' => l.logs_level_TRACE,
+    'logs.level.WARN' => l.logs_level_WARN,
+    'logs.list.count' => l.logs_list_count(a('count')),
+    'logs.list.empty' => l.logs_list_empty,
+    'logs.list.heading' => l.logs_list_heading,
+    'logs.list.loadFailed' => l.logs_list_loadFailed,
+    'logs.list.newer' => l.logs_list_newer,
+    'logs.list.older' => l.logs_list_older,
+    'logs.list.retry' => l.logs_list_retry,
+    'logs.phone.back' => l.logs_phone_back,
+    'logs.phone.entryGone' => l.logs_phone_entryGone,
+    'logs.phone.notOnServer' => l.logs_phone_notOnServer,
+    'logs.phone.pageOf' => l.logs_phone_pageOf(a('page'), a('pages')),
+    'logs.settings.detail.apply' => l.logs_settings_detail_apply,
+    'logs.settings.detail.duration' => l.logs_settings_detail_duration,
+    'logs.settings.detail.heading' => l.logs_settings_detail_heading,
+    'logs.settings.detail.lede' => l.logs_settings_detail_lede,
+    'logs.settings.detail.levelFor' => l.logs_settings_detail_levelFor(a('area')),
+    'logs.settings.detail.normal' => l.logs_settings_detail_normal,
+    'logs.settings.detail.saved' => l.logs_settings_detail_saved,
+    'logs.settings.detail.until' => l.logs_settings_detail_until(a('level'), a('time')),
+    'logs.settings.heading' => l.logs_settings_heading,
+    'logs.settings.retention.heading' => l.logs_settings_retention_heading,
+    'logs.settings.retention.hint' => l.logs_settings_retention_hint(a('min'), a('max')),
+    'logs.settings.retention.invalid' => l.logs_settings_retention_invalid(a('min'), a('max')),
+    'logs.settings.retention.label' => l.logs_settings_retention_label,
+    'logs.settings.retention.save' => l.logs_settings_retention_save,
+    'logs.settings.retention.saved' => l.logs_settings_retention_saved(a('days')),
+    'logs.settings.retention.stale' => l.logs_settings_retention_stale,
+    'logs.settings.saveFailed' => l.logs_settings_saveFailed,
+    'logs.settings.storage.bytes' => l.logs_settings_storage_bytes,
+    'logs.settings.storage.dropped' => l.logs_settings_storage_dropped,
+    'logs.settings.storage.heading' => l.logs_settings_storage_heading,
+    'logs.settings.storage.maxRows' => l.logs_settings_storage_maxRows,
+    'logs.settings.storage.none' => l.logs_settings_storage_none,
+    'logs.settings.storage.oldest' => l.logs_settings_storage_oldest,
+    'logs.settings.storage.rows' => l.logs_settings_storage_rows,
+    'logs.title' => l.logs_title,
+    _ => null,
+  };
+}
+
+String? _group34(AppLocalizations l, String key, Map<String, String> args) {
+  String a(String name) => args[name] ?? '';
+  return switch (key) {
     'members.count.many' => l.members_count_many(a('count')),
     'members.count.one' => l.members_count_one,
     'members.heading' => l.members_heading,
@@ -3866,7 +4007,7 @@ String? _group33(AppLocalizations l, String key, Map<String, String> args) {
   };
 }
 
-String? _group34(AppLocalizations l, String key, Map<String, String> args) {
+String? _group35(AppLocalizations l, String key, Map<String, String> args) {
   String a(String name) => args[name] ?? '';
   return switch (key) {
     'moneyFlow.from' => l.moneyFlow_from(a('account')),
@@ -3877,7 +4018,7 @@ String? _group34(AppLocalizations l, String key, Map<String, String> args) {
   };
 }
 
-String? _group35(AppLocalizations l, String key, Map<String, String> args) {
+String? _group36(AppLocalizations l, String key, Map<String, String> args) {
   String a(String name) => args[name] ?? '';
   return switch (key) {
     'more.about' => l.more_about,
@@ -3898,7 +4039,7 @@ String? _group35(AppLocalizations l, String key, Map<String, String> args) {
   };
 }
 
-String? _group36(AppLocalizations l, String key, Map<String, String> args) {
+String? _group37(AppLocalizations l, String key, Map<String, String> args) {
   String a(String name) => args[name] ?? '';
   return switch (key) {
     'moves.added' => l.moves_added(a('account')),
@@ -3944,7 +4085,7 @@ String? _group36(AppLocalizations l, String key, Map<String, String> args) {
   };
 }
 
-String? _group37(AppLocalizations l, String key, Map<String, String> args) {
+String? _group38(AppLocalizations l, String key, Map<String, String> args) {
   return switch (key) {
     'nav.accounts' => l.nav_accounts,
     'nav.admin' => l.nav_admin,
@@ -3971,7 +4112,7 @@ String? _group37(AppLocalizations l, String key, Map<String, String> args) {
   };
 }
 
-String? _group38(AppLocalizations l, String key, Map<String, String> args) {
+String? _group39(AppLocalizations l, String key, Map<String, String> args) {
   String a(String name) => args[name] ?? '';
   return switch (key) {
     'needsYou.badge' => l.needsYou_badge(a('count')),
@@ -4035,7 +4176,7 @@ String? _group38(AppLocalizations l, String key, Map<String, String> args) {
   };
 }
 
-String? _group39(AppLocalizations l, String key, Map<String, String> args) {
+String? _group40(AppLocalizations l, String key, Map<String, String> args) {
   String a(String name) => args[name] ?? '';
   return switch (key) {
     'netWorth.downSince' => l.netWorth_downSince(a('amount'), a('month')),
@@ -4076,7 +4217,7 @@ String? _group39(AppLocalizations l, String key, Map<String, String> args) {
   };
 }
 
-String? _group40(AppLocalizations l, String key, Map<String, String> args) {
+String? _group41(AppLocalizations l, String key, Map<String, String> args) {
   return switch (key) {
     'noHousehold.body' => l.noHousehold_body,
     'noHousehold.bodyPhone' => l.noHousehold_bodyPhone,
@@ -4085,7 +4226,7 @@ String? _group40(AppLocalizations l, String key, Map<String, String> args) {
   };
 }
 
-String? _group41(AppLocalizations l, String key, Map<String, String> args) {
+String? _group42(AppLocalizations l, String key, Map<String, String> args) {
   String a(String name) => args[name] ?? '';
   return switch (key) {
     'notifications.alerts' => l.notifications_alerts,
@@ -4140,7 +4281,7 @@ String? _group41(AppLocalizations l, String key, Map<String, String> args) {
   };
 }
 
-String? _group42(AppLocalizations l, String key, Map<String, String> args) {
+String? _group43(AppLocalizations l, String key, Map<String, String> args) {
   String a(String name) => args[name] ?? '';
   return switch (key) {
     'offline.dayAgo' => l.offline_dayAgo,
@@ -4159,7 +4300,7 @@ String? _group42(AppLocalizations l, String key, Map<String, String> args) {
   };
 }
 
-String? _group43(AppLocalizations l, String key, Map<String, String> args) {
+String? _group44(AppLocalizations l, String key, Map<String, String> args) {
   String a(String name) => args[name] ?? '';
   return switch (key) {
     'pairing.account' => l.pairing_account,
@@ -4183,7 +4324,7 @@ String? _group43(AppLocalizations l, String key, Map<String, String> args) {
   };
 }
 
-String? _group44(AppLocalizations l, String key, Map<String, String> args) {
+String? _group45(AppLocalizations l, String key, Map<String, String> args) {
   return switch (key) {
     'password.current' => l.password_current,
     'password.new' => l.password_new,
@@ -4194,7 +4335,7 @@ String? _group44(AppLocalizations l, String key, Map<String, String> args) {
   };
 }
 
-String? _group45(AppLocalizations l, String key, Map<String, String> args) {
+String? _group46(AppLocalizations l, String key, Map<String, String> args) {
   return switch (key) {
     'place.accounts' => l.place_accounts,
     'place.budget' => l.place_budget,
@@ -4208,7 +4349,7 @@ String? _group45(AppLocalizations l, String key, Map<String, String> args) {
   };
 }
 
-String? _group46(AppLocalizations l, String key, Map<String, String> args) {
+String? _group47(AppLocalizations l, String key, Map<String, String> args) {
   String a(String name) => args[name] ?? '';
   return switch (key) {
     'planLink.alreadyLogged' => l.planLink_alreadyLogged(a('amount'), a('date')),
@@ -4255,7 +4396,7 @@ String? _group46(AppLocalizations l, String key, Map<String, String> args) {
   };
 }
 
-String? _group47(AppLocalizations l, String key, Map<String, String> args) {
+String? _group48(AppLocalizations l, String key, Map<String, String> args) {
   String a(String name) => args[name] ?? '';
   return switch (key) {
     'plannedExtra.add' => l.plannedExtra_add,
@@ -4311,7 +4452,7 @@ String? _group47(AppLocalizations l, String key, Map<String, String> args) {
   };
 }
 
-String? _group48(AppLocalizations l, String key, Map<String, String> args) {
+String? _group49(AppLocalizations l, String key, Map<String, String> args) {
   String a(String name) => args[name] ?? '';
   return switch (key) {
     'planner.all' => l.planner_all(a('month')),
@@ -4514,7 +4655,7 @@ String? _group48(AppLocalizations l, String key, Map<String, String> args) {
   };
 }
 
-String? _group49(AppLocalizations l, String key, Map<String, String> args) {
+String? _group50(AppLocalizations l, String key, Map<String, String> args) {
   String a(String name) => args[name] ?? '';
   return switch (key) {
     'preferences.about.heading' => l.preferences_about_heading,
@@ -4560,14 +4701,14 @@ String? _group49(AppLocalizations l, String key, Map<String, String> args) {
   };
 }
 
-String? _group50(AppLocalizations l, String key, Map<String, String> args) {
+String? _group51(AppLocalizations l, String key, Map<String, String> args) {
   return switch (key) {
     'privacy.hidden' => l.privacy_hidden,
     _ => null,
   };
 }
 
-String? _group51(AppLocalizations l, String key, Map<String, String> args) {
+String? _group52(AppLocalizations l, String key, Map<String, String> args) {
   String a(String name) => args[name] ?? '';
   return switch (key) {
     'reminders.cardBody' => l.reminders_cardBody(a('days')),
@@ -4577,7 +4718,7 @@ String? _group51(AppLocalizations l, String key, Map<String, String> args) {
   };
 }
 
-String? _group52(AppLocalizations l, String key, Map<String, String> args) {
+String? _group53(AppLocalizations l, String key, Map<String, String> args) {
   return switch (key) {
     'role.MEMBER' => l.role_MEMBER,
     'role.MEMBER.description' => l.role_MEMBER_description,
@@ -4592,7 +4733,7 @@ String? _group52(AppLocalizations l, String key, Map<String, String> args) {
   };
 }
 
-String? _group53(AppLocalizations l, String key, Map<String, String> args) {
+String? _group54(AppLocalizations l, String key, Map<String, String> args) {
   String a(String name) => args[name] ?? '';
   return switch (key) {
     'rules.add' => l.rules_add,
@@ -4661,14 +4802,14 @@ String? _group53(AppLocalizations l, String key, Map<String, String> args) {
   };
 }
 
-String? _group54(AppLocalizations l, String key, Map<String, String> args) {
+String? _group55(AppLocalizations l, String key, Map<String, String> args) {
   return switch (key) {
     'settings.title' => l.settings_title,
     _ => null,
   };
 }
 
-String? _group55(AppLocalizations l, String key, Map<String, String> args) {
+String? _group56(AppLocalizations l, String key, Map<String, String> args) {
   String a(String name) => args[name] ?? '';
   return switch (key) {
     'setup.back' => l.setup_back,
@@ -4693,7 +4834,7 @@ String? _group55(AppLocalizations l, String key, Map<String, String> args) {
   };
 }
 
-String? _group56(AppLocalizations l, String key, Map<String, String> args) {
+String? _group57(AppLocalizations l, String key, Map<String, String> args) {
   String a(String name) => args[name] ?? '';
   return switch (key) {
     'shell.addSpending' => l.shell_addSpending,
@@ -4710,7 +4851,7 @@ String? _group56(AppLocalizations l, String key, Map<String, String> args) {
   };
 }
 
-String? _group57(AppLocalizations l, String key, Map<String, String> args) {
+String? _group58(AppLocalizations l, String key, Map<String, String> args) {
   String a(String name) => args[name] ?? '';
   return switch (key) {
     'signIn.footer' => l.signIn_footer,
@@ -4720,14 +4861,14 @@ String? _group57(AppLocalizations l, String key, Map<String, String> args) {
   };
 }
 
-String? _group58(AppLocalizations l, String key, Map<String, String> args) {
+String? _group59(AppLocalizations l, String key, Map<String, String> args) {
   return switch (key) {
     'signOut.incomplete' => l.signOut_incomplete,
     _ => null,
   };
 }
 
-String? _group59(AppLocalizations l, String key, Map<String, String> args) {
+String? _group60(AppLocalizations l, String key, Map<String, String> args) {
   return switch (key) {
     'tab.accounts' => l.tab_accounts,
     'tab.admin' => l.tab_admin,
@@ -4746,7 +4887,7 @@ String? _group59(AppLocalizations l, String key, Map<String, String> args) {
   };
 }
 
-String? _group60(AppLocalizations l, String key, Map<String, String> args) {
+String? _group61(AppLocalizations l, String key, Map<String, String> args) {
   String a(String name) => args[name] ?? '';
   return switch (key) {
     'tags.count' => l.tags_count(a('count')),
@@ -4779,7 +4920,7 @@ String? _group60(AppLocalizations l, String key, Map<String, String> args) {
   };
 }
 
-String? _group61(AppLocalizations l, String key, Map<String, String> args) {
+String? _group62(AppLocalizations l, String key, Map<String, String> args) {
   String a(String name) => args[name] ?? '';
   return switch (key) {
     'terms.bill.changesFrom' => l.terms_bill_changesFrom(a('date')),
@@ -4831,7 +4972,7 @@ String? _group61(AppLocalizations l, String key, Map<String, String> args) {
   };
 }
 
-String? _group62(AppLocalizations l, String key, Map<String, String> args) {
+String? _group63(AppLocalizations l, String key, Map<String, String> args) {
   return switch (key) {
     'theme.toDark' => l.theme_toDark,
     'theme.toLight' => l.theme_toLight,
@@ -4839,7 +4980,7 @@ String? _group62(AppLocalizations l, String key, Map<String, String> args) {
   };
 }
 
-String? _group63(AppLocalizations l, String key, Map<String, String> args) {
+String? _group64(AppLocalizations l, String key, Map<String, String> args) {
   return switch (key) {
     'title.accounts' => l.title_accounts,
     'title.admin' => l.title_admin,
@@ -4861,6 +5002,7 @@ String? _group63(AppLocalizations l, String key, Map<String, String> args) {
     'title.insights' => l.title_insights,
     'title.join' => l.title_join,
     'title.login' => l.title_login,
+    'title.logs' => l.title_logs,
     'title.netWorth' => l.title_netWorth,
     'title.notifications' => l.title_notifications,
     'title.planner' => l.title_planner,
@@ -4875,7 +5017,7 @@ String? _group63(AppLocalizations l, String key, Map<String, String> args) {
   };
 }
 
-String? _group64(AppLocalizations l, String key, Map<String, String> args) {
+String? _group65(AppLocalizations l, String key, Map<String, String> args) {
   String a(String name) => args[name] ?? '';
   return switch (key) {
     'transactions.account' => l.transactions_account,
@@ -4987,6 +5129,9 @@ String? _group64(AppLocalizations l, String key, Map<String, String> args) {
     'transactions.movedTo' => l.transactions_movedTo(a('name')),
     'transactions.needsCategory' => l.transactions_needsCategory,
     'transactions.needsCategoryFilter' => l.transactions_needsCategoryFilter,
+    'transactions.newFromBank.chip' => l.transactions_newFromBank_chip,
+    'transactions.newFromBank.filter' => l.transactions_newFromBank_filter,
+    'transactions.newFromBank.said' => l.transactions_newFromBank_said,
     'transactions.noAccountsBody' => l.transactions_noAccountsBody,
     'transactions.noEnvelope' => l.transactions_noEnvelope,
     'transactions.noMatches' => l.transactions_noMatches,
@@ -5102,7 +5247,7 @@ String? _group64(AppLocalizations l, String key, Map<String, String> args) {
   };
 }
 
-String? _group65(AppLocalizations l, String key, Map<String, String> args) {
+String? _group66(AppLocalizations l, String key, Map<String, String> args) {
   String a(String name) => args[name] ?? '';
   return switch (key) {
     'transfers.accountsFixed' => l.transfers_accountsFixed(a('from'), a('to')),
@@ -5142,7 +5287,7 @@ String? _group65(AppLocalizations l, String key, Map<String, String> args) {
   };
 }
 
-String? _group66(AppLocalizations l, String key, Map<String, String> args) {
+String? _group67(AppLocalizations l, String key, Map<String, String> args) {
   String a(String name) => args[name] ?? '';
   return switch (key) {
     'trust.missing' => l.trust_missing,
@@ -5153,7 +5298,7 @@ String? _group66(AppLocalizations l, String key, Map<String, String> args) {
   };
 }
 
-String? _group67(AppLocalizations l, String key, Map<String, String> args) {
+String? _group68(AppLocalizations l, String key, Map<String, String> args) {
   String a(String name) => args[name] ?? '';
   return switch (key) {
     'validation.amount' => l.validation_amount,
@@ -5172,7 +5317,7 @@ String? _group67(AppLocalizations l, String key, Map<String, String> args) {
   };
 }
 
-String? _group68(AppLocalizations l, String key, Map<String, String> args) {
+String? _group69(AppLocalizations l, String key, Map<String, String> args) {
   String a(String name) => args[name] ?? '';
   return switch (key) {
     'whatsNew.empty' => l.whatsNew_empty,

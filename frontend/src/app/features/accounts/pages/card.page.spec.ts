@@ -1,5 +1,5 @@
 import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
@@ -178,6 +178,7 @@ describe('CardPage', () => {
       usageFails?: boolean;
       advice?: MoneyAdvice;
       query?: Record<string, string>;
+      accounts?: readonly Account[];
     } = {},
   ): Promise<ComponentFixture<CardPage>> {
     for (const fn of [
@@ -212,7 +213,13 @@ describe('CardPage', () => {
     advice.dismiss.mockReset();
     advice.get.mockReturnValue(of(options.advice ?? NO_ADVICE));
     accounts.list.mockReturnValue(
-      of({ content: [CHECKING, EUROS], page: 0, size: 200, totalElements: 2, totalPages: 1 }),
+      of({
+        content: [...(options.accounts ?? [CHECKING, EUROS])],
+        page: 0,
+        size: 200,
+        totalElements: 2,
+        totalPages: 1,
+      }),
     );
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
@@ -253,6 +260,58 @@ describe('CardPage', () => {
 
   const root = (fixture: ComponentFixture<CardPage>): HTMLElement =>
     fixture.nativeElement as HTMLElement;
+
+  it('says what the bank holds as pending under a linked card, to a viewer too (#184)', async () => {
+    const linked: Account = {
+      ...CHECKING,
+      id: 'acc-0003',
+      name: 'Travel Card',
+      type: 'CREDIT_CARD',
+      bank: { openQuestions: 0, pendingCount: 2, balance: '-1725.0000', asOfDate: '2026-11-20' },
+    };
+    const fixture = await render({ role: 'VIEWER', accounts: [CHECKING, linked] });
+    const http = TestBed.inject(HttpTestingController);
+    http
+      .expectOne((r) => r.url === '/api/bank-pending' && r.params.get('accountId') === 'acc-0003')
+      .flush({
+        count: 2,
+        total: '-30.0000',
+        currency: 'USD',
+        entries: [
+          {
+            id: 'p1',
+            accountId: 'acc-0003',
+            accountName: 'Travel Card',
+            date: '2026-11-20',
+            amount: '-20.0000',
+            currency: 'USD',
+            payeeName: 'Fuel',
+            description: null,
+          },
+          {
+            id: 'p2',
+            accountId: 'acc-0003',
+            accountName: 'Travel Card',
+            date: '2026-11-19',
+            amount: '-10.0000',
+            currency: 'USD',
+            payeeName: 'Cafe',
+            description: null,
+          },
+        ],
+      });
+    await settle(fixture);
+    const text = root(fixture).textContent ?? '';
+    expect(text).toContain("2 charges pending at the bank. They'll show up here once they post.");
+    expect(root(fixture).querySelectorAll('section.pending li')).toHaveLength(2);
+    expect(text).toContain('Not in your balance until they post.');
+    expect(text).not.toContain("Use the bank's balance");
+  });
+
+  it('draws no bank lines for a card that is not linked', async () => {
+    const fixture = await render();
+    expect(root(fixture).querySelector('app-bank-balance-note')).toBeNull();
+  });
 
   it('shows what it owes against its limit, and each unpaid item with its age', async () => {
     const fixture = await render();

@@ -138,6 +138,22 @@
             {{ 'transactions.filter.byHand' | t }}
           </button>
         }
+        @if (filterNewFromBank() || anyLinked()) {
+          <!-- Rows a bank sync brought in since you last looked (rule 33d); an account's
+               "N new transactions" opens on it. -->
+          <button
+            type="button"
+            class="filter-chip"
+            data-testid="new-from-bank-filter"
+            [attr.aria-pressed]="filterNewFromBank()"
+            (click)="toggleNewFromBank()"
+          >
+            @if (filterNewFromBank()) {
+              <span aria-hidden="true">✓</span>
+            }
+            {{ 'transactions.newFromBank.filter' | t }}
+          </button>
+        }
         <label class="visually-hidden" for="filter-account">{{ 'transactions.account' | t }}</label>
         <select
           id="filter-account"

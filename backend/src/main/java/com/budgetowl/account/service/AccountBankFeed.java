@@ -8,8 +8,12 @@ import java.util.UUID;
 /** The bank's side of linked accounts, implemented by the bank connections feature. */
 public interface AccountBankFeed {
 
-    /** Only linked accounts appear. */
-    Map<UUID, AccountBank> linked(UUID householdId, List<Account> accounts);
+    /**
+     * Only linked accounts appear.
+     *
+     * @param viewerId the member looking, for what is new to them (rule 33d)
+     */
+    Map<UUID, AccountBank> linked(UUID householdId, UUID viewerId, List<Account> accounts);
 
     boolean isLinked(UUID householdId, UUID accountId);
 }

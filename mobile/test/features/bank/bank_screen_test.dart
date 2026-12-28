@@ -461,4 +461,61 @@ void main() {
       expect(find.text('Update the balance'), findsNothing);
     });
   });
+
+  testWidgets('a quiet bank says so on its link, to a viewer too (#184, rule 33f)', (tester) async {
+    await bankPhone(
+      tester,
+      BankShape(
+        connections: [
+          connection(
+            links: [
+              bankLink(quietSince: '2026-08-18T09:00:00Z', leftOutRows: 3, pendingRows: 2),
+              bankLink(id: 'link-2', accountId: 'acc-0002', accountName: 'Emergency Fund'),
+            ],
+          ),
+        ],
+      ),
+      who: 'viewer',
+    );
+    await openBank(tester);
+    // The link's one line; once, since the second link is not quiet. Rows left out are said on
+    // the account, and pending charges only while the bank is not quiet.
+    await revealIn(
+      tester,
+      find.text(
+        "SoFi hasn't sent anything new since Aug 18, 2026. "
+        'You may need to sign in again at SimpleFIN Bridge.',
+      ),
+    );
+    expect(find.textContaining('left out'), findsNothing);
+    expect(find.textContaining('pending at the bank'), findsNothing);
+  });
+
+  testWidgets('a link that is not quiet, or from an older server, says nothing new', (
+    tester,
+  ) async {
+    await bankPhone(tester, BankShape());
+    await openBank(tester);
+    await revealIn(tester, find.text('Everyday Checking'));
+    expect(find.textContaining("hasn't sent anything new"), findsNothing);
+  });
+
+  testWidgets("a bank that is not quiet says its link's pending charges, as the web", (
+    tester,
+  ) async {
+    await bankPhone(
+      tester,
+      BankShape(
+        connections: [
+          connection(links: [bankLink(pendingRows: 2)]),
+        ],
+      ),
+    );
+    await openBank(tester);
+    await revealIn(
+      tester,
+      find.text("2 charges pending at the bank. They'll show up here once they post."),
+    );
+    expect(find.text('Linked · new transactions come in'), findsNothing);
+  });
 }

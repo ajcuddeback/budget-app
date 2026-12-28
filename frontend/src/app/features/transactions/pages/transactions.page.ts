@@ -7,6 +7,8 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  Injector,
+  afterNextRender,
   computed,
   inject,
   signal,
@@ -190,6 +192,7 @@ export class TransactionsPage {
   private readonly bankPairs = inject(BankPairsService);
   private readonly bank = inject(BankService);
   private readonly statementNames = inject(StatementNamesService);
+  private readonly injector = inject(Injector);
 
   /**
    * What *Needs you* asks about rows on this page, for their chips. Any read that fails, an older
@@ -213,6 +216,8 @@ export class TransactionsPage {
   protected readonly neverRecorded = signal(false);
   protected readonly usesBanks = signal(false);
   protected readonly accounts = signal<readonly Account[]>([]);
+  /** Whether any account is linked to a bank, so the New from your bank filter means something. */
+  protected readonly anyLinked = computed(() => this.accounts().some((account) => !!account.bank));
   protected readonly categories = signal<readonly Category[]>([]);
 
   /** The live filter. Every change re-queries from page 0: a filtered page 3 is meaningless. */
@@ -236,6 +241,18 @@ export class TransactionsPage {
   protected readonly filterTagId = signal('');
   /** *From your bank* or *Typed by hand*; `''` is both. One at a time. */
   protected readonly filterSource = signal<LedgerSource | ''>('');
+  /**
+   * Only the rows New from the bank (#184, rule 33d): `?newFromBank=1`, from an account's
+   * *"2 new transactions from your bank"*. Sent to the server as `newFromBank=true`.
+   */
+  protected readonly filterNewFromBank = signal(false);
+  /**
+   * Rows shown as New during this visit. Telling the server they were seen moves the caller's mark,
+   * so a re-read would no longer flag them; they keep their marker until the page is left.
+   */
+  private readonly shownNew = new Set<string>();
+  /** The newest `createdAt` already sent as seen, so each load sends it at most once. */
+  private seenThrough: number | null = null;
   protected readonly page = signal(0);
 
   /** The household's tags, for the filter and the form's suggestions. Empty on an older server. */
@@ -288,7 +305,8 @@ export class TransactionsPage {
       this.filterTo() !== this.monthEnd ||
       this.filterSearch().trim() !== '' ||
       this.filterTagId() !== '' ||
-      this.filterSource() !== '',
+      this.filterSource() !== '' ||
+      this.filterNewFromBank(),
   );
 
   /** `YYYY-MM` when the dates are one whole month, the chip's value; else empty. */
@@ -625,8 +643,10 @@ export class TransactionsPage {
     if (wanted) {
       this.filterAccountId.set(wanted);
     }
-    // A link that starts on a filter wants every row it matches, not only this month's.
-    if (wanted || query.get('tagId') || this.filterUncategorised()) {
+    const fresh = ['1', 'true'].includes(query.get('newFromBank') ?? '');
+    // A link that starts on a filter wants every row it matches, not only this month's: a bank's
+    // new rows may be filed under an earlier month.
+    if (wanted || fresh || query.get('tagId') || this.filterUncategorised()) {
       this.filterFrom.set('');
       this.filterTo.set('');
     }
@@ -639,6 +659,10 @@ export class TransactionsPage {
     const source = query.get('source');
     if (isLedgerSource(source)) {
       this.filterSource.set(source);
+    }
+    // `?newFromBank=1`, from an account's "N new transactions from your bank" (rule 33d).
+    if (fresh) {
+      this.filterNewFromBank.set(true);
     }
     // `?search=`, from a payee chosen in the jump bar.
     const search = query.get('search');
@@ -701,7 +725,7 @@ export class TransactionsPage {
         firstValueFrom(this.accountsService.list()),
         firstValueFrom(this.categoriesService.list()),
       ]);
-      this.ledger.set(ledger);
+      this.showLedger(ledger);
       this.earlierRows.set([]);
       this.earlierDayTotals.set([]);
       this.accounts.set(accounts.content);
@@ -740,9 +764,9 @@ export class TransactionsPage {
         ),
       );
       const newest = pages.at(-1)!;
-      this.earlierRows.set(pages.slice(0, -1).flatMap((one) => one.content));
+      this.earlierRows.set(this.keepNew(pages.slice(0, -1).flatMap((one) => one.content)));
       this.earlierDayTotals.set(pages.slice(0, -1).flatMap((one) => one.dayTotals ?? []));
-      this.ledger.set(newest);
+      this.showLedger(newest);
       void this.afterRead(pages[0]);
     } catch (thrown) {
       this.loadError.set(asApiError(thrown));
@@ -762,7 +786,7 @@ export class TransactionsPage {
       this.earlierRows.update((rows) => [...rows, ...(this.ledger()?.content ?? [])]);
       this.earlierDayTotals.update((days) => [...days, ...(this.ledger()?.dayTotals ?? [])]);
       this.page.update((index) => index + 1);
-      this.ledger.set(next);
+      this.showLedger(next);
     } catch (thrown) {
       this.actionError.set(asApiError(thrown));
     } finally {
@@ -815,6 +839,44 @@ export class TransactionsPage {
     this.signals.set(signalsFrom(inbox, questions, pairs));
   }
 
+  /**
+   * Shows a ledger page, keeping the New marker on rows already shown as New this visit, and once
+   * it has rendered tells the server they were seen (rule 33d).
+   */
+  private showLedger(ledger: Ledger): void {
+    this.ledger.set({ ...ledger, content: this.keepNew(ledger.content) });
+    const through = newestNew(ledger.content);
+    if (through !== null && (this.seenThrough === null || Date.parse(through) > this.seenThrough)) {
+      this.seenThrough = Date.parse(through);
+      afterNextRender(() => void this.markSeen(through), { injector: this.injector });
+    }
+  }
+
+  /** The rows, with New kept on each already shown as New this visit; new ones are remembered. */
+  private keepNew(rows: readonly Transaction[]): Transaction[] {
+    return rows.map((row) => {
+      if (row.newFromBank) {
+        this.shownNew.add(row.id);
+        return row;
+      }
+      return this.shownNew.has(row.id) ? { ...row, newFromBank: true } : row;
+    });
+  }
+
+  /** Moves the caller's own New mark forward. Advisory: a failure only means New shows again. */
+  private async markSeen(through: string): Promise<void> {
+    try {
+      await firstValueFrom(this.bank.markRowsSeen(through));
+    } catch {
+      // Nothing to tell anyone: the rows stay New for next time.
+    }
+  }
+
+  protected async toggleNewFromBank(): Promise<void> {
+    this.filterNewFromBank.set(!this.filterNewFromBank());
+    await this.refilter();
+  }
+
   private query(): LedgerQuery {
     return {
       accountId: this.filterAccountId() || undefined,
@@ -825,6 +887,7 @@ export class TransactionsPage {
       search: this.filterSearch() || undefined,
       tagId: this.filterTagId() || undefined,
       source: this.filterSource() || undefined,
+      newFromBank: this.filterNewFromBank() || undefined,
       page: this.page(),
     };
   }
@@ -908,6 +971,7 @@ export class TransactionsPage {
     this.filterSearch.set('');
     this.filterTagId.set('');
     this.filterSource.set('');
+    this.filterNewFromBank.set(false);
     await this.refilter();
   }
 
@@ -1707,4 +1771,15 @@ export class TransactionsPage {
 function lastDayOf(period: string): string {
   const [year, month] = period.split('-').map(Number);
   return `${period}-${`${new Date(year, month, 0).getDate()}`.padStart(2, '0')}`;
+}
+
+/** The newest `createdAt` among the rows the server flags New (rule 33d), as it sent it. */
+export function newestNew(rows: readonly Transaction[]): string | null {
+  let newest: string | null = null;
+  for (const row of rows) {
+    if (row.newFromBank && (newest === null || Date.parse(row.createdAt) > Date.parse(newest))) {
+      newest = row.createdAt;
+    }
+  }
+  return newest;
 }

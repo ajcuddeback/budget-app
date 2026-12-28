@@ -22,7 +22,9 @@ class PlannerIsolationIT extends PlannerTestBase {
     /** Tables the planner owns, and tables that change because somebody is signed in. */
     private static final String NOT_THE_PLAN =
             "('scenarios','scenario_changes','flyway_schema_history','spring_session',"
-                    + "'spring_session_attributes','auth_tokens')";
+                    + "'spring_session_attributes','auth_tokens',"
+                    // The server's own log (ADR-0090): it records the requests themselves.
+                    + "'app_logs')";
 
     @Test
     void a_scenario_holding_every_kind_of_change_leaves_every_live_response_byte_equal() {

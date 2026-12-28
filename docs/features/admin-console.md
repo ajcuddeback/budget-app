@@ -2,9 +2,10 @@
 
 - **Status:** In progress — slice 9
 - **Owner:** Repository owner
-- **Last updated:** 2026-12-25 (the bank connections switch, #158)
+- **Last updated:** 2026-12-27 (Admin → Logs is in scope, ADR-0090)
 - **Related:** ADR-0016 (self-hosted, no service we operate), ADR-0018 (two transports),
   ADR-0070 (System health, [system-health.md](system-health.md)),
+  ADR-0090 (Logs, [logs.md](logs.md)),
   ADR-0026 (one household per instance; the owner is the operator),
   ADR-0029 (exactly one instance administrator), ADR-0030 (the runtime cannot change the schema),
   `docs/architecture/security-model.md` (**mandatory** — it specifies most of this)
@@ -131,10 +132,14 @@ If this slice needs a column it does not have, that is a migration and an append
 | `GET`   | `/api/admin/users`    | Accounts that can sign in. No financial data                |
 | `GET`   | `/api/admin/time-zones` | The zone names `timeZone` accepts, sorted: `{content}`    |
 | `GET`   | `/api/admin/health`   | System health, read-only — [system-health.md](system-health.md) |
+| `GET`   | `/api/admin/logs`, `/api/admin/logs/{id}` | The stored log, one entry — [logs.md](logs.md#api) |
+| `POST`  | `/api/admin/logs/export` | A download; a `POST` because it records itself — [logs.md](logs.md#api) |
+| `GET` `PATCH` | `/api/admin/logs/settings` | Levels, retention and storage; retention is the write — [logs.md](logs.md#api) |
+| `PUT`   | `/api/admin/logs/levels/{area}` | One area's level — [logs.md](logs.md#api) |
 
-All six require the instance administrator. All six are in `AuthorizationEndpoints`' enumerated list
-and in the `VIEWER`/`OWNER` refusal matrix, because an authorization rule that is only in prose is
-not a rule.
+All of them require the instance administrator. All of them are in `AuthorizationEndpoints`' enumerated
+list (the log routes through `LogsIT.everyRoute()`) and in the `VIEWER`/`OWNER` refusal matrix
+(`LogsIT` for the log routes), because an authorization rule that is only in prose is not a rule.
 
 ## UI
 
@@ -265,7 +270,9 @@ per block, every colour, space and radius a token.
   does these better than a web page would, and ADR-0016 means we cannot assume any service to send
   them to. **Amended by ADR-0070:** the console now *reports* on backups, storage and background
   jobs, read-only, in [System health](system-health.md) — it never runs, schedules or configures
-  anything there. Upgrades and logs stay out.
+  anything there. Upgrades and logs stay out. **Amended by ADR-0090:** logs are in scope now —
+  the server keeps its own redacted log and the administrator reads it, sets levels and sets
+  retention in Admin → Logs ([logs.md](logs.md)). Upgrades stay out.
 
 ## Known gaps
 

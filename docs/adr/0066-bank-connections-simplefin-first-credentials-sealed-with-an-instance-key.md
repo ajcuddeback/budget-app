@@ -5,7 +5,9 @@
 - **Deciders:** Repository owner
 - **Amended by:** [ADR-0077](0077-the-server-keeps-the-connections-key-in-its-own-key-file.md) —
   the key now comes from the environment or a key file the server makes itself, and an Admin switch,
-  not the key, turns the feature on (decision 2)
+  not the key, turns the feature on (decision 2); and by
+  [ADR-0087](0087-pending-bank-rows-are-shown-outside-the-ledger-and-never-counted.md) — pending rows
+  are fetched and shown outside the ledger, never written to it (decision 4)
 
 ## Context
 

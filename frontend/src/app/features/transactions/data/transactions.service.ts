@@ -68,6 +68,9 @@ export class TransactionsService {
     if (query.payeeId) {
       params = params.set('payeeId', query.payeeId);
     }
+    if (query.newFromBank) {
+      params = params.set('newFromBank', 'true');
+    }
 
     return this.http.get<Ledger>(BASE, { params });
   }

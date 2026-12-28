@@ -68,11 +68,15 @@ class LedgerRow extends StatelessWidget {
     required this.showAccount,
     required this.today,
     required this.onTap,
+    this.isNew = false,
     super.key,
   });
 
   final TimelineItem item;
   final RowSignals signals;
+
+  /// New to this member from the bank (#184, rule 33d): a small *New* beside the payee.
+  final bool isNew;
   final bool showAccount;
   final CalendarDate today;
   final VoidCallback onTap;
@@ -133,15 +137,30 @@ class LedgerRow extends StatelessWidget {
             : row.date == today.addDays(-1)
             ? l.transactions_yesterday
             : row.date.dayHeading(context.localeName);
-        label = chip == null
+        final rowSaid = chip == null
             ? l.transactions_rowSaidPlain(title, said, when)
             : l.transactions_rowSaid(title, said, chipText(l, chip), when);
+        label = isNew ? '$rowSaid, ${l.transactions_newFromBank_said}' : rowSaid;
     }
 
     final details = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title, style: text.titleMedium),
+        if (isNew)
+          Wrap(
+            spacing: SpaceTokens.s2,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(title, style: text.titleMedium),
+              Text(
+                l.transactions_newFromBank_chip,
+                key: const Key('new-from-bank'),
+                style: text.bodySmall?.copyWith(color: c.accentInk, fontWeight: FontWeight.w700),
+              ),
+            ],
+          )
+        else
+          Text(title, style: text.titleMedium),
         if (chip != null)
           Padding(
             padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s1),

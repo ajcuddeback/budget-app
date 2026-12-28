@@ -134,6 +134,16 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
 
   LedgerQuery get _default => _monthQuery(_today);
 
+  /// Rows this view has shown as New (#184, rule 33d). They stay marked here after the mark has
+  /// moved past them, so a refresh does not take the marker away from under the reader.
+  final Set<String> _shownNew = {};
+
+  /// The newest `createdAt` the New mark was moved to, or is being moved to, from this view.
+  String? _seenThrough;
+
+  /// The ledger answer last noted, so each load is noted once however often the screen builds.
+  Ledger? _noted;
+
   @override
   void initState() {
     super.initState();
@@ -145,6 +155,43 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
       if (mounted) unawaited(_focus(ref.read(ledgerFocusProvider)));
       if (mounted) _focusFilter(ref.read(ledgerFilterFocusProvider));
     });
+  }
+
+  /// Notes the page's New rows and, once per load that shows newer ones, moves this member's mark
+  /// to the newest one's `createdAt` (rule 33d). Never blocks the list, and a failure is ignored:
+  /// the next load tries again.
+  void _noteNew(Ledger page) {
+    // Once per answer: a rebuild of the same page is not a new load.
+    if (identical(page, _noted)) return;
+    _noted = page;
+    String? newest;
+    DateTime? newestAt;
+    for (final row in page.content) {
+      if (!row.newFromBank) continue;
+      _shownNew.add(row.id);
+      final at = row.createdAt == null ? null : DateTime.tryParse(row.createdAt!);
+      if (at != null && (newestAt == null || at.isAfter(newestAt))) {
+        newest = row.createdAt;
+        newestAt = at;
+      }
+    }
+    if (newest == null || newestAt == null) return;
+    final sent = _seenThrough == null ? null : DateTime.tryParse(_seenThrough!);
+    if (sent != null && !newestAt.isAfter(sent)) return;
+    final before = _seenThrough;
+    _seenThrough = newest;
+    final through = newest;
+    WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(_markSeen(through, before)));
+  }
+
+  Future<void> _markSeen(String through, String? before) async {
+    try {
+      await ref.read(bankWriterProvider).markSeen(through);
+      // The accounts' status lines no longer count these as new.
+      if (mounted) unawaited(ref.read(accountsProvider.notifier).refresh());
+    } on Object {
+      if (mounted && _seenThrough == through) _seenThrough = before;
+    }
   }
 
   @override
@@ -378,6 +425,10 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
         ?.totalElements;
     ref.listen<String?>(ledgerFocusProvider, (_, next) => unawaited(_focus(next)));
     ref.listen<LedgerQuery?>(ledgerFilterFocusProvider, (_, next) => _focusFilter(next));
+    // Only a fresh answer: a cached copy's flags are from when it was cached.
+    if (first.data case final Ledger page when !first.loading && first.error == null) {
+      _noteNew(page);
+    }
     // A new transaction opens on the filtered account, else the one this person recorded
     // against last on this phone.
     ref.watch(lastAccountProvider);
@@ -516,6 +567,15 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                             _filter(_query.copyWith(source: () => on ? source : null)),
                       ),
                     ),
+                // New from your bank (#184): offered once an account is linked.
+                if (_query.newFromBank || accounts.any((a) => a.bank != null))
+                  _Gap(
+                    FilterChip(
+                      label: Text(l.transactions_newFromBank_filter),
+                      selected: _query.newFromBank,
+                      onSelected: (on) => _filter(_query.copyWith(newFromBank: on)),
+                    ),
+                  ),
                 _Gap(
                   _MenuChip(
                     label: selected?.label ?? l.transactions_allAccounts,
@@ -642,6 +702,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                 onLinkBank: () => context.go('/more/bank'),
                 onImport: () => context.go('/more/import'),
                 onRow: (row, partner) => _open(row, partner, accounts, categories, rows),
+                newIds: _shownNew,
               );
             },
           ),
@@ -754,9 +815,13 @@ class _Timeline extends StatelessWidget {
     required this.onLinkBank,
     required this.onImport,
     required this.onRow,
+    this.newIds = const {},
   });
 
   final List<Transaction> rows;
+
+  /// Rows this view has shown as New: they keep the marker after the mark moves past them.
+  final Set<String> newIds;
   final Widget? stale;
   final RowSignals signals;
   final CalendarDate today;
@@ -857,6 +922,10 @@ class _Timeline extends StatelessWidget {
                         signals: signals,
                         showAccount: showAccount,
                         today: today,
+                        isNew: switch (day.items[i]) {
+                          RowItem(:final row) => row.newFromBank || newIds.contains(row.id),
+                          TransferItem() => false,
+                        },
                         onTap: () {
                           final row = day.items[i].opens;
                           onRow(row, partnerOf(row));

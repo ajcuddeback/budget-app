@@ -27,12 +27,14 @@ interface Group {
 }
 
 /** Pages a member reaches from inside Settings or Transactions, listed so they can be jumped to. */
-const PAGES: readonly { path: string; label: MessageKey; place: PlaceId }[] = [
+const PAGES: readonly { path: string; label: MessageKey; place: PlaceId; admin?: true }[] = [
   { path: '/import', label: 'title.import', place: 'transactions' },
   { path: '/devices', label: 'title.devices', place: 'settings' },
   { path: '/categories', label: 'title.categories', place: 'settings' },
   { path: '/rules', label: 'title.rules', place: 'settings' },
   { path: '/whats-new', label: 'title.whatsNew', place: 'settings' },
+  // The instance administrator's alone, as Admin is (0.8.2, Admin → Logs).
+  { path: '/admin/logs', label: 'title.logs', place: 'settings', admin: true },
 ];
 
 const ACTIONS: readonly { label: MessageKey; path: string; action: PageAction | null }[] = [
@@ -135,7 +137,7 @@ export class JumpBarComponent {
         choices.push(choice(`tab${tab.path}`, t(tab.label), t(place.label), tab.path));
       }
     }
-    for (const page of PAGES) {
+    for (const page of PAGES.filter((one) => !one.admin || this.auth.isInstanceAdmin())) {
       choices.push(
         choice(`page${page.path}`, t(page.label), t(PLACES[page.place].label), page.path),
       );

@@ -5,6 +5,7 @@ import com.budgetowl.auth.domain.AuthenticatedUser;
 import com.budgetowl.auth.domain.CredentialTransport;
 import com.budgetowl.auth.persistence.AuthTokenRepository;
 import com.budgetowl.auth.persistence.UserAccountRepository;
+import com.budgetowl.common.AuditLog;
 import com.budgetowl.common.OpaqueToken;
 import com.budgetowl.config.SecurityProperties;
 import java.time.Clock;
@@ -62,7 +63,8 @@ public class AuthTokenService {
                                 token.sha256Hex(),
                                 deviceLabel.strip(),
                                 now.plus(config.idleTimeout())));
-        log.info("bearer token issued userId={} tokenId={} ip={}", userId, issued.id(), clientIp);
+        AuditLog.LOG.info(
+                "bearer token issued userId={} tokenId={} ip={}", userId, issued.id(), clientIp);
         return new IssuedToken(
                 issued.id(), token.value(), issued.deviceLabel(), issued.expiresAt());
     }

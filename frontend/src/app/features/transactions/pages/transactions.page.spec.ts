@@ -2123,4 +2123,133 @@ describe('TransactionsPage', () => {
       });
     });
   });
+
+  describe('new rows from the bank (#184, rule 33d)', () => {
+    const FRESH: Transaction = {
+      ...SHOP,
+      id: 't5',
+      payeeName: 'Late Diner',
+      synced: true,
+      newFromBank: true,
+      createdAt: '2026-11-12T08:00:00.123456Z',
+    };
+    const FRESHER: Transaction = {
+      ...FRESH,
+      id: 't6',
+      payeeName: 'Later Cafe',
+      createdAt: '2026-11-12T09:30:00Z',
+    };
+    // Synced, but seen before, or adopted by Same one: the server says not New.
+    const OLD_SYNCED: Transaction = { ...SHOP, id: 't7', payeeName: 'Seen Shop', synced: true };
+
+    const seenRequests = () =>
+      TestBed.inject(HttpTestingController).match((r) => r.url === '/api/bank-rows/seen');
+    const rowOf = (fixture: ComponentFixture<TransactionsPage>, payee: string) =>
+      Array.from(root(fixture).querySelectorAll<HTMLButtonElement>('button.tl-row')).find((row) =>
+        row.textContent?.includes(payee),
+      );
+    const chipOn = (fixture: ComponentFixture<TransactionsPage>, payee: string) =>
+      rowOf(fixture, payee)?.querySelector('[data-testid="new-from-bank"]') ?? null;
+    // The ledger's own reads, not the uncategorised count read beside them.
+    const lastLedgerQuery = () =>
+      service.list.mock.calls
+        .map(([query]) => query)
+        .filter((query) => !query.uncategorised)
+        .at(-1);
+
+    it('marks only the rows the server flags New, with words a screen reader reads', async () => {
+      const fixture = await render({ transactions: [FRESH, OLD_SYNCED, SHOP] });
+      expect(chipOn(fixture, 'Late Diner')?.textContent?.trim()).toBe('New');
+      // The row's name says it in words; the marker itself is hidden from a screen reader.
+      expect(rowOf(fixture, 'Late Diner')?.getAttribute('aria-label')).toContain(
+        'New from your bank',
+      );
+      expect(chipOn(fixture, 'Seen Shop')).toBeNull();
+      expect(chipOn(fixture, 'Tesco')).toBeNull();
+    });
+
+    it('says once that the newest New row was seen, and ignores a failure', async () => {
+      const fixture = await render({ transactions: [FRESH, FRESHER, OLD_SYNCED] });
+      await settle(fixture);
+      const sent = seenRequests();
+      expect(sent).toHaveLength(1);
+      expect(sent[0].request.method).toBe('PUT');
+      expect(sent[0].request.body).toEqual({ through: '2026-11-12T09:30:00Z' });
+      sent[0].flush({ code: 'boom' }, { status: 500, statusText: 'Server Error' });
+      await settle(fixture);
+      expect(text(fixture)).toContain('Later Cafe');
+      expect(chipOn(fixture, 'Later Cafe')).not.toBeNull();
+    });
+
+    it('a viewer marks their own place too', async () => {
+      const fixture = await render({ role: 'VIEWER', transactions: [FRESH] });
+      await settle(fixture);
+      expect(seenRequests().map((r) => r.request.body)).toEqual([
+        { through: '2026-11-12T08:00:00.123456Z' },
+      ]);
+    });
+
+    it('sends nothing when no row is New', async () => {
+      const fixture = await render({ transactions: [OLD_SYNCED, SHOP] });
+      await settle(fixture);
+      expect(seenRequests()).toHaveLength(0);
+    });
+
+    const LINKED: Account = {
+      ...CURRENT,
+      bank: { openQuestions: 0, lastSyncedAt: '2026-11-12T09:00:00Z', checkFailing: false },
+    };
+    const filterButton = (fixture: ComponentFixture<TransactionsPage>) =>
+      root(fixture).querySelector<HTMLButtonElement>('[data-testid="new-from-bank-filter"]');
+
+    it('opens filtered from ?newFromBank=1, with the account picked in its list', async () => {
+      const fixture = await render({
+        accounts: [LINKED, AMEX],
+        transactions: [FRESH],
+        query: { accountId: 'a1', newFromBank: '1' },
+      });
+      expect(service.list).toHaveBeenCalledWith(
+        expect.objectContaining({ accountId: 'a1', newFromBank: true }),
+      );
+      const select = root(fixture).querySelector<HTMLSelectElement>('#filter-account');
+      expect(select?.selectedOptions[0]?.textContent?.trim()).toBe('Current');
+      const button = filterButton(fixture);
+      expect(button?.textContent).toContain('New from your bank');
+      expect(button?.getAttribute('aria-pressed')).toBe('true');
+      await settle(fixture);
+      seenRequests();
+
+      // The re-read no longer flags it (the mark moved): its marker stays for this visit.
+      service.list.mockReturnValue(of(ledger([{ ...FRESH, newFromBank: undefined }, SHOP])));
+      button!.click();
+      await settle(fixture);
+      expect(lastLedgerQuery()?.newFromBank).toBeUndefined();
+      expect(lastLedgerQuery()?.accountId).toBe('a1');
+      // Still offered, now off, so it can be turned back on (as on the phone).
+      expect(filterButton(fixture)?.getAttribute('aria-pressed')).toBe('false');
+      expect(chipOn(fixture, 'Late Diner')).not.toBeNull();
+      // Already said seen: not again.
+      expect(seenRequests()).toHaveLength(0);
+
+      filterButton(fixture)!.click();
+      await settle(fixture);
+      expect(lastLedgerQuery()?.newFromBank).toBe(true);
+    });
+
+    it('is offered once an account is linked, and not before', async () => {
+      const plain = await render({ accounts: [CURRENT, AMEX] });
+      expect(filterButton(plain)).toBeNull();
+      TestBed.resetTestingModule();
+
+      const linked = await render({ accounts: [LINKED, AMEX] });
+      expect(filterButton(linked)?.getAttribute('aria-pressed')).toBe('false');
+    });
+
+    it('clears with the other filters', async () => {
+      const fixture = await render({ accounts: [LINKED], query: { newFromBank: '1' } });
+      buttonNamed(root(fixture), /Clear filters/).click();
+      await settle(fixture);
+      expect(service.list.mock.lastCall?.[0].newFromBank).toBeUndefined();
+    });
+  });
 });

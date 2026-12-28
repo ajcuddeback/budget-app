@@ -26,6 +26,7 @@ import com.budgetowl.bank.persistence.BankConnectionRepository;
 import com.budgetowl.bank.persistence.BankFeedStore;
 import com.budgetowl.bank.persistence.BankInvestmentLinkRepository;
 import com.budgetowl.bank.persistence.BankLoanLinkRepository;
+import com.budgetowl.bank.persistence.BankPendingStore;
 import com.budgetowl.bank.persistence.BankRecords;
 import com.budgetowl.bank.persistence.PendingMatchRepository;
 import com.budgetowl.common.Money;
@@ -87,6 +88,7 @@ public class BankSyncWriter {
     private final AssetRepository assets;
     private final InvestmentBankService investments;
     private final ChangedAmountQuestions changedAmounts;
+    private final BankPendingStore pending;
     private final Clock clock;
 
     public BankSyncWriter(
@@ -106,6 +108,7 @@ public class BankSyncWriter {
             AssetRepository assets,
             InvestmentBankService investments,
             ChangedAmountQuestions changedAmounts,
+            BankPendingStore pending,
             Clock clock) {
         this.connections = connections;
         this.links = links;
@@ -123,6 +126,7 @@ public class BankSyncWriter {
         this.assets = assets;
         this.investments = investments;
         this.changedAmounts = changedAmounts;
+        this.pending = pending;
         this.clock = clock;
     }
 
@@ -221,8 +225,9 @@ public class BankSyncWriter {
                 total.held(),
                 total.rejected());
         log.info(
-                "bank sync done householdId={} connectionId={} written={} skipped={} held={}"
-                        + " rejected={}",
+                "bank sync done runId={} householdId={} connectionId={} written={} skipped={}"
+                        + " held={} rejected={}",
+                plan.runId(),
                 householdId,
                 plan.connectionId(),
                 total.written(),
@@ -372,20 +377,47 @@ public class BankSyncWriter {
             List<UUID> written) {
         if (bank == null) {
             link.flagged(LinkFlag.MISSING);
+            log.info(
+                    "bank sync link not written runId={} linkId={} reason=MISSING",
+                    plan.runId(),
+                    link.id());
+            // Nothing says what is pending now, so nothing old is shown as if it were (rule 18d).
+            pending.clear(plan.householdId(), link.id());
             return new Outcome(SyncCounts.NONE, true);
         }
         if (bank.currency().filter(account.currency()::equals).isEmpty()) {
+            log.info(
+                    "bank sync link not written runId={} linkId={} reason=CURRENCY_MISMATCH",
+                    plan.runId(),
+                    link.id());
             link.flagged(LinkFlag.CURRENCY_MISMATCH);
             link.forgetBankBalance();
+            // A figure in one currency must never be shown under another (rule 18b).
+            pending.clear(plan.householdId(), link.id());
             int refused = bank.transactions().size() + bank.rejected().size();
             return new Outcome(new SyncCounts(0, 0, 0, refused), true);
         }
         if (bank.tooManyRows()) {
+            log.info(
+                    "bank sync link not written runId={} linkId={} reason=TOO_MANY_ROWS",
+                    plan.runId(),
+                    link.id());
             link.flagged(LinkFlag.TOO_MANY_ROWS);
+            // The parser keeps no pending rows of such an answer; neither are old ones kept.
+            pending.clear(plan.householdId(), link.id());
             return new Outcome(SyncCounts.NONE, true);
         }
         bank.balance().ifPresent(balance -> link.bankSays(balance, bank.balanceAt().orElseThrow()));
+        int position = 0;
         for (RejectedRow row : bank.rejected()) {
+            // Why, by position and reason code: never what the row said (docs/features/logs.md
+            // rule 8).
+            log.debug(
+                    "bank sync row rejected runId={} linkId={} position={} reason={}",
+                    plan.runId(),
+                    link.id(),
+                    position++,
+                    row.reason());
             // A repeat of an id is counted, but it is not a row anybody has to type by hand.
             if (row.reason() != RejectedRow.Reason.DUPLICATE_ID) {
                 feed.reject(
@@ -396,6 +428,8 @@ public class BankSyncWriter {
             }
         }
         SyncCounts counts = process(link, account, bank, written);
+        link.leftOut(leftOut(link, account, bank));
+        replacePending(link, account, bank);
         // A bank that has gone stale reports an old balance date; the watermark waits with it.
         bank.balanceAt()
                 .ifPresentOrElse(
@@ -404,6 +438,20 @@ public class BankSyncWriter {
                                         at.isBefore(plan.claimedAt()) ? at : plan.claimedAt()),
                         link::succeededWithoutDate);
         int rejected = bank.rejected().size();
+        // One counts-only line per link: what the last sync did, readable in Admin → Logs
+        // (docs/features/logs.md rule 8). Never an amount, a payee or an account's name.
+        log.info(
+                "bank sync link done runId={} connectionId={} linkId={} fetched={} written={}"
+                        + " skipped={} held={} rejected={} watermark={}",
+                plan.runId(),
+                plan.connectionId(),
+                link.id(),
+                bank.transactions().size(),
+                counts.written(),
+                counts.skipped(),
+                counts.held(),
+                rejected,
+                link.watermark().orElse(null));
         return new Outcome(counts.plus(new SyncCounts(0, 0, 0, rejected)), rejected > 0);
     }
 
@@ -445,12 +493,16 @@ public class BankSyncWriter {
         List<Row> fresh = new ArrayList<>();
         List<BankFeedStore.Seen> already = new ArrayList<>();
         int skipped = 0;
+        int stillHeld = 0;
+        int alreadySynced = 0;
         for (Row row : wanted) {
             if (held.contains(row.transactionHash())) {
+                stillHeld++;
                 continue;
             }
             UUID recorded = imported.get(row.line().externalId());
             if (seen.containsKey(row.transactionHash())) {
+                alreadySynced++;
                 skipped++;
             } else if (recorded != null) {
                 already.add(new BankFeedStore.Seen(row.transactionHash(), recorded));
@@ -459,6 +511,16 @@ public class BankSyncWriter {
                 fresh.add(row);
             }
         }
+        // The reasons behind the counts, at DEBUG (docs/features/logs.md rule 8): counts only.
+        log.debug(
+                "bank sync link rows linkId={} inWindow={} alreadySynced={} alreadyImported={}"
+                        + " stillWaitingForAnswer={} new={}",
+                link.id(),
+                wanted.size(),
+                alreadySynced,
+                skipped - alreadySynced,
+                stillHeld,
+                fresh.size());
         feed.remember(householdId, link.providerAccountHash(), already, false);
 
         Map<Integer, UUID> resembling = resembling(account, fresh, claimed);
@@ -494,6 +556,58 @@ public class BankSyncWriter {
         }
         feed.remember(householdId, link.providerAccountHash(), remembered, true);
         return new SyncCounts(written.size(), skipped, resembling.size(), 0);
+    }
+
+    /**
+     * Rows the bank sent dated before the sync-from (rule 8), that are not in the ledger already: a
+     * count, so the account can say why nothing arrived. Not for an account opened with the bank's
+     * balance, whose earlier rows that balance already counts (rule 6).
+     */
+    private int leftOut(BankAccountLink link, Account account, ProviderAccount bank) {
+        if (link.cutoffAt().isPresent()) {
+            return 0;
+        }
+        List<String> before = new ArrayList<>();
+        for (ProviderTransaction row : bank.transactions()) {
+            if (LocalDate.ofInstant(row.postedAt(), clock.getZone()).isBefore(link.syncFrom())) {
+                before.add(BankKeys.transactionHash(row.id()));
+            }
+        }
+        if (before.isEmpty()) {
+            return 0;
+        }
+        int seen = feed.seen(account.householdId(), link.providerAccountHash(), before).size();
+        return before.size() - seen;
+    }
+
+    /**
+     * The link's pending rows become what the bank sent this time (rule 18d): one that posted is
+     * gone, and arrives as a posted row; one the bank dropped is gone too. Kept outside the ledger:
+     * nothing here moves a balance. A row already processed is never listed as pending again.
+     */
+    private void replacePending(BankAccountLink link, Account account, ProviderAccount bank) {
+        UUID householdId = account.householdId();
+        if (bank.pending().isEmpty()) {
+            pending.clear(householdId, link.id());
+            return;
+        }
+        List<String> hashes =
+                bank.pending().stream().map(row -> BankKeys.transactionHash(row.id())).toList();
+        Map<String, BankFeedStore.Seen> seen =
+                feed.seen(householdId, link.providerAccountHash(), hashes);
+        List<BankPendingStore.Row> rows = new ArrayList<>();
+        for (int index = 0; index < hashes.size(); index++) {
+            String hash = hashes.get(index);
+            if (seen.containsKey(hash)) {
+                continue;
+            }
+            ProviderTransaction row = bank.pending().get(index);
+            LocalDate date = LocalDate.ofInstant(row.postedAt(), clock.getZone());
+            BankRowWriter.Line line = line(account.id(), bank.id(), row, date);
+            rows.add(
+                    new BankPendingStore.Row(hash, date, line.amount(), line.payee(), line.note()));
+        }
+        pending.replace(householdId, link.id(), rows);
     }
 
     /** Posted on or after the sync-from date, and after the cutoff (rules 6, 8 and 18a). */

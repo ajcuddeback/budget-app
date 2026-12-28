@@ -225,6 +225,60 @@ class ApplicationRoleRestrictionsIT {
                 .satisfies(e -> assertThat(sqlState(e)).isEqualTo("42501"));
     }
 
+    /**
+     * The logging audit trail (V99, ADR-0090) is append-only for the application's role: it can add
+     * a row, and cannot rewrite one, delete one younger than a year, empty the table, backdate a
+     * row, or switch the triggers off. The stored log (V98) it can write freely.
+     */
+    @Test
+    void canAppendToTheAuditTrailAndTheLogAndNeverRewriteOrEmptyTheAuditTrail()
+            throws SQLException {
+        execute(
+                "INSERT INTO app_logs (id, logged_at, level, area, logger, thread, message)"
+                        + " VALUES (gen_random_uuid(), now(), 'INFO', 'OTHER',"
+                        + " 'com.budgetowl.audit', 'main', 'restricted role writes the log')");
+        execute(
+                "INSERT INTO admin_audit_events (id, occurred_at, actor_user_id, action, created_at)"
+                        + " VALUES (gen_random_uuid(), now() - interval '400 days',"
+                        + " gen_random_uuid(), 'LOGS_DOWNLOADED', now() - interval '400 days')");
+
+        assertThatThrownBy(
+                        () -> execute("UPDATE admin_audit_events SET action = 'LOGS_DOWNLOADED'"))
+                .isInstanceOf(SQLException.class)
+                .satisfies(e -> assertThat(sqlState(e)).isEqualTo("23514"))
+                .hasMessageContaining("append-only");
+        // Asked to backdate it, the database stamped its own clock: the row is a minute old, not
+        // 400 days, so it cannot be deleted.
+        assertThatThrownBy(() -> execute("DELETE FROM admin_audit_events"))
+                .isInstanceOf(SQLException.class)
+                .satisfies(e -> assertThat(sqlState(e)).isEqualTo("23514"))
+                .hasMessageContaining("365 days");
+        assertThatThrownBy(() -> execute("TRUNCATE admin_audit_events"))
+                .isInstanceOf(SQLException.class)
+                .satisfies(e -> assertThat(sqlState(e)).isEqualTo("42501"));
+        assertThatThrownBy(
+                        () ->
+                                execute(
+                                        "ALTER TABLE admin_audit_events DISABLE TRIGGER"
+                                                + " trg_admin_audit_events_append_only"))
+                .isInstanceOf(SQLException.class)
+                .satisfies(e -> assertThat(sqlState(e)).isEqualTo("42501"));
+
+        JdbcTemplate owner = new JdbcTemplate(ownerDataSource());
+        assertThat(
+                        owner.queryForObject(
+                                "SELECT count(*) FROM admin_audit_events"
+                                        + " WHERE created_at > now() - interval '1 hour'",
+                                Integer.class))
+                .isEqualTo(1);
+        assertThat(
+                        owner.queryForObject(
+                                "SELECT count(*) FROM app_logs"
+                                        + " WHERE message = 'restricted role writes the log'",
+                                Integer.class))
+                .isEqualTo(1);
+    }
+
     // ----------------------------------------------------------------------------- what it can do
 
     @Test

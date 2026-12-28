@@ -320,6 +320,21 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
               ],
             ),
           ),
+          // Logs (logs.md, ADR-0090): its own screen, read only when opened. A server a
+          // release behind has no such routes, and the screen says so when it is opened.
+          if (instance.hasData)
+            SectionCard(
+              title: l.admin_logs_heading,
+              children: [
+                ListTile(
+                  contentPadding: EdgeInsetsDirectional.zero,
+                  title: Text(l.admin_logs_open),
+                  subtitle: Text(l.admin_logs_lede),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.go('/more/admin/logs'),
+                ),
+              ],
+            ),
           if (instance.hasData)
             SnapshotView(
               snapshot: settings,

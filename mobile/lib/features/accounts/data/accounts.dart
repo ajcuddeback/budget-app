@@ -103,6 +103,13 @@ final class AccountBank {
     this.difference,
     this.lastSyncedAt,
     this.checkFailing = false,
+    this.pendingCount = 0,
+    this.pendingTotal,
+    this.newRows,
+    this.leftOutRows = 0,
+    this.syncFrom,
+    this.bankName,
+    this.quietSince,
   });
 
   factory AccountBank.fromJson(JsonMap json, String currency) {
@@ -121,6 +128,23 @@ final class AccountBank {
       // A server a release behind sends none (#174).
       checkFailing: json.booleanOr('checkFailing', fallback: false),
       openQuestions: json.integer('openQuestions'),
+      // #184. A server a release behind sends none of these, and then nothing new shows.
+      pendingCount: json.integerOr('pendingCount', fallback: 0),
+      pendingTotal: money('pendingTotal'),
+      newRows: switch (json.objectOrNull('newRows')) {
+        final JsonMap rows => NewBankRows.fromJson(rows),
+        null => null,
+      },
+      leftOutRows: json.integerOr('leftOutRows', fallback: 0),
+      syncFrom: switch (json.stringOrNull('syncFrom')) {
+        final String day => CalendarDate.parse(day),
+        null => null,
+      },
+      bankName: json.stringOrNull('bankName'),
+      quietSince: switch (json.stringOrNull('quietSince')) {
+        final String at => DateTime.parse(at),
+        null => null,
+      },
     );
   }
 
@@ -135,6 +159,49 @@ final class AccountBank {
   /// The connection is not reaching the bank now (#174).
   final bool checkFailing;
   final int openQuestions;
+
+  /// Charges the bank still holds as pending (rule 18d): shown, never counted. 0 from an older
+  /// server.
+  final int pendingCount;
+
+  /// What they add up to, in the account's currency; null from an older server.
+  final Money? pendingTotal;
+
+  /// Rows a sync wrote that this viewer has not looked at yet (rule 33d), or null.
+  final NewBankRows? newRows;
+
+  /// Rows the bank sent dated before [syncFrom], left out (rule 33e).
+  final int leftOutRows;
+  final CalendarDate? syncFrom;
+
+  /// The bank's own name, for "Chase hasn't sent anything new…"; null: say "Your bank".
+  final String? bankName;
+
+  /// When the bank last sent something new, only while it has gone quiet (rule 33f).
+  final DateTime? quietSince;
+}
+
+/// `AccountResponse.bank.newRows` (#184, rule 33d): how many, the bank's dates for them, and
+/// whether any is filed under a date before rows already there.
+final class NewBankRows {
+  const NewBankRows({
+    required this.count,
+    required this.earliest,
+    required this.latest,
+    required this.buried,
+  });
+
+  factory NewBankRows.fromJson(JsonMap json) => NewBankRows(
+    count: json.integer('count'),
+    earliest: CalendarDate.parse(json.string('earliest')),
+    latest: CalendarDate.parse(json.string('latest')),
+    buried: json.booleanOr('buried', fallback: false),
+  );
+
+  final int count;
+  final CalendarDate earliest;
+  final CalendarDate latest;
+  final bool buried;
 }
 
 /// An amount the server sent, or [UnexpectedJson] naming the field when it is not one — so the

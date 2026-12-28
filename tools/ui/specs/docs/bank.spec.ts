@@ -327,6 +327,73 @@ test('@doc bank balance', async ({ page, doc }) => {
   );
 });
 
+// #184: one status line per linked account, pending at the bank, and New rows. Made-up bank data
+// from `bankStatus184` in helpers/mock-bank.ts.
+test('@doc bank status', async ({ page, doc }) => {
+  doc.guide('sync-your-bank-and-check-balances');
+  await stage(page, { bankStatus184: true });
+  await page.goto('/accounts');
+  const fresh = page.getByRole('link', { name: '2 new transactions from your bank' });
+  await expect(fresh).toBeVisible();
+  await expect(
+    page.getByText("Harbor Credit Union hasn't sent anything new since Aug 18, 2026."),
+  ).toBeVisible();
+  await doc.capture('status', 'Accounts, with one line from the bank under each linked account.', {
+    fullPage: true,
+  });
+  await doc.capture(
+    'pending',
+    'Everyday Checking with 2 new transactions from your bank and its charges pending at the bank.',
+    { focus: page.locator('li', { has: fresh }).first() },
+  );
+
+  await page.getByRole('button', { name: /Bank says \$2,485\.40/ }).click();
+  await expect(page.getByText('Together, these are the whole difference.')).toBeVisible();
+  await doc.capture(
+    'gap-pending',
+    'The difference opened: entries not at the bank yet, and pending charges that explain the rest.',
+    { focus: page.locator('app-bank-balance-note').first() },
+  );
+
+  await page.getByRole('button', { name: /^Use the bank's balance/ }).click();
+  await expect(page.getByText('3 charges are still pending at the bank.')).toBeVisible();
+  await doc.capture(
+    'pending-warning',
+    "The warning before Use the bank's balance: 3 charges are still pending, and Correct anyway.",
+    { focus: page.locator('app-bank-balance-note').first() },
+  );
+  // Correct anyway goes on to the same Correct balance window as before.
+  await page.getByRole('button', { name: 'Correct anyway' }).click();
+  await expect(page.getByRole('dialog')).toContainText('Budget Owl has');
+});
+
+test('@doc bank status card', async ({ page, doc }) => {
+  doc.guide('sync-your-bank-and-check-balances');
+  await stage(page, { bankStatus184: true });
+  await page.goto('/accounts/acc-0003/card');
+  const change = page.getByRole('link', { name: 'Change Sync from' });
+  await expect(change).toBeVisible();
+  await doc.capture(
+    'left-out',
+    'Travel Card saying 4 bank rows were left out, with Change Sync from, and charges pending at the bank.',
+    { focus: page.locator('section', { has: change }).first() },
+  );
+});
+
+test('@doc bank status new', async ({ page, doc }) => {
+  doc.guide('sync-your-bank-and-check-balances');
+  await stage(page, { bankStatus184: true });
+  await page.goto('/accounts');
+  await page.getByRole('link', { name: '2 new transactions from your bank' }).click();
+  const chip = page.getByRole('button', { name: /New from your bank/ });
+  await expect(chip).toBeVisible();
+  await doc.capture(
+    'new',
+    'Transactions filtered to New from your bank, with the two new rows marked New.',
+    { highlight: chip, fullPage: true },
+  );
+});
+
 test('@doc bank questions', async ({ page, doc }) => {
   doc.guide('answer-bank-questions');
   await stage(page, { questions: true });

@@ -239,6 +239,15 @@
             }
           }
         </section>
+
+        <!-- Logs (docs/features/logs.md): its own page, read only when opened. -->
+        <section class="card" aria-labelledby="admin-logs-heading">
+          <h2 class="card-title" id="admin-logs-heading">{{ 'admin.logs.heading' | t }}</h2>
+          <p class="card-note">{{ 'admin.logs.lede' | t }}</p>
+          <div>
+            <a class="btn btn-secondary" routerLink="logs">{{ 'admin.logs.open' | t }}</a>
+          </div>
+        </section>
       </div>
     </div>
   </div>

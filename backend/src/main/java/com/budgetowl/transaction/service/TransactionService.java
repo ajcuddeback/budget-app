@@ -58,6 +58,7 @@ import com.budgetowl.transaction.service.TransactionView.GoalLink;
 import com.budgetowl.transaction.service.TransactionView.IncomeLink;
 import com.budgetowl.transaction.service.TransactionView.InvestmentLink;
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
@@ -142,6 +143,7 @@ public class TransactionService {
     private final TagService tags;
     private final InvestmentMoveRepository investmentMoves;
     private final DebtPaymentRepository debtPayments;
+    private final com.budgetowl.household.persistence.MemberBankRowsSeen bankRowsSeen;
 
     public TransactionService(
             TransactionRepository transactions,
@@ -165,7 +167,9 @@ public class TransactionService {
             TransactionSplits splits,
             TagService tags,
             InvestmentMoveRepository investmentMoves,
-            DebtPaymentRepository debtPayments) {
+            DebtPaymentRepository debtPayments,
+            com.budgetowl.household.persistence.MemberBankRowsSeen bankRowsSeen) {
+        this.bankRowsSeen = bankRowsSeen;
         this.debtPayments = debtPayments;
         this.cashBacks = cashBacks;
         this.splits = splits;
@@ -202,6 +206,8 @@ public class TransactionService {
         UUID tagId = filter.tagId();
         tags.requireTagIfAny(householdId, tagId);
         requirePayeeIfAny(householdId, filter.payeeId());
+        // The caller's own mark (#184, rule 33d): rows a sync wrote after it are New to them.
+        Instant newSince = bankRowsSeen.seenAt(householdId, actorId);
         Page<Transaction> found =
                 transactions.findLedger(
                         householdId,
@@ -215,6 +221,8 @@ public class TransactionService {
                         filter.bankOnly(),
                         filter.handOnly(),
                         filter.payeeId(),
+                        filter.newFromBankOnly(),
+                        newSince,
                         pageable);
 
         List<TransactionView> views = views(householdId, found.getContent());
@@ -225,8 +233,12 @@ public class TransactionService {
                 found.getSize(),
                 found.getTotalElements(),
                 found.getTotalPages(),
-                tagId == null ? null : tagTotal(householdId, filter, tagId),
-                dayTotals(householdId, filter, views));
+                tagId == null ? null : tagTotal(householdId, filter, tagId, newSince),
+                dayTotals(householdId, filter, views, newSince),
+                bankRowsSeen.newAmong(
+                        householdId,
+                        newSince,
+                        found.getContent().stream().map(Transaction::id).toList()));
     }
 
     /**
@@ -240,6 +252,7 @@ public class TransactionService {
         UUID householdId = memberships.requireMembership(actorId).household().id();
         tags.requireTagIfAny(householdId, filter.tagId());
         requirePayeeIfAny(householdId, filter.payeeId());
+        Instant newSince = bankRowsSeen.seenAt(householdId, actorId);
         return transactions.countLedger(
                 householdId,
                 filter.accountId(),
@@ -251,7 +264,9 @@ public class TransactionService {
                 likePattern(filter.search()),
                 filter.bankOnly(),
                 filter.handOnly(),
-                filter.payeeId());
+                filter.payeeId(),
+                filter.newFromBankOnly(),
+                newSince);
     }
 
     /** A payee filter names one of this household's payees, or it is a {@code 404}. */
@@ -1433,7 +1448,7 @@ public class TransactionService {
             TransactionView.DebtLink debt) {}
 
     /** Every row the filter matches, on any page, when they are all in one currency. */
-    private Money tagTotal(UUID householdId, LedgerFilter filter, UUID tagId) {
+    private Money tagTotal(UUID householdId, LedgerFilter filter, UUID tagId, Instant newSince) {
         List<CurrencyTotal> totals =
                 transactions.ledgerTotals(
                         householdId,
@@ -1446,7 +1461,9 @@ public class TransactionService {
                         likePattern(filter.search()),
                         filter.bankOnly(),
                         filter.handOnly(),
-                        filter.payeeId());
+                        filter.payeeId(),
+                        filter.newFromBankOnly(),
+                        newSince);
         if (totals.size() != 1) {
             return null;
         }
@@ -1461,7 +1478,7 @@ public class TransactionService {
      * both. Newest day first, as the page is. A day whose rows mix currencies has a null total.
      */
     private List<DayTotal> dayTotals(
-            UUID householdId, LedgerFilter filter, List<TransactionView> views) {
+            UUID householdId, LedgerFilter filter, List<TransactionView> views, Instant newSince) {
         if (views.isEmpty()) {
             return List.of();
         }
@@ -1481,6 +1498,8 @@ public class TransactionService {
                         filter.bankOnly(),
                         filter.handOnly(),
                         filter.payeeId(),
+                        filter.newFromBankOnly(),
+                        newSince,
                         days)) {
             byDay.computeIfAbsent(row.date(), day -> new ArrayList<>()).add(row);
         }

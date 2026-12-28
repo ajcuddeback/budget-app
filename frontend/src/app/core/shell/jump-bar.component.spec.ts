@@ -90,6 +90,7 @@ describe('JumpBarComponent', () => {
     expect(options()).not.toContain('Banks Settings');
     expect(options()).toContain('Add spending');
     expect(options()).not.toContain('Admin Settings');
+    expect(options()).not.toContain('Logs Settings');
   });
 
   it('opens on / outside a text field, and not while typing in one', async () => {
@@ -143,6 +144,7 @@ describe('JumpBarComponent', () => {
 
     expect(groups()).toEqual(['Jump to']);
     expect(options()).toContain('Admin Settings');
+    expect(options()).toContain('Logs Settings');
   });
 
   it('finds payees by name and opens Transactions searching for one', async () => {

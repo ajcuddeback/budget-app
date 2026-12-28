@@ -20,9 +20,10 @@ import java.util.stream.Stream;
  * <p>The tests that read these lists were one class until #171 split them, so that CI's shards run
  * them side by side: {@code AuthorizationIT} proves the lists are complete and that every mapped
  * route answers {@code 401}, {@code AuthorizationBrowserSweepIT} and {@code
- * AuthorizationBearerSweepIT} sweep the protected list on each credential transport, and {@code
- * AuthorizationRoleSweepIT} sweeps the role refusals. The lists stay here, once, so a route missing
- * from them is missing from every sweep, and {@code AuthorizationIT} fails naming it.
+ * AuthorizationBearerSweepIT} sweep the protected list on each credential transport ({@code
+ * AuthorizationBrowserSweepIT} also sweeps {@link #protectedWrites()} for the CSRF refusal), and
+ * {@code AuthorizationRoleSweepIT} sweeps the role refusals. The lists stay here, once, so a route
+ * missing from them is missing from every sweep, and {@code AuthorizationIT} fails naming it.
  */
 final class AuthorizationEndpoints {
 
@@ -93,7 +94,11 @@ final class AuthorizationEndpoints {
                                 // Money moved to and from an investment (#161).
                                 InvestmentMoveIT.everyRoute(),
                                 // Statement names and the bill-match inbox (#163).
-                                BillStatementNameIT.everyRoute())
+                                BillStatementNameIT.everyRoute(),
+                                // Admin -> Logs (ADR-0090): the administrator's only. Its
+                                // download is a POST (it writes the audit trail and takes the
+                                // one pass), so the CSRF sweep covers it.
+                                LogsIT.everyRoute())
                         .flatMap(List::stream)
                         .map(endpoint -> endpoint.withEveryPlaceholderAs(any));
         // One entry per route: a feature's list and the fixed list below may both name one.
@@ -101,6 +106,16 @@ final class AuthorizationEndpoints {
         Stream.concat(fixedEndpoints(any).stream(), features)
                 .forEach(endpoint -> byRoute.putIfAbsent(endpoint.toString(), endpoint));
         return List.copyOf(byRoute.values());
+    }
+
+    /**
+     * Every protected endpoint that is not a {@code GET}: what a session without a CSRF token is
+     * refused. It says nothing about the {@code GET}s: that none of them changes anything, an audit
+     * row or a lock included (api-style.md, security-model.md), is held by review, not by this
+     * list.
+     */
+    static List<Endpoint> protectedWrites() {
+        return protectedEndpoints().stream().filter(Endpoint::writes).toList();
     }
 
     private static List<Endpoint> fixedEndpoints(UUID any) {
@@ -492,6 +507,10 @@ final class AuthorizationEndpoints {
                 new Endpoint("DELETE", "/api/bank-loan-links/" + any, null),
                 // Why a linked account's balance differs from the bank's (#166).
                 new Endpoint("GET", "/api/accounts/" + any + "/bank-gap", null),
+                // Pending at the bank, and a member's own New mark (#184, ADR-0087).
+                new Endpoint("GET", "/api/bank-pending", null),
+                new Endpoint(
+                        "PUT", "/api/bank-rows/seen", "{\"through\":\"2026-01-01T00:00:00Z\"}"),
                 new Endpoint("GET", "/api/admin/bank-connections/events", null));
     }
 
@@ -541,7 +560,7 @@ final class AuthorizationEndpoints {
     /**
      * The writes a {@code VIEWER} may make: their own session, credential, devices and display
      * preferences (ADR-0022, ADR-0023), their own calendar links (ADR-0075) and their own
-     * notification settings (ADR-0074) — never a record the household shares. Listed, so a twelfth
+     * notification settings (ADR-0074) — never a record the household shares. Listed, so another
      * cannot join unnoticed. CalendarFeedIT and NotificationIT prove a {@code VIEWER} may make
      * these, and that each touches only the caller's own row.
      */
@@ -556,7 +575,9 @@ final class AuthorizationEndpoints {
                     "PATCH /api/notification-settings",
                     "PUT /api/notification-settings/destination",
                     "DELETE /api/notification-settings/destination",
-                    "POST /api/notification-settings/test");
+                    "POST /api/notification-settings/test",
+                    // Which bank rows show as New to this member (#184); BankPendingIT proves it.
+                    "PUT /api/bank-rows/seen");
 
     /**
      * Questions sent as a {@code POST} because the question is a body, which record nothing: a

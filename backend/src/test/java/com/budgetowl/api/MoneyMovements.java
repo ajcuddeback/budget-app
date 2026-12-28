@@ -313,6 +313,26 @@ public final class MoneyMovements {
                 "tried");
         every(
                 reasons,
+                "AppLogRepository",
+                "the server's own log for Admin -> Logs: no money is ever logged (ADR-0090)",
+                "deleteOldestBeyond",
+                "deleteOlderThan",
+                "insertBatch");
+        every(
+                reasons,
+                "AdminAuditRepository",
+                "who changed logging or downloaded the log, kept a year: no money (ADR-0090)",
+                "deleteOlderThan",
+                "insert");
+        every(
+                reasons,
+                "LogSettingsRepository",
+                "how long logs are kept and the log levels set in Admin (ADR-0090)",
+                "deleteLevel",
+                "saveLevel",
+                "updateRetention");
+        every(
+                reasons,
                 "IdempotencyKeyRepository",
                 "the replay record of a retried request, not the request's own write",
                 "complete",
@@ -348,6 +368,18 @@ public final class MoneyMovements {
                 "which public price symbols to follow",
                 "forget",
                 "keep");
+        every(
+                reasons,
+                "BankPendingStore",
+                "rows still pending at the bank, kept outside the ledger; no figure reads them"
+                        + " (ADR-0087)",
+                "clear",
+                "replace");
+        every(
+                reasons,
+                "MemberBankRowsSeen",
+                "a member's own mark for which bank rows show as New; no money",
+                "markSeen");
         return Collections.unmodifiableMap(reasons);
     }
 

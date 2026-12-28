@@ -92,6 +92,8 @@ public class TransactionController {
      * @param source {@code BANK} for only the rows a bank sync wrote or adopted ({@code synced}),
      *     {@code HAND} for every other row; omitted for both (0.9.0)
      * @param payeeId only this payee's rows; another household's payee is {@code 404} (0.9.0)
+     * @param newFromBank only the rows a bank sync wrote since the caller last looked (#184); each
+     *     such row carries {@code newFromBank}, for the New marker
      */
     @GetMapping
     LedgerResponse list(
@@ -107,6 +109,7 @@ public class TransactionController {
             @RequestParam(required = false) String search,
             @RequestParam(required = false) LedgerSource source,
             @RequestParam(required = false) UUID payeeId,
+            @RequestParam(defaultValue = "false") boolean newFromBank,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "50") int size) {
 
@@ -122,12 +125,19 @@ public class TransactionController {
                                 to,
                                 search,
                                 source,
-                                payeeId),
+                                payeeId,
+                                newFromBank),
                         page,
                         size);
 
         return new LedgerResponse(
-                found.transactions().stream().map(TransactionController::response).toList(),
+                found.transactions().stream()
+                        .map(
+                                row ->
+                                        found.newFromBank().contains(row.id())
+                                                ? response(row).asNewFromBank()
+                                                : response(row))
+                        .toList(),
                 found.pageTotal() == null ? null : found.pageTotal().amount(),
                 found.pageTotal() == null ? null : found.pageTotal().currency().getCurrencyCode(),
                 found.page(),

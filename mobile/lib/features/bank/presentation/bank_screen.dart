@@ -483,13 +483,13 @@ class _BankScreenState extends ConsumerState<BankScreen> {
         const SizedBox(height: SpaceTokens.s4),
         Semantics(header: true, child: Text(l.bank_fromThisBank, style: text.titleSmall)),
         if (empty) CardNote(l.bank_noLinks),
-        // 0.8.2 (redesign-a.md, "0.8.2 additions" 1): BankStatusLine takes `said`'s place, one calm
-        // line per account, and the stale-bank notice is its expanded line (not more CardNotes).
         for (final link in c.links)
           linked(
             icon: BoIcons.bank,
             name: link.accountName,
-            said: l.bank_linked_transactions,
+            // One line per account (rule 33f, #184): the bank gone quiet, else its pending
+            // charges, else what the link brings in.
+            said: _linkStatus(context, link) ?? l.bank_linked_transactions,
             flag: link.flag == null ? null : context.message('bank.flag.${link.flag}'),
             notes: [
               if (link.unreadableRows == 1) l.bank_unreadableOne('1'),
@@ -539,8 +539,6 @@ class _BankScreenState extends ConsumerState<BankScreen> {
             said: l.bank_linked_balance,
             flag: link.flag == null ? null : context.message('bank.loan.flag.${link.flag}'),
           ),
-        // 0.8.2 (redesign-a.md, "0.8.2 additions" 2): a muted "Pending at the bank" group goes
-        // here, under the accounts and above Link more accounts, its rows plainly not counted.
         if (owner && status.usable && c.status != BankState.suspended) ...[
           const SizedBox(height: SpaceTokens.s3),
           Align(
@@ -562,6 +560,24 @@ class _BankScreenState extends ConsumerState<BankScreen> {
         'status': '${failure.httpStatus ?? ''}',
       }) ??
       context.l10n.bank_lastFailure_unknown;
+
+  /// A linked account's line on Banks (rule 33f, #184), as the web's: the stale-bank notice when
+  /// the bank has gone quiet, else its pending charges; null for neither.
+  String? _linkStatus(BuildContext context, BankLink link) {
+    final l = context.l10n;
+    if (link.quietSince case final since?) {
+      final bank = switch (link.bankName?.trim()) {
+        final String name when name.isNotEmpty => name,
+        _ => l.bank_status_yourBank,
+      };
+      return '${l.bank_status_quiet(bank, context.date(CalendarDate.of(since.toLocal())))} '
+          '${l.bank_status_quietSignIn}';
+    }
+    final pending = link.pendingRows;
+    if (pending == 1) return l.bank_status_pendingOne;
+    if (pending > 1) return l.bank_status_pendingMany('$pending');
+    return null;
+  }
 
   String? _detail(BuildContext context, BankConnection c) => switch (c.status) {
     BankState.ok || BankState.unknown => null,

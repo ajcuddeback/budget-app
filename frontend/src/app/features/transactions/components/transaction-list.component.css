@@ -76,6 +76,20 @@
   min-inline-size: 0;
 }
 
+.tl-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-2);
+}
+
+/* New from the bank (rule 33d): a small accent word beside the payee, never a second chip. */
+.tl-new {
+  font-size: var(--text-small);
+  font-weight: var(--weight-bold);
+  color: var(--accent-ink);
+}
+
 .tl-title {
   font-size: var(--text-body-lg);
   font-weight: var(--weight-medium);

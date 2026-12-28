@@ -166,5 +166,9 @@
   "preferences.devicesSummaryPhone.none": "Only this phone",
   "preferences.devicesSummaryPhone.one": "This phone and 1 more",
   "preferences.devicesSummaryPhone.many": "This phone and {count} more",
-  "preferences.localeHintPhone": "Saved with your membership. This app is English-only for now, whatever you choose."
+  "preferences.localeHintPhone": "Saved with your membership. This app is English-only for now, whatever you choose.",
+  "logs.phone.back": "Back to Logs",
+  "logs.phone.notOnServer": "This server doesn't have Logs yet. Update it to the latest release.",
+  "logs.phone.entryGone": "This entry is no longer kept. It may have been cleaned up.",
+  "logs.phone.pageOf": "Page {page} of {pages}"
 }

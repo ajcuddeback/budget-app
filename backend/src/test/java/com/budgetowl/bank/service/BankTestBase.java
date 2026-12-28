@@ -150,6 +150,25 @@ abstract class BankTestBase extends ApiTestBase {
                             .formatted(txnId, posted.getEpochSecond(), amount, payee, txnId));
             return this;
         }
+
+        /**
+         * A row the bank still marks pending: no posted date yet, as SimpleFIN often sends (#184).
+         */
+        Bank pending(String txnId, Instant transacted, String amount, String payee) {
+            rows.add(
+                    """
+                    {"id":"%s","posted":0,"transacted_at":%d,"amount":"%s","payee":"%s",
+                     "description":"desc %s","pending":true}
+                    """
+                            .formatted(txnId, transacted.getEpochSecond(), amount, payee, txnId));
+            return this;
+        }
+
+        /** A row exactly as given, for what a bank should never send. */
+        Bank raw(String json) {
+            rows.add(json);
+            return this;
+        }
     }
 
     final Map<String, Bank> banks = new LinkedHashMap<>();

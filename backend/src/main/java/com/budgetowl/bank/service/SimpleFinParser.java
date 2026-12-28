@@ -31,8 +31,9 @@ import tools.jackson.databind.json.JsonMapper;
 /**
  * Reads a SimpleFIN {@code /accounts} answer and trusts none of it (controls C9, C14, C15).
  *
- * <p>A bad row is rejected and counted, never repaired. Text is the exception: it is display text,
- * so control and direction characters are removed and it is cut to a length.
+ * <p>A bad row is rejected and counted, never repaired. A pending row is kept apart (rule 18d).
+ * Text is the exception: it is display text, so control and direction characters are removed and it
+ * is cut to a length.
  */
 final class SimpleFinParser {
 
@@ -43,6 +44,12 @@ final class SimpleFinParser {
     static final int MAXIMUM_ID_LENGTH = 255;
     static final int MAXIMUM_NAME_LENGTH = 100;
     static final int MAXIMUM_TEXT_LENGTH = 500;
+
+    /**
+     * Pending rows kept per account (rule 18d): enough for any card's week, and a bound on what a
+     * bank can make us store. The rest are left out; they arrive anyway once they post.
+     */
+    static final int MAXIMUM_PENDING = 200;
 
     /** A brokerage's holdings read per account (#99); the rest are counted as skipped. */
     static final int MAXIMUM_HOLDINGS = 200;
@@ -252,15 +259,25 @@ final class SimpleFinParser {
                         .map(value -> Money.of(value, currency.get()));
         List<ProviderTransaction> rows = new ArrayList<>();
         List<RejectedRow> rejected = new ArrayList<>();
+        List<ProviderTransaction> pending = new ArrayList<>();
         boolean tooMany = false;
         JsonNode list = node.path("transactions");
         if (list.size() > MAXIMUM_ROWS) {
             tooMany = true;
         } else {
             Set<String> seen = new HashSet<>();
+            Set<String> seenPending = new HashSet<>();
             for (JsonNode row : list) {
-                read(row, currency.get(), latest, seen, rows, rejected);
+                if (isPending(row, latest)) {
+                    readPending(row, currency.get(), latest, seenPending, pending);
+                } else {
+                    read(row, currency.get(), latest, seen, rows, rejected);
+                }
             }
+            // A row the same answer also sends as posted has posted (rule 18d).
+            Set<String> posted = new HashSet<>();
+            rows.forEach(row -> posted.add(row.id()));
+            pending.removeIf(row -> posted.contains(row.id()));
         }
         return new ProviderAccount(
                 id,
@@ -273,7 +290,8 @@ final class SimpleFinParser {
                 rejected,
                 tooMany,
                 holdings.read(),
-                holdings.skipped());
+                holdings.skipped(),
+                tooMany ? List.of() : pending);
     }
 
     private record Holdings(Optional<List<ProviderHolding>> read, int skipped) {}
@@ -355,6 +373,34 @@ final class SimpleFinParser {
                 : Optional.empty();
     }
 
+    /**
+     * Whether a row is still pending at the bank (rule 18d, ADR-0087). {@code pending: true} says
+     * so. SimpleFIN's {@code pending} is optional and false when left out, so a row without it (or
+     * with null) is posted, as the protocol says, and is checked like any posted row. The one
+     * exception is the protocol's other sign of a pending row: no {@code posted} date (missing,
+     * null or 0) but a usable {@code transacted_at}. Such a row is pending, never listed as {@code
+     * BAD_DATE} for somebody to type by hand. A {@code pending} value that is not a boolean is
+     * never pending: {@link #read} lists it as {@code BAD_PENDING}.
+     */
+    private static boolean isPending(JsonNode row, Instant latest) {
+        JsonNode flag = row.path("pending");
+        if (flag.isBoolean() && flag.booleanValue()) {
+            return true;
+        }
+        boolean flagSaysPosted = flag.isMissingNode() || flag.isNull() || flag.isBoolean();
+        JsonNode posted = row.path("posted");
+        boolean noPostedDate =
+                posted.isMissingNode()
+                        || posted.isNull()
+                        || (posted.isIntegralNumber()
+                                && posted.canConvertToLong()
+                                && posted.longValue() == 0);
+        return row.isObject()
+                && flagSaysPosted
+                && noPostedDate
+                && instant(row.path("transacted_at"), latest).isPresent();
+    }
+
     private static void read(
             JsonNode row,
             Currency currency,
@@ -366,11 +412,7 @@ final class SimpleFinParser {
             rejected.add(new RejectedRow("", RejectedRow.Reason.NOT_A_ROW));
             return;
         }
-        // Pending rows are not synced, and are not failures either (rule 18).
         JsonNode pending = row.path("pending");
-        if (pending.isBoolean() && pending.booleanValue()) {
-            return;
-        }
         Optional<String> id = id(row.path("id"));
         if (id.isEmpty()) {
             rejected.add(new RejectedRow("", RejectedRow.Reason.BAD_ID));
@@ -411,6 +453,45 @@ final class SimpleFinParser {
                 new ProviderTransaction(
                         id.get(),
                         postedAt.get(),
+                        Money.of(amount.get(), currency),
+                        text(row.path("payee"), MAXIMUM_TEXT_LENGTH),
+                        text(row.path("description"), MAXIMUM_TEXT_LENGTH),
+                        text(row.path("memo"), MAXIMUM_TEXT_LENGTH)));
+    }
+
+    /**
+     * A row the bank still marks pending (rule 18d): the same checks as a posted row, but one that
+     * fails them is dropped, not listed as unreadable. Nobody should type a pending charge by hand;
+     * it is checked again when it posts. Its date is {@code posted} when the bank gives one (many
+     * send 0 while pending), else {@code transacted_at}; neither is a row with no date, dropped.
+     */
+    private static void readPending(
+            JsonNode row,
+            Currency currency,
+            Instant latest,
+            Set<String> seen,
+            List<ProviderTransaction> pending) {
+        if (pending.size() == MAXIMUM_PENDING) {
+            return;
+        }
+        Optional<String> id = id(row.path("id"));
+        if (id.isEmpty() || !seen.add(id.get())) {
+            return;
+        }
+        Optional<BigDecimal> amount = amount(row.path("amount"));
+        if (amount.isEmpty() || amount.get().signum() == 0) {
+            return;
+        }
+        Optional<Instant> at =
+                instant(row.path("posted"), latest)
+                        .or(() -> instant(row.path("transacted_at"), latest));
+        if (at.isEmpty()) {
+            return;
+        }
+        pending.add(
+                new ProviderTransaction(
+                        id.get(),
+                        at.get(),
                         Money.of(amount.get(), currency),
                         text(row.path("payee"), MAXIMUM_TEXT_LENGTH),
                         text(row.path("description"), MAXIMUM_TEXT_LENGTH),

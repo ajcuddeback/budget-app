@@ -6,6 +6,7 @@ import com.budgetowl.auth.domain.PasswordCredential;
 import com.budgetowl.auth.domain.UserAccount;
 import com.budgetowl.auth.persistence.PasswordCredentialRepository;
 import com.budgetowl.auth.persistence.UserAccountRepository;
+import com.budgetowl.common.AuditLog;
 import com.budgetowl.common.AuthenticationFailedException;
 import com.budgetowl.common.ErrorCode;
 import com.budgetowl.common.ForbiddenException;
@@ -120,7 +121,7 @@ public class AuthenticationService {
         Optional<UserAccount> user = matched ? users.findByEmail(address) : Optional.empty();
         if (!matched || user.isEmpty() || !user.get().isActive()) {
             rateLimiter.recordFailure(keys);
-            log.info(
+            AuditLog.LOG.info(
                     "authentication failed transport={} userId={} ip={}",
                     transport,
                     user.map(found -> String.valueOf(found.id())).orElse("unknown"),
@@ -129,7 +130,7 @@ public class AuthenticationService {
         }
 
         rateLimiter.recordSuccess(keys);
-        log.info(
+        AuditLog.LOG.info(
                 "authentication succeeded transport={} userId={} ip={}",
                 transport,
                 user.get().id(),

@@ -153,9 +153,19 @@ class IdempotentRoutesTest {
                     // details and its VIN lookup (#151): no money.
                     "POST /api/calendar-feeds",
                     "PUT /api/notification-settings/destination",
+                    // 0.8.2 (#184): a member's own "seen up to" mark for New bank rows; a
+                    // repeat lands on the same mark.
+                    "PUT /api/bank-rows/seen",
                     "POST /api/notification-settings/test",
                     "PUT /api/assets/{id}/vehicle",
                     "POST /api/vin-lookup",
+                    // 0.8.2 (ADR-0090): a log level is a setting, not money; a repeat sets the
+                    // same level again (its expiry restarts from the repeat).
+                    "PUT /api/admin/logs/levels/{area}",
+                    // 0.8.2 (ADR-0090): the log download is a read sent as a POST so that CSRF
+                    // covers its audit row and its one-at-a-time pass. No money; a repeat is
+                    // another download, recorded again, as it should be.
+                    "POST /api/admin/logs/export",
                     // 0.8.0. Bills found in bank rows (ADR-0083): a statement name is a
                     // definition, a preview is a read, and marking paid links the bank's own row
                     // to the bill, which a repeat links again to the same state.

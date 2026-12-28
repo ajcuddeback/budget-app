@@ -58,6 +58,12 @@ export type BankOptions = {
    * payment asked about and one still waiting (txn-9331, a Travel Card row of 40.00).
    */
   pairs?: boolean;
+  /**
+   * #184, rule 33g: Everyday Checking has 2 new rows filed under earlier days and 3 charges
+   * pending (which explain the gap); Emergency Fund's bank has gone quiet; the Travel Card is
+   * linked too, with 12 pending charges and 4 rows left out by its sync-from.
+   */
+  bankStatus184?: boolean;
 };
 
 const pairRow = (
@@ -236,6 +242,42 @@ const GAP = {
   unexplained: '0.0000',
 };
 
+/** #184: made-up charges a bank holds as pending, newest first. */
+const pendingEntries = (accountId: string, count: number) =>
+  Array.from({ length: count }, (_, index) => ({
+    id: `bpd-${accountId}-${index + 1}`,
+    accountId,
+    accountName: DEMO_ACCOUNTS.find((one) => one.id === accountId)?.name ?? '',
+    date: `2026-08-${String(20 - Math.floor(index / 2)).padStart(2, '0')}`,
+    amount: ['-12.0000', '-8.2500', '-4.5000'][index % 3],
+    currency: 'USD',
+    payeeName: index === 1 ? null : ['MAPLE GROCER', 'PARKING 22', 'RIVERSIDE DELI'][index % 3],
+    description: null,
+  }));
+
+const PENDING_184: Record<string, { count: number; total: string }> = {
+  'acc-0001': { count: 3, total: '-24.7500' },
+  'acc-0003': { count: 12, total: '-99.0000' },
+};
+
+/** #184: the same gap, with 3 charges pending at the bank that explain the rest of it. */
+const GAP_184 = {
+  ...GAP,
+  bankBalance: '2485.4000',
+  difference: '5.2500',
+  unexplained: '-24.7500',
+  pendingAtBank: {
+    count: 3,
+    total: '-24.7500',
+    entries: pendingEntries('acc-0001', 3).map(({ date, amount, payeeName }) => ({
+      date,
+      amount,
+      payeeName,
+    })),
+  },
+  unexplainedAfterPending: '0.0000',
+};
+
 const bankAccount = (key: string, name: string, lastFour: string | null, balance: string) => ({
   accountKey: key.repeat(64),
   bankName: 'Harbor Credit Union',
@@ -273,6 +315,7 @@ export async function mockBank(page: Page, options: BankOptions = {}): Promise<B
   const configured = options.configured ?? true;
   let acknowledged = options.acknowledged ?? true;
   const kind = options.connection ?? 'linked';
+  const fresh = options.bankStatus184 ?? false;
   let questions = options.questions
     ? QUESTIONS.map((one, index) => ({
         ...one,
@@ -340,12 +383,24 @@ export async function mockBank(page: Page, options: BankOptions = {}): Promise<B
     ...over,
   });
 
+  const links = fresh
+    ? [
+        { ...LINKS[0], leftOutRows: 0, pendingRows: 3, quietSince: null },
+        { ...LINKS[1], leftOutRows: 0, pendingRows: 0, quietSince: '2026-08-18T09:00:00Z' },
+        {
+          ...link('lnk-3', 'acc-0003', 'Visa (8820)', '-318.4400'),
+          leftOutRows: 4,
+          pendingRows: 12,
+          quietSince: null,
+        },
+      ]
+    : LINKS;
   let connections =
     kind === 'none'
       ? []
       : [
           made(
-            LINKS,
+            links,
             kind === 'restored'
               ? { status: 'SUSPENDED', suspendReason: 'RESTORED' }
               : kind === 'ownerGone'
@@ -372,8 +427,30 @@ export async function mockBank(page: Page, options: BankOptions = {}): Promise<B
       const linked =
         !options.unlinked &&
         connections.length > 0 &&
-        (account.id === 'acc-0001' || account.id === 'acc-0002');
+        (account.id === 'acc-0001' ||
+          account.id === 'acc-0002' ||
+          (fresh && account.id === 'acc-0003'));
       if (!linked) return account;
+      if (fresh && account.id === 'acc-0003') {
+        return {
+          ...account,
+          bank: {
+            balance: account.balance,
+            asOf: AT,
+            asOfDate: '2026-08-20',
+            ledgerBalance: account.balance,
+            difference: '0.0000',
+            openQuestions: 0,
+            lastSyncedAt: AT,
+            checkFailing: false,
+            pendingCount: 12,
+            pendingTotal: '-99.0000',
+            leftOutRows: 4,
+            syncFrom: '2026-08-01',
+            bankName: 'Harbor Credit Union',
+          },
+        };
+      }
       const checking = account.id === 'acc-0001';
       const differs = checking && !corrected;
       return {
@@ -388,6 +465,27 @@ export async function mockBank(page: Page, options: BankOptions = {}): Promise<B
           openQuestions: checking ? questions.length : 0,
           lastSyncedAt: AT,
           checkFailing: false,
+          ...(fresh && checking
+            ? {
+                balance: differs ? '2485.4000' : '2510.1500',
+                difference: differs ? '5.2500' : '0.0000',
+                pendingCount: 3,
+                pendingTotal: '-24.7500',
+                newRows: { count: 2, earliest: '2026-08-14', latest: '2026-08-16', buried: true },
+                leftOutRows: 0,
+                syncFrom: '2026-08-01',
+                bankName: 'Harbor Credit Union',
+              }
+            : {}),
+          ...(fresh && !checking
+            ? {
+                pendingCount: 0,
+                leftOutRows: 0,
+                syncFrom: '2026-08-01',
+                bankName: 'Harbor Credit Union',
+                quietSince: '2026-08-18T09:00:00Z',
+              }
+            : {}),
         },
       };
     });
@@ -412,9 +510,35 @@ export async function mockBank(page: Page, options: BankOptions = {}): Promise<B
     if (at === 'GET /api/transactions') {
       const rows = DEMO_TRANSACTIONS.slice(0, 6).map((row, index) =>
         // The server writes a synced row already cleared.
-        index < 3 ? { ...row, synced: true, status: 'CLEARED' } : row,
+        index < 3
+          ? {
+              ...row,
+              synced: true,
+              status: 'CLEARED',
+              // #184: the first two came in since this person last looked.
+              ...(fresh && index < 2
+                ? { newFromBank: true, createdAt: `2026-08-20T06:0${index}:00Z` }
+                : {}),
+            }
+          : row,
       );
-      return json(route, 200, paged(rows));
+      const only = url.searchParams.get('newFromBank') === 'true';
+      return json(route, 200, paged(only ? rows.filter((row) => 'newFromBank' in row) : rows));
+    }
+    if (fresh && at === 'GET /api/bank-pending') {
+      calls.push({ method, path });
+      const accountId = url.searchParams.get('accountId') ?? '';
+      const found = PENDING_184[accountId];
+      return json(route, 200, {
+        count: found?.count ?? 0,
+        total: found?.total ?? '0.0000',
+        currency: 'USD',
+        entries: found ? pendingEntries(accountId, found.count) : [],
+      });
+    }
+    if (fresh && at === 'PUT /api/bank-rows/seen') {
+      calls.push({ method, path, body });
+      return route.fulfill({ status: 204 });
     }
     if (at === 'POST /api/accounts/acc-0001/balance-corrections') {
       corrected = true;
@@ -444,7 +568,7 @@ export async function mockBank(page: Page, options: BankOptions = {}): Promise<B
       });
     }
     if (at === 'GET /api/accounts/acc-0001/bank-gap' && !corrected) {
-      return json(route, 200, GAP);
+      return json(route, 200, fresh ? GAP_184 : GAP);
     }
     if (!path.startsWith('/api/bank-')) {
       return route.fallback();

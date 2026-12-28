@@ -144,9 +144,12 @@ export class TransactionListComponent {
     const word = dayWord(row.date, this.today, this.yesterday);
     const date = word === null ? this.i18n.formatDayHeading(row.date) : this.i18n.t(word);
     const payee = this.title(row);
-    return chip === null
-      ? this.i18n.t('transactions.rowSaidPlain', { payee, amount, date })
-      : this.i18n.t('transactions.rowSaid', { payee, amount, chip: this.chipText(chip), date });
+    const said =
+      chip === null
+        ? this.i18n.t('transactions.rowSaidPlain', { payee, amount, date })
+        : this.i18n.t('transactions.rowSaid', { payee, amount, chip: this.chipText(chip), date });
+    // Rule 33d: brought in by the bank since this person last looked.
+    return row.newFromBank ? `${said}, ${this.i18n.t('transactions.newFromBank.said')}` : said;
   }
 
   protected transferLabel(out: Transaction, into: Transaction): string {

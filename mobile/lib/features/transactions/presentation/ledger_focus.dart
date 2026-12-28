@@ -26,7 +26,8 @@ final class LedgerFocusNotifier extends Notifier<String?> {
 final ledgerFocusProvider = NotifierProvider<LedgerFocusNotifier, String?>(LedgerFocusNotifier.new);
 
 /// A filter another screen asked the ledger to open on — a tag's count on Categories (#96), as the
-/// web's `/transactions?tagId=`, or *Needs you*'s "Sort them" (uncategorised only). The
+/// web's `/transactions?tagId=`, *Needs you*'s "Sort them" (uncategorised only), or an account's
+/// *"2 new transactions from your bank"* (#184, that account's New rows, every date). The
 /// Transactions tab takes it, opens filtered by it alone, and clears it.
 final class LedgerFilterFocusNotifier extends Notifier<LedgerQuery?> {
   @override

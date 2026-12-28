@@ -4,6 +4,7 @@ import com.budgetowl.investmove.persistence.MovedRows;
 import com.budgetowl.tag.persistence.TransactionTagRepository;
 import com.budgetowl.transaction.domain.Transaction;
 import jakarta.persistence.LockModeType;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
@@ -193,6 +194,10 @@ public interface TransactionRepository extends Repository<Transaction, UUID> {
                     + """
               and t.date >= :from
               and t.date <= :to
+              and (:newFromBankOnly = false
+                   or exists (select 1 from SyncedRowMark s
+                              where s.householdId = :householdId and s.transactionId = t.id
+                                and s.written = true and s.createdAt > :newSince))
               and (lower(coalesce(t.note, '')) like :search escape '\\'
                    or t.payeeId in (
                        select p.id from Payee p
@@ -254,6 +259,8 @@ public interface TransactionRepository extends Repository<Transaction, UUID> {
             @Param("bankOnly") boolean bankOnly,
             @Param("handOnly") boolean handOnly,
             @Param("payeeId") UUID payeeId,
+            @Param("newFromBankOnly") boolean newFromBankOnly,
+            @Param("newSince") Instant newSince,
             Pageable pageable);
 
     /**
@@ -277,7 +284,9 @@ public interface TransactionRepository extends Repository<Transaction, UUID> {
             @Param("search") String search,
             @Param("bankOnly") boolean bankOnly,
             @Param("handOnly") boolean handOnly,
-            @Param("payeeId") UUID payeeId);
+            @Param("payeeId") UUID payeeId,
+            @Param("newFromBankOnly") boolean newFromBankOnly,
+            @Param("newSince") Instant newSince);
 
     /**
      * Every row {@link #findLedger} would return dated on one of {@code days}, on any page, summed
@@ -305,6 +314,8 @@ public interface TransactionRepository extends Repository<Transaction, UUID> {
             @Param("bankOnly") boolean bankOnly,
             @Param("handOnly") boolean handOnly,
             @Param("payeeId") UUID payeeId,
+            @Param("newFromBankOnly") boolean newFromBankOnly,
+            @Param("newSince") Instant newSince,
             @Param("days") Collection<LocalDate> days);
 
     /**
@@ -323,7 +334,9 @@ public interface TransactionRepository extends Repository<Transaction, UUID> {
             @Param("search") String search,
             @Param("bankOnly") boolean bankOnly,
             @Param("handOnly") boolean handOnly,
-            @Param("payeeId") UUID payeeId);
+            @Param("payeeId") UUID payeeId,
+            @Param("newFromBankOnly") boolean newFromBankOnly,
+            @Param("newSince") Instant newSince);
 
     /**
      * The posted total per account, with each account's currency alongside it.

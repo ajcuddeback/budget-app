@@ -2193,6 +2193,15 @@
         "lastSucceededAt" : null,
         "consecutiveFailures" : 0
       }, {
+        "key" : "LOG_PURGE",
+        "everySeconds" : 300,
+        "running" : false,
+        "lastStartedAt" : null,
+        "lastFinishedAt" : null,
+        "lastResult" : null,
+        "lastSucceededAt" : null,
+        "consecutiveFailures" : 0
+      }, {
         "key" : "METAL_PRICES",
         "everySeconds" : 300,
         "running" : false,
@@ -4548,6 +4557,15 @@
         "lastSucceededAt" : null,
         "consecutiveFailures" : 0
       }, {
+        "key" : "LOG_PURGE",
+        "everySeconds" : 300,
+        "running" : false,
+        "lastStartedAt" : null,
+        "lastFinishedAt" : null,
+        "lastResult" : null,
+        "lastSucceededAt" : null,
+        "consecutiveFailures" : 0
+      }, {
         "key" : "METAL_PRICES",
         "everySeconds" : 300,
         "running" : false,
@@ -5364,6 +5382,15 @@
       }, {
         "key" : "INVESTMENT_PRICES",
         "everySeconds" : 900,
+        "running" : false,
+        "lastStartedAt" : null,
+        "lastFinishedAt" : null,
+        "lastResult" : null,
+        "lastSucceededAt" : null,
+        "consecutiveFailures" : 0
+      }, {
+        "key" : "LOG_PURGE",
+        "everySeconds" : 300,
         "running" : false,
         "lastStartedAt" : null,
         "lastFinishedAt" : null,
@@ -6194,6 +6221,15 @@
       }, {
         "key" : "INVESTMENT_PRICES",
         "everySeconds" : 900,
+        "running" : false,
+        "lastStartedAt" : null,
+        "lastFinishedAt" : null,
+        "lastResult" : null,
+        "lastSucceededAt" : null,
+        "consecutiveFailures" : 0
+      }, {
+        "key" : "LOG_PURGE",
+        "everySeconds" : 300,
         "running" : false,
         "lastStartedAt" : null,
         "lastFinishedAt" : null,

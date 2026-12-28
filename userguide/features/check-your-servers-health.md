@@ -74,7 +74,9 @@ A **Worth a look** note at the top lists anything that might need you:
 - **A disk had less than 10% free at the last backup.** Make room before it fills up: remove old
   backups you no longer need, or give the disk more space.
 - **A job did not finish its last run cleanly, or has not run when it should have.** The
-  server's log says why: `docker compose logs api`.
+  server's log says why. Open it in **Admin**, under **Logs**, with **Level** set to **Warnings and
+  errors** (see [Read your server's logs](read-your-servers-logs.md)), or run
+  `docker compose logs api`.
 
 Nothing changes on its own because of a note. They're there so you hear about a problem early.
 
@@ -88,3 +90,8 @@ No backup has run since your server got this page, or your backups are made some
 
 **It says the backup record could not be read.**
 The next backup replaces the record. Run `deploy/backup.sh`, then select **Refresh**.
+
+## Related
+
+- [Read your server's logs](read-your-servers-logs.md): what the server did, and why something
+  failed.

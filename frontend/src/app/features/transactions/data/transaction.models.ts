@@ -122,6 +122,12 @@ export interface Transaction {
   /** Came from a bank connection. Absent otherwise, and from an older server. */
   synced?: boolean;
   /**
+   * New to the caller (#184, rule 33d): brought in by the bank since they last looked. Only the
+   * server can tell (a row adopted by *Same one* was typed by a person). Absent otherwise, and from
+   * an older server.
+   */
+  newFromBank?: boolean;
+  /**
    * The lines a split row is filed under (#96), in the order entered; `[]` when not split. A split
    * row's own `categoryId` is `null`: the lines say where the money went. Absent from an older
    * server, which reads as not split. Read through {@link splitsOf}.
@@ -312,6 +318,8 @@ export interface LedgerQuery {
   source?: LedgerSource;
   /** Only this payee's rows: the id each row carries as `payeeId`. */
   payeeId?: string;
+  /** Only the rows New to the caller from the bank (#184, rule 33d). */
+  newFromBank?: boolean;
   page?: number;
 }
 

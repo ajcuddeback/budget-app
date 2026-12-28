@@ -1852,3 +1852,41 @@ ways`), failing hundreds of phone tests at once. Regenerate after the merge; nev
 Only the mobile methods need `-Dfixtures.write=true`
 (`-Dit.test='com.budgetowl.api.DemoFixtureIT#the_committed_mobile*,com.budgetowl.api.Mobile*FixtureIT'`),
 which leaves the web's `tools/ui/fixtures` alone. *Added 2026-12-27.*
+
+## A bare Logback `LoggerContext` in a test has no MDC adapter
+
+A `new LoggerContext()` built by hand in a unit test (as `DatabaseLogAppenderTest` does) has no MDC
+adapter until one is set, so `ILoggingEvent.getMDCPropertyMap()` throws. `DatabaseLogAppender`
+catches that as an unreadable event and **counts it dropped**, so the test sees nothing stored and
+no error. Call `context.setMDCAdapter(new LogbackMDCAdapter())` before logging through it.
+*Added 2026-12-27 — ADR-0090.*
+
+## The test suite's application contexts share one Logback context, so log ITs re-install capture
+
+Spring's test context cache keeps several application contexts alive at once, and they all log
+through the one JVM-wide Logback `LoggerContext`. `LogCaptureInstaller.install()` replaces any
+appender of the same name on root, so whichever context installed last owns capture, and every
+line is written through *that* context's repository. An IT that reads stored lines (`LogsIT`) calls
+`capture.install()` in `@BeforeEach` to get its own context's writer; without it, the lines it
+expects are written, or not, by another cached context's appender. *Added 2026-12-27 — ADR-0090.*
+
+## Never leave Flyway gaps across parallel branches
+
+Never leave Flyway gaps across parallel branches — the live instance refuses a lower version once a
+higher one ran; renumber at merge. Admin → Logs was numbered `V100` "clear of" release 0.8.2's `V97`;
+had `V100` shipped first, an instance that ran it would refuse `V97` ("Detected resolved migration
+not applied to database") and stop starting. It was renumbered `V98`/`V99` to follow `V97`, which
+merges first. Pick the next number after what the branch that merges first adds, and renumber at
+merge when the order changes. See also "Parallel branches with reserved migration numbers must merge
+lowest first" above. *Added 2026-12-27 — ADR-0090.*
+
+## A streamed response re-runs the security chain, and a bearer request has no session to come from
+
+A `StreamingResponseBody` (the log download) finishes with an `ASYNC` dispatch of the same request,
+and Spring Security authorizes every dispatch type. A session request's context is read back from
+the session; a bearer request's is in no session, and `OncePerRequestFilter` skips async dispatches
+by default, so the continuation was unauthenticated and the phone's download was cut off mid-chunk
+(`LogsIT.a_phone_downloads_the_log_streamed_whole_as_text_and_as_json` found it; the session tests
+all passed). `BearerTokenAuthenticationFilter.shouldNotFilterAsyncDispatch()` returns `false`, so the
+token is looked up again on that dispatch. Do not answer it with a `permitAll` for `ASYNC`. Any new
+streamed or async route needs a bearer test. *Added 2026-12-27 — ADR-0090.*

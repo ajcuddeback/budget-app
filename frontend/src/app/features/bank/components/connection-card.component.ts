@@ -9,6 +9,7 @@ import { AvatarComponent } from '../../../shared/components/avatar.component';
 import { ChipComponent, ChipTone } from '../../../shared/components/chip.component';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
 import { CheckFormatters, bankDataDay, lastCheckedSaid, nextCheckFact } from '../data/bank-check';
+import { linkStatusLines } from '../data/bank-status';
 import { BankConnection, BankLink, InvestmentLink } from '../data/bank.models';
 import {
   CHIP_KEY,
@@ -109,6 +110,14 @@ export class BankConnectionCardComponent {
     nextCheckFact(this.connection(), this.formats, new Date()),
   );
   protected readonly dataDay = computed(() => bankDataDay(this.connection()));
+  /** Each linked account's status line: the bank gone quiet, or its pending charges (#184). */
+  protected readonly linkStatus = computed(() => {
+    const f = {
+      date: (iso: string) => this.i18n.formatDate(iso),
+      yourBank: this.i18n.t('bank.status.yourBank'),
+    };
+    return new Map(this.connection().links.map((link) => [link.id, linkStatusLines(link, f)]));
+  });
 
   protected readonly detail = computed(() => statusDetail(this.connection()));
   protected readonly lastFailure = computed(() => lastFailureText(this.connection()));

@@ -161,6 +161,12 @@ final class FixtureServer implements HttpClientAdapter {
   /// body in [handBodies] like any hand-written route.
   HistoryAnswer? Function(String method, Uri uri, Object? body)? intercept;
 
+  /// As [intercept], for an answer that is not a JSON document — a file the API sends as text, with
+  /// its own response headers (a log export's `X-Log-Export-Truncated`). The body is served exactly
+  /// as given. Asked before [intercept]; null leaves the request to it.
+  ({int status, String body, Map<String, String> headers})? Function(String method, Uri uri)?
+  interceptText;
+
   /// Rewrites a recorded answer before it is served — a debt flipped to read its card's ledger, say,
   /// where the recording has none. Returns null to leave the body as recorded. A test of a state
   /// the demo does not reach, never a substitute for a recording of one that it does.
@@ -231,6 +237,17 @@ final class FixtureServer implements HttpClientAdapter {
     }
     if (options.method == 'GET' && uri.path == '/api/net-worth/history') {
       return _history(uri, auth);
+    }
+    final text = auth == null ? null : interceptText?.call(options.method, uri);
+    if (text != null) {
+      served.add('${options.method} ${uri.path}${uri.hasQuery ? '?${uri.query}' : ''}');
+      return ResponseBody.fromString(
+        text.body,
+        text.status,
+        headers: {
+          for (final h in text.headers.entries) h.key.toLowerCase(): [h.value],
+        },
+      );
     }
     final taken = auth == null ? null : intercept?.call(options.method, uri, body);
     if (taken != null) {

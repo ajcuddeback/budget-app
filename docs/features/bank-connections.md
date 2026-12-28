@@ -3,7 +3,7 @@
 - **Status:** In progress. Phases A (keys, sealing, the SimpleFIN client), B (the engine and
   API), B2 (use the bank's row) and C (the web screens) are built
 - **Owner:** Repository owner
-- **Last updated:** 2026-12-25 (the Admin switch and the server's own key, #158, ADR-0077; why a call
+- **Last updated:** 2026-12-27 (what a sync logs, ADR-0090; before that the Admin switch and the server's own key, #158, ADR-0077; why a call
   to SimpleFIN failed, version 2 answers, #159; transfers and card payments matched after a sync,
   #162, ADR-0082)
 - **Related:** [ADR-0020](../adr/0020-bank-connections-use-user-credentials.md) (your own credentials, read-only,
@@ -132,7 +132,7 @@ It uses your own SimpleFIN account, can only read, and your instance talks to Si
 7a. **Saving uses the server's own list.** *Link accounts* asks SimpleFIN for the accounts and the
    server keeps that answer. A save is checked against it: an account id that is not in it, or a
    list older than 30 minutes, is refused.
-8. **Sync-from date**, per link. Rows dated before it are ignored. Default: the day after the
+8. **Sync-from date**, per link. Rows dated before it are ignored, and counted (rule 33e). Default: the day after the
    newest transaction in that account; for an existing empty account, today ("today" per
    ADR-0053). A **new** account has no sync-from date to choose: it starts after the bank
    balance it opened with (rule 6).
@@ -190,8 +190,11 @@ It uses your own SimpleFIN account, can only read, and your instance talks to Si
     otherwise freeze the link): the rejection is kept as the transaction id hash and a reason code
     only, no amount or text, and the link says *"1 bank row couldn't be read. Type it by hand"*
     until dismissed.
-18. **Posted only** (`pending=0`; anything still marked pending is dropped). A `pending` value that
-    is not true or false rejects the row.
+18. **Only posted rows are written** (#184, ADR-0087 amends ADR-0066 decision 4). A sync asks for
+    pending rows too (`pending=1`), and keeps them apart (rule 18d); nothing still marked pending is
+    ever written to the ledger. A `pending` value that is not true or false rejects the row
+    (`BAD_PENDING`, listed like any unreadable row; V97 lets it be stored, where before it rolled the
+    sync back).
 18a. **Provider rows are checked before use** (controls below). A bad row is rejected and counted,
     never repaired. A zero amount is rejected
     and listed like any unreadable row (rule 17). An account whose transactions are not a list is
@@ -210,6 +213,48 @@ It uses your own SimpleFIN account, can only read, and your instance talks to Si
     Requests ask for `version=2`.
 18b. **Currency is rechecked every sync.** A mismatch rejects that link's rows and flags the link.
 18c. **More than 10,000 rows for one link** fails that link's run: nothing of it is written.
+18d. **Pending at the bank, shown and never counted** (#184, ADR-0087). A bank's balance counts the
+    charges it still holds as pending; Budget Owl's never does. So each link keeps the bank's
+    **current** pending rows in `bank_pending_rows`, outside the ledger: the transaction id's hash,
+    the date (`posted` when the bank gives one, else `transacted_at`), the amount, and the payee and
+    description, cleaned and cut as a synced row's are (rule 19). A pending row gets rule 18a's
+    checks; one that fails them is **dropped**, not listed as unreadable, because nobody should type
+    a pending charge by hand. At most 200 per account. Every **successful** sync of a link replaces
+    its set wholesale: a row that has posted is gone (and arrives as a posted row, written once, as
+    usual); a row the bank dropped is gone. A row the same answer also sends as posted, or that was
+    already processed (rule 21), is never pending. Another currency clears the set (rule 18b), and
+    so do an account the answer leaves out (`MISSING`) and one over the row cap (rule 18c): nothing
+    then says what is pending now, so nothing old is shown as if it were. A sync that fails as a
+    whole leaves it as it was. Unlink and disconnect delete it (the table cascades from the
+    link). **Pending rows never move a balance, a budget, What's left, a bill, a debt, a goal or a
+    report**: nothing that adds up money reads the table. Rule 13 of `CLAUDE.md` and ADR-0045 are
+    untouched, because no money has moved yet as far as Budget Owl records it. The account and card
+    page show them (rule 33g), and *Why they differ* counts them (rule 32b).
+
+    **Which rows are pending.** SimpleFIN's `pending` flag is optional and false when left out, so:
+    `pending: true` is pending; a row with no flag, or `null`, or `false`, is **posted** and gets the
+    posted rows' checks (rule 18a), exactly as the protocol says. The one exception is the
+    protocol's other sign of a pending row: **no `posted` date** (missing, `null` or `0`) **but a
+    usable `transacted_at`**. That row is pending, dated by `transacted_at`, never listed as
+    `BAD_DATE` for somebody to type by hand. A row with neither date usable is still `BAD_DATE`,
+    and a flag that is not a boolean is still `BAD_PENDING` (rule 18).
+
+#### What a sync logs
+
+`BankSyncWriter` logs counts, ids and fixed reason codes only — never an amount, payee, description
+or account name, at any level. These lines are what Admin → Logs shows under Bank sync
+([logs.md](logs.md) rule 8); `DEBUG` is reached by raising Bank sync there, and expires.
+
+| Level | Line | When |
+| --- | --- | --- |
+| `INFO` | `bank sync link done runId= connectionId= linkId= fetched= written= skipped= held= rejected= watermark=` | Once per linked account the sync wrote. `fetched` is the rows the bank sent |
+| `INFO` | `bank sync link not written runId= linkId= reason=MISSING\|CURRENCY_MISMATCH\|TOO_MANY_ROWS` | A link whose account the bank did not return, whose currency no longer matches (18b), or with too many rows (18c) |
+| `DEBUG` | `bank sync row rejected runId= linkId= position= reason=` | One per rejected row, by its position in the bank's list and a `RejectedRow.Reason` (`BAD_ID`, `DUPLICATE_ID`, `BAD_AMOUNT`, `ZERO_AMOUNT`, `BAD_DATE`, `FUTURE_DATE`, `NOT_A_ROW`, `BAD_PENDING`) |
+| `DEBUG` | `bank sync link rows linkId= inWindow= alreadySynced= alreadyImported= stillWaitingForAnswer= new=` | Once per link: how the rows in the window split before writing |
+| `INFO` | `bank sync done runId= householdId= connectionId= written= skipped= held= rejected=` | Once per connection, the totals (`runId` added with Logs) |
+
+A sync's lines share one correlation id (the job run's, or the request's for Sync now) and carry the
+household id in MDC.
 
 ### What a synced row does
 
@@ -485,6 +530,18 @@ on `POST /api/transfers`.
     where its usual actions are. At most 25 a group are listed, newest first, with a count of the
     rest. The line is hidden when the figures match or the bank has sent no balance in the
     account's currency (rule 18b). A `VIEWER` sees it all. No setting, and nothing is corrected.
+    **Pending at the bank (#184):** the other direction. Charges pending at the bank are in its
+    figure and not in ours, so they are listed too, under *"Pending at the bank"*, muted and not
+    links (there is no row to open), with *"Pending charges explain {total}."* One closing line then
+    says what is left once both groups are counted: *"Together, these are the whole difference."*
+    or *"{amount} is still unexplained."* (`unexplainedAfterPending`). `unexplained` keeps its
+    meaning (the recorded rows only), so a client a release behind says what it said before.
+32c. **"Use the bank's balance" warns when pending explains the gap** (#184). With pending rows at
+    the bank, tapping it first says, a line each: *"{n} charges are still pending at the bank."*,
+    *"They'll arrive on their own once they post."*, *"Correcting now would count them twice."*,
+    with **Correct anyway** (opens Correct balance as before) and **Cancel**. It never blocks: a
+    bank whose balance leaves pending out is the household's call. With none pending, it opens
+    Correct balance at once, as before.
 32a. **An investment link is valued, never corrected** (#99, ADR-0071). Rule 32 is about the ledger
     and does not change. A bank account tracked as an investment writes **no ledger row**: each sync
     records the bank's balance as the investment's value for the balance's day (a `BANK` value entry,
@@ -544,6 +601,50 @@ on `POST /api/transfers`.
 33c. **By-hand accounts say so** (#174). Once any account is linked, each active account that is
     not says *"Not connected to your bank. Add its transactions yourself."* on its row, on both
     clients. A household with no link sees no such line.
+33d. **New rows from the bank are marked** (#184). A row is filed under the date the bank gave it,
+    so a charge the bank sends late lands below rows a person has already seen, and *What's left*
+    moves with nothing new in sight. So: a row a sync **wrote** (rule 21's record, `written`) after a
+    member last looked shows a small **New** marker in Transactions, to that member only; each ledger
+    row says so itself (`newFromBank: true`). The mark is per member
+    and household (`household_members.bank_rows_seen_at`; a member who never looked has seen what
+    was there when they joined). Transactions moves it forward once it has shown New rows
+    (`PUT /api/bank-rows/seen` with the newest one's `createdAt`); it never moves back, nor past the
+    server's now. A row adopted by *Same one* was typed by a person, so it is never New. The
+    ledger takes `?newFromBank=true` for "only these"; each New row carries `newFromBank: true`.
+    The mark moves to the newest New row a page showed, so New rows on pages not opened are
+    cleared with it: the status line is a nudge, not a to-do list.
+33e. **Rows left out by sync-from are counted** (#184). Rows the bank sent dated before a link's
+    sync-from, that are not already in the ledger, are counted on the link (`left_out_rows`), counts
+    only, like rejected rows, replaced by every full sync of the link. Not for an account opened with
+    the bank's balance, which already counts them (rule 6). Moving sync-from earlier sets it to 0
+    until the next sync.
+33f. **A bank that has gone quiet says so** (#184). When a link's bank figure (its balance date, or
+    the watermark when it sends none) is more than **36 hours** older than the connection's last
+    successful check, and that check is not failing (rule 33b), the bank is quiet: Budget Owl reaches
+    SimpleFIN, but SimpleFIN has nothing newer from the bank, most often because its own connection
+    to the bank needs signing in again. `BankCheck.quietSince` decides. It is **not a failure**: the
+    state, the schedule and the link are untouched, and nothing is suspended. Shown on the account
+    and on Bank connections: *"Chase hasn't sent anything new since Dec 25. You may need to sign in
+    again at SimpleFIN Bridge."* (the bank's own name, or *Your bank*).
+33g. **One calm status line per linked account** (#184). Rules 33d to 33f and pending rows are said
+    in **one** line on the account and card page, under the bank's figures, never as banners. The
+    first that applies, the same on both clients:
+    1. quiet (33f): *"{bank} hasn't sent anything new since {date}. You may need to sign in again at
+       SimpleFIN Bridge."*
+    2. new rows (33d): *"2 new transactions from your bank"*, a link to Transactions filtered to
+       them (`?accountId=…&newFromBank=true`); when any is filed under a date before rows already
+       there, a muted line under it says where: *"Filed under Dec 24, the date the bank gave it."*
+       (or *"Filed under Dec 20 to Dec 24, the dates the bank gave them."*).
+    3. left out (33e): *"4 bank rows from before Dec 21 were left out because you'd recorded up to
+       then."* and the link *Change Sync from* (to Bank connections).
+    4. pending, nothing new: *"3 charges pending at the bank. They'll show up here once they
+       post."*
+    5. otherwise nothing.
+
+    Below it, when the bank holds pending rows, **Pending at the bank**: a muted list (date, payee,
+    amount, newest first, at most 10 with *"And {n} more."*) and *"Not in your balance until they
+    post."* A `VIEWER` sees all of it. A server a release behind sends none of the new fields, and
+    the clients show none of it.
 
 33. A connection shows one state and its last successful sync:
 
@@ -609,7 +710,7 @@ Additive only. All tables carry the household and every query filters by it.
 | Table | Holds |
 |---|---|
 | `bank_connections` | household, provider, encrypted secret, nonce, key id, status, suspend reason, confirmed restore marker, lease token and expiry, last sync at, last success at, rate-limited until, last error, provider messages, account-list time, created by, created at |
-| `bank_account_links` | connection, provider account id hash, the bank's names, Budget Owl account (unique), sync-from date, cutoff instant, watermark, whether this link created the account, flag, bank balance `NUMERIC(19,4)`, balance as-of |
+| `bank_account_links` | connection, provider account id hash, the bank's names, Budget Owl account (unique), sync-from date, cutoff instant, watermark, whether this link created the account, flag, bank balance `NUMERIC(19,4)`, balance as-of, rows left out by sync-from (V97, rule 33e) |
 | `bank_provider_accounts` | connection, the last account-list answer (rule 7a), one row per bank account |
 | `bank_provider_calls` | household, connection (null for a claim), time, kind (rules 5 and 15) |
 | `bank_sync_runs` | connection, trigger, start, end, outcome, counts (written, skipped, held, rejected) |
@@ -617,6 +718,7 @@ Additive only. All tables carry the household and every query filters by it.
 | `bank_seen_transactions` | household, provider account id hash, provider transaction id hash (rule 21), the ledger row it became, whether the sync wrote it |
 | `bank_opened_accounts` | accounts a link created with the bank's balance, and that balance's instant; outlives the link |
 | `bank_rejected_rows` | link, provider transaction id hash, reason code, dismissed (rule 17) |
+| `bank_pending_rows` | household, link, provider transaction id hash, date, amount `NUMERIC(19,4)`, payee, description: the bank's current pending rows (V97, rule 18d); never read by a figure |
 | `bank_investment_links` | connection, provider account id hash, the bank's names, investment asset (unique), bank value `NUMERIC(19,4)`, value as-of, holdings read and skipped, flag, whether this link created the asset (V75, rule 32a) |
 | `bank_connection_events` | household, connection, actor (null for the schedule), event, time, counts; survives disconnect |
 | `bank_auto_pairs` | the two rows the matcher paired (or the person chose), the transfer, chosen, dismissed at, undone at; the refusal memory (V90, rule 28c) |
@@ -644,8 +746,17 @@ rows are untouched. `BankAutoPairsUpgradeIT` upgrades demo-shaped data across it
 behind shows the pairs as ordinary transfers and never sees the questions; the web and phone of
 this release draw nothing of it against a server a release behind.
 
-Migrations: `V68__bank_connections.sql`, `V69__bank_row_unpaired_payee_and_category.sql` and
-`V90__bank_auto_pairs.sql` (rule 28c: three new tables, nothing backfilled).
+Migrations: `V68__bank_connections.sql`, `V69__bank_row_unpaired_payee_and_category.sql`,
+`V90__bank_auto_pairs.sql` (rule 28c: three new tables, nothing backfilled) and
+`V97__bank_pending_rows_and_new_rows.sql` (#184).
+
+**Upgrading across V97** (#184): `bank_pending_rows` starts empty and the next sync of each link
+fills it, so a linked card shows its pending charges and *Why they differ* counts them from then.
+Every link counts no left-out rows until its next sync. Every existing member's mark is set to the
+upgrade, so **nothing already in the ledger is marked New**; rows the next sync writes are. A member
+who joins later sees as New what a sync writes after they joined. No balance, row or figure changes.
+`BankPendingUpgradeIT` upgrades demo-shaped data across it. A phone a release behind sees none of
+it and keeps working; this release's clients show none of it against a server a release behind.
 
 ## API
 
@@ -671,6 +782,8 @@ household's id is `404`; a disallowed role is `403`.
 | `DELETE` | `/api/bank-account-links/{id}/unreadable-rows` | put away "bank rows couldn't be read" (rule 17) | `OWNER`, `MEMBER` |
 | `GET` | `/api/bank-matches` | open questions | any member |
 | `GET` | `/api/accounts/{id}/bank-gap` | why a linked account differs from the bank (rule 32b). Reads only; `404` when not linked or no bank balance in its currency | any member |
+| `GET` | `/api/bank-pending?accountId=` | pending rows at the bank, newest first, at most 50 (rule 18d). Reads only; another household's account `404` | any member |
+| `PUT` | `/api/bank-rows/seen` | `{through}`: the caller's own New mark moves forward (rule 33d). `204`; a `through` before 1970-01-01 or after 9999-12-31 is `400` | any member, a `VIEWER` included: it is their own place, not household data |
 | `POST` | `/api/bank-matches/{id}/answer` | `SAME`, `NEW` or `SKIP`, with the match token from the list. `@Idempotent` | `OWNER`, `MEMBER` |
 | `GET` | `/api/bank-pairs` | what the matcher paired (notices), its questions, card payments waiting (rule 28c) | any member |
 | `POST` | `/api/bank-pairs/rows/{transactionId}/answer` | `{answer: PAIR \| NONE \| OUTSIDE, withTransactionId?}`. `@Idempotent` | `OWNER`, `MEMBER` |
@@ -769,6 +882,16 @@ GET /api/accounts/{id}/bank-gap -> {currency, bankBalance, asOf, asOfDate, ledge
   later: Group,                 // after asOfDate: in neither figure
   unexplained}                  // difference + notAtBank.total; 0 when they explain it all
   Group = {count, total, entries: [{transactionId, date, amount, payeeName}]}   // ≤ 25, newest first
+  pendingAtBank: {count, total, entries: [{date, amount, payeeName}]},   // #184, ≤ 25, newest first
+  unexplainedAfterPending}      // unexplained minus pendingAtBank.total
+AccountResponse.bank gains (#184): pendingCount, pendingTotal, newRows ({count, earliest, latest,
+  buried} or absent), leftOutRows, syncFrom, bankName, quietSince (absent unless quiet)
+Link gains (#184): leftOutRows, pendingRows, quietSince (null unless quiet)
+GET /api/bank-pending?accountId= -> {count, total, currency (both null without accountId),
+  entries: [{id, accountId, accountName, date, amount, currency, payeeName, description}]}
+PUT /api/bank-rows/seen {through} -> 204
+GET /api/transactions?newFromBank=true -> only the rows New to the caller
+TransactionResponse.newFromBank = true on a row New to the caller (absent otherwise)
 TransactionResponse.synced = true (the field is absent otherwise)
 Check-in step WHATS_NEW: bankQuestions = n (absent when none); counted in questions
 ```
@@ -907,6 +1030,17 @@ Web and phone ship every screen, with existing components and tokens.
   ledger row of a waiting card payment reads *Waiting for the payment from your bank*. A failure,
   an older server's included, draws none of it.
 
+- **Status, pending and New (#184, rules 32c, 33d–33g).** `bank/data/bank-status.ts` picks the one
+  status line (quiet, new, left out, pending, none); `balance-note.component.ts` draws it under the
+  check lines on Accounts and on a card's page, with the muted *Pending at the bank* list (at most
+  10, then *And n more.*, read through `GET /api/bank-pending`), hidden while the gap's reasons are
+  open because the gap lists the same charges. The card page shows the note read-only: Correct
+  balance lives on Accounts on the web. *Use the bank's balance* is replaced in place by the
+  three-line warning with **Cancel** and **Correct anyway** when anything is pending. Transactions
+  shows a *New* chip from the row's `newFromBank`, a *New from your bank* toggle beside *Needs a
+  category* once an account is linked (as on the phone; `?newFromBank=1` turns it on), and sends the seen mark once per newer row after the page renders. Bank
+  connections shows the quiet lines on a quiet link. Counts use One/Many key pairs.
+
 ### On the phone, as built
 
 - **More → Bank connections**, listed only where bank connections are in use (0.8.0, the web's
@@ -956,6 +1090,13 @@ Web and phone ship every screen, with existing components and tokens.
   (`lib/shared/widgets/inbox.dart`), and Home's line is the generic `InboxLine` in `HomeBankLines`.
   The ledger row of a waiting card payment says so. A `404` (a server a release behind) draws
   nothing.
+
+- **Status, pending and New (#184).** `bank/domain/bank_status.dart` picks the same status line in
+  the same order, and `bank_balance_note.dart` draws it, the *Pending at the bank* list (hidden
+  while the gap is open) and the inline warning, with the web's keys. Transactions has the *New*
+  chip (`ledger_row.dart`) and a *New from your bank* filter chip, offered once an account is
+  linked; the status link opens it through `ledgerFocusProvider`. Only a fresh server answer marks
+  rows or sends the seen mark — a cached copy's flags never do.
 
 ### Investments, as built (#99, rule 32a)
 
@@ -1174,6 +1315,16 @@ The security tests are in the table under *Security considerations*. Also:
   `CardExtraBankIT`, `CardPaymentQuestionIT`, `PaidDownOnceIT`) and on the demo household
   (`DemoFixtureIT`).
 - A held row changes no balance until answered; each answer's balance effect.
+- Pending, New, left out and quiet (#184): `SimpleFinParserTest` (pending kept apart, dated,
+  checked, dropped not rejected, bounded, cleaned; posted rows unchanged; a bad pending value
+  rejected; no flag is posted; no posted date with a `transacted_at` is pending, with neither a bad
+  date), `BankCheckTest` (quiet on a fixed clock, its 36-hour edge, never while failing) and
+  `BankPendingIT` (replaced each sync, posted once with an empty set, never in a balance, another
+  currency, a missing account and the row cap clear it, unlink and disconnect, `BAD_PENDING` stored, the gap with pending, the late row behind
+  the watermark written and New, the seen mark per member and capped at now, Same one never New,
+  left-out counts, a quiet bank that is not failing, another household, a viewer; the seen mark's
+  range, its CSRF refusal, and both reads and the mark over a bearer token);
+  `BankPendingUpgradeIT` upgrades demo-shaped data across V97.
 - No key, no connection, or the switch off: no outbound call (`BankSwitchIT`).
 - Migrations are tested on the demo fixtures; V84's backfill with and without a connection
   (`BankConnectionsSwitchUpgradeIT`). The key file's rules are `ConnectionsKeyFileTest`; the
