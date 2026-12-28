@@ -29,8 +29,8 @@ BoIcons _iconOf(Account account) => switch (account.type) {
 };
 
 /// **Kept by hand** on Banks: the household's open accounts no bank is linked to, from the same
-/// `GET /api/accounts` the Accounts screen reads. Bank links are optional; these work without
-/// one. A viewer sees the list and no action.
+/// `GET /api/accounts` the Accounts screen reads, each with the day of its newest row. Bank links
+/// are optional; these work without one. A viewer sees the list and no action.
 class KeptByHandSection extends ConsumerWidget {
   const KeptByHandSection({required this.canWrite, required this.onSaid, super.key});
 
@@ -70,7 +70,18 @@ class KeptByHandSection extends ConsumerWidget {
                     spacing: SpaceTokens.s2,
                     runSpacing: SpaceTokens.s1,
                     children: [
-                      Text(account.name, style: text.bodyLarge),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(account.name, style: text.bodyLarge),
+                          // The newest row kept on it: how current the account is.
+                          if (account.lastActivityOn case final day?)
+                            Text(
+                              l.bank_byHand_updated(context.date(day)),
+                              style: text.bodySmall?.copyWith(color: context.colors.muted),
+                            ),
+                        ],
+                      ),
                       if (canWrite)
                         switch (handAction(account)) {
                           HandAction.import => OutlinedButton(

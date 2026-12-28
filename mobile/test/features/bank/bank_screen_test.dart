@@ -438,6 +438,17 @@ void main() {
       await revealIn(tester, find.text('Update the balance').first);
     });
 
+    testWidgets('says when each was last updated, and nothing for one with no rows yet', (
+      tester,
+    ) async {
+      await bankPhone(tester, BankShape());
+      await openBank(tester);
+      await revealIn(tester, find.text('Travel Card'));
+      // The demo's Travel Card's newest row is Aug 9; Berlin Savings has none.
+      expect(find.text('Last updated Aug 9, 2026', skipOffstage: false), findsOneWidget);
+      expect(find.textContaining('Last updated', skipOffstage: false), findsNWidgets(2));
+    });
+
     testWidgets('an account a bank is linked to is not kept by hand', (tester) async {
       await bankPhone(tester, BankShape());
       await openBank(tester);

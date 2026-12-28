@@ -249,6 +249,16 @@ void main() {
       await tapVisible(tester, find.widgetWithText(ListTile, 'Eating Out'));
       expect(server.state, 'filed-blue');
 
+      // What the switch reaches is said under it: these shops, and their later rows.
+      expect(
+        find.descendant(
+          of: find.widgetWithText(SwitchListTile, 'Remember these shops next time'),
+          matching: find.text(
+            'Only the shops filed in this check-in. Their next rows are filed the same way.',
+          ),
+        ),
+        findsOneWidget,
+      );
       await tapVisible(tester, find.text('Remember these shops next time'));
       expect(server.state, 'remembered', reason: 'the replacement carried version 0');
       expect(writes(server).toSet(), {

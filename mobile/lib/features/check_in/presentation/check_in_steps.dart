@@ -319,6 +319,7 @@ class StepSection extends StatelessWidget {
           value: actions.rememberShops,
           onChanged: actions.enabled ? (value) => actions.setRememberShops(value: value) : null,
           title: Text(l.checkIn_categorize_rememberShops),
+          subtitle: Text(l.checkIn_categorize_rememberShopsHint),
         ),
       if ((step.more ?? 0) > 0)
         Wrap(

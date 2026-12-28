@@ -27,7 +27,6 @@ import { localToday } from '../../accounts/data/card.models';
 /** How long a pause in typing is before the correction's figures are asked for. */
 const PREVIEW_DEBOUNCE_MS = 350;
 
-/** An account as `GET /api/accounts` sends it, with the newest-activity day once it is sent. */
 const TYPE_ICON: Readonly<Partial<Record<string, IconName>>> = {
   CHECKING: 'bank',
   SAVINGS: 'piggy',
