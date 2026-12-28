@@ -15,6 +15,7 @@ import {
   OWNER_MEMBERSHIP,
   apiError,
   buttonNamed,
+  dialogButton,
   fakeAuth,
   settle,
   type,
@@ -1932,7 +1933,7 @@ describe('BillsPage', () => {
     const dialog = root(fixture).querySelector('dialog');
     expect(dialog?.textContent).toContain('reads as planned again');
 
-    root(fixture).querySelector<HTMLButtonElement>('dialog .btn-danger')!.click();
+    dialogButton(root(fixture), /^\s*Forget\s*$/).click();
     await settle(fixture);
 
     expect(bills.forget).toHaveBeenCalledWith('b1', '2026-08-15');
@@ -2045,8 +2046,10 @@ describe('BillsPage', () => {
 
     const dialog = root(fixture).querySelector('dialog');
     expect(dialog?.textContent).toContain('Recorded payments are kept');
+    // Retiring is reversible ("a way back"), so it does not wear the warning colour.
+    expect(dialogButton(root(fixture), /^\s*Retire\s*$/).classList).toContain('btn-primary');
 
-    root(fixture).querySelector<HTMLButtonElement>('dialog .btn-danger')!.click();
+    dialogButton(root(fixture), /^\s*Retire\s*$/).click();
     await settle(fixture);
 
     // Retired, not erased: a PATCH, with the version it read.

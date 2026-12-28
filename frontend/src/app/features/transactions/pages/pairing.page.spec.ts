@@ -373,6 +373,8 @@ describe('TransactionsPage — pairing two rows into a transfer', () => {
     const dialog = root(fixture).querySelector('app-confirm-dialog');
     expect(dialog?.textContent).toContain('lose category and payee');
     expect(transfers.split).not.toHaveBeenCalled();
+    // The rows lose their category and payee, which no undo brings back: the warning colour.
+    expect(buttonNamed(dialog as HTMLElement, /^\s*Split\s*$/).classList).toContain('btn-danger');
 
     buttonNamed(dialog as HTMLElement, /^\s*Split\s*$/).click();
     await settle(fixture);

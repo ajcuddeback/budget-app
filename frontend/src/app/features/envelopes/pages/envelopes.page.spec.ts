@@ -12,6 +12,7 @@ import {
   OWNER_MEMBERSHIP,
   apiError,
   buttonNamed,
+  dialogButton,
   FakeAuth,
   fakeAuth,
   settle,
@@ -428,9 +429,7 @@ describe('EnvelopesPage', () => {
 
     buttonNamed(root(fixture), /Archive/).click();
     await settle(fixture);
-    root(fixture)
-      .querySelector<HTMLButtonElement>('dialog .btn-danger, dialog .btn-primary')!
-      .click();
+    dialogButton(root(fixture), /^\s*Archive\s*$/).click();
     await settle(fixture);
 
     // A refused write must not empty a screen full of money.

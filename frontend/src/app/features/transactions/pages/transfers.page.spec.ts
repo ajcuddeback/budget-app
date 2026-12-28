@@ -12,6 +12,7 @@ import {
   OWNER_MEMBERSHIP,
   apiError,
   buttonNamed,
+  dialogButton,
   fakeAuth,
   settle,
 } from '../../../testing/helpers';
@@ -607,7 +608,7 @@ describe('TransactionsPage — transfers', () => {
     const confirmation = root(fixture).querySelector('dialog');
     expect(confirmation?.textContent).toContain('Both halves go');
 
-    root(fixture).querySelector<HTMLButtonElement>('dialog .btn-danger')!.click();
+    dialogButton(root(fixture), /^\s*Delete\s*$/).click();
     await settle(fixture);
 
     expect(transfers.remove).toHaveBeenCalledWith('g1');
@@ -623,7 +624,7 @@ describe('TransactionsPage — transfers', () => {
 
     buttonNamed(rows(fixture)[0], /Delete/).click();
     await settle(fixture);
-    root(fixture).querySelector<HTMLButtonElement>('dialog .btn-danger')!.click();
+    dialogButton(root(fixture), /^\s*Delete\s*$/).click();
     await settle(fixture);
 
     // Two balances moved, not one, so the account list this page shows names from is re-read.

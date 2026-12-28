@@ -367,6 +367,9 @@ describe('AdminPage', () => {
     expect(dialog(fixture).textContent).toContain('Turn off single sign-on?');
     expect(dialog(fixture).textContent).toContain('turns back on');
 
+    // The provider details are cleared, so this cannot be undone without re-entering them.
+    expect(buttonNamed(dialog(fixture), 'Turn it off').classList).toContain('btn-danger');
+
     admin.updateSettings.mockReturnValue(of({ ...FRESH, version: 8 }));
     buttonNamed(dialog(fixture), 'Turn it off').click();
     await settle(fixture);

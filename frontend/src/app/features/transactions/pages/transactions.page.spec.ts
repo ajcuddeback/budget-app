@@ -11,6 +11,7 @@ import {
   OWNER_MEMBERSHIP,
   apiError,
   buttonNamed,
+  dialogButton,
   FakeAuth,
   fakeAuth,
   settle,
@@ -431,9 +432,9 @@ describe('TransactionsPage', () => {
 
     buttonNamed(root(fixture), /Delete/).click();
     await settle(fixture);
-    // The confirmation's own button, found by role in the dialog rather than by its label: the
-    // row's button and the dialog's both say "Delete".
-    root(fixture).querySelector<HTMLButtonElement>('dialog .btn-danger')!.click();
+    // The confirmation's own button, found by name inside the dialog: the row's button and the
+    // dialog's both say "Delete".
+    dialogButton(root(fixture), /^\s*Delete\s*$/).click();
     await settle(fixture);
 
     // A refused write must not empty a screen full of money.

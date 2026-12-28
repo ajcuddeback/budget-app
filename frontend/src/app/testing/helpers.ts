@@ -94,6 +94,19 @@ export function buttonNamed(root: HTMLElement, name: RegExp | string): HTMLButto
   return found;
 }
 
+/**
+ * A button in the open dialog, found by its name. Not by its class: what the confirm button wears
+ * depends on the dialog's tone, and a spec that asks for `.btn-danger` stops finding it the day an
+ * action is rightly re-toned as reversible.
+ */
+export function dialogButton(root: HTMLElement, name: RegExp | string): HTMLButtonElement {
+  const dialog = root.querySelector<HTMLElement>('dialog');
+  if (!dialog) {
+    throw new Error('no dialog is open');
+  }
+  return buttonNamed(dialog, name);
+}
+
 export function type(root: HTMLElement, selector: string, value: string): void {
   const input = root.querySelector<HTMLInputElement | HTMLTextAreaElement>(selector);
   if (!input) {

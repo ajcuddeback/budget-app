@@ -185,7 +185,45 @@ describe('ConfirmDialogComponent and ModalDirective', () => {
     expect(confirmed).toHaveBeenCalledTimes(1);
   });
 
-  it('disables the destructive button while the request is in flight', async () => {
+  it('wears the ordinary primary button unless told the action cannot be undone', async () => {
+    // Archiving is reversible. Spending the warning colour on it teaches people to click through.
+    const fixture = render();
+    await settle(fixture);
+    const confirm = fixture.nativeElement.querySelectorAll('button')[1] as HTMLButtonElement;
+
+    expect(confirm.textContent?.trim()).toBe('Remove');
+    expect(confirm.classList).toContain('btn-primary');
+    expect(confirm.classList).not.toContain('btn-danger');
+  });
+
+  it('wears the warning outline for a destructive action, and only on the confirm', async () => {
+    const fixture = render();
+    fixture.componentRef.setInput('tone', 'destructive');
+    await settle(fixture);
+    const [cancel, confirm] = Array.from<HTMLButtonElement>(
+      fixture.nativeElement.querySelectorAll('button'),
+    );
+
+    expect(confirm.classList).toContain('btn-danger');
+    expect(confirm.classList).not.toContain('btn-primary');
+    expect(cancel.classList).toContain('btn-secondary');
+    expect(cancel.classList).not.toContain('btn-danger');
+  });
+
+  it('follows a tone that changes while it is open', async () => {
+    // Pages bind [tone]="text.tone" from one dialog that serves both archive and delete.
+    const fixture = render();
+    fixture.componentRef.setInput('tone', 'destructive');
+    await settle(fixture);
+    fixture.componentRef.setInput('tone', 'ordinary');
+    await settle(fixture);
+    const confirm = fixture.nativeElement.querySelectorAll('button')[1] as HTMLButtonElement;
+
+    expect(confirm.classList).toContain('btn-primary');
+    expect(confirm.classList).not.toContain('btn-danger');
+  });
+
+  it('disables the confirm button while the request is in flight', async () => {
     const fixture = render();
     fixture.componentRef.setInput('busy', true);
     await settle(fixture);
