@@ -260,8 +260,10 @@ public class TransactionController {
 
     /**
      * Payees beginning with what has been typed, each with its id (0.9.0): the web's jump bar opens
-     * the ledger on one by {@code ?payeeId=}, so a payee's name never sits in an address, a
-     * browser's history or a server log. At most ten, as above; any member.
+     * the ledger on one by {@code ?payeeId=}, so the page's address and the browser's history hold
+     * an id, not a payee's name. What is typed here is a query parameter too; nginx's access log
+     * redacts {@code typed=} (frontend/nginx.conf), so it stays out of the server's log. At most
+     * ten, as above; any member.
      */
     @GetMapping("/payee-choices")
     List<TransactionResponses.PayeeChoice> payeeChoices(

@@ -425,8 +425,9 @@ that combination is rejected by browsers anyway and signals a misunderstanding.
   request lines at `DEBUG`, so `CredentialPathLogFilter`, a Logback turbo filter, drops any line from
   any logger at any level whose message, arguments or exception messages carry one of those paths or a
   query parameter named like a token. A logger level would be one environment variable from undone.
-  The frontend's nginx writes its access log in a format that redacts those paths and token-named
-  query parameters and never writes the `Referer`; the page every route is served from sends
+  The frontend's nginx writes its access log in a format that redacts those paths, token-named
+  query parameters and what a person searched for (`typed=`, `search=`, `q=`: payee names and
+  notes), and never writes the `Referer`; the page every route is served from sends
   `Referrer-Policy: no-referrer`, so the join page never offers its URL as one; and the acceptance
   route and `/cal/` log only critical errors, because nginx's error log names the request line and
   cannot be given a format. Tomcat's access log is off and must stay off: it would write every path. At
