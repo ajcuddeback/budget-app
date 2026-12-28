@@ -4,6 +4,9 @@
 // time: an API error code, a status, a role. Every argument is already a
 // formatted string — numbers, dates and amounts are formatted by the caller
 // with intl for the user's locale, never by this table.
+//
+// One switch per key's first segment: a single switch over every key crashed
+// the VM's optimising compiler once the lookup ran hot.
 
 import 'package:budget_owl/l10n/gen/app_localizations.dart';
 
@@ -13,11 +16,83 @@ String? lookupMessage(
   String key, [
   Map<String, String> args = const {},
 ]) {
+  final dot = key.indexOf('.');
+  return switch (dot < 0 ? key : key.substring(0, dot)) {
+    'accounts' => _group0(l, key, args),
+    'admin' => _group1(l, key, args),
+    'advice' => _group2(l, key, args),
+    'app' => _group3(l, key, args),
+    'assets' => _group4(l, key, args),
+    'bank' => _group5(l, key, args),
+    'billMatch' => _group6(l, key, args),
+    'bills' => _group7(l, key, args),
+    'budget' => _group8(l, key, args),
+    'calendar' => _group9(l, key, args),
+    'card' => _group10(l, key, args),
+    'cardPay' => _group11(l, key, args),
+    'categories' => _group12(l, key, args),
+    'checkIn' => _group13(l, key, args),
+    'common' => _group14(l, key, args),
+    'connect' => _group15(l, key, args),
+    'creditUsage' => _group16(l, key, args),
+    'debt' => _group17(l, key, args),
+    'deviceLabel' => _group18(l, key, args),
+    'devices' => _group19(l, key, args),
+    'duration' => _group20(l, key, args),
+    'envelopes' => _group21(l, key, args),
+    'error' => _group22(l, key, args),
+    'goals' => _group23(l, key, args),
+    'health' => _group24(l, key, args),
+    'home' => _group25(l, key, args),
+    'household' => _group26(l, key, args),
+    'import' => _group27(l, key, args),
+    'insights' => _group28(l, key, args),
+    'invite' => _group29(l, key, args),
+    'join' => _group30(l, key, args),
+    'jump' => _group31(l, key, args),
+    'login' => _group32(l, key, args),
+    'members' => _group33(l, key, args),
+    'moneyFlow' => _group34(l, key, args),
+    'more' => _group35(l, key, args),
+    'moves' => _group36(l, key, args),
+    'nav' => _group37(l, key, args),
+    'needsYou' => _group38(l, key, args),
+    'netWorth' => _group39(l, key, args),
+    'noHousehold' => _group40(l, key, args),
+    'notifications' => _group41(l, key, args),
+    'offline' => _group42(l, key, args),
+    'pairing' => _group43(l, key, args),
+    'place' => _group44(l, key, args),
+    'planLink' => _group45(l, key, args),
+    'plannedExtra' => _group46(l, key, args),
+    'planner' => _group47(l, key, args),
+    'preferences' => _group48(l, key, args),
+    'privacy' => _group49(l, key, args),
+    'reminders' => _group50(l, key, args),
+    'role' => _group51(l, key, args),
+    'rules' => _group52(l, key, args),
+    'setup' => _group53(l, key, args),
+    'shell' => _group54(l, key, args),
+    'signOut' => _group55(l, key, args),
+    'tab' => _group56(l, key, args),
+    'tags' => _group57(l, key, args),
+    'terms' => _group58(l, key, args),
+    'theme' => _group59(l, key, args),
+    'title' => _group60(l, key, args),
+    'transactions' => _group61(l, key, args),
+    'transfers' => _group62(l, key, args),
+    'trust' => _group63(l, key, args),
+    'validation' => _group64(l, key, args),
+    'whatsNew' => _group65(l, key, args),
+    _ => null,
+  };
+}
+
+String? _group0(AppLocalizations l, String key, Map<String, String> args) {
   String a(String name) => args[name] ?? '';
   return switch (key) {
     'accounts.activeTag' => l.accounts_activeTag,
     'accounts.add' => l.accounts_add,
-    'accounts.addFirst' => l.accounts_addFirst,
     'accounts.addTitle' => l.accounts_addTitle,
     'accounts.added' => l.accounts_added,
     'accounts.apr' => l.accounts_apr,
@@ -58,6 +133,12 @@ String? lookupMessage(
     'accounts.correctBalance.stated' => l.accounts_correctBalance_stated,
     'accounts.creditLimit' => l.accounts_creditLimit,
     'accounts.currency' => l.accounts_currency,
+    'accounts.currencyCard.across' => l.accounts_currencyCard_across(a('count')),
+    'accounts.currencyCard.acrossOne' => l.accounts_currencyCard_acrossOne,
+    'accounts.currencyCard.apartMany' => l.accounts_currencyCard_apartMany(a('count')),
+    'accounts.currencyCard.apartOne' => l.accounts_currencyCard_apartOne(a('name')),
+    'accounts.currencyCard.heading' => l.accounts_currencyCard_heading(a('currency')),
+    'accounts.currencyCard.netWorth' => l.accounts_currencyCard_netWorth,
     'accounts.currencyHint' => l.accounts_currencyHint,
     'accounts.currencyLocked' => l.accounts_currencyLocked,
     'accounts.dayHint' => l.accounts_dayHint,
@@ -68,7 +149,9 @@ String? lookupMessage(
     'accounts.dueDay' => l.accounts_dueDay,
     'accounts.edit' => l.accounts_edit,
     'accounts.editTitle' => l.accounts_editTitle,
-    'accounts.emptyBody' => l.accounts_emptyBody,
+    'accounts.empty.body' => l.accounts_empty_body,
+    'accounts.empty.linkBank' => l.accounts_empty_linkBank,
+    'accounts.empty.title' => l.accounts_empty_title,
     'accounts.emptyReadOnly' => l.accounts_emptyReadOnly,
     'accounts.group.CASH' => l.accounts_group_CASH,
     'accounts.group.CHECKING' => l.accounts_group_CHECKING,
@@ -76,7 +159,16 @@ String? lookupMessage(
     'accounts.group.INVESTMENT' => l.accounts_group_INVESTMENT,
     'accounts.group.SAVINGS' => l.accounts_group_SAVINGS,
     'accounts.group.unknown' => l.accounts_group_unknown,
-    'accounts.groupTotal' => l.accounts_groupTotal,
+    'accounts.groupFailed' => l.accounts_groupFailed,
+    'accounts.hand.add' => l.accounts_hand_add,
+    'accounts.hand.cardOwe' => l.accounts_hand_cardOwe(a('amount')),
+    'accounts.hand.chip' => l.accounts_hand_chip,
+    'accounts.hand.foreign' => l.accounts_hand_foreign(a('type'), a('currency'), a('base')),
+    'accounts.hand.heading' => l.accounts_hand_heading,
+    'accounts.hand.import' => l.accounts_hand_import,
+    'accounts.hand.lede' => l.accounts_hand_lede,
+    'accounts.hand.pay' => l.accounts_hand_pay,
+    'accounts.hand.update' => l.accounts_hand_update,
     'accounts.heading' => l.accounts_heading,
     'accounts.hideArchived' => l.accounts_hideArchived,
     'accounts.import' => l.accounts_import,
@@ -84,6 +176,17 @@ String? lookupMessage(
     'accounts.lastFourHint' => l.accounts_lastFourHint,
     'accounts.lastFourNone' => l.accounts_lastFourNone,
     'accounts.lede' => l.accounts_lede,
+    'accounts.linked.checkNow' => l.accounts_linked_checkNow,
+    'accounts.linked.checked' => l.accounts_linked_checked,
+    'accounts.linked.checking' => l.accounts_linked_checking,
+    'accounts.linked.every' => l.accounts_linked_every,
+    'accounts.linked.heading' => l.accounts_linked_heading,
+    'accounts.linked.lastOn' => l.accounts_linked_lastOn(a('date'), a('time')),
+    'accounts.linked.lastToday' => l.accounts_linked_lastToday(a('time')),
+    'accounts.linked.matches' => l.accounts_linked_matches,
+    'accounts.linked.meta' => l.accounts_linked_meta(a('type'), a('bank')),
+    'accounts.linked.nextOn' => l.accounts_linked_nextOn(a('date'), a('time')),
+    'accounts.linked.nextToday' => l.accounts_linked_nextToday(a('time')),
     'accounts.moreActions' => l.accounts_moreActions,
     'accounts.name' => l.accounts_name,
     'accounts.nameHint' => l.accounts_nameHint,
@@ -94,6 +197,18 @@ String? lookupMessage(
     'accounts.openingBalanceHint' => l.accounts_openingBalanceHint,
     'accounts.openingOwed' => l.accounts_openingOwed,
     'accounts.openingOwedHint' => l.accounts_openingOwedHint,
+    'accounts.owed.apr' => l.accounts_owed_apr(a('apr')),
+    'accounts.owed.bank' => l.accounts_owed_bank,
+    'accounts.owed.byHandOn' => l.accounts_owed_byHandOn(a('date')),
+    'accounts.owed.estimate' => l.accounts_owed_estimate,
+    'accounts.owed.heading' => l.accounts_owed_heading,
+    'accounts.owed.lede' => l.accounts_owed_lede,
+    'accounts.owed.minimum' => l.accounts_owed_minimum(a('amount')),
+    'accounts.owed.payment' => l.accounts_owed_payment(a('amount')),
+    'accounts.owed.plan' => l.accounts_owed_plan,
+    'accounts.owl.hand' => l.accounts_owl_hand,
+    'accounts.owl.linked' => l.accounts_owl_linked,
+    'accounts.owl.title' => l.accounts_owl_title,
     'accounts.save' => l.accounts_save,
     'accounts.saved' => l.accounts_saved,
     'accounts.showArchived' => l.accounts_showArchived(a('count')),
@@ -105,8 +220,6 @@ String? lookupMessage(
     'accounts.sign.owed' => l.accounts_sign_owed,
     'accounts.state' => l.accounts_state,
     'accounts.statementDay' => l.accounts_statementDay,
-    'accounts.subtotal' => l.accounts_subtotal,
-    'accounts.subtotalUnavailable' => l.accounts_subtotalUnavailable,
     'accounts.title' => l.accounts_title,
     'accounts.type' => l.accounts_type,
     'accounts.type.CASH' => l.accounts_type_CASH,
@@ -117,6 +230,13 @@ String? lookupMessage(
     'accounts.type.unknown' => l.accounts_type_unknown,
     'accounts.unarchive' => l.accounts_unarchive,
     'accounts.unarchivedNotice' => l.accounts_unarchivedNotice,
+    _ => null,
+  };
+}
+
+String? _group1(AppLocalizations l, String key, Map<String, String> args) {
+  String a(String name) => args[name] ?? '';
+  return switch (key) {
     'admin.accountCountLabel' => l.admin_accountCountLabel,
     'admin.accountsEmpty' => l.admin_accountsEmpty,
     'admin.accountsHeading' => l.admin_accountsHeading,
@@ -285,6 +405,13 @@ String? lookupMessage(
     'admin.vinLookup.turnOff' => l.admin_vinLookup_turnOff,
     'admin.vinLookup.turnOn' => l.admin_vinLookup_turnOn,
     'admin.vinLookup.whenOff' => l.admin_vinLookup_whenOff,
+    _ => null,
+  };
+}
+
+String? _group2(AppLocalizations l, String key, Map<String, String> args) {
+  String a(String name) => args[name] ?? '';
+  return switch (key) {
     'advice.overBy.bank' => l.advice_overBy_bank(a('amount'), a('account')),
     'advice.overBy.card' => l.advice_overBy_card(a('amount'), a('account')),
     'advice.overBy.cardDue' => l.advice_overBy_cardDue(a('amount'), a('account'), a('date')),
@@ -310,8 +437,21 @@ String? lookupMessage(
     'advice.tips.runwayBefore' => l.advice_tips_runwayBefore(a('date'), a('bills'), a('income')),
     'advice.tips.runwayHas' => l.advice_tips_runwayHas(a('account'), a('balance')),
     'advice.tips.runwayLowest' => l.advice_tips_runwayLowest(a('lowest')),
+    _ => null,
+  };
+}
+
+String? _group3(AppLocalizations l, String key, Map<String, String> args) {
+  return switch (key) {
     'app.name' => l.app_name,
     'app.skipToContent' => l.app_skipToContent,
+    _ => null,
+  };
+}
+
+String? _group4(AppLocalizations l, String key, Map<String, String> args) {
+  String a(String name) => args[name] ?? '';
+  return switch (key) {
     'assets.add' => l.assets_add,
     'assets.buy.action' => l.assets_buy_action,
     'assets.buy.date' => l.assets_buy_date,
@@ -685,6 +825,13 @@ String? lookupMessage(
     'assets.vehicle.startFrom.VALUE' => l.assets_vehicle_startFrom_VALUE,
     'assets.vehicle.title' => l.assets_vehicle_title,
     'assets.vehicle.vinEnding' => l.assets_vehicle_vinEnding(a('ending')),
+    _ => null,
+  };
+}
+
+String? _group5(AppLocalizations l, String key, Map<String, String> args) {
+  String a(String name) => args[name] ?? '';
+  return switch (key) {
     'bank.addConnection' => l.bank_addConnection,
     'bank.answer.NEW' => l.bank_answer_NEW,
     'bank.answer.SAME' => l.bank_answer_SAME,
@@ -753,12 +900,14 @@ String? lookupMessage(
     'bank.flag.MISSING' => l.bank_flag_MISSING,
     'bank.flag.TOO_MANY_ROWS' => l.bank_flag_TOO_MANY_ROWS,
     'bank.gap.later' => l.bank_gap_later(a('date')),
-    'bank.gap.line' => l.bank_gap_line(a('bank'), a('ours')),
     'bank.gap.loadFailed' => l.bank_gap_loadFailed,
     'bank.gap.more' => l.bank_gap_more(a('count')),
-    'bank.gap.notAtBank' => l.bank_gap_notAtBank,
+    'bank.gap.notAtBankCount' => l.bank_gap_notAtBankCount(a('count')),
+    'bank.gap.notAtBankOne' => l.bank_gap_notAtBankOne,
     'bank.gap.nothing' => l.bank_gap_nothing,
     'bank.gap.rest' => l.bank_gap_rest(a('amount')),
+    'bank.gap.saysLess' => l.bank_gap_saysLess(a('bank'), a('difference')),
+    'bank.gap.saysMore' => l.bank_gap_saysMore(a('bank'), a('difference')),
     'bank.gap.whole' => l.bank_gap_whole,
     'bank.home.hide' => l.bank_home_hide,
     'bank.home.matched' => l.bank_home_matched(a('count')),
@@ -966,6 +1115,13 @@ String? lookupMessage(
     'bank.unnamed' => l.bank_unnamed,
     'bank.unreadable' => l.bank_unreadable(a('count')),
     'bank.unreadableOne' => l.bank_unreadableOne(a('count')),
+    _ => null,
+  };
+}
+
+String? _group6(AppLocalizations l, String key, Map<String, String> args) {
+  String a(String name) => args[name] ?? '';
+  return switch (key) {
     'billMatch.account.any' => l.billMatch_account_any,
     'billMatch.account.label' => l.billMatch_account_label,
     'billMatch.action.countExtra' => l.billMatch_action_countExtra,
@@ -1040,6 +1196,13 @@ String? lookupMessage(
     'billMatch.row.remove' => l.billMatch_row_remove,
     'billMatch.row.removed' => l.billMatch_row_removed,
     'billMatch.row.saved' => l.billMatch_row_saved,
+    _ => null,
+  };
+}
+
+String? _group7(AppLocalizations l, String key, Map<String, String> args) {
+  String a(String name) => args[name] ?? '';
+  return switch (key) {
     'bills.actualAmount' => l.bills_actualAmount,
     'bills.actualAmountHint' => l.bills_actualAmountHint,
     'bills.actualAmountHintBlank' => l.bills_actualAmountHintBlank,
@@ -1163,7 +1326,6 @@ String? lookupMessage(
     'bills.income.fromNext' => l.bills_income_fromNext,
     'bills.income.fromWhen' => l.bills_income_fromWhen,
     'bills.income.fromWhenHint' => l.bills_income_fromWhenHint,
-    'bills.income.heading' => l.bills_income_heading,
     'bills.income.hourlyRate' => l.bills_income_hourlyRate,
     'bills.income.hourlyRateHint' => l.bills_income_hourlyRateHint(a('currency')),
     'bills.income.hourlyTerms' => l.bills_income_hourlyTerms(a('rate'), a('min'), a('max')),
@@ -1184,7 +1346,6 @@ String? lookupMessage(
     'bills.income.payKind.FIXED' => l.bills_income_payKind_FIXED,
     'bills.income.payKind.HOURLY' => l.bills_income_payKind_HOURLY,
     'bills.income.plannedLabel' => l.bills_income_plannedLabel,
-    'bills.income.plannedTag' => l.bills_income_plannedTag,
     'bills.income.range' => l.bills_income_range(a('low'), a('high')),
     'bills.income.receive' => l.bills_income_receive,
     'bills.income.receiveNoAccount' => l.bills_income_receiveNoAccount,
@@ -1192,8 +1353,6 @@ String? lookupMessage(
     'bills.income.receivedAmount' => l.bills_income_receivedAmount,
     'bills.income.receivedAmountHint' => l.bills_income_receivedAmountHint(a('currency')),
     'bills.income.receivedDone' => l.bills_income_receivedDone,
-    'bills.income.receivedLabel' => l.bills_income_receivedLabel,
-    'bills.income.receivedTag' => l.bills_income_receivedTag,
     'bills.income.recordDepositFirst' => l.bills_income_recordDepositFirst,
     'bills.income.restored' => l.bills_income_restored,
     'bills.income.retireHeading' => l.bills_income_retireHeading(a('name')),
@@ -1233,13 +1392,9 @@ String? lookupMessage(
     'bills.markedDue' => l.bills_markedDue,
     'bills.markedPaid' => l.bills_markedPaid,
     'bills.month' => l.bills_month,
-    'bills.moreActions' => l.bills_moreActions,
     'bills.name' => l.bills_name,
     'bills.nameHint' => l.bills_nameHint,
-    'bills.nextMonth' => l.bills_nextMonth,
     'bills.noCategory' => l.bills_noCategory,
-    'bills.noneIrregular' => l.bills_noneIrregular,
-    'bills.noneThisMonth' => l.bills_noneThisMonth,
     'bills.notCounted' => l.bills_notCounted,
     'bills.oneTime.date' => l.bills_oneTime_date,
     'bills.oneTime.dateHint' => l.bills_oneTime_dateHint,
@@ -1262,7 +1417,6 @@ String? lookupMessage(
     'bills.owed.total' => l.bills_owed_total,
     'bills.paidByCardPayment' => l.bills_paidByCardPayment(a('date')),
     'bills.paidDate' => l.bills_paidDate,
-    'bills.paidFold' => l.bills_paidFold(a('count'), a('amount')),
     'bills.paidFrom' => l.bills_paidFrom,
     'bills.paidFromArchived' => l.bills_paidFromArchived(a('account')),
     'bills.paidFromArchivedAsk' => l.bills_paidFromArchivedAsk(a('account')),
@@ -1289,7 +1443,6 @@ String? lookupMessage(
     'bills.phone.notInPlanWhere' => l.bills_phone_notInPlanWhere(a('date'), a('account')),
     'bills.phone.useDepositLede' => l.bills_phone_useDepositLede(a('name')),
     'bills.phone.useDepositNone' => l.bills_phone_useDepositNone,
-    'bills.previousMonth' => l.bills_previousMonth,
     'bills.recordIt' => l.bills_recordIt,
     'bills.recordPayment' => l.bills_recordPayment,
     'bills.recordTitle' => l.bills_recordTitle(a('name')),
@@ -1337,12 +1490,49 @@ String? lookupMessage(
     'bills.suggest.link' => l.bills_suggest_link,
     'bills.suggest.linked' => l.bills_suggest_linked,
     'bills.suggest.notABill' => l.bills_suggest_notABill,
+    'bills.suggest.note' => l.bills_suggest_note(a('amount'), a('cadence')),
     'bills.suggest.seen' => l.bills_suggest_seen(a('count'), a('account')),
     'bills.suggest.summary' => l.bills_suggest_summary(a('amount'), a('cadence'), a('date')),
     'bills.suggest.undo' => l.bills_suggest_undo,
     'bills.suggest.whichBill' => l.bills_suggest_whichBill,
     'bills.summary.movedToInvestments' => l.bills_summary_movedToInvestments,
     'bills.surprising' => l.bills_surprising,
+    'bills.tab.add' => l.bills_tab_add,
+    'bills.tab.addPaycheck' => l.bills_tab_addPaycheck,
+    'bills.tab.billCount' => l.bills_tab_billCount(a('count')),
+    'bills.tab.billCountOne' => l.bills_tab_billCountOne,
+    'bills.tab.billsPaid' => l.bills_tab_billsPaid(a('paid'), a('count')),
+    'bills.tab.comingIn' => l.bills_tab_comingIn,
+    'bills.tab.dayLate' => l.bills_tab_dayLate,
+    'bills.tab.daysLate' => l.bills_tab_daysLate(a('count')),
+    'bills.tab.dueWhen' => l.bills_tab_dueWhen(a('schedule'), a('when')),
+    'bills.tab.empty' => l.bills_tab_empty(a('month')),
+    'bills.tab.expected' => l.bills_tab_expected(a('when'), a('account')),
+    'bills.tab.expectedNoAccount' => l.bills_tab_expectedNoAccount(a('when')),
+    'bills.tab.matched' => l.bills_tab_matched(a('date'), a('account')),
+    'bills.tab.matchedNoAccount' => l.bills_tab_matchedNoAccount(a('date')),
+    'bills.tab.more' => l.bills_tab_more,
+    'bills.tab.moreFor' => l.bills_tab_moreFor(a('name')),
+    'bills.tab.noPaycheckHeading' => l.bills_tab_noPaycheckHeading,
+    'bills.tab.noPaychecks' => l.bills_tab_noPaychecks(a('month')),
+    'bills.tab.noSetDate' => l.bills_tab_noSetDate,
+    'bills.tab.notDueHeading' => l.bills_tab_notDueHeading,
+    'bills.tab.nothingPaid' => l.bills_tab_nothingPaid(a('month')),
+    'bills.tab.nothingToPay' => l.bills_tab_nothingToPay(a('month')),
+    'bills.tab.overdueAmount' => l.bills_tab_overdueAmount(a('amount')),
+    'bills.tab.paychecksReceived' => l.bills_tab_paychecksReceived(a('received'), a('count')),
+    'bills.tab.paychecksReceivedOne' => l.bills_tab_paychecksReceivedOne(a('received')),
+    'bills.tab.paysDebt' => l.bills_tab_paysDebt(a('debt')),
+    'bills.tab.paysDebtFrom' => l.bills_tab_paysDebtFrom(a('debt'), a('account')),
+    'bills.tab.planHeading' => l.bills_tab_planHeading,
+    'bills.tab.received' => l.bills_tab_received(a('date')),
+    'bills.tab.recorded' => l.bills_tab_recorded(a('date')),
+    'bills.tab.seeAll' => l.bills_tab_seeAll,
+    'bills.tab.seeAllLabel' => l.bills_tab_seeAllLabel,
+    'bills.tab.showAll' => l.bills_tab_showAll(a('count')),
+    'bills.tab.showFewer' => l.bills_tab_showFewer,
+    'bills.tab.today' => l.bills_tab_today,
+    'bills.tab.tomorrow' => l.bills_tab_tomorrow,
     'bills.termBills' => l.bills_termBills,
     'bills.termDebtMinimums' => l.bills_termDebtMinimums,
     'bills.termEnvelopes' => l.bills_termEnvelopes,
@@ -1365,6 +1555,13 @@ String? lookupMessage(
     'bills.useTransactionUse' => l.bills_useTransactionUse,
     'bills.useTransactionUseFor' => l.bills_useTransactionUseFor(a('payee'), a('date'), a('name')),
     'bills.variesBy' => l.bills_variesBy,
+    _ => null,
+  };
+}
+
+String? _group8(AppLocalizations l, String key, Map<String, String> args) {
+  String a(String name) => args[name] ?? '';
+  return switch (key) {
     'budget.bills.all' => l.budget_bills_all,
     'budget.bills.allPaid' => l.budget_bills_allPaid,
     'budget.bills.due' => l.budget_bills_due(a('date')),
@@ -1414,6 +1611,12 @@ String? lookupMessage(
     'budget.newEnvelope' => l.budget_newEnvelope,
     'budget.spending.heading' => l.budget_spending_heading,
     'budget.title' => l.budget_title,
+    _ => null,
+  };
+}
+
+String? _group9(AppLocalizations l, String key, Map<String, String> args) {
+  return switch (key) {
     'calendar.amounts' => l.calendar_amounts,
     'calendar.amountsHidden' => l.calendar_amountsHidden,
     'calendar.amountsShown' => l.calendar_amountsShown,
@@ -1450,6 +1653,13 @@ String? lookupMessage(
     'calendar.turnOffHeading' => l.calendar_turnOffHeading,
     'calendar.turnOffMessage' => l.calendar_turnOffMessage,
     'calendar.turnedOffNotice' => l.calendar_turnedOffNotice,
+    _ => null,
+  };
+}
+
+String? _group10(AppLocalizations l, String key, Map<String, String> args) {
+  String a(String name) => args[name] ?? '';
+  return switch (key) {
     'card.addToPlan' => l.card_addToPlan,
     'card.addToPlanBody' => l.card_addToPlanBody(a('owed')),
     'card.addToPlanTitle' => l.card_addToPlanTitle(a('name')),
@@ -1578,6 +1788,13 @@ String? lookupMessage(
     'card.unpaidOne' => l.card_unpaidOne,
     'card.unpaidOneDay' => l.card_unpaidOneDay,
     'card.unpaidToday' => l.card_unpaidToday,
+    _ => null,
+  };
+}
+
+String? _group11(AppLocalizations l, String key, Map<String, String> args) {
+  String a(String name) => args[name] ?? '';
+  return switch (key) {
     'cardPay.action' => l.cardPay_action,
     'cardPay.addAnother' => l.cardPay_addAnother,
     'cardPay.amount' => l.cardPay_amount,
@@ -1606,6 +1823,13 @@ String? lookupMessage(
     'cardPay.title' => l.cardPay_title,
     'cardPay.total' => l.cardPay_total(a('total')),
     'cardPay.totalPending' => l.cardPay_totalPending,
+    _ => null,
+  };
+}
+
+String? _group12(AppLocalizations l, String key, Map<String, String> args) {
+  String a(String name) => args[name] ?? '';
+  return switch (key) {
     'categories.add' => l.categories_add,
     'categories.addChild' => l.categories_addChild,
     'categories.addFirst' => l.categories_addFirst,
@@ -1645,6 +1869,13 @@ String? lookupMessage(
     'categories.unarchive' => l.categories_unarchive,
     'categories.unarchived' => l.categories_unarchived,
     'categories.updated' => l.categories_updated,
+    _ => null,
+  };
+}
+
+String? _group13(AppLocalizations l, String key, Map<String, String> args) {
+  String a(String name) => args[name] ?? '';
+  return switch (key) {
     'checkIn.account' => l.checkIn_account(a('name'), a('lastFour')),
     'checkIn.accountNoDigits' => l.checkIn_accountNoDigits(a('name')),
     'checkIn.answerConflict' => l.checkIn_answerConflict,
@@ -1871,6 +2102,12 @@ String? lookupMessage(
     'checkIn.whatsNew.needsYou' => l.checkIn_whatsNew_needsYou,
     'checkIn.whatsNew.quiet' => l.checkIn_whatsNew_quiet,
     'checkIn.yourRule' => l.checkIn_yourRule,
+    _ => null,
+  };
+}
+
+String? _group14(AppLocalizations l, String key, Map<String, String> args) {
+  return switch (key) {
     'common.cancel' => l.common_cancel,
     'common.close' => l.common_close,
     'common.delete' => l.common_delete,
@@ -1888,6 +2125,13 @@ String? lookupMessage(
     'common.save' => l.common_save,
     'common.saving' => l.common_saving,
     'common.you' => l.common_you,
+    _ => null,
+  };
+}
+
+String? _group15(AppLocalizations l, String key, Map<String, String> args) {
+  String a(String name) => args[name] ?? '';
+  return switch (key) {
     'connect.address' => l.connect_address,
     'connect.addressHint' => l.connect_addressHint,
     'connect.changeServer' => l.connect_changeServer,
@@ -1917,6 +2161,13 @@ String? lookupMessage(
     'connect.setUpHint' => l.connect_setUpHint,
     'connect.signIn' => l.connect_signIn,
     'connect.title' => l.connect_title,
+    _ => null,
+  };
+}
+
+String? _group16(AppLocalizations l, String key, Map<String, String> args) {
+  String a(String name) => args[name] ?? '';
+  return switch (key) {
     'creditUsage.available' => l.creditUsage_available(a('amount')),
     'creditUsage.debtLimitHint' => l.creditUsage_debtLimitHint,
     'creditUsage.high' => l.creditUsage_high(a('percent')),
@@ -1941,6 +2192,13 @@ String? lookupMessage(
     'creditUsage.used' => l.creditUsage_used(a('percent')),
     'creditUsage.warning' => l.creditUsage_warning(a('percent')),
     'creditUsage.warningPercent' => l.creditUsage_warningPercent,
+    _ => null,
+  };
+}
+
+String? _group17(AppLocalizations l, String key, Map<String, String> args) {
+  String a(String name) => args[name] ?? '';
+  return switch (key) {
     'debt.add' => l.debt_add,
     'debt.addTitle' => l.debt_addTitle,
     'debt.arrangeHint' => l.debt_arrangeHint,
@@ -2376,8 +2634,21 @@ String? lookupMessage(
     'debt.whatIf.oneMonth' => l.debt_whatIf_oneMonth(a('step'), a('month')),
     'debt.yourOrder' => l.debt_yourOrder(a('month'), a('amount')),
     'debt.yourOrder.noDate' => l.debt_yourOrder_noDate(a('reason')),
+    _ => null,
+  };
+}
+
+String? _group18(AppLocalizations l, String key, Map<String, String> args) {
+  return switch (key) {
     'deviceLabel.android' => l.deviceLabel_android,
     'deviceLabel.ios' => l.deviceLabel_ios,
+    _ => null,
+  };
+}
+
+String? _group19(AppLocalizations l, String key, Map<String, String> args) {
+  String a(String name) => args[name] ?? '';
+  return switch (key) {
     'devices.browserOn' => l.devices_browserOn(a('browser'), a('system')),
     'devices.confirmHeading' => l.devices_confirmHeading,
     'devices.confirmHeadingPhone' => l.devices_confirmHeadingPhone,
@@ -2399,11 +2670,25 @@ String? lookupMessage(
     'devices.thisDevice' => l.devices_thisDevice,
     'devices.thisPhone' => l.devices_thisPhone,
     'devices.title' => l.devices_title,
+    _ => null,
+  };
+}
+
+String? _group20(AppLocalizations l, String key, Map<String, String> args) {
+  String a(String name) => args[name] ?? '';
+  return switch (key) {
     'duration.hour' => l.duration_hour,
     'duration.hours' => l.duration_hours(a('count')),
     'duration.minute' => l.duration_minute,
     'duration.minutes' => l.duration_minutes(a('count')),
     'duration.seconds' => l.duration_seconds(a('count')),
+    _ => null,
+  };
+}
+
+String? _group21(AppLocalizations l, String key, Map<String, String> args) {
+  String a(String name) => args[name] ?? '';
+  return switch (key) {
     'envelopes.add' => l.envelopes_add,
     'envelopes.addFirst' => l.envelopes_addFirst,
     'envelopes.addTitle' => l.envelopes_addTitle,
@@ -2488,6 +2773,13 @@ String? lookupMessage(
     'envelopes.unarchive' => l.envelopes_unarchive,
     'envelopes.unarchived' => l.envelopes_unarchived,
     'envelopes.updated' => l.envelopes_updated,
+    _ => null,
+  };
+}
+
+String? _group22(AppLocalizations l, String key, Map<String, String> args) {
+  String a(String name) => args[name] ?? '';
+  return switch (key) {
     'error.account-archived' => l.error_account_archived,
     'error.account-currency-immutable' => l.error_account_currency_immutable,
     'error.account-has-cash-back' => l.error_account_has_cash_back,
@@ -2698,6 +2990,13 @@ String? lookupMessage(
     'error.vin-lookup-off' => l.error_vin_lookup_off,
     'error.vin-lookup-unavailable' => l.error_vin_lookup_unavailable,
     'error.vin-not-decoded' => l.error_vin_not_decoded,
+    _ => null,
+  };
+}
+
+String? _group23(AppLocalizations l, String key, Map<String, String> args) {
+  String a(String name) => args[name] ?? '';
+  return switch (key) {
     'goals.add' => l.goals_add,
     'goals.archive.action' => l.goals_archive_action,
     'goals.archive.body' => l.goals_archive_body,
@@ -2833,6 +3132,13 @@ String? lookupMessage(
     'goals.withdraw.intoDepositHint' => l.goals_withdraw_intoDepositHint(a('account')),
     'goals.withdraw.intoHint' => l.goals_withdraw_intoHint(a('from'), a('account')),
     'goals.withdraw.intoNone' => l.goals_withdraw_intoNone,
+    _ => null,
+  };
+}
+
+String? _group24(AppLocalizations l, String key, Map<String, String> args) {
+  String a(String name) => args[name] ?? '';
+  return switch (key) {
     'health.allWell' => l.health_allWell,
     'health.back' => l.health_back,
     'health.backupDisk' => l.health_backupDisk,
@@ -2937,6 +3243,13 @@ String? lookupMessage(
     'health.warning.NO_BACKUP_RECORD' => l.health_warning_NO_BACKUP_RECORD,
     'health.warning.unknown' => l.health_warning_unknown,
     'health.yes' => l.health_yes,
+    _ => null,
+  };
+}
+
+String? _group25(AppLocalizations l, String key, Map<String, String> args) {
+  String a(String name) => args[name] ?? '';
+  return switch (key) {
     'home.accounts.all' => l.home_accounts_all(a('count')),
     'home.accounts.bank' => l.home_accounts_bank,
     'home.accounts.bankAt' => l.home_accounts_bankAt(a('time')),
@@ -3042,6 +3355,12 @@ String? lookupMessage(
     'home.welcome.stepDone' => l.home_welcome_stepDone,
     'home.welcome.title' => l.home_welcome_title(a('name')),
     'home.welcome.viewer' => l.home_welcome_viewer,
+    _ => null,
+  };
+}
+
+String? _group26(AppLocalizations l, String key, Map<String, String> args) {
+  return switch (key) {
     'household.baseCurrency' => l.household_baseCurrency,
     'household.baseCurrencyHint' => l.household_baseCurrencyHint,
     'household.detailsHeading' => l.household_detailsHeading,
@@ -3050,6 +3369,13 @@ String? lookupMessage(
     'household.ownerOnlyEdit' => l.household_ownerOnlyEdit,
     'household.saved' => l.household_saved,
     'household.title' => l.household_title,
+    _ => null,
+  };
+}
+
+String? _group27(AppLocalizations l, String key, Map<String, String> args) {
+  String a(String name) => args[name] ?? '';
+  return switch (key) {
     'import.account' => l.import_account,
     'import.accountDiffers' => l.import_accountDiffers(a('account')),
     'import.another' => l.import_another,
@@ -3253,6 +3579,13 @@ String? lookupMessage(
     'import.viewerBody' => l.import_viewerBody,
     'import.viewerHeading' => l.import_viewerHeading,
     'import.working' => l.import_working,
+    _ => null,
+  };
+}
+
+String? _group28(AppLocalizations l, String key, Map<String, String> args) {
+  String a(String name) => args[name] ?? '';
+  return switch (key) {
     'insights.cashBack.cards' => l.insights_cashBack_cards,
     'insights.cashBack.earnedIn' => l.insights_cashBack_earnedIn(a('year')),
     'insights.cashBack.heading' => l.insights_cashBack_heading,
@@ -3332,6 +3665,13 @@ String? lookupMessage(
     'insights.where.total' => l.insights_where_total(a('amount'), a('compared'), a('comparedMonth')),
     'insights.where.uncategorised.many' => l.insights_where_uncategorised_many(a('amount'), a('count')),
     'insights.where.uncategorised.one' => l.insights_where_uncategorised_one(a('amount')),
+    _ => null,
+  };
+}
+
+String? _group29(AppLocalizations l, String key, Map<String, String> args) {
+  String a(String name) => args[name] ?? '';
+  return switch (key) {
     'invite.another' => l.invite_another,
     'invite.copied' => l.invite_copied,
     'invite.copy' => l.invite_copy,
@@ -3349,6 +3689,13 @@ String? lookupMessage(
     'invite.role' => l.invite_role,
     'invite.shareIntro' => l.invite_shareIntro(a('email')),
     'invite.title' => l.invite_title,
+    _ => null,
+  };
+}
+
+String? _group30(AppLocalizations l, String key, Map<String, String> args) {
+  String a(String name) => args[name] ?? '';
+  return switch (key) {
     'join.accept' => l.join_accept,
     'join.accountNote' => l.join_accountNote,
     'join.disclosure.heading' => l.join_disclosure_heading,
@@ -3376,6 +3723,13 @@ String? lookupMessage(
     'join.title' => l.join_title,
     'join.toSignIn' => l.join_toSignIn,
     'join.unusableTitle' => l.join_unusableTitle,
+    _ => null,
+  };
+}
+
+String? _group31(AppLocalizations l, String key, Map<String, String> args) {
+  String a(String name) => args[name] ?? '';
+  return switch (key) {
     'jump.actions' => l.jump_actions,
     'jump.bill' => l.jump_bill,
     'jump.checkIn' => l.jump_checkIn,
@@ -3388,6 +3742,13 @@ String? lookupMessage(
     'jump.payeeHint' => l.jump_payeeHint(a('payee')),
     'jump.payees' => l.jump_payees,
     'jump.places' => l.jump_places,
+    _ => null,
+  };
+}
+
+String? _group32(AppLocalizations l, String key, Map<String, String> args) {
+  String a(String name) => args[name] ?? '';
+  return switch (key) {
     'login.deviceLabel' => l.login_deviceLabel,
     'login.deviceLabelHint' => l.login_deviceLabelHint,
     'login.email' => l.login_email,
@@ -3402,6 +3763,13 @@ String? lookupMessage(
     'login.signIn' => l.login_signIn,
     'login.signingIn' => l.login_signingIn,
     'login.title' => l.login_title,
+    _ => null,
+  };
+}
+
+String? _group33(AppLocalizations l, String key, Map<String, String> args) {
+  String a(String name) => args[name] ?? '';
+  return switch (key) {
     'members.heading' => l.members_heading,
     'members.invite' => l.members_invite,
     'members.joined' => l.members_joined(a('date')),
@@ -3413,10 +3781,24 @@ String? lookupMessage(
     'members.removeMessage' => l.members_removeMessage(a('name')),
     'members.roleFor' => l.members_roleFor(a('name')),
     'members.soleOwner' => l.members_soleOwner,
+    _ => null,
+  };
+}
+
+String? _group34(AppLocalizations l, String key, Map<String, String> args) {
+  String a(String name) => args[name] ?? '';
+  return switch (key) {
     'moneyFlow.from' => l.moneyFlow_from(a('account')),
     'moneyFlow.goalChip' => l.moneyFlow_goalChip(a('name')),
     'moneyFlow.notFromAnAccount' => l.moneyFlow_notFromAnAccount,
     'moneyFlow.paidFrom' => l.moneyFlow_paidFrom(a('account')),
+    _ => null,
+  };
+}
+
+String? _group35(AppLocalizations l, String key, Map<String, String> args) {
+  String a(String name) => args[name] ?? '';
+  return switch (key) {
     'more.about' => l.more_about,
     'more.appVersion' => l.more_appVersion,
     'more.changeServer' => l.more_changeServer,
@@ -3431,6 +3813,13 @@ String? lookupMessage(
     'more.thisServer' => l.more_thisServer,
     'more.title' => l.more_title,
     'more.yourMoney' => l.more_yourMoney,
+    _ => null,
+  };
+}
+
+String? _group36(AppLocalizations l, String key, Map<String, String> args) {
+  String a(String name) => args[name] ?? '';
+  return switch (key) {
     'moves.added' => l.moves_added(a('account')),
     'moves.addedNotice' => l.moves_addedNotice(a('amount'), a('account')),
     'moves.field.cameFrom' => l.moves_field_cameFrom,
@@ -3470,6 +3859,12 @@ String? lookupMessage(
     'moves.undoFor' => l.moves_undoFor(a('what')),
     'moves.undone' => l.moves_undone,
     'moves.unfiled' => l.moves_unfiled,
+    _ => null,
+  };
+}
+
+String? _group37(AppLocalizations l, String key, Map<String, String> args) {
+  return switch (key) {
     'nav.accounts' => l.nav_accounts,
     'nav.admin' => l.nav_admin,
     'nav.assets' => l.nav_assets,
@@ -3491,6 +3886,13 @@ String? lookupMessage(
     'nav.signOut' => l.nav_signOut,
     'nav.transactions' => l.nav_transactions,
     'nav.whatsNew' => l.nav_whatsNew,
+    _ => null,
+  };
+}
+
+String? _group38(AppLocalizations l, String key, Map<String, String> args) {
+  String a(String name) => args[name] ?? '';
+  return switch (key) {
     'needsYou.badge' => l.needsYou_badge(a('count')),
     'needsYou.checkedOn' => l.needsYou_checkedOn(a('date'), a('time')),
     'needsYou.checkedToday' => l.needsYou_checkedToday(a('time')),
@@ -3548,6 +3950,13 @@ String? lookupMessage(
     'needsYou.undo' => l.needsYou_undo,
     'needsYou.undoChanged' => l.needsYou_undoChanged,
     'needsYou.undone' => l.needsYou_undone,
+    _ => null,
+  };
+}
+
+String? _group39(AppLocalizations l, String key, Map<String, String> args) {
+  String a(String name) => args[name] ?? '';
+  return switch (key) {
     'netWorth.accounts' => l.netWorth_accounts,
     'netWorth.assets' => l.netWorth_assets,
     'netWorth.byKind' => l.netWorth_byKind,
@@ -3582,9 +3991,22 @@ String? lookupMessage(
     'netWorth.trend.notYet' => l.netWorth_trend_notYet,
     'netWorth.trend.said' => l.netWorth_trend_said(a('from'), a('fromMonth'), a('to'), a('toMonth')),
     'netWorth.trend.value' => l.netWorth_trend_value,
+    _ => null,
+  };
+}
+
+String? _group40(AppLocalizations l, String key, Map<String, String> args) {
+  return switch (key) {
     'noHousehold.body' => l.noHousehold_body,
     'noHousehold.bodyPhone' => l.noHousehold_bodyPhone,
     'noHousehold.title' => l.noHousehold_title,
+    _ => null,
+  };
+}
+
+String? _group41(AppLocalizations l, String key, Map<String, String> args) {
+  String a(String name) => args[name] ?? '';
+  return switch (key) {
     'notifications.alerts' => l.notifications_alerts,
     'notifications.bankSync' => l.notifications_bankSync,
     'notifications.billsDue' => l.notifications_billsDue,
@@ -3633,6 +4055,13 @@ String? lookupMessage(
     'notifications.topicHint' => l.notifications_topicHint,
     'notifications.webhook' => l.notifications_webhook,
     'notifications.webhookHint' => l.notifications_webhookHint,
+    _ => null,
+  };
+}
+
+String? _group42(AppLocalizations l, String key, Map<String, String> args) {
+  String a(String name) => args[name] ?? '';
+  return switch (key) {
     'offline.dayAgo' => l.offline_dayAgo,
     'offline.daysAgo' => l.offline_daysAgo(a('count')),
     'offline.hourAgo' => l.offline_hourAgo,
@@ -3645,6 +4074,13 @@ String? lookupMessage(
     'offline.staleOffline' => l.offline_staleOffline(a('ago')),
     'offline.versionUnconfirmed' => l.offline_versionUnconfirmed,
     'offline.write' => l.offline_write,
+    _ => null,
+  };
+}
+
+String? _group43(AppLocalizations l, String key, Map<String, String> args) {
+  String a(String name) => args[name] ?? '';
+  return switch (key) {
     'pairing.account' => l.pairing_account,
     'pairing.allAccounts' => l.pairing_allAccounts,
     'pairing.candidate' => l.pairing_candidate(a('date'), a('account'), a('amount')),
@@ -3662,6 +4098,12 @@ String? lookupMessage(
     'pairing.splitMessage' => l.pairing_splitMessage,
     'pairing.thisRow' => l.pairing_thisRow,
     'pairing.title' => l.pairing_title,
+    _ => null,
+  };
+}
+
+String? _group44(AppLocalizations l, String key, Map<String, String> args) {
+  return switch (key) {
     'place.accounts' => l.place_accounts,
     'place.budget' => l.place_budget,
     'place.checkIn' => l.place_checkIn,
@@ -3670,6 +4112,13 @@ String? lookupMessage(
     'place.plans' => l.place_plans,
     'place.settings' => l.place_settings,
     'place.transactions' => l.place_transactions,
+    _ => null,
+  };
+}
+
+String? _group45(AppLocalizations l, String key, Map<String, String> args) {
+  String a(String name) => args[name] ?? '';
+  return switch (key) {
     'planLink.alreadyLogged' => l.planLink_alreadyLogged(a('amount'), a('date')),
     'planLink.amountDiffers' => l.planLink_amountDiffers,
     'planLink.billLede' => l.planLink_billLede(a('amount'), a('payee'), a('date')),
@@ -3710,6 +4159,13 @@ String? lookupMessage(
     'planLink.truncated' => l.planLink_truncated,
     'planLink.unlink' => l.planLink_unlink,
     'planLink.unlinked' => l.planLink_unlinked,
+    _ => null,
+  };
+}
+
+String? _group46(AppLocalizations l, String key, Map<String, String> args) {
+  String a(String name) => args[name] ?? '';
+  return switch (key) {
     'plannedExtra.add' => l.plannedExtra_add,
     'plannedExtra.added' => l.plannedExtra_added,
     'plannedExtra.budget.add' => l.plannedExtra_budget_add,
@@ -3760,6 +4216,13 @@ String? lookupMessage(
     'plannedExtra.saved' => l.plannedExtra_saved,
     'plannedExtra.unpaid' => l.plannedExtra_unpaid,
     'plannedExtra.upcoming.heading' => l.plannedExtra_upcoming_heading,
+    _ => null,
+  };
+}
+
+String? _group47(AppLocalizations l, String key, Map<String, String> args) {
+  String a(String name) => args[name] ?? '';
+  return switch (key) {
     'planner.apply.already' => l.planner_apply_already,
     'planner.apply.confirm' => l.planner_apply_confirm,
     'planner.apply.debtStays' => l.planner_apply_debtStays(a('debt')),
@@ -3932,6 +4395,13 @@ String? lookupMessage(
     'planner.status.UNREADABLE' => l.planner_status_UNREADABLE,
     'planner.title' => l.planner_title,
     'planner.viewer' => l.planner_viewer,
+    _ => null,
+  };
+}
+
+String? _group48(AppLocalizations l, String key, Map<String, String> args) {
+  String a(String name) => args[name] ?? '';
+  return switch (key) {
     'preferences.cardReminders' => l.preferences_cardReminders,
     'preferences.cardRemindersBlocked' => l.preferences_cardRemindersBlocked,
     'preferences.cardRemindersHint' => l.preferences_cardRemindersHint,
@@ -3954,16 +4424,42 @@ String? lookupMessage(
     'preferences.themeLight' => l.preferences_themeLight,
     'preferences.themeSystem' => l.preferences_themeSystem,
     'preferences.title' => l.preferences_title,
+    _ => null,
+  };
+}
+
+String? _group49(AppLocalizations l, String key, Map<String, String> args) {
+  return switch (key) {
     'privacy.hidden' => l.privacy_hidden,
+    _ => null,
+  };
+}
+
+String? _group50(AppLocalizations l, String key, Map<String, String> args) {
+  String a(String name) => args[name] ?? '';
+  return switch (key) {
     'reminders.cardBody' => l.reminders_cardBody(a('days')),
     'reminders.cardChannel' => l.reminders_cardChannel,
     'reminders.cardTitle' => l.reminders_cardTitle,
+    _ => null,
+  };
+}
+
+String? _group51(AppLocalizations l, String key, Map<String, String> args) {
+  return switch (key) {
     'role.MEMBER' => l.role_MEMBER,
     'role.MEMBER.description' => l.role_MEMBER_description,
     'role.OWNER' => l.role_OWNER,
     'role.OWNER.description' => l.role_OWNER_description,
     'role.VIEWER' => l.role_VIEWER,
     'role.VIEWER.description' => l.role_VIEWER_description,
+    _ => null,
+  };
+}
+
+String? _group52(AppLocalizations l, String key, Map<String, String> args) {
+  String a(String name) => args[name] ?? '';
+  return switch (key) {
     'rules.add' => l.rules_add,
     'rules.addTitle' => l.rules_addTitle,
     'rules.amountFrom' => l.rules_amountFrom,
@@ -4026,6 +4522,13 @@ String? lookupMessage(
     'rules.undone' => l.rules_undone(a('count')),
     'rules.undoneSome' => l.rules_undoneSome(a('restored'), a('left')),
     'rules.updated' => l.rules_updated,
+    _ => null,
+  };
+}
+
+String? _group53(AppLocalizations l, String key, Map<String, String> args) {
+  String a(String name) => args[name] ?? '';
+  return switch (key) {
     'setup.accountHeading' => l.setup_accountHeading,
     'setup.baseCurrency' => l.setup_baseCurrency,
     'setup.baseCurrencyHint' => l.setup_baseCurrencyHint,
@@ -4039,6 +4542,13 @@ String? lookupMessage(
     'setup.password' => l.setup_password,
     'setup.passwordHint' => l.setup_passwordHint(a('min')),
     'setup.title' => l.setup_title,
+    _ => null,
+  };
+}
+
+String? _group54(AppLocalizations l, String key, Map<String, String> args) {
+  String a(String name) => args[name] ?? '';
+  return switch (key) {
     'shell.addSpending' => l.shell_addSpending,
     'shell.checkInDue' => l.shell_checkInDue(a('day')),
     'shell.close' => l.shell_close,
@@ -4049,7 +4559,19 @@ String? lookupMessage(
     'shell.needsYouCount' => l.shell_needsYouCount(a('count')),
     'shell.places' => l.shell_places,
     'shell.tabs' => l.shell_tabs(a('place')),
+    _ => null,
+  };
+}
+
+String? _group55(AppLocalizations l, String key, Map<String, String> args) {
+  return switch (key) {
     'signOut.incomplete' => l.signOut_incomplete,
+    _ => null,
+  };
+}
+
+String? _group56(AppLocalizations l, String key, Map<String, String> args) {
+  return switch (key) {
     'tab.accounts' => l.tab_accounts,
     'tab.admin' => l.tab_admin,
     'tab.assets' => l.tab_assets,
@@ -4063,6 +4585,13 @@ String? lookupMessage(
     'tab.planner' => l.tab_planner,
     'tab.preferences' => l.tab_preferences,
     'tab.thisMonth' => l.tab_thisMonth,
+    _ => null,
+  };
+}
+
+String? _group57(AppLocalizations l, String key, Map<String, String> args) {
+  String a(String name) => args[name] ?? '';
+  return switch (key) {
     'tags.count' => l.tags_count(a('count')),
     'tags.countOne' => l.tags_countOne,
     'tags.deleteAction' => l.tags_deleteAction,
@@ -4089,6 +4618,13 @@ String? lookupMessage(
     'tags.renameFor' => l.tags_renameFor(a('name')),
     'tags.renameTitle' => l.tags_renameTitle(a('name')),
     'tags.renamed' => l.tags_renamed,
+    _ => null,
+  };
+}
+
+String? _group58(AppLocalizations l, String key, Map<String, String> args) {
+  String a(String name) => args[name] ?? '';
+  return switch (key) {
     'terms.bill.changesFrom' => l.terms_bill_changesFrom(a('date')),
     'terms.bill.fixed' => l.terms_bill_fixed,
     'terms.bill.fromInvalid' => l.terms_bill_fromInvalid,
@@ -4134,8 +4670,20 @@ String? lookupMessage(
     'terms.value.months' => l.terms_value_months(a('count')),
     'terms.value.rate' => l.terms_value_rate(a('rate')),
     'terms.year' => l.terms_year,
+    _ => null,
+  };
+}
+
+String? _group59(AppLocalizations l, String key, Map<String, String> args) {
+  return switch (key) {
     'theme.toDark' => l.theme_toDark,
     'theme.toLight' => l.theme_toLight,
+    _ => null,
+  };
+}
+
+String? _group60(AppLocalizations l, String key, Map<String, String> args) {
+  return switch (key) {
     'title.accounts' => l.title_accounts,
     'title.admin' => l.title_admin,
     'title.assets' => l.title_assets,
@@ -4164,6 +4712,13 @@ String? lookupMessage(
     'title.systemHealth' => l.title_systemHealth,
     'title.transactions' => l.title_transactions,
     'title.whatsNew' => l.title_whatsNew,
+    _ => null,
+  };
+}
+
+String? _group61(AppLocalizations l, String key, Map<String, String> args) {
+  String a(String name) => args[name] ?? '';
+  return switch (key) {
     'transactions.account' => l.transactions_account,
     'transactions.accountFixedHint' => l.transactions_accountFixedHint,
     'transactions.actionsFor' => l.transactions_actionsFor(a('name')),
@@ -4384,6 +4939,13 @@ String? lookupMessage(
     'transactions.updated' => l.transactions_updated,
     'transactions.updatedLinked' => l.transactions_updatedLinked,
     'transactions.yesterday' => l.transactions_yesterday,
+    _ => null,
+  };
+}
+
+String? _group62(AppLocalizations l, String key, Map<String, String> args) {
+  String a(String name) => args[name] ?? '';
+  return switch (key) {
     'transfers.accountsFixed' => l.transfers_accountsFixed(a('from'), a('to')),
     'transfers.accountsFixedHint' => l.transfers_accountsFixedHint,
     'transfers.accountsLabel' => l.transfers_accountsLabel,
@@ -4417,10 +4979,24 @@ String? lookupMessage(
     'transfers.noteHint' => l.transfers_noteHint,
     'transfers.to' => l.transfers_to,
     'transfers.updated' => l.transfers_updated,
+    _ => null,
+  };
+}
+
+String? _group63(AppLocalizations l, String key, Map<String, String> args) {
+  String a(String name) => args[name] ?? '';
+  return switch (key) {
     'trust.missing' => l.trust_missing,
     'trust.missingHelp' => l.trust_missingHelp(a('action')),
     'trust.through' => l.trust_through,
     'trust.throughUnnamed' => l.trust_throughUnnamed,
+    _ => null,
+  };
+}
+
+String? _group64(AppLocalizations l, String key, Map<String, String> args) {
+  String a(String name) => args[name] ?? '';
+  return switch (key) {
     'validation.amount' => l.validation_amount,
     'validation.currency' => l.validation_currency,
     'validation.email' => l.validation_email,
@@ -4433,6 +5009,13 @@ String? lookupMessage(
     'validation.required' => l.validation_required,
     'validation.sameAccount' => l.validation_sameAccount,
     'validation.server' => l.validation_server,
+    _ => null,
+  };
+}
+
+String? _group65(AppLocalizations l, String key, Map<String, String> args) {
+  String a(String name) => args[name] ?? '';
+  return switch (key) {
     'whatsNew.empty' => l.whatsNew_empty,
     'whatsNew.fixed' => l.whatsNew_fixed,
     'whatsNew.lede' => l.whatsNew_lede,

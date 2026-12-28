@@ -102,6 +102,25 @@ void main() {
     expect(arb['insights_x'], '{inValue} and {out}');
     expect(out[l10n.lookupPath], contains("l.insights_x(a('in'), a('out'))"));
   });
+
+  test("the lookup is one small switch per key's first segment, never one over every key", () {
+    // One switch over all ~4,500 keys crashed the VM's optimising compiler once it ran hot.
+    final out = l10n.generate({'bank.a': 'A', 'bank.b': '{n} b', 'home.c': 'C', 'solo': 'S'}, {});
+    final lookup = out[l10n.lookupPath]!;
+    expect(lookup, contains("'bank' => _group0(l, key, args),"));
+    expect(lookup, contains("'home' => _group1(l, key, args),"));
+    expect(lookup, contains("'solo' => _group2(l, key, args),"));
+    expect(lookup, contains("'bank.b' => l.bank_b(a('n')),"));
+    // A group with no placeholder has no argument helper, so the analyzer has nothing unused.
+    final home = lookup.substring(lookup.indexOf('String? _group1('));
+    expect(home.substring(0, home.indexOf('}\n')), isNot(contains('String a(')));
+    // The committed lookup: every group well under the size that crashed.
+    final groups = File(l10n.lookupPath).readAsStringSync().split('\nString? _group').skip(1);
+    expect(groups, isNotEmpty);
+    for (final group in groups) {
+      expect(RegExp(r' => l\.').allMatches(group).length, lessThan(1000));
+    }
+  });
 }
 
 Map<String, String> _flat(String path) {
