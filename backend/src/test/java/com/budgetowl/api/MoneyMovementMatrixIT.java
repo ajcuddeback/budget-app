@@ -126,8 +126,8 @@ class MoneyMovementMatrixIT extends ApiTestBase {
      * The invariant behind the Tesla loan (0.8.2, ADR-0086's amendment), after every row: a bill
      * date paid with a row, on a bill that pays its loan down by itself, has <b>exactly one</b>
      * payment on the loan for it, or one typed on the loan's page that claims it. Never none
-     * ({@code debtNotPaidDown} on the Bills list, which System health also counts) unless the row
-     * says the person declined, and never two.
+     * ({@code debtNotPaidDown} on the Bills list) unless the row says the person declined, and
+     * never two.
      */
     private void loansFollowTheirBills(MoneyAction action) {
         ApiResponse listed = world.owner().get("/api/bills?period=" + MONTH);

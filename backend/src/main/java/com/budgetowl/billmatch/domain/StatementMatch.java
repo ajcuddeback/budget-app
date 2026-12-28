@@ -192,7 +192,8 @@ public final class StatementMatch {
      * <ol>
      *   <li><b>The account.</b> The bills tied to the row's account (paid from it, or named for it)
      *       are the only ones considered, when there are any.
-     *   <li>One left: {@link #decide} on it, so it is marked or asked about as a single bill is.
+     *   <li>One left: {@link #decide} on it, so it is marked or asked about as a single bill is;
+     *       but when its amount does not fit and a twin's would, both are asked.
      *   <li>Still several: <b>the amount and the date</b>. The one bill with exactly one unpaid
      *       date near the row and the amount in its range is marked. A bill whose near date is
      *       already paid has no unpaid date there, so its twin's open date wins.
@@ -215,7 +216,24 @@ public final class StatementMatch {
         }
         if (ranked.size() == 1) {
             UUID only = ranked.getFirst();
-            return decide(only, openOf.getOrDefault(only, List.of()), rowDate, amount);
+            Decision decision = decide(only, openOf.getOrDefault(only, List.of()), rowDate, amount);
+            // The account's bill does not fit the amount and a twin's would (0.8.2 review, L7):
+            // asking about the account's bill alone would name the wrong one, so both are asked.
+            if (decision instanceof Decision.Ask asked
+                    && asked.reason() == AskReason.OUT_OF_RANGE
+                    && eligible.stream()
+                            .filter(other -> !other.equals(only))
+                            .anyMatch(
+                                    other ->
+                                            decide(
+                                                            other,
+                                                            openOf.getOrDefault(other, List.of()),
+                                                            rowDate,
+                                                            amount)
+                                                    instanceof Decision.Mark)) {
+                return new Decision.Ask(AskReason.SEVERAL_BILLS, only, null);
+            }
+            return decision;
         }
         List<Decision.Mark> fits = new ArrayList<>();
         for (UUID billId : ranked) {

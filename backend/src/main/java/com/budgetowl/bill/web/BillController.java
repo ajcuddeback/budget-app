@@ -268,8 +268,9 @@ public class BillController {
                             id,
                             dueDate,
                             body.transactionId(),
-                            // Absent pays the loan down when that is certain (ADR-0086, 0.8.2).
-                            body.recordDebtPayment()));
+                            // Absent is never, on purpose (0.8.2 review, M2): the Bills sheet of a
+                            // phone a release behind sends nothing when its box is unticked.
+                            body.recordsDebtPayment()));
         }
         // Through the plan-link service so the debt's side (#127) is taken in the lock order.
         return OccurrenceResponse.of(
@@ -288,16 +289,11 @@ public class BillController {
     }
 
     /**
-     * Forgets what was recorded, so the date reads as its projection again.
-     *
-     * <p>Not the same as recording {@code DUE}: that is an assertion and this is the absence of
-     * one. A household that ticked the wrong bill off wants the record gone.
-     */
-    /**
      * <i>Move this payment to {date}</i> (0.8.2): the bank row linked to this date is linked to
      * {@code to}, another open date of the same bill, in one save; this date goes back to due and
-     * the loan follows the row exactly once ({@link PlanLinkService#movePayment}). Answers with the
-     * occurrence on {@code to}. {@code OWNER} or {@code MEMBER}.
+     * the loan follows the row exactly once ({@link PlanLinkService#movePayment}): the payment the
+     * row logged moves with it, or one is recorded when certain. {@code recordDebtPayment: true} is
+     * a {@code 400}. Answers with the occurrence on {@code to}. {@code OWNER} or {@code MEMBER}.
      */
     @PostMapping("/{id}/occurrences/{dueDate}/move")
     @Idempotent
@@ -315,7 +311,8 @@ public class BillController {
      * <i>Record it on {debt}</i> (0.8.2): a paid date whose bank row never reached the loan behind
      * the bill gets that one debt payment, writing no transaction ({@link
      * PlanLinkService#recordMissingDebtPayment}). {@code 409 conflict} when the date no longer
-     * needs it. Answers with the payment's id. {@code OWNER} or {@code MEMBER}.
+     * needs it, or when the row is not near the date (Move it is the repair then). Answers with the
+     * payment's id. {@code OWNER} or {@code MEMBER}.
      */
     @PostMapping("/{id}/occurrences/{dueDate}/debt-payment")
     @Idempotent
@@ -331,6 +328,12 @@ public class BillController {
     /** The debt payment <i>Record it on {debt}</i> logged. */
     record RecordedDebtPaymentResponse(UUID paymentId) {}
 
+    /**
+     * Forgets what was recorded, so the date reads as its projection again.
+     *
+     * <p>Not the same as recording {@code DUE}: that is an assertion and this is the absence of
+     * one. A household that ticked the wrong bill off wants the record gone.
+     */
     @DeleteMapping("/{id}/occurrences/{dueDate}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void forget(

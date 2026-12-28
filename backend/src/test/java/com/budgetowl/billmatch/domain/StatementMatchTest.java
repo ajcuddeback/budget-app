@@ -326,6 +326,20 @@ class StatementMatchTest {
         }
 
         @Test
+        void the_accounts_bill_out_of_range_with_a_twin_that_fits_asks_about_both() {
+            Decision decision =
+                    StatementMatch.decideAmong(
+                            List.of(mine, moms),
+                            java.util.Set.of(mine),
+                            Map.of(
+                                    mine, List.of(fixed(DUE, "11.31")),
+                                    moms, List.of(fixed(DUE, "105.93"))),
+                            DUE,
+                            new BigDecimal("-105.93"));
+            assertThat(decision).isEqualTo(new Decision.Ask(AskReason.SEVERAL_BILLS, mine, null));
+        }
+
+        @Test
         void the_amount_picks_the_one_bill_it_fits() {
             Decision decision =
                     StatementMatch.decideAmong(

@@ -1,5 +1,6 @@
 package com.budgetowl.planlink.service;
 
+import com.budgetowl.bill.domain.BillOccurrence;
 import com.budgetowl.bill.domain.OccurrenceStatus;
 import com.budgetowl.bill.persistence.BillOccurrenceRepository;
 import com.budgetowl.bill.service.BillView;
@@ -107,7 +108,7 @@ public class MisplacedPayments {
      * after the debt's balance was last set (a payment before that is already in the balance), with
      * no debt payment answering the date and none logged by hand that claims it or may ({@link
      * BillClaims#loggedFor}, so a payment the person typed on the debt's page is never doubled).
-     * The Bills screen offers <i>Record it on {debt}</i>; System health counts them.
+     * The Bills screen offers <i>Record it on {debt}</i>, only on a date the row is near.
      */
     @Transactional(readOnly = true)
     public Set<DateKey> loanNotPaidDown(UUID actorId, BillsForPeriod found) {
@@ -148,19 +149,29 @@ public class MisplacedPayments {
             Household household, UUID billId, LocalDate dueDate, LocalDate paidDate) {
         UUID householdId = household.id();
         Debt debt = debts.paidByItsBill(householdId, billId, household.baseCurrency()).orElse(null);
-        if (debt == null || paidDate == null || !paidDate.isAfter(debt.anchorDate())) {
+        // A row far from the date it pays is moved, not recorded (0.8.2 review, M1): Move it is the
+        // repair, and the row may be a payment already counted on the date it is near.
+        if (debt == null
+                || paidDate == null
+                || !paidDate.isAfter(debt.anchorDate())
+                || !StatementMatch.inWindow(dueDate, paidDate)) {
             return Optional.empty();
         }
-        UUID occurrenceId =
+        BillOccurrence paid =
                 occurrences
                         .findOne(householdId, billId, dueDate)
                         .filter(row -> row.status() == OccurrenceStatus.PAID)
                         .filter(row -> row.transactionId().isPresent())
-                        .map(row -> row.id())
                         .orElse(null);
-        if (occurrenceId == null
-                || payments.existsForOccurrence(householdId, occurrenceId)
-                || claims.loggedFor(householdId, debt, dueDate).isPresent()) {
+        if (paid == null
+                || payments.existsForOccurrence(householdId, paid.id())
+                || debts.alreadyPaidNear(
+                        householdId,
+                        debt,
+                        billId,
+                        dueDate,
+                        paidDate,
+                        paid.transactionId().orElse(null))) {
             return Optional.empty();
         }
         return Optional.of(debt);

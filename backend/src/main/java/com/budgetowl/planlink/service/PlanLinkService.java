@@ -13,6 +13,7 @@ import com.budgetowl.bill.service.BeforeTheBill;
 import com.budgetowl.bill.service.BillService;
 import com.budgetowl.bill.service.OccurrenceView;
 import com.budgetowl.bill.service.StatusRecord;
+import com.budgetowl.billmatch.domain.StatementMatch;
 import com.budgetowl.checkin.service.ChargeRuleService;
 import com.budgetowl.common.AmountText;
 import com.budgetowl.common.CalendarRange;
@@ -23,6 +24,7 @@ import com.budgetowl.common.InvalidRequestException;
 import com.budgetowl.common.Money;
 import com.budgetowl.common.NotFoundException;
 import com.budgetowl.debt.domain.Debt;
+import com.budgetowl.debt.domain.DebtPayment;
 import com.budgetowl.debt.service.DebtPaymentService;
 import com.budgetowl.debt.service.NewDebtPayment;
 import com.budgetowl.household.domain.Household;
@@ -173,16 +175,22 @@ public class PlanLinkService implements OwnedChargeDeletion {
             LocalDate dueDate,
             boolean rememberRule,
             Boolean recordDebtPayment) {
-        return attachBill(
-                actorId,
-                transactionId,
-                billId,
-                dueDate,
-                rememberRule,
-                recordDebtPayment == null
-                        ? Recording.WHEN_CERTAIN
-                        : recordDebtPayment ? Recording.ALWAYS : Recording.NEVER,
-                null);
+        Recording recording;
+        if (recordDebtPayment != null) {
+            recording = recordDebtPayment ? Recording.ALWAYS : Recording.NEVER;
+        } else {
+            // A date already paid with no transaction is only filled (ADR-0086), and filling is
+            // what the Bills sheet's "Use a transaction" sends here: an older phone that unticked
+            // its box there sent nothing, so absent stays never (0.8.2 review, M2).
+            UUID householdId = memberships.requireMembership(actorId).household().id();
+            boolean fill =
+                    occurrences
+                            .findOne(householdId, billId, dueDate)
+                            .filter(BillOccurrence::isPaidWithoutTransaction)
+                            .isPresent();
+            recording = fill ? Recording.NEVER : Recording.WHEN_CERTAIN;
+        }
+        return attachBill(actorId, transactionId, billId, dueDate, rememberRule, recording, null);
     }
 
     /**
@@ -320,7 +328,10 @@ public class PlanLinkService implements OwnedChargeDeletion {
         // so deleting that payment records the bank's and Needs you asks meanwhile (the review of
         // 993b8a2f, N3: an escrow change takes a mortgage out of range, and this is its path).
         Debt heldFor = null;
-        if (recording == Recording.WHEN_CERTAIN) {
+        // Certain only when the row is near the date it pays (0.8.2 review, M1): a row linked to a
+        // date it is not near pays nothing down on its own; Bills offers Move it instead.
+        if (recording == Recording.WHEN_CERTAIN
+                && StatementMatch.inWindow(dueDate, transaction.date())) {
             Debt payable =
                     debts.paidByItsBill(household.id(), billId, household.baseCurrency())
                             .orElse(null);
@@ -335,7 +346,14 @@ public class PlanLinkService implements OwnedChargeDeletion {
             }
             if (payable != null && debts.heldForAHandPayment(household.id(), payable, dueDate)) {
                 heldFor = payable;
-            } else {
+            } else if (payable != null
+                    && !debts.alreadyPaidNear(
+                            household.id(),
+                            payable,
+                            billId,
+                            dueDate,
+                            transaction.date(),
+                            transaction.id())) {
                 debt = payable;
             }
         }
@@ -509,8 +527,7 @@ public class PlanLinkService implements OwnedChargeDeletion {
     @Transactional
     public OccurrenceView markBillPaidWithTransaction(
             UUID actorId, UUID billId, LocalDate dueDate, UUID transactionId) {
-        return markBillPaidWithTransaction(
-                actorId, billId, dueDate, transactionId, (Boolean) Boolean.FALSE);
+        return markBillPaidWithTransaction(actorId, billId, dueDate, transactionId, false);
     }
 
     /**
@@ -525,7 +542,7 @@ public class PlanLinkService implements OwnedChargeDeletion {
             UUID billId,
             LocalDate dueDate,
             UUID transactionId,
-            Boolean recordDebtPayment) {
+            boolean recordDebtPayment) {
         UUID householdId = memberships.requireWriteAccess(actorId).household().id();
         boolean alreadyThis =
                 occurrences
@@ -903,9 +920,37 @@ public class PlanLinkService implements OwnedChargeDeletion {
                     ErrorCode.TRANSACTION_RECORDED_BY_BILL,
                     "this payment was recorded by the bill: un-pay it and mark the other date");
         }
-        // The detach and the attach take the row, then the debt, then the bill: one order.
+        if (Boolean.TRUE.equals(recordDebtPayment)) {
+            // The loan follows the row by the rule, or by what the row already logged; a forced
+            // second record is not a move (0.8.2 review, L2).
+            throw new InvalidRequestException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "a move carries the loan payment the row made, or records one when certain",
+                    Map.of("field", "recordDebtPayment"));
+        }
+        // Rows, then debts, then bills (0.8.2 review, L1): the detach and the attach each take the
+        // bill, so every debt the bill can touch is held first.
+        transactions
+                .findByIdAndHouseholdIdForUpdate(row, household.id())
+                .orElseThrow(() -> new NotFoundException("no such transaction"));
+        debtPayments.lockInOrder(actorId, debts.linkedDebtIds(household.id(), billId));
+        // What the row already logged on the loan moves with it, planned extra and all (L3).
+        DebtPayment carried =
+                debts.loggedByRow(household.id(), paid.id(), row)
+                        .filter(any -> !Boolean.FALSE.equals(recordDebtPayment))
+                        .orElse(null);
+        PlannedExtraPart extra =
+                carried == null || carried.plannedExtraId().isEmpty()
+                        ? null
+                        : new PlannedExtraPart(
+                                carried.plannedExtraId().get(),
+                                carried.plannedExtraPart().orElse(carried.amount()));
         detach(actorId, row);
-        attachToBill(actorId, row, billId, to, false, recordDebtPayment);
+        if (carried != null) {
+            attachBill(actorId, row, billId, to, false, Recording.ALWAYS, extra);
+        } else {
+            attachToBill(actorId, row, billId, to, false, recordDebtPayment);
+        }
         log.info(
                 "bill payment moved to another date householdId={} billId={} from={} to={}"
                         + " byUserId={}",

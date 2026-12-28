@@ -2,8 +2,10 @@ package com.budgetowl.planlink.service;
 
 import com.budgetowl.bill.domain.BillOccurrence;
 import com.budgetowl.bill.persistence.BillOccurrenceRepository;
+import com.budgetowl.billmatch.domain.StatementMatch;
 import com.budgetowl.common.Money;
 import com.budgetowl.debt.domain.Debt;
+import com.budgetowl.debt.domain.DebtPayment;
 import com.budgetowl.debt.persistence.DebtPaymentRepository;
 import com.budgetowl.debt.persistence.DebtRepository;
 import com.budgetowl.debt.service.BillClaims;
@@ -92,6 +94,67 @@ class PlanLinkDebts {
     Optional<Debt> paidByItsBill(UUID householdId, UUID billId, Currency base) {
         return payingDebtOf(householdId, billId, base)
                 .filter(debt -> claims.paysDownByItself(householdId, debt, base));
+    }
+
+    /**
+     * Whether something already pays down the loan for the real payment a bank row is (0.8.2
+     * review, M1), so a link of that row to {@code dueDate} must not log another. The row may be
+     * linked to a date it is not near, so the date the row's <b>own</b> date claims is read too:
+     *
+     * <ul>
+     *   <li>a payment typed on the debt claims {@code dueDate}, or may ({@link
+     *       BillClaims#heldForAHandPayment});
+     *   <li>a payment typed on the debt claims the date the row's own date claims ({@link
+     *       BillClaims#claimedDue}, the matcher's window around the row);
+     *   <li>another date of the bill inside the row's window already has a payment on the loan that
+     *       names no bank row, or this one (a tick with the debt box, a check-in's). A payment
+     *       another row logged is another real payment, so a weekly bill's two rows each count.
+     * </ul>
+     */
+    boolean alreadyPaidNear(
+            UUID householdId,
+            Debt debt,
+            UUID billId,
+            LocalDate dueDate,
+            LocalDate rowDate,
+            UUID rowId) {
+        if (claims.heldForAHandPayment(householdId, debt, dueDate)) {
+            return true;
+        }
+        if (rowDate == null) {
+            return false;
+        }
+        Optional<LocalDate> claimed = claims.claimedDue(householdId, debt, rowDate, null, false);
+        if (claimed.isPresent() && claims.loggedFor(householdId, debt, claimed.get()).isPresent()) {
+            return true;
+        }
+        for (BillOccurrence other :
+                occurrences.findForBillBetween(
+                        householdId,
+                        billId,
+                        rowDate.minusDays(StatementMatch.LATE_DAYS),
+                        rowDate.plusDays(StatementMatch.EARLY_DAYS))) {
+            if (other.dueDate().equals(dueDate)) {
+                continue;
+            }
+            for (DebtPayment payment :
+                    payments.findAllByHouseholdIdAndBillOccurrenceId(householdId, other.id())) {
+                UUID named = payment.planLinkTransactionId().orElse(null);
+                if (named == null || named.equals(rowId)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /** The payment a link of {@code rowId} logged for this bill date, if any. */
+    Optional<DebtPayment> loggedByRow(UUID householdId, UUID occurrenceId, UUID rowId) {
+        return payments.findAllByHouseholdIdAndBillOccurrenceId(householdId, occurrenceId).stream()
+                .filter(
+                        payment ->
+                                payment.planLinkTransactionId().filter(rowId::equals).isPresent())
+                .findFirst();
     }
 
     /** {@link BillClaims#heldForAHandPayment}. */
