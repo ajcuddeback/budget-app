@@ -97,55 +97,107 @@ class PlanLinkDebts {
     }
 
     /**
-     * Whether something already pays down the loan for the real payment a bank row is (0.8.2
-     * review, M1), so a link of that row to {@code dueDate} must not log another. The row may be
-     * linked to a date it is not near, so the date the row's <b>own</b> date claims is read too:
+     * The payment already on this loan for the real payment a bank row is, if any (ADR-0086,
+     * decision 10, 0.8.2): <b>one real payment pays the loan down at most once</b>. The single test
+     * every hand link (the plan-link, a transaction's {@code planLink}, Needs you's <i>Mark
+     * paid</i>, <i>Move it</i>) and <i>Record it on {debt}</i> ask, whatever the distance from the
+     * row to the date it is linked to. A payment counts when it:
      *
      * <ul>
-     *   <li>a payment typed on the debt claims {@code dueDate}, or may ({@link
-     *       BillClaims#heldForAHandPayment});
-     *   <li>a payment typed on the debt claims the date the row's own date claims ({@link
-     *       BillClaims#claimedDue}, the matcher's window around the row);
-     *   <li>another date of the bill inside the row's window already has a payment on the loan that
-     *       names no bank row, or this one (a tick with the debt box, a check-in's). A payment
-     *       another row logged is another real payment, so a weekly bill's two rows each count.
+     *   <li>claims the chosen date, or may: one typed on the loan ({@link BillClaims#loggedFor}),
+     *       or one already answering that date;
+     *   <li>claims the date the <b>row's own date</b> claims ({@link BillClaims#claimedDue}): the
+     *       Tesla loan's $886.79 typed on 25 December claims the 24th, as the bank's row of the
+     *       25th does, so linking that row to 7 January finds it;
+     *   <li>falls inside the row's window (a due date from ten days before the row to five after
+     *       it): a payment typed on the loan then, or one answering a date of this bill then, such
+     *       as a tick with the debt box on.
      * </ul>
+     *
+     * <p><b>The one exception:</b> a payment that answers a date by linking a <b>different</b> bank
+     * row is that row's real payment, not this one's, so a weekly bill's two rows each pay. A tick
+     * that recorded its own row is the person's account of this very payment, and counts.
+     *
+     * @param rowId the row being linked, or null for a form that has not saved it yet
      */
-    boolean alreadyPaidNear(
+    Optional<DebtPayment> alreadyPaidNear(
             UUID householdId,
             Debt debt,
             UUID billId,
             LocalDate dueDate,
             LocalDate rowDate,
             UUID rowId) {
-        if (claims.heldForAHandPayment(householdId, debt, dueDate)) {
-            return true;
+        Optional<DebtPayment> typed = claims.loggedFor(householdId, debt, dueDate);
+        if (typed.isPresent()) {
+            return typed;
         }
-        if (rowDate == null) {
-            return false;
-        }
+        LocalDate from = rowDate.minusDays(StatementMatch.LATE_DAYS);
+        LocalDate to = rowDate.plusDays(StatementMatch.EARLY_DAYS);
         Optional<LocalDate> claimed = claims.claimedDue(householdId, debt, rowDate, null, false);
-        if (claimed.isPresent() && claims.loggedFor(householdId, debt, claimed.get()).isPresent()) {
-            return true;
+        if (claimed.isPresent()) {
+            typed = claims.loggedFor(householdId, debt, claimed.get());
+            if (typed.isPresent()) {
+                return typed;
+            }
         }
-        for (BillOccurrence other :
-                occurrences.findForBillBetween(
-                        householdId,
-                        billId,
-                        rowDate.minusDays(StatementMatch.LATE_DAYS),
-                        rowDate.plusDays(StatementMatch.EARLY_DAYS))) {
-            if (other.dueDate().equals(dueDate)) {
+        for (DebtPayment payment :
+                payments.findLoggedOutsideBills(householdId, debt.id(), from, to)) {
+            if (!payment.isExtraPayment() && payment.plannedExtraId().isEmpty()) {
+                return Optional.of(payment);
+            }
+        }
+        java.util.Set<LocalDate> dates = new java.util.LinkedHashSet<>();
+        dates.add(dueDate);
+        claimed.ifPresent(dates::add);
+        for (BillOccurrence answered :
+                occurrences.findForBillBetween(householdId, billId, from, to)) {
+            dates.add(answered.dueDate());
+        }
+        for (LocalDate date : dates) {
+            BillOccurrence answered = occurrences.findOne(householdId, billId, date).orElse(null);
+            if (answered == null) {
                 continue;
             }
             for (DebtPayment payment :
-                    payments.findAllByHouseholdIdAndBillOccurrenceId(householdId, other.id())) {
+                    payments.findAllByHouseholdIdAndBillOccurrenceId(householdId, answered.id())) {
                 UUID named = payment.planLinkTransactionId().orElse(null);
-                if (named == null || named.equals(rowId)) {
-                    return true;
+                boolean anotherRowsOwn =
+                        named != null && !named.equals(rowId) && !answered.recordedTransaction();
+                if (!payment.debtId().equals(debt.id()) || anotherRowsOwn) {
+                    continue;
                 }
+                return Optional.of(payment);
             }
         }
-        return false;
+        return Optional.empty();
+    }
+
+    /**
+     * What a candidate's {@code existingPayment} says (0.8.2): the payment typed on the debt that
+     * claims the date, else the payment {@link #alreadyPaidNear} finds for this row. A client
+     * starts the debt box unticked with "already logged" beside it, and a person who ticks it
+     * anyway sends {@code secondDebtPayment}.
+     */
+    Optional<ExistingPayment> existingFor(
+            UUID householdId,
+            UUID debtId,
+            UUID billId,
+            LocalDate dueDate,
+            LocalDate rowDate,
+            UUID rowId,
+            Currency currency) {
+        Optional<ExistingPayment> claimed =
+                loggedOutsideBills(householdId, debtId, dueDate, currency);
+        if (claimed.isPresent() || rowDate == null) {
+            return claimed;
+        }
+        return debts.findByIdAndHouseholdId(debtId, householdId)
+                .flatMap(
+                        debt -> alreadyPaidNear(householdId, debt, billId, dueDate, rowDate, rowId))
+                .map(
+                        payment ->
+                                new ExistingPayment(
+                                        Money.of(payment.amount(), currency), payment.paidDate()));
     }
 
     /** The payment a link of {@code rowId} logged for this bill date, if any. */

@@ -108,7 +108,9 @@ public class MisplacedPayments {
      * after the debt's balance was last set (a payment before that is already in the balance), with
      * no debt payment answering the date and none logged by hand that claims it or may ({@link
      * BillClaims#loggedFor}, so a payment the person typed on the debt's page is never doubled).
-     * The Bills screen offers <i>Record it on {debt}</i>, only on a date the row is near.
+     * The Bills screen offers <i>Record it on {debt}</i>, whatever the distance from the row to the
+     * date, unless <i>Move it</i> is offered for the date (the move carries the loan) or a payment
+     * on the loan already answers this real payment ({@link PlanLinkDebts#alreadyPaidNear}).
      */
     @Transactional(readOnly = true)
     public Set<DateKey> loanNotPaidDown(UUID actorId, BillsForPeriod found) {
@@ -149,12 +151,7 @@ public class MisplacedPayments {
             Household household, UUID billId, LocalDate dueDate, LocalDate paidDate) {
         UUID householdId = household.id();
         Debt debt = debts.paidByItsBill(householdId, billId, household.baseCurrency()).orElse(null);
-        // A row far from the date it pays is moved, not recorded (0.8.2 review, M1): Move it is the
-        // repair, and the row may be a payment already counted on the date it is near.
-        if (debt == null
-                || paidDate == null
-                || !paidDate.isAfter(debt.anchorDate())
-                || !StatementMatch.inWindow(dueDate, paidDate)) {
+        if (debt == null || paidDate == null || !paidDate.isAfter(debt.anchorDate())) {
             return Optional.empty();
         }
         BillOccurrence paid =
@@ -166,15 +163,31 @@ public class MisplacedPayments {
         if (paid == null
                 || payments.existsForOccurrence(householdId, paid.id())
                 || debts.alreadyPaidNear(
-                        householdId,
-                        debt,
-                        billId,
-                        dueDate,
-                        paidDate,
-                        paid.transactionId().orElse(null))) {
+                                householdId,
+                                debt,
+                                billId,
+                                dueDate,
+                                paidDate,
+                                paid.transactionId().orElse(null))
+                        .isPresent()) {
             return Optional.empty();
         }
         return Optional.of(debt);
+    }
+
+    /**
+     * The open date the row paying {@code dueDate} belongs on, as {@link #belongsOn} reads it for
+     * the list: <i>Move it</i>'s date, for the writer that must refuse <i>Record it</i> meanwhile.
+     */
+    @Transactional(readOnly = true)
+    public Optional<LocalDate> belongsOn(
+            UUID actorId, UUID billId, LocalDate dueDate, LocalDate paidDate, boolean recorded) {
+        if (recorded || paidDate == null || StatementMatch.inWindow(dueDate, paidDate)) {
+            return Optional.empty();
+        }
+        UUID householdId = memberships.requireMembership(actorId).household().id();
+        return nearestOpen(actorId, householdId, billId, paidDate, new HashMap<>())
+                .filter(date -> !date.equals(dueDate));
     }
 
     /** A paid date linked to a row whose date is outside the window around the due date. */

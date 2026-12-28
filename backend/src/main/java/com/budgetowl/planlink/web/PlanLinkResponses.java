@@ -165,6 +165,9 @@ public final class PlanLinkResponses {
      * @param ruleRemembered a charge rule was written or replaced by this attach
      * @param debtPaymentRecorded a payment was recorded on the bill's debt (asked for with {@code
      *     recordDebtPayment})
+     * @param debtPaymentSkipped why none was, when one was asked for or certain: {@code
+     *     ALREADY_LOGGED}, a payment on the loan already answers this real payment (0.8.2); null
+     *     otherwise. The bill is linked either way
      */
     public record PlanLinkResponse(
             UUID transactionId,
@@ -179,7 +182,8 @@ public final class PlanLinkResponses {
             String currency,
             StatusSource statusSource,
             boolean ruleRemembered,
-            boolean debtPaymentRecorded) {
+            boolean debtPaymentRecorded,
+            String debtPaymentSkipped) {
 
         public static PlanLinkResponse of(Attached view) {
             return new PlanLinkResponse(
@@ -195,7 +199,8 @@ public final class PlanLinkResponses {
                     view.amount().currency().getCurrencyCode(),
                     view.statusSource(),
                     view.ruleRemembered(),
-                    view.debtPaymentRecorded());
+                    view.debtPaymentRecorded(),
+                    view.debtPaymentSkipped());
         }
 
         @Override

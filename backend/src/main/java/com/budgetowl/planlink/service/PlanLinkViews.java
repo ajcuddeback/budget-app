@@ -282,7 +282,11 @@ public final class PlanLinkViews {
             Money amount,
             StatusSource statusSource,
             boolean ruleRemembered,
-            boolean debtPaymentRecorded) {
+            boolean debtPaymentRecorded,
+            String debtPaymentSkipped) {
+
+        /** Why no payment was logged on the loan when one was asked for or certain (0.8.2). */
+        public static final String ALREADY_LOGGED = "ALREADY_LOGGED";
 
         @Override
         public String toString() {

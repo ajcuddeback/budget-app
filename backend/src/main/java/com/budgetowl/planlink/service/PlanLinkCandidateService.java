@@ -486,11 +486,16 @@ public class PlanLinkCandidateService {
                             asksDebt ? each.debtId() : null,
                             asksDebt ? debtNames.get(each.debtId()) : null,
                             each.paidWithoutTransaction(),
+                            // A payment already on the loan for this real payment, near the row
+                            // or claiming the date: the box starts unticked with the note (0.8.2).
                             asksDebt
-                                    ? debts.loggedOutsideBills(
+                                    ? debts.existingFor(
                                                     household.id(),
                                                     each.debtId(),
+                                                    each.billId(),
                                                     each.dueDate(),
+                                                    date,
+                                                    transactionId,
                                                     household.baseCurrency())
                                             .orElse(null)
                                     : null);
