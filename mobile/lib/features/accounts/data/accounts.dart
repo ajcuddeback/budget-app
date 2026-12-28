@@ -27,6 +27,7 @@ final class Account {
     this.openingBalanceWire = '0',
     this.knownToHaveHistory = false,
     this.bank,
+    this.lastActivityOn,
   });
 
   factory Account.fromJson(JsonMap json) {
@@ -52,6 +53,11 @@ final class Account {
         final JsonMap bank => AccountBank.fromJson(bank, currency),
         null => null,
       },
+      // Redesign API gap 3: absent from a server a release behind, null while there is no row.
+      lastActivityOn: switch (json.stringOrNull('lastActivityOn')) {
+        final String day => CalendarDate.parse(day),
+        null => null,
+      },
     );
   }
 
@@ -75,6 +81,10 @@ final class Account {
 
   /// What the linked bank account says, or null.
   final AccountBank? bank;
+
+  /// The date of the newest transaction, a balance correction included; null when there is none
+  /// or the server is a release behind. *By hand · Aug 9* on the Accounts tab.
+  final CalendarDate? lastActivityOn;
 
   Money get openingBalance => Money.fromWire(openingBalanceWire, currency);
 

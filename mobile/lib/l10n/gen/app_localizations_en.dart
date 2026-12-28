@@ -263,6 +263,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accounts_groupFailed => 'Couldn\'t load this part. Try again.';
 
   @override
+  String get accounts_hand_add => 'Add spending';
+
+  @override
   String accounts_hand_cardOwe(String amount) {
     return 'Credit card · you owe $amount';
   }
@@ -4874,6 +4877,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bills_suggest_notABill => 'Not a bill';
+
+  @override
+  String bills_suggest_note(String amount, String cadence) {
+    return 'Adding it plans $amount $cadence. No money moves.';
+  }
 
   @override
   String bills_suggest_seen(String count, String account) {

@@ -160,6 +160,13 @@ class _BillSuggestionsCardState extends ConsumerState<BillSuggestionsCard> {
                 l.bills_suggest_seen('${suggestion.occurrences}', suggestion.accountName ?? ''),
               ].join('\n'),
               leading: PayeeAvatar(name: suggestion.payeeName, size: AvatarSize.sm),
+              // What Add it moves: a plan, never money (CLAUDE.md #13). Said only beside answers.
+              note: widget.canWrite
+                  ? l.bills_suggest_note(
+                      context.money(Money.fromWire(suggestion.amount, _currencyOf(ref))),
+                      context.message(cadenceKey(suggestion.cadence)),
+                    )
+                  : null,
               // A VIEWER reads them and is given no answers.
               actions: [
                 if (widget.canWrite) ...[

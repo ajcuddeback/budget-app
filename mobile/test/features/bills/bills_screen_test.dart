@@ -2,11 +2,13 @@ import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/features/bills/data/bills_repository.dart';
 import 'package:budget_owl/features/bills/presentation/bills_month_widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:budget_owl/shared/widgets/inbox.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../goldens/plans_golden_helpers.dart' show below;
 import '../../support/fixture_server.dart';
+import '../../support/bill_match_shape.dart';
 import '../../support/harness.dart';
 import '../../support/plan_link_shape.dart';
 import '../bills_finders.dart';
@@ -175,6 +177,62 @@ void main() {
       expect(find.text('2 days late'), findsOneWidget);
       expect(find.text('Every Monday · Aug 24'), findsOneWidget);
       expect(find.text('Every month · Aug 25'), findsOneWidget);
+    });
+
+    testWidgets('a bill question about a bill still to pay sits under it; Mark paid sends it', (
+      tester,
+    ) async {
+      Map<String, Object?> ask(String id, String billId, String name, String dueDate) => {
+        'id': id,
+        'reason': 'OUT_OF_RANGE',
+        'transactionId': 't-$id',
+        'date': '2026-08-16',
+        'amount': '131.2000',
+        'payeeName': 'CITY POWER',
+        'accountName': 'Everyday Checking',
+        'choices': [
+          {
+            'billId': billId,
+            'billName': name,
+            'dueDate': dueDate,
+            'low': '90.0000',
+            'high': '120.0000',
+            'amountVaries': true,
+          },
+        ],
+      };
+      final shape = MatchShape({
+        'marked': <Object?>[],
+        'asks': [
+          ask('q-due', 'bil-0003', 'Electricity', '2026-08-18'),
+          // Phone's date is already paid: that question stays on Needs you alone.
+          ask('q-paid', 'bil-0002', 'Phone', '2026-08-12'),
+        ],
+        'asksTotal': 2,
+        'currency': 'USD',
+      });
+      await bills(tester, prepare: (server) => server.intercept = shape.call);
+
+      await revealIn(tester, find.text(r'Electricity: $131.20 on Aug 16, 2026'));
+      expect(find.text(r'Usually $90.00–$120.00. Is it this bill?'), findsOneWidget);
+      expect(find.textContaining('Phone: '), findsNothing);
+      // Under Still to pay's rows, above Paid.
+      expect(
+        tester.getTopLeft(find.text(r'Electricity: $131.20 on Aug 16, 2026')).dy,
+        lessThan(tester.getTopLeft(find.text('Paid').first).dy),
+      );
+      final yes = find.descendant(
+        of: find.ancestor(
+          of: find.text(r'Electricity: $131.20 on Aug 16, 2026'),
+          matching: find.byType(InboxItem),
+        ),
+        matching: find.text('Mark paid'),
+      );
+      await tapVisible(tester, yes);
+
+      expect(shape.writes.single.$1, 'POST /api/bill-matches/q-due/mark-paid');
+      expect(shape.writes.single.$2, {'billId': 'bil-0003', 'dueDate': '2026-08-18'});
+      expect(find.text(r'Electricity: $131.20 on Aug 16, 2026'), findsNothing);
     });
 
     testWidgets('Paid shows the latest three, and Show all the rest', (tester) async {

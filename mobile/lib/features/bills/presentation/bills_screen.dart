@@ -22,6 +22,7 @@ import 'package:budget_owl/features/bills/domain/bill.dart';
 import 'package:budget_owl/features/bills/domain/bills_month.dart';
 import 'package:budget_owl/features/bills/domain/requests.dart';
 import 'package:budget_owl/features/bills/presentation/bill_history_sheet.dart';
+import 'package:budget_owl/features/bills/presentation/bill_questions.dart';
 import 'package:budget_owl/features/bills/presentation/bill_sheet.dart';
 import 'package:budget_owl/features/bills/presentation/bill_suggestions_card.dart';
 import 'package:budget_owl/features/bills/presentation/bills_month_widgets.dart';
@@ -710,6 +711,16 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
             CardNote(l.bills_tab_nothingToPay(month))
           else
             ...dividedRows(context, [for (final row in due) dueRow(row)]),
+          // Needs you's bill questions (kind 1) about a bill still to pay, under the list: the same
+          // card and answers as Needs you. The rest stay on Needs you.
+          if (due.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: SpaceTokens.s2),
+              child: BillQuestionsSection(
+                gutter: false,
+                about: {for (final row in due) dueKey(row.bill.id, row.occurrence.dueDate)},
+              ),
+            ),
           SectionHead(title: l.bills_paidLabel, level: 3),
           if (paid.isEmpty)
             CardNote(l.bills_tab_nothingPaid(month))

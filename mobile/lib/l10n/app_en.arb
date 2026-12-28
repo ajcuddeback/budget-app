@@ -373,6 +373,10 @@
   "@accounts_groupFailed": {
     "description": "Web en.json \"accounts.groupFailed\"."
   },
+  "accounts_hand_add": "Add spending",
+  "@accounts_hand_add": {
+    "description": "Web en.json \"accounts.hand.add\"."
+  },
   "accounts_hand_cardOwe": "Credit card · you owe {amount}",
   "@accounts_hand_cardOwe": {
     "description": "Web en.json \"accounts.hand.cardOwe\".",
@@ -7379,6 +7383,18 @@
   "bills_suggest_notABill": "Not a bill",
   "@bills_suggest_notABill": {
     "description": "Web en.json \"bills.suggest.notABill\"."
+  },
+  "bills_suggest_note": "Adding it plans {amount} {cadence}. No money moves.",
+  "@bills_suggest_note": {
+    "description": "Web en.json \"bills.suggest.note\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "cadence": {
+        "type": "String"
+      }
+    }
   },
   "bills_suggest_seen": "Seen {count} times in {account}",
   "@bills_suggest_seen": {

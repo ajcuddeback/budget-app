@@ -481,6 +481,7 @@ class _AccountsBody extends ConsumerWidget {
           _OwedGroup(
             snapshot: debts,
             rows: groups.owed,
+            canWrite: canWrite,
             // Offline, the screen's own stale label already says why nothing new came.
             quietOnConnectivity: stale != null,
           ),
@@ -693,11 +694,19 @@ class _LinkedGroup extends ConsumerWidget {
 /// **What you owe**: open debts whose balance no account above already stands for. A `404` (a
 /// server a release behind) hides it; any other failure says so in its own card.
 class _OwedGroup extends ConsumerWidget {
-  const _OwedGroup({required this.snapshot, required this.rows, required this.quietOnConnectivity});
+  const _OwedGroup({
+    required this.snapshot,
+    required this.rows,
+    required this.quietOnConnectivity,
+    required this.canWrite,
+  });
 
   final Snapshot<DebtList> snapshot;
   final List<OwedRow> rows;
   final bool quietOnConnectivity;
+
+  /// An `OWNER` or `MEMBER`: a debt no bank sends shows *Update the balance*.
+  final bool canWrite;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -723,7 +732,7 @@ class _OwedGroup extends ConsumerWidget {
       title: l.accounts_owed_heading,
       lines: [l.accounts_owed_lede],
       action: plan,
-      children: [for (final row in rows) _DebtRow(row: row)],
+      children: [for (final row in rows) _DebtRow(row: row, canWrite: canWrite)],
     );
   }
 }
@@ -852,7 +861,10 @@ class _AccountRow extends ConsumerWidget {
               : _today(synced, now)
               ? _time(context, synced)
               : _chipDay(context, CalendarDate.of(synced.toLocal()), now))
-        : l.accounts_hand_chip;
+        : switch (account.lastActivityOn) {
+            final CalendarDate day => l.accounts_owed_byHandOn(_chipDay(context, day, now)),
+            null => l.accounts_hand_chip,
+          };
     final chip = chipSaid == null
         ? null
         : linked
@@ -865,6 +877,14 @@ class _AccountRow extends ConsumerWidget {
     final used = usage;
     final pills = <Widget>[
       if (canWrite && !linked && !account.archived) ...[
+        // Every hand-kept account takes a row in the open: the ledger opens on it with the form.
+        _Pill(
+          label: l.accounts_hand_add,
+          icon: BoIcons.plus,
+          onPressed: () => context.go(
+            '${Routes.transactions}?do=add&accountId=${Uri.encodeQueryComponent(account.id)}',
+          ),
+        ),
         if (actions.pay) _Pill(label: l.accounts_hand_pay, onPressed: () => onPay(account)),
         if (actions.importStatement)
           _Pill(
@@ -920,6 +940,9 @@ class _AccountRow extends ConsumerWidget {
               ],
             ),
           ),
+        // The row's one bank status line (redesign-a.md, 0.8.2 additions 1, 2 and 4): 0.8.2's
+        // BankStatusLine takes this slot whole, and the muted pending rows open under it. Use the
+        // bank's balance stays in this note, where its double-count warning goes.
         // Always beside a linked row: with no gap it still says the day of the bank's figure, when
         // that is not the day of the check, and that the bank cannot be reached, when it cannot.
         if (linked && bank != null)
@@ -949,9 +972,10 @@ class _AccountRow extends ConsumerWidget {
 /// One row of *What you owe*: the debt's icon, name, lender and terms, balance, where its balance
 /// comes from, and *Estimate* when it is one (never dropped). Tapping opens the debt's page.
 class _DebtRow extends ConsumerWidget {
-  const _DebtRow({required this.row});
+  const _DebtRow({required this.row, required this.canWrite});
 
   final OwedRow row;
+  final bool canWrite;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -996,6 +1020,21 @@ class _DebtRow extends ConsumerWidget {
         ?estimateSaid,
       ].join(', '),
       onTap: () => context.go('/more/debt-plan/${Uri.encodeComponent(debt.id)}'),
+      below: [
+        // A debt no bank sends, a mortgage say, is kept up from its own page: said in the open.
+        if (canWrite && !row.fromBank)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),
+            child: Wrap(
+              children: [
+                _Pill(
+                  label: l.accounts_hand_update,
+                  onPressed: () => context.go('/more/debt-plan/${Uri.encodeComponent(debt.id)}'),
+                ),
+              ],
+            ),
+          ),
+      ],
     );
   }
 }

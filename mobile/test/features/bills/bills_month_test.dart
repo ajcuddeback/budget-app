@@ -1,4 +1,5 @@
 import 'package:budget_owl/core/dates/calendar_date.dart';
+import 'package:budget_owl/features/bills/data/statement_names.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
 import 'package:budget_owl/features/bills/domain/bills_month.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -171,5 +172,42 @@ void main() {
       expect(isZeroAmount('186.0000'), isFalse);
       expect(isZeroAmount('0.0100'), isFalse);
     });
+
+    test(
+      'picks the questions about a bill still to pay, by bill and date, in the server order',
+      () {
+        BillAsk ask(String id, List<(String, String?)> choices) => BillAsk.fromJson({
+          'id': id,
+          'reason': 'OUT_OF_RANGE',
+          'transactionId': 't-$id',
+          'date': '2026-08-16',
+          'amount': '10.0000',
+          'payeeName': 'X',
+          'accountName': 'A',
+          'choices': [
+            for (final (billId, dueDate) in choices)
+              {
+                'billId': billId,
+                'billName': billId,
+                'dueDate': dueDate,
+                'low': '1.0000',
+                'high': '1.0000',
+                'amountVaries': false,
+              },
+          ],
+        }, 'USD');
+        final due = {dueKey('b1', day('2026-08-15')), dueKey('b2', day('2026-08-07'))};
+
+        expect(
+          asksAbout([
+            ask('q1', [('b2', '2026-08-07')]),
+            ask('q2', [('b1', '2026-07-15')]),
+            ask('q3', [('b1', null)]),
+            ask('q4', [('b9', '2026-08-01'), ('b1', '2026-08-15')]),
+          ], due).map((a) => a.id),
+          ['q1', 'q4'],
+        );
+      },
+    );
   });
 }

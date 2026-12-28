@@ -3,6 +3,7 @@ import 'package:budget_owl/core/l10n/l10n.dart';
 import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/bills/data/statement_names.dart';
+import 'package:budget_owl/features/bills/domain/bills_month.dart';
 import 'package:budget_owl/shared/widgets/inbox.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
@@ -28,10 +29,14 @@ import 'package:material_ui/material_ui.dart';
 /// {card}?" (#176, G11): Yes records it as Pay a card would, with the bank's row as the money that
 /// left; with several such cards, Yes shows them to choose from. No stops asking.
 class BillQuestionsSection extends ConsumerStatefulWidget {
-  const BillQuestionsSection({this.gutter = true, super.key});
+  const BillQuestionsSection({this.gutter = true, this.about, super.key});
 
   /// False inside the check-in's step, which already has its own gutters.
   final bool gutter;
+
+  /// On Bills & income, under Still to pay: only the bill questions about these occurrences
+  /// ([dueKey]s), and none of the card or debt questions, which stay on Needs you.
+  final Set<String>? about;
 
   @override
   ConsumerState<BillQuestionsSection> createState() => _BillQuestionsSectionState();
@@ -211,7 +216,15 @@ class _BillQuestionsSectionState extends ConsumerState<BillQuestionsSection> {
   Widget build(BuildContext context) {
     final writer = ref.watch(signedInProvider)?.membership?.role.canWrite ?? false;
     final online = canWriteNow(ref);
-    final inbox = ref.watch(billMatchesProvider).data;
+    final whole = ref.watch(billMatchesProvider).data;
+    final about = widget.about;
+    final inbox = whole == null || about == null
+        ? whole
+        : BillMatchInbox(
+            marked: const [],
+            asks: asksAbout(whole.asks, about),
+            asksTotal: whole.asksTotal,
+          );
     if (inbox == null ||
         (inbox.asks.isEmpty &&
             inbox.cardExtras.isEmpty &&

@@ -506,6 +506,12 @@ abstract class AppLocalizations {
   /// **'Couldn\'t load this part. Try again.'**
   String get accounts_groupFailed;
 
+  /// Web en.json "accounts.hand.add".
+  ///
+  /// In en, this message translates to:
+  /// **'Add spending'**
+  String get accounts_hand_add;
+
   /// Web en.json "accounts.hand.cardOwe".
   ///
   /// In en, this message translates to:
@@ -8197,6 +8203,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not a bill'**
   String get bills_suggest_notABill;
+
+  /// Web en.json "bills.suggest.note".
+  ///
+  /// In en, this message translates to:
+  /// **'Adding it plans {amount} {cadence}. No money moves.'**
+  String bills_suggest_note(String amount, String cadence);
 
   /// Web en.json "bills.suggest.seen".
   ///

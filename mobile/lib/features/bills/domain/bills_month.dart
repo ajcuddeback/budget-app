@@ -1,4 +1,5 @@
 import 'package:budget_owl/core/dates/calendar_date.dart';
+import 'package:budget_owl/features/bills/data/statement_names.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
 
 /// The month as the redesigned Bills & income tab lists it (`bills-and-income.md`, *Redesign (A)*),
@@ -115,3 +116,16 @@ NearDay nearDay(CalendarDate date, CalendarDate today) => switch (daysBetween(to
 
 /// A figure the server sent that is zero, read from its digits and never from a parse.
 bool isZeroAmount(String amount) => RegExp(r'^[-+]?0*(\.0*)?$').hasMatch(amount.trim());
+
+/// The key [asksAbout] matches a due occurrence by: its bill and its date.
+String dueKey(String billId, CalendarDate dueDate) => '$billId:${dueDate.iso}';
+
+/// The statement-name questions about a bill still to pay: any choice naming one of [due], each a
+/// [dueKey]. In the order the server sent them. Needs you keeps the whole list.
+List<BillAsk> asksAbout(List<BillAsk> asks, Set<String> due) => [
+  for (final ask in asks)
+    if (ask.choices.any(
+      (choice) => choice.dueDate != null && due.contains(dueKey(choice.billId, choice.dueDate!)),
+    ))
+      ask,
+];

@@ -228,11 +228,42 @@ void main() {
     expect(find.text(r'Credit card · you owe $256.44'), findsOneWidget);
     expect(find.text('Savings · in EUR, kept apart from USD totals'), findsOneWidget);
     expect(find.text('Current account'), findsOneWidget);
-    expect(find.text(l.accounts_hand_chip), findsNWidgets(4));
+    // Dated where the account has a row (lastActivityOn); plain By hand where it has none.
+    expect(find.text(l.accounts_hand_chip), findsNWidgets(2));
+    expect(find.text(l.accounts_owed_byHandOn('Aug 3')), findsOneWidget);
+    expect(find.text(l.accounts_owed_byHandOn('Aug 9')), findsOneWidget);
+    // Every hand-kept account takes a row in the open.
+    expect(find.text(l.accounts_hand_add), findsNWidgets(4));
     // A card is paid and imported; checking is imported; savings is updated.
     expect(find.text(l.accounts_hand_pay), findsOneWidget);
     expect(find.text(l.accounts_hand_import), findsNWidgets(2));
     expect(find.text(l.accounts_hand_update), findsNWidgets(2));
+  });
+
+  testWidgets('Add spending opens Record a transaction on that account', (tester) async {
+    await open(
+      tester,
+      // The ledger opens filtered to the account, behind the form.
+      also: (method, uri, body) => method == 'GET' && uri.path == '/api/transactions'
+          ? (
+              status: 200,
+              body: {
+                'content': <Object?>[],
+                'page': 0,
+                'size': 50,
+                'totalElements': 0,
+                'totalPages': 0,
+              },
+            )
+          : null,
+    );
+
+    // Rows keep the server's order: Berlin Savings, then Emergency Fund.
+    await tapVisible(tester, find.text(l.accounts_hand_add).at(1));
+
+    expect(find.text(l.transactions_addTitle), findsOneWidget);
+    // The account field starts on the row's account.
+    expect(find.text('Emergency Fund (USD)'), findsOneWidget);
   });
 
   testWidgets('Update the balance opens Correct balance on that account', (tester) async {
@@ -687,14 +718,49 @@ void main() {
         expect(find.text(r'$10,650.00'), findsOneWidget);
         // The car loan is kept from the bank; the other two by hand, with the statement's day.
         expect(find.text(l.accounts_owed_bank), findsOneWidget);
-        expect(find.textContaining('By hand · '), findsNWidgets(2));
+        // Two debts' statement days, and two accounts' newest rows.
+        expect(find.textContaining('By hand · '), findsNWidgets(4));
         expect(find.text(l.accounts_owed_estimate), findsNothing);
+        // The two debts no bank sends are kept up from their own page, said in the open; the
+        // bank's car loan is not. Savings and Berlin Savings carry the other two.
+        expect(find.text(l.accounts_hand_update), findsNWidgets(4));
         expect(
           top(tester, l.accounts_hand_heading),
           lessThan(top(tester, l.accounts_owed_heading)),
         );
       },
     );
+
+    testWidgets('Update the balance on a debt kept by hand opens its page', (tester) async {
+      final opened = <String>[];
+      await open(
+        tester,
+        debts: debtsIn('plans'),
+        // The debt's page is its own screen's to test: here, only that it is the one asked for.
+        also: (method, uri, body) {
+          if (method == 'GET' && uri.path == '/api/bills') {
+            return (status: 404, body: {'status': 404, 'code': 'request-rejected'});
+          }
+          if (method != 'GET' || !uri.path.startsWith('/api/debts/')) return null;
+          opened.add(uri.path);
+          return (status: 404, body: {'status': 404, 'code': 'not-found'});
+        },
+      );
+
+      // After the two savings accounts' own: Car loan, the first debt.
+      await tapVisible(tester, find.text(l.accounts_hand_update).at(2));
+
+      expect(opened, isNotEmpty);
+      expect(opened.first, startsWith('/api/debts/deb-0002'));
+      expect(find.text(l.accounts_owed_heading), findsNothing);
+    });
+
+    testWidgets('a viewer is offered no Add spending and no Update the balance', (tester) async {
+      await open(tester, state: 'accounts-viewer', who: 'viewer', debts: debtsIn('plans'));
+
+      expect(find.text(l.accounts_hand_add), findsNothing);
+      expect(find.text(l.accounts_hand_update), findsNothing);
+    });
 
     testWidgets('an estimated balance keeps its Estimate chip', (tester) async {
       await open(tester, debts: debtsIn('debt-added'));
