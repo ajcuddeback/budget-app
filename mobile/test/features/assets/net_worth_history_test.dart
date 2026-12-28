@@ -200,8 +200,8 @@ void main() {
       expect(find.text(startSaid, skipOffstage: false), findsNothing);
 
       await press(tester, '1 year');
-      // One year is still held (Home's sparkline reads it), so choosing it again is not another ask.
-      expect(server.historyRanges, ['1y', '3m', 'all']);
+      // Nothing else holds one year now Home draws no sparkline, so choosing it again asks again.
+      expect(server.historyRanges, ['1y', '3m', 'all', '1y']);
       expect(find.text(startSaid, skipOffstage: false), findsOneWidget);
       expect(server.misses, isEmpty);
     });

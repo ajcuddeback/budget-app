@@ -5,6 +5,7 @@ import { firstValueFrom } from 'rxjs';
 import { isApiError } from './api-error';
 import { CurrentUser, LoginRequest } from './auth.models';
 import { I18nService } from './i18n/i18n.service';
+import { NOT_YET_KEY } from '../features/needs-you/data/kept-by-hand';
 
 /**
  * Who is signed in, as far as this browser knows.
@@ -68,6 +69,8 @@ export class AuthService {
 
   async login(credentials: LoginRequest): Promise<CurrentUser> {
     const user = await firstValueFrom(this.http.post<CurrentUser>('/api/auth/login', credentials));
+    // A new sign-in starts with nothing put off: the last person's "Not yet" was theirs.
+    forgetDeviceAnswers();
     await this.adopt(user);
     this.loadedState.set(true);
     return user;
@@ -85,6 +88,7 @@ export class AuthService {
       // The server's answer changes nothing the user can act on.
     }
     this.current.set(null);
+    forgetDeviceAnswers();
     await this.i18n.use(null);
     if (options.redirect) {
       await this.router.navigate(['/login']);
@@ -100,6 +104,7 @@ export class AuthService {
       return;
     }
     this.current.set(null);
+    forgetDeviceAnswers();
     await this.router.navigate(['/login'], { queryParams: { reason: 'expired' } });
   }
 
@@ -107,5 +112,18 @@ export class AuthService {
     this.current.set({ ...user, household: user.household ?? null });
     // Language follows the member's own preference, and the platform's when they have none.
     await this.i18n.use(user.household?.locale);
+  }
+}
+
+/**
+ * What one person said on this browser that no server holds: *Needs you*'s "Not yet" (bill ids
+ * and due dates, no amounts). Forgotten when a session ends or another begins, as the phone does,
+ * so the next person on a shared computer is asked afresh.
+ */
+function forgetDeviceAnswers(): void {
+  try {
+    localStorage.removeItem(NOT_YET_KEY);
+  } catch {
+    // Storage that cannot be reached holds nothing to forget.
   }
 }

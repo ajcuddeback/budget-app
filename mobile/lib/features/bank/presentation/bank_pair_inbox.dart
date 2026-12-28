@@ -7,11 +7,17 @@ import 'package:budget_owl/features/bank/data/bank_pairs_repository.dart';
 import 'package:budget_owl/features/bank/data/bank_repository.dart';
 import 'package:budget_owl/features/bank/domain/bank_pairs.dart';
 import 'package:budget_owl/features/bills/data/statement_names.dart';
+import 'package:budget_owl/features/needs_you/data/answering.dart';
+import 'package:budget_owl/features/needs_you/domain/needs_you.dart' show NeedsYouKind, Shown;
+import 'package:budget_owl/shared/widgets/bo_icons.g.dart';
 import 'package:budget_owl/shared/widgets/inbox.dart';
+import 'package:budget_owl/shared/widgets/owl_note.dart';
+import 'package:budget_owl/shared/widgets/payee_avatar.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:budget_owl/shared/widgets/write_failure.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart' as intl;
 import 'package:material_ui/material_ui.dart';
 
 /// "$500.00 into Amex · Nov 5" or "$500.00 from Checking · Nov 5".
@@ -46,10 +52,23 @@ String bankPairNoticeLine(BuildContext context, BankPairNotice notice) {
 /// only what it matched on its own, each with Undo. Draws nothing when there is none, or on a
 /// server a release behind. A viewer reads them and has no buttons.
 class BankPairInboxSection extends ConsumerStatefulWidget {
-  const BankPairInboxSection({this.gutter = true, this.review = false, super.key});
+  const BankPairInboxSection({
+    this.gutter = true,
+    this.review = false,
+    this.headed = true,
+    this.shown,
+    super.key,
+  });
 
   /// False inside the check-in's step, which already has its own gutters and heading.
   final bool gutter;
+
+  /// False on *Needs you* and Home, whose own headings are over every kind of question and over
+  /// what was done for you.
+  final bool headed;
+
+  /// How many of each kind to draw (Home's first three); every one when null.
+  final Shown? shown;
 
   /// Only what was matched, with Undo (the bank screen, above "Needs you"); otherwise only the
   /// questions.
@@ -66,6 +85,8 @@ class _BankPairInboxSectionState extends ConsumerState<BankPairInboxSection> {
   String? _done;
 
   Future<void> _send(Future<void> Function(BankPairsWriter writer) write, String said) async {
+    final answering = ref.read(needsYouAnsweringProvider.notifier);
+    if (!answering.begin()) return;
     setState(() {
       _busy = true;
       _error = null;
@@ -77,6 +98,7 @@ class _BankPairInboxSectionState extends ConsumerState<BankPairInboxSection> {
     } on AppError catch (error) {
       if (mounted) setState(() => _error = writeFailureText(context, ref, error));
     } finally {
+      answering.end();
       if (mounted) setState(() => _busy = false);
     }
   }
@@ -94,18 +116,21 @@ class _BankPairInboxSectionState extends ConsumerState<BankPairInboxSection> {
     final overview = ref.watch(bankPairsProvider).data;
     if (overview == null) return const SizedBox.shrink();
     final paired = widget.review ? overview.paired : const <BankPairNotice>[];
-    final questions = widget.review ? const <BankPairQuestion>[] : overview.questions;
-    final asks = widget.review ? const <BankPairWaiting>[] : overview.asks;
+    List<T> cut<T>(List<T> all, NeedsYouKind kind) =>
+        widget.review ? <T>[] : all.take(widget.shown?[kind] ?? all.length).toList();
+    final questions = cut(overview.questions, NeedsYouKind.pairQuestion);
+    final asks = cut(overview.asks, NeedsYouKind.pairAsk);
     if (questions.isEmpty && asks.isEmpty && paired.isEmpty && _error == null && _done == null) {
       return const SizedBox.shrink();
     }
     // "Needs you" is headed by the "Same one?" list above when it has any; otherwise here.
     final headed =
+        widget.headed &&
         widget.gutter &&
         (questions.isNotEmpty || asks.isNotEmpty) &&
         (ref.watch(bankQuestionsProvider).data?.content.isEmpty ?? true);
     final text = Theme.of(context).textTheme;
-    final ready = writer && online && !_busy;
+    final ready = writer && online && !_busy && !ref.watch(needsYouAnsweringProvider);
     VoidCallback? when(VoidCallback act) => ready ? act : null;
     Widget gutter(Widget child) => widget.gutter ? Gutter(child: child) : child;
     return Column(
@@ -131,9 +156,13 @@ class _BankPairInboxSectionState extends ConsumerState<BankPairInboxSection> {
         if (_done != null) gutter(NoticeBanner(text: _done!, success: true)),
         if (_error != null) gutter(NoticeBanner(text: _error!, icon: Icons.error_outline)),
         if (paired.isNotEmpty) ...[
-          gutter(
-            Semantics(header: true, child: Text(l.bank_pairs_matchedTitle, style: text.titleLarge)),
-          ),
+          if (widget.headed)
+            gutter(
+              Semantics(
+                header: true,
+                child: Text(l.bank_pairs_matchedTitle, style: text.titleLarge),
+              ),
+            ),
           for (final notice in paired)
             gutter(
               InboxItem(
@@ -153,8 +182,14 @@ class _BankPairInboxSectionState extends ConsumerState<BankPairInboxSection> {
           gutter(
             InboxItem(
               key: ValueKey('question-${question.row.transactionId}'),
+              leading: PayeeAvatar(
+                name: question.row.accountName,
+                icon: BoIcons.repeat,
+                size: AvatarSize.sm,
+              ),
               title: question.row.leaving ? l.bank_pairs_question_out : l.bank_pairs_question_in,
               detail: bankPairRowLine(context, question.row),
+              note: l.needsYou_note_pair,
               actions: [
                 if (writer) ...[
                   InboxAction(
@@ -204,8 +239,14 @@ class _BankPairInboxSectionState extends ConsumerState<BankPairInboxSection> {
           gutter(
             InboxItem(
               key: ValueKey('ask-${ask.row.transactionId}'),
+              leading: PayeeAvatar(
+                name: ask.row.accountName,
+                icon: BoIcons.card,
+                size: AvatarSize.sm,
+              ),
               title: l.bank_pairs_ask_title,
               detail: bankPairRowLine(context, ask.row),
+              note: l.needsYou_note_outside,
               actions: [
                 if (writer) ...[
                   InboxAction(
@@ -226,29 +267,63 @@ class _BankPairInboxSectionState extends ConsumerState<BankPairInboxSection> {
   }
 }
 
-/// Home's one quiet line (0.8.0 simplicity rule): what the bank matched on its own, counted once,
-/// with Review and, for a member, Hide. Shown only when there is something, so a household without
-/// a bank connection sees Home as it was. What needs an answer is counted in the check-in card's
-/// "waiting on you", which the server counts (ADR-0082), never here as well.
-class HomeBankLines extends ConsumerStatefulWidget {
-  const HomeBankLines({required this.onOpen, super.key});
+/// What was matched on its own leaves Home's line and *Needs you*'s *Done for you*: the bank's pairs
+/// are dismissed and the bills marked paid (#163) reviewed. The pairs and the marks stand. It is an
+/// answer like any other: refused while another is in flight ([NeedsYouAnswering]).
+Future<void> hideMatched(WidgetRef ref) async {
+  final answering = ref.read(needsYouAnsweringProvider.notifier);
+  if (!answering.begin()) return;
+  try {
+    final paired = [
+      for (final p in ref.read(bankPairsProvider).data?.paired ?? <BankPairNotice>[]) p.id,
+    ];
+    final marked = [
+      for (final m in ref.read(billMatchesProvider).data?.marked ?? <BillMark>[]) m.id,
+    ];
+    await Future.wait([
+      if (paired.isNotEmpty) ref.read(bankPairsWriterProvider).dismiss(paired),
+      if (marked.isNotEmpty) ref.read(statementNamesWriterProvider).reviewed(marked),
+    ]);
+  } finally {
+    answering.end();
+  }
+}
 
-  /// Opens "Needs you" (the bank screen).
+/// "Rent and Cleaner are marked paid.": at most two names, then how many more.
+String? markedNames(BuildContext context, List<BillMark> marks) {
+  final l = context.l10n;
+  final names = [for (final m in marks) m.billName];
+  return switch (names) {
+    [] => null,
+    [final one] => l.home_matched_namesOne(one),
+    [final first, final second] => l.home_matched_namesTwo(first, second),
+    [final first, final second, ...final rest] => l.home_matched_namesMore(
+      first,
+      second,
+      intl.NumberFormat.decimalPattern(context.localeName).format(rest.length),
+    ),
+  };
+}
+
+/// Home's matched line (dashboard.md, *Redesign (A)*): what the bank matched on its own, counted
+/// once, the bills it marked paid by name, **Review** (opens *Needs you*) and, for a member, Hide.
+/// Shown only when there is something, so a household without a bank connection sees none.
+class HomeMatchedLine extends ConsumerStatefulWidget {
+  const HomeMatchedLine({required this.onOpen, super.key});
+
   final VoidCallback onOpen;
 
   @override
-  ConsumerState<HomeBankLines> createState() => _HomeBankLinesState();
+  ConsumerState<HomeMatchedLine> createState() => _HomeMatchedLineState();
 }
 
-class _HomeBankLinesState extends ConsumerState<HomeBankLines> {
+class _HomeMatchedLineState extends ConsumerState<HomeMatchedLine> {
   bool _hiding = false;
 
-  Future<void> _hide(List<String> paired, List<String> marked) async {
+  Future<void> _hide() async {
     setState(() => _hiding = true);
     try {
-      if (paired.isNotEmpty) await ref.read(bankPairsWriterProvider).dismiss(paired);
-      // The bills marked paid (#163) leave Home too: their "reviewed".
-      if (marked.isNotEmpty) await ref.read(statementNamesWriterProvider).reviewed(marked);
+      await hideMatched(ref);
     } on AppError {
       // Hiding a line is a convenience: a failure leaves it showing, which is true.
     } finally {
@@ -261,29 +336,24 @@ class _HomeBankLinesState extends ConsumerState<HomeBankLines> {
     final l = context.l10n;
     final writer = ref.watch(signedInProvider)?.membership?.role.canWrite ?? false;
     final online = canWriteNow(ref);
-    final overview = ref.watch(bankPairsProvider).data ?? const BankPairOverview();
+    final paired = ref.watch(bankPairsProvider).data?.paired ?? const <BankPairNotice>[];
     final marks = ref.watch(billMatchesProvider).data?.marked ?? const <BillMark>[];
-    // One line for both: the bank's transfers and card payments, and bills marked paid (#163).
-    final matched = overview.paired.length + marks.length;
+    final matched = paired.length + marks.length;
     if (matched == 0) return const SizedBox.shrink();
+    final numbers = intl.NumberFormat.decimalPattern(context.localeName);
     return Gutter(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: SpaceTokens.s2,
-        children: [
-          if (matched > 0)
-            InboxLine(
-              key: const ValueKey('home-bank-matched'),
-              text: matched == 1 ? l.bank_home_matchedOne : l.bank_home_matched('$matched'),
-              openLabel: l.bank_home_review,
-              onOpen: widget.onOpen,
-              hideLabel: writer ? l.bank_home_hide : null,
-              onHide: writer && online && !_hiding
-                  ? () => _hide(
-                      [for (final p in overview.paired) p.id],
-                      [for (final m in marks) m.id],
-                    )
-                  : null,
+      child: OwlNote(
+        key: const ValueKey('home-bank-matched'),
+        mood: OwlMood.wink,
+        tone: OwlNoteTone.brand,
+        title: matched == 1 ? l.bank_home_matchedOne : l.bank_home_matched(numbers.format(matched)),
+        text: markedNames(context, marks),
+        actions: [
+          TextButton(onPressed: widget.onOpen, child: Text(l.bank_home_review)),
+          if (writer)
+            TextButton(
+              onPressed: online && !_hiding && !ref.watch(needsYouAnsweringProvider) ? _hide : null,
+              child: Text(l.bank_home_hide),
             ),
         ],
       ),

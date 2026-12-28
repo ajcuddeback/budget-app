@@ -1,60 +1,132 @@
-<div class="stack">
-  <h1 class="page-title">{{ heading() }}</h1>
-
-  @if (!household()) {
+@if (!household()) {
+  <div class="stack">
+    <h1 class="page-title">{{ 'title.home' | t }}</h1>
     <app-no-household />
-  } @else {
+  </div>
+} @else if (firstRun()) {
+  <app-home-welcome
+    [name]="name()"
+    [canWrite]="canWrite()"
+    [steps]="steps()"
+    [banks]="banksListed()"
+  />
+} @else {
+  <div class="home">
     <app-whats-new-notice />
+
+    <app-hero owl="calm">
+      <app-home-hero
+        [summary]="summary.hasValue() ? summary.value() : null"
+        [state]="summaryState()"
+        [name]="name()"
+        [monthName]="monthName()"
+        [now]="now"
+        [today]="today"
+        [canWrite]="canWrite()"
+        (retry)="summary.reload()"
+      />
+    </app-hero>
+
+    @if (setup(); as set) {
+      <p class="setup-line">
+        <span>{{ 'home.setup.line' | t: { done: set.done } }}</span>
+        <a class="link" [routerLink]="set.to" [queryParams]="set.query">
+          {{ 'home.setup.continue' | t }}
+        </a>
+      </p>
+    }
 
     <!-- Hidden when the week is done, or when it cannot be read: a convenience, never a gate. -->
     <app-check-in-prompt />
+    <app-matched-line [canWrite]="canWrite()" />
 
-    <!-- One quiet line for what was matched on its own: the bank's transfers and card payments
-         (bank-connections.md rule 28c) and bills marked paid (#163). Only when there is something. -->
-    <app-home-bank-lines />
-
-    @if (canWrite()) {
-      <!-- A quick action: it opens the Envelopes page on its dialog. Home itself writes nothing. -->
-      <div class="cluster quick-actions">
-        <a class="btn btn-secondary" routerLink="/budget" [queryParams]="{ add: 'this-month' }">
-          {{ 'envelopes.addToThisMonth' | t }}
-        </a>
-      </div>
+    @if (advice.hasValue() ? advice.value() : null; as given) {
+      @if (given.overBy; as over) {
+        <section class="card">
+          <app-over-by
+            [overBy]="over"
+            [currency]="given.currency"
+            headingId="home-over-by-heading"
+          />
+        </section>
+      }
+      @if (tips().length > 0) {
+        <app-home-card
+          heading="advice.tips.heading"
+          headingId="home-tips-heading"
+          link="/bills"
+          [state]="'ready'"
+        >
+          <app-money-tips [tips]="tips()" [currency]="given.currency" [canWrite]="canWrite()" />
+        </app-home-card>
+      }
     }
 
     <div class="columns">
-      <div class="stack">
-        <app-home-card
-          heading="home.left.heading"
-          headingId="home-left-heading"
-          link="/bills"
-          [state]="summaryState()"
-          (retry)="summary.reload()"
-        >
-          @if (summary.hasValue()) {
-            <app-whats-left-card [summary]="summary.value()" [monthName]="monthName()" />
-          }
-          @if (advice.hasValue() ? advice.value() : null; as given) {
-            @if (given.overBy; as over) {
-              <app-over-by
-                [overBy]="over"
-                [currency]="given.currency"
-                headingId="home-over-by-heading"
+      <div class="column">
+        @if (needsYouShown()) {
+          <app-home-card
+            heading="needsYou.title"
+            headingId="home-needs-you-heading"
+            link="/needs-you"
+            [state]="needsYou.loaded() ? 'ready' : 'loading'"
+          >
+            <span card-aside class="cluster">
+              @if (needsYou.count() > 0) {
+                <span class="badge">{{ 'needsYou.badge' | t: { count: needsYou.count() } }}</span>
+              }
+              <a class="link" routerLink="/needs-you">{{ 'needsYou.home.seeAll' | t }}</a>
+            </span>
+            @if (needsYou.count() > 0) {
+              <p class="card-note">{{ 'needsYou.home.lede' | t }}</p>
+            }
+            <!-- Kept while an answer says what it did, so the last one answered can be undone. -->
+            @if (needsYou.count() > 0 || needsYou.saying()) {
+              <app-needs-you-list [limit]="limit" [canWrite]="canWrite()" />
+            }
+            @if (needsYou.banksInUse() || needsYou.count() === 0) {
+              <app-handled-footer
+                [short]="true"
+                [lastCheck]="needsYou.lastCheck()"
+                [nextCheck]="needsYou.nextCheck()"
               />
             }
+          </app-home-card>
+        }
+
+        <app-home-card
+          heading="home.comingUp.heading"
+          headingId="home-coming-up-heading"
+          link="/bills"
+          [state]="billsState()"
+          (retry)="bills.reload()"
+        >
+          <span card-aside class="small muted">{{ 'home.comingUp.window' | t }}</span>
+          @if (bills.hasValue()) {
+            <app-coming-up-card
+              [bills]="bills.value()"
+              [income]="income.hasValue() ? income.value() : []"
+              [today]="today"
+            />
           }
         </app-home-card>
 
-        @if (tips().length > 0 && advice.value(); as offered) {
-          <app-home-card
-            heading="advice.tips.heading"
-            headingId="home-tips-heading"
-            link="/bills"
-            [state]="'ready'"
-          >
-            <app-money-tips [tips]="tips()" [currency]="offered.currency" [canWrite]="canWrite()" />
-          </app-home-card>
-        }
+        <app-home-card
+          heading="home.envelopes.heading"
+          headingId="home-envelopes-heading"
+          link="/budget"
+          [state]="envelopesState()"
+          (retry)="envelopes.reload()"
+        >
+          @if (envelopes.hasValue() && envelopeCount(envelopes.value()) > 0) {
+            <a card-aside class="link" routerLink="/budget">
+              {{ 'home.allCount' | t: { count: envelopeCount(envelopes.value()) } }}
+            </a>
+          }
+          @if (envelopes.hasValue()) {
+            <app-envelopes-card [page]="envelopes.value()" [monthName]="monthName()" />
+          }
+        </app-home-card>
 
         <app-home-card
           heading="home.spending.heading"
@@ -71,33 +143,26 @@
             />
           }
         </app-home-card>
-
-        <app-home-card
-          heading="home.comingUp.heading"
-          headingId="home-coming-up-heading"
-          link="/bills"
-          [state]="billsState()"
-          (retry)="bills.reload()"
-        >
-          @if (bills.hasValue()) {
-            <app-coming-up-card [bills]="bills.value()" [today]="today" />
-          }
-        </app-home-card>
-
-        <app-home-card
-          heading="home.envelopes.heading"
-          headingId="home-envelopes-heading"
-          link="/budget"
-          [state]="envelopesState()"
-          (retry)="envelopes.reload()"
-        >
-          @if (envelopes.hasValue()) {
-            <app-envelopes-card [page]="envelopes.value()" [monthName]="monthName()" />
-          }
-        </app-home-card>
       </div>
 
-      <div class="stack">
+      <div class="column">
+        <app-home-card
+          heading="home.goalsDebt.heading"
+          headingId="home-goals-heading"
+          link="/goals"
+          [state]="goalsState()"
+          (retry)="goals.reload()"
+        >
+          @if (goals.hasValue()) {
+            <app-goals-debt-card
+              [page]="goals.value()"
+              [plan]="debt.hasValue() ? debt.value() : null"
+              [debtState]="debtState()"
+              (retryDebt)="debt.reload()"
+            />
+          }
+        </app-home-card>
+
         <app-home-card
           heading="home.accounts.heading"
           headingId="home-accounts-heading"
@@ -106,53 +171,19 @@
           (retry)="accounts.reload()"
         >
           @if (accounts.hasValue()) {
-            <app-accounts-card [page]="accounts.value()" />
+            <a card-aside class="link" routerLink="/accounts">
+              {{ 'home.allCount' | t: { count: openCount(accounts.value().content) } }}
+            </a>
+          }
+          @if (accounts.hasValue()) {
+            <app-accounts-card
+              [page]="accounts.value()"
+              [currency]="summary.hasValue() ? summary.value().currency : ''"
+              [worth]="worth()"
+            />
           }
         </app-home-card>
-
-        <app-home-card
-          heading="home.goals.heading"
-          headingId="home-goals-heading"
-          link="/goals"
-          [state]="goalsState()"
-          (retry)="goals.reload()"
-        >
-          @if (goals.hasValue()) {
-            <app-goals-card [page]="goals.value()" />
-          }
-        </app-home-card>
-
-        @if (debtShown()) {
-          <app-home-card
-            heading="home.debt.heading"
-            headingId="home-debt-heading"
-            link="/debt-plan"
-            [state]="debtState()"
-            (retry)="debt.reload()"
-          >
-            @if (debt.hasValue()) {
-              <app-debt-card [plan]="debt.value()" />
-            }
-          </app-home-card>
-        }
-
-        @if (netWorthShown()) {
-          <app-home-card
-            heading="home.netWorth.heading"
-            headingId="home-net-worth-heading"
-            link="/net-worth"
-            [state]="'ready'"
-            (retry)="netWorth.reload()"
-          >
-            @if (netWorth.hasValue()) {
-              <app-net-worth-card
-                [worth]="netWorth.value()"
-                [history]="history.hasValue() ? history.value() : null"
-              />
-            }
-          </app-home-card>
-        }
       </div>
     </div>
-  }
-</div>
+  </div>
+}

@@ -164,35 +164,3 @@ ChartSeries netWorthSeries(BuildContext context, NetWorthHistory history, {requi
     compared: false,
   );
 }
-
-/// Home's one-year sparkline: the line alone on a fitted scale, with a dashed zero line where the
-/// year crossed it and no labels. Named for a screen reader by its two ends.
-class NetWorthSparkline extends StatelessWidget {
-  const NetWorthSparkline({required this.history, super.key});
-
-  final NetWorthHistory history;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final locale = context.localeName;
-    final first = history.points.first;
-    final last = history.points.last;
-    String m(String wire) => context.money(Money.fromWire(wire, history.currency));
-    final said = l.home_netWorth_sparkline(
-      m(first.netWorth),
-      monthText(first.month, locale),
-      m(last.netWorth),
-      monthText(last.month, locale),
-    );
-    return Padding(
-      padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s3),
-      child: MonthsLineChart(
-        label: said,
-        series: [netWorthSeries(context, history, name: l.netWorth_history_line)],
-        scale: ChartScale.fit,
-        compact: true,
-      ),
-    );
-  }
-}

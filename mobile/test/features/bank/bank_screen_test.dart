@@ -264,7 +264,14 @@ void main() {
     );
     await openBank(tester);
     await revealIn(tester, find.text("2 bank rows couldn't be read. Type them by hand."));
-    for (final control in ['Sync now', 'Dismiss', 'Disconnect', 'Same one', 'New one', 'Skip']) {
+    for (final control in [
+      'Sync now',
+      'Dismiss',
+      'Disconnect',
+      'Same one',
+      'New one',
+      'Skip for good',
+    ]) {
       expect(find.text(control), findsNothing);
     }
     expect(find.text('Skip keeps the bank row out for good.'), findsNothing);

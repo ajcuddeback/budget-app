@@ -4139,7 +4139,7 @@ abstract class AppLocalizations {
   /// Web en.json "bank.answer.SKIP".
   ///
   /// In en, this message translates to:
-  /// **'Skip'**
+  /// **'Skip for good'**
   String get bank_answer_SKIP;
 
   /// Web en.json "bank.answer.after.NEW".
@@ -5491,6 +5491,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You recorded'**
   String get bank_question_recorded;
+
+  /// Web en.json "bank.question.skipAsk".
+  ///
+  /// In en, this message translates to:
+  /// **'Skip this for good?'**
+  String get bank_question_skipAsk;
+
+  /// Web en.json "bank.question.skipConfirm".
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, skip it'**
+  String get bank_question_skipConfirm;
 
   /// Web en.json "bank.question.skipHint".
   ///
@@ -11000,11 +11012,23 @@ abstract class AppLocalizations {
   /// **'Next'**
   String get common_next;
 
+  /// Web en.json "common.nextMonth".
+  ///
+  /// In en, this message translates to:
+  /// **'Next month'**
+  String get common_nextMonth;
+
   /// Web en.json "common.previous".
   ///
   /// In en, this message translates to:
   /// **'Previous'**
   String get common_previous;
+
+  /// Web en.json "common.previousMonth".
+  ///
+  /// In en, this message translates to:
+  /// **'Previous month'**
+  String get common_previousMonth;
 
   /// Web en.json "common.retry".
   ///
@@ -17336,6 +17360,24 @@ abstract class AppLocalizations {
   /// **'All accounts ({count})'**
   String home_accounts_all(String count);
 
+  /// Web en.json "home.accounts.bank".
+  ///
+  /// In en, this message translates to:
+  /// **'Bank'**
+  String get home_accounts_bank;
+
+  /// Web en.json "home.accounts.bankAt".
+  ///
+  /// In en, this message translates to:
+  /// **'Bank · {time}'**
+  String home_accounts_bankAt(String time);
+
+  /// Web en.json "home.accounts.byHand".
+  ///
+  /// In en, this message translates to:
+  /// **'By hand'**
+  String get home_accounts_byHand;
+
   /// Web en.json "home.accounts.empty".
   ///
   /// In en, this message translates to:
@@ -17347,6 +17389,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Accounts'**
   String get home_accounts_heading;
+
+  /// Web en.json "home.allCount".
+  ///
+  /// In en, this message translates to:
+  /// **'All {count}'**
+  String home_allCount(String count);
+
+  /// Web en.json "home.checkIn.title".
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly check-in · due Sunday'**
+  String get home_checkIn_title;
+
+  /// Web en.json "home.checkIn.titleDone".
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly check-in'**
+  String get home_checkIn_titleDone;
 
   /// Mobile only (l10n/mobile.en.json "home.comingUp.dueToday").
   ///
@@ -17378,6 +17438,18 @@ abstract class AppLocalizations {
   /// **'In {count} days'**
   String home_comingUp_inDays(String count);
 
+  /// Web en.json "home.comingUp.into".
+  ///
+  /// In en, this message translates to:
+  /// **'{whenValue} · into {account}'**
+  String home_comingUp_into(String whenValue, String account);
+
+  /// Web en.json "home.comingUp.overdue".
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get home_comingUp_overdue;
+
   /// Web en.json "home.comingUp.today".
   ///
   /// In en, this message translates to:
@@ -17389,6 +17461,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tomorrow'**
   String get home_comingUp_tomorrow;
+
+  /// Web en.json "home.comingUp.wasDue".
+  ///
+  /// In en, this message translates to:
+  /// **'Was due {date}'**
+  String home_comingUp_wasDue(String date);
+
+  /// Web en.json "home.comingUp.window".
+  ///
+  /// In en, this message translates to:
+  /// **'Next 2 weeks'**
+  String get home_comingUp_window;
 
   /// Web en.json "home.debt.count".
   ///
@@ -17456,6 +17540,12 @@ abstract class AppLocalizations {
   /// **'Envelopes'**
   String get home_envelopes_heading;
 
+  /// Web en.json "home.envelopes.left".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} left'**
+  String home_envelopes_left(String amount);
+
   /// Web en.json "home.envelopes.leftOf".
   ///
   /// In en, this message translates to:
@@ -17492,11 +17582,161 @@ abstract class AppLocalizations {
   /// **'Goals'**
   String get home_goals_heading;
 
+  /// Web en.json "home.goalsDebt.debtFree".
+  ///
+  /// In en, this message translates to:
+  /// **'Debt-free {month}'**
+  String home_goalsDebt_debtFree(String month);
+
+  /// Web en.json "home.goalsDebt.goal".
+  ///
+  /// In en, this message translates to:
+  /// **'{saved} of {target}'**
+  String home_goalsDebt_goal(String saved, String target);
+
+  /// Web en.json "home.goalsDebt.goalBy".
+  ///
+  /// In en, this message translates to:
+  /// **'{saved} of {target} · by {month}'**
+  String home_goalsDebt_goalBy(String saved, String target, String month);
+
+  /// Web en.json "home.goalsDebt.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Goals and debt'**
+  String get home_goalsDebt_heading;
+
+  /// Web en.json "home.goalsDebt.owed".
+  ///
+  /// In en, this message translates to:
+  /// **'{owed} owed across {count} debts'**
+  String home_goalsDebt_owed(String owed, String count);
+
+  /// Web en.json "home.goalsDebt.owedOne".
+  ///
+  /// In en, this message translates to:
+  /// **'{owed} owed on 1 debt'**
+  String home_goalsDebt_owedOne(String owed);
+
+  /// Web en.json "home.goalsDebt.reached".
+  ///
+  /// In en, this message translates to:
+  /// **'Reached'**
+  String get home_goalsDebt_reached;
+
   /// Web en.json "home.heading".
   ///
   /// In en, this message translates to:
   /// **'{month} · day {day} of {days}'**
   String home_heading(String month, String day, String days);
+
+  /// Web en.json "home.hero.addPaycheck".
+  ///
+  /// In en, this message translates to:
+  /// **'Add a paycheck'**
+  String get home_hero_addPaycheck;
+
+  /// Web en.json "home.hero.afternoon".
+  ///
+  /// In en, this message translates to:
+  /// **'Good afternoon, {name} · {date}'**
+  String home_hero_afternoon(String name, String date);
+
+  /// Web en.json "home.hero.billsOf".
+  ///
+  /// In en, this message translates to:
+  /// **'{outstanding} of {bills}'**
+  String home_hero_billsOf(String outstanding, String bills);
+
+  /// Web en.json "home.hero.billsToPay".
+  ///
+  /// In en, this message translates to:
+  /// **'Bills still to pay'**
+  String get home_hero_billsToPay;
+
+  /// Web en.json "home.hero.comingIn".
+  ///
+  /// In en, this message translates to:
+  /// **'Coming in'**
+  String get home_hero_comingIn;
+
+  /// Web en.json "home.hero.counted".
+  ///
+  /// In en, this message translates to:
+  /// **'Bills, envelopes, debt payments and goals are already counted.'**
+  String get home_hero_counted;
+
+  /// Web en.json "home.hero.covered".
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re covered for {month}, with {amount} still free.'**
+  String home_hero_covered(String month, String amount);
+
+  /// Web en.json "home.hero.daysLeft".
+  ///
+  /// In en, this message translates to:
+  /// **'{count} days to go.'**
+  String home_hero_daysLeft(String count);
+
+  /// Web en.json "home.hero.daysLeftOne".
+  ///
+  /// In en, this message translates to:
+  /// **'1 day to go.'**
+  String get home_hero_daysLeftOne;
+
+  /// Web en.json "home.hero.empty".
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing planned for {month} yet.'**
+  String home_hero_empty(String month);
+
+  /// Web en.json "home.hero.evening".
+  ///
+  /// In en, this message translates to:
+  /// **'Good evening, {name} · {date}'**
+  String home_hero_evening(String name, String date);
+
+  /// Web en.json "home.hero.failed".
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load {month}.'**
+  String home_hero_failed(String month);
+
+  /// Web en.json "home.hero.help".
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s left is what comes in this month, less everything already planned: bills, envelopes, debt payments and goals.'**
+  String get home_hero_help;
+
+  /// Web en.json "home.hero.lastDay".
+  ///
+  /// In en, this message translates to:
+  /// **'Last day of {month}.'**
+  String home_hero_lastDay(String month);
+
+  /// Web en.json "home.hero.morning".
+  ///
+  /// In en, this message translates to:
+  /// **'Good morning, {name} · {date}'**
+  String home_hero_morning(String name, String date);
+
+  /// Web en.json "home.hero.over".
+  ///
+  /// In en, this message translates to:
+  /// **'{month} is over plan by {amount}.'**
+  String home_hero_over(String month, String amount);
+
+  /// Web en.json "home.hero.planned".
+  ///
+  /// In en, this message translates to:
+  /// **'Everything coming in for {month} is planned.'**
+  String home_hero_planned(String month);
+
+  /// Web en.json "home.hero.plannedOut".
+  ///
+  /// In en, this message translates to:
+  /// **'Planned out'**
+  String get home_hero_plannedOut;
 
   /// Web en.json "home.left.empty".
   ///
@@ -17515,6 +17755,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{outstanding} of {bills} still to pay'**
   String home_left_stillToPay(String outstanding, String bills);
+
+  /// Web en.json "home.matched.namesMore".
+  ///
+  /// In en, this message translates to:
+  /// **'{first}, {second} and {count} more are marked paid.'**
+  String home_matched_namesMore(String first, String second, String count);
+
+  /// Web en.json "home.matched.namesOne".
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is marked paid.'**
+  String home_matched_namesOne(String name);
+
+  /// Web en.json "home.matched.namesTwo".
+  ///
+  /// In en, this message translates to:
+  /// **'{first} and {second} are marked paid.'**
+  String home_matched_namesTwo(String first, String second);
 
   /// Web en.json "home.netWorth.heading".
   ///
@@ -17539,6 +17797,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open {name}'**
   String home_openCard(String name);
+
+  /// Web en.json "home.setup.continue".
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get home_setup_continue;
+
+  /// Web en.json "home.setup.line".
+  ///
+  /// In en, this message translates to:
+  /// **'Set-up: {done} of 3 done'**
+  String home_setup_line(String done);
 
   /// Web en.json "home.spending.all".
   ///
@@ -17593,6 +17863,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{amount} spent so far in {month}'**
   String home_spending_soFar(String amount, String month);
+
+  /// Web en.json "home.welcome.accountsDetail".
+  ///
+  /// In en, this message translates to:
+  /// **'A checking account, a card, savings.'**
+  String get home_welcome_accountsDetail;
+
+  /// Web en.json "home.welcome.accountsNote".
+  ///
+  /// In en, this message translates to:
+  /// **'Some accounts, like many mortgages, can\'t link. They work by hand.'**
+  String get home_welcome_accountsNote;
+
+  /// Web en.json "home.welcome.accountsTitle".
+  ///
+  /// In en, this message translates to:
+  /// **'Add where your money lives'**
+  String get home_welcome_accountsTitle;
+
+  /// Web en.json "home.welcome.addAccount".
+  ///
+  /// In en, this message translates to:
+  /// **'Add an account by hand'**
+  String get home_welcome_addAccount;
+
+  /// Web en.json "home.welcome.addBill".
+  ///
+  /// In en, this message translates to:
+  /// **'Add a bill'**
+  String get home_welcome_addBill;
+
+  /// Web en.json "home.welcome.addEnvelope".
+  ///
+  /// In en, this message translates to:
+  /// **'Add an envelope'**
+  String get home_welcome_addEnvelope;
+
+  /// Web en.json "home.welcome.addPaycheck".
+  ///
+  /// In en, this message translates to:
+  /// **'Add a paycheck'**
+  String get home_welcome_addPaycheck;
+
+  /// Web en.json "home.welcome.envelopeDetail".
+  ///
+  /// In en, this message translates to:
+  /// **'Money for things that change week to week.'**
+  String get home_welcome_envelopeDetail;
+
+  /// Web en.json "home.welcome.envelopeTitle".
+  ///
+  /// In en, this message translates to:
+  /// **'Fill your first envelope'**
+  String get home_welcome_envelopeTitle;
+
+  /// Web en.json "home.welcome.hint".
+  ///
+  /// In en, this message translates to:
+  /// **'Three steps. Stop any time and pick up later.'**
+  String get home_welcome_hint;
+
+  /// Web en.json "home.welcome.lede".
+  ///
+  /// In en, this message translates to:
+  /// **'Let\'s set up your household.'**
+  String get home_welcome_lede;
+
+  /// Web en.json "home.welcome.linkBank".
+  ///
+  /// In en, this message translates to:
+  /// **'Link a bank'**
+  String get home_welcome_linkBank;
+
+  /// Web en.json "home.welcome.planDetail".
+  ///
+  /// In en, this message translates to:
+  /// **'Your paycheck and regular bills.'**
+  String get home_welcome_planDetail;
+
+  /// Web en.json "home.welcome.planTitle".
+  ///
+  /// In en, this message translates to:
+  /// **'Tell it what comes in and goes out'**
+  String get home_welcome_planTitle;
+
+  /// Web en.json "home.welcome.private".
+  ///
+  /// In en, this message translates to:
+  /// **'Your numbers stay on your server.'**
+  String get home_welcome_private;
+
+  /// Web en.json "home.welcome.privateDetail".
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is sent anywhere unless you switch it on.'**
+  String get home_welcome_privateDetail;
+
+  /// Web en.json "home.welcome.step".
+  ///
+  /// In en, this message translates to:
+  /// **'Step {number}'**
+  String home_welcome_step(String number);
+
+  /// Web en.json "home.welcome.stepDone".
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get home_welcome_stepDone;
+
+  /// Web en.json "home.welcome.title".
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome, {name}'**
+  String home_welcome_title(String name);
+
+  /// Web en.json "home.welcome.viewer".
+  ///
+  /// In en, this message translates to:
+  /// **'Your household is still being set up.'**
+  String get home_welcome_viewer;
 
   /// Web en.json "household.baseCurrency".
   ///
@@ -20292,6 +20682,348 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'What\'s new'**
   String get nav_whatsNew;
+
+  /// Web en.json "needsYou.badge".
+  ///
+  /// In en, this message translates to:
+  /// **'{count} open'**
+  String needsYou_badge(String count);
+
+  /// Web en.json "needsYou.checkedOn".
+  ///
+  /// In en, this message translates to:
+  /// **'Banks checked {date} at {time}.'**
+  String needsYou_checkedOn(String date, String time);
+
+  /// Web en.json "needsYou.checkedToday".
+  ///
+  /// In en, this message translates to:
+  /// **'Banks checked today at {time}.'**
+  String needsYou_checkedToday(String time);
+
+  /// Web en.json "needsYou.count".
+  ///
+  /// In en, this message translates to:
+  /// **'{count} questions'**
+  String needsYou_count(String count);
+
+  /// Web en.json "needsYou.countOne".
+  ///
+  /// In en, this message translates to:
+  /// **'1 question'**
+  String get needsYou_countOne;
+
+  /// Web en.json "needsYou.done.hideAll".
+  ///
+  /// In en, this message translates to:
+  /// **'Hide all'**
+  String get needsYou_done_hideAll;
+
+  /// Web en.json "needsYou.done.lede".
+  ///
+  /// In en, this message translates to:
+  /// **'Matched from your bank. Undo if anything\'s wrong.'**
+  String get needsYou_done_lede;
+
+  /// Web en.json "needsYou.done.title".
+  ///
+  /// In en, this message translates to:
+  /// **'Done for you'**
+  String get needsYou_done_title;
+
+  /// Web en.json "needsYou.failed".
+  ///
+  /// In en, this message translates to:
+  /// **'Some questions couldn\'t be loaded.'**
+  String get needsYou_failed;
+
+  /// Web en.json "needsYou.handled".
+  ///
+  /// In en, this message translates to:
+  /// **'Everything else is handled.'**
+  String get needsYou_handled;
+
+  /// Web en.json "needsYou.home.checked".
+  ///
+  /// In en, this message translates to:
+  /// **'Banks checked {time}'**
+  String needsYou_home_checked(String time);
+
+  /// Web en.json "needsYou.home.lede".
+  ///
+  /// In en, this message translates to:
+  /// **'Only things Budget Owl couldn\'t be sure about.'**
+  String get needsYou_home_lede;
+
+  /// Web en.json "needsYou.home.next".
+  ///
+  /// In en, this message translates to:
+  /// **'Next check around {time}'**
+  String needsYou_home_next(String time);
+
+  /// Web en.json "needsYou.home.seeAll".
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get needsYou_home_seeAll;
+
+  /// Web en.json "needsYou.kept.account".
+  ///
+  /// In en, this message translates to:
+  /// **'Your bank can\'t see {account}.'**
+  String needsYou_kept_account(String account);
+
+  /// Web en.json "needsYou.kept.chip".
+  ///
+  /// In en, this message translates to:
+  /// **'Kept by hand · {bill}'**
+  String needsYou_kept_chip(String bill);
+
+  /// Web en.json "needsYou.kept.done".
+  ///
+  /// In en, this message translates to:
+  /// **'{bill} marked paid.'**
+  String needsYou_kept_done(String bill);
+
+  /// Web en.json "needsYou.kept.due".
+  ///
+  /// In en, this message translates to:
+  /// **'Due {date}.'**
+  String needsYou_kept_due(String date);
+
+  /// Web en.json "needsYou.kept.loan".
+  ///
+  /// In en, this message translates to:
+  /// **'Your bank can\'t see this loan.'**
+  String get needsYou_kept_loan;
+
+  /// Web en.json "needsYou.kept.notYet".
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet'**
+  String get needsYou_kept_notYet;
+
+  /// Web en.json "needsYou.kept.paid".
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s paid'**
+  String get needsYou_kept_paid;
+
+  /// Web en.json "needsYou.kept.title".
+  ///
+  /// In en, this message translates to:
+  /// **'Record this month\'s {amount} payment?'**
+  String needsYou_kept_title(String amount);
+
+  /// Web en.json "needsYou.kept.wasDue".
+  ///
+  /// In en, this message translates to:
+  /// **'Was due {date}.'**
+  String needsYou_kept_wasDue(String date);
+
+  /// Web en.json "needsYou.lede".
+  ///
+  /// In en, this message translates to:
+  /// **'Only what Budget Owl couldn\'t be sure about. One tap each.'**
+  String get needsYou_lede;
+
+  /// Web en.json "needsYou.nextCheck".
+  ///
+  /// In en, this message translates to:
+  /// **'Next check around {time}.'**
+  String needsYou_nextCheck(String time);
+
+  /// Web en.json "needsYou.note.billChoose".
+  ///
+  /// In en, this message translates to:
+  /// **'Marks the bill you choose paid with this charge. No new money is recorded.'**
+  String get needsYou_note_billChoose;
+
+  /// Web en.json "needsYou.note.billMark".
+  ///
+  /// In en, this message translates to:
+  /// **'Marks {bill} paid with this charge. No new money is recorded.'**
+  String needsYou_note_billMark(String bill);
+
+  /// Web en.json "needsYou.note.cardExtra".
+  ///
+  /// In en, this message translates to:
+  /// **'Only the plan changes. No money moves either way.'**
+  String get needsYou_note_cardExtra;
+
+  /// Web en.json "needsYou.note.cardPaymentMany".
+  ///
+  /// In en, this message translates to:
+  /// **'Makes this charge a card payment. No new money is recorded.'**
+  String get needsYou_note_cardPaymentMany;
+
+  /// Web en.json "needsYou.note.cardPaymentOne".
+  ///
+  /// In en, this message translates to:
+  /// **'Makes this charge the payment to {card}. No new money is recorded.'**
+  String needsYou_note_cardPaymentOne(String card);
+
+  /// Web en.json "needsYou.note.claim".
+  ///
+  /// In en, this message translates to:
+  /// **'\'Yes\' logs nothing new. \'No\' logs the bank\'s payment on {debt}.'**
+  String needsYou_note_claim(String debt);
+
+  /// Web en.json "needsYou.note.held".
+  ///
+  /// In en, this message translates to:
+  /// **'Logs the bank\'s payment on {debt}. No new money is recorded.'**
+  String needsYou_note_held(String debt);
+
+  /// Web en.json "needsYou.note.keptChoose".
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll choose the account it came from.'**
+  String get needsYou_note_keptChoose;
+
+  /// Web en.json "needsYou.note.keptDebt".
+  ///
+  /// In en, this message translates to:
+  /// **'\'It\'s paid\' opens Mark paid, so you can say whether it pays down {debt}.'**
+  String needsYou_note_keptDebt(String debt);
+
+  /// Web en.json "needsYou.note.keptPaid".
+  ///
+  /// In en, this message translates to:
+  /// **'\'It\'s paid\' takes {amount} from {account}.'**
+  String needsYou_note_keptPaid(String amount, String account);
+
+  /// Web en.json "needsYou.note.notThisBill".
+  ///
+  /// In en, this message translates to:
+  /// **'\'Not this bill\' leaves the charge as it is.'**
+  String get needsYou_note_notThisBill;
+
+  /// Web en.json "needsYou.note.outside".
+  ///
+  /// In en, this message translates to:
+  /// **'Card charges stay unpaid.'**
+  String get needsYou_note_outside;
+
+  /// Web en.json "needsYou.note.pair".
+  ///
+  /// In en, this message translates to:
+  /// **'Pairing makes it one transfer. No money is added.'**
+  String get needsYou_note_pair;
+
+  /// Web en.json "needsYou.note.sameOne".
+  ///
+  /// In en, this message translates to:
+  /// **'\'Same one\' keeps your row and adds the bank\'s details. Nothing is counted twice.'**
+  String get needsYou_note_sameOne;
+
+  /// Web en.json "needsYou.note.suggestion".
+  ///
+  /// In en, this message translates to:
+  /// **'Adding it plans {amount} {cadence}. No money moves.'**
+  String needsYou_note_suggestion(String amount, String cadence);
+
+  /// Web en.json "needsYou.readOnly".
+  ///
+  /// In en, this message translates to:
+  /// **'An owner or member answers these.'**
+  String get needsYou_readOnly;
+
+  /// Web en.json "needsYou.suggest.add".
+  ///
+  /// In en, this message translates to:
+  /// **'Add as a bill'**
+  String get needsYou_suggest_add;
+
+  /// Web en.json "needsYou.suggest.detail".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} · next about {date} · seen {count} times'**
+  String needsYou_suggest_detail(String amount, String date, String count);
+
+  /// Web en.json "needsYou.suggest.dismissed".
+  ///
+  /// In en, this message translates to:
+  /// **'{payee} won\'t be suggested again.'**
+  String needsYou_suggest_dismissed(String payee);
+
+  /// Web en.json "needsYou.suggest.have".
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s a bill I have'**
+  String get needsYou_suggest_have;
+
+  /// Web en.json "needsYou.suggest.link".
+  ///
+  /// In en, this message translates to:
+  /// **'Link it'**
+  String get needsYou_suggest_link;
+
+  /// Web en.json "needsYou.suggest.linked".
+  ///
+  /// In en, this message translates to:
+  /// **'Linked to {bill}.'**
+  String needsYou_suggest_linked(String bill);
+
+  /// Web en.json "needsYou.suggest.notBill".
+  ///
+  /// In en, this message translates to:
+  /// **'Not a bill'**
+  String get needsYou_suggest_notBill;
+
+  /// Web en.json "needsYou.suggest.title".
+  ///
+  /// In en, this message translates to:
+  /// **'{payee} looks like a {cadence} bill'**
+  String needsYou_suggest_title(String payee, String cadence);
+
+  /// Web en.json "needsYou.suggest.which".
+  ///
+  /// In en, this message translates to:
+  /// **'Which bill is it?'**
+  String get needsYou_suggest_which;
+
+  /// Web en.json "needsYou.title".
+  ///
+  /// In en, this message translates to:
+  /// **'Needs you'**
+  String get needsYou_title;
+
+  /// Web en.json "needsYou.uncategorised.sort".
+  ///
+  /// In en, this message translates to:
+  /// **'Sort them'**
+  String get needsYou_uncategorised_sort;
+
+  /// Web en.json "needsYou.uncategorised.title".
+  ///
+  /// In en, this message translates to:
+  /// **'{count} charges need a category'**
+  String needsYou_uncategorised_title(String count);
+
+  /// Web en.json "needsYou.uncategorised.titleOne".
+  ///
+  /// In en, this message translates to:
+  /// **'1 charge needs a category'**
+  String get needsYou_uncategorised_titleOne;
+
+  /// Web en.json "needsYou.undo".
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get needsYou_undo;
+
+  /// Web en.json "needsYou.undoChanged".
+  ///
+  /// In en, this message translates to:
+  /// **'That payment changed since, so it was left as it is.'**
+  String get needsYou_undoChanged;
+
+  /// Web en.json "needsYou.undone".
+  ///
+  /// In en, this message translates to:
+  /// **'Undone.'**
+  String get needsYou_undone;
 
   /// Web en.json "netWorth.accounts".
   ///

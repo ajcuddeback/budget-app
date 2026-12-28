@@ -229,7 +229,7 @@ the same table, in this order:
 
 | Keywords (whole words) | Icon | Pair |
 | --- | --- | --- |
-| grocer, food shop, supermarket | `cart` | 1 |
+| grocer, grocery, groceries, food shop, supermarket | `cart` | 1 |
 | eating out, restaurant, takeaway, dining, coffee, cafe | `fork` | 2 |
 | transport, transit, bus, train, parking | `bus` | 3 |
 | fuel, gas, petrol, charging | `fuel` | 7 |
@@ -251,6 +251,76 @@ the same table, in this order:
 The table is English, so another language falls back to monograms until a category can carry its own
 icon. A transfer row always shows `repeat`; a balance correction `pencil`; an account its type's icon
 (`bank` checking, `piggy` savings, `card` credit card, `wallet` cash, `chart` investment).
+
+### Icons and the owl
+
+`icons/` and `owl/` are drawn by both clients from these same files. `tools/icons.mjs` turns them
+into `frontend/src/app/shared/components/icons.generated.ts` (typed shape data the web's `app-icon`
+builds as SVG elements, never innerHTML) and copies them to `mobile/assets/` with a Dart enum,
+`BoIcons`, for `flutter_svg`. Change a file here, run `node tools/icons.mjs`; `tools/verify.sh`
+fails while the copies are stale. Icon strokes are `currentColor`. The owl names four roles,
+`var(--brand)`, `var(--surface)`, `var(--accent)` and `var(--ink)`: the web sets them as styles,
+and the phone writes the theme's colours into the text before parsing (`flutter_svg` reads `var()`
+as no colour). The phone hashes monograms without the NFC step (Dart has no normaliser); bank sync
+and import store names in NFC and keyboards type composed letters, so the two agree.
+
+### Shared components
+
+Every redesigned screen is built from these, one per client under the same name
+(`docs/plans/redesign-a.md`, *Shared components, twin names*). Web: `frontend/src/app/shared/components/`.
+Phone: `mobile/lib/shared/widgets/`. They are presentational: the screen passes words and figures
+already translated and formatted, and owns every request. Use them rather than restyling a copy.
+
+- **`app-icon` / `BoIcon`**: `name` (`IconName`, the file's name: `'cart'`, `'owl-calm'`) /
+  `BoIcon(BoIcons.cart, size:, color:)`. Always decorative (`aria-hidden`, excluded from
+  semantics): put the meaning in words beside it. Web: 1em square, takes the text colour; size it
+  with `font-size`. Phone: `size` defaults to the ambient icon size, `color` to the icon colour.
+  `<app-icon name="calendar" />` · `BoIcon(BoIcons.calendar)`
+- **`app-avatar` / `PayeeAvatar`**: `name` (the payee, else the account), `category`,
+  `parentCategory`, `icon` (a fixed icon on `--surface-sunk`: `repeat` for a transfer, an account
+  type), `size` `sm | md | lg` (`AvatarSize`), `source` `bank | hand` (`AvatarSource`) for the
+  corner badge. Shows the category's icon on its pair, else the initials on the name's pair
+  (*Monograms*, *Category icons*). Decorative; scales with text.
+  `<app-avatar [name]="t.payeeName" [category]="t.categoryName" source="bank" />`
+- **`app-chip` / `StatusChip`**: `tone` `positive | negative | warning | info | bank | by-hand |
+  brand | accent` (`ChipTone.byHand` on the phone), the words as content / `label`, `icon` to
+  replace the tone's (check, alert, clock, info, link, pencil, none, sparkle). `accent` is the
+  Needs-you colour, for a question waiting on a row. Not a control.
+  `<app-chip tone="negative">Over by {{ over | money: c }}</app-chip>` ·
+  `StatusChip(tone: ChipTone.bank, label: …)`
+- **`app-jar` / `Jar`**: `remaining`, `amount` (wire strings), `size` `sm | lg` (default `lg`).
+  States from `jarLevel()` (exported on both): `full`, `part`, `low` (under a fifth, `--jar-low`),
+  `empty`, `over` (outline and alert, no liquid), `unset` (amount zero: dashed glass; the card says
+  *"No amount set"*). Rises once when first drawn; never under reduced motion. Decorative: the
+  figure beside it is the meaning. `<app-jar [remaining]="e.remaining" [amount]="e.amount" size="sm" />`
+- **`app-owl-note` / `OwlNote`**: `title`, `text` (one line, optional), `mood` `calm | happy |
+  sleepy | wink`, `tone` `accent` (something to act on, default) `| brand` (a quiet pointer); buttons
+  as content / `actions`. One per screen at most.
+  `<app-owl-note [title]="…" [text]="…"><button class="btn btn-primary">…</button></app-owl-note>`
+- **`app-hero` / `HeroCard`**: the screen's own content inside; `owl` (a mood, default `calm`;
+  `null` for none) shown from 48 rem (phone: a 768-wide screen). `--radius-xl`, `--shadow-2`,
+  `--ring-card`; padding `--space-8`, `--space-5` on a phone. The `h1` is the screen's.
+  `<app-hero><h1>…</h1></app-hero>` · `HeroCard(child: …)`
+- **`app-inbox-item` / `InboxItem`**: on an `li` in the caller's `ul`
+  (`<li app-inbox-item …>`). `title`, `detail`, `amount` (formatted), `actions`
+  (`{id, label, primary}`, at most two shown) with `(acted)` emitting the id, `note` (what the
+  primary answer moves; tied to it with `aria-describedby`; the phone gives it as the button's
+  hint), `canAnswer` (false: no buttons and no note), `busy`; a leading avatar projected with the
+  `inboxLead` attribute / `leading`; anything else as content / `child`. The amount drops under the
+  words when they would have less than 12 rem.
+- **`app-sheet` / `showBoSheet`**: web, shown with `@if` and removed on `(closed)` (close button,
+  Escape, a tap on the scrim); `label` names it. From 64 rem it is a non-modal panel in the page's
+  flow (`--panel-w`, sticky: lay it out beside the list), below a modal sheet up to 92 % high.
+  Focus returns to the opener. Phone: `showBoSheet(context, label:, builder: (context, controller)
+  => ListView(controller: controller, …), initialHeight: 0.6)`, draggable up to 92 %.
+- **`app-month-switcher` / `MonthSwitcher`**: `period` (`YYYY-MM`) with `(periodChange)` /
+  `month` (`YearMonth`) with `onChanged`. The screen owns the month. Buttons named *Previous
+  month*, *Next month*; the month is a polite live label.
+  `<app-month-switcher [period]="period()" (periodChange)="period.set($event)" />`
+- **`app-place-tabs` / `PlaceTabs`**: web, `label` (the `nav`'s name) and `tabs`
+  (`{label, link}`): links with `aria-current="page"`, current while the route is the link or
+  beneath it. Phone, `labels`, `selected` (index) and `onSelected`; each tab a selected-or-not
+  button.
 
 ### Mapping today's names onto the roles
 

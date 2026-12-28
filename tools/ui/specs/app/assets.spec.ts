@@ -35,7 +35,9 @@ test.describe('assets, as an owner', () => {
     ).toBeVisible();
     await expect(page.getByText('Updated August 2026')).toBeVisible();
     await expect(
-      page.getByRole('navigation', { name: 'Accounts pages' }).getByRole('link', { name: 'Things you own' }),
+      page
+        .getByRole('navigation', { name: 'Accounts pages' })
+        .getByRole('link', { name: 'Things you own' }),
     ).toHaveAttribute('aria-current', 'page');
 
     await ui.shot('assets-list');
@@ -116,16 +118,23 @@ test.describe('assets, as an owner', () => {
     ui.noErrors();
   });
 
-  test('Home adds a net worth card', async ({ page, ui }) => {
+  test("Home's Accounts card ends on net worth, and opens its history", async ({ page, ui }) => {
     // Home reads the device's month; the report fixtures are the demo's August.
     await page.clock.setFixedTime(new Date('2026-08-20T12:00:00Z'));
     await page.goto('/home');
 
-    await expect(page.getByRole('heading', { name: 'Net worth' })).toBeVisible();
-    await expect(page.getByRole('img', { name: /^Net worth over the past year: / })).toBeVisible();
+    // Phase 2: the net worth card became the Accounts card's last line; the chart is on its page.
+    const accounts = page.getByRole('region', { name: 'Accounts', exact: true });
+    const worth = accounts.getByRole('link', { name: /^Net worth/ });
+    await expect(worth).toBeVisible();
+    await worth.scrollIntoViewIfNeeded();
     await ui.shot('home-net-worth');
-    expect(await ui.a11y('home, net worth card')).toBe(0);
+    expect(await ui.a11y('home, net worth line')).toBe(0);
     await ui.noOverflow();
+
+    await worth.click();
+    await expect(page).toHaveURL(/\/net-worth$/);
+    await expect(page.getByRole('heading', { name: 'Net worth over time' })).toBeVisible();
     ui.noErrors();
   });
 
@@ -193,11 +202,12 @@ test.describe('assets, in the dark theme', () => {
     ui.noErrors();
   });
 
-  test('the Home sparkline stays legible', async ({ page, ui }) => {
+  test("Home's net worth line stays legible", async ({ page, ui }) => {
     // Home reads the device's month; the report fixtures are the demo's August.
     await page.clock.setFixedTime(new Date('2026-08-20T12:00:00Z'));
     await page.goto('/home');
-    await expect(page.getByRole('img', { name: /^Net worth over the past year: / })).toBeVisible();
+    const accounts = page.getByRole('region', { name: 'Accounts', exact: true });
+    await accounts.getByRole('link', { name: /^Net worth/ }).scrollIntoViewIfNeeded();
     await ui.shot('home-net-worth-dark');
     expect(await ui.a11y('home net worth in dark')).toBe(0);
     ui.noErrors();
@@ -218,8 +228,14 @@ test.describe('net worth history, other states', () => {
     expect(await ui.a11y('net worth below zero')).toBe(0);
     await ui.noOverflow();
 
+    // Home has no chart since phase 2: Accounts' last line carries the figure and opens this page.
     await page.goto('/home');
-    await expect(page.getByRole('img', { name: /^Net worth over the past year: / })).toBeVisible();
+    const worth = page
+      .getByRole('region', { name: 'Accounts', exact: true })
+      .getByRole('link', { name: /^Net worth/ });
+    await expect(worth).toHaveAttribute('href', '/net-worth');
+    await expect(page.getByRole('img', { name: /^Net worth over the past year: / })).toHaveCount(0);
+    await worth.scrollIntoViewIfNeeded();
     await ui.shot('home-net-worth-below-zero');
     ui.noErrors();
   });
@@ -245,9 +261,13 @@ test.describe('net worth history, other states', () => {
     await expect(page.getByRole('heading', { name: 'Net worth over time' })).toHaveCount(0);
     await expect(page.getByRole('alert')).toHaveCount(0);
 
+    // Net worth itself still reads, so Home's Accounts card keeps its last line.
     await page.goto('/home');
-    await expect(page.getByRole('heading', { name: 'Net worth' })).toBeVisible();
-    await expect(page.getByRole('img', { name: /^Net worth over the past year: / })).toHaveCount(0);
+    await expect(
+      page
+        .getByRole('region', { name: 'Accounts', exact: true })
+        .getByRole('link', { name: /^Net worth/ }),
+    ).toBeVisible();
     await ui.shot('home-net-worth-no-history');
     // No ui.noErrors(): the browser itself logs the 404 this test provokes on purpose.
   });

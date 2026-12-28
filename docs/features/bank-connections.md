@@ -1224,13 +1224,15 @@ dismiss and reviewed calls). Rows use `--positive-soft` check icons.
 **Everything else is handled** (recommendation 3). The page ends, and an empty page consists of, a
 `--surface-sunk` box: a check icon, *"Everything else is handled."*, *"Banks checked today at 6:00
 AM."* (the newest `lastSyncAt` of `GET /api/bank-connections`) and, once the server sends it,
-*"Next check around 12:00 PM."* (`nextSyncAt`, an API gap). Without bank connections the bank lines
+*"Next check around 12:00 PM."* (`nextCheckAt`, #174). Without bank connections the bank lines
 are left out.
 
 **The count.** The sidebar, the app bar's inbox and More show the number of open questions: kinds 1
-to 6 counted one per card, plus one for kind 7 when it has rows. Until the server sends one count
-(`GET /api/needs-you/summary`, an API gap), the client adds up the counts of the reads above, at
-sign-in, when the page opens and after each answer. A count of questions, not money.
+to 6 counted one per card, plus one for kind 7 when it has rows. The clients read
+`GET /api/needs-you/summary` (*Needs you summary*, above) at sign-in and on moving to another place,
+and add kind 5 themselves from their own date and *Not yet*. When the page or Home reads or answers,
+its kinds replace the summary's, so the badge follows an answer without a read of its own. A server
+without the summary (404) gets the reads above added up, as before. A count of questions, not money.
 
 **States.** Loading: three card shapes. **VIEWER**: every card and figure, no answers (kind 7's
 *Sort them* stays, as it only opens a page), no Undo, no Hide all.
@@ -1247,7 +1249,7 @@ shown where bank connections are in use, as today's More entry is.
   *Paused* (`--warning-soft`, with `suspendReason`'s existing words), *Can't reach the bank*
   (`--negative-soft`, with `lastFailure`). Then a fact grid, one fact a cell:
   *Last checked* · *"Today, 6:00 AM"* (`lastSyncAt`); *Next check* · *"Around 12:00 PM"* once
-  `nextSyncAt` exists, else *"About every 6 hours"* (rule 13); *Your bank's own data* · *"As of Aug 20"*
+  `nextCheckAt` is set, else *"About every 6 hours"* (rule 13); *Your bank's own data* · *"As of Aug 20"*
   (the newest link `balanceAsOf`) and *"Banks often lag a day."* Buttons: **Check now** (`POST
   /{id}/sync`; disabled with `syncNowBlockedReason`'s words and `syncNowAllowedAt`) and
   **Disconnect** (outlined `--negative`, confirms first).
@@ -1279,3 +1281,44 @@ the account balance, CLAUDE.md #13); the count; a `VIEWER` sees no answers. Bank
 per `status`, Check now held with its reason, no `provider-accounts` call on load. Goldens: Needs you
 with every kind and empty; Banks. User guide: *answer-bank-questions*, *sync-your-bank-and-check-balances*,
 *turn-regular-charges-into-bills*, *match-bills-to-your-bank-statement* are recaptured.
+
+### As built (phase 2)
+
+- **The page** is `features/needs-you/` on the web: one store (`NeedsYouStore`) gathers the kinds in
+  order: bill questions, card extras, claims, held rows, card payments, *Same one?*, pair questions
+  and asks, *Kept by hand*, bill suggestions, uncategorised. Home's card and the page share it, so
+  the count, order and answers cannot drift. `/bank-connections/questions` redirects here.
+- **Every answer calls the endpoint it called before**, with the same body; *Needs you* adds no
+  endpoint and no server change. A stale or 409 refusal re-reads the questions instead of showing a
+  hard error; writes carry an `Idempotency-Key`.
+- **Skip is "Skip for good"** and asks once more (*"Skip this for good?"* → *Yes, skip it*), because
+  it keeps the bank row out for good.
+- **Kept by hand** lists due bills paid from an account with no bank link, overdue or due within
+  seven days. **It's paid** records the payment into the bill's own account, as Mark paid does, and
+  says so under the button. A bill with no account, or with a recorded row that may already be the
+  payment, opens the Mark paid sheet instead. So does a debt's bill, as on Bills (#127): whether it
+  pays the debt down is the person's to say, and a debt paid through a card is offered *Pay a card*.
+  Undo removes only what the tap recorded (ADR-0045): it reads the occurrence first and, if anyone
+  has restated the payment since, leaves it and says so. **Not yet** hides it until tomorrow, on
+  this device. After any answer every kind is read again, so one bill asked about twice cannot
+  linger; one answer is in flight at a time across all kinds.
+- **Bill suggestions**: *Add as a bill* opens Bills with the suggestion's form filled
+  (`/bills?suggest=`); *I have this bill* links it; *Not a bill* dismisses it, with Undo.
+- **Uncategorised** is one line with a count; *Sort them* opens Transactions filtered to them.
+- **Next bank check** is the soonest connection's `nextCheckAt`, which the server already sends;
+  with none scheduled the footer shows the last check only. The badges read `GET /api/needs-you/summary`
+  plus kind 5 on the client (web `ShellState`, phone `needsYouCountProvider`); the page's heading
+  counts the cards it lists.
+- **Phone, as built.** *Needs you* is `lib/features/needs_you/`, a More entry at `/more/needs-you`;
+  the shell reads the count from `needsYouCountProvider` (sign-out empties every read, so it drops
+  to zero). Home's card is the same `NeedsYouList` with `limit: 3`. The existing bill, *Same one?*
+  and pair sections are reused with a per-kind cut, so their answers send the bodies they always
+  sent; `NeedsYouAnswering` holds one answer at a time across every kind and re-reads every read
+  when it lands. *It's paid* sends `PUT /api/bills/{id}/occurrences/{date}` with `status`, `today`,
+  `paidFromAccountId` and `requireTransaction` (never `recordDebtPayment`); its Undo is
+  `GET /api/bills/{id}?period=` then the `DELETE` only while the occurrence is still `PAID` with the
+  same transaction and account. *Add as a bill* opens the bill sheet filled in directly. *Remove
+  the bank's copy* (an after-the-fact row, which deletes a ledger row) keeps its warning dialog;
+  plain *Skip for good* asks in place. The footer reads `nextCheckAt`, which the server already
+  sends on each connection. The Bank connections screen still lists its own questions.
+

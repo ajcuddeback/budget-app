@@ -8,7 +8,7 @@ import 'plans_golden_helpers.dart';
 
 /// Home, rendered from the plans household (`bills.generated.json`, MobilePlansFixtureIT), the
 /// check-in week and the envelopes household: the top of the screen and the bottom, every empty
-/// state, and the check-in card's three buttons. **Read them.**
+/// state, and the check-in line's three buttons. **Read them.**
 void main() => runGoldens(scenarios);
 
 const List<Variant> _threeWays = [light, dark, large];
@@ -71,7 +71,7 @@ final List<Scenario> scenarios = [
 
   Scenario('home-lower', _threeWays, (tester, v) async {
     final phone = await homePhone(tester, v);
-    await scrollTo(tester, 'Goals');
+    await scrollTo(tester, 'Goals and debt');
     return phone;
   }),
 

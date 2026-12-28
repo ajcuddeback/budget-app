@@ -3,6 +3,7 @@ import 'package:budget_owl/core/l10n/l10n.dart';
 import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/bills/data/statement_names.dart';
+import 'package:budget_owl/features/needs_you/data/answering.dart';
 import 'package:budget_owl/shared/widgets/inbox.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
@@ -26,6 +27,8 @@ class _BillMarksSectionState extends ConsumerState<BillMarksSection> {
   String? _error;
 
   Future<void> _undo(BillMark mark) async {
+    final answering = ref.read(needsYouAnsweringProvider.notifier);
+    if (!answering.begin()) return;
     setState(() {
       _busy = true;
       _error = null;
@@ -35,6 +38,7 @@ class _BillMarksSectionState extends ConsumerState<BillMarksSection> {
     } on AppError catch (error) {
       if (mounted) setState(() => _error = writeFailureText(context, ref, error));
     } finally {
+      answering.end();
       if (mounted) setState(() => _busy = false);
     }
   }
@@ -66,7 +70,12 @@ class _BillMarksSectionState extends ConsumerState<BillMarksSection> {
               ),
               actions: [
                 if (writer)
-                  InboxAction(l.billMatch_review_undo, online && !_busy ? () => _undo(mark) : null),
+                  InboxAction(
+                    l.billMatch_review_undo,
+                    online && !_busy && !ref.watch(needsYouAnsweringProvider)
+                        ? () => _undo(mark)
+                        : null,
+                  ),
               ],
             ),
           ),

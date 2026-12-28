@@ -3,7 +3,8 @@
 Budget Owl takes the money you expect this month, subtracts what's committed — the bills that fall
 in it, the money you've set aside in envelopes, your debt payments and what you plan to put
 towards your goals — and shows you what's left. That one figure is what the **Budget**
-page is for, and Home shows it too.
+page is for. Home says the same figure in one sentence at the top, such as **You're covered for
+August, with $25.90 still free.** The sum behind it is on this page.
 
 > **This figure got smaller, and no money went missing.** Budget Owl used to leave your debt
 > minimums out of the sum, and then your goals, so the card showed more left than you really had.

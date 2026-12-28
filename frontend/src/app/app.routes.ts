@@ -35,6 +35,12 @@ export const routes: Routes = [
           import('./features/transactions/transactions.routes').then((m) => m.TRANSACTIONS_ROUTES),
       },
       {
+        path: 'needs-you',
+        title: 'needsYou.title',
+        loadComponent: () =>
+          import('./features/needs-you/pages/needs-you.page').then((m) => m.NeedsYouPage),
+      },
+      {
         path: 'check-in',
         title: 'title.checkIn',
         loadChildren: () =>
@@ -118,13 +124,6 @@ export const routes: Routes = [
         title: 'title.devices',
         loadChildren: () =>
           import('./features/devices/devices.routes').then((m) => m.DEVICES_ROUTES),
-      },
-      // Needs you is a place of its own; /bank-connections/questions stays as its old address.
-      {
-        path: 'needs-you',
-        title: 'bank.questions.title',
-        loadComponent: () =>
-          import('./features/bank/pages/questions.page').then((m) => m.BankQuestionsPage),
       },
       {
         path: 'bank-connections',

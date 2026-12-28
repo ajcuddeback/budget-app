@@ -250,11 +250,18 @@ final class FixtureServer implements HttpClientAdapter {
     if (hand != null) return hand;
     final match = _find(options, uri, body, auth);
     // The weekly check-in reads the month lists to tag one-time lines (#104). Its recordings predate
-    // that, so there they answer 404 and the tag is left out, as when the read fails.
+    // that, so there they answer 404 and the tag is left out, as when the read fails. Home's Coming
+    // up reads the month's paychecks (0.9.0), which most recordings predate too: there it shows the
+    // bills alone, as when that read fails.
     final checkInLists =
-        name.startsWith('check-in') &&
         options.method == 'GET' &&
-        (uri.path == '/api/bills' || uri.path == '/api/income');
+        ((name.startsWith('check-in') && uri.path == '/api/bills') || uri.path == '/api/income');
+    // Needs you's "Needs a category" (0.9.0) reads the uncategorised rows, which most recordings
+    // predate: there it answers 404 and the kind is left out, as when the read fails.
+    final uncategorisedRead =
+        options.method == 'GET' &&
+        uri.path == '/api/transactions' &&
+        uri.queryParameters['uncategorised'] == 'true';
     // The plan-link reads (#112, #115) are answered by a test's [intercept]. Unset, they answer 404 as a
     // server a release behind does: not a miss, and the phone hides the feature.
     final planLinkRead =
@@ -278,14 +285,20 @@ final class FixtureServer implements HttpClientAdapter {
     // Statement names (#163) postdate them too, the same way.
     final rulesRead =
         options.method == 'GET' &&
-        RegExp(r'^/api/(rules|bill-suggestions|bill-matches|bills/[^/]+/statement-names)$')
-            .hasMatch(uri.path);
+        RegExp(
+          r'^/api/(rules|bill-suggestions|bill-matches|bills/[^/]+/statement-names|needs-you/summary)$',
+        ).hasMatch(uri.path);
     // Tags (#96) are answered by a test's [intercept] (`tags_shape.dart`): every recording predates
     // them. Unset, the list answers 404 as a server a release behind does: not a miss, and the phone
     // offers neither Split nor Tags.
     final tagsRead = options.method == 'GET' && uri.path == '/api/tags';
     if (match == null &&
-        (planLinkRead || cashBackRead || houseIndexRead || rulesRead || tagsRead)) {
+        (planLinkRead ||
+            cashBackRead ||
+            houseIndexRead ||
+            rulesRead ||
+            tagsRead ||
+            uncategorisedRead)) {
       // The shape ApiExceptionHandler gives a route that does not exist (NoResourceFoundException):
       // code request-rejected. A missing resource is code not-found, which is a different answer.
       return ResponseBody.fromString(

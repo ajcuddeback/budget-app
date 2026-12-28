@@ -1,6 +1,14 @@
 import { Page } from '../../../core/auth.models';
 import { Account } from '../../accounts/data/account.models';
-import { Bill, BillOccurrence, BillsPage, PeriodSummary } from '../../bills/data/bills.models';
+import {
+  Bill,
+  BillOccurrence,
+  BillsPage,
+  IncomeList,
+  IncomeSource,
+  Paycheck,
+  PeriodSummary,
+} from '../../bills/data/bills.models';
 import { Week } from '../../check-in/data/check-in.models';
 import { CurrencyGroup, Plan, StrategyProjection } from '../../debt/data/debt.models';
 import { Envelope, EnvelopePage } from '../../envelopes/data/envelope.models';
@@ -93,6 +101,57 @@ export function bill(
 
 export function billsPage(bills: readonly Bill[]): BillsPage {
   return { content: [...bills], total: '0', outstanding: '0', overdue: '0', currency: 'GBP' };
+}
+
+export function paycheck(payDate: string, options: Partial<Paycheck> = {}): Paycheck {
+  return {
+    incomeSourceId: 'inc-1',
+    payDate,
+    plannedAmount: '1600.0000',
+    receivedAmount: null,
+    currency: 'GBP',
+    transactionId: null,
+    received: false,
+    ...options,
+  };
+}
+
+/** An income source paying into Current unless `options` says otherwise. */
+export function income(
+  id: string,
+  name: string,
+  paychecks: Paycheck[],
+  options: Partial<IncomeSource> = {},
+): IncomeSource {
+  return {
+    id,
+    name,
+    amount: paychecks[0]?.plannedAmount ?? '0.0000',
+    currency: 'GBP',
+    payKind: 'FIXED',
+    hourlyRate: null,
+    minHours: null,
+    maxHours: null,
+    maxAmount: null,
+    schedule: { kind: 'MONTHLY', dayOfMonth: 25, month: null, dayOfWeek: null, anchorDate: null },
+    accountId: 'acc-Current',
+    accountName: 'Current',
+    sourceOfTruth: 'MANUAL_ESTIMATE',
+    active: true,
+    startDate: null,
+    endDate: null,
+    dates: paychecks.map((one) => one.payDate),
+    paychecks: paychecks.map((one) => ({ ...one, incomeSourceId: id })),
+    expectedForPeriod: '0.0000',
+    createdAt: '2026-01-01T09:00:00Z',
+    updatedAt: '2026-01-01T09:00:00Z',
+    version: 1,
+    ...options,
+  };
+}
+
+export function incomeList(sources: readonly IncomeSource[]): IncomeList {
+  return { content: [...sources], total: '0', currency: 'GBP' };
 }
 
 export function envelope(name: string, amount: string, remaining: string): Envelope {

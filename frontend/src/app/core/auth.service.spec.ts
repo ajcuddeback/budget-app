@@ -166,4 +166,41 @@ describe('AuthService', () => {
       queryParams: { reason: 'expired' },
     });
   });
+
+  describe("forgets Needs you's Not yet, which only one person said", () => {
+    const KEY = 'budgetowl.needsYou.notYet';
+    const said = JSON.stringify({ 'rent:2026-08-18': '2026-08-20' });
+
+    beforeEach(() => localStorage.setItem(KEY, said));
+
+    it('on signing out', async () => {
+      const out = auth.logout({ redirect: false });
+      http.expectOne('/api/auth/logout').flush(null, { status: 204, statusText: 'No Content' });
+      await out;
+
+      expect(localStorage.getItem(KEY)).toBeNull();
+    });
+
+    it('when the session ends', async () => {
+      const loading = auth.refresh();
+      http.expectOne('/api/auth/me').flush(OWNER);
+      await loading;
+      await auth.sessionEnded();
+
+      expect(localStorage.getItem(KEY)).toBeNull();
+    });
+
+    it('when someone signs in, but not when a signed-in page reloads', async () => {
+      const loading = auth.refresh();
+      http.expectOne('/api/auth/me').flush(OWNER);
+      await loading;
+      expect(localStorage.getItem(KEY)).toBe(said);
+
+      const login = auth.login({ email: 'sam@example.test', password: PASSPHRASE });
+      http.expectOne('/api/auth/login').flush(OWNER);
+      await login;
+
+      expect(localStorage.getItem(KEY)).toBeNull();
+    });
+  });
 });

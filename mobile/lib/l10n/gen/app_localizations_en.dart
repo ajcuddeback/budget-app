@@ -2438,7 +2438,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bank_answer_SAME => 'Same one';
 
   @override
-  String get bank_answer_SKIP => 'Skip';
+  String get bank_answer_SKIP => 'Skip for good';
 
   @override
   String get bank_answer_after_NEW => 'Keep both';
@@ -3238,6 +3238,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bank_question_recorded => 'You recorded';
+
+  @override
+  String get bank_question_skipAsk => 'Skip this for good?';
+
+  @override
+  String get bank_question_skipConfirm => 'Yes, skip it';
 
   @override
   String get bank_question_skipHint => 'Skip keeps the bank row out for good.';
@@ -6585,7 +6591,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get common_next => 'Next';
 
   @override
+  String get common_nextMonth => 'Next month';
+
+  @override
   String get common_previous => 'Previous';
+
+  @override
+  String get common_previousMonth => 'Previous month';
 
   @override
   String get common_retry => 'Try again';
@@ -10565,10 +10577,32 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get home_accounts_bank => 'Bank';
+
+  @override
+  String home_accounts_bankAt(String time) {
+    return 'Bank · $time';
+  }
+
+  @override
+  String get home_accounts_byHand => 'By hand';
+
+  @override
   String get home_accounts_empty => 'No accounts yet';
 
   @override
   String get home_accounts_heading => 'Accounts';
+
+  @override
+  String home_allCount(String count) {
+    return 'All $count';
+  }
+
+  @override
+  String get home_checkIn_title => 'Weekly check-in · due Sunday';
+
+  @override
+  String get home_checkIn_titleDone => 'Weekly check-in';
 
   @override
   String get home_comingUp_dueToday => 'Due today';
@@ -10588,10 +10622,26 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String home_comingUp_into(String whenValue, String account) {
+    return '$whenValue · into $account';
+  }
+
+  @override
+  String get home_comingUp_overdue => 'Overdue';
+
+  @override
   String get home_comingUp_today => 'Today';
 
   @override
   String get home_comingUp_tomorrow => 'Tomorrow';
+
+  @override
+  String home_comingUp_wasDue(String date) {
+    return 'Was due $date';
+  }
+
+  @override
+  String get home_comingUp_window => 'Next 2 weeks';
 
   @override
   String home_debt_count(String count) {
@@ -10637,6 +10687,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get home_envelopes_heading => 'Envelopes';
 
   @override
+  String home_envelopes_left(String amount) {
+    return '$amount left';
+  }
+
+  @override
   String home_envelopes_leftOf(String left, String amount) {
     return '$left left of $amount';
   }
@@ -10661,9 +10716,117 @@ class AppLocalizationsEn extends AppLocalizations {
   String get home_goals_heading => 'Goals';
 
   @override
+  String home_goalsDebt_debtFree(String month) {
+    return 'Debt-free $month';
+  }
+
+  @override
+  String home_goalsDebt_goal(String saved, String target) {
+    return '$saved of $target';
+  }
+
+  @override
+  String home_goalsDebt_goalBy(String saved, String target, String month) {
+    return '$saved of $target · by $month';
+  }
+
+  @override
+  String get home_goalsDebt_heading => 'Goals and debt';
+
+  @override
+  String home_goalsDebt_owed(String owed, String count) {
+    return '$owed owed across $count debts';
+  }
+
+  @override
+  String home_goalsDebt_owedOne(String owed) {
+    return '$owed owed on 1 debt';
+  }
+
+  @override
+  String get home_goalsDebt_reached => 'Reached';
+
+  @override
   String home_heading(String month, String day, String days) {
     return '$month · day $day of $days';
   }
+
+  @override
+  String get home_hero_addPaycheck => 'Add a paycheck';
+
+  @override
+  String home_hero_afternoon(String name, String date) {
+    return 'Good afternoon, $name · $date';
+  }
+
+  @override
+  String home_hero_billsOf(String outstanding, String bills) {
+    return '$outstanding of $bills';
+  }
+
+  @override
+  String get home_hero_billsToPay => 'Bills still to pay';
+
+  @override
+  String get home_hero_comingIn => 'Coming in';
+
+  @override
+  String get home_hero_counted => 'Bills, envelopes, debt payments and goals are already counted.';
+
+  @override
+  String home_hero_covered(String month, String amount) {
+    return 'You\'re covered for $month, with $amount still free.';
+  }
+
+  @override
+  String home_hero_daysLeft(String count) {
+    return '$count days to go.';
+  }
+
+  @override
+  String get home_hero_daysLeftOne => '1 day to go.';
+
+  @override
+  String home_hero_empty(String month) {
+    return 'Nothing planned for $month yet.';
+  }
+
+  @override
+  String home_hero_evening(String name, String date) {
+    return 'Good evening, $name · $date';
+  }
+
+  @override
+  String home_hero_failed(String month) {
+    return 'Couldn\'t load $month.';
+  }
+
+  @override
+  String get home_hero_help =>
+      'What\'s left is what comes in this month, less everything already planned: bills, envelopes, debt payments and goals.';
+
+  @override
+  String home_hero_lastDay(String month) {
+    return 'Last day of $month.';
+  }
+
+  @override
+  String home_hero_morning(String name, String date) {
+    return 'Good morning, $name · $date';
+  }
+
+  @override
+  String home_hero_over(String month, String amount) {
+    return '$month is over plan by $amount.';
+  }
+
+  @override
+  String home_hero_planned(String month) {
+    return 'Everything coming in for $month is planned.';
+  }
+
+  @override
+  String get home_hero_plannedOut => 'Planned out';
 
   @override
   String home_left_empty(String month) {
@@ -10676,6 +10839,21 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String home_left_stillToPay(String outstanding, String bills) {
     return '$outstanding of $bills still to pay';
+  }
+
+  @override
+  String home_matched_namesMore(String first, String second, String count) {
+    return '$first, $second and $count more are marked paid.';
+  }
+
+  @override
+  String home_matched_namesOne(String name) {
+    return '$name is marked paid.';
+  }
+
+  @override
+  String home_matched_namesTwo(String first, String second) {
+    return '$first and $second are marked paid.';
   }
 
   @override
@@ -10694,6 +10872,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String home_openCard(String name) {
     return 'Open $name';
+  }
+
+  @override
+  String get home_setup_continue => 'Continue';
+
+  @override
+  String home_setup_line(String done) {
+    return 'Set-up: $done of 3 done';
   }
 
   @override
@@ -10736,6 +10922,71 @@ class AppLocalizationsEn extends AppLocalizations {
   String home_spending_soFar(String amount, String month) {
     return '$amount spent so far in $month';
   }
+
+  @override
+  String get home_welcome_accountsDetail => 'A checking account, a card, savings.';
+
+  @override
+  String get home_welcome_accountsNote =>
+      'Some accounts, like many mortgages, can\'t link. They work by hand.';
+
+  @override
+  String get home_welcome_accountsTitle => 'Add where your money lives';
+
+  @override
+  String get home_welcome_addAccount => 'Add an account by hand';
+
+  @override
+  String get home_welcome_addBill => 'Add a bill';
+
+  @override
+  String get home_welcome_addEnvelope => 'Add an envelope';
+
+  @override
+  String get home_welcome_addPaycheck => 'Add a paycheck';
+
+  @override
+  String get home_welcome_envelopeDetail => 'Money for things that change week to week.';
+
+  @override
+  String get home_welcome_envelopeTitle => 'Fill your first envelope';
+
+  @override
+  String get home_welcome_hint => 'Three steps. Stop any time and pick up later.';
+
+  @override
+  String get home_welcome_lede => 'Let\'s set up your household.';
+
+  @override
+  String get home_welcome_linkBank => 'Link a bank';
+
+  @override
+  String get home_welcome_planDetail => 'Your paycheck and regular bills.';
+
+  @override
+  String get home_welcome_planTitle => 'Tell it what comes in and goes out';
+
+  @override
+  String get home_welcome_private => 'Your numbers stay on your server.';
+
+  @override
+  String get home_welcome_privateDetail => 'Nothing is sent anywhere unless you switch it on.';
+
+  @override
+  String home_welcome_step(String number) {
+    return 'Step $number';
+  }
+
+  @override
+  String get home_welcome_stepDone => 'Done';
+
+  @override
+  String home_welcome_title(String name) {
+    return 'Welcome, $name';
+  }
+
+  @override
+  String get home_welcome_viewer => 'Your household is still being set up.';
 
   @override
   String get household_baseCurrency => 'Base currency';
@@ -12341,6 +12592,230 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nav_whatsNew => 'What\'s new';
+
+  @override
+  String needsYou_badge(String count) {
+    return '$count open';
+  }
+
+  @override
+  String needsYou_checkedOn(String date, String time) {
+    return 'Banks checked $date at $time.';
+  }
+
+  @override
+  String needsYou_checkedToday(String time) {
+    return 'Banks checked today at $time.';
+  }
+
+  @override
+  String needsYou_count(String count) {
+    return '$count questions';
+  }
+
+  @override
+  String get needsYou_countOne => '1 question';
+
+  @override
+  String get needsYou_done_hideAll => 'Hide all';
+
+  @override
+  String get needsYou_done_lede => 'Matched from your bank. Undo if anything\'s wrong.';
+
+  @override
+  String get needsYou_done_title => 'Done for you';
+
+  @override
+  String get needsYou_failed => 'Some questions couldn\'t be loaded.';
+
+  @override
+  String get needsYou_handled => 'Everything else is handled.';
+
+  @override
+  String needsYou_home_checked(String time) {
+    return 'Banks checked $time';
+  }
+
+  @override
+  String get needsYou_home_lede => 'Only things Budget Owl couldn\'t be sure about.';
+
+  @override
+  String needsYou_home_next(String time) {
+    return 'Next check around $time';
+  }
+
+  @override
+  String get needsYou_home_seeAll => 'See all';
+
+  @override
+  String needsYou_kept_account(String account) {
+    return 'Your bank can\'t see $account.';
+  }
+
+  @override
+  String needsYou_kept_chip(String bill) {
+    return 'Kept by hand · $bill';
+  }
+
+  @override
+  String needsYou_kept_done(String bill) {
+    return '$bill marked paid.';
+  }
+
+  @override
+  String needsYou_kept_due(String date) {
+    return 'Due $date.';
+  }
+
+  @override
+  String get needsYou_kept_loan => 'Your bank can\'t see this loan.';
+
+  @override
+  String get needsYou_kept_notYet => 'Not yet';
+
+  @override
+  String get needsYou_kept_paid => 'It\'s paid';
+
+  @override
+  String needsYou_kept_title(String amount) {
+    return 'Record this month\'s $amount payment?';
+  }
+
+  @override
+  String needsYou_kept_wasDue(String date) {
+    return 'Was due $date.';
+  }
+
+  @override
+  String get needsYou_lede => 'Only what Budget Owl couldn\'t be sure about. One tap each.';
+
+  @override
+  String needsYou_nextCheck(String time) {
+    return 'Next check around $time.';
+  }
+
+  @override
+  String get needsYou_note_billChoose =>
+      'Marks the bill you choose paid with this charge. No new money is recorded.';
+
+  @override
+  String needsYou_note_billMark(String bill) {
+    return 'Marks $bill paid with this charge. No new money is recorded.';
+  }
+
+  @override
+  String get needsYou_note_cardExtra => 'Only the plan changes. No money moves either way.';
+
+  @override
+  String get needsYou_note_cardPaymentMany =>
+      'Makes this charge a card payment. No new money is recorded.';
+
+  @override
+  String needsYou_note_cardPaymentOne(String card) {
+    return 'Makes this charge the payment to $card. No new money is recorded.';
+  }
+
+  @override
+  String needsYou_note_claim(String debt) {
+    return '\'Yes\' logs nothing new. \'No\' logs the bank\'s payment on $debt.';
+  }
+
+  @override
+  String needsYou_note_held(String debt) {
+    return 'Logs the bank\'s payment on $debt. No new money is recorded.';
+  }
+
+  @override
+  String get needsYou_note_keptChoose => 'You\'ll choose the account it came from.';
+
+  @override
+  String needsYou_note_keptDebt(String debt) {
+    return '\'It\'s paid\' opens Mark paid, so you can say whether it pays down $debt.';
+  }
+
+  @override
+  String needsYou_note_keptPaid(String amount, String account) {
+    return '\'It\'s paid\' takes $amount from $account.';
+  }
+
+  @override
+  String get needsYou_note_notThisBill => '\'Not this bill\' leaves the charge as it is.';
+
+  @override
+  String get needsYou_note_outside => 'Card charges stay unpaid.';
+
+  @override
+  String get needsYou_note_pair => 'Pairing makes it one transfer. No money is added.';
+
+  @override
+  String get needsYou_note_sameOne =>
+      '\'Same one\' keeps your row and adds the bank\'s details. Nothing is counted twice.';
+
+  @override
+  String needsYou_note_suggestion(String amount, String cadence) {
+    return 'Adding it plans $amount $cadence. No money moves.';
+  }
+
+  @override
+  String get needsYou_readOnly => 'An owner or member answers these.';
+
+  @override
+  String get needsYou_suggest_add => 'Add as a bill';
+
+  @override
+  String needsYou_suggest_detail(String amount, String date, String count) {
+    return '$amount · next about $date · seen $count times';
+  }
+
+  @override
+  String needsYou_suggest_dismissed(String payee) {
+    return '$payee won\'t be suggested again.';
+  }
+
+  @override
+  String get needsYou_suggest_have => 'It\'s a bill I have';
+
+  @override
+  String get needsYou_suggest_link => 'Link it';
+
+  @override
+  String needsYou_suggest_linked(String bill) {
+    return 'Linked to $bill.';
+  }
+
+  @override
+  String get needsYou_suggest_notBill => 'Not a bill';
+
+  @override
+  String needsYou_suggest_title(String payee, String cadence) {
+    return '$payee looks like a $cadence bill';
+  }
+
+  @override
+  String get needsYou_suggest_which => 'Which bill is it?';
+
+  @override
+  String get needsYou_title => 'Needs you';
+
+  @override
+  String get needsYou_uncategorised_sort => 'Sort them';
+
+  @override
+  String needsYou_uncategorised_title(String count) {
+    return '$count charges need a category';
+  }
+
+  @override
+  String get needsYou_uncategorised_titleOne => '1 charge needs a category';
+
+  @override
+  String get needsYou_undo => 'Undo';
+
+  @override
+  String get needsYou_undoChanged => 'That payment changed since, so it was left as it is.';
+
+  @override
+  String get needsYou_undone => 'Undone.';
 
   @override
   String get netWorth_accounts => 'Accounts';

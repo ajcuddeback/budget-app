@@ -6,6 +6,9 @@ import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/bank/data/bank_repository.dart';
 import 'package:budget_owl/features/bank/domain/bank.dart';
+import 'package:budget_owl/features/needs_you/data/answering.dart';
+import 'package:budget_owl/features/needs_you/domain/needs_you.dart' show NeedsYouKind, Shown;
+import 'package:budget_owl/features/needs_you/presentation/answer_note.dart' show AnswerNoteText;
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
@@ -14,13 +17,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The "Same one?" list (rules 22 to 25): each held bank row beside the entry it resembles. Draws
-/// nothing when there is none, or on a server without bank connections. An answer writes at once.
-/// A viewer reads the questions and has no buttons.
+/// nothing when there is none, or on a server without bank connections. An answer writes at once,
+/// except *Skip for good*, which asks once more in place. A viewer reads the questions and has no
+/// buttons.
 class BankQuestionsSection extends ConsumerStatefulWidget {
-  const BankQuestionsSection({this.gutter = true, super.key});
+  const BankQuestionsSection({this.gutter = true, this.headed = true, this.shown, super.key});
 
   /// False inside the check-in's step, which already has its own gutters.
   final bool gutter;
+
+  /// False on *Needs you* and Home, whose own heading is over every kind of question.
+  final bool headed;
+
+  /// How many of each kind to draw (Home's first three); every one when null.
+  final Shown? shown;
 
   @override
   ConsumerState<BankQuestionsSection> createState() => _BankQuestionsSectionState();
@@ -31,23 +41,18 @@ class _BankQuestionsSectionState extends ConsumerState<BankQuestionsSection> {
   String? _error;
   String? _done;
 
+  /// The question whose *Skip for good* was tapped once: never asked again, and for a row already
+  /// in the ledger it is deleted, so it is asked once more before it is sent.
+  String? _skipping;
+
   Future<void> _answer(BankQuestion question, String answer) async {
-    final l = context.l10n;
-    if (answer == 'SKIP') {
-      // Never asked again, and for a row already in the ledger it is deleted: asked once more.
-      final confirmed = await confirmAction(
-        context,
-        heading: question.after ? l.bank_answer_after_SKIP : l.bank_match_skipTitle,
-        message: question.after ? l.bank_match_removeBody : l.bank_match_skipBody,
-        action: question.after ? l.bank_answer_after_SKIP : l.bank_answer_SKIP,
-        destructive: true,
-      );
-      if (!confirmed || !mounted) return;
-    }
+    final answering = ref.read(needsYouAnsweringProvider.notifier);
+    if (!answering.begin()) return;
     setState(() {
       _busy = question.id;
       _error = null;
       _done = null;
+      _skipping = null;
     });
     try {
       await ref.read(bankWriterProvider).answer(question, answer);
@@ -59,8 +64,22 @@ class _BankQuestionsSectionState extends ConsumerState<BankQuestionsSection> {
     } on AppError catch (error) {
       if (mounted) setState(() => _error = writeFailureText(context, ref, error));
     } finally {
+      answering.end();
       if (mounted) setState(() => _busy = null);
     }
+  }
+
+  /// "Remove the bank's copy" deletes a row already in the ledger: asked once more, with what goes.
+  Future<void> _remove(BankQuestion question) async {
+    final l = context.l10n;
+    final confirmed = await confirmAction(
+      context,
+      heading: l.bank_answer_after_SKIP,
+      message: l.bank_match_removeBody,
+      action: l.bank_answer_after_SKIP,
+      destructive: true,
+    );
+    if (confirmed && mounted) await _answer(question, 'SKIP');
   }
 
   @override
@@ -69,35 +88,44 @@ class _BankQuestionsSectionState extends ConsumerState<BankQuestionsSection> {
     final writer = ref.watch(signedInProvider)?.membership?.role.canWrite ?? false;
     final online = canWriteNow(ref);
     final questions = ref.watch(bankQuestionsProvider).data;
-    if (questions == null || (questions.content.isEmpty && _error == null && _done == null)) {
+    final listed = questions?.content
+        .take(widget.shown?[NeedsYouKind.sameOne] ?? questions.content.length)
+        .toList();
+    if (questions == null ||
+        listed == null ||
+        (listed.isEmpty && _error == null && _done == null)) {
       return const SizedBox.shrink();
     }
     final text = Theme.of(context).textTheme;
-    final more = questions.totalElements - questions.content.length;
+    final ready = online && _busy == null && !ref.watch(needsYouAnsweringProvider);
+    final more = widget.shown == null ? questions.totalElements - listed.length : 0;
     Widget gutter(Widget child) => widget.gutter ? Gutter(child: child) : child;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: SpaceTokens.s2,
       children: [
-        gutter(
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Semantics(header: true, child: Text(l.bank_questions_title, style: text.titleLarge)),
-              Text(
-                l.bank_questions_lede,
-                style: text.bodyMedium?.copyWith(color: context.colors.muted),
-              ),
-            ],
+        if (widget.headed)
+          gutter(
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Semantics(
+                  header: true,
+                  child: Text(l.bank_questions_title, style: text.titleLarge),
+                ),
+                Text(
+                  l.bank_questions_lede,
+                  style: text.bodyMedium?.copyWith(color: context.colors.muted),
+                ),
+              ],
+            ),
           ),
-        ),
         // Said once, and only to someone who can answer.
         // About held rows only: for a row already in the ledger, Skip removes it.
-        if (writer && questions.content.any((q) => !q.after))
-          gutter(CardNote(l.bank_question_skipHint)),
+        if (writer && listed.any((q) => !q.after)) gutter(CardNote(l.bank_question_skipHint)),
         if (_done != null) gutter(NoticeBanner(text: _done!, success: true)),
         if (_error != null) gutter(NoticeBanner(text: _error!, icon: Icons.error_outline)),
-        for (final q in questions.content)
+        for (final q in listed)
           gutter(
             Card(
               key: ValueKey(q.id),
@@ -158,23 +186,53 @@ class _BankQuestionsSectionState extends ConsumerState<BankQuestionsSection> {
                         runSpacing: SpaceTokens.s2,
                         children: [
                           if (q.match?.sameOffered ?? false)
-                            FilledButton(
-                              onPressed: online && _busy == null ? () => _answer(q, 'SAME') : null,
-                              child: Text(q.after ? l.bank_answer_after_SAME : l.bank_answer_SAME),
+                            Semantics(
+                              hint: l.needsYou_note_sameOne,
+                              child: FilledButton(
+                                onPressed: ready ? () => _answer(q, 'SAME') : null,
+                                child: Text(
+                                  q.after ? l.bank_answer_after_SAME : l.bank_answer_SAME,
+                                ),
+                              ),
                             ),
                           OutlinedButton(
-                            onPressed: online && _busy == null ? () => _answer(q, 'NEW') : null,
+                            onPressed: ready ? () => _answer(q, 'NEW') : null,
                             child: Text(q.after ? l.bank_answer_after_NEW : l.bank_answer_NEW),
                           ),
                           // A row already in the ledger can only be removed while both rows still
-                          // match; otherwise only Keep both is accepted.
-                          if (!q.after || q.match != null)
+                          // match; otherwise only Keep both is accepted. Removing deletes it, so it
+                          // keeps its warning.
+                          if (q.after && q.match != null)
                             TextButton(
-                              onPressed: online && _busy == null ? () => _answer(q, 'SKIP') : null,
-                              child: Text(q.after ? l.bank_answer_after_SKIP : l.bank_answer_SKIP),
+                              onPressed: ready ? () => _remove(q) : null,
+                              child: Text(l.bank_answer_after_SKIP),
+                            )
+                          else if (!q.after && _skipping == q.id)
+                            Semantics(
+                              container: true,
+                              label: l.bank_question_skipAsk,
+                              child: Wrap(
+                                spacing: SpaceTokens.s2,
+                                children: [
+                                  OutlinedButton(
+                                    onPressed: ready ? () => _answer(q, 'SKIP') : null,
+                                    child: Text(l.bank_question_skipConfirm),
+                                  ),
+                                  TextButton(
+                                    onPressed: () => setState(() => _skipping = null),
+                                    child: Text(l.common_cancel),
+                                  ),
+                                ],
+                              ),
+                            )
+                          else if (!q.after)
+                            TextButton(
+                              onPressed: ready ? () => setState(() => _skipping = q.id) : null,
+                              child: Text(l.bank_answer_SKIP),
                             ),
                         ],
                       ),
+                      if (q.match?.sameOffered ?? false) AnswerNoteText(l.needsYou_note_sameOne),
                     ],
                   ],
                 ),

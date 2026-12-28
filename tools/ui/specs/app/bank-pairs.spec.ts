@@ -41,7 +41,7 @@ for (const dark of [false, true]) {
 
       await page.getByRole('link', { name: 'Review' }).click();
       await expect(page.getByRole('heading', { name: 'Needs you', level: 1 })).toBeVisible();
-      await expect(page.getByText('Matched from your bank')).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Done for you' })).toBeVisible();
       await expect(
         page.getByText('Paired the $500.00 card payment from Everyday Checking'),
       ).toBeVisible();
@@ -60,7 +60,7 @@ for (const dark of [false, true]) {
 
       await page.getByRole('button', { name: 'Undo' }).click();
       await expect(page.getByText('Undone. Both are back as they were.')).toBeVisible();
-      await expect(page.getByText('Matched from your bank')).toHaveCount(0);
+      await expect(page.getByRole('heading', { name: 'Done for you' })).toHaveCount(0);
     });
 
     test('the ledger says a card payment is waiting for the bank', async ({ page, ui }) => {
@@ -103,7 +103,9 @@ test('a viewer reads what was matched and the questions, and presses nothing', a
   ui,
 }) => {
   await start(page, 'viewer');
+  // The old address of the questions is kept, and lands on Needs you.
   await page.goto('/bank-connections/questions');
+  await expect.poll(() => new URL(page.url()).pathname).toBe('/needs-you');
   await expect(page.getByText('Which account paid this?')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Undo' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Choose the account' })).toHaveCount(0);

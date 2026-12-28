@@ -8,6 +8,9 @@ say that too.
 say it was paid from, or it uses a transaction you've already recorded. It never marks a bill paid
 without one, because that would say money moved when nothing shows it.
 
+You do this on **Budget**. For a bill your bank can't settle for you, Budget Owl also asks on
+**Needs you**: see [From Needs you](#from-needs-you).
+
 ## Before you start
 
 - You need a bill. If you haven't added one, start with [Add a bill](add-a-bill.md).
@@ -93,7 +96,7 @@ line **Pick where it came from.**
 ![The Mark Cleaner paid window: $40.00, due Dec 18, 2026, a Paid from list showing Choose an account, and the buttons Record it, Use a transaction already recorded and Cancel.](../images/mark-a-bill-paid--ask-how.png)
 
 The first time, **Paid from** says **Choose an account**. After that it starts on the account you
-last paid a bill from, and **Record it** just confirms it.
+last paid a bill from, and **Record it** confirms it.
 
 ![The window opened for the next Friday, with Everyday Checking already chosen in Paid from, and Record it, Use a transaction already recorded and Cancel below.](../images/mark-a-bill-paid--ask-how-remembered.png)
 
@@ -121,6 +124,40 @@ marked paid using that transaction, and no second payment is recorded. See
 already recorded, or select **Cancel**.
 
 ![The Mark Cleaner paid window with no accounts: Add an account to record this payment with an Add an account link, then Use a transaction already recorded and Cancel.](../images/mark-a-bill-paid--no-account.png)
+
+## From Needs you
+
+Your bank can't mark some bills paid for you: a bill paid from an account that isn't linked to a
+bank, a bill with no account of its own, or a loan your bank can't see. When one of those is
+overdue or due in the next week, Budget Owl asks about it on the **Needs you** page, and on the
+**Needs you** card on **Home**. Select **Needs you** in the menu. On a narrow screen, it's under
+**More** in the bar.
+
+The question is tagged **Kept by hand** and the bill's name, such as
+**Kept by hand · Cleaner**, and asks **Record this month's $40.00 payment?** Under it you see when
+it's due, such as **Due Aug 21, 2026.**, and sometimes why your bank can't settle it, such as
+**Your bank can't see this loan.**
+
+1. Read the line under the buttons.
+
+   It says exactly what **It's paid** will record, such as
+   **'It's paid' takes $40.00 from Everyday Checking.** For a bill that pays a debt, it also says
+   which debt the payment is logged on. If the bill has no account of its own, the line says
+   **You'll choose the account it came from.**
+
+2. Select **It's paid** if you've paid it.
+
+   When the line named an account, the payment is recorded from that account straight away. You
+   see the bill's name and **marked paid.**, such as **Cleaner marked paid.**, with **Undo** if
+   you tapped it by mistake.
+
+   When the line said **You'll choose the account it came from.**, the same window as **Mark paid**
+   opens. Choose the account in **Paid from**, then select **Record it**, as in
+   [If Mark paid asks how it was paid](#if-mark-paid-asks-how-it-was-paid).
+
+3. Select **Not yet** instead if you haven't paid it.
+
+   The question goes away until tomorrow, when it's asked again. Nothing is recorded.
 
 ## If the bill pays a debt
 
@@ -374,9 +411,9 @@ A bill is in your household's currency, so it can only be paid from an account i
 Choose another account in the same currency.
 
 **I deleted the transaction and the bill still says Paid.**
-That's on purpose: you still paid it. The row just no longer says which account it came from.
+That's on purpose: you still paid it. The row no longer says which account it came from.
 
-**Mark paid opened a window instead of just ticking.**
+**Mark paid opened a window instead of ticking the bill off.**
 The bill either pays a debt, so the window shows the box described above, or it has no account of its own. Check the account in **Paid from** and select **Record it**. To
 make it one tap, set **Paid from** on the bill when you [add or edit it](add-a-bill.md).
 
@@ -392,6 +429,8 @@ Your role is **Viewer**. You can read every figure, and an owner or member recor
 - [Record a payment your bank has already brought in](use-the-banks-row.md), if your bank is
   connected
 - [Add a bill](add-a-bill.md)
+- [Match bills to your bank statement](match-bills-to-your-bank-statement.md) — let your bank mark
+  bills paid for you
 - [Pay a card](pay-a-card.md) — a card payment marks the bill that pays the card as paid
 - [See what's left this month](see-whats-left-this-month.md)
 - [Record a transaction](record-a-transaction.md) — the money that actually moved

@@ -3,37 +3,42 @@ import { mockApi } from '../../helpers/mock-api.js';
 import { expect, test } from '../../helpers/ui-test.js';
 
 /**
- * Home: `docs/features/dashboard.md`.
+ * Home: `docs/features/dashboard.md`, *Redesign (A)*.
  *
  * The browser's clock is the demo instant, 20 August 2026, because the fixtures describe August
  * and Home reads the device's own month. What it pins:
  *
- * - `/` lands on Home, and Home is first in the nav, which is the phone's four places and More;
- * - each card restates its endpoint's own figures and opens its page;
- * - a `VIEWER` sees the same cards, and the check-in button reads **Open**;
- * - every empty state, from a household that has set nothing up;
+ * - `/` lands on Home, whose `h1` is the hero's one sentence restating What's left (ADR-0040);
+ * - each card restates its endpoint's own figures, in reading order, and opens its page;
+ * - Coming up lists paychecks as well as bills;
+ * - a `VIEWER` sees the same cards and the questions, and nothing to press but help;
+ * - a household with no accounts is welcomed with three steps, not empty cards;
  * - both themes, both viewports.
+ *
+ * Answering on Home (ADR-0085), its Undo and the account balance that follows are in
+ * `needs-you.spec.ts`; the matched line is in `bank-pairs.spec.ts`.
  */
 const DEMO_NOW = new Date('2026-08-20T12:00:00Z');
 const DEMO_TODAY = '2026-08-20';
+const COVERED = "You're covered for August, with $25.90 still free.";
 
-async function open(page: Page): Promise<void> {
+async function open(page: Page, heading = COVERED): Promise<void> {
   await page.clock.setFixedTime(DEMO_NOW);
   await page.goto('/');
   await expect(page).toHaveURL(/\/home$/);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('August 2026 · day 20 of 31');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(heading);
 }
 
 const card = (page: Page, name: string) => page.getByRole('region', { name, exact: true });
+const wide = (page: Page) => (page.viewportSize()?.width ?? 0) >= 768;
 
 const CARDS = [
-  "What's left",
-  'Spending by category',
+  'Needs you',
   'Coming up',
   'Envelopes',
+  'Spending by category',
+  'Goals and debt',
   'Accounts',
-  'Goals',
-  'Debt',
 ];
 
 test.describe('home, as an owner', () => {
@@ -44,54 +49,64 @@ test.describe('home, as an owner', () => {
   test('lands on Home and shows every card from the demo household', async ({ page, ui }) => {
     await open(page);
 
-    await expect(page.locator('[aria-current="page"]', { hasText: /^Home$/ }).first()).toBeAttached();
-    const prompt = page.getByRole('complementary', { name: 'Weekly check-in' });
-    await expect(prompt).toContainText('3 charges waiting on a category.');
-    await expect(prompt.getByRole('link', { name: 'Start now' })).toBeVisible();
+    // The hero: the summary's own figures, and no other.
+    const main = page.getByRole('main');
+    await expect(main.getByText('Good afternoon, Alex · Thursday, August 20')).toBeVisible();
+    await expect(
+      main.getByText('Bills, envelopes, debt payments and goals are already counted.'),
+    ).toBeVisible();
+    await expect(main.getByText('11 days to go.')).toBeVisible();
+    await expect(main.getByRole('definition').filter({ hasText: '$3,640.00' })).toBeVisible();
+    await expect(
+      main.getByRole('definition').filter({ hasText: '$608.00 of $2,301.10' }),
+    ).toBeVisible();
+    await expect(
+      page
+        .getByRole('complementary', { name: 'Weekly check-in' })
+        .getByRole('link', { name: 'Start now' }),
+    ).toBeVisible();
 
-    // The summary's own figures, as Bills & Income shows them.
-    await expect(card(page, "What's left")).toContainText('$25.90');
-    await expect(card(page, "What's left")).toContainText('$608.00 of $2,301.10 still to pay');
-    // Overdue first, then the next two weeks, reaching into September.
+    // Overdue first, then the next two weeks; paychecks too, signed in.
     const comingUp = card(page, 'Coming up').getByRole('listitem');
-    await expect(comingUp).toHaveCount(3);
+    await expect(comingUp).toHaveCount(5);
     await expect(comingUp.nth(0)).toContainText('Council tax');
     await expect(comingUp.nth(0)).toContainText('Overdue');
     await expect(comingUp.nth(1)).toContainText('Tomorrow');
+    await expect(comingUp.filter({ hasText: 'Salary' })).toContainText('+$3,200.00');
+    await expect(comingUp.filter({ hasText: 'Salary' })).toContainText('into Everyday Checking');
     await expect(card(page, 'Coming up').getByText('Council tax', { exact: true })).toHaveAttribute(
       'dir',
       'auto',
     );
+
     await expect(card(page, 'Envelopes').getByRole('listitem').first()).toContainText(
       'Over by $11.20',
     );
+    await expect(card(page, 'Envelopes').getByRole('link', { name: 'All 4' })).toHaveAttribute(
+      'href',
+      '/budget',
+    );
+
     // The report's own figures: August so far, July's total, the rows in the server's order.
     const spending = card(page, 'Spending by category');
-    await expect(spending).toContainText('$1,872.65 spent so far in August 2026');
+    await expect(spending).toContainText('$1,872.65 spent so far in August');
     await expect(spending).toContainText('July 2026: $1,943.10 in all');
-    const spendingRows = spending.getByRole('list', {
-      name: 'Spending by category in August 2026, largest first',
-    });
-    await expect(spendingRows.getByRole('listitem')).toHaveCount(4);
-    await expect(spendingRows.getByRole('listitem').first()).toContainText('Bills');
-    await expect(spendingRows.getByRole('listitem').first()).toContainText('$1,548.30');
-    await expect(spendingRows.getByText('Bills', { exact: true })).toHaveAttribute('dir', 'auto');
     await expect(
       spending.getByRole('link', { name: '$92.15 needs a category (1)' }),
     ).toHaveAttribute('href', '/transactions?filter=uncategorised');
-    await expect(spending.getByRole('link', { name: 'Spending by category' })).toHaveAttribute(
-      'href',
-      '/insights',
-    );
-    await expect(card(page, 'Accounts')).toContainText('$2,480.15');
-    await expect(card(page, 'Accounts')).not.toContainText(/total/i);
-    await expect(card(page, 'Goals').getByRole('link').nth(1)).toHaveAttribute(
+
+    const goalsDebt = card(page, 'Goals and debt');
+    await expect(goalsDebt.getByRole('link', { name: /Japan/ })).toHaveAttribute(
       'href',
       /^\/goals\/.+/,
     );
-    await expect(card(page, 'Debt')).toContainText('$26,480.00');
-    await expect(card(page, 'Debt')).toContainText('owed · 3 debts');
-    await expect(card(page, 'Debt')).toContainText('Debt-free April 2029');
+    await expect(goalsDebt).toContainText('Reached');
+    await expect(goalsDebt).toContainText('Debt-free April 2029');
+    await expect(goalsDebt).toContainText('$26,480.00 owed across 3 debts');
+
+    await expect(card(page, 'Accounts')).toContainText('$2,480.15');
+    await expect(card(page, 'Accounts')).toContainText('By hand');
+    await expect(card(page, 'Accounts')).not.toContainText(/total/i);
 
     await ui.shot('home');
     expect(await ui.a11y('home')).toBe(0);
@@ -99,30 +114,31 @@ test.describe('home, as an owner', () => {
     ui.noErrors();
   });
 
-  test("puts Spending by category under What's left, in reading order, at every width", async ({
+  test('reads in one order at every width: the hero, then the cards, left column first', async ({
     page,
   }) => {
     await open(page);
-
     const box = async (name: string) => (await card(page, name).boundingBox())!;
-    const [left, spending, comingUp, accounts] = [
-      await box("What's left"),
-      await box('Spending by category'),
+    const hero = (await page.getByRole('heading', { level: 1 }).boundingBox())!;
+    const [needs, comingUp, spending, goals] = [
+      await box('Needs you'),
       await box('Coming up'),
-      await box('Accounts'),
+      await box('Spending by category'),
+      await box('Goals and debt'),
     ];
-    // Same column as What's left, directly below it, above Coming up.
-    expect(spending.x).toBe(left.x);
-    expect(left.y).toBeLessThan(spending.y);
-    expect(spending.y).toBeLessThan(comingUp.y);
-    const wide = (page.viewportSize()?.width ?? 0) >= 768;
-    if (wide) expect(accounts.x).toBeGreaterThan(spending.x);
-
+    expect(hero.y).toBeLessThan(needs.y);
+    expect(needs.y).toBeLessThan(comingUp.y);
+    expect(comingUp.y).toBeLessThan(spending.y);
+    if (wide(page)) {
+      expect(goals.x).toBeGreaterThan(needs.x);
+      expect(goals.y).toBeLessThan(comingUp.y);
+    }
     // The DOM order is the visual order: no card is moved with CSS order.
     const headings = await page.locator('app-home-card h2').allTextContents();
     const at = (name: string) => headings.findIndex((h) => h.includes(name));
-    expect(at("What's left")).toBeLessThan(at('Spending by category'));
-    expect(at('Spending by category')).toBeLessThan(at('Coming up'));
+    for (const [before, after] of CARDS.slice(1).map((name, i) => [CARDS[i], name])) {
+      expect(at(before)).toBeLessThan(at(after));
+    }
   });
 
   test('shows six rows and a link to the rest, and names other currencies', async ({
@@ -213,9 +229,9 @@ test.describe('home, as an owner', () => {
 
     const spending = card(page, 'Spending by category');
     await expect(spending).toContainText("Couldn't load this.");
-    await expect(card(page, "What's left")).toContainText('$25.90');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(COVERED);
     await spending.getByRole('button', { name: 'Try again' }).click();
-    await expect(spending).toContainText('$1,872.65 spent so far in August 2026');
+    await expect(spending).toContainText('$1,872.65 spent so far in August');
   });
 
   test('opens a card’s own page from its heading', async ({ page }) => {
@@ -230,19 +246,28 @@ test.describe('home, as a viewer', () => {
     await mockApi(page, { session: 'viewer', today: DEMO_TODAY });
   });
 
-  test('sees every card, no write control, and a check-in to open', async ({ page, ui }) => {
+  test('sees every card and the questions, with nothing to press but help', async ({
+    page,
+    ui,
+  }) => {
     await open(page);
 
     for (const name of CARDS) {
       await expect(card(page, name)).toBeVisible();
     }
+    await expect(card(page, 'Needs you').getByRole('listitem').first()).toBeVisible();
     const prompt = page.getByRole('complementary', { name: 'Weekly check-in' });
     await expect(prompt.getByRole('link', { name: 'Open' })).toBeVisible();
-    // Only the update notice's Dismiss: Home itself offers a viewer nothing to write with.
+    // The update notice's Dismiss and the hero's help: Home offers a viewer nothing to write with.
     await expect(
-      page.getByRole('main').getByRole('button').filter({ hasNotText: 'Dismiss' }),
+      page
+        .getByRole('main')
+        .getByRole('button')
+        .filter({ hasNotText: 'Dismiss' })
+        .and(page.locator(':not(app-help-toggle *)')),
     ).toHaveCount(0);
 
+    await ui.shot('home-viewer');
     ui.noErrors();
   });
 });
@@ -256,7 +281,7 @@ test.describe('home, in the dark theme', () => {
   test('every card stays legible', async ({ page, ui }) => {
     await open(page);
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-    await expect(card(page, 'Debt')).toContainText('$26,480.00');
+    await expect(card(page, 'Goals and debt')).toContainText('$26,480.00');
 
     await ui.shot('home-dark');
     expect(await ui.a11y('home, dark')).toBe(0);
@@ -271,6 +296,7 @@ async function serveEmpty(page: Page): Promise<void> {
   const none = { content: [], page: 0, size: 50, totalElements: 0, totalPages: 0 };
   const bodies: Record<string, unknown> = {
     '/api/bills': { content: [], total: zero, outstanding: zero, overdue: zero, currency: 'USD' },
+    '/api/income': { content: [], total: zero, currency: 'USD' },
     '/api/envelopes': {
       ...none,
       size: 200,
@@ -349,18 +375,58 @@ test.describe('home, for a household that has set nothing up', () => {
     await serveEmpty(page);
   });
 
-  test('says so in each card and hides the debt card', async ({ page, ui }) => {
-    await open(page);
+  test('welcomes them with three steps instead of empty cards', async ({ page, ui }) => {
+    await open(page, 'Welcome, Alex');
+    const steps = page.getByRole('main').getByRole('list').first().getByRole('listitem');
+    await expect(steps).toHaveCount(3);
+    await expect(steps.first().getByRole('link').first()).toHaveAttribute('href', /\/accounts/);
+    await expect(page.getByText('Your numbers stay on your server.')).toBeVisible();
+    await expect(card(page, 'Coming up')).toHaveCount(0);
 
-    await expect(card(page, "What's left")).toContainText('Nothing planned for August 2026 yet');
-    await expect(card(page, 'Coming up')).toContainText('Nothing due in the next two weeks');
-    await expect(card(page, 'Envelopes')).toContainText('No envelopes for August 2026');
-    await expect(card(page, 'Spending by category')).toContainText(
-      'No spending yet in August 2026',
+    await ui.shot('home-welcome');
+    expect(await ui.a11y('home, welcome')).toBe(0);
+    await ui.noOverflow();
+    ui.noErrors();
+  });
+
+  test('once an account exists, each card says it is empty and the debt line is gone', async ({
+    page,
+    ui,
+  }) => {
+    await page.route(
+      (url) => url.pathname === '/api/accounts',
+      (route) =>
+        route.fulfill({
+          json: {
+            content: [
+              {
+                id: 'acc-new',
+                name: 'Checking',
+                type: 'CHECKING',
+                currency: 'USD',
+                openingBalance: '0.00',
+                balance: '0.00',
+                archived: false,
+                lastFour: null,
+                version: 0,
+              },
+            ],
+            page: 0,
+            size: 50,
+            totalElements: 1,
+            totalPages: 1,
+          },
+        }),
     );
-    await expect(card(page, 'Accounts')).toContainText('No accounts yet');
-    await expect(card(page, 'Goals')).toContainText('No goals yet');
-    await expect(card(page, 'Debt')).toHaveCount(0);
+    await open(page, 'Nothing planned for August yet.');
+
+    await expect(page.getByRole('link', { name: 'Add a paycheck' })).toBeVisible();
+    await expect(card(page, 'Coming up')).toContainText('Nothing due in the next two weeks');
+    await expect(card(page, 'Envelopes')).toContainText('No envelopes for August');
+    await expect(card(page, 'Envelopes').getByRole('link', { name: /^All/ })).toHaveCount(0);
+    await expect(card(page, 'Spending by category')).toContainText('No spending yet in August');
+    await expect(card(page, 'Goals and debt')).toContainText('No goals yet');
+    await expect(card(page, 'Goals and debt')).not.toContainText('owed');
 
     await ui.shot('home-empty');
     expect(await ui.a11y('home, empty')).toBe(0);

@@ -85,8 +85,10 @@ async function answer(page: Page, ui: Ui, tag: string) {
   await check(ui, `bank-questions-${tag}`);
   await page.getByRole('button', { name: 'Same one' }).click();
   await expect(page.getByText('Matched to your entry.')).toBeVisible();
-  await page.getByRole('button', { name: 'Skip' }).click();
-  await expect(page.getByText('Nothing needs an answer.')).toBeVisible();
+  // Skip is for good, so it asks once more.
+  await page.getByRole('button', { name: 'Skip for good' }).click();
+  await page.getByRole('button', { name: 'Yes, skip it' }).click();
+  await expect(page.getByText('Everything else is handled.')).toBeVisible();
 }
 
 async function difference(page: Page, ui: Ui, tag: string) {
@@ -170,7 +172,8 @@ async function afterwards(page: Page, ui: Ui, tag: string) {
   await page.getByRole('button', { name: "Keep yours, with the bank's details" }).click();
   await expect(page.getByText("Kept yours and removed the bank's copy.")).toBeVisible();
   await page.getByRole('button', { name: "Remove the bank's copy" }).click();
-  await expect(page.getByText('Nothing needs an answer.')).toBeVisible();
+  await page.getByRole('button', { name: 'Yes, skip it' }).click();
+  await expect(page.getByText('Everything else is handled.')).toBeVisible();
   expect(
     calls
       .filter((call) => call.path.endsWith('/answer'))
@@ -513,11 +516,7 @@ test.describe('bank connections, other people and other servers', () => {
   test('rows a move left behind are listed with why', async ({ page, ui }) => {
     await start(page, { leftBehind: true });
     await page.goto('/bank-connections/bcn-1/accounts');
-    await page
-      .locator('app-bank-link-card')
-      .nth(0)
-      .getByLabel('Use it as')
-      .selectOption('LINK');
+    await page.locator('app-bank-link-card').nth(0).getByLabel('Use it as').selectOption('LINK');
     await page.getByRole('button', { name: 'Save links' }).click();
     await expect(
       page.getByRole('heading', { name: 'Some rows stayed where they were' }),

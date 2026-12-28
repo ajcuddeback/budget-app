@@ -643,6 +643,13 @@ export type MockOptions = {
    */
   recorded?: 'plain' | 'suggest' | 'unsupported';
   /**
+   * `GET /api/needs-you/summary` (0.9.0, bank-connections.md, *Needs you summary*). Unset, it
+   * answers 404 `request-rejected`, as a server a release behind does, and the shell adds up the
+   * reads Needs you makes: every spec's badge stays what its reads say. Given, it is the body the
+   * summary answers, for a check that the shell reads it.
+   */
+  needsYouSummary?: Record<string, number>;
+  /**
    * Adjusts the bills `GET /api/bills` returns, for a user-guide shot that needs a state the demo
    * household is not in (a bill with a remembered account, a payment recorded with no transaction).
    * Called on a copy, once per request; never used by the default captures.
@@ -950,8 +957,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       ? DEMO_DEBT_SPLIT_ANSWERED
       : (DEMO_DEBT_DETAIL[id as keyof typeof DEMO_DEBT_DETAIL] ??
         DEMO_DEBT_STATE_DETAIL[id as keyof typeof DEMO_DEBT_STATE_DETAIL])) as
-      | { debt: Record<string, unknown> }
-      | undefined;
+      { debt: Record<string, unknown> } | undefined;
   /** A bill as the list reads it: today's row in force, and the next change already scheduled. */
   const billAsOfToday = <T extends { id: string }>(bill: T): T => {
     const rows = billTerms.get(bill.id);
@@ -1181,6 +1187,15 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
   const correctedBalance = new Map<string, bigint>();
   /** Over by and tips: the tips this page has dismissed. */
   const dismissedTips = new Set<string>();
+  const moveBalance = (accountId: string, by: bigint) => {
+    const account = DEMO_ACCOUNTS.find((one) => one.id === accountId);
+    if (account) {
+      correctedBalance.set(
+        accountId,
+        (correctedBalance.get(accountId) ?? cents(account.balance)) + by,
+      );
+    }
+  };
   const withCorrectedBalance = <T extends { id: string; balance: string }>(row: T): T => {
     const set = correctedBalance.get(row.id);
     return set === undefined ? row : { ...row, balance: fromCents(set) };
@@ -1534,6 +1549,19 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         return route.fulfill({ status: 204 });
       }
       return problem(route, DEMO_PROBLEMS.notFound);
+    }
+
+    // ---- Needs you's counts (0.9.0) -----------------------------------------------------------
+    if (at === 'GET /api/needs-you/summary') {
+      if (!options.needsYouSummary) {
+        return json(
+          route,
+          404,
+          { status: 404, code: 'request-rejected', title: 'Request rejected' },
+          'application/problem+json',
+        );
+      }
+      return json(route, 200, options.needsYouSummary);
     }
 
     // ---- rules (#97) and "Looks like a bill" (#98) --------------------------------------------
@@ -3127,7 +3155,12 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
     if (occurrenceRoute) {
       const [, billId, dueDate] = occurrenceRoute;
       if (method === 'DELETE') {
-        // Forgetting: the row goes back to whatever the schedule projects.
+        // Forgetting: the row goes back to whatever the schedule projects, and the payment it
+        // recorded leaves its account (ADR-0045).
+        const forgotten = recordedOccurrences.get(`${billId}|${dueDate}`);
+        if (forgotten?.recordedTransaction && typeof forgotten.paidFromAccountId === 'string') {
+          moveBalance(forgotten.paidFromAccountId, cents(String(forgotten.actualAmount)));
+        }
         recordedOccurrences.delete(`${billId}|${dueDate}`);
         return route.fulfill({ status: 204 });
       }
@@ -3174,6 +3207,10 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         version: 0,
       };
       recordedOccurrences.set(`${billId}|${dueDate}`, written);
+      // The recorded payment moves the account it came from (CLAUDE.md #13).
+      if (paidFrom && actualAmount !== null) {
+        moveBalance(paidFrom.id, -cents(String(actualAmount)));
+      }
       return json(route, 200, written);
     }
     // ---- a bill's amount history (#61, ADR-0056) -------------------------------------------
@@ -3262,7 +3299,16 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
           version: found.version + 1,
         });
       }
-      return json(route, 200, billAsOfToday(found));
+      // Read back as the list is: what this run recorded shows in the month asked for.
+      return json(route, 200, {
+        ...billAsOfToday(found),
+        occurrences: occurrencesIn(
+          found,
+          url.searchParams.get('period') ?? '2026-08',
+          recordedOccurrences,
+          options.today,
+        ),
+      });
     }
 
     // Any month, answered with August's figures. The screen opens on the CURRENT month — right

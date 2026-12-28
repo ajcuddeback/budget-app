@@ -3645,7 +3645,7 @@
   "@bank_answer_SAME": {
     "description": "Web en.json \"bank.answer.SAME\"."
   },
-  "bank_answer_SKIP": "Skip",
+  "bank_answer_SKIP": "Skip for good",
   "@bank_answer_SKIP": {
     "description": "Web en.json \"bank.answer.SKIP\"."
   },
@@ -4780,6 +4780,14 @@
   "bank_question_recorded": "You recorded",
   "@bank_question_recorded": {
     "description": "Web en.json \"bank.question.recorded\"."
+  },
+  "bank_question_skipAsk": "Skip this for good?",
+  "@bank_question_skipAsk": {
+    "description": "Web en.json \"bank.question.skipAsk\"."
+  },
+  "bank_question_skipConfirm": "Yes, skip it",
+  "@bank_question_skipConfirm": {
+    "description": "Web en.json \"bank.question.skipConfirm\"."
   },
   "bank_question_skipHint": "Skip keeps the bank row out for good.",
   "@bank_question_skipHint": {
@@ -10072,9 +10080,17 @@
   "@common_next": {
     "description": "Web en.json \"common.next\"."
   },
+  "common_nextMonth": "Next month",
+  "@common_nextMonth": {
+    "description": "Web en.json \"common.nextMonth\"."
+  },
   "common_previous": "Previous",
   "@common_previous": {
     "description": "Web en.json \"common.previous\"."
+  },
+  "common_previousMonth": "Previous month",
+  "@common_previousMonth": {
+    "description": "Web en.json \"common.previousMonth\"."
   },
   "common_retry": "Try again",
   "@common_retry": {
@@ -16076,6 +16092,23 @@
       }
     }
   },
+  "home_accounts_bank": "Bank",
+  "@home_accounts_bank": {
+    "description": "Web en.json \"home.accounts.bank\"."
+  },
+  "home_accounts_bankAt": "Bank · {time}",
+  "@home_accounts_bankAt": {
+    "description": "Web en.json \"home.accounts.bankAt\".",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "home_accounts_byHand": "By hand",
+  "@home_accounts_byHand": {
+    "description": "Web en.json \"home.accounts.byHand\"."
+  },
   "home_accounts_empty": "No accounts yet",
   "@home_accounts_empty": {
     "description": "Web en.json \"home.accounts.empty\"."
@@ -16083,6 +16116,23 @@
   "home_accounts_heading": "Accounts",
   "@home_accounts_heading": {
     "description": "Web en.json \"home.accounts.heading\"."
+  },
+  "home_allCount": "All {count}",
+  "@home_allCount": {
+    "description": "Web en.json \"home.allCount\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "home_checkIn_title": "Weekly check-in · due Sunday",
+  "@home_checkIn_title": {
+    "description": "Web en.json \"home.checkIn.title\"."
+  },
+  "home_checkIn_titleDone": "Weekly check-in",
+  "@home_checkIn_titleDone": {
+    "description": "Web en.json \"home.checkIn.titleDone\"."
   },
   "home_comingUp_dueToday": "Due today",
   "@home_comingUp_dueToday": {
@@ -16109,6 +16159,22 @@
       }
     }
   },
+  "home_comingUp_into": "{whenValue} · into {account}",
+  "@home_comingUp_into": {
+    "description": "Web en.json \"home.comingUp.into\".",
+    "placeholders": {
+      "whenValue": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "home_comingUp_overdue": "Overdue",
+  "@home_comingUp_overdue": {
+    "description": "Web en.json \"home.comingUp.overdue\"."
+  },
   "home_comingUp_today": "Today",
   "@home_comingUp_today": {
     "description": "Web en.json \"home.comingUp.today\"."
@@ -16116,6 +16182,19 @@
   "home_comingUp_tomorrow": "Tomorrow",
   "@home_comingUp_tomorrow": {
     "description": "Web en.json \"home.comingUp.tomorrow\"."
+  },
+  "home_comingUp_wasDue": "Was due {date}",
+  "@home_comingUp_wasDue": {
+    "description": "Web en.json \"home.comingUp.wasDue\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "home_comingUp_window": "Next 2 weeks",
+  "@home_comingUp_window": {
+    "description": "Web en.json \"home.comingUp.window\"."
   },
   "home_debt_count": "{count} debts",
   "@home_debt_count": {
@@ -16186,6 +16265,15 @@
   "@home_envelopes_heading": {
     "description": "Web en.json \"home.envelopes.heading\"."
   },
+  "home_envelopes_left": "{amount} left",
+  "@home_envelopes_left": {
+    "description": "Web en.json \"home.envelopes.left\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "home_envelopes_leftOf": "{left} left of {amount}",
   "@home_envelopes_leftOf": {
     "description": "Web en.json \"home.envelopes.leftOf\".",
@@ -16228,6 +16316,71 @@
   "@home_goals_heading": {
     "description": "Web en.json \"home.goals.heading\"."
   },
+  "home_goalsDebt_debtFree": "Debt-free {month}",
+  "@home_goalsDebt_debtFree": {
+    "description": "Web en.json \"home.goalsDebt.debtFree\".",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "home_goalsDebt_goal": "{saved} of {target}",
+  "@home_goalsDebt_goal": {
+    "description": "Web en.json \"home.goalsDebt.goal\".",
+    "placeholders": {
+      "saved": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "home_goalsDebt_goalBy": "{saved} of {target} · by {month}",
+  "@home_goalsDebt_goalBy": {
+    "description": "Web en.json \"home.goalsDebt.goalBy\".",
+    "placeholders": {
+      "saved": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "home_goalsDebt_heading": "Goals and debt",
+  "@home_goalsDebt_heading": {
+    "description": "Web en.json \"home.goalsDebt.heading\"."
+  },
+  "home_goalsDebt_owed": "{owed} owed across {count} debts",
+  "@home_goalsDebt_owed": {
+    "description": "Web en.json \"home.goalsDebt.owed\".",
+    "placeholders": {
+      "owed": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "home_goalsDebt_owedOne": "{owed} owed on 1 debt",
+  "@home_goalsDebt_owedOne": {
+    "description": "Web en.json \"home.goalsDebt.owedOne\".",
+    "placeholders": {
+      "owed": {
+        "type": "String"
+      }
+    }
+  },
+  "home_goalsDebt_reached": "Reached",
+  "@home_goalsDebt_reached": {
+    "description": "Web en.json \"home.goalsDebt.reached\"."
+  },
   "home_heading": "{month} · day {day} of {days}",
   "@home_heading": {
     "description": "Web en.json \"home.heading\".",
@@ -16242,6 +16395,151 @@
         "type": "String"
       }
     }
+  },
+  "home_hero_addPaycheck": "Add a paycheck",
+  "@home_hero_addPaycheck": {
+    "description": "Web en.json \"home.hero.addPaycheck\"."
+  },
+  "home_hero_afternoon": "Good afternoon, {name} · {date}",
+  "@home_hero_afternoon": {
+    "description": "Web en.json \"home.hero.afternoon\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "home_hero_billsOf": "{outstanding} of {bills}",
+  "@home_hero_billsOf": {
+    "description": "Web en.json \"home.hero.billsOf\".",
+    "placeholders": {
+      "outstanding": {
+        "type": "String"
+      },
+      "bills": {
+        "type": "String"
+      }
+    }
+  },
+  "home_hero_billsToPay": "Bills still to pay",
+  "@home_hero_billsToPay": {
+    "description": "Web en.json \"home.hero.billsToPay\"."
+  },
+  "home_hero_comingIn": "Coming in",
+  "@home_hero_comingIn": {
+    "description": "Web en.json \"home.hero.comingIn\"."
+  },
+  "home_hero_counted": "Bills, envelopes, debt payments and goals are already counted.",
+  "@home_hero_counted": {
+    "description": "Web en.json \"home.hero.counted\"."
+  },
+  "home_hero_covered": "You're covered for {month}, with {amount} still free.",
+  "@home_hero_covered": {
+    "description": "Web en.json \"home.hero.covered\".",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "home_hero_daysLeft": "{count} days to go.",
+  "@home_hero_daysLeft": {
+    "description": "Web en.json \"home.hero.daysLeft\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "home_hero_daysLeftOne": "1 day to go.",
+  "@home_hero_daysLeftOne": {
+    "description": "Web en.json \"home.hero.daysLeftOne\"."
+  },
+  "home_hero_empty": "Nothing planned for {month} yet.",
+  "@home_hero_empty": {
+    "description": "Web en.json \"home.hero.empty\".",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "home_hero_evening": "Good evening, {name} · {date}",
+  "@home_hero_evening": {
+    "description": "Web en.json \"home.hero.evening\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "home_hero_failed": "Couldn't load {month}.",
+  "@home_hero_failed": {
+    "description": "Web en.json \"home.hero.failed\".",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "home_hero_help": "What's left is what comes in this month, less everything already planned: bills, envelopes, debt payments and goals.",
+  "@home_hero_help": {
+    "description": "Web en.json \"home.hero.help\"."
+  },
+  "home_hero_lastDay": "Last day of {month}.",
+  "@home_hero_lastDay": {
+    "description": "Web en.json \"home.hero.lastDay\".",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "home_hero_morning": "Good morning, {name} · {date}",
+  "@home_hero_morning": {
+    "description": "Web en.json \"home.hero.morning\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "home_hero_over": "{month} is over plan by {amount}.",
+  "@home_hero_over": {
+    "description": "Web en.json \"home.hero.over\".",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "home_hero_planned": "Everything coming in for {month} is planned.",
+  "@home_hero_planned": {
+    "description": "Web en.json \"home.hero.planned\".",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "home_hero_plannedOut": "Planned out",
+  "@home_hero_plannedOut": {
+    "description": "Web en.json \"home.hero.plannedOut\"."
   },
   "home_left_empty": "Nothing planned for {month} yet",
   "@home_left_empty": {
@@ -16264,6 +16562,42 @@
         "type": "String"
       },
       "bills": {
+        "type": "String"
+      }
+    }
+  },
+  "home_matched_namesMore": "{first}, {second} and {count} more are marked paid.",
+  "@home_matched_namesMore": {
+    "description": "Web en.json \"home.matched.namesMore\".",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "home_matched_namesOne": "{name} is marked paid.",
+  "@home_matched_namesOne": {
+    "description": "Web en.json \"home.matched.namesOne\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "home_matched_namesTwo": "{first} and {second} are marked paid.",
+  "@home_matched_namesTwo": {
+    "description": "Web en.json \"home.matched.namesTwo\".",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
         "type": "String"
       }
     }
@@ -16310,6 +16644,19 @@
     "description": "Mobile only (l10n/mobile.en.json \"home.openCard\").",
     "placeholders": {
       "name": {
+        "type": "String"
+      }
+    }
+  },
+  "home_setup_continue": "Continue",
+  "@home_setup_continue": {
+    "description": "Web en.json \"home.setup.continue\"."
+  },
+  "home_setup_line": "Set-up: {done} of 3 done",
+  "@home_setup_line": {
+    "description": "Web en.json \"home.setup.line\".",
+    "placeholders": {
+      "done": {
         "type": "String"
       }
     }
@@ -16393,6 +16740,96 @@
         "type": "String"
       }
     }
+  },
+  "home_welcome_accountsDetail": "A checking account, a card, savings.",
+  "@home_welcome_accountsDetail": {
+    "description": "Web en.json \"home.welcome.accountsDetail\"."
+  },
+  "home_welcome_accountsNote": "Some accounts, like many mortgages, can't link. They work by hand.",
+  "@home_welcome_accountsNote": {
+    "description": "Web en.json \"home.welcome.accountsNote\"."
+  },
+  "home_welcome_accountsTitle": "Add where your money lives",
+  "@home_welcome_accountsTitle": {
+    "description": "Web en.json \"home.welcome.accountsTitle\"."
+  },
+  "home_welcome_addAccount": "Add an account by hand",
+  "@home_welcome_addAccount": {
+    "description": "Web en.json \"home.welcome.addAccount\"."
+  },
+  "home_welcome_addBill": "Add a bill",
+  "@home_welcome_addBill": {
+    "description": "Web en.json \"home.welcome.addBill\"."
+  },
+  "home_welcome_addEnvelope": "Add an envelope",
+  "@home_welcome_addEnvelope": {
+    "description": "Web en.json \"home.welcome.addEnvelope\"."
+  },
+  "home_welcome_addPaycheck": "Add a paycheck",
+  "@home_welcome_addPaycheck": {
+    "description": "Web en.json \"home.welcome.addPaycheck\"."
+  },
+  "home_welcome_envelopeDetail": "Money for things that change week to week.",
+  "@home_welcome_envelopeDetail": {
+    "description": "Web en.json \"home.welcome.envelopeDetail\"."
+  },
+  "home_welcome_envelopeTitle": "Fill your first envelope",
+  "@home_welcome_envelopeTitle": {
+    "description": "Web en.json \"home.welcome.envelopeTitle\"."
+  },
+  "home_welcome_hint": "Three steps. Stop any time and pick up later.",
+  "@home_welcome_hint": {
+    "description": "Web en.json \"home.welcome.hint\"."
+  },
+  "home_welcome_lede": "Let's set up your household.",
+  "@home_welcome_lede": {
+    "description": "Web en.json \"home.welcome.lede\"."
+  },
+  "home_welcome_linkBank": "Link a bank",
+  "@home_welcome_linkBank": {
+    "description": "Web en.json \"home.welcome.linkBank\"."
+  },
+  "home_welcome_planDetail": "Your paycheck and regular bills.",
+  "@home_welcome_planDetail": {
+    "description": "Web en.json \"home.welcome.planDetail\"."
+  },
+  "home_welcome_planTitle": "Tell it what comes in and goes out",
+  "@home_welcome_planTitle": {
+    "description": "Web en.json \"home.welcome.planTitle\"."
+  },
+  "home_welcome_private": "Your numbers stay on your server.",
+  "@home_welcome_private": {
+    "description": "Web en.json \"home.welcome.private\"."
+  },
+  "home_welcome_privateDetail": "Nothing is sent anywhere unless you switch it on.",
+  "@home_welcome_privateDetail": {
+    "description": "Web en.json \"home.welcome.privateDetail\"."
+  },
+  "home_welcome_step": "Step {number}",
+  "@home_welcome_step": {
+    "description": "Web en.json \"home.welcome.step\".",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "home_welcome_stepDone": "Done",
+  "@home_welcome_stepDone": {
+    "description": "Web en.json \"home.welcome.stepDone\"."
+  },
+  "home_welcome_title": "Welcome, {name}",
+  "@home_welcome_title": {
+    "description": "Web en.json \"home.welcome.title\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "home_welcome_viewer": "Your household is still being set up.",
+  "@home_welcome_viewer": {
+    "description": "Web en.json \"home.welcome.viewer\"."
   },
   "household_baseCurrency": "Base currency",
   "@household_baseCurrency": {
@@ -18832,6 +19269,377 @@
   "nav_whatsNew": "What's new",
   "@nav_whatsNew": {
     "description": "Web en.json \"nav.whatsNew\"."
+  },
+  "needsYou_badge": "{count} open",
+  "@needsYou_badge": {
+    "description": "Web en.json \"needsYou.badge\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "needsYou_checkedOn": "Banks checked {date} at {time}.",
+  "@needsYou_checkedOn": {
+    "description": "Web en.json \"needsYou.checkedOn\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "needsYou_checkedToday": "Banks checked today at {time}.",
+  "@needsYou_checkedToday": {
+    "description": "Web en.json \"needsYou.checkedToday\".",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "needsYou_count": "{count} questions",
+  "@needsYou_count": {
+    "description": "Web en.json \"needsYou.count\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "needsYou_countOne": "1 question",
+  "@needsYou_countOne": {
+    "description": "Web en.json \"needsYou.countOne\"."
+  },
+  "needsYou_done_hideAll": "Hide all",
+  "@needsYou_done_hideAll": {
+    "description": "Web en.json \"needsYou.done.hideAll\"."
+  },
+  "needsYou_done_lede": "Matched from your bank. Undo if anything's wrong.",
+  "@needsYou_done_lede": {
+    "description": "Web en.json \"needsYou.done.lede\"."
+  },
+  "needsYou_done_title": "Done for you",
+  "@needsYou_done_title": {
+    "description": "Web en.json \"needsYou.done.title\"."
+  },
+  "needsYou_failed": "Some questions couldn't be loaded.",
+  "@needsYou_failed": {
+    "description": "Web en.json \"needsYou.failed\"."
+  },
+  "needsYou_handled": "Everything else is handled.",
+  "@needsYou_handled": {
+    "description": "Web en.json \"needsYou.handled\"."
+  },
+  "needsYou_home_checked": "Banks checked {time}",
+  "@needsYou_home_checked": {
+    "description": "Web en.json \"needsYou.home.checked\".",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "needsYou_home_lede": "Only things Budget Owl couldn't be sure about.",
+  "@needsYou_home_lede": {
+    "description": "Web en.json \"needsYou.home.lede\"."
+  },
+  "needsYou_home_next": "Next check around {time}",
+  "@needsYou_home_next": {
+    "description": "Web en.json \"needsYou.home.next\".",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "needsYou_home_seeAll": "See all",
+  "@needsYou_home_seeAll": {
+    "description": "Web en.json \"needsYou.home.seeAll\"."
+  },
+  "needsYou_kept_account": "Your bank can't see {account}.",
+  "@needsYou_kept_account": {
+    "description": "Web en.json \"needsYou.kept.account\".",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "needsYou_kept_chip": "Kept by hand · {bill}",
+  "@needsYou_kept_chip": {
+    "description": "Web en.json \"needsYou.kept.chip\".",
+    "placeholders": {
+      "bill": {
+        "type": "String"
+      }
+    }
+  },
+  "needsYou_kept_done": "{bill} marked paid.",
+  "@needsYou_kept_done": {
+    "description": "Web en.json \"needsYou.kept.done\".",
+    "placeholders": {
+      "bill": {
+        "type": "String"
+      }
+    }
+  },
+  "needsYou_kept_due": "Due {date}.",
+  "@needsYou_kept_due": {
+    "description": "Web en.json \"needsYou.kept.due\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "needsYou_kept_loan": "Your bank can't see this loan.",
+  "@needsYou_kept_loan": {
+    "description": "Web en.json \"needsYou.kept.loan\"."
+  },
+  "needsYou_kept_notYet": "Not yet",
+  "@needsYou_kept_notYet": {
+    "description": "Web en.json \"needsYou.kept.notYet\"."
+  },
+  "needsYou_kept_paid": "It's paid",
+  "@needsYou_kept_paid": {
+    "description": "Web en.json \"needsYou.kept.paid\"."
+  },
+  "needsYou_kept_title": "Record this month's {amount} payment?",
+  "@needsYou_kept_title": {
+    "description": "Web en.json \"needsYou.kept.title\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "needsYou_kept_wasDue": "Was due {date}.",
+  "@needsYou_kept_wasDue": {
+    "description": "Web en.json \"needsYou.kept.wasDue\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "needsYou_lede": "Only what Budget Owl couldn't be sure about. One tap each.",
+  "@needsYou_lede": {
+    "description": "Web en.json \"needsYou.lede\"."
+  },
+  "needsYou_nextCheck": "Next check around {time}.",
+  "@needsYou_nextCheck": {
+    "description": "Web en.json \"needsYou.nextCheck\".",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "needsYou_note_billChoose": "Marks the bill you choose paid with this charge. No new money is recorded.",
+  "@needsYou_note_billChoose": {
+    "description": "Web en.json \"needsYou.note.billChoose\"."
+  },
+  "needsYou_note_billMark": "Marks {bill} paid with this charge. No new money is recorded.",
+  "@needsYou_note_billMark": {
+    "description": "Web en.json \"needsYou.note.billMark\".",
+    "placeholders": {
+      "bill": {
+        "type": "String"
+      }
+    }
+  },
+  "needsYou_note_cardExtra": "Only the plan changes. No money moves either way.",
+  "@needsYou_note_cardExtra": {
+    "description": "Web en.json \"needsYou.note.cardExtra\"."
+  },
+  "needsYou_note_cardPaymentMany": "Makes this charge a card payment. No new money is recorded.",
+  "@needsYou_note_cardPaymentMany": {
+    "description": "Web en.json \"needsYou.note.cardPaymentMany\"."
+  },
+  "needsYou_note_cardPaymentOne": "Makes this charge the payment to {card}. No new money is recorded.",
+  "@needsYou_note_cardPaymentOne": {
+    "description": "Web en.json \"needsYou.note.cardPaymentOne\".",
+    "placeholders": {
+      "card": {
+        "type": "String"
+      }
+    }
+  },
+  "needsYou_note_claim": "'Yes' logs nothing new. 'No' logs the bank's payment on {debt}.",
+  "@needsYou_note_claim": {
+    "description": "Web en.json \"needsYou.note.claim\".",
+    "placeholders": {
+      "debt": {
+        "type": "String"
+      }
+    }
+  },
+  "needsYou_note_held": "Logs the bank's payment on {debt}. No new money is recorded.",
+  "@needsYou_note_held": {
+    "description": "Web en.json \"needsYou.note.held\".",
+    "placeholders": {
+      "debt": {
+        "type": "String"
+      }
+    }
+  },
+  "needsYou_note_keptChoose": "You'll choose the account it came from.",
+  "@needsYou_note_keptChoose": {
+    "description": "Web en.json \"needsYou.note.keptChoose\"."
+  },
+  "needsYou_note_keptDebt": "'It's paid' opens Mark paid, so you can say whether it pays down {debt}.",
+  "@needsYou_note_keptDebt": {
+    "description": "Web en.json \"needsYou.note.keptDebt\".",
+    "placeholders": {
+      "debt": {
+        "type": "String"
+      }
+    }
+  },
+  "needsYou_note_keptPaid": "'It's paid' takes {amount} from {account}.",
+  "@needsYou_note_keptPaid": {
+    "description": "Web en.json \"needsYou.note.keptPaid\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "needsYou_note_notThisBill": "'Not this bill' leaves the charge as it is.",
+  "@needsYou_note_notThisBill": {
+    "description": "Web en.json \"needsYou.note.notThisBill\"."
+  },
+  "needsYou_note_outside": "Card charges stay unpaid.",
+  "@needsYou_note_outside": {
+    "description": "Web en.json \"needsYou.note.outside\"."
+  },
+  "needsYou_note_pair": "Pairing makes it one transfer. No money is added.",
+  "@needsYou_note_pair": {
+    "description": "Web en.json \"needsYou.note.pair\"."
+  },
+  "needsYou_note_sameOne": "'Same one' keeps your row and adds the bank's details. Nothing is counted twice.",
+  "@needsYou_note_sameOne": {
+    "description": "Web en.json \"needsYou.note.sameOne\"."
+  },
+  "needsYou_note_suggestion": "Adding it plans {amount} {cadence}. No money moves.",
+  "@needsYou_note_suggestion": {
+    "description": "Web en.json \"needsYou.note.suggestion\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "cadence": {
+        "type": "String"
+      }
+    }
+  },
+  "needsYou_readOnly": "An owner or member answers these.",
+  "@needsYou_readOnly": {
+    "description": "Web en.json \"needsYou.readOnly\"."
+  },
+  "needsYou_suggest_add": "Add as a bill",
+  "@needsYou_suggest_add": {
+    "description": "Web en.json \"needsYou.suggest.add\"."
+  },
+  "needsYou_suggest_detail": "{amount} · next about {date} · seen {count} times",
+  "@needsYou_suggest_detail": {
+    "description": "Web en.json \"needsYou.suggest.detail\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "needsYou_suggest_dismissed": "{payee} won't be suggested again.",
+  "@needsYou_suggest_dismissed": {
+    "description": "Web en.json \"needsYou.suggest.dismissed\".",
+    "placeholders": {
+      "payee": {
+        "type": "String"
+      }
+    }
+  },
+  "needsYou_suggest_have": "It's a bill I have",
+  "@needsYou_suggest_have": {
+    "description": "Web en.json \"needsYou.suggest.have\"."
+  },
+  "needsYou_suggest_link": "Link it",
+  "@needsYou_suggest_link": {
+    "description": "Web en.json \"needsYou.suggest.link\"."
+  },
+  "needsYou_suggest_linked": "Linked to {bill}.",
+  "@needsYou_suggest_linked": {
+    "description": "Web en.json \"needsYou.suggest.linked\".",
+    "placeholders": {
+      "bill": {
+        "type": "String"
+      }
+    }
+  },
+  "needsYou_suggest_notBill": "Not a bill",
+  "@needsYou_suggest_notBill": {
+    "description": "Web en.json \"needsYou.suggest.notBill\"."
+  },
+  "needsYou_suggest_title": "{payee} looks like a {cadence} bill",
+  "@needsYou_suggest_title": {
+    "description": "Web en.json \"needsYou.suggest.title\".",
+    "placeholders": {
+      "payee": {
+        "type": "String"
+      },
+      "cadence": {
+        "type": "String"
+      }
+    }
+  },
+  "needsYou_suggest_which": "Which bill is it?",
+  "@needsYou_suggest_which": {
+    "description": "Web en.json \"needsYou.suggest.which\"."
+  },
+  "needsYou_title": "Needs you",
+  "@needsYou_title": {
+    "description": "Web en.json \"needsYou.title\"."
+  },
+  "needsYou_uncategorised_sort": "Sort them",
+  "@needsYou_uncategorised_sort": {
+    "description": "Web en.json \"needsYou.uncategorised.sort\"."
+  },
+  "needsYou_uncategorised_title": "{count} charges need a category",
+  "@needsYou_uncategorised_title": {
+    "description": "Web en.json \"needsYou.uncategorised.title\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "needsYou_uncategorised_titleOne": "1 charge needs a category",
+  "@needsYou_uncategorised_titleOne": {
+    "description": "Web en.json \"needsYou.uncategorised.titleOne\"."
+  },
+  "needsYou_undo": "Undo",
+  "@needsYou_undo": {
+    "description": "Web en.json \"needsYou.undo\"."
+  },
+  "needsYou_undoChanged": "That payment changed since, so it was left as it is.",
+  "@needsYou_undoChanged": {
+    "description": "Web en.json \"needsYou.undoChanged\"."
+  },
+  "needsYou_undone": "Undone.",
+  "@needsYou_undone": {
+    "description": "Web en.json \"needsYou.undone\"."
   },
   "netWorth_accounts": "Accounts",
   "@netWorth_accounts": {

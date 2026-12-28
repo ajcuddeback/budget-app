@@ -36,6 +36,7 @@ export interface PairAnswered {
             ) | t
           "
           [detail]="rowLine(question.row)"
+          [note]="'needsYou.note.pair' | t"
           [actions]="chooseActions"
           [canAnswer]="canAnswer()"
           [busy]="busyId() !== null"
@@ -68,6 +69,7 @@ export interface PairAnswered {
           app-inbox-item
           [title]="'bank.pairs.ask.title' | t"
           [detail]="rowLine(ask.row)"
+          [note]="'needsYou.note.outside' | t"
           [actions]="askActions"
           [canAnswer]="canAnswer()"
           [busy]="busyId() !== null"

@@ -4,7 +4,7 @@
   delegated its shape ("I'll leave it to you for the initial version and we can iterate"); this doc
   is the choice.
 - **Owner:** Repository owner
-- **Last updated:** 2026-12-19 (Spending by category card, #142)
+- **Last updated:** 2026-12-27 (Redesign (A) built, phase 2)
 - **Related:** ADR-0040 (one "what you can spend" figure), ADR-0044, ADR-0022 (no cross-currency
   sums), `bills-and-income.md`, `envelopes.md`, `accounts.md`, `goals.md`, `debt-plan.md`,
   `weekly-check-in.md`, `money-flow.md`, `mobile-app.md`
@@ -210,8 +210,9 @@ summed across cards or currencies, and cards load and fail on their own.
 ### Layout
 
 - **Desktop (from 64 rem):** the sidebar (phase 1), then a column of at most `--content-max`.
-  Full width, in this order: the **hero**, the **check-in line**, the **matched line**, and, when
-  What's left is below zero, the existing **Over by** and **Tips** cards. Then two columns, about
+  Full width, in this order: the **hero**, the **check-in line**, the **matched line**, the
+  existing **Over by** card when What's left is below zero, and the existing **Tips** card whenever
+  there is a tip (redesign-a.md, decision 10: the card-spending tip warns before the month goes over). Then two columns, about
   3 : 2. Left: **Needs you**, **Coming up**, **Envelopes**, **Spending by category**. Right:
   **Goals and debt**, **Accounts**.
 - **Tablet (48–64 rem):** the same, under the app bar, with the bottom bar.
@@ -285,7 +286,7 @@ where the endpoint has one. After an answer that moves money, the hero and Comin
 **Footer: "Everything else is handled."** (recommendation 3). Under the cards, or alone when there
 are none: a check icon and *"Everything else is handled."*, then *"Banks checked 6:00 AM"* from the
 newest `lastSyncAt` of `GET /api/bank-connections`, and *"Next check around 12:00 PM"* once the
-server sends `nextSyncAt` (API gap). Left out entirely where bank connections are not in use.
+server sends `nextCheckAt` (#174). Left out entirely where bank connections are not in use.
 
 `VIEWER`: the cards, figures and footer, no answer buttons; *Sort them* stays (it only opens a page).
 
@@ -377,3 +378,34 @@ answer calls its endpoint with the page's body (one test per kind, shared with *
 their reads. Goldens: Home light and dark at 390 and desktop; first run. `tools/ui/specs/app/home.spec.ts`
 gains the hero, an answer with Undo, first run and a `VIEWER`. User guide: *see-how-your-month-is-going*
 and *see-whats-left-this-month* are recaptured.
+
+### As built (phase 2)
+
+- **What moved where.** The *What's left* card is now the hero; its arithmetic sits behind the
+  hero's help toggle (`home.hero.help`). The *Net worth* card and its sparkline became the last line
+  of **Accounts**, shown once the household records an asset; the chart stays on `/net-worth`. The
+  *Goals* and *Debt* cards became one **Goals and debt** card. Home's bank lines became the
+  **matched line** (Review opens `/needs-you`). The envelopes card's *Add to this month* is gone:
+  that is the Budget page's job, and first run's step 3 links to `/budget?add=this-month`.
+- **Needs you on Home** is the same component and store as the page (`features/needs-you/`), cut to
+  three with `limit`, so an answer on Home calls the same endpoint with the same body. After any
+  answer lands, the hero and Coming up read again.
+- **First run** is *every account archived, or none*. The setup line (*"2 of 3 set up"*) shows until
+  the three reads say done.
+- **Next bank check** is the soonest connection's `nextCheckAt` (#174, already sent). With none
+  scheduled, or from an older server, the footer shows only the last check.
+- **Tips** show on both clients whenever the advice read has one, whatever the hero says; Over by
+  only when What's left is below zero. Home offers Pay and no Dismiss, as before.
+- **The badges** (sidebar, app bar, More) read `GET /api/needs-you/summary` and add the bills kept
+  by hand this device shows; a server without the summary gets the reads added up, as in phase 1.
+  *Needs you*'s own heading and Home's card count the cards they list.
+- **Phone, as built.** `lib/features/home/`. Same cards and order: hero (`HeroCard`), set-up line,
+  check-in line, matched line, *Needs you* cut to three with *See all* (`/more/needs-you`), Coming up
+  (bills and paychecks, overdue first, five at most; a failed paycheck read leaves the bills),
+  Envelopes (four small jars, two by two), Spending by category, Goals and debt, Accounts (with its
+  bank or by-hand chip, and net worth once there is an asset). Home's sparkline is gone, as on the
+  web. First run replaces the cards with the welcome and three steps; a `VIEWER` gets the
+  being-set-up line and no buttons. Any write re-reads every live read, so balances, envelopes and
+  spending follow *It's paid* and Undo. The app bar's inbox icon is the shell's: it reads
+  `needsYouCountProvider`.
+

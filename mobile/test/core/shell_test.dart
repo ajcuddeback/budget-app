@@ -75,10 +75,15 @@ void main() {
     WidgetTester tester, {
     String who = 'owner',
     bool asked = false,
+    bool kept = false,
   }) {
     final shape = MatchShape(inbox(asked: asked, marked: false));
     final server =
         FixtureServer.load('check-in', state: who == 'viewer' ? 'viewer-draft' : 'not-started')
+          // Three of this household's bills are paid by hand and due, which Needs you asks about
+          // (kind 5). Unless a test is about them, they are switched off so a count is the bank's
+          // and the bills' questions alone.
+          ..transform = kept ? null : _withoutBillsKeptByHand
           // The check-in recordings hold no envelope months: This month opens on the current one.
           ..intercept = (method, uri, body) =>
               shape.call(method, uri, body) ??
@@ -173,6 +178,13 @@ void main() {
     expect(selected(tester), 4);
   });
 
+  testWidgets('the inbox counts the bills kept by hand that are due, too', (tester) async {
+    await signIn(tester, asked: true, kept: true);
+
+    // One bill question, and three bills paid by hand due within the week.
+    expect(find.byTooltip('Needs you, 4'), findsOneWidget);
+  });
+
   testWidgets('no badge when nothing needs you', (tester) async {
     await signIn(tester);
 
@@ -240,4 +252,16 @@ void main() {
     expect(find.widgetWithText(AppBar, 'Check-in'), findsOneWidget);
     expect(selected(tester), 4);
   });
+}
+
+/// The check-in household's bills with none active: no bill kept by hand is due.
+Object? _withoutBillsKeptByHand(String path, Object? body) {
+  if (path != '/api/bills' || body is! Map<String, Object?>) return body;
+  return {
+    ...body,
+    'content': [
+      for (final bill in (body['content']! as List<Object?>).cast<Map<String, Object?>>())
+        {...bill, 'active': false},
+    ],
+  };
 }
