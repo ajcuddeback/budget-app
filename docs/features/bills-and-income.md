@@ -532,13 +532,18 @@ that, all linking and none writing a second transaction or moving a balance (ADR
   and a payment that really went to the loan always pays it down.** Before 0.8.2 an absent
   `recordDebtPayment` meant never, and both clients' Transactions link started the debt box
   unticked, so the Tesla loan's bank row marked its bill and never reached the loan.
-  `PlanLinkDebts.alreadyPaidNear` is now the single test, for every hand link (this attach, the
-  form's `planLink`, Needs you's *Mark paid*, *Move it*) and for *Record it*, whatever the distance
-  from the row to the date: a payment on the loan already answers this real payment when it
-  claims the chosen date, or the date the **row's own date** claims (`BillClaims`), or falls inside
-  the row's window (a due date from ten days before the row to five after): a payment typed on
-  the loan, or a tick with the debt box on. The one exception: a payment that answers a date by
-  linking a **different** bank row is that row's, so a weekly bill's two rows each pay.
+  `PlanLinkDebts.alreadyAnswered` is now the single test, for every hand link (this attach, the
+  form's `planLink`, Needs you's *Mark paid*, the occurrence `PUT`'s link, a check-in's attach) and
+  for the extra offer, whatever the distance from the row to the date. It goes by **claims, never nearness** (round 3 on 6645e877): every payment on the loan
+  answers one bill date (the occurrence it names, or the date it claims), and a row stands for one
+  real payment. A payment answers this row only when it answers **the chosen date**, or **the date
+  the row's own date claims** (`BillClaims.claimedDueForRow`: the bill's nearest date in the
+  matcher's window, never one whose occurrence holds a different row). So the last installment,
+  paid by its own row, is never mistaken for this one, and a weekly or fortnightly bill's rows
+  each pay. **Ambiguity asks** (`weakEvidence`): a payment typed on the loan that only may claim
+  the chosen date, or one typed within three days of the row for its amount that claims no date,
+  holds the pay-down back on a link that would pay by itself, and Needs you asks whether it was
+  that payment.
   - **Absent:** logged when the debt pays down by itself (`paidAutomatically`: an installment debt
     kept by hand, in the plan) and nothing already answers; never on a date already paid with no
     transaction (a fill is the Bills sheet's path, where an older phone's unticked box sent
@@ -557,9 +562,15 @@ that, all linking and none writing a second transaction or moving a balance (ADR
   **Absent stays never, on purpose, on the occurrence `PUT`** with a `transactionId` and with a
   `bankMatchToken` (the security review of e4fd48dc, M2): that is the Bills sheet, which a phone a
   release behind (0.8.1, 0.8.2) starts ticked and sends nothing for when the person unticks it. A
-  person's no on an older phone never moves money; where the loan really did not move, the date
-  offers *Record it on {debt}*. The `PUT` takes no `secondDebtPayment`: a tick there that the rule
-  finds already answered links and logs nothing.
+  person's no on an older phone never moves money; where the loan really did not move, the person
+  logs the payment on the loan. The `PUT` takes `secondDebtPayment` as the attach does, and its
+  answer carries `debtPaymentRecorded` (a payment on the loan answers this date now, this write's
+  or one before) and `debtPaymentSkipped` (`ALREADY_LOGGED`), absent on a read. Every screen that
+  reports a debt payment (the Bills sheet's *Use a transaction*, *Mark paid* and its *Already
+  recorded?* offer, the Transactions card, the entry form) says what the server did, never the box
+  as it was sent; an older server that says nothing is read as nothing recorded. The sheet's rows
+  carry their own `existingPayment` by the same rule, so the box starts unticked beside the
+  suggested row the loan already has, and a row's own note is shown under it.
   `debtPaymentRecorded` in the answer says whether a payment was written. Detaching takes that payment
   back (the debt locked first, re-settled as deleting a payment does), so the debt balance returns to
   what it was and the attach can be redone. Auto-attach never records
@@ -596,52 +607,16 @@ that, all linking and none writing a second transaction or moving a balance (ADR
   *recorded* ("Paid from", "Record the deposit") is that item's own, so detaching it is `409
   transaction-recorded-by-bill` / `transaction-recorded-by-income`: un-pay or undo the item instead.
 
-### A payment on the wrong date, or one that never reached its loan (0.8.2)
+### What 0.8.2 already linked is left as it is
 
-What an existing install sees after upgrading, and what anyone sees after a slip, with nothing
-rewritten behind their back: the Bills list says what it noticed on the date and offers one tap.
+There is no migration and no automatic repair: a bank row 0.8.2 linked to a far date, with the
+loan not paid, stays exactly as it is after the upgrade (`BankRowPaysItsLoanIT`), and the owner
+corrects their own data by hand (unlink and link again, or log the payment on the loan). Only new
+links follow the rules above.
 
-- **`belongsOn`** on a paid occurrence: its bank row (linked, not recorded by the bill) is dated
-  outside the matcher's window around the due date (ten days before to five after,
-  `StatementMatch.inWindow`), and the same bill has an open date inside it, nearest the row (the
-  earlier of two as near). The row says *"Paid Dec 25, 2026, which looks like the Dec 24, 2026
-  payment."* with **Move it to Dec 24, 2026**: `POST /api/bills/{id}/occurrences/{dueDate}/move`
-  `{to, recordDebtPayment?}` detaches the row from this date (back to due, and whatever it logged on
-  the debt with it) and attaches it to `to` under every rule of the hand attach, in one save
-  (`PlanLinkService.movePayment`). The loan follows by the attach's rule (absent: when certain),
-  so it is paid down once, and never when a payment typed on the debt's page claims the date.
-  The amount and date stay the row's. A payment the bill recorded itself ("Paid from") is `409
-  transaction-recorded-by-bill`; the same date is `400`; `to` settled is `409 conflict`; a date
-  before the start is `404`.
-- **`debtNotPaidDown`** on a paid occurrence: paid by a row, on a bill that pays its loan down by
-  itself (`PlanLinkDebts.paidByItsBill`), paid after the debt's balance was last set (a payment
-  before that is already in the balance), with no debt payment answering the date and nothing
-  answering the real payment by the one rule (`alreadyPaidNear`), **whatever the distance from the
-  row to the date**. The row says *"Tesla Loan wasn't paid down for this payment."* with **Record
-  it on Tesla Loan**: `POST .../{dueDate}/debt-payment` logs the payment the attach would have (the
-  row's amount, dated on the row, linked to the date and naming the row, no transaction), the rule
-  read again under the row's and the debt's locks. `409 conflict` only while *Move it* is offered
-  for the date (the move carries the loan) or when something already answers the real payment, and
-  once it is recorded. Only one offer at a time.
-- **Move it, exactly.** The row is locked, then every debt the bill can touch, then a carried
-  payment's planned extra, then the bill (rows, debts, planned extras, bills; review L1). A payment the row had logged on the first date **moves with it**,
-  planned-extra count and all (review L3); with none, the loan is paid down by the attach's rule.
-  `recordDebtPayment: true` is `400` (L2); `false` moves the row and leaves the loan. Undo is the
-  row's unlink (the date back to due, the payment with it).
-- **The owner's live state** (7 January paid by the $886.79 row, 24 December with no row, no
-  payment on the loan) reads: 7 January *"Paid Dec 25, 2026, which looks like the Dec 24, 2026
-  payment."* with **Move it**; one tap leaves 24 December paid at $886.79 by the AutoPayPlus row,
-  the loan paid down $886.79 once, and 7 January an ordinary open date. After the owner's own SQL
-  fix and a payment typed on the loan's page, nothing is offered and nothing is recorded twice
-  (`BankRowPaysItsLoanIT`).
 - **Not built:** one charge covering several dates. The owner's $886.79 was one first payment, so
   the default is always one payment on one date at the amount paid; a "This covered more than one
   payment" correction is a follow-up, and debt payments have no fee part to split off.
-- **Viewer:** sees the sentences and no buttons; both routes are `403`. Any member may read.
-- **As built.** Server: `MisplacedPayments` (`belongsOn`, `loanNotPaidDown`), `PlanLinkService
-  .movePayment`/`.recordMissingDebtPayment`, `BillResponses.DateHint`. Web: `bills.page`
-  (`movePayment`, `recordDebtPayment`). Phone: `bills_screen.dart` `_OccurrenceRow` (`onMove`,
-  `onRecordDebt`), `BillsWriter.movePayment`/`.recordDebtPayment`.
 
 ### Mark paid records the debt payment too (#127)
 

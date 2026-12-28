@@ -118,16 +118,42 @@ noticed. The phone listed every open date of the bill in its three months as equ
 **Decided.**
 
 10. **One rule: one real payment pays the loan down at most once, and a payment that really went
-    to the loan always pays it down.** `PlanLinkDebts.alreadyPaidNear` is the single test, for
-    every hand link (the plan-link `POST`, a transaction's `planLink`, Needs you's *Mark paid*,
-    *Move it*) and for *Record it on {debt}*, whatever the distance from the row to the date it is
-    linked to. A payment on the loan answers this real payment when it claims the chosen date, or
-    claims the date the row's own date claims, or falls inside the row's window (a payment typed on
-    the loan, a tick with the debt box on). The one exception: a payment that answers a date by
-    linking a **different** bank row is that row's, so a weekly bill's two rows each pay.
+    to the loan always pays it down.** It is decided by **claims, never by nearness** (round 3 on
+    6645e877, which found "near" matched the *previous* installment of any bill due more often
+    than about every fifteen days, and N1 back through Needs you). Every payment on the loan answers
+    exactly one bill date: the occurrence it names, or the date it claims (`BillClaims.claimedDue`).
+    A bank row stands for exactly one real payment. So `PlanLinkDebts.alreadyAnswered` finds a
+    payment for a row only when it answers:
+    1. **the chosen date** (it names that date's occurrence, or it is typed on the loan and claims
+       it); or
+    2. **the date the row's own date claims** (`BillClaims.claimedDueForRow`: the bill's date
+       nearest the row in the matcher's window, never one whose occurrence holds a **different**
+       row, whatever its payments name). The Tesla loan's $886.79 typed on 25 December claims the
+       24th, as the bank's row of the 25th does, so that row linked to 7 January finds it. The
+       last installment, paid by its own row (a bank row, a fill, or the row a *Paid from* tick or a
+       typed payment recorded), is never this row's.
+
+    Nothing else counts, however near: a payment near the row that answers neither date is another
+    installment's, and the loan is paid. **Ambiguity is never silent**
+    (`PlanLinkDebts.weakEvidence`): a payment typed on the loan that only *may* claim the chosen
+    date (the possible tier), or one typed within three days of the row for its very amount that
+    claims no date, holds the pay-down back on a link that would pay by itself, and Needs you asks
+    (decision 9) *"Was your {amount} payment on {date} the {due} payment for {bill}?"*, or the
+    held-date backstop. The default leans to paying; the question catches the rare double. With
+    the box ticked the person has answered already, beside the "already logged" note.
+
+    The rule is the one test for every hand link (the plan-link `POST`, a transaction's
+    `planLink`, Needs you's *Mark paid*, the occurrence `PUT`'s link), for a check-in's attach (`CheckInCompletion`, through `PlanLinkService.
+    loanAlreadyAnswers`) and for the extra offer (`BillMatchInbox.countExtra` offers plain *Mark
+    paid* when the loan already has the payment, so its question never comes back as a `409`). The
+    other doors are safe by construction: `AutomaticBillPayment` links a row only to the open date
+    its own window picks (the row's claim) and holds the pay-down for any hand payment that claims
+    or may claim it; `PossibleClaimQuestions` logs only on the person's own *No* or *Yes, record
+    it*; a tick (*Mark paid* with the box, the check-in's) is the person's own account of a payment
+    and records its own row.
     - `recordDebtPayment` absent: logged when the debt pays down by itself
-      (`paidAutomatically`) and nothing already answers; never on a fill.
-    - `true`: logged, unless something already answers; then the bill is linked, nothing more is
+      (`paidAutomatically`), nothing answers and the evidence is not weak; never on a fill.
+    - `true`: logged, unless something answers; then the bill is linked, nothing more is
       logged, and the answer says `debtPaymentSkipped: ALREADY_LOGGED` (never a `409`: an older
       client would read that as a failed link). Only `true` with `secondDebtPayment: true` (the
       box ticked past the "already logged" note, as decision 7's `confirmSecondPayment`) logs a
@@ -135,26 +161,34 @@ noticed. The phone listed every open date of the bill in its three months as equ
     - `false`: the person's no.
     - **The occurrence `PUT`** (with a `transactionId` or a `bankMatchToken`) keeps absent =
       never on purpose: it is the Bills sheet, which phones a release behind start ticked and send
-      nothing for when the person unticks it (the security review of e4fd48dc, M2).
-    - Candidates compute `existingPayment` by the same test for the row, so a client starts the
-      box unticked with "already logged" beside it.
+      nothing for when the person unticks it (the security review of e4fd48dc, M2). It takes
+      `secondDebtPayment` as the attach does, and answers `debtPaymentRecorded` (a payment on the
+      loan answers the date now) and `debtPaymentSkipped`: every screen says what the server did on
+      the loan, never the box as it was sent, and an older server's silence claims nothing.
+    - Candidates compute `existingPayment` by the same rule for the row, weak evidence included,
+      so a client starts the box unticked with "already logged" beside it; the Bills sheet's rows
+      carry their own.
 
-    The window guard of 75c911d6 is gone: it stopped a week-early payment from ever paying the loan
-    (the re-review's N1). CLAUDE.md rule 11 says a field's absence keeps the old behaviour; on the
-    Transactions link the old behaviour broke rule 13 for the very phones a release behind.
+    CLAUDE.md rule 11 says a field's absence keeps the old behaviour; on the Transactions link the
+    old behaviour broke rule 13 for the very phones a release behind.
 11. **A link offers each bill on its nearest open date first**, the earlier of two as near, others
     behind *Another date*, and never a date before the start or a settled one.
 12. **The doors are fixed and tested.** Only `BillService` sets a bill date paid, and only
     `PlanLinkService`, `AutomaticBillPayment`, `PossibleClaimQuestions` and `CheckInCompletion` log a
-    bill date's debt payment (`BillPaysItsLoanArchitectureTest`). After every row of the matrix, no
-    bill date paid by a row on a self-paying loan is left with nothing on it (unless the row says the
-    person declined), and none is paid down twice (`loansFollowTheirBills`).
-13. **What is already wrong is offered, never rewritten.** The Bills list marks a paid date whose
-    row belongs on a nearer open date (`belongsOn`, *Move it*, which carries the loan payment the
-    row made) and one paid by a row whose loan has no payment for it and nothing that answers the
-    real payment by decision 10's rule (`debtNotPaidDown`, *Record it on {debt}*), whatever the
-    distance. *Record it* is refused only while *Move it* is offered, or when something already
-    answers, so nothing is paid twice.
+    bill date's debt payment (`BillPaysItsLoanArchitectureTest`). Every row of the matrix states,
+    worked out by hand, how many payments it adds to the mortgage and what they total, and the
+    balance must follow (an oracle that never asks the rule); and no bill date or bank row is paid
+    down twice (`loansFollowTheirBills`).
+13. **What 0.8.2 already got wrong is left as it is.** There is no migration, no automatic
+    rewrite and no one-off repair screen: code whose only job is to mend data an earlier release
+    got wrong would stay in the app for good (the owner's decision). A bank row 0.8.2 linked to a
+    far date with the loan unpaid stays so after the upgrade (`BankRowPaysItsLoanIT`), and the
+    household corrects it by hand: unlink and link again, which now follows decision 10, or log
+    the payment on the loan. Known and accepted: a *Mark paid* tick that recorded its own
+    transaction is that row's real payment, so a bank row near it, linked to the next date, pays
+    the loan again. If the two are one payment the ledger shows both, a real duplicate that pairing
+    and delete already handle, and deleting the tick's row takes its loan payment with it
+    (ADR-0045).
 
 **Considered and not taken.** One service method every PAID write goes through, recording the debt
 payment itself: the writers differ in what they hold (a check-in's draft, a card payment's

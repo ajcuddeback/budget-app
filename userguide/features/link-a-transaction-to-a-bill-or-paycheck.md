@@ -148,19 +148,15 @@ the **No deposit** tag goes.
 
 ## If a payment went on the wrong date
 
-If a payment is linked to a date it isn't near, while an earlier or later date of the same bill
-is still open, **Bills & Income** says so on the paid date. For example: **Paid Dec 25, 2026,
-which looks like the Dec 24, 2026 payment.**
+Unlink it, then link it again to the right date:
 
-1. Go to **Bills & Income**.
-2. Select **Move it to** the date shown.
+1. On **Transactions**, select **See bill link** on the row, then **Unlink**. The date it was on
+   is open again.
+2. Select **Link to a bill** on the row and choose the right date, as in
+   [Link a transaction you recorded earlier](#link-a-transaction-you-recorded-earlier).
 
-You'll see **Moved. The payment is on the date it pays.** The other date is open again, and a loan
-behind the bill is paid down once.
-
-If a loan behind a bill wasn't paid down for a payment, the date says so, such as **Tesla Loan
-wasn't paid down for this payment.** Select **Record it on** the loan. You'll see **Recorded on the
-debt.** If you already logged that payment on the debt, Budget Owl sees it and doesn't offer this.
+With **Also record this against** ticked, a loan behind the bill is paid down once. If you
+already logged that payment on the loan, the box starts unticked and nothing is recorded twice.
 
 ## See what a transaction counts as, and unlink it
 
