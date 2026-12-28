@@ -181,7 +181,9 @@ class _DebtPlanScreenState extends ConsumerState<DebtPlanScreen> {
   /// *Pay extra on {name}* from the plan: the debt page's own form, opened here rather than a screen
   /// away (#68). For a card the plan reads from its account it is *Pay a card* for that card, its
   /// planned extra counted (#172). The server refuses a `VIEWER`; the row offers it nothing.
-  Future<void> _payExtra(Debt debt) async {
+  /// [extraId] is the planned extra a row's *I've paid it* names (#186): the payment counts toward
+  /// that row, not the month's first.
+  Future<void> _payExtra(Debt debt, [String? extraId]) async {
     if (_offline()) return;
     final accounts = ref.read(accountsProvider).data ?? const <Account>[];
     setState(() {
@@ -190,8 +192,11 @@ class _DebtPlanScreenState extends ConsumerState<DebtPlanScreen> {
     });
     final card = debt.balanceFromAccount ? debt.accountId : null;
     final said = card != null
-        ? await showPayACardSheet(context, cardId: card, countExtra: true)
-        : await openSheet(context, LogPaymentSheet(debt: debt, accounts: accounts, payExtra: true));
+        ? await showPayACardSheet(context, cardId: card, countExtra: true, pickedExtraId: extraId)
+        : await openSheet(
+            context,
+            LogPaymentSheet(debt: debt, accounts: accounts, payExtra: true, pickedExtraId: extraId),
+          );
     if (said != null && mounted) setState(() => _notice = said);
   }
 
@@ -418,7 +423,7 @@ class _PlanBody extends StatelessWidget {
   final VoidCallback onAdd;
   final VoidCallback onPayCards;
   final void Function(Debt debt) onEdit;
-  final void Function(Debt debt) onPayExtra;
+  final void Function(Debt debt, [String? extraId]) onPayExtra;
   final VoidCallback onPlanOne;
   final void Function(PlannedExtra row) onEditExtra;
   final void Function(PlannedExtra row) onDeleteExtra;
@@ -728,7 +733,7 @@ class _ExtrasCard extends StatelessWidget {
   final VoidCallback onEditAmount;
   final VoidCallback onCancelAmount;
   final VoidCallback onSaveAmount;
-  final void Function(Debt debt) onPayExtra;
+  final void Function(Debt debt, [String? extraId]) onPayExtra;
   final VoidCallback onPlanOne;
   final void Function(PlannedExtra row) onEditExtra;
   final void Function(PlannedExtra row) onDeleteExtra;
@@ -849,7 +854,7 @@ class _ExtrasCard extends StatelessWidget {
                     button: true,
                     excludeSemantics: true,
                     child: FilledButton(
-                      onPressed: () => onPayExtra(payTo),
+                      onPressed: () => onPayExtra(payTo, extra.id),
                       child: Text(l.debt_extras_paidIt),
                     ),
                   ),

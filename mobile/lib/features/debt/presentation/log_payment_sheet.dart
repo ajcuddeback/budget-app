@@ -43,6 +43,7 @@ class LogPaymentSheet extends ConsumerStatefulWidget {
     required this.debt,
     required this.accounts,
     this.payExtra = false,
+    this.pickedExtraId,
     super.key,
   });
 
@@ -51,6 +52,9 @@ class LogPaymentSheet extends ConsumerStatefulWidget {
 
   /// *Pay extra on {name}*: the same payment, framed as money on top of the plan.
   final bool payExtra;
+
+  /// The planned extra whose *I've paid it* opened this (#186); the month's first when null.
+  final String? pickedExtraId;
 
   @override
   ConsumerState<LogPaymentSheet> createState() => _LogPaymentSheetState();
@@ -143,11 +147,8 @@ class _LogPaymentSheetState extends ConsumerState<LogPaymentSheet> {
 
   String _currentMonth() => CalendarDate.of(ref.read(clockProvider)()).iso.substring(0, 7);
 
-  /// The unpaid planned extra in the payment's month, or null.
-  PlannedExtra? get _extra {
-    final rows = openExtrasFor(_open, widget.debt.id, _month);
-    return rows.isEmpty ? null : rows.first;
-  }
+  /// The unpaid planned extra in the payment's month, or null: the picked one while it is open.
+  PlannedExtra? get _extra => chosenExtra(_open, widget.debt.id, _month, widget.pickedExtraId);
 
   /// A planned extra appearing for the payment's month (the sheet opening, the rows arriving or the
   /// date moving): Pay extra links it by default and a plain payment offers the link without

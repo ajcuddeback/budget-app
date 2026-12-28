@@ -690,6 +690,45 @@ void main() {
       expect(p.writes.where((write) => !write.endsWith('/preview')), isEmpty);
       handle.dispose();
     });
+
+    testWidgets(
+      "I've paid it counts toward the row it was tapped on, not the month's first (#186)",
+      (tester) async {
+        final handle = tester.ensureSemantics();
+        final p = await Plans.open(
+          tester,
+          file: 'debt',
+          prepare: (s) {
+            // A second extra for Visa this month, on the plan and in the rows Pay extra reads.
+            final bonus = plannedExtraJson(id: 'pex-6', month: '2026-08', amount: '60.0000');
+            s.transform = (path, body) {
+              final plan = withUpcoming(path, body) as JsonMap?;
+              if (plan == null) return null;
+              return {
+                ...plan,
+                'plannedExtras': [...plan['plannedExtras']! as List<Object?>, bonus],
+              };
+            };
+            withExtras(s, rows: [...demoPlannedExtras(), bonus]);
+            answerPayments(s);
+          },
+          on: (p) async {
+            await p.tap('More');
+            await p.tap('Debt plan');
+          },
+        );
+
+        await tapLabelled(tester, r"I've paid it: $60.00 to Visa");
+        await settlePreview(tester);
+        expect(fieldText(tester, 'Amount paid'), '60');
+        await p.tap('Record it');
+
+        final sent = p.server.handBodies.last! as Map<String, Object?>;
+        expect(sent['plannedExtraId'], 'pex-6');
+        expect(sent['plannedExtraPart'], '60');
+        handle.dispose();
+      },
+    );
   });
 
   group('the schedule', () {
