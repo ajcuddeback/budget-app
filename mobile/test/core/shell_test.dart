@@ -210,7 +210,8 @@ void main() {
     await openTab(tester, 'More');
     expect(plus, findsNothing);
 
-    await openTab(tester, 'Home');
+    // Budget's + is the same one: Add spending, not a new envelope (#189).
+    await openTab(tester, 'Budget');
     await tester.tap(plus);
     await settle(tester);
     // The redesigned ledger's entry sheet (transactions.md, Redesign (A)).

@@ -385,6 +385,34 @@ calmest option that fits this plan.
     expanded or not). Phase 7 asked because the seven switches, each with its disclosure, push
     sign-ups and people far down the page (`admin-console.md`, *Redesign (A)*).
 
+## Integration decisions (2026-12-28)
+
+Settled while merging phases 2 to 7 and 0.8.2 into `claude/redesign-a` (#189), each the simpler
+and safer option, on both clients.
+
+1. **Budget's + is the shell's one + button.** It opens *Add spending* on Transactions, from Home,
+   Transactions and Budget alike; a new envelope is Budget's **New envelope**, never the +.
+2. **"Remember these shops next time" stays as it is, and says so.** It remembers the shops filed
+   in this check-in, not every shop the household has. The switch now carries *"Only the shops
+   filed in this check-in. Their next rows are filed the same way."* on both clients.
+3. **Pending charges on Banks are a count, not rows.** Each linked account's status line says
+   *"N charges pending at the bank"*; the rows themselves are on the account and the card page,
+   where they are read. Banks stays one line per account.
+4. **The *Add your home* card is not built.** A home is added with **Add something**, then **Follow
+   house prices**; one card that does both needs a server change no one has asked for.
+5. **Transactions filters by payee by its id** (`?payeeId=`, from the jump bar), not by search
+   text, on both clients, so two payees with like names are never mixed.
+   `GET /api/transactions/payee-choices` is the one additive read behind it.
+6. **Phase 3's open points stay as built** (`transactions.md`, *As built (phase 3)*): the synced
+   lock is the clients' alone; *Always file {payee} here* waits, and Edit keeps *Create a rule*;
+   Match's *Or a debt payment* waits, and *Match to a bill or debt* covers it; the phone opens Match
+   and Edit as their own sheets and has no `?source=` address; **Show more** pages; the title stays
+   *Transactions*.
+7. **"Leave it" on Budget is forgotten at sign-out**, with the device's other answers, on both
+   clients.
+8. **Build tools send no usage data.** Every script that runs `flutter` or `dart` turns analytics
+   off, as `angular.json` already does, and `tools/verify.sh` checks both.
+
 ## 0.8.2 additions the redesign must carry
 
 Built on `main` in parallel (`claude/release-0.8.2` for #184, and `claude/admin-logs`) and merged into

@@ -3358,8 +3358,10 @@ Both clients follow the layout above. What differs from the plan, and where the 
   rung stay in their own card under it (*Not in the ladder*).
 - **Planned extras** lists every row the plan returns. **I've paid it** shows only on a row for this
   month, not paid, not *Not needed*, with a debt to pay (`debtId`, else `target.debtId`); it opens
-  that debt's **Pay extra** (web: `/debt-plan/{id}?payExtra=1`; phone: the same Log payment sheet),
-  so the payment is recorded and linked exactly as before (#68, #170). **Change** (not for a past
+  that debt's **Pay extra** (web: `/debt-plan/{id}?payExtra={extraId}`; phone: the same Log payment
+  sheet), counting toward **that row** while it is still open, else the month's first (#186: with
+  two extras for one debt in one month, it used to take the first whichever was tapped). The
+  payment is recorded and linked exactly as before (#68, #170). **Change** (not for a past
   month) and **Delete** are the existing sheet and confirm. **Plan one** opens the planned-extra
   sheet for this month with *Let the plan decide* (`POST /api/debt-plan/planned-extras`, unchanged).
   The monthly row's **Change** is the existing `PUT /api/debt-plan` extra amount.

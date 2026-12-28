@@ -266,7 +266,8 @@ alongside so you decide with context. Writes: category, payee rule."*
   an *"Always file {payee} here"* checkbox per row). It is **off by default**, and shown only to a
   writer when a row has a payee. Turning it on or off re-sends each filed row's answer with
   `remember` set, one request per row as before, and a row filed while it is on is sent with
-  `remember: true`. The answers stay per row on the server. On completion, a remembered row writes
+  `remember: true`. Under the switch: *"Only the shops filed in this check-in. Their next rows are
+  filed the same way."* The answers stay per row on the server. On completion, a remembered row writes
   a **payee rule**: one per payee, `payee → category`, replacing any existing rule for that payee.
   The row says so before you finish (*"Replaces your rule filing it under Shopping"*).
 - **A payee rule only pre-answers.** In a later check-in, an uncategorised row whose payee has a

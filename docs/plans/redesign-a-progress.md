@@ -8,6 +8,8 @@ phase last. The plan says what each phase is; this file says what is true of the
 - `claude/redesign-a` — the 0.9.0 integration branch: phase 0 with 0.8.1 (`main` after PR #183)
   and the owner's decisions on the plan merged in, and the goldens the merge changed rebaselined.
 - `claude/redesign-a-p1` — phase 1, off `claude/redesign-a`.
+- `claude/redesign-a-p2` … `-p7` — phases 2 to 7, each off `claude/redesign-a`; merged back in
+  order at integration (below).
 - `claude/redesign-a-components` — the shared components (`app-place-tabs`, `app-icon`,
   `app-avatar` and the rest, with their Flutter twins), built by a separate session.
 
@@ -88,6 +90,16 @@ merged in. **Done, both clients** (`docs/features/dashboard.md` and `bank-connec
 | More's *"3 people"*, *"Checked 6:00 AM"*, the check-in's *"4 waiting"* | Each needs a read More does not make; not part of Home or *Needs you* | Phase 7 |
 | A browser mock that works the summary out from its own state | The mock answers 404 (an older server) unless a spec gives a body, so every other spec's badge still checks the reads; one spec checks the summary path | When the mock is next reworked |
 
+## Phase 3 — Transactions
+
+**Done, both clients**, on `claude/redesign-a-p3` (`transactions.md`, *Redesign (A)*, *As built
+(phase 3)*): the day-grouped timeline with day totals, one chip per row and collapsed transfer
+legs; the detail panel (web) and sheet (phone) that took over every old row button; the synced
+lock with **Change it anyway**; and *Add spending*. API gaps 4 to 6 (source, payee, day totals) are
+built, additive. The shared components (`app-avatar`, `app-status-chip`, `app-owl-note`, the sheet
+and their Flutter twins) came in with this phase. What phase 3 left open was settled at
+integration (`redesign-a.md`, *Integration decisions*, 5 and 6).
+
 ## Phase 4 — Budget
 
 **Done, both clients** (`docs/features/envelopes.md`, *Redesign (A)*, "As built"), on
@@ -116,7 +128,7 @@ merged in. **Done, both clients** (`docs/features/dashboard.md` and `bank-connec
 
 | What | Why | When |
 | --- | --- | --- |
-| The + opening *Add spending* with envelope chips | Phase 3 builds *Add spending*; the + opens *Record a transaction* on Transactions meanwhile, on both clients | Phase 3 |
+| The + opening *Add spending* with envelope chips | Phase 3 builds *Add spending* | Done at integration: Budget's + opens it, both clients |
 | Recapturing the four guides' screenshots | One recapture pass at the end of 0.9.0 | End of 0.9.0 |
 | A first-time reader trying the jars | The plan's mitigation for the metaphor: test with a non-spreadsheet person | Before 0.9.0 ships |
 
@@ -173,7 +185,16 @@ A kept-by-hand row has no bank slot, so none of it can crowd out the hand-kept p
 | Sparklines (gap 7) | The plan draws them only "if the gap lands"; a new server read of daily balances | Its own change, with Net worth's history (phase 6) |
 | *"$220.00 received so far"*, *"$1,693.10 paid"* (gap 11) | The bills doc keeps them as gaps "if the owner wants them"; the counts stand in | If the owner asks |
 | Recapturing the guides' screenshots | The one recapture pass at the end of 0.9.0 | End of 0.9.0 |
-| Merging 0.8.2 | Not this branch's call; the integration step does it | Integration |
+| Merging 0.8.2 | Not this branch's call; the integration step does it | Done at integration |
+
+## Phase 5b — Goals, Debt plan and What if…
+
+**Done, both clients**, on `claude/redesign-a-p5b` (`goals.md`, *As built (Redesign (A))*;
+`debt-plan.md`, *As built (web and phone, 0.9.0)*; `planner.md`): Goals as cards with the shared
+avatar, chip and owl; the Debt plan's hero, rungs and planned-extras card; What if… with its
+scenarios. No server change. Two bugs found in review were fixed at integration: *I've paid it*
+now counts toward the planned extra it was tapped on (#186), and What if… acts on the scenario it
+started with even after a quick switch.
 
 ## Phase 6 — the rest of the money screens
 
@@ -212,6 +233,47 @@ card's rows; at integration, move them into the status line there.
 | What | Why | When |
 | --- | --- | --- |
 | *Add your home* card on Things you own | The create call cannot start following the index in one step; a home is added with **Add something**, then **Follow house prices** | With a server change, if wanted |
-| Banks' *Last updated* for kept-by-hand accounts | No server sends `lastActivityOn` (gap 3) | When gap 3 lands |
-| The 0.8.2 status line and pending group on Banks | 0.8.2 is not on the redesign branch | Integration |
+| Banks' *Last updated* for kept-by-hand accounts | No server sends `lastActivityOn` (gap 3) | Done at integration, both clients |
+| The 0.8.2 status line and pending group on Banks | 0.8.2 is not on the redesign branch | Done at integration: the status line, with pending as a count (*Integration decisions*, 3) |
 | Recapturing the guides' screenshots | One pass at the end of 0.9.0, as for phase 1 | End of 0.9.0 |
+
+## Phase 7 — Settings, Household, Admin, Sign in, first-run setup
+
+**Done, both clients**, on `claude/redesign-a-p7` (`admin-console.md`, *Redesign (A)*;
+`authentication-and-households.md`, *As built*): warm Preferences (with password change and Match
+device), Household and the Join card, Admin, Devices reached from Preferences, Sign in and the
+three-step first-run setup. A role change asks first, and Admin's optional features start folded
+(*Owner decisions (2026-12-27)*). The words and captures of the Settings guides follow the new
+screens.
+
+## Integration (0.9.0)
+
+Phases 2, 3, 4, 5a, 5b, 6 and 7, then `main` at 0.8.2, merged into `claude/redesign-a` in that
+order, each with real merges, the cheap checks and a fix-up commit where they broke. No phase added
+a migration, so the Flyway set is `main`'s. The #189 checklist:
+
+- [x] **"Leave it" outlives sign-out** — cleared with the device's answers at sign-out on both
+  clients, and the phone's memory of it follows the signed-in member.
+- [x] **#186** — *I've paid it* counts toward the row it was tapped on (web and phone); What if…
+  reads the scenario's id once, before it waits.
+- [x] **The confirm dialog's tone** — a destructive question has a red button, any other the
+  primary one (a role change, for one).
+- [x] **Budget's + opens *Add spending*** — on both clients (*Integration decisions*, 1).
+- [x] **The *Needs you* badge** is the server's summary plus kind 5, on both clients, after the
+  merge with phase 1.
+- [x] **0.8.2's bank additions** — the status line (Accounts, the card page, Banks), pending rows,
+  the *New* marker and filter on the timeline, *Filed under*, the quiet-bank notice and the
+  double-count warning; **Admin → Logs** in phase 7's Admin and the jump bar.
+- [x] **Phase 6's four items** — *Last updated* on Banks, the status line on Banks, *Add your home*
+  not built (*Integration decisions*, 4), and the one recapture.
+- [x] **"Remember these shops"** — kept, and said under the switch (*Integration decisions*, 2).
+- [x] **The planned-extras flake** — the debt page waited for its reads one after another and could
+  draw before the planned extras came; it now reads them together.
+- [x] **#187** — no test fixes "today" when its class loads; `tools/verify.sh` checks it.
+- [x] **Phase 5a's two Lows** — an account's last activity ignores a post-dated row until its day,
+  and is read from its own household alone.
+- [x] **Phase 3's decisions** — *Integration decisions*, 5 and 6.
+
+Merging 0.8.2's phone message lookup made a switch of about 4,500 cases that crashed the Dart
+compiler in the golden runs; the generator now splits it by key prefix.
+
