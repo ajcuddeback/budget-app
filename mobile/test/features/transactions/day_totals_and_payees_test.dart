@@ -267,6 +267,15 @@ void main() {
       expect(found, isEmpty);
     });
 
+    test('only a category the picker offers, without losing a place', () {
+      final found = payeeCategories(
+        mine,
+        [row('1', category: 'deleted'), row('2', category: 'c2'), row('3', category: 'c3')],
+        pickable: {'c2', 'c3'},
+      );
+      expect(ids(found), ['c2', 'c3']);
+    });
+
     test('a row with no payee has no history', () {
       expect(payeeCategories(row('x', payee: null), [row('1', category: 'c1')]), isEmpty);
     });

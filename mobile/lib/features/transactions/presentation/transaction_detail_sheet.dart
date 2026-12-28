@@ -144,11 +144,14 @@ class _TransactionDetailSheetState extends ConsumerState<TransactionDetailSheet>
         .data
         ?.content;
     if (history == null) return const [];
-    final archived = {
-      for (final c in ref.watch(categoriesProvider).data ?? const <Category>[])
-        if (c.archived) c.id,
+    // Only a live category the picker offers, and none until the list has loaded.
+    final categories = ref.watch(categoriesProvider).data;
+    if (categories == null) return const [];
+    final pickable = {
+      for (final c in categories)
+        if (!c.archived) c.id,
     };
-    return payeeCategories(_row, history, archived: archived);
+    return payeeCategories(_row, history, pickable: pickable);
   }
 
   @override

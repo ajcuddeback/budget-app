@@ -13,11 +13,14 @@ const int payeeHistorySize = 20;
 /// Only **other** rows of **this** payee count — [history] is filtered here too, so a server that
 /// ignored `payeeId` cannot put another shop's categories on the sheet. The row's own current
 /// category is not offered (it is already the answer), and neither is a category in [archived]:
-/// filing new money under one is refused by the picker too.
+/// filing new money under one is refused by the picker too. When [pickable] is given, only a
+/// category in it is offered: the sheet passes the household's live categories, so a deleted one
+/// never shows under the name an old row gave it.
 List<Transaction> payeeCategories(
   Transaction row,
   List<Transaction> history, {
   Set<String> archived = const {},
+  Set<String>? pickable,
 }) {
   final payee = row.payeeId;
   if (payee == null) return const [];
@@ -28,6 +31,7 @@ List<Transaction> payeeCategories(
     if (other.id == row.id || other.payeeId != payee) continue;
     if (category == null || other.categoryName == null) continue;
     if (category == row.categoryId || archived.contains(category)) continue;
+    if (pickable != null && !pickable.contains(category)) continue;
     if (!seen.add(category)) continue;
     out.add(other);
     if (out.length == maxPayeeCategories) break;

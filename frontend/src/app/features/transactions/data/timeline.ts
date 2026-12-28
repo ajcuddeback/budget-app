@@ -299,6 +299,7 @@ export function payeeCategoryIds(
     const id = other.categoryId;
     if (
       other.id === row.id ||
+      other.payeeId !== row.payeeId ||
       id === null ||
       id === row.categoryId ||
       ids.includes(id) ||

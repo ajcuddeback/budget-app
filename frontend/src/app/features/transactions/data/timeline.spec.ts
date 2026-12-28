@@ -307,4 +307,9 @@ describe('payeeCategoryIds: what the payee was filed under before', () => {
     const history = [at('a', 'gone'), at('b', 'c2'), at('c', 'c3')];
     expect(payeeCategoryIds(history, MINE, known)).toEqual(['c2', 'c3']);
   });
+
+  it("ignores another payee's rows, as an older server that skips payeeId would send", () => {
+    const history = [{ ...at('a', 'c2'), payeeId: 'p2' }, at('b', 'c3')];
+    expect(payeeCategoryIds(history, MINE, known)).toEqual(['c3']);
+  });
 });
