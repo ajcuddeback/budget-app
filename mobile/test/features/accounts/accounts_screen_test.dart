@@ -629,7 +629,8 @@ void main() {
         top(tester, l.accounts_linked_heading),
         lessThan(top(tester, l.accounts_hand_heading)),
       );
-      expect(find.text(l.accounts_hand_chip), findsNWidgets(3));
+      // A hand chip is dated once the account has activity.
+      expect(find.textContaining(RegExp(r'^By hand($| · )')), findsNWidgets(3));
     });
 
     testWidgets('a bank with less says less', (tester) async {

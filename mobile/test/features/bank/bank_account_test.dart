@@ -157,9 +157,9 @@ void main() {
     tester,
   ) async {
     await accounts(tester, who: 'viewer');
-    // Each of the other three carries By hand, under Kept by hand.
+    // Each of the other three carries By hand (dated once it has activity), under Kept by hand.
     await revealIn(tester, find.text('Kept by hand'));
-    expect(find.text('By hand'), findsNWidgets(3));
+    expect(find.textContaining(RegExp(r'^By hand($| · )')), findsNWidgets(3));
     // Everyday Checking is linked and says when it was checked instead.
     await revealIn(tester, find.text(isolated('10:00\u202FAM')));
   });
