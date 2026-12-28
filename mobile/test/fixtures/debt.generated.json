@@ -713,7 +713,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : null
       }, {
         "id" : "acc-0001",
         "name" : "Everyday Checking",
@@ -730,7 +731,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : "2026-07-25"
       } ],
       "page" : 0,
       "size" : 200,
@@ -10973,7 +10975,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : null
       }, {
         "id" : "acc-0001",
         "name" : "Everyday Checking",
@@ -10990,7 +10993,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : "2026-07-25"
       } ],
       "page" : 0,
       "size" : 200,
@@ -21015,7 +21019,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : null
       }, {
         "id" : "acc-0001",
         "name" : "Everyday Checking",
@@ -21032,7 +21037,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : "2026-07-25"
       } ],
       "page" : 0,
       "size" : 200,
@@ -31584,7 +31590,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : null
       }, {
         "id" : "acc-0001",
         "name" : "Everyday Checking",
@@ -31601,7 +31608,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : "2026-07-25"
       } ],
       "page" : 0,
       "size" : 200,
@@ -42039,7 +42047,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : null
       }, {
         "id" : "acc-0001",
         "name" : "Everyday Checking",
@@ -42056,7 +42065,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : "2026-07-25"
       } ],
       "page" : 0,
       "size" : 200,
@@ -56026,7 +56036,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : null
       }, {
         "id" : "acc-0001",
         "name" : "Everyday Checking",
@@ -56043,7 +56054,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : "2026-07-25"
       } ],
       "page" : 0,
       "size" : 200,
@@ -66939,7 +66951,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : null
       }, {
         "id" : "acc-0001",
         "name" : "Everyday Checking",
@@ -66956,7 +66969,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : "2026-07-25"
       } ],
       "page" : 0,
       "size" : 200,
@@ -80178,7 +80192,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : null
       }, {
         "id" : "acc-0001",
         "name" : "Everyday Checking",
@@ -80195,7 +80210,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : "2026-07-25"
       } ],
       "page" : 0,
       "size" : 200,
@@ -90973,7 +90989,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : null
       }, {
         "id" : "acc-0001",
         "name" : "Everyday Checking",
@@ -90990,7 +91007,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : "2026-07-25"
       } ],
       "page" : 0,
       "size" : 200,
@@ -101858,7 +101876,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : null
       }, {
         "id" : "acc-0001",
         "name" : "Everyday Checking",
@@ -101875,7 +101894,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : "2026-07-25"
       } ],
       "page" : 0,
       "size" : 200,
@@ -112630,7 +112650,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : null
       }, {
         "id" : "acc-0001",
         "name" : "Everyday Checking",
@@ -112647,7 +112668,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : "2026-07-25"
       } ],
       "page" : 0,
       "size" : 200,
@@ -123405,7 +123427,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : null
       }, {
         "id" : "acc-0001",
         "name" : "Everyday Checking",
@@ -123422,7 +123445,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : "2026-07-25"
       } ],
       "page" : 0,
       "size" : 200,
@@ -133747,7 +133771,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : null
       }, {
         "id" : "acc-0001",
         "name" : "Everyday Checking",
@@ -133764,7 +133789,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : "2026-07-25"
       } ],
       "page" : 0,
       "size" : 200,
@@ -144334,7 +144360,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : null
       }, {
         "id" : "acc-0001",
         "name" : "Everyday Checking",
@@ -144351,7 +144378,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : "2026-07-25"
       } ],
       "page" : 0,
       "size" : 200,
@@ -155776,7 +155804,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : null
       }, {
         "id" : "acc-0001",
         "name" : "Everyday Checking",
@@ -155793,7 +155822,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : "2026-07-25"
       } ],
       "page" : 0,
       "size" : 200,
@@ -166776,7 +166806,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : null
       }, {
         "id" : "acc-0001",
         "name" : "Everyday Checking",
@@ -166793,7 +166824,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : "2026-07-25"
       } ],
       "page" : 0,
       "size" : 200,
@@ -177311,7 +177343,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : null
       }, {
         "id" : "acc-0001",
         "name" : "Everyday Checking",
@@ -177328,7 +177361,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : "2026-07-25"
       } ],
       "page" : 0,
       "size" : 200,
@@ -187284,7 +187318,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : null
       }, {
         "id" : "acc-0001",
         "name" : "Everyday Checking",
@@ -187301,7 +187336,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : "2026-07-25"
       } ],
       "page" : 0,
       "size" : 200,

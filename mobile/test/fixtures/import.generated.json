@@ -61,7 +61,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : "2026-08-04"
       }, {
         "id" : "acc-old-savings",
         "name" : "Old Savings",
@@ -78,7 +79,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "lastActivityOn" : null
       }, {
         "id" : "acc-travel-card",
         "name" : "Travel Card",
@@ -95,7 +97,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : null
       } ],
       "page" : 0,
       "size" : 200,
@@ -705,7 +708,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : "2026-08-04"
       }, {
         "id" : "acc-old-savings",
         "name" : "Old Savings",
@@ -722,7 +726,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "lastActivityOn" : null
       }, {
         "id" : "acc-travel-card",
         "name" : "Travel Card",
@@ -739,7 +744,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : null
       } ],
       "page" : 0,
       "size" : 200,
@@ -1694,7 +1700,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : "2026-08-20"
       }, {
         "id" : "acc-old-savings",
         "name" : "Old Savings",
@@ -1711,7 +1718,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "lastActivityOn" : null
       }, {
         "id" : "acc-travel-card",
         "name" : "Travel Card",
@@ -1728,7 +1736,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : null
       } ],
       "page" : 0,
       "size" : 200,
@@ -2654,7 +2663,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : "2026-08-04"
       }, {
         "id" : "acc-old-savings",
         "name" : "Old Savings",
@@ -2671,7 +2681,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "lastActivityOn" : null
       }, {
         "id" : "acc-travel-card",
         "name" : "Travel Card",
@@ -2688,7 +2699,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : null
       } ],
       "page" : 0,
       "size" : 200,
@@ -3430,7 +3442,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : "2026-08-15"
       }, {
         "id" : "acc-old-savings",
         "name" : "Old Savings",
@@ -3447,7 +3460,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "lastActivityOn" : null
       }, {
         "id" : "acc-travel-card",
         "name" : "Travel Card",
@@ -3464,7 +3478,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : null
       } ],
       "page" : 0,
       "size" : 200,
