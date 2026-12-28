@@ -40,7 +40,8 @@ import tools.jackson.databind.json.JsonMapper;
         value = {
             "PlanLinkService#movePayment",
             "PlanLinkService#recordMissingDebtPayment",
-            "PlanLinkService#attachToBill(UUID, UUID, UUID, LocalDate, boolean, Boolean)"
+            "PlanLinkService#attachToBill(UUID, UUID, UUID, LocalDate, boolean, Boolean)",
+            "PlanLinkService#attachToBill(UUID, UUID, UUID, LocalDate, boolean, Boolean, boolean)"
         },
         writers = {com.budgetowl.planlink.service.PlanLinkService.class})
 class BankRowPaysItsLoanIT extends ApiTestBase {

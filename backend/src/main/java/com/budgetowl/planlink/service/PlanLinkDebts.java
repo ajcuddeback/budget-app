@@ -163,10 +163,9 @@ class PlanLinkDebts {
                 UUID named = payment.planLinkTransactionId().orElse(null);
                 boolean anotherRowsOwn =
                         named != null && !named.equals(rowId) && !answered.recordedTransaction();
-                if (!payment.debtId().equals(debt.id()) || anotherRowsOwn) {
-                    continue;
+                if (payment.debtId().equals(debt.id()) && !anotherRowsOwn) {
+                    return Optional.of(payment);
                 }
-                return Optional.of(payment);
             }
         }
         return Optional.empty();

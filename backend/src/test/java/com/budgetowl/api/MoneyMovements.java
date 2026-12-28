@@ -1895,6 +1895,10 @@ public final class MoneyMovements {
         its.put(
                 "PlanLinkService#attachToBill(UUID, UUID, UUID, LocalDate, boolean, Boolean)",
                 "BankRowPaysItsLoanIT");
+        its.put(
+                "PlanLinkService#attachToBill(UUID, UUID, UUID, LocalDate, boolean, Boolean,"
+                        + " boolean)",
+                "BankRowPaysItsLoanIT: secondDebtPayment, and ALREADY_LOGGED (the one rule)");
         its.put("PlanLinkService#movePayment", "BankRowPaysItsLoanIT");
         its.put("PlanLinkService#recordMissingDebtPayment", "BankRowPaysItsLoanIT");
         its.put("PlanLinkService#attachToIncome", "PlanLinkIT, IncomeDepositIT");
