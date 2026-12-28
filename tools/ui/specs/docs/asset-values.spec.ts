@@ -17,7 +17,7 @@ test('@doc the groups on Things you own', async ({ page, doc }) => {
   await mockApi(page, { session: 'owner', withHome: true });
   await page.goto('/assets');
   const homes = page.locator('section.group').first();
-  await expect(homes.getByText('Maple Street house', { exact: true })).toBeVisible();
+  await expect(homes.getByRole('link', { name: 'Maple Street house', exact: true })).toBeVisible();
   await doc.capture('tabs', 'Things you own: the Home and vehicles group, with a card for the Maple Street house and one for the Subaru Outback.', {
     highlight: homes,
     step: 1,

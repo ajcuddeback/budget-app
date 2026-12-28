@@ -60,7 +60,7 @@ test('@doc create your account on a new instance', async ({ page, doc }) => {
   await create.click();
   // Signing in lands on Home, which names the month: the demo's, so the capture is the same twice.
   await expect(page).toHaveURL(/\/home$/);
-  await expect(page.getByRole('heading', { name: "What's left" })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /covered for August/, level: 1 })).toBeVisible();
   await doc.capture('setup-done', 'The Home screen you land on after creating your account.');
 });
 

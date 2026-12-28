@@ -121,7 +121,7 @@ the web.
 ## Turn on VIN lookup
 
 This is for whoever runs your Budget Owl server: you need to be its **administrator**, the one
-account that sees **Admin** in the menu. It's off on every new server.
+account with an **Admin** tab in **Settings**. It's off on every new server.
 
 1. Select **Settings** in the menu on the left, then select the **Admin** tab.
 

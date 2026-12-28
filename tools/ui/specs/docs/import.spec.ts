@@ -3,6 +3,7 @@ import {
   DEMO_PAIRING_LEDGER,
 } from '../../fixtures/demo-data.js';
 import { expect, test } from '../../helpers/doc-capture.js';
+import { openLedger, openRow } from '../../helpers/ledger.js';
 import { mockApi } from '../../helpers/mock-api.js';
 
 /**
@@ -39,15 +40,18 @@ test.beforeEach(async ({ page }) => {
 test('@doc import: importing a bank statement', async ({ page, doc }) => {
   doc.guide('import-a-bank-statement');
 
-  await page.goto('/transactions');
+  await openLedger(page);
   await expect(page.getByRole('heading', { name: 'Transactions', level: 1 })).toBeVisible();
+  const importFile = page
+    .getByRole('link', { name: 'Import a file' })
+    .or(page.getByRole('button', { name: 'Import a file' }));
   await doc.capture(
     'ledger-button',
-    'The Transactions screen with the Import a statement button, beside Move money, circled.',
-    { highlight: page.getByRole('link', { name: 'Import a statement' }), step: 1 },
+    'The Transactions screen with the Import a file button, between Pay a card and Add spending, circled.',
+    { highlight: importFile, step: 1 },
   );
 
-  await page.getByRole('link', { name: 'Import a statement' }).click();
+  await importFile.click();
   await expect(page.getByRole('heading', { name: 'Import a statement', level: 1 })).toBeVisible();
   await page.getByLabel('Account').selectOption({ label: 'Everyday Checking •4417' });
   await doc.capture(
@@ -156,15 +160,16 @@ test('@doc import: pairing two rows into a transfer', async ({ page, doc }) => {
     (url) => url.pathname === '/api/transactions',
     (route) => route.fulfill({ status: 200, json: DEMO_PAIRING_LEDGER }),
   );
-  await page.goto('/transactions');
-  const row = page.locator('.ledger-row').filter({ hasText: 'ONLINE TRANSFER TO SAVINGS' });
+  await openLedger(page);
+  const details = await openRow(page, /^ONLINE TRANSFER TO SAVINGS/);
+  const pair = details.getByRole('button', { name: 'This is a transfer…' });
   await doc.capture(
     'row-button',
-    'Two rows at the top of the Transactions list: TRANSFER FROM CHK 4417, $300.00, Aug 19, 2026, Emergency Fund, and ONLINE TRANSFER TO SAVINGS, -$300.00, Aug 18, 2026, Everyday Checking, whose This is a transfer… button is circled.',
-    { highlight: row.getByRole('button', { name: 'This is a transfer…' }), step: 2 },
+    'The details of ONLINE TRANSFER TO SAVINGS, -$300.00, Aug 18, 2026, Everyday Checking, with This is a transfer… at the bottom circled.',
+    { highlight: pair, step: 3 },
   );
 
-  await row.getByRole('button', { name: 'This is a transfer…' }).click();
+  await pair.click();
   const sheet = page.getByRole('dialog', { name: /Pair this with the other half/ });
   await expect(sheet).toBeVisible();
   await doc.capture(
@@ -187,13 +192,14 @@ test('@doc import: pairing two rows into a transfer', async ({ page, doc }) => {
     { focus: page.getByRole('status').filter({ hasText: 'Paired into a transfer.' }) },
   );
 
-  const leg = page.locator('.ledger-row').filter({ hasText: 'Between your accounts' }).first();
+  const transfer = await openRow(page, /^Moved to /);
+  const splitButton = transfer.getByRole('button', { name: 'Split into two rows' });
   await doc.capture(
     'split-button',
-    'A transfer row with Edit, Split into two rows (circled) and Delete.',
-    { highlight: leg.getByRole('button', { name: 'Split into two rows' }) },
+    'The details of a transfer, with Edit, Split into two rows (circled) and Delete.',
+    { highlight: splitButton, step: 2 },
   );
-  await leg.getByRole('button', { name: 'Split into two rows' }).click();
+  await splitButton.click();
   const split = page.getByRole('dialog', { name: 'Split this transfer into two rows?' });
   await expect(split).toBeVisible();
   await doc.capture(

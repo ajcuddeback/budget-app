@@ -62,9 +62,9 @@ needs reconnecting, is missing its key, has no linked accounts, or is already ch
   [Pair them into a transfer](pair-two-rows-into-a-transfer.md).
 - A synced transaction you delete doesn't come back. If you want it again, type it in.
 
-Go to **Transactions** to see them. Each one from the bank is marked **Synced**.
+Go to **Transactions** to see them. Each one from the bank has a small link badge on its picture.
 
-![The Transactions list with Synced beside the rows that came from the bank.](../images/sync-your-bank-and-check-balances--ledger.png)
+![Transactions, with a link badge on the picture of each row that came from the bank.](../images/sync-your-bank-and-check-balances--ledger.png)
 
 **Recording a payment the bank already brought in?** Budget Owl offers the bank's transaction, so
 you don't count it twice. See

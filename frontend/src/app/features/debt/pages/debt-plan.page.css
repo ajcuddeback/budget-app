@@ -287,8 +287,10 @@
 }
 
 @media (min-width: 48rem) {
+  /* The actions take at most half the row and wrap: under My order a rung has four, and an
+     unbounded column squeezed the name and its facts to a letter a line. */
   .rung {
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr) fit-content(50%);
   }
 
   .rung-end {

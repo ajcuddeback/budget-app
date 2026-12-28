@@ -24,7 +24,7 @@ three are done.
    Home opens on the month you're in. At the top is a greeting with today's date, such as
    **Good afternoon, Alex · Thursday, August 20**.
 
-   ![Home for August 2026: the Weekly check-in card across the top, then Add envelope to this month, then What's left, Spending by category, Coming up and Envelopes on the left, and Accounts, Goals, Debt and Net worth on the right.](../images/see-how-your-month-is-going--page.png)
+   ![Home for August 2026: the sentence You're covered for August, with $25.90 still free, the Weekly check-in line, then Needs you, Coming up, Envelopes and Spending by category on the left, and Goals and debt and Accounts on the right.](../images/see-how-your-month-is-going--page.png)
 
    On a phone the same cards are in one column, in the same order.
 
@@ -49,7 +49,7 @@ three are done.
    - **Bills still to pay** shows how much of this month's bills hasn't gone yet, such as
      **$608.00 of $2,301.10**.
 
-   ![The What's left card: $25.90 left to spend, and $608.00 of $2,301.10 still to pay.](../images/see-how-your-month-is-going--whats-left.png)
+   ![The card at the top of Home: You're covered for August, with $25.90 still free, then Coming in $3,640.00, Planned out $3,614.10 and Bills still to pay $608.00 of $2,301.10.](../images/see-how-your-month-is-going--whats-left.png)
 
 4. To see how it's worked out, select the small **i** under the figures.
 
@@ -91,7 +91,7 @@ three are done.
    past says **Over by** and the amount. **All 4** opens **Budget**, where you can see every
    envelope and add money to one.
 
-   ![The Envelopes card: Eating Out over by $11.20, Groceries with $116.70 left of $400.00, Fuel with $58.00 left of $120.00, and a link to all 4 envelopes.](../images/see-how-your-month-is-going--envelopes.png)
+   ![The Envelopes card: four jars, Eating Out over by $11.20, Groceries $116.70 left, Fuel $58.00 left and Adhoc $150.00 left, with All 4.](../images/see-how-your-month-is-going--envelopes.png)
 
 9. Look at **Spending by category** to see where this month's money is going.
 

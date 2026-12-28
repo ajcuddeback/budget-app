@@ -85,11 +85,12 @@ none of your accounts changes.
 
    ![Brokerage (2231) with Use it as set to An investment, Retirement brokerage chosen, and the note that no transactions sync.](../images/link-your-bank-accounts--invest.png)
 
-After you save, the connection lists it under **Tracked as investments**, with _"Value from the
-bank. No transactions sync."_ If your bank also sent what the account holds, those holdings show
-on the investment's **Holdings** page. See [Track your investments](track-your-investments.md).
+After you save, the connection lists it with its other accounts, as **Retirement brokerage**
+with **Linked · value only**: the bank sends its value, and no transactions sync. If your bank also
+sent what the account holds, those holdings show on the investment's **Holdings** page. See
+[Track your investments](track-your-investments.md).
 
-![The connection lists Retirement brokerage as tracked: value from the bank, no transactions sync, and a Stop tracking button.](../images/link-your-bank-accounts--invested.png)
+![Retirement brokerage among the connection's accounts: Linked · value only, a Linked chip, and a Stop tracking button.](../images/link-your-bank-accounts--invested.png)
 
 To stop, select **Stop tracking** beside it. The values already recorded stay, and you can type
 the value yourself from then on.

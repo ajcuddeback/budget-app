@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import { DEMO_API } from '../../fixtures/demo-data.js';
 import { expect, test } from '../../helpers/doc-capture.js';
+import { formDialog, openLedger, openRow, panelRow } from '../../helpers/ledger.js';
 import { mockApi } from '../../helpers/mock-api.js';
 
 /**
@@ -47,17 +48,17 @@ test('@doc file a row as money moved to an investment', async ({ page, doc }) =>
   doc.guide('move-money-to-and-from-an-investment');
   await mockApi(page, { session: 'owner', investments: true, moves: 'demo' });
   await withTheTransfer(page);
-  await page.goto('/transactions');
-  const row = page.getByRole('listitem').filter({ hasText: 'SOFI INVEST' });
-  await expect(row).toBeVisible();
+  await openLedger(page, '/transactions', { clock: false });
+  const panel = await openRow(page, /^SOFI INVEST/);
+  const whatWasIt = panelRow(panel, 'What was it?');
   await doc.capture(
     'row',
-    'The ledger with SOFI INVEST, −$500.00 from Everyday Checking, marked Needs a category, and its Add a category button.',
-    { highlight: row.getByRole('button', { name: 'Add a category' }), step: 1 },
+    'SOFI INVEST, −$500.00 from Everyday Checking, open beside the list, with What was it? circled.',
+    { highlight: whatWasIt, step: 1 },
   );
 
-  await row.getByRole('button', { name: 'Add a category' }).click();
-  const dialog = page.getByRole('dialog');
+  await whatWasIt.click();
+  const dialog = formDialog(page);
   await dialog.getByLabel('Category').selectOption('move:ast-0010');
   await doc.capture(
     'category',

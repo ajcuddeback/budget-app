@@ -92,7 +92,7 @@ marked **By hand**. Once it has a transaction, the mark also says the date of th
 card also says what you owe on it, like *"Credit card · you owe $420.50"*.
 
 **Keeping it up to date.** Every account kept by hand has **Add spending** on its row. It opens
-**Record a transaction** with that account already chosen. A card also has **Pay this card**.
+the **Add spending** window with that account already chosen. A card also has **Pay this card**.
 Checking and cards have **Import a statement**. Savings and cash have **Update the balance**.
 
 **The figure for your currency.** A card at the side (at the top on a phone) shows **Accounts in

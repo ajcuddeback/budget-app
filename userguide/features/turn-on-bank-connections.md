@@ -13,7 +13,7 @@ The steps below are for the web app. In the mobile app, open **More**, then **Ad
 ## Before you start
 
 This is for whoever runs your Budget Owl server: you need to be its **administrator**, the one
-account that sees **Admin** in the menu. See
+account with an **Admin** tab in **Settings**. See
 [See who can sign in to your server](see-who-can-sign-in.md).
 
 Your server needs to be able to reach SimpleFIN on its own, without a proxy. Nothing else does:

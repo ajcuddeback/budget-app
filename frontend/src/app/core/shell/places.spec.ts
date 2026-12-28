@@ -50,4 +50,11 @@ describe('places', () => {
     expect(tabAt('/debt-plan?tab=terms', tabs)?.label).toBe('tab.debtPlan');
     expect(tabAt('/debt-plan/d1', tabs)).toBeNull();
   });
+
+  it("keeps What if… a tab with a scenario open, since its list stays beside it", () => {
+    const tabs = tabsFor('plans', new Set());
+
+    expect(tabAt('/planner/scn-1', tabs)?.label).toBe('tab.planner');
+    expect(tabAt('/plannerx', tabs)).toBeNull();
+  });
 });

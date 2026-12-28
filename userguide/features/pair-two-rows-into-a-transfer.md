@@ -75,7 +75,7 @@ If you paired the wrong rows, split them again.
 
 2. Select **Split into two rows**.
 
-   ![A transfer's details with Edit, Split into two rows (circled) and Delete.](../images/pair-two-rows-into-a-transfer--split-button.png)
+   ![The details of a transfer, with Edit, Split into two rows (circled) and Delete.](../images/pair-two-rows-into-a-transfer--split-button.png)
 
 3. Select **Split** in the **Split this transfer into two rows?** window.
 

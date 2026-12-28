@@ -1,6 +1,5 @@
 import { expect, test } from '../../helpers/doc-capture.js';
 import { mockApi } from '../../helpers/mock-api.js';
-import type { Page } from '@playwright/test';
 import { openOptionalFeatures } from '../../helpers/nav.js';
 
 /**
@@ -17,9 +16,6 @@ import { openOptionalFeatures } from '../../helpers/nav.js';
 test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
 });
-
-const card = (page: Page, heading: string) =>
-  page.locator(`section.card[aria-labelledby="${heading}"]`);
 
 test('@doc the Assets page and adding an asset', async ({ page, doc }) => {
   doc.guide('track-what-you-own');
@@ -102,12 +98,12 @@ test('@doc net worth and its parts', async ({ page, doc }) => {
   await mockApi(page, { session: 'owner' });
 
   await page.goto('/home');
-  const home = card(page, 'home-net-worth-heading');
-  await expect(home).toBeVisible();
+  const line = page.locator('a.net-worth');
+  await expect(line).toContainText('$8,585.12');
   await doc.capture(
     'home-card',
-    'The Net worth card on Home: $8,585.12, with assets, accounts and debts underneath and a small line of the past year.',
-    { focus: home },
+    'The Accounts card on Home, its last line Net worth $8,585.12.',
+    { focus: page.locator('section.card').filter({ has: line }) },
   );
 
   await page.goto('/net-worth');

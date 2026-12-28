@@ -156,7 +156,7 @@
       @for (tab of tabs(); track tab.path) {
         <a
           [routerLink]="tab.path"
-          [attr.aria-current]="tab.path === currentPath() ? 'page' : null"
+          [attr.aria-current]="tab.path === currentTab() ? 'page' : null"
           >{{ tab.label | t }}</a
         >
       }

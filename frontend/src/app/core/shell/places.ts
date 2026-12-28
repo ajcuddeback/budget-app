@@ -15,6 +15,11 @@ export interface PlaceTab {
   readonly path: string;
   readonly label: MessageKey;
   readonly audience?: Audience;
+  /**
+   * Its pages beneath are still this tab's page: What if… keeps its scenario list beside the open
+   * scenario (`/planner/:id`), so the strip stays. A goal or a debt is a page of its own.
+   */
+  readonly holdsChildren?: true;
 }
 
 export interface Place {
@@ -59,7 +64,7 @@ export const PLACES: Readonly<Record<PlaceId, Place>> = {
     tabs: [
       { path: '/goals', label: 'tab.goals' },
       { path: '/debt-plan', label: 'tab.debtPlan' },
-      { path: '/planner', label: 'tab.planner' },
+      { path: '/planner', label: 'tab.planner', holdsChildren: true },
     ],
   },
   checkIn: { id: 'checkIn', label: 'place.checkIn', path: '/check-in', tabs: [] },
@@ -142,8 +147,15 @@ export function tabsFor(place: PlaceId, offered: ReadonlySet<Audience>): readonl
   return PLACES[place].tabs.filter((tab) => !tab.audience || offered.has(tab.audience));
 }
 
-/** The tab strip is shown on a tab's own page, not on a page beneath it (a goal, a debt). */
+/**
+ * The tab a page is. The strip is shown on a tab's own page, not on a page beneath it (a goal, a
+ * debt), unless the tab holds its children (What if…'s open scenario).
+ */
 export function tabAt(url: string, tabs: readonly PlaceTab[]): PlaceTab | null {
   const path = url.split(/[?#]/)[0];
-  return tabs.find((tab) => tab.path === path) ?? null;
+  return (
+    tabs.find(
+      (tab) => tab.path === path || (tab.holdsChildren && path.startsWith(`${tab.path}/`)),
+    ) ?? null
+  );
 }

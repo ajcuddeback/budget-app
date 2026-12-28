@@ -143,6 +143,7 @@ test('@doc try a one-time bonus in the Planner', async ({ page, doc }) => {
   await mockApi(page, { session: 'owner', planner: 'demo' });
   await page.clock.setFixedTime(new Date('2026-08-20T12:00:00Z'));
   await page.goto('/planner/scn-0001');
+  await page.locator('summary').filter({ hasText: /^Every figure for / }).click();
   const add = page.getByRole('region', { name: 'Income', exact: true }).getByRole('button', { name: 'Add income' });
   await expect(add).toBeVisible();
   await add.click();

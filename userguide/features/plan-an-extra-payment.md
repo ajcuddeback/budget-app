@@ -133,7 +133,7 @@ change one, the new amount has to fit.
 Open **Debt plan**. The **Planned extras** card lists this month's and later ones,
 with the debt each goes to. A **Let the plan decide** row says which debt it is going to now.
 
-![The Upcoming planned extras list on the Debt plan page: August 2026, Visa, $500.00, Paid $200.00 of $500.00; November 2026, Let the plan decide (Visa now), $300.00; December 2026, Visa, $2,000.00.](../images/plan-an-extra-payment--plan-upcoming.png)
+![The Planned extras card on the Debt plan page: $500.00 to Visa for August 2026, $200.00 of $500.00 paid, with I've paid it; $300.00 to Visa for November 2026, Let the plan decide; $2,000.00 to Visa for December 2026.](../images/plan-an-extra-payment--plan-upcoming.png)
 
 - **Payoff dates and the chart** are worked out with the extra included. The debt-free date, the
   date each debt clears and the interest you save all move.
@@ -313,7 +313,7 @@ and a **Delete** button. This includes rows set to **Let the plan decide**.
 - **Debt plan.** Select **Debt plan**. The **Planned extras** card lists this month's
   and later ones.
 
-  ![The Upcoming planned extras list on the Debt plan page. Each of August 2026, November 2026 (Let the plan decide, Visa now) and December 2026 has an Edit and a Delete button, with the one for November circled.](../images/plan-an-extra-payment--plan-upcoming-buttons.png)
+  ![The Planned extras card on the Debt plan page. Each of August 2026, November 2026 (Let the plan decide) and December 2026 has a Change and a Delete button, with Change for November circled.](../images/plan-an-extra-payment--plan-upcoming-buttons.png)
 
 - **A debt's Payments tab.** Open the debt from **Debt plan**, then select **Payments**. The
   **Planned extra payments** card lists that debt's planned extras.

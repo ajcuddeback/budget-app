@@ -1,6 +1,14 @@
-import type { Page } from '@playwright/test';
 import { expect, test } from '../../helpers/doc-capture.js';
 import { mockApi } from '../../helpers/mock-api.js';
+import {
+  editRow,
+  ledgerFilters,
+  ledgerRow,
+  openAddSpending,
+  openLedger,
+  openMoreFields,
+  openMoreFilters,
+} from '../../helpers/ledger.js';
 
 /**
  * Screens for the #96 guides: split-a-transaction-across-categories and tag-your-transactions,
@@ -12,8 +20,6 @@ import { mockApi } from '../../helpers/mock-api.js';
 
 const DEMO_NOW = new Date('2026-08-20T12:00:00Z');
 
-const row = (page: Page, payee: string) => page.locator('.ledger-row').filter({ hasText: payee });
-
 test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await mockApi(page, { session: 'owner' });
@@ -22,31 +28,31 @@ test.beforeEach(async ({ page }) => {
 test('@doc splitting a transaction across categories', async ({ page, doc }) => {
   doc.guide('split-a-transaction-across-categories');
 
-  await page.goto('/transactions');
+  await openLedger(page);
   await expect(page.getByRole('heading', { name: 'Transactions', level: 1 })).toBeVisible();
   await doc.capture(
     'ledger-row',
-    'The Metro Power transaction in the list, -$128.30 on Aug 15, 2026, with a Split label and then Utilities, Transport where its category would be.',
-    { focus: row(page, 'Metro Power') },
+    'The Metro Power transaction in the list, -$128.30 on Aug 15, 2026, marked Split: Utilities, Transport.',
+    { focus: ledgerRow(page, 'Metro Power') },
   );
 
-  await page.getByRole('button', { name: 'Record a transaction' }).click();
-  const dialog = page.getByRole('dialog');
-  await expect(dialog.getByRole('heading', { name: 'Record a transaction' })).toBeVisible();
-  await dialog.getByLabel('Amount', { exact: true }).fill('42.50');
-  await dialog.getByLabel('Who it was with').fill('Greenfield Market');
+  const dialog = await openAddSpending(page);
+  await dialog.getByLabel('How much?').fill('42.50');
+  await dialog.getByLabel('Where?').fill('Greenfield Market');
+  await openMoreFields(dialog);
+  const split = dialog.getByRole('button', { name: 'Split', exact: true });
   await doc.capture(
     'split-button',
-    'The Record a transaction window with 42.50 entered, and the Split button beside Category circled.',
-    { highlight: dialog.getByRole('button', { name: 'Split', exact: true }), step: 2 },
+    'The Add spending window with 42.50 entered, and the Split button beside Category circled.',
+    { highlight: split, step: 5 },
   );
 
-  await dialog.getByRole('button', { name: 'Split', exact: true }).click();
+  await split.click();
   await expect(dialog.getByLabel('Amount 1')).toBeVisible();
   await doc.capture(
     'lines',
     'Split across categories: two empty lines, each with an amount and a category, and Left to split showing the whole $42.50.',
-    { step: 3 },
+    { step: 5 },
   );
 
   await dialog.getByLabel('Amount 1').fill('30');
@@ -55,7 +61,7 @@ test('@doc splitting a transaction across categories', async ({ page, doc }) => 
   await doc.capture(
     'left-to-split',
     'The first line filled in as 30 for Groceries, Left to split showing $12.50, and Save greyed out.',
-    { highlight: dialog.getByText('Left to split'), step: 4 },
+    { highlight: dialog.getByText('Left to split'), step: 7 },
   );
 
   await dialog.getByLabel('Amount 2').fill('12.50');
@@ -64,28 +70,28 @@ test('@doc splitting a transaction across categories', async ({ page, doc }) => 
   await doc.capture(
     'adds-up',
     'Both lines filled in, 30 for Groceries and 12.50 for Eating Out, the figure now reading Adds up, and Save ready to select.',
-    { highlight: dialog.getByText('Adds up'), step: 6 },
+    { highlight: dialog.getByText('Adds up'), step: 9 },
   );
 
   // Spending put in an envelope can't be split: choosing one takes the Split button away.
   await dialog.getByRole('button', { name: "Don't split" }).click();
-  await dialog.getByLabel('Date').fill('2026-08-20');
-  await dialog.getByLabel('Envelope').selectOption({ label: 'Groceries' });
+  const envelopes = dialog.getByRole('group', { name: 'Which envelope?' });
+  await envelopes.locator('label', { hasText: 'Groceries' }).click();
   await expect(dialog.getByRole('button', { name: 'Split', exact: true })).toHaveCount(0);
   await dialog.getByLabel('Category', { exact: true }).evaluate((el) => el.scrollIntoView({ block: 'center' }));
   await doc.capture(
     'envelope',
-    'The Category list with no Split button beside it, because Groceries is chosen under Envelope.',
-    { highlight: dialog.getByLabel('Envelope'), step: 1 },
+    'The Category list with no Split button beside it, because Groceries is chosen under Which envelope?.',
+    { highlight: envelopes },
   );
   await dialog.getByRole('button', { name: 'Cancel' }).click();
 
-  await row(page, 'Metro Power').getByRole('button', { name: 'Edit' }).click();
-  await expect(page.getByRole('dialog').getByLabel('Amount 1')).toHaveValue('98.3');
+  const edit = await editRow(page, /^Metro Power/);
+  await expect(edit.getByLabel('Amount 1')).toHaveValue('98.3');
   await doc.capture(
     'edit',
-    'Editing Metro Power: its two lines, 98.3 for Bills → Utilities and 30 for Transport, adding up, with Add a line and Don\'t split below them.',
-    { highlight: page.getByRole('dialog').getByRole('button', { name: "Don't split" }), step: 1 },
+    "Editing Metro Power: its two lines, 98.3 for Bills → Utilities and 30 for Transport, adding up, with Add a line and Don't split below them.",
+    { highlight: edit.getByRole('button', { name: "Don't split" }), step: 3 },
   );
 });
 
@@ -93,11 +99,11 @@ test('@doc tagging transactions, and finding them again', async ({ page, doc }) 
   test.setTimeout(90_000);
   doc.guide('tag-your-transactions');
 
-  await page.goto('/transactions');
-  await page.getByRole('button', { name: 'Record a transaction' }).click();
-  const dialog = page.getByRole('dialog');
-  await dialog.getByLabel('Amount', { exact: true }).fill('24.00');
-  await dialog.getByLabel('Who it was with').fill('City Transit');
+  await openLedger(page);
+  const dialog = await openAddSpending(page);
+  await dialog.getByLabel('How much?').fill('24.00');
+  await dialog.getByLabel('Where?').fill('City Transit');
+  await openMoreFields(dialog);
   const tags = dialog.getByLabel('Tags', { exact: true });
   await tags.fill('vacation-2027');
   await tags.press('Enter');
@@ -105,7 +111,7 @@ test('@doc tagging transactions, and finding them again', async ({ page, doc }) 
   await tags.fill('reimb');
   await doc.capture(
     'field',
-    'The Tags box in the Record a transaction window: vacation-2027 already added as a chip, and "reimb" being typed for the next one.',
+    'The Tags box in the Add spending window: vacation-2027 already added as a chip, and "reimb" being typed for the next one.',
     { highlight: tags, step: 3 },
   );
 
@@ -121,16 +127,18 @@ test('@doc tagging transactions, and finding them again', async ({ page, doc }) 
 
   await doc.capture(
     'ledger-rows',
-    'The City Transit transaction in the list, -$62.00 on the Travel Card, with its two tags, reimbursable and vacation-2027, beside its name.',
-    { focus: row(page, 'City Transit') },
+    'The City Transit transaction in the list, -$62.00 on the Travel Card, with its two tags, reimbursable and vacation-2027, under its name.',
+    { focus: ledgerRow(page, 'City Transit') },
   );
 
-  await page.getByLabel('Tag', { exact: true }).selectOption({ label: 'vacation-2027' });
+  await openMoreFilters(page);
+  const tag = ledgerFilters(page).getByLabel('Tag', { exact: true });
+  await tag.selectOption({ label: 'vacation-2027' });
   await expect(page.getByText('Tagged vacation-2027, all pages:')).toBeVisible();
   await doc.capture(
     'filter',
     'The Transactions list narrowed to the two transactions tagged vacation-2027, with the total for that tag across all pages: -$103.20.',
-    { fullPage: true, highlight: page.getByLabel('Tag', { exact: true }), step: 2 },
+    { fullPage: true, highlight: tag, step: 3 },
   );
 });
 

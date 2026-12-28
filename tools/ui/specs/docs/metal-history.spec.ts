@@ -61,7 +61,7 @@ test('@doc the Precious metals group: a card for each holding', async ({ page, d
   await mockApi(page, { session: 'owner' });
   await page.goto('/assets');
   const group = page.locator('section.group', { hasText: 'Precious metals' });
-  await expect(group.getByText('Gold sovereigns', { exact: true })).toBeVisible();
+  await expect(group.getByRole('link', { name: 'Gold sovereigns', exact: true })).toBeVisible();
   await doc.capture(
     'tab',
     'The Precious metals group on Things you own: a card for the gold sovereigns and one for the silver bars, each with its weight, Live price and value, then Metals over time.',

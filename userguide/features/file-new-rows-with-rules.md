@@ -59,7 +59,8 @@ the one used. Use **Move up** and **Move down** to change the order.
 
 ## Make a rule from a transaction
 
-1. Go to **Transactions** and select **Edit** on a row from the payee you want a rule for.
+1. Go to **Transactions**, select a row from the payee you want a rule for, then select **Split,
+   tags or a note**.
 
 2. Select **Create a rule**.
 

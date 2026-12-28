@@ -10,15 +10,15 @@ The log stays on your server. Nothing on this page sends it anywhere.
 ## Before you start
 
 This is for whoever runs your Budget Owl server: you need to be its **administrator**, the one
-account that sees **Admin** in the menu. See
+account with an **Admin** tab in **Settings**. See
 [See who can sign in to your server](see-who-can-sign-in.md). Nobody else can open Logs, including
 the owners of a household.
 
 ## Open Logs
 
-1. Select **More** in the menu across the top, then **Admin**.
+1. Select **Settings** in the menu on the left, then the **Admin** tab.
 
-   The **Administration** screen opens.
+   Admin opens.
 
 2. Find **Logs** and select **Open Logs**.
 

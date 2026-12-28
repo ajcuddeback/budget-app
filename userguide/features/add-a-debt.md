@@ -15,14 +15,14 @@ bank connection.
 
 1. Select **Plans** in the menu on the left, then **Debt plan**.
 
-2. Select **Add a debt**.
+2. Select **Add a debt**, at the top right of the page.
 
-   ![The Your debts card with the Add a debt button beside its heading circled.](../images/add-a-debt--add-button.png)
+   ![The top of the Debt plan page, with the Add a debt button circled beside Pay a card.](../images/add-a-debt--add-button.png)
 
-   If this is your first one, the page says **Nothing owed here yet** and the button is in the
-   middle of it instead.
+   If this is your first one, the page says **No debts. Nothing to plan.** and the button is in
+   that card too.
 
-   ![The Debt plan page with no debts: Nothing owed here yet, an explanation of what a debt is, and an Add a debt button circled.](../images/add-a-debt--empty.png)
+   ![The Debt plan page with no debts: No debts. Nothing to plan., the note about a minimum that is already a bill, and an Add a debt button circled.](../images/add-a-debt--empty.png)
 
 3. Enter a name in **What you call it**.
 

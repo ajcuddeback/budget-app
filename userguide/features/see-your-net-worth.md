@@ -11,15 +11,13 @@ you've already entered: [your assets](track-what-you-own.md), your accounts and 
 
 ## Steps
 
-1. On **Home**, find the **Net worth** card.
+1. On **Home**, find **Net worth**: the last line of the **Accounts** card.
 
-   ![The Net worth card on Home: $8,585.12, with assets, accounts and debts underneath.](../images/see-your-net-worth--home-card.png)
+   ![The Accounts card on Home, its last line Net worth $8,585.12.](../images/see-your-net-worth--home-card.png)
 
-   The small line under the figures is your net worth over the past year.
+   The line appears once you've added an asset.
 
-   The card appears once you've added an asset.
-
-2. Select **Net worth** at the top of the card.
+2. Select **Net worth**.
 
    The **Net worth** page opens. It works the same way in the mobile app.
 

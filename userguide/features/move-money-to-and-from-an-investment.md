@@ -25,9 +25,9 @@ These steps are for the web app. The app on your phone has the same screens,
 
 ## File a row as money moved
 
-1. Go to **Transactions** and find the row. Select **Add a category** beside it.
+1. Go to **Transactions**, select the row, then select **What was it?** in its details.
 
-   ![The ledger with SOFI INVEST, −$500.00 from Everyday Checking, marked Needs a category, and its Add a category button.](../images/move-money-to-and-from-an-investment--row.png)
+   ![SOFI INVEST, −$500.00 from Everyday Checking, open beside the list, with What was it? circled.](../images/move-money-to-and-from-an-investment--row.png)
 
    The edit window opens.
 

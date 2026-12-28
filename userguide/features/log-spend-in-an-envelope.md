@@ -18,7 +18,7 @@ You need an envelope. If you haven't set one up, start with
 
 2. Select the envelope's card.
 
-   ![The Groceries envelope showing $116.70 left, the bar part filled, and the Log spend button circled.](../images/log-spend-in-an-envelope--envelope.png)
+   ![The Groceries envelope open beside the jars: $116.70 left, Spent $283.30 of $400.00, and the Log spend button circled.](../images/log-spend-in-an-envelope--envelope.png)
 
    The envelope opens: in a panel beside the list on a wide screen, or from the bottom on a phone.
    The big number is what's **left**. Underneath it, in smaller text, is what you've spent out of
@@ -65,7 +65,7 @@ You need an envelope. If you haven't set one up, start with
 Everything you've logged is listed in the open envelope, under its buttons. Select the envelope's
 card to see it.
 
-![The Groceries log: three entries, each marked either Typed or From a transaction, two of them Paid from Everyday Checking.](../images/log-spend-in-an-envelope--log.png)
+![The Groceries envelope open: its buttons, then three entries, each marked either Typed or From a transaction, two of them Paid from Everyday Checking.](../images/log-spend-in-an-envelope--log.png)
 
 Every entry says where it came from:
 
@@ -107,7 +107,7 @@ month.
 An envelope you've overspent says **Over by** and the amount, on its card and when you open it.
 Its jar is empty.
 
-![The Eating Out envelope showing -$11.20 over, with its bar full and marked.](../images/log-spend-in-an-envelope--overspent.png)
+![The Eating Out jar: Over by $11.20, Spent $41.20 of $30.00, its jar marked as over.](../images/log-spend-in-an-envelope--overspent.png)
 
 Budget Owl doesn't round this up to zero or hide it. Being $11.20 over is the thing you need to
 know, and it stays on the screen until the month turns.

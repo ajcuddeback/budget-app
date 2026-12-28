@@ -88,6 +88,7 @@ test('@doc planner: change a bill from a date', async ({ page, doc }) => {
   await page.clock.setFixedTime(FROZEN);
   await page.goto('/planner/scn-0001');
 
+  await page.locator('summary').filter({ hasText: /^Every figure for / }).click();
   await page.getByRole('button', { name: 'Edit Phone' }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByLabel('Amount', { exact: true }).fill('140');

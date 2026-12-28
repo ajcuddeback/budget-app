@@ -3,6 +3,7 @@ import { mockApi, type MockSession } from '../../helpers/mock-api.js';
 import { DEBT_API } from '../../fixtures/debt-api.generated.js';
 import { mockBank, type BankOptions } from '../../helpers/mock-bank.js';
 import type { Page } from '@playwright/test';
+import { formDialog, ledger, openLedger, openRow } from '../../helpers/ledger.js';
 
 /**
  * Screens for the bank connection guides. The bank and every figure are invented
@@ -316,11 +317,12 @@ test('@doc bank balance', async ({ page, doc }) => {
     .click();
   await expect(page.getByText('Balance corrected.')).toBeVisible();
   await page.getByRole('link', { name: 'Transactions' }).first().click();
-  const tag = page.locator('.ledger').getByText('Synced').first();
+  // A row from the bank wears a small link badge on its picture.
+  const tag = ledger(page).locator('app-avatar .badge-bank').first();
   await expect(tag).toBeVisible();
   await doc.capture(
     'ledger',
-    'Transactions, with Synced beside the rows that came from the bank.',
+    'Transactions, with a link badge on the picture of each row that came from the bank.',
     {
       highlight: tag,
     },
@@ -347,7 +349,7 @@ test('@doc bank status', async ({ page, doc }) => {
     { focus: page.locator('li', { has: fresh }).first() },
   );
 
-  await page.getByRole('button', { name: /Bank says \$2,485\.40/ }).click();
+  await page.getByRole('button', { name: /bank says \$2,485\.40/ }).click();
   await expect(page.getByText('Together, these are the whole difference.')).toBeVisible();
   await doc.capture(
     'gap-pending',
@@ -385,7 +387,7 @@ test('@doc bank status new', async ({ page, doc }) => {
   await stage(page, { bankStatus184: true });
   await page.goto('/accounts');
   await page.getByRole('link', { name: '2 new transactions from your bank' }).click();
-  const chip = page.getByRole('button', { name: /New from your bank/ });
+  const chip = page.getByTestId('new-from-bank-filter');
   await expect(chip).toBeVisible();
   await doc.capture(
     'new',
@@ -637,12 +639,9 @@ test('@doc bank row card', async ({ page, doc }) => {
 test('@doc bank row undo', async ({ page, doc }) => {
   doc.guide('use-the-banks-row');
   await stage(page, {});
-  await page.goto('/transactions');
-  await page
-    .locator('.ledger')
-    .getByRole('button', { name: /^Delete/ })
-    .nth(1)
-    .click();
-  await expect(dialog(page)).toContainText('Rows that came from the bank stay');
+  await openLedger(page);
+  const panel = await openRow(page, /^Moved to /);
+  await panel.getByRole('button', { name: 'Delete', exact: true }).click();
+  await expect(formDialog(page)).toContainText('Rows that came from the bank stay');
   await doc.capture('undo', 'Deleting a transfer: the window says rows from the bank stay.');
 });

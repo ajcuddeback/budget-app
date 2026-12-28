@@ -56,11 +56,11 @@ test('@doc statement names: the bill form, Home and Needs you', async ({ page, d
   );
 
   await page.getByRole('link', { name: 'Review' }).click();
-  const review = page.getByRole('region', { name: 'Matched from your bank' });
+  const review = page.getByRole('region', { name: 'Done for you' });
   await expect(review.getByText('Marked Rent paid')).toBeVisible();
   await doc.capture(
     'review',
-    'Matched from your bank on Needs you: Rent, $1,450.00 from Everyday Checking on Aug 3, and Cleaner, $40.00 on Aug 18, each with Undo.',
+    'Done for you on Needs you: Rent, $1,450.00 from Everyday Checking on Aug 3, and Cleaner, $40.00 on Aug 18, each with Undo.',
     { focus: review },
   );
 

@@ -142,11 +142,11 @@ test('@doc a brokerage tracked as an investment', async ({ page, doc }) => {
   );
 
   await page.goto('/bank-connections');
-  const tracked = page.getByRole('list', { name: 'Tracked as investments' });
-  await expect(tracked).toBeVisible();
+  const tracked = page.getByRole('listitem').filter({ hasText: 'Retirement brokerage' });
+  await expect(tracked.getByRole('button', { name: /^Stop tracking/ })).toBeVisible();
   await doc.capture(
     'invested',
-    'The connection lists Retirement brokerage as tracked: value from the bank, no transactions sync, and a Stop tracking button.',
+    'Retirement brokerage among the connection’s accounts: Linked · value only, a Linked chip, and a Stop tracking button.',
     { highlight: tracked },
   );
 });

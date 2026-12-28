@@ -96,7 +96,8 @@ export class App {
     const tabs = tabsFor(place, this.shell.audiences(this.auth.isInstanceAdmin()));
     return tabAt(this.url(), tabs) ? tabs : [];
   });
-  protected readonly currentPath = computed(() => this.url().split(/[?#]/)[0]);
+  /** The tab this page is, for `aria-current`. */
+  protected readonly currentTab = computed(() => tabAt(this.url(), this.tabs())?.path ?? null);
 
   protected readonly canWrite = computed(() => {
     const role = this.auth.membership()?.role;

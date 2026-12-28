@@ -376,32 +376,33 @@ initials, which open **Preferences**.
 - **The inbox** at the top opens **Needs you**: the questions Budget Owl couldn't settle on its own.
   Its count is how many are waiting, and it's gone when nothing is.
 
-**Home is where the app opens.** It shows how this month is going: **What's left this month**
-(your income less what's committed, as on the
-[Bills & income tab](see-whats-left-this-month.md)), the bills **Coming up** in the next two weeks (overdue ones first), the **Envelopes** with least
-left, your **Accounts**, **Goals**, **Debt plan** and, once you have an asset, **Net worth**. Select a card to open its screen, or a goal
-to open that goal. You change things on each card's own screen; the one thing Home does itself is
-**Add envelope to this month**, at the top (see [Set up an envelope](set-up-an-envelope.md)). While
-a weekly check-in is waiting, its card is next: select **Start now** or **Continue** to do it.
+**Home is where the app opens.** One sentence at the top says how this month is going, such as
+_"You're covered for August, with $857.10 still free."_, with what's **Coming in**, what's
+**Planned out** and the **Bills still to pay**. Under it come the weekly check-in, **Needs you**,
+the bills **Coming up** in the next two weeks (overdue ones first), the **Envelopes** with least
+left, **Spending by category**, **Goals and debt** and your **Accounts**, with **Net worth** as
+their last line once you have an asset. Select a card to open its screen. You change things on
+each card's own screen; Home only answers the questions under **Needs you**. While a weekly
+check-in is waiting, select **Start now** or **Continue** to do it. See
+[See how your month is going](see-how-your-month-is-going.md).
 
-![Home: Add envelope to this month, the weekly check-in, What's left this month with the income and committed figures it is the difference of, and the bills coming up, two of them overdue.](../images/use-budget-owl-on-your-phone--home.png)
+![Home: You're covered for August, with $857.10 still free, Coming in, Planned out and Bills still to pay, then Set-up: 2 of 3 done and the weekly check-in with Start now.](../images/use-budget-owl-on-your-phone--home.png)
 
 ![Transactions, with the round + button above the bar along the bottom.](../images/use-budget-owl-on-your-phone--transactions.png)
 
 ![More, in groups: Every week, Plans, Your money and Settings.](../images/use-budget-owl-on-your-phone--more.png)
 
-- **Record a transaction** is the round **+** button at the bottom right, on **Home**,
+- **Add spending** is the round **+** button at the bottom right, on **Home**,
   **Transactions** and **Budget**. It opens **Transactions** with the form ready. **Move money** is
   at the top of **Transactions**.
 - **To edit, retire or delete a bill, income source or envelope, select its name.** A list opens
   with **Edit**, **Delete** and the rest. The **⋮** beside a bill (**⋯** under an envelope) opens
   the same list.
-- **Put in envelope is in a transaction's actions.** Select the transaction, then
-  **Put in envelope**, choose the envelope, and select **Put in envelope** again.
-  The row then says **Envelope:** and the envelope's name.
-- **"Envelope: Groceries" and "Bill: Rent" under a transaction are labels.** On the web they open
-  the envelope or the bill; in the app, go to **Budget** yourself: **This month** for the envelope, **Bills & income** for
-  the bill.
+- **Put in an envelope is in a transaction's details.** Select the transaction, then
+  **Put in an envelope**, choose the envelope, and select **Put in envelope**. The row then wears
+  the envelope's chip, such as **Groceries envelope**.
+- **"Groceries envelope" and "Paid Rent bill" on a transaction are labels.** To see the envelope
+  or the bill, go to **Budget**: **This month** for the envelope, **Bills & income** for the bill.
 - **"Paid from Everyday Checking"** under an envelope entry or a paid bill opens **Transactions**,
   showing that account on the day the payment was made.
 - **Paid with**, **Paid from** and **Envelope** work as they do on the web (see

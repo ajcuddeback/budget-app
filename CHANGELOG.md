@@ -25,6 +25,14 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 - **Changing someone's role asks first**, and says what the new role can do. (#180)
 - **Admin's optional features are folded away** under one line that says how many are on. (#180)
 
+### Fixed
+
+- **I've paid it on the Debt plan** now counts toward the planned extra you tapped, not the month's first. (#186)
+- **Leave it on Budget is forgotten when you sign out**, like the device's other answers. (#189)
+- **Confirm buttons are red only when something is deleted or removed**; other questions use the usual button. (#189)
+- **Choosing a payee from search** shows that payee's transactions alone, even when two names look alike. (#189)
+- **The check-in's Remember these shops switch** now says which shops it remembers. (#189)
+
 ## [0.8.2] - 2026-12-27
 
 ### What's new

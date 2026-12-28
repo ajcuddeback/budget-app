@@ -18,7 +18,7 @@ bill instead.
 
    On a narrow window and in the mobile app, **Budget** is in the bar along the bottom.
 
-   ![The Envelopes screen for August 2026: each envelope leads with what is left, with the month and the totals above.](../images/set-up-an-envelope--list.png)
+   ![Budget for August 2026: Still free this month, then the envelopes as jars, each with what is left, and New envelope circled at the top.](../images/set-up-an-envelope--list.png)
 
    At the top you'll see the month you're looking at and **Still free this month**: what's left
    of the month's income once everything planned is taken off. Under the **Envelopes** heading
@@ -83,28 +83,6 @@ page"_.
   **Start from scratch** opens the **Add an envelope** window instead.
 - If last month had none, you'll see **Add an envelope**.
 
-## Add an envelope to this month from Home
-
-The quickest way to set one up is **Add envelope to this month**, on **Home**.
-
-1. Select **Add envelope to this month**.
-
-   Budget opens with the **Add an envelope to** window for this month. It's always this month.
-
-2. Enter the **Amount**.
-
-3. Enter a **Name**.
-
-4. Choose a **Category** if you want one.
-
-5. Leave **Repeats every month** ticked, or untick it for this month only.
-
-   ![The Add an envelope to August 2026 window: Amount first, then Name and Category, and Repeats every month ticked.](../images/set-up-an-envelope--add-to-this-month.png)
-
-6. Select **Save**.
-
-   You'll see _"Envelope added."_ and the new card in this month's envelopes.
-
 ## Repeat an envelope every month
 
 An envelope that repeats every month has an **Every month** chip on its card. When you open it, it
@@ -113,10 +91,10 @@ amount, and its own spending, so next month starts with the whole amount to spen
 up in a month as soon as you look at it, including months ahead, so **Still free this month** and
 **What's left this month** already count it.
 
-![The Groceries envelope saying Repeats every month, with Stop repeating among its buttons, and Repeat this every month? offering last month’s Gifts above the list.](../images/set-up-an-envelope--repeating.png)
+![The Groceries envelope open beside the jars: Repeats every month, with Log spend, Edit, Stop repeating, Archive and Delete under it, and the Every month chip on its jar.](../images/set-up-an-envelope--repeating.png)
 
 **Repeat one you already have.** On this month, an envelope from last month that you didn't set to
-repeat is offered under **Repeat this every month?**, above your envelopes. Select **Repeat …
+repeat is offered under **Repeat this every month?**, after your envelopes. Select **Repeat …
 every month** and it carries on from now. To make any other envelope repeat, open it, select
 **Edit** and tick **Repeats every month**. A repeat never adds itself to a month that has already
 gone by.

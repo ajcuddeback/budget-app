@@ -83,7 +83,7 @@ household or being removed from it: make a new one and add it again.
 
 ## Turn on calendar links for everyone
 
-This is for whoever runs your Budget Owl server, the one account that sees **Admin** in the menu.
+This is for whoever runs your Budget Owl server, the one account with an **Admin** tab in **Settings**.
 
 1. Select **Settings** in the menu on the left, then select the **Admin** tab.
 

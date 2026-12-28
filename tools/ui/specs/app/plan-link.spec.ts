@@ -2,7 +2,6 @@ import { detailPanel, openLedger, openRow, panelRow } from '../../helpers/ledger
 import { mockApi } from '../../helpers/mock-api.js';
 import { expect, test, type Page } from '../../helpers/ui-test.js';
 
-type Page = import('@playwright/test').Page;
 type Locator = import('@playwright/test').Locator;
 
 /** Council tax's row this month: a row per occurrence since the redesign (A). */

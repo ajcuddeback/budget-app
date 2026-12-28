@@ -68,7 +68,7 @@ time. A loan your bank can't sync works this way too: see
 1. Select **Review**. **Needs you** opens, with what was matched under **Done for you**:
    *"Matched from your bank. Undo if anything's wrong."*
 
-   ![Matched from your bank on Needs you: Rent, $1,450.00 from Everyday Checking on Aug 3, and Cleaner, $40.00 on Aug 18, each with Undo.](../images/match-bills-to-your-bank-statement--review.png)
+   ![Done for you on Needs you: Rent, $1,450.00 from Everyday Checking on Aug 3, and Cleaner, $40.00 on Aug 18, each with Undo.](../images/match-bills-to-your-bank-statement--review.png)
 
 2. If one is wrong, select **Undo** beside it. The bill goes back to unpaid, any loan payment it
    logged is taken back, the transaction stays where it is, and that payment is never matched
