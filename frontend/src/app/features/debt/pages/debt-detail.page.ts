@@ -1254,52 +1254,56 @@ export class DebtDetailPage {
     });
   }
 
+  /**
+   * Every read the page needs, sent together. They are independent, so none waits on another:
+   * awaited one by one they were six round trips in a row after the first five, and the page said
+   * *Loading…* for all of them — on a busy self-hosted box, and in the UI suite on a loaded machine,
+   * long enough to matter (docs/memory/gotchas.md, "a page that awaits its reads one by one").
+   *
+   * The first five fail the page. Each of the others is its own request and never a reason to fail
+   * it: a server a release behind answers 404, or has nothing to send, and its card is not drawn.
+   */
   private async read(id: string): Promise<void> {
-    const [detail, payments, debts, accounts, bills] = await Promise.all([
-      firstValueFrom(this.debtsService.get(id)),
-      firstValueFrom(this.debtsService.payments(id)),
-      firstValueFrom(this.debtsService.list()),
-      firstValueFrom(this.accountsService.list()),
-      firstValueFrom(this.billsService.list(currentPeriod(), false)),
-    ]);
-    this.detail.set(detail);
-    // Its own request, and never a reason to fail the page: a server that predates it has none.
-    this.schedule.set(
-      await firstValueFrom(this.debtsService.schedule(id)).catch((): Schedule | null => null),
-    );
-    // The asset this debt secures, for the equity line. Its own request, and never a reason to fail
-    // the page: a server a release behind has no assets.
-    this.securedAsset.set(
-      await firstValueFrom(this.assetsService.securing(id))
+    const month = this.currentMonth();
+    const [
+      [detail, payments, debts, accounts, bills],
+      schedule,
+      securedAsset,
+      kept,
+      termsRows,
+      extrasOwn,
+      extrasOpen,
+    ] = await Promise.all([
+      Promise.all([
+        firstValueFrom(this.debtsService.get(id)),
+        firstValueFrom(this.debtsService.payments(id)),
+        firstValueFrom(this.debtsService.list()),
+        firstValueFrom(this.accountsService.list()),
+        firstValueFrom(this.billsService.list(currentPeriod(), false)),
+      ]),
+      firstValueFrom(this.debtsService.schedule(id)).catch((): Schedule | null => null),
+      // The asset this debt secures, for the equity line.
+      firstValueFrom(this.assetsService.securing(id))
         .then((page) => page.content[0] ?? null)
         .catch((): Asset | null => null),
-    );
-    // Its own request, and never a reason to fail the page: a server a release behind has none.
-    this.kept.set(
-      await firstValueFrom(this.debtsService.keptBalances(id)).catch(
-        (): KeptBalancePage | null => null,
-      ),
-    );
-    // Its own request, and never a reason to fail the page: a server a release behind answers 404.
-    this.termsRows.set(
-      await firstValueFrom(this.debtsService.termsHistory(id)).catch(
-        (): DebtTermsRow[] | null => null,
-      ),
-    );
-    // Its own requests, and never a reason to fail the page: a server a release behind answers 404.
-    const month = this.currentMonth();
-    this.extrasOwn.set(
-      await firstValueFrom(this.plannedExtrasService.list({ debtId: id })).then(
+      firstValueFrom(this.debtsService.keptBalances(id)).catch((): KeptBalancePage | null => null),
+      firstValueFrom(this.debtsService.termsHistory(id)).catch((): DebtTermsRow[] | null => null),
+      firstValueFrom(this.plannedExtrasService.list({ debtId: id })).then(
         (page) => page.content,
         (): PlannedExtra[] | null => null,
       ),
-    );
-    this.extrasOpen.set(
-      await firstValueFrom(this.plannedExtrasService.list({ from: month })).then(
+      firstValueFrom(this.plannedExtrasService.list({ from: month })).then(
         (page) => page.content,
         (): PlannedExtra[] => [],
       ),
-    );
+    ]);
+    this.detail.set(detail);
+    this.schedule.set(schedule);
+    this.securedAsset.set(securedAsset);
+    this.kept.set(kept);
+    this.termsRows.set(termsRows);
+    this.extrasOwn.set(extrasOwn);
+    this.extrasOpen.set(extrasOpen);
     this.payments.set(payments.content);
     this.paymentTotal.set(payments.totalElements);
     this.siblings.set(debts.debts);

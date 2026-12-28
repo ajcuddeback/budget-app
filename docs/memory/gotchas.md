@@ -1830,3 +1830,24 @@ loading spinner started there kept its ticker running: `pumpAndSettle` timed out
 tests, and on a phone it would have been a frame scheduled forever. Each tab's route now draws its
 own strip (`TabbedPage` in `lib/core/routing/shell.dart`), so the shell's body is the same height on
 every page. Anything else the shell adds above or below the branches has to keep that true.
+
+## A page that awaits its reads one by one says *Loading…* for all of them
+
+The debt page (`debt-detail.page.ts`, `read()`) sent five reads together, then awaited six more one
+at a time (schedule, secured asset, kept balances, terms, two planned-extra lists), though none
+needs another's answer. That made seven round trips in a row behind *Loading…*. Idle, that is half
+a second. In an hour-long `tools/verify.sh frontend` on a machine running other suites, the viewer
+test in `planned-extras.spec.ts` ran out of its 5 s on `toHaveCount(3)` and read **0**. The page
+was still loading; nothing raced. Adding 700 ms to every mocked request reproduces it every time
+(5.4 s to the rows). Once the reads went out together it was 2.4 s.
+
+Two lessons:
+
+- **Send independent reads together.** Give each optional read its own `.catch` inside one
+  `Promise.all` rather than `await` them in turn. A self-hosted box on a slow link pays for every
+  round trip in a row.
+- **In a UI spec, wait for the drawn page before counting or checking that something is absent.**
+  A count of 0 and `toHaveCount(0)` on a control both pass, or fail, on *Loading…*. They prove
+  nothing about the drawn page. First wait on content the person reads, such as
+  `toHaveText([/August 2026/, …])` on the rows or the month heading. Don't raise the timeout.
+  *Added 2026-12-28.*
