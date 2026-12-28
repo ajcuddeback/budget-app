@@ -13201,6 +13201,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planLink_doneBill => 'Linked. The bill is marked paid.';
 
   @override
+  String get planLink_doneBillAlreadyLogged =>
+      'Linked. The bill is marked paid; the loan already has this payment.';
+
+  @override
   String get planLink_doneBillDebt =>
       'Linked. The bill is marked paid and the debt payment is recorded.';
 

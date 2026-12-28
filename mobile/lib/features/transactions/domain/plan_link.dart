@@ -256,6 +256,9 @@ final class PlanCandidates {
         // Said either way when the box is offered (0.8.2): absent now means "pay the loan down
         // when that is certain", so an unticked box sends false rather than nothing.
         if (bill.debtPrompt) 'recordDebtPayment': recordDebt,
+        // Ticked past the "already logged" note: the person says it is another payment (0.8.2).
+        if (bill.debtPrompt && recordDebt && bill.existingPayment != null)
+          'secondDebtPayment': true,
       };
     }
     for (final paycheck in income) {
@@ -335,15 +338,21 @@ final class RecordedCandidates {
       transactions.where((row) => row.suggestedBy != null).firstOrNull;
 }
 
-/// What an attach answered. Only whether a debt payment was written matters to the screen.
+/// What an attach answered: whether a debt payment was written, and why not when one was asked
+/// for or certain.
 final class PlanLinked {
-  const PlanLinked({required this.debtPaymentRecorded});
+  const PlanLinked({required this.debtPaymentRecorded, this.alreadyLogged = false});
 
   factory PlanLinked.fromJson(JsonMap? json) => PlanLinked(
     debtPaymentRecorded: json?.booleanOr('debtPaymentRecorded', fallback: false) ?? false,
+    // Absent from an older server (0.8.2): read as false.
+    alreadyLogged: json?.stringOrNull('debtPaymentSkipped') == 'ALREADY_LOGGED',
   );
 
   final bool debtPaymentRecorded;
+
+  /// A payment on the loan already answers this real payment, so none was logged.
+  final bool alreadyLogged;
 }
 
 /// One row already recorded that looks like the one about to be saved (#115, "Already recorded?").

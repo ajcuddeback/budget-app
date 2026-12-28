@@ -87,7 +87,14 @@ export interface PlanCandidates {
 
 /** Exactly one target. `rememberRule` belongs to a bill and needs a payee on the transaction. */
 export type AttachRequest =
-  | { billId: string; dueDate: string; rememberRule?: boolean; recordDebtPayment?: boolean }
+  | {
+      billId: string;
+      dueDate: string;
+      rememberRule?: boolean;
+      recordDebtPayment?: boolean;
+      /** The box ticked past "already logged": a second payment on the loan is meant (0.8.2). */
+      secondDebtPayment?: boolean;
+    }
   | { incomeSourceId: string; payDate: string };
 
 export interface PlanLink {
@@ -104,6 +111,11 @@ export interface PlanLink {
   statusSource: string | null;
   ruleRemembered: boolean;
   debtPaymentRecorded: boolean;
+  /**
+   * Why no payment was logged on the loan when one was asked for or certain: `ALREADY_LOGGED`, a
+   * payment on the loan already answers this real payment (0.8.2). Absent from an older server.
+   */
+  debtPaymentSkipped?: 'ALREADY_LOGGED' | null;
 }
 
 /** One unowned money-out transaction near a bill's due date. */
@@ -183,6 +195,10 @@ export function buildAttach(
       // Said either way when the box is offered (0.8.2): absent now means "pay the loan down when
       // that is certain", so an unticked box sends false rather than nothing.
       ...(bill.debtPrompt ? { recordDebtPayment } : {}),
+      // Ticked past the "already logged" note: the person says it is another payment (0.8.2).
+      ...(bill.debtPrompt && recordDebtPayment && bill.existingPayment
+        ? { secondDebtPayment: true }
+        : {}),
     };
   }
   const income = candidates.income.find((one) => incomeChoiceKey(one) === key);

@@ -111,6 +111,33 @@ describe('plan-link models', () => {
     });
   });
 
+  it('says a second payment out loud when the box is ticked past "already logged"', () => {
+    const logged = {
+      ...CANDIDATES,
+      bills: [
+        {
+          ...CANDIDATES.bills[0],
+          debtPrompt: true,
+          debtId: 'd1',
+          debtName: 'Loan',
+          existingPayment: { amount: '886.7900', date: '2026-12-25' },
+        },
+      ],
+    };
+    const key = billChoiceKey(logged.bills[0]);
+    expect(buildAttach(logged, key, false, true)).toEqual({
+      billId: 'b1',
+      dueDate: '2026-11-10',
+      recordDebtPayment: true,
+      secondDebtPayment: true,
+    });
+    expect(buildAttach(logged, key, false, false)).toEqual({
+      billId: 'b1',
+      dueDate: '2026-11-10',
+      recordDebtPayment: false,
+    });
+  });
+
   it('offers each bill on its date nearest the payment, the rest behind another date', () => {
     const bill = (billId: string, dueDate: string) => ({
       ...CANDIDATES.bills[0],

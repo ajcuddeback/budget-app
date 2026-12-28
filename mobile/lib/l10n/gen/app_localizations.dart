@@ -21775,6 +21775,12 @@ abstract class AppLocalizations {
   /// **'Linked. The bill is marked paid.'**
   String get planLink_doneBill;
 
+  /// Web en.json "planLink.doneBillAlreadyLogged".
+  ///
+  /// In en, this message translates to:
+  /// **'Linked. The bill is marked paid; the loan already has this payment.'**
+  String get planLink_doneBillAlreadyLogged;
+
   /// Web en.json "planLink.doneBillDebt".
   ///
   /// In en, this message translates to:

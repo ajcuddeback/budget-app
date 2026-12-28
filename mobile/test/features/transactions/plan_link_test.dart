@@ -125,6 +125,20 @@ void main() {
       expect(bill.debtPrompt, isFalse);
     });
 
+    test(
+      'an attach that skipped the loan says so, and an older server is read as recorded or not',
+      () {
+        expect(
+          PlanLinked.fromJson({
+            'debtPaymentRecorded': false,
+            'debtPaymentSkipped': 'ALREADY_LOGGED',
+          }).alreadyLogged,
+          isTrue,
+        );
+        expect(PlanLinked.fromJson({'debtPaymentRecorded': true}).alreadyLogged, isFalse);
+      },
+    );
+
     test('only the suggested candidate is chosen, and the body is built from what was listed', () {
       final found = PlanCandidates.fromJson(
         billQuestion('t', [
@@ -347,6 +361,45 @@ void main() {
           'billId': 'bil-0009',
           'dueDate': '2026-08-19',
           'recordDebtPayment': true,
+        });
+      },
+    );
+
+    testWidgets(
+      'a payment near the row already on the loan: unticked, said, and a tick is a second',
+      (tester) async {
+        final shape = PlanLinkShape(
+          candidates: {
+            greenfield: billQuestion(greenfield, [
+              {
+                ...billCandidate(
+                  billId: 'bil-0009',
+                  name: 'Tesla Loan',
+                  dueDate: '2026-09-02',
+                  debtName: 'Tesla Loan',
+                ),
+                'existingPayment': {'amount': '886.7900', 'date': '2026-08-20'},
+              },
+            ]),
+          },
+        );
+        await ledger(tester, shape);
+
+        await openRow(tester, 'Greenfield Market');
+        await tapVisible(tester, find.text(l.planLink_open_bill));
+        await tapVisible(tester, find.textContaining('Tesla Loan ·'));
+
+        expect(find.text(l.planLink_alreadyLogged(r'$886.79', 'Aug 20, 2026')), findsOneWidget);
+        final box = find.widgetWithText(CheckboxListTile, l.planLink_recordDebt('Tesla Loan'));
+        expect(tester.widget<CheckboxListTile>(box).value, isFalse);
+        await tapVisible(tester, box);
+        await tapVisible(tester, find.widgetWithText(FilledButton, l.planLink_linkBill));
+
+        expect(shape.bodies.single, {
+          'billId': 'bil-0009',
+          'dueDate': '2026-09-02',
+          'recordDebtPayment': true,
+          'secondDebtPayment': true,
         });
       },
     );

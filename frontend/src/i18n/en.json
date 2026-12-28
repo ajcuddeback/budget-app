@@ -3541,6 +3541,7 @@
   "planLink.notNow": "Not now",
   "planLink.none": "There is no unpaid bill or expected paycheck near this date to link it to.",
   "planLink.doneBill": "Linked. The bill is marked paid.",
+  "planLink.doneBillAlreadyLogged": "Linked. The bill is marked paid; the loan already has this payment.",
   "planLink.doneIncome": "Linked. The paycheck is marked received.",
   "planLink.unlinked": "Unlinked. The transaction stays and counts as unplanned again.",
   "planLink.linkedBill": "Counted as the {name} bill due {date}.",

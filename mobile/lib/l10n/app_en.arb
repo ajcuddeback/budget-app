@@ -20128,6 +20128,10 @@
   "@planLink_doneBill": {
     "description": "Web en.json \"planLink.doneBill\"."
   },
+  "planLink_doneBillAlreadyLogged": "Linked. The bill is marked paid; the loan already has this payment.",
+  "@planLink_doneBillAlreadyLogged": {
+    "description": "Web en.json \"planLink.doneBillAlreadyLogged\"."
+  },
   "planLink_doneBillDebt": "Linked. The bill is marked paid and the debt payment is recorded.",
   "@planLink_doneBillDebt": {
     "description": "Web en.json \"planLink.doneBillDebt\"."

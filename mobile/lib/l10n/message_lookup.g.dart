@@ -3624,6 +3624,7 @@ String? lookupMessage(
     'planLink.billTitle' => l.planLink_billTitle,
     'planLink.conflict' => l.planLink_conflict,
     'planLink.doneBill' => l.planLink_doneBill,
+    'planLink.doneBillAlreadyLogged' => l.planLink_doneBillAlreadyLogged,
     'planLink.doneBillDebt' => l.planLink_doneBillDebt,
     'planLink.doneIncome' => l.planLink_doneIncome,
     'planLink.dueOn' => l.planLink_dueOn(a('date'), a('amount')),

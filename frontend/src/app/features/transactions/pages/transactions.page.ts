@@ -896,7 +896,9 @@ export class TransactionsPage {
           ? 'planLink.doneIncome'
           : linked.debtPaymentRecorded
             ? 'planLink.doneBillDebt'
-            : 'planLink.doneBill',
+            : linked.debtPaymentSkipped === 'ALREADY_LOGGED'
+              ? 'planLink.doneBillAlreadyLogged'
+              : 'planLink.doneBill',
       );
       await this.reloadLedger();
     } catch (thrown) {

@@ -768,6 +768,70 @@ describe('TransactionsPage', () => {
       });
     });
 
+    it('starts the loan box unticked with the note when a payment near the row is already on the loan', async () => {
+      const fixture = await render({ transactions: [SHOP] });
+      planLinks.candidates.mockReturnValue(
+        of({
+          ...BILLS,
+          transactionId: 't1',
+          bills: [
+            {
+              ...BILLS.bills[0],
+              billId: 'tesla',
+              billName: 'Tesla Loan',
+              dueDate: '2027-01-07',
+              debtId: 'd1',
+              debtName: 'Tesla Loan',
+              debtPrompt: true,
+              existingPayment: { amount: '886.7900', date: '2026-12-25' },
+            },
+          ],
+        }),
+      );
+      planLinks.attach.mockReturnValue(of({ debtPaymentRecorded: true, debtPaymentSkipped: null }));
+
+      buttonNamed(root(fixture), /Link to a bill/).click();
+      await settle(fixture);
+      root(fixture)
+        .querySelector<HTMLInputElement>('app-plan-link-panel input[type=radio]')!
+        .click();
+      await settle(fixture);
+      const box = Array.from(
+        root(fixture).querySelectorAll<HTMLInputElement>(
+          'app-plan-link-panel input[type=checkbox]',
+        ),
+      ).find((one) => one.closest('label')?.textContent?.includes('Also record this against'))!;
+      expect(box.checked).toBe(false);
+      expect(text(fixture)).toContain('is already logged for this debt on');
+
+      // Ticked anyway: the person says it is another payment.
+      box.click();
+      await settle(fixture);
+      buttonNamed(root(fixture), /Mark bill paid/).click();
+      await settle(fixture);
+      expect(planLinks.attach).toHaveBeenCalledWith('t1', {
+        billId: 'tesla',
+        dueDate: '2027-01-07',
+        recordDebtPayment: true,
+        secondDebtPayment: true,
+      });
+    });
+
+    it('says the loan already has the payment when the server skipped it', async () => {
+      const fixture = await render({ transactions: [SHOP] });
+      planLinks.candidates.mockReturnValue(of({ ...BILLS, transactionId: 't1' }));
+      planLinks.attach.mockReturnValue(
+        of({ debtPaymentRecorded: false, debtPaymentSkipped: 'ALREADY_LOGGED' }),
+      );
+
+      buttonNamed(root(fixture), /Link to a bill/).click();
+      await settle(fixture);
+      buttonNamed(root(fixture), /Mark bill paid/).click();
+      await settle(fixture);
+
+      expect(text(fixture)).toContain('the loan already has this payment');
+    });
+
     it('never asks after a save: the question is on the form instead', async () => {
       const fixture = await render();
       service.create.mockReturnValue(of(SHOP));
