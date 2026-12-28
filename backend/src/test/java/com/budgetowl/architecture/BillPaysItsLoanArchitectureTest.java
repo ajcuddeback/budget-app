@@ -33,12 +33,14 @@ import java.util.Set;
  *       exactly one payment per paid date.
  * </ul>
  *
- * <p><b>Which requests pay the loan when they do not say.</b> An absent {@code recordDebtPayment}
- * pays the loan down when that is certain only on the Transactions link (the plan-link {@code
- * POST}, the form's {@code planLink}) and <i>Move it</i>, and only for a row near its date. The
- * occurrence {@code PUT}, with a {@code transactionId} or a {@code bankMatchToken}, keeps absent =
- * never <b>on purpose</b>: it is the Bills sheet, which phones a release behind start ticked and
- * send nothing for when the person unticks it (the security review of e4fd48dc, M2).
+ * <p><b>The one rule they all ask</b> ({@code PlanLinkDebts.alreadyPaidNear}, ADR-0086 decision
+ * 10): one real payment pays the loan down at most once, and a payment that really went to the loan
+ * always pays it down. An absent {@code recordDebtPayment} pays when certain on the Transactions
+ * link (the plan-link {@code POST}, the form's {@code planLink}), Needs you's <i>Mark paid</i> and
+ * <i>Move it</i>, whatever the distance. The occurrence {@code PUT}, with a {@code transactionId}
+ * or a {@code bankMatchToken}, keeps absent = never <b>on purpose</b>: it is the Bills sheet, which
+ * phones a release behind start ticked and send nothing for when the person unticks it (the
+ * security review of e4fd48dc, M2).
  */
 @AnalyzeClasses(packages = "com.budgetowl", importOptions = ImportOption.DoNotIncludeTests.class)
 class BillPaysItsLoanArchitectureTest {

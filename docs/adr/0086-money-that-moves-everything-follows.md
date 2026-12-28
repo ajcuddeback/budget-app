@@ -117,19 +117,31 @@ noticed. The phone listed every open date of the bill in its three months as equ
 
 **Decided.**
 
-10. **Absent pays the loan down when that is certain, on the Transactions link only.** On the
-    plan-link `POST` and the form's `planLink`, `recordDebtPayment` `true` records, `false` is the
-    person's no, and absent is `PlanLinkDebts.paidAutomatically` under the debt's lock, as an
-    automatic mark, and only when the row is near the date it is linked to
-    (`StatementMatch.inWindow`), the date is not a fill, and nothing already pays the real payment
-    (`PlanLinkDebts.alreadyPaidNear`: a payment typed on the debt that claims the date the row's own
-    date claims). CLAUDE.md rule 11 says a field's absence keeps the old behaviour; here the old
-    behaviour broke rule 13 for the very phones a release behind, whose Transactions link started
-    the box unticked and sent nothing. **The occurrence `PUT`, with a `transactionId` or a
-    `bankMatchToken`, keeps absent = never on purpose:** it is the Bills sheet, which those phones
-    start ticked, so their absence is a person's no (the security review of e4fd48dc, M1 and M2).
-    *Move it* reads absent the same way, carries a payment the row already logged, and refuses
-    `true`. Clients send the box either way when they show it.
+10. **One rule: one real payment pays the loan down at most once, and a payment that really went
+    to the loan always pays it down.** `PlanLinkDebts.alreadyPaidNear` is the single test, for
+    every hand link (the plan-link `POST`, a transaction's `planLink`, Needs you's *Mark paid*,
+    *Move it*) and for *Record it on {debt}*, whatever the distance from the row to the date it is
+    linked to. A payment on the loan answers this real payment when it claims the chosen date, or
+    claims the date the row's own date claims, or falls inside the row's window (a payment typed on
+    the loan, a tick with the debt box on). The one exception: a payment that answers a date by
+    linking a **different** bank row is that row's, so a weekly bill's two rows each pay.
+    - `recordDebtPayment` absent: logged when the debt pays down by itself
+      (`paidAutomatically`) and nothing already answers; never on a fill.
+    - `true`: logged, unless something already answers; then the bill is linked, nothing more is
+      logged, and the answer says `debtPaymentSkipped: ALREADY_LOGGED` (never a `409`: an older
+      client would read that as a failed link). Only `true` with `secondDebtPayment: true` (the
+      box ticked past the "already logged" note, as decision 7's `confirmSecondPayment`) logs a
+      second.
+    - `false`: the person's no.
+    - **The occurrence `PUT`** (with a `transactionId` or a `bankMatchToken`) keeps absent =
+      never on purpose: it is the Bills sheet, which phones a release behind start ticked and send
+      nothing for when the person unticks it (the security review of e4fd48dc, M2).
+    - Candidates compute `existingPayment` by the same test for the row, so a client starts the
+      box unticked with "already logged" beside it.
+
+    The window guard of 75c911d6 is gone: it stopped a week-early payment from ever paying the loan
+    (the re-review's N1). CLAUDE.md rule 11 says a field's absence keeps the old behaviour; on the
+    Transactions link the old behaviour broke rule 13 for the very phones a release behind.
 11. **A link offers each bill on its nearest open date first**, the earlier of two as near, others
     behind *Another date*, and never a date before the start or a settled one.
 12. **The doors are fixed and tested.** Only `BillService` sets a bill date paid, and only
@@ -138,10 +150,11 @@ noticed. The phone listed every open date of the bill in its three months as equ
     bill date paid by a row on a self-paying loan is left with nothing on it (unless the row says the
     person declined), and none is paid down twice (`loansFollowTheirBills`).
 13. **What is already wrong is offered, never rewritten.** The Bills list marks a paid date whose
-    row belongs on a nearer open date (`belongsOn`, *Move it*) and one whose row, near its date,
-    never reached the loan (`debtNotPaidDown`, *Record it on {debt}*). *Record it* is never offered
-    or accepted for a row far from its date, and neither reads a payment typed on the debt that
-    claims the date, or the date the row's own date claims, as missing, so nothing is paid twice.
+    row belongs on a nearer open date (`belongsOn`, *Move it*, which carries the loan payment the
+    row made) and one paid by a row whose loan has no payment for it and nothing that answers the
+    real payment by decision 10's rule (`debtNotPaidDown`, *Record it on {debt}*), whatever the
+    distance. *Record it* is refused only while *Move it* is offered, or when something already
+    answers, so nothing is paid twice.
 
 **Considered and not taken.** One service method every PAID write goes through, recording the debt
 payment itself: the writers differ in what they hold (a check-in's draft, a card payment's
