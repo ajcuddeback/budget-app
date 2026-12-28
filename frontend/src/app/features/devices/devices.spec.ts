@@ -224,7 +224,7 @@ describe('DevicesPage', () => {
     );
     expect(service.revoke).not.toHaveBeenCalled();
 
-    fixture.nativeElement.querySelector('dialog .btn-danger').click();
+    fixture.nativeElement.querySelector('dialog .btn-primary').click();
     await settle(fixture);
 
     expect(service.revoke).toHaveBeenCalledWith('s-here');

@@ -157,6 +157,20 @@ describe('ConfirmDialogComponent and ModalDirective', () => {
     return fixture;
   }
 
+  it('wears the warning colour only when the action is destructive', async () => {
+    const fixture = render();
+    await settle(fixture);
+    const confirm = () =>
+      fixture.nativeElement.querySelector('.dialog-actions button:last-child') as HTMLElement;
+    expect(confirm().classList).toContain('btn-primary');
+    expect(confirm().classList).not.toContain('btn-danger');
+
+    fixture.componentRef.setInput('tone', 'destructive');
+    await settle(fixture);
+    expect(confirm().classList).toContain('btn-danger');
+    expect(confirm().classList).not.toContain('btn-primary');
+  });
+
   it('is labelled by its heading and opens as a modal', async () => {
     const fixture = render();
     await settle(fixture);

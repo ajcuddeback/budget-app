@@ -108,12 +108,14 @@ export class HouseholdSettingsPage {
           heading: this.i18n.t('members.leaveHeading'),
           message: this.i18n.t('members.leaveMessage'),
           action: this.i18n.t('members.leave'),
+          tone: 'destructive' as const,
         };
       case 'remove':
         return {
           heading: this.i18n.t('members.removeHeading', { name }),
           message: this.i18n.t('members.removeMessage', { name }),
           action: this.i18n.t('members.remove'),
+          tone: 'destructive' as const,
         };
       case 'role': {
         const keys = ROLE_CHANGE_KEY[request.role];
@@ -121,6 +123,8 @@ export class HouseholdSettingsPage {
           heading: this.i18n.t(keys.heading, { name }),
           message: this.i18n.t(keys.message),
           action: this.i18n.t(keys.confirm),
+          // A role can be changed back: no warning colour (the dialog's own default).
+          tone: 'ordinary' as const,
         };
       }
     }

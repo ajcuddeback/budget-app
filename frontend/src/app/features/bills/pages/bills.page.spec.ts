@@ -2414,7 +2414,7 @@ describe('BillsPage', () => {
     const dialog = root(fixture).querySelector('dialog');
     expect(dialog?.textContent).toContain('Recorded payments are kept');
 
-    root(fixture).querySelector<HTMLButtonElement>('dialog .btn-danger')!.click();
+    root(fixture).querySelector<HTMLButtonElement>('dialog .btn-primary')!.click();
     await settle(fixture);
 
     // Retired, not erased: a PATCH, with the version it read.

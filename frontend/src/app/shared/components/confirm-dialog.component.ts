@@ -3,8 +3,9 @@ import { TranslatePipe } from '../../core/i18n/t.pipe';
 import { ModalDirective } from './modal.directive';
 
 /**
- * "Are you sure?" for an action that cannot be taken back. Presentational: it asks and reports.
- * The safe choice (cancel) is first in focus order and the dangerous one is outlined, not filled.
+ * "Are you sure?" before an action. Presentational: it asks and reports. The safe choice (cancel)
+ * is first in focus order. A `destructive` confirm is the outlined danger button; an `ordinary`
+ * one (the default) is the primary button, so the warning colour stays for what cannot be undone.
  */
 @Component({
   selector: 'app-confirm-dialog',
@@ -18,7 +19,14 @@ import { ModalDirective } from './modal.directive';
         <button type="button" class="btn btn-secondary" (click)="cancelled.emit()">
           {{ 'common.cancel' | t }}
         </button>
-        <button type="button" class="btn btn-danger" [disabled]="busy()" (click)="confirmed.emit()">
+        <button
+          type="button"
+          class="btn"
+          [class.btn-danger]="tone() === 'destructive'"
+          [class.btn-primary]="tone() !== 'destructive'"
+          [disabled]="busy()"
+          (click)="confirmed.emit()"
+        >
           {{ confirmLabel() }}
         </button>
       </div>
