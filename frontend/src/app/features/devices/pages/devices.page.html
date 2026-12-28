@@ -74,6 +74,7 @@
     [heading]="i18n.t('devices.confirmHeading')"
     [message]="i18n.t('devices.confirmMessage')"
     [confirmLabel]="i18n.t('devices.signOutHere')"
+    tone="ordinary"
     [busy]="busyId() !== null"
     (confirmed)="revoke(device)"
     (cancelled)="cancelConfirm()"

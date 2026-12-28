@@ -11,6 +11,10 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+### Fixed
+
+- **Only actions you can't undo wear the warning colour.** Archiving, retiring and other reversible steps now ask with the ordinary button.
+
 ## [0.8.2] - 2026-12-27
 
 ### What's new

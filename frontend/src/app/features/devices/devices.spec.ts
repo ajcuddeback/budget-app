@@ -7,6 +7,7 @@ import { AuthService } from '../../core/auth.service';
 import {
   apiError,
   buttonNamed,
+  dialogButton,
   fakeAuth,
   FakeAuth,
   OWNER,
@@ -221,8 +222,13 @@ describe('DevicesPage', () => {
       'Sign out of this browser?',
     );
     expect(service.revoke).not.toHaveBeenCalled();
+    // Signing back in undoes it, so it is the ordinary button, not the warning one.
+    expect(dialogButton(fixture.nativeElement, 'Sign out here').classList).toContain('btn-primary');
+    expect(dialogButton(fixture.nativeElement, 'Sign out here').classList).not.toContain(
+      'btn-danger',
+    );
 
-    fixture.nativeElement.querySelector('dialog .btn-danger').click();
+    dialogButton(fixture.nativeElement, 'Sign out here').click();
     await settle(fixture);
 
     expect(service.revoke).toHaveBeenCalledWith('s-here');

@@ -10,6 +10,7 @@ import {
   OWNER_MEMBERSHIP,
   apiError,
   buttonNamed,
+  dialogButton,
   fakeAuth,
   FakeAuth,
   settle,
@@ -231,8 +232,10 @@ describe('HouseholdSettingsPage', () => {
     await settle(fixture);
     expect(fixture.nativeElement.querySelector('dialog').textContent).toContain('Remove Sam?');
     expect(service.removeMember).not.toHaveBeenCalled();
+    // Removing someone cannot be taken back: the confirm wears the warning colour.
+    expect(dialogButton(fixture.nativeElement, /^\s*Remove\s*$/).classList).toContain('btn-danger');
 
-    fixture.nativeElement.querySelector('dialog .btn-danger').click();
+    dialogButton(fixture.nativeElement, /^\s*Remove\s*$/).click();
     await settle(fixture);
 
     expect(service.removeMember).toHaveBeenCalledWith('m2');
@@ -258,7 +261,7 @@ describe('HouseholdSettingsPage', () => {
     buttonNamed(fixture.nativeElement, 'Remove').click();
     await settle(fixture);
 
-    fixture.nativeElement.querySelector('dialog .btn-danger').click();
+    dialogButton(fixture.nativeElement, /^\s*Remove\s*$/).click();
     await settle(fixture);
 
     expect(fixture.nativeElement.querySelector('[role=alert]').textContent).toContain(
@@ -278,7 +281,11 @@ describe('HouseholdSettingsPage', () => {
       expect(fixture.nativeElement.querySelector('dialog').textContent).toContain(
         'Leave this household?',
       );
-      fixture.nativeElement.querySelector('dialog .btn-danger').click();
+      // Leaving needs a new invitation to undo: the confirm wears the warning colour.
+      expect(dialogButton(fixture.nativeElement, /^\s*Leave\s*$/).classList).toContain(
+        'btn-danger',
+      );
+      dialogButton(fixture.nativeElement, /^\s*Leave\s*$/).click();
       await settle(fixture);
 
       expect(service.removeMember).toHaveBeenCalledWith('m2');
@@ -292,7 +299,7 @@ describe('HouseholdSettingsPage', () => {
       buttonNamed(fixture.nativeElement, 'Leave').click();
       await settle(fixture);
 
-      fixture.nativeElement.querySelector('dialog .btn-danger').click();
+      dialogButton(fixture.nativeElement, /^\s*Leave\s*$/).click();
       await settle(fixture);
 
       expect(router.navigate).toHaveBeenCalledWith(['/login'], {
