@@ -258,6 +258,19 @@ public class TransactionController {
         return transactions.suggestPayees(caller.userId(), typed);
     }
 
+    /**
+     * Payees beginning with what has been typed, each with its id (0.9.0): the web's jump bar opens
+     * the ledger on one by {@code ?payeeId=}, so a payee's name never sits in an address, a
+     * browser's history or a server log. At most ten, as above; any member.
+     */
+    @GetMapping("/payee-choices")
+    List<TransactionResponses.PayeeChoice> payeeChoices(
+            TransportAuthentication caller, @RequestParam(defaultValue = "") String typed) {
+        return transactions.payeeChoices(caller.userId(), typed).stream()
+                .map(payee -> new TransactionResponses.PayeeChoice(payee.id(), payee.name()))
+                .toList();
+    }
+
     private static TransactionResponse response(TransactionView transaction) {
         return TransactionResponse.of(transaction);
     }

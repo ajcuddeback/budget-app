@@ -3,6 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { Subject, catchError, debounceTime, distinctUntilChanged, of, switchMap } from 'rxjs';
 import { ModalDirective } from '../../shared/components/modal.directive';
+import { PayeeChoice } from '../../features/transactions/data/transaction.models';
 import { TransactionsService } from '../../features/transactions/data/transactions.service';
 import { AuthService } from '../auth.service';
 import { I18nService } from '../i18n/i18n.service';
@@ -118,7 +119,7 @@ export class JumpBarComponent {
 
   protected readonly shown = signal(false);
   protected readonly typed = signal('');
-  private readonly payees = signal<readonly string[]>([]);
+  private readonly payees = signal<readonly PayeeChoice[]>([]);
   private readonly active = signal(0);
   private readonly lookups = new Subject<string>();
 
@@ -165,15 +166,14 @@ export class JumpBarComponent {
     const words = this.typed().trim().toLocaleLowerCase();
     const matches = (one: Choice) =>
       words === '' || `${one.label} ${one.hint ?? ''}`.toLocaleLowerCase().includes(words);
-    const payees = this.payees().map((name, index) =>
+    // By id: a payee's name never goes in the address (phase 3's decision 1).
+    const payees = this.payees().map((payee) =>
       choice(
-        `payee-${index}`,
-        name,
-        this.i18n.t('jump.payeeHint', { payee: name }),
+        `payee-${payee.id}`,
+        payee.name,
+        this.i18n.t('jump.payeeHint', { payee: payee.name }),
         '/transactions',
-        {
-          search: name,
-        },
+        { payeeId: payee.id },
       ),
     );
     return [
@@ -195,11 +195,11 @@ export class JumpBarComponent {
         switchMap((typed) =>
           typed.length < 2
             ? of([])
-            : this.transactions.suggestPayees(typed).pipe(catchError(() => of([]))),
+            : this.transactions.payeeChoices(typed).pipe(catchError(() => of([]))),
         ),
         takeUntilDestroyed(),
       )
-      .subscribe((names) => this.payees.set(names.slice(0, PAYEES)));
+      .subscribe((found) => this.payees.set(found.slice(0, PAYEES)));
   }
 
   open(): void {

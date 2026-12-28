@@ -147,15 +147,18 @@ describe('JumpBarComponent', () => {
     expect(options()).toContain('Logs Settings');
   });
 
-  it('finds payees by name and opens Transactions searching for one', async () => {
+  it('finds payees by name and opens Transactions on one by id, never by name', async () => {
     const input = await open();
     const http = TestBed.inject(HttpTestingController);
 
     await type(input, 'Lante');
     await new Promise((resolve) => setTimeout(resolve, 250));
     http
-      .expectOne((request) => request.url === '/api/transactions/payee-suggestions')
-      .flush(['Lantern Cafe', 'Lantern Books']);
+      .expectOne((request) => request.url === '/api/transactions/payee-choices')
+      .flush([
+        { id: 'p1', name: 'Lantern Cafe' },
+        { id: 'p2', name: 'Lantern Books' },
+      ]);
     await fixture.whenStable();
 
     expect(groups()).toEqual(['Payees']);
@@ -165,7 +168,7 @@ describe('JumpBarComponent', () => {
     ]);
     await press(input, 'Enter');
     expect(navigate).toHaveBeenCalledWith(['/transactions'], {
-      queryParams: { search: 'Lantern Cafe' },
+      queryParams: { payeeId: 'p1' },
     });
   });
 });

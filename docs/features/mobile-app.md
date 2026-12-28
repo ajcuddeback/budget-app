@@ -1349,11 +1349,12 @@ three result groups, filtered as you type:
 - **Jump to**: every place, tab and Settings page the member may open (a static list, role-aware).
 - **Do**: *Add spending*, *Move money*, *Pay a card*, *New envelope*, *Add a bill*, *Start check-in*
   (hidden for a `VIEWER`).
-- **Payees**: `GET /api/transactions/payee-suggestions?q=` (names only, at most ten); Enter opens
-  Transactions searching that payee.
+- **Payees**: `GET /api/transactions/payee-choices?typed=` (each payee's id and name, at most ten);
+  Enter opens Transactions on that payee by `?payeeId=`, so a payee's name is never in the address,
+  the browser's history or a server's log (0.9.0, phase 3's owner decision).
 
-An ARIA combobox with a listbox; ↑ ↓ move, Enter opens, Esc closes and returns focus. No endpoint is
-added. The phone gets none: everything it reaches is one tap away in the shell, and Transactions'
+An ARIA combobox with a listbox; ↑ ↓ move, Enter opens, Esc closes and returns focus. One read is
+added, `payee-choices` (additive). The phone gets none: everything it reaches is one tap away in the shell, and Transactions'
 search covers payees, so no feature exists only on the web.
 
 ### Tests

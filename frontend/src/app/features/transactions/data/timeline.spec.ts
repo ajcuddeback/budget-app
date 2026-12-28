@@ -167,6 +167,15 @@ describe('timelineDays', () => {
     ]);
   });
 
+  it('draws only days with rows, and a day whose rows net to zero still shows (owner decision)', () => {
+    const refund = { ...ROW, id: 'r', date: '2026-08-17', amount: '92.1500' };
+    const spent = { ...ROW, id: 's', date: '2026-08-17', amount: '-92.1500' };
+    const days = timelineDays([ROW, spent, refund], true);
+    // The 18th and 19th had nothing: no day is drawn for them.
+    expect(days.map((day) => day.date)).toEqual(['2026-08-20', '2026-08-17']);
+    expect(days[1].items).toHaveLength(2);
+  });
+
   it('keeps the legs apart when filtered to one account, or when a partner is off the page', () => {
     expect(timelineDays([out, into], false)[0].items.map((item) => item.kind)).toEqual([
       'row',

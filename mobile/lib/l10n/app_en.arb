@@ -25766,6 +25766,10 @@
       }
     }
   },
+  "transactions_filter_onePayee": "One payee",
+  "@transactions_filter_onePayee": {
+    "description": "Web en.json \"transactions.filter.onePayee\"."
+  },
   "transactions_filterButton": "Filter",
   "@transactions_filterButton": {
     "description": "Mobile only (l10n/mobile.en.json \"transactions.filterButton\")."

@@ -601,6 +601,16 @@ public class TransactionService {
     }
 
     /**
+     * The same suggestions with each payee's id (0.9.0), for a choice that opens the ledger on one
+     * payee by id ({@code ?payeeId=}) rather than by name. Scoped to the caller's household.
+     */
+    @Transactional(readOnly = true)
+    public List<Payee> payeeChoices(UUID actorId, String typed) {
+        HouseholdMember membership = memberships.requireMembership(actorId);
+        return payeeService.suggest(membership.household().id(), typed);
+    }
+
+    /**
      * Ledger rows for transactions a caller in this service layer has <b>already resolved through a
      * household-scoped lookup</b> — splitting a transfer answers with its two rows in the ledger
      * shape (file-import.md rule 12). Names are resolved in one query per kind, as for a page.

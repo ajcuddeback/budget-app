@@ -16732,6 +16732,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get transactions_filter_onePayee => 'One payee';
+
+  @override
   String get transactions_filterButton => 'Filter';
 
   @override

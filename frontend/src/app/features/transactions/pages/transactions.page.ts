@@ -239,6 +239,15 @@ export class TransactionsPage {
   protected readonly filterSearch = signal('');
   /** Only rows with this tag; the ledger then also says the tag's total across every page. */
   protected readonly filterTagId = signal('');
+  /** `?payeeId=`, from a payee chosen in the jump bar: one payee's rows, asked by id. */
+  protected readonly filterPayeeId = signal('');
+  /** The filtered payee's name, from the rows it matched; null before any row is in. */
+  protected readonly filterPayeeName = computed(() => {
+    const id = this.filterPayeeId();
+    return id === ''
+      ? null
+      : (this.ledger()?.content.find((row) => row.payeeId === id)?.payeeName ?? null);
+  });
   /** *From your bank* or *Typed by hand*; `''` is both. One at a time. */
   protected readonly filterSource = signal<LedgerSource | ''>('');
   /**
@@ -306,6 +315,7 @@ export class TransactionsPage {
       this.filterSearch().trim() !== '' ||
       this.filterTagId() !== '' ||
       this.filterSource() !== '' ||
+      this.filterPayeeId() !== '' ||
       this.filterNewFromBank(),
   );
 
@@ -646,7 +656,8 @@ export class TransactionsPage {
     const fresh = ['1', 'true'].includes(query.get('newFromBank') ?? '');
     // A link that starts on a filter wants every row it matches, not only this month's: a bank's
     // new rows may be filed under an earlier month.
-    if (wanted || fresh || query.get('tagId') || this.filterUncategorised()) {
+    const payee = query.get('payeeId');
+    if (wanted || fresh || payee || query.get('tagId') || this.filterUncategorised()) {
       this.filterFrom.set('');
       this.filterTo.set('');
     }
@@ -664,10 +675,9 @@ export class TransactionsPage {
     if (fresh) {
       this.filterNewFromBank.set(true);
     }
-    // `?search=`, from a payee chosen in the jump bar.
-    const search = query.get('search');
-    if (search) {
-      this.filterSearch.set(search);
+    // `?payeeId=`, from a payee chosen in the jump bar: by id, so no name is ever in the address.
+    if (payee) {
+      this.filterPayeeId.set(payee);
     }
     void this.load(query.get('transaction'));
     effect(() => {
@@ -887,6 +897,7 @@ export class TransactionsPage {
       search: this.filterSearch() || undefined,
       tagId: this.filterTagId() || undefined,
       source: this.filterSource() || undefined,
+      payeeId: this.filterPayeeId() || undefined,
       newFromBank: this.filterNewFromBank() || undefined,
       page: this.page(),
     };
@@ -971,7 +982,13 @@ export class TransactionsPage {
     this.filterSearch.set('');
     this.filterTagId.set('');
     this.filterSource.set('');
+    this.filterPayeeId.set('');
     this.filterNewFromBank.set(false);
+    await this.refilter();
+  }
+
+  protected async clearPayee(): Promise<void> {
+    this.filterPayeeId.set('');
     await this.refilter();
   }
 

@@ -6,6 +6,7 @@ import {
   CreateTransactionRequest,
   Ledger,
   LedgerQuery,
+  PayeeChoice,
   Transaction,
   UpdateTransactionRequest,
 } from './transaction.models';
@@ -128,5 +129,13 @@ export class TransactionsService {
    */
   suggestPayees(typed: string): Observable<string[]> {
     return this.http.get<string[]>(`${BASE}/payee-suggestions`, { params: { typed } });
+  }
+
+  /**
+   * The same payees with their ids, for the jump bar: Transactions opens on one by `?payeeId=`, so a
+   * payee's name never sits in an address or a browser's history.
+   */
+  payeeChoices(typed: string): Observable<PayeeChoice[]> {
+    return this.http.get<PayeeChoice[]>(`${BASE}/payee-choices`, { params: { typed } });
   }
 }

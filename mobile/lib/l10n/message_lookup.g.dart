@@ -5104,6 +5104,7 @@ String? _group65(AppLocalizations l, String key, Map<String, String> args) {
     'transactions.filter.month' => l.transactions_filter_month,
     'transactions.filter.more' => l.transactions_filter_more,
     'transactions.filter.needsCategory' => l.transactions_filter_needsCategory(a('count')),
+    'transactions.filter.onePayee' => l.transactions_filter_onePayee,
     'transactions.filterButton' => l.transactions_filterButton,
     'transactions.filtersLabel' => l.transactions_filtersLabel,
     'transactions.from' => l.transactions_from,

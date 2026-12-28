@@ -283,6 +283,7 @@ duplicate rows.
 | `PATCH`  | `/api/transactions/{id}`              | Requires `version`; optional `planLink` |
 | `DELETE` | `/api/transactions/{id}`              | `204`                              |
 | `GET`    | `/api/transactions/payee-suggestions` | Names only, at most ten            |
+| `GET`    | `/api/transactions/payee-choices`     | Id and name, at most ten (0.9.0): the web's jump bar opens `?payeeId=` |
 
 Filters are explicit typed query parameters: `accountId`, `categoryId`, `uncategorised`, `from`,
 `to`, `search`. **`uncategorised` is a separate flag** because an omitted `categoryId` already

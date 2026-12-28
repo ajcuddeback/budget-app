@@ -432,10 +432,36 @@ describe('TransactionsPage', () => {
     );
   });
 
-  it('opens searching for the payee the jump bar chose', async () => {
+  it('opens on the payee the jump bar chose, by id, on every date, and lets it go', async () => {
+    const lantern: Transaction = { ...SHOP, payeeId: 'p1', payeeName: 'Lantern Cafe' };
+    const fixture = await render({ transactions: [lantern], query: { payeeId: 'p1' } });
+
+    expect(service.list).toHaveBeenCalledWith(
+      expect.objectContaining({ payeeId: 'p1', from: undefined, to: undefined }),
+    );
+    expect(service.list).not.toHaveBeenCalledWith(
+      expect.objectContaining({ search: expect.anything() }),
+    );
+    const chip = root(fixture).querySelector<HTMLButtonElement>('[data-testid="payee-filter"]')!;
+    expect(chip.textContent).toContain('Lantern Cafe');
+    expect(chip.getAttribute('aria-pressed')).toBe('true');
+
+    chip.click();
+    await settle(fixture);
+    const last = service.list.mock.calls
+      .map(([query]) => query)
+      .filter((q) => !q.uncategorised)
+      .at(-1);
+    expect(last?.payeeId).toBeUndefined();
+    expect(root(fixture).querySelector('[data-testid="payee-filter"]')).toBeNull();
+  });
+
+  it('never reads a payee name from the address', async () => {
     await render({ query: { search: 'Lantern Cafe' } });
 
-    expect(service.list).toHaveBeenCalledWith(expect.objectContaining({ search: 'Lantern Cafe' }));
+    expect(service.list).not.toHaveBeenCalledWith(
+      expect.objectContaining({ search: 'Lantern Cafe' }),
+    );
   });
 
   describe('opened by the + button or the jump bar', () => {

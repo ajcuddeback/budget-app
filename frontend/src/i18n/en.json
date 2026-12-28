@@ -4591,5 +4591,6 @@
   "bank.pending.heading": "Pending at the bank",
   "bank.pending.more": "And {count} more.",
   "bank.pending.notCounted": "Not in your balance until they post.",
-  "checkIn.categorize.rememberShopsHint": "Only the shops filed in this check-in. Their next rows are filed the same way."
+  "checkIn.categorize.rememberShopsHint": "Only the shops filed in this check-in. Their next rows are filed the same way.",
+  "transactions.filter.onePayee": "One payee"
 }

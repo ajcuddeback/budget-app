@@ -382,3 +382,9 @@ export interface UpdateTransactionRequest {
   /** Three-way: absent leaves the tags, `null` clears them, a list replaces them. */
   tags?: string[] | null;
 }
+
+/** `GET /api/transactions/payee-choices`: a payee the jump bar can open the ledger on. */
+export interface PayeeChoice {
+  id: string;
+  name: string;
+}

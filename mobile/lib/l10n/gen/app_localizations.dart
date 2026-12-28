@@ -27535,6 +27535,12 @@ abstract class AppLocalizations {
   /// **'Needs a category · {count}'**
   String transactions_filter_needsCategory(String count);
 
+  /// Web en.json "transactions.filter.onePayee".
+  ///
+  /// In en, this message translates to:
+  /// **'One payee'**
+  String get transactions_filter_onePayee;
+
   /// Mobile only (l10n/mobile.en.json "transactions.filterButton").
   ///
   /// In en, this message translates to:
