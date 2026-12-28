@@ -305,6 +305,10 @@
   text-decoration: none;
 }
 
+.app-bar-icon {
+  font-size: var(--text-title); /* the icon is 1em: 24, as on the phone */
+}
+
 .app-bar-button.initials {
   min-inline-size: var(--touch);
   min-block-size: var(--touch);

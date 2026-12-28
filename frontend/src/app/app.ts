@@ -15,6 +15,7 @@ import { AuthService } from './core/auth.service';
 import { I18nService } from './core/i18n/i18n.service';
 import { TranslatePipe } from './core/i18n/t.pipe';
 import { JumpBarComponent } from './core/shell/jump-bar.component';
+import { IconComponent } from './shared/components/icon.component';
 import { ModalDirective } from './shared/components/modal.directive';
 import {
   ADD_PLACES,
@@ -41,6 +42,7 @@ import { ThemeService } from './core/theme.service';
     NgTemplateOutlet,
     TranslatePipe,
     JumpBarComponent,
+    IconComponent,
     ModalDirective,
   ],
   selector: 'app-root',
@@ -119,7 +121,8 @@ export class App {
 
   protected readonly memberName = computed(() => this.auth.user()?.displayName ?? '');
   protected readonly householdName = computed(() => this.auth.membership()?.name ?? '');
-  // TODO(app-avatar): the shared monogram avatar replaces these initials once it lands.
+  // The member's own mark: initials on a circle, never `app-avatar`, which reads a name as a payee
+  // and would draw a fuel pump for a member called Gas.
   protected readonly initials = computed(() =>
     this.memberName()
       .split(/[^\p{L}\p{N}]+/u)

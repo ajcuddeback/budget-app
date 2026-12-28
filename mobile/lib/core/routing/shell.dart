@@ -6,6 +6,8 @@ import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/bank/data/bank_repository.dart';
 import 'package:budget_owl/features/needs_you/data/needs_you_repository.dart';
+import 'package:budget_owl/shared/widgets/bo_icon.dart';
+import 'package:budget_owl/shared/widgets/place_tabs.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -55,7 +57,6 @@ class _AppBar extends ConsumerWidget implements PreferredSizeWidget {
     final l = context.l10n;
     final c = context.colors;
     final count = ref.watch(needsYouCountProvider);
-    // TODO(BoIcon): the logo mark sits before the title once the shared icon set lands.
     return AppBar(
       automaticallyImplyLeading: false,
       title: Text(title, style: Theme.of(context).textTheme.titleLarge),
@@ -68,7 +69,7 @@ class _AppBar extends ConsumerWidget implements PreferredSizeWidget {
             label: Text(count.toString()),
             backgroundColor: c.accentSoft,
             textColor: c.accentInk,
-            child: const Icon(Icons.inbox_outlined),
+            child: const BoIcon(BoIcons.inbox),
           ),
         ),
         Padding(
@@ -76,7 +77,8 @@ class _AppBar extends ConsumerWidget implements PreferredSizeWidget {
           child: IconButton(
             tooltip: l.place_settings,
             onPressed: () => context.go(preferences.path),
-            // TODO(PayeeAvatar): the shared monogram avatar replaces these initials once it lands.
+            // The member's own mark: initials on a circle, never PayeeAvatar, which reads a name
+            // as a payee and would draw a fuel pump for a member called Gas.
             icon: CircleAvatar(
               radius: SizeTokens.avatarSm / 2,
               backgroundColor: c.accentSoft,
@@ -123,7 +125,6 @@ class TabbedPage extends ConsumerWidget {
 
 /// A place's pages, scrolling sideways when they do not fit. Separate routes, so each is a
 /// link-like choice with the current one selected, never a swipeable tab view.
-// TODO(PlaceTabs): the shared tab strip replaces these chips once it lands.
 class _PlaceTabs extends StatelessWidget {
   const _PlaceTabs({required this.place, required this.tabs, required this.current});
 
@@ -137,27 +138,20 @@ class _PlaceTabs extends StatelessWidget {
     return Semantics(
       container: true,
       label: l.shell_tabs(placeLabel(l, place)),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
+      child: Padding(
         padding: const EdgeInsetsDirectional.fromSTEB(
           SpaceTokens.s4,
           SpaceTokens.s1,
           SpaceTokens.s4,
           SpaceTokens.s1,
         ),
-        child: Row(
-          children: [
-            for (final tab in tabs)
-              Padding(
-                padding: const EdgeInsetsDirectional.only(end: SpaceTokens.s2),
-                child: ChoiceChip(
-                  label: Text(tab.label(l)),
-                  selected: tab == current,
-                  showCheckmark: false,
-                  onSelected: (_) => context.go(tab.path),
-                ),
-              ),
-          ],
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: PlaceTabs(
+            labels: [for (final tab in tabs) tab.label(l)],
+            selected: tabs.indexOf(current),
+            onSelected: (i) => context.go(tabs[i].path),
+          ),
         ),
       ),
     );
@@ -217,8 +211,8 @@ class _BottomBar extends StatelessWidget {
               labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
               destinations: [
                 for (final (place, tabs) in barBranches)
-                  NavigationDestination(icon: Icon(tabs.first.icon), label: placeLabel(l, place)),
-                NavigationDestination(icon: const Icon(Icons.grid_view), label: l.nav_more),
+                  NavigationDestination(icon: BoIcon(tabs.first.icon), label: placeLabel(l, place)),
+                NavigationDestination(icon: const BoIcon(BoIcons.grid), label: l.nav_more),
               ],
             ),
           ),

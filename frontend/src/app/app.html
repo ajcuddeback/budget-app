@@ -114,8 +114,7 @@
     <img class="app-bar-mark" src="/favicon.svg" alt="" width="32" height="32" />
     <span class="app-bar-title">{{ placeLabel() | t }}</span>
     <a class="app-bar-button" routerLink="/needs-you" [attr.aria-label]="needsYouLabel()">
-      <!-- TODO(app-icon): the inbox icon replaces this word once the shared icon lands. -->
-      <span aria-hidden="true">{{ 'place.needsYou' | t }}</span>
+      <app-icon class="app-bar-icon" name="inbox" />
       @if (shell.needsYou() > 0) {
         <span class="badge badge-count" aria-hidden="true">{{ shell.needsYou() }}</span>
       }
@@ -152,7 +151,7 @@
 
 <main id="main" class="page main" tabindex="-1">
   @if (signedIn() && tabs().length > 0) {
-    <!-- TODO(app-place-tabs): the shared tab strip replaces this list once it lands. -->
+    <!-- The place's pages as links, the phone's PlaceTabs track; current by place, not by URL. -->
     <nav class="place-tabs" [attr.aria-label]="'shell.tabs' | t: { place: (placeLabel() | t) }">
       @for (tab of tabs(); track tab.path) {
         <a

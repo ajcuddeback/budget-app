@@ -1,4 +1,5 @@
 import 'package:budget_owl/features/insights/data/reports_repository.dart';
+import 'package:budget_owl/shared/widgets/bo_icon.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -20,7 +21,7 @@ Future<TestPhone> _insights(
 }) async {
   final phone = await signedInPhone(tester, v, state: state, who: who, file: file);
   await openTab(tester, 'More');
-  await tapVisible(tester, find.byIcon(Icons.insights_outlined));
+  await tapVisible(tester, find.byWidgetPredicate((w) => w is BoIcon && w.icon == BoIcons.chart));
   return phone;
 }
 
@@ -88,7 +89,7 @@ final List<Scenario> scenarios = [
     final phone = TestPhone(server: server)..signedIn('owner');
     await pumpPhone(tester, v, phone);
     await openTab(tester, 'More');
-    await tapVisible(tester, find.byIcon(Icons.insights_outlined));
+    await tapVisible(tester, find.byWidgetPredicate((w) => w is BoIcon && w.icon == BoIcons.chart));
     return phone;
   }),
 ];

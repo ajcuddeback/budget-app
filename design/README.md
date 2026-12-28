@@ -317,10 +317,10 @@ already translated and formatted, and owns every request. Use them rather than r
   `month` (`YearMonth`) with `onChanged`. The screen owns the month. Buttons named *Previous
   month*, *Next month*; the month is a polite live label.
   `<app-month-switcher [period]="period()" (periodChange)="period.set($event)" />`
-- **`app-place-tabs` / `PlaceTabs`**: web, `label` (the `nav`'s name) and `tabs`
-  (`{label, link}`): links with `aria-current="page"`, current while the route is the link or
-  beneath it. Phone, `labels`, `selected` (index) and `onSelected`; each tab a selected-or-not
-  button.
+- **Place tabs** (`PlaceTabs` on the phone, the shell's `.place-tabs` nav on the web): a sunk pill
+  track, the current page raised. Web, links with `aria-current="page"`, current by place (a
+  page beneath a tab keeps it current). Phone, `labels`, `selected` (index) and `onSelected`; each
+  tab a selected-or-not button. Drawn by the shell on both clients, never by a page.
 
 ### Mapping today's names onto the roles
 

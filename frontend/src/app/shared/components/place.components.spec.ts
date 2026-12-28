@@ -1,12 +1,10 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { Router, provideRouter } from '@angular/router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { settle } from '../../testing/helpers';
 import { InboxAction, InboxItemComponent } from './inbox-item.component';
 import { MonthSwitcherComponent } from './month-switcher.component';
-import { PlaceTabsComponent } from './place-tabs.component';
 import { SHEET_PANEL_QUERY, SheetComponent } from './sheet.component';
 
 describe('MonthSwitcherComponent', () => {
@@ -52,62 +50,6 @@ describe('MonthSwitcherComponent', () => {
     fixture.componentRef.setInput('period', '2025-12');
     fixture.detectChanges();
     expect(root.querySelector('[aria-live]')!.textContent).toBe('December 2025');
-  });
-});
-
-@Component({ template: '' })
-class Blank {}
-
-describe('PlaceTabsComponent', () => {
-  async function render(url: string) {
-    TestBed.resetTestingModule();
-    TestBed.configureTestingModule({
-      providers: [
-        provideRouter([
-          { path: 'budget', component: Blank },
-          { path: 'bills', component: Blank },
-          { path: 'bills/history', component: Blank },
-          { path: 'insights', component: Blank },
-        ]),
-      ],
-    });
-    await TestBed.inject(Router).navigateByUrl(url);
-    const fixture = TestBed.createComponent(PlaceTabsComponent);
-    fixture.componentRef.setInput('label', 'Budget');
-    fixture.componentRef.setInput('tabs', [
-      { label: 'This month', link: '/budget' },
-      { label: 'Bills & income', link: '/bills' },
-      { label: 'Insights', link: '/insights' },
-    ]);
-    await settle(fixture);
-    return { fixture, root: fixture.nativeElement as HTMLElement };
-  }
-
-  it('is a named navigation list of links, the current one marked as the page', async () => {
-    const { root } = await render('/bills');
-    const nav = root.querySelector('nav')!;
-    const links = [...root.querySelectorAll('a')];
-
-    expect(nav.getAttribute('aria-label')).toBe('Budget');
-    expect(root.querySelectorAll('ul > li > a')).toHaveLength(3);
-    expect(links.map((a) => a.getAttribute('href'))).toEqual(['/budget', '/bills', '/insights']);
-    expect(links.map((a) => a.getAttribute('aria-current'))).toEqual([null, 'page', null]);
-    expect(root.querySelector('[role=tab], [role=tablist]')).toBeNull();
-  });
-
-  it('moves the mark when the route changes', async () => {
-    const { fixture, root } = await render('/budget');
-    await TestBed.inject(Router).navigateByUrl('/insights');
-    await settle(fixture);
-    const current = root.querySelector('[aria-current=page]')!;
-
-    expect(current.textContent!.trim()).toBe('Insights');
-    expect(current.classList).toContain('current');
-  });
-
-  it('keeps a tab current on a page beneath it', async () => {
-    const { root } = await render('/bills/history');
-    expect(root.querySelector('[aria-current=page]')!.textContent!.trim()).toBe('Bills & income');
   });
 });
 

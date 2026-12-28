@@ -21,6 +21,7 @@ import 'package:budget_owl/features/preferences/presentation/preferences_screen.
 import 'package:budget_owl/features/transactions/presentation/transactions_screen.dart';
 import 'package:budget_owl/features/whats_new/presentation/whats_new_screen.dart';
 import 'package:budget_owl/l10n/gen/app_localizations.dart';
+import 'package:budget_owl/shared/widgets/bo_icon.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -39,8 +40,9 @@ final class Destination {
 
   final String path;
   final String Function(AppLocalizations l) label;
-  // TODO(BoIcon): the shared icon set replaces these Material icons once it lands.
-  final IconData icon;
+
+  /// From the design's icon set, as the web's places draw them.
+  final BoIcons icon;
   final Widget Function(BuildContext context) screen;
 
   /// Null for everybody; otherwise who else it is listed for.
@@ -73,14 +75,14 @@ const Set<Place> addPlaces = {Place.home, Place.transactions, Place.budget};
 final Destination home = Destination(
   path: '/home',
   label: (l) => l.place_home,
-  icon: Icons.home_outlined,
+  icon: BoIcons.home,
   screen: (_) => const HomeScreen(),
 );
 
 final Destination transactions = Destination(
   path: '/transactions',
   label: (l) => l.place_transactions,
-  icon: Icons.receipt_long_outlined,
+  icon: BoIcons.receipt,
   // `?do=add`, from the + button: open Record a transaction. With `?accountId=`, from Accounts'
   // Add spending, on that account.
   screen: (context) {
@@ -92,7 +94,7 @@ final Destination transactions = Destination(
 final Destination thisMonth = Destination(
   path: '/more/envelopes',
   label: (l) => l.tab_thisMonth,
-  icon: Icons.savings_outlined,
+  icon: BoIcons.piggy,
   // `?period=2026-08`, from Bills & income's Envelopes line: the month to open on.
   screen: (context) =>
       EnvelopesScreen(period: GoRouterState.of(context).uri.queryParameters['period']),
@@ -101,28 +103,28 @@ final Destination thisMonth = Destination(
 final Destination bills = Destination(
   path: '/bills',
   label: (l) => l.tab_bills,
-  icon: Icons.event_repeat_outlined,
+  icon: BoIcons.calendar,
   screen: (_) => const BillsScreen(),
 );
 
 final Destination insights = Destination(
   path: '/more/insights',
   label: (l) => l.tab_insights,
-  icon: Icons.insights_outlined,
+  icon: BoIcons.chart,
   screen: (_) => const InsightsScreen(),
 );
 
 final Destination accounts = Destination(
   path: '/accounts',
   label: (l) => l.tab_accounts,
-  icon: Icons.account_balance_outlined,
+  icon: BoIcons.bank,
   screen: (_) => const AccountsScreen(),
 );
 
 final Destination assets = Destination(
   path: '/more/assets',
   label: (l) => l.tab_assets,
-  icon: Icons.diamond_outlined,
+  icon: BoIcons.gem,
   // `?tab=property`, from a link or a tab chosen: the kind to open on.
   screen: (context) => AssetsScreen(tab: GoRouterState.of(context).uri.queryParameters['tab']),
 );
@@ -130,63 +132,63 @@ final Destination assets = Destination(
 final Destination netWorth = Destination(
   path: '/more/net-worth',
   label: (l) => l.tab_netWorth,
-  icon: Icons.stacked_line_chart,
+  icon: BoIcons.layers,
   screen: (_) => const NetWorthScreen(),
 );
 
 final Destination goals = Destination(
   path: '/more/goals',
   label: (l) => l.tab_goals,
-  icon: Icons.flag_outlined,
+  icon: BoIcons.flag,
   screen: (_) => const GoalsScreen(),
 );
 
 final Destination debtPlan = Destination(
   path: '/more/debt-plan',
   label: (l) => l.tab_debtPlan,
-  icon: Icons.trending_down_outlined,
+  icon: BoIcons.trendDown,
   screen: (_) => const DebtPlanScreen(),
 );
 
 final Destination planner = Destination(
   path: '/more/planner',
   label: (l) => l.tab_planner,
-  icon: Icons.lightbulb_outline,
+  icon: BoIcons.bulb,
   screen: (_) => const PlannerScreen(),
 );
 
 final Destination checkIn = Destination(
   path: '/more/check-in',
   label: (l) => l.place_checkIn,
-  icon: Icons.event_available_outlined,
+  icon: BoIcons.checkCal,
   screen: (_) => const CheckInScreen(),
 );
 
 final Destination needsYou = Destination(
   path: '/more/needs-you',
   label: (l) => l.place_needsYou,
-  icon: Icons.inbox_outlined,
+  icon: BoIcons.inbox,
   screen: (_) => const NeedsYouScreen(),
 );
 
 final Destination preferences = Destination(
   path: '/more/preferences',
   label: (l) => l.tab_preferences,
-  icon: Icons.tune_outlined,
+  icon: BoIcons.settings,
   screen: (_) => const PreferencesScreen(),
 );
 
 final Destination household = Destination(
   path: '/more/household',
   label: (l) => l.tab_household,
-  icon: Icons.people_outline,
+  icon: BoIcons.users,
   screen: (_) => const HouseholdScreen(),
 );
 
 final Destination banks = Destination(
   path: '/more/bank',
   label: (l) => l.tab_banks,
-  icon: Icons.link,
+  icon: BoIcons.link,
   screen: (_) => const BankScreen(),
   audience: Audience.banks,
 );
@@ -194,7 +196,7 @@ final Destination banks = Destination(
 final Destination admin = Destination(
   path: '/more/admin',
   label: (l) => l.tab_admin,
-  icon: Icons.dns_outlined,
+  icon: BoIcons.server,
   screen: (_) => const AdminScreen(),
   audience: Audience.admin,
 );
@@ -202,35 +204,35 @@ final Destination admin = Destination(
 final Destination categories = Destination(
   path: '/more/categories',
   label: (l) => l.nav_categories,
-  icon: Icons.category_outlined,
+  icon: BoIcons.tag,
   screen: (_) => const CategoriesScreen(),
 );
 
 final Destination devices = Destination(
   path: '/more/devices',
   label: (l) => l.nav_devices,
-  icon: Icons.devices_outlined,
+  icon: BoIcons.phone,
   screen: (_) => const DevicesScreen(),
 );
 
 final Destination importStatement = Destination(
   path: '/more/import',
   label: (l) => l.nav_import,
-  icon: Icons.file_upload_outlined,
+  icon: BoIcons.upload,
   screen: (_) => const ImportScreen(),
 );
 
 final Destination whatsNew = Destination(
   path: '/more/whats-new',
   label: (l) => l.nav_whatsNew,
-  icon: Icons.new_releases_outlined,
+  icon: BoIcons.sparkle,
   screen: (_) => const WhatsNewScreen(),
 );
 
 final Destination about = Destination(
   path: '/more/about',
   label: (l) => l.more_about,
-  icon: Icons.info_outline,
+  icon: BoIcons.info,
   screen: (_) => const AboutScreen(),
 );
 

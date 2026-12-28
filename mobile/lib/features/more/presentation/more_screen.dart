@@ -8,6 +8,7 @@ import 'package:budget_owl/features/bank/data/bank_repository.dart';
 import 'package:budget_owl/features/check_in/data/check_in_repository.dart';
 import 'package:budget_owl/features/check_in/domain/check_in.dart';
 import 'package:budget_owl/features/needs_you/data/needs_you_repository.dart';
+import 'package:budget_owl/shared/widgets/bo_icon.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -185,7 +186,7 @@ class _Row extends StatelessWidget {
     final count = badge;
     return ListTile(
       minTileHeight: SizeTokens.touchLg,
-      leading: Icon(destination.icon, color: c.ink2),
+      leading: BoIcon(destination.icon, color: c.ink2),
       title: Text(destination.label(l)),
       subtitle: said == null ? null : Text(said),
       trailing: Row(

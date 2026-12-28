@@ -3,6 +3,7 @@ import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/features/household/presentation/section_card.dart';
 import 'package:budget_owl/l10n/gen/app_localizations_en.dart';
+import 'package:budget_owl/shared/widgets/place_tabs.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -51,7 +52,10 @@ void main() {
 
       // The shell draws the place's tabs; the page is titled by its own tab.
       expect(find.bySemanticsLabel('Settings pages'), findsOneWidget);
-      expect(find.widgetWithText(ChoiceChip, 'Household'), findsOneWidget);
+      expect(
+        find.descendant(of: find.byType(PlaceTabs), matching: find.text('Household')),
+        findsOneWidget,
+      );
       expect(find.textContaining('Just for you, Alan.'), findsOneWidget);
       for (final heading in [
         'Look and language',

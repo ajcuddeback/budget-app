@@ -2,6 +2,7 @@ import 'package:budget_owl/core/json/json.dart';
 import 'package:budget_owl/core/platform/shared_file.dart';
 import 'package:budget_owl/features/import/data/imports_repository.dart';
 import 'package:budget_owl/features/import/data/statement_file.dart';
+import 'package:budget_owl/shared/widgets/bo_icon.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -52,7 +53,7 @@ Future<TestPhone> _import(
     ],
   );
   await openTab(tester, 'More');
-  await tapVisible(tester, find.byIcon(Icons.file_upload_outlined));
+  await tapVisible(tester, find.byWidgetPredicate((w) => w is BoIcon && w.icon == BoIcons.upload));
   return phone;
 }
 

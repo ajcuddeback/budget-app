@@ -1023,8 +1023,8 @@ Web and phone ship every screen, with existing components and tokens.
   page (`/bank-connections/questions`, titled *Needs you* since 0.8.0), the check-in's step 1 and
   Home. *Needs you* lists *Matched from your bank* (each with **Undo**) above the questions; the
   matcher's questions use the generic `app-inbox-item` (title, one detail line, at most two
-  answers; `shared/components/inbox-item.component.ts`), and Home's one line is the generic
-  `app-inbox-line` (`shared/components/inbox-line.component.ts`) in `app-home-bank-lines`. Bills
+  answers; `shared/components/inbox-item.component.ts`), and Home's one line is the *matched line*
+  (`dashboard.md`, *Redesign (A)*). Bills
   marked paid by statement name (#163) are counted in the same line and listed under *Matched
   from your bank* with Undo; the bill questions sit in *Needs you* on the same inbox item. The
   ledger row of a waiting card payment reads *Waiting for the payment from your bank*. A failure,

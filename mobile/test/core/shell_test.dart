@@ -1,6 +1,7 @@
 import 'package:budget_owl/core/routing/destinations.dart';
 import 'package:budget_owl/core/routing/router.dart';
 import 'package:budget_owl/core/routing/shell.dart';
+import 'package:budget_owl/shared/widgets/place_tabs.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -120,13 +121,20 @@ void main() {
     await signIn(tester);
 
     await openTab(tester, 'Budget');
-    ChoiceChip chip(String label) => tester.widget(find.widgetWithText(ChoiceChip, label));
-    expect(chip('This month').selected, isTrue);
-    expect(find.widgetWithText(ChoiceChip, 'Bills & income'), findsOneWidget);
-    expect(find.widgetWithText(ChoiceChip, 'Insights'), findsOneWidget);
+    // The shared pill track, the current page raised and marked selected.
+    Finder tab(String label) =>
+        find.descendant(of: find.byType(PlaceTabs), matching: find.text(label));
+    String current() {
+      final tabs = tester.widget<PlaceTabs>(find.byType(PlaceTabs));
+      return tabs.labels[tabs.selected];
+    }
 
-    await tapVisible(tester, find.widgetWithText(ChoiceChip, 'Bills & income'));
-    expect(chip('Bills & income').selected, isTrue);
+    expect(current(), 'This month');
+    expect(tab('Bills & income'), findsOneWidget);
+    expect(tab('Insights'), findsOneWidget);
+
+    await tapVisible(tester, tab('Bills & income'));
+    expect(current(), 'Bills & income');
     expect(find.text('Bills & income'), findsWidgets);
     expect(selected(tester), 2);
   });

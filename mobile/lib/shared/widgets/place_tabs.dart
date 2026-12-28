@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 /// A place's tabs, under its title (mobile-app.md, *Places, tabs and routes*): a sunk pill track,
 /// the current tab raised on the card's ground. Each tab is a button marked selected for a screen
 /// reader; the screen moves to the tab's route in [onSelected]. Scrolls sideways when the tabs are
-/// wider than the screen. The web's `app-place-tabs`.
+/// wider than the screen. The web's shell draws the same track (`.place-tabs` in `app.css`).
 class PlaceTabs extends StatelessWidget {
   const PlaceTabs({
     required this.labels,
