@@ -130,6 +130,88 @@ class CheckInCompletionIT extends CheckInTestBase {
                 .isEqualTo(paid);
     }
 
+    @Test
+    void an_attach_after_the_payment_was_typed_on_the_loan_pays_nothing_twice() {
+        // Round 3 on 6645e877: the check-in's attach asks the one rule (ADR-0086, decision 10).
+        // The car loan's $360 typed on 20 August claims the 24th, as the bank's row of the 20th
+        // does, so attaching that row with the box ticked logs nothing more. A check-in offers
+        // only the dates near the row (attachTargets), so the far date of the Transactions link is
+        // not one it can send; before the rule it logged a second payment all the same.
+        Canvas canvas = canvasWeek();
+        ApiClient owner = canvas.household().owner();
+        String debtPath = "/api/debts/" + canvas.id("carDebt");
+        // A little over the bill, so the rule asks rather than attaching it by itself.
+        UUID row = spend(owner, canvas.id("chase"), "2026-08-20", "-360.00", "CAR CO", null);
+        jdbc.update(
+                """
+                INSERT INTO charge_rules (id, household_id, bill_id, payee_id, account_id)
+                SELECT gen_random_uuid(), b.household_id, b.id, p.id, ?
+                  FROM bills b, payees p
+                 WHERE b.id = ? AND p.name = 'CAR CO' AND p.household_id = b.household_id
+                """,
+                canvas.id("chase"),
+                canvas.id("car"));
+        ok(owner.put(W34, null), 201);
+        for (var canvasAnswer :
+                CanvasWeek.answers(canvas.ids(), this::seededCategoryId).entrySet()) {
+            answer(owner, canvasAnswer.getKey(), canvasAnswer.getValue());
+        }
+        answer(
+                owner,
+                "chg." + row,
+                ("{\"billId\":\"%s\",\"choice\":\"ATTACH\",\"dueDate\":\"2026-08-24\","
+                                + "\"recordDebtPayment\":true}")
+                        .formatted(canvas.id("car")));
+        answer(owner, "alloc", "{\"choice\":\"ROLL_OVER\",\"amount\":\"63.00\"}");
+        // Typed on the loan while the check-in is open, as the person paid it.
+        ok(
+                owner.post(
+                        debtPath + "/payments",
+                        "{\"paidDate\":\"2026-08-20\",\"amount\":\"360.00\"}"),
+                201);
+        BigDecimal owed = new BigDecimal(owner.get(debtPath).stringField("balance"));
+        long before = paymentsOn(canvas.id("carDebt"));
+
+        ok(complete(owner), 200);
+
+        // Everything the rule read, said on a failure: once, in a full gate run, a second payment
+        // appeared here that no run of this class alone has reproduced.
+        String seen =
+                jdbc.queryForList(
+                                "SELECT paid_date, amount, bill_occurrence_id,"
+                                        + " plan_link_transaction_id, claimed_due_date, extra_payment"
+                                        + " FROM debt_payments WHERE debt_id = ? ORDER BY created_at",
+                                canvas.id("carDebt"))
+                        + " "
+                        + jdbc.queryForList(
+                                "SELECT due_date, status, transaction_id FROM bill_occurrences"
+                                        + " WHERE bill_id = ? ORDER BY due_date",
+                                canvas.id("car"))
+                        + " start="
+                        + jdbc.queryForObject(
+                                "SELECT start_date FROM bills WHERE id = ?",
+                                Object.class,
+                                canvas.id("car"));
+        assertThat(paymentsOn(canvas.id("carDebt")))
+                .as("the typed one, and no other: %s", seen)
+                .isEqualTo(before);
+        assertThat(new BigDecimal(owner.get(debtPath).stringField("balance")))
+                .isEqualByComparingTo(owed);
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT transaction_id FROM bill_occurrences WHERE bill_id = ?"
+                                        + " AND due_date = DATE '2026-08-24'",
+                                UUID.class,
+                                canvas.id("car")))
+                .as("the bill is linked all the same")
+                .isEqualTo(row);
+    }
+
+    private long paymentsOn(UUID debt) {
+        return jdbc.queryForObject(
+                "SELECT count(*) FROM debt_payments WHERE debt_id = ?", Long.class, debt);
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {"DUE", "SKIPPED", "DELETE"})
     void un_paying_takes_back_the_payment_an_attach_answer_logged(String how) {

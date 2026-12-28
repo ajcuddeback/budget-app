@@ -481,19 +481,6 @@ public final class MoneyMovements {
         return row.build();
     }
 
-    /**
-     * The rows after which one bill date paid by a row has, by the person's own choice, nothing on
-     * its loan: the Bills screen then offers <i>Record it on {debt}</i>. Every other row leaves
-     * none (MoneyMovementMatrixIT#loansFollowTheirBills).
-     */
-    public static final Set<String> LEAVES_THE_LOAN =
-            Set.of(
-                    "a typed row linked to the mortgage bill from Transactions, the debt box said"
-                            + " no",
-                    // A fill is only filled (ADR-0086): the hand tick had no payment on the loan,
-                    // and the row that fills it records none, so the date now offers it.
-                    "a typed row fills a bill already ticked paid by hand");
-
     /** The rows. Built once; a row that leaves a consumer unstated fails here, at class load. */
     public static final List<MoneyAction> ACTIONS =
             List.of(
@@ -1084,14 +1071,19 @@ public final class MoneyMovements {
                                                         };
                                                     }))
                             .expect(Consumer.ACCOUNT, moves(delta(CHECKING, "-1800")))
-                            .expect(Consumer.DEBT, unchanged())
+                            // Round 3 on 6645e877: this month's date holds the tick's own row,
+                            // so the bank row is another real payment and pays the loan for next
+                            // month. If the two are one, the ledger has a duplicate to delete.
+                            .expect(
+                                    Consumer.DEBT,
+                                    moves(delta(MORTGAGE, "-1800"), delta(MORTGAGE_PAYMENTS, "1")))
                             .expect(Consumer.BILL, unchanged())
                             .expect(Consumer.BUDGET_LEFT, unchanged())
-                            .expect(Consumer.PLANNER, unchanged())
-                            .expect(Consumer.DEBT_PLAN_HISTORY, unchanged())
                             .expect(
-                                    Consumer.NET_WORTH,
-                                    moves(changes("netWorth"), changes("history")))
+                                    Consumer.PLANNER,
+                                    moves(delta("owed", "-1800"), changes("debtFreeMonth")))
+                            .expect(Consumer.DEBT_PLAN_HISTORY, unchanged())
+                            .expect(Consumer.NET_WORTH, moves(delta("debts", "-1800")))
                             .expect(Consumer.REPORTS, moves(delta("uncategorisedOut", "1800")))
                             .expect(Consumer.CHECK_IN, moves(becomes("row.Halifax", "CATEGORIZE")))
                             .expect(Consumer.NEEDS_YOU, unchanged())
@@ -1899,8 +1891,6 @@ public final class MoneyMovements {
                 "PlanLinkService#attachToBill(UUID, UUID, UUID, LocalDate, boolean, Boolean,"
                         + " boolean)",
                 "BankRowPaysItsLoanIT: secondDebtPayment, and ALREADY_LOGGED (the one rule)");
-        its.put("PlanLinkService#movePayment", "BankRowPaysItsLoanIT");
-        its.put("PlanLinkService#recordMissingDebtPayment", "BankRowPaysItsLoanIT");
         its.put("PlanLinkService#attachToIncome", "PlanLinkIT, IncomeDepositIT");
         its.put("PlanLinkService#detach", "PlanLinkIT, AutomaticBillPaymentIT");
         // #176, the review of 84ae9df9 (M2): taking back a claim the bank's row was held back for
@@ -1918,6 +1908,12 @@ public final class MoneyMovements {
         its.put(
                 "PlanLinkService#markBillPaidWithTransaction(UUID, UUID, LocalDate, UUID, boolean)",
                 "BillPaidDebtPaymentIT");
+        // 0.8.2, the review of 6645e877: the occurrence PUT's link with secondDebtPayment, and its
+        // answer saying what was done on the loan; BankRowPaysItsLoanIT asserts both balances.
+        its.put(
+                "PlanLinkService#markBillPaidWithTransaction(UUID, UUID, LocalDate, UUID, boolean,"
+                        + " boolean)",
+                "BankRowPaysItsLoanIT");
         its.put("PlanLinkService#recordOccurrence", "BillPaidDebtPaymentIT, BillPaidFromIT");
         its.put("PlanLinkedTransactions#create", "PlanLinkAtSaveIT");
         its.put("PlanLinkedTransactions#update", "PlanLinkAtSaveIT");

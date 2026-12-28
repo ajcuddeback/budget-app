@@ -9,6 +9,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayNameGeneration;
@@ -38,10 +39,10 @@ import tools.jackson.databind.json.JsonMapper;
 @Import(ReportTestBase.ReportClock.class)
 @CoversMoneyWrites(
         value = {
-            "PlanLinkService#movePayment",
-            "PlanLinkService#recordMissingDebtPayment",
             "PlanLinkService#attachToBill(UUID, UUID, UUID, LocalDate, boolean, Boolean)",
-            "PlanLinkService#attachToBill(UUID, UUID, UUID, LocalDate, boolean, Boolean, boolean)"
+            "PlanLinkService#attachToBill(UUID, UUID, UUID, LocalDate, boolean, Boolean, boolean)",
+            "PlanLinkService#markBillPaidWithTransaction(UUID, UUID, LocalDate, UUID, boolean,"
+                    + " boolean)"
         },
         writers = {com.budgetowl.planlink.service.PlanLinkService.class})
 class BankRowPaysItsLoanIT extends ApiTestBase {
@@ -251,9 +252,6 @@ class BankRowPaysItsLoanIT extends ApiTestBase {
         assertThat(accountBalance(loan.owner(), loan.sofi()))
                 .as("the money left SoFi once, with the bank's row")
                 .isEqualByComparingTo(AFTER_THE_ROW);
-        JsonNode dec24 = occurrence(loan, "2026-12", DEC_24);
-        assertThat(dec24.get("belongsOn").isNull()).isTrue();
-        assertThat(dec24.get("debtNotPaidDown").asBoolean()).isFalse();
 
         // Undo removes only what the link recorded: the payment, and the date's paid state.
         assertThat(loan.owner().delete("/api/transactions/" + row + "/plan-link").status())
@@ -283,7 +281,7 @@ class BankRowPaysItsLoanIT extends ApiTestBase {
     }
 
     @Test
-    void saying_no_to_the_debt_box_stands_and_the_bills_screen_offers_to_record_it_once() {
+    void saying_no_to_the_debt_box_stands() {
         Loan loan = teslaLoan();
         BigDecimal owedBefore = debtBalance(loan);
         UUID row = autopayplus(loan);
@@ -291,42 +289,10 @@ class BankRowPaysItsLoanIT extends ApiTestBase {
         ApiResponse linked = link(loan, row, DEC_24, ",\"recordDebtPayment\":false");
 
         assertThat(linked.status()).as(linked.body()).isEqualTo(200);
+        assertThat(linked.body()).contains("\"debtPaymentRecorded\":false");
         assertThat(payments(loan)).as("the person said no").isEmpty();
-        assertThat(occurrence(loan, "2026-12", DEC_24).get("debtNotPaidDown").asBoolean())
-                .as("the date says the loan was not paid down")
-                .isTrue();
-
-        ApiResponse recorded =
-                loan.owner()
-                        .post(
-                                "/api/bills/"
-                                        + loan.bill()
-                                        + "/occurrences/"
-                                        + DEC_24
-                                        + "/debt-payment",
-                                "{}");
-
-        assertThat(recorded.status()).as(recorded.body()).isEqualTo(201);
-        assertThat(payments(loan)).hasSize(1);
-        assertThat((BigDecimal) payments(loan).getFirst().get("amount"))
-                .isEqualByComparingTo("886.79");
-        assertThat(debtBalance(loan)).isLessThan(owedBefore);
+        assertThat(debtBalance(loan)).isEqualByComparingTo(owedBefore);
         assertThat(accountBalance(loan.owner(), loan.sofi())).isEqualByComparingTo(AFTER_THE_ROW);
-        assertThat(occurrence(loan, "2026-12", DEC_24).get("debtNotPaidDown").asBoolean())
-                .isFalse();
-        assertThat(
-                        loan.owner()
-                                .post(
-                                        "/api/bills/"
-                                                + loan.bill()
-                                                + "/occurrences/"
-                                                + DEC_24
-                                                + "/debt-payment",
-                                        "{}")
-                                .status())
-                .as("never twice")
-                .isEqualTo(409);
-        assertThat(payments(loan)).hasSize(1);
     }
 
     // ------------------------------------------------------------------------------- D
@@ -345,178 +311,7 @@ class BankRowPaysItsLoanIT extends ApiTestBase {
         return row;
     }
 
-    @Test
-    void the_owners_state_offers_to_move_the_payment_to_dec_24_and_the_move_pays_the_loan_once() {
-        Loan loan = teslaLoan();
-        BigDecimal owedBefore = debtBalance(loan);
-        UUID row = theOwnersState(loan);
-
-        JsonNode jan7 = occurrence(loan, "2027-01", JAN_7);
-        assertThat(jan7.get("belongsOn").asString())
-                .as("the screen notices the payment belongs a day before it, not two weeks ahead")
-                .isEqualTo("2026-12-24");
-        assertThat(jan7.get("debtNotPaidDown").asBoolean())
-                .as("one offer at a time: moving it records the payment")
-                .isFalse();
-
-        ApiResponse moved =
-                loan.owner()
-                        .post(
-                                "/api/bills/" + loan.bill() + "/occurrences/" + JAN_7 + "/move",
-                                "{\"to\":\"2026-12-24\"}");
-
-        assertThat(moved.status()).as(moved.body()).isEqualTo(200);
-        assertThat(moved.stringField("dueDate")).isEqualTo("2026-12-24");
-        paidByTheRow(occurrence(loan, "2026-12", DEC_24), row);
-        JsonNode open = occurrence(loan, "2027-01", JAN_7);
-        assertThat(open.get("status").asString())
-                .as("an ordinary open date again")
-                .isEqualTo("DUE");
-        assertThat(open.get("transactionId").isNull()).isTrue();
-        assertThat(open.get("belongsOn").isNull()).isTrue();
-        assertThat(payments(loan)).hasSize(1);
-        assertThat(payments(loan).getFirst().get("due_date").toString()).isEqualTo("2026-12-24");
-        assertThat((BigDecimal) payments(loan).getFirst().get("amount"))
-                .isEqualByComparingTo("886.79");
-        assertThat(debtBalance(loan)).isLessThan(owedBefore);
-        assertThat(accountBalance(loan.owner(), loan.sofi())).isEqualByComparingTo(AFTER_THE_ROW);
-    }
-
-    @Test
-    void the_owners_hand_fix_already_made_is_left_alone_and_never_paid_twice() {
-        Loan loan = teslaLoan();
-        UUID row = autopayplus(loan);
-        // The SQL fix: 24 December paid and linked, nothing on the loan; then the payment typed
-        // on the loan's page with no account (the money already left with the bank's row).
-        assertThat(link(loan, row, DEC_24, ",\"recordDebtPayment\":false").status()).isEqualTo(200);
-        ApiResponse typed =
-                loan.owner()
-                        .post(
-                                "/api/debts/" + loan.debt() + "/payments",
-                                "{\"paidDate\":\"2026-12-25\",\"amount\":\"886.79\"}");
-        assertThat(typed.status()).as(typed.body()).isEqualTo(201);
-        BigDecimal owed = debtBalance(loan);
-
-        JsonNode dec24 = occurrence(loan, "2026-12", DEC_24);
-        assertThat(dec24.get("belongsOn").isNull()).isTrue();
-        assertThat(dec24.get("debtNotPaidDown").asBoolean())
-                .as("the typed payment claims the date: nothing to record")
-                .isFalse();
-        assertThat(
-                        loan.owner()
-                                .post(
-                                        "/api/bills/"
-                                                + loan.bill()
-                                                + "/occurrences/"
-                                                + DEC_24
-                                                + "/debt-payment",
-                                        "{}")
-                                .status())
-                .isEqualTo(409);
-        assertThat(payments(loan)).hasSize(1);
-        assertThat(debtBalance(loan)).isEqualByComparingTo(owed);
-        assertThat(accountBalance(loan.owner(), loan.sofi())).isEqualByComparingTo(AFTER_THE_ROW);
-    }
-
-    @Test
-    void moving_the_payment_after_it_was_typed_on_the_loan_never_records_a_second() {
-        Loan loan = teslaLoan();
-        UUID row = theOwnersState(loan);
-        ApiResponse typed =
-                loan.owner()
-                        .post(
-                                "/api/debts/" + loan.debt() + "/payments",
-                                "{\"paidDate\":\"2026-12-25\",\"amount\":\"886.79\"}");
-        assertThat(typed.status()).as(typed.body()).isEqualTo(201);
-        BigDecimal owed = debtBalance(loan);
-
-        ApiResponse moved =
-                loan.owner()
-                        .post(
-                                "/api/bills/" + loan.bill() + "/occurrences/" + JAN_7 + "/move",
-                                "{\"to\":\"2026-12-24\"}");
-
-        assertThat(moved.status()).as(moved.body()).isEqualTo(200);
-        paidByTheRow(occurrence(loan, "2026-12", DEC_24), row);
-        assertThat(payments(loan)).as("the typed one, and no other").hasSize(1);
-        assertThat(debtBalance(loan)).isEqualByComparingTo(owed);
-        assertThat(accountBalance(loan.owner(), loan.sofi())).isEqualByComparingTo(AFTER_THE_ROW);
-    }
-
-    @Test
-    void a_payment_on_a_date_it_is_near_offers_no_move_and_a_viewer_cannot_move_one() {
-        Household household = seedHousehold();
-        clock.moveTo(Instant.parse("2026-11-29T15:00:00Z"));
-        Loan loan = teslaLoanFor(household);
-        UUID row = theOwnersState(loan);
-
-        assertThat(
-                        household
-                                .viewer()
-                                .post(
-                                        "/api/bills/"
-                                                + loan.bill()
-                                                + "/occurrences/"
-                                                + JAN_7
-                                                + "/move",
-                                        "{\"to\":\"2026-12-24\"}")
-                                .status())
-                .isEqualTo(403);
-        assertThat(
-                        loan.owner()
-                                .post(
-                                        "/api/bills/"
-                                                + loan.bill()
-                                                + "/occurrences/"
-                                                + JAN_7
-                                                + "/move",
-                                        "{\"to\":\"2027-01-07\"}")
-                                .status())
-                .as("the same date")
-                .isEqualTo(400);
-        assertThat(occurrence(loan, "2027-01", JAN_7).get("transactionId").asString())
-                .isEqualTo(row.toString());
-    }
-
-    /** {@link #teslaLoan} for a household already seeded (a viewer is needed). */
-    private Loan teslaLoanFor(Household household) {
-        ApiClient owner = household.owner();
-        UUID sofi = createAccount(owner, "SoFi Checking", null);
-        ApiResponse made =
-                owner.post(
-                        "/api/bills",
-                        """
-                        {"name":"Tesla Loan","expectedAmount":"441.90","schedule":
-                         {"kind":"FORTNIGHTLY","dayOfWeek":"THURSDAY","anchorDate":"2026-12-24"}}
-                        """);
-        UUID bill = UUID.fromString(made.stringField("id"));
-        ApiResponse debt =
-                owner.post(
-                        "/api/debts",
-                        """
-                        {"name":"Tesla Loan","kind":"INSTALLMENT","type":"CAR_LOAN",
-                         "balance":"30000.00","balanceDate":"2026-11-29","apr":"6",
-                         "minimumPayment":"957.45","billId":"%s"}
-                        """
-                                .formatted(bill));
-        clock.moveTo(Instant.parse("2026-12-28T04:35:00Z"));
-        UUID householdId =
-                jdbc.queryForObject(
-                        "SELECT household_id FROM accounts WHERE id = ?", UUID.class, sofi);
-        return new Loan(owner, householdId, sofi, bill, UUID.fromString(debt.stringField("id")));
-    }
-
     // ----------------------------------------------- the security review of e4fd48dc (M1, M2, L)
-
-    private ApiResponse recordIt(Loan loan, LocalDate due) {
-        return loan.owner()
-                .post("/api/bills/" + loan.bill() + "/occurrences/" + due + "/debt-payment", "{}");
-    }
-
-    private ApiResponse move(Loan loan, LocalDate from, String body) {
-        return loan.owner()
-                .post("/api/bills/" + loan.bill() + "/occurrences/" + from + "/move", body);
-    }
 
     private ApiResponse typedOnTheLoan(Loan loan) {
         ApiResponse typed =
@@ -556,13 +351,13 @@ class BankRowPaysItsLoanIT extends ApiTestBase {
         assertThat(payments(loan)).as("the typed one, and no other").hasSize(1);
         assertThat(debtBalance(loan)).isEqualByComparingTo(owed);
         assertThat(accountBalance(loan.owner(), loan.sofi())).isEqualByComparingTo(AFTER_THE_ROW);
-        assertThat(occurrence(loan, "2027-01", JAN_7).get("debtNotPaidDown").asBoolean()).isFalse();
-        assertThat(recordIt(loan, JAN_7).status()).isEqualTo(409);
-        assertThat(payments(loan)).hasSize(1);
     }
 
     @Test
-    void m1a_a_link_far_ahead_after_the_near_date_was_ticked_with_the_debt_box_pays_nothing() {
+    void m1a_a_tick_that_recorded_its_own_row_is_another_real_payment_so_a_far_link_pays() {
+        // Round 3 on 6645e877: 24 December holds the tick's own row, so it is never this row's
+        // date. Two rows in the ledger are two real payments; if they are one, the ledger has a
+        // duplicate, which pairing and delete take back with its payment (ADR-0086, decision 13).
         Loan loan = teslaLoan();
         UUID row = autopayplus(loan);
         tickedWithTheDebtBox(loan);
@@ -572,69 +367,10 @@ class BankRowPaysItsLoanIT extends ApiTestBase {
         ApiResponse linked = link(loan, row, JAN_7, "");
 
         assertThat(linked.status()).as(linked.body()).isEqualTo(200);
-        assertThat(payments(loan)).as("the tick's own payment only").hasSize(1);
-        assertThat(debtBalance(loan)).isEqualByComparingTo(owed);
-        assertThat(accountBalance(loan.owner(), loan.sofi())).isEqualByComparingTo(sofi);
-    }
-
-    @Test
-    void m1b_with_the_near_date_settled_a_far_link_offers_no_record_and_refuses_one() {
-        Loan loan = teslaLoan();
-        UUID row = autopayplus(loan);
-        tickedWithTheDebtBox(loan);
-        assertThat(link(loan, row, JAN_7, ",\"recordDebtPayment\":false").status()).isEqualTo(200);
-        BigDecimal owed = debtBalance(loan);
-        BigDecimal sofi = accountBalance(loan.owner(), loan.sofi());
-
-        JsonNode jan7 = occurrence(loan, "2027-01", JAN_7);
-        assertThat(jan7.get("debtNotPaidDown").asBoolean()).isFalse();
-        assertThat(jan7.get("belongsOn").isNull()).as("24 December is settled").isTrue();
-        assertThat(recordIt(loan, JAN_7).status()).isEqualTo(409);
-
-        assertThat(payments(loan)).hasSize(1);
-        assertThat(debtBalance(loan)).isEqualByComparingTo(owed);
-        assertThat(accountBalance(loan.owner(), loan.sofi())).isEqualByComparingTo(sofi);
-    }
-
-    @Test
-    void m1b_with_the_near_date_skipped_a_far_link_offers_record_it_and_records_once() {
-        Loan loan = teslaLoan();
-        UUID row = autopayplus(loan);
-        assertThat(
-                        loan.owner()
-                                .put(
-                                        "/api/bills/" + loan.bill() + "/occurrences/" + DEC_24,
-                                        "{\"status\":\"SKIPPED\"}")
-                                .status())
-                .isEqualTo(200);
-        assertThat(link(loan, row, JAN_7, ",\"recordDebtPayment\":false").status()).isEqualTo(200);
-        BigDecimal owed = debtBalance(loan);
-
-        // Nothing on the loan answers this real payment, and nothing open is nearer: the one rule
-        // offers Record it, whatever the distance (the re-review of 75c911d6).
-        JsonNode jan7 = occurrence(loan, "2027-01", JAN_7);
-        assertThat(jan7.get("belongsOn").isNull()).isTrue();
-        assertThat(jan7.get("debtNotPaidDown").asBoolean()).isTrue();
-        assertThat(recordIt(loan, JAN_7).status()).isEqualTo(201);
-        assertThat(recordIt(loan, JAN_7).status()).isEqualTo(409);
-        assertThat(payments(loan)).hasSize(1);
+        assertThat(linked.body()).contains("\"debtPaymentRecorded\":true");
+        assertThat(payments(loan)).as("one per row").hasSize(2);
         assertThat(debtBalance(loan)).isLessThan(owed);
-        assertThat(accountBalance(loan.owner(), loan.sofi())).isEqualByComparingTo(AFTER_THE_ROW);
-    }
-
-    @Test
-    void m1c_record_it_is_refused_while_moving_it_is_the_repair() {
-        Loan loan = teslaLoan();
-        BigDecimal owed = debtBalance(loan);
-        theOwnersState(loan);
-        assertThat(occurrence(loan, "2027-01", JAN_7).get("belongsOn").asString())
-                .isEqualTo("2026-12-24");
-
-        assertThat(recordIt(loan, JAN_7).status()).isEqualTo(409);
-
-        assertThat(payments(loan)).isEmpty();
-        assertThat(debtBalance(loan)).isEqualByComparingTo(owed);
-        assertThat(accountBalance(loan.owner(), loan.sofi())).isEqualByComparingTo(AFTER_THE_ROW);
+        assertThat(accountBalance(loan.owner(), loan.sofi())).isEqualByComparingTo(sofi);
     }
 
     @Test
@@ -656,8 +392,6 @@ class BankRowPaysItsLoanIT extends ApiTestBase {
         assertThat(payments(loan)).isEmpty();
         assertThat(debtBalance(loan)).isEqualByComparingTo(owed);
         assertThat(accountBalance(loan.owner(), loan.sofi())).isEqualByComparingTo(AFTER_THE_ROW);
-        // The person can still say yes, from the date.
-        assertThat(occurrence(loan, "2026-12", DEC_24).get("debtNotPaidDown").asBoolean()).isTrue();
     }
 
     @Test
@@ -678,123 +412,6 @@ class BankRowPaysItsLoanIT extends ApiTestBase {
 
         assertThat(filled.status()).as(filled.body()).isEqualTo(200);
         assertThat(payments(loan)).isEmpty();
-        assertThat(debtBalance(loan)).isEqualByComparingTo(owed);
-        assertThat(accountBalance(loan.owner(), loan.sofi())).isEqualByComparingTo(AFTER_THE_ROW);
-    }
-
-    @Test
-    void l2_a_move_that_asks_to_record_is_refused_and_changes_nothing() {
-        Loan loan = teslaLoan();
-        UUID row = theOwnersState(loan);
-
-        ApiResponse refused =
-                move(loan, JAN_7, "{\"to\":\"2026-12-24\",\"recordDebtPayment\":true}");
-
-        assertThat(refused.status()).as(refused.body()).isEqualTo(400);
-        assertThat(occurrence(loan, "2027-01", JAN_7).get("transactionId").asString())
-                .isEqualTo(row.toString());
-        assertThat(payments(loan)).isEmpty();
-    }
-
-    @Test
-    void l5_undoing_a_move_takes_back_its_loan_payment_and_leaves_the_account() {
-        Loan loan = teslaLoan();
-        BigDecimal owedBefore = debtBalance(loan);
-        UUID row = theOwnersState(loan);
-        assertThat(move(loan, JAN_7, "{\"to\":\"2026-12-24\"}").status()).isEqualTo(200);
-        assertThat(payments(loan)).hasSize(1);
-
-        // Undo is the row's unlink.
-        assertThat(loan.owner().delete("/api/transactions/" + row + "/plan-link").status())
-                .isEqualTo(204);
-
-        assertThat(payments(loan)).isEmpty();
-        assertThat(debtBalance(loan)).isEqualByComparingTo(owedBefore);
-        assertThat(occurrence(loan, "2026-12", DEC_24).get("status").asString()).isEqualTo("DUE");
-        assertThat(occurrence(loan, "2027-01", JAN_7).get("status").asString()).isEqualTo("DUE");
-        assertThat(accountBalance(loan.owner(), loan.sofi())).isEqualByComparingTo(AFTER_THE_ROW);
-    }
-
-    @Test
-    void l5_undoing_record_it_by_deleting_the_payment_or_unlinking_the_row() {
-        Loan loan = teslaLoan();
-        BigDecimal owedBefore = debtBalance(loan);
-        UUID row = autopayplus(loan);
-        assertThat(link(loan, row, DEC_24, ",\"recordDebtPayment\":false").status()).isEqualTo(200);
-        ApiResponse recorded = recordIt(loan, DEC_24);
-        assertThat(recorded.status()).as(recorded.body()).isEqualTo(201);
-
-        // Deleting the payment: the loan goes back, the bill stays paid, and it is offered again.
-        assertThat(
-                        loan.owner()
-                                .delete(
-                                        "/api/debts/"
-                                                + loan.debt()
-                                                + "/payments/"
-                                                + recorded.stringField("paymentId"))
-                                .status())
-                .isEqualTo(204);
-        assertThat(payments(loan)).isEmpty();
-        assertThat(debtBalance(loan)).isEqualByComparingTo(owedBefore);
-        assertThat(occurrence(loan, "2026-12", DEC_24).get("status").asString()).isEqualTo("PAID");
-        assertThat(occurrence(loan, "2026-12", DEC_24).get("debtNotPaidDown").asBoolean()).isTrue();
-        assertThat(accountBalance(loan.owner(), loan.sofi())).isEqualByComparingTo(AFTER_THE_ROW);
-
-        // Recorded again, then the row unlinked: the payment goes with the link.
-        assertThat(recordIt(loan, DEC_24).status()).isEqualTo(201);
-        assertThat(loan.owner().delete("/api/transactions/" + row + "/plan-link").status())
-                .isEqualTo(204);
-        assertThat(payments(loan)).isEmpty();
-        assertThat(debtBalance(loan)).isEqualByComparingTo(owedBefore);
-        assertThat(occurrence(loan, "2026-12", DEC_24).get("status").asString()).isEqualTo("DUE");
-        assertThat(accountBalance(loan.owner(), loan.sofi())).isEqualByComparingTo(AFTER_THE_ROW);
-    }
-
-    @Test
-    void l3_l5_a_move_carries_a_payment_that_counted_toward_a_planned_extra() {
-        Loan loan = teslaLoan();
-        UUID row = autopayplus(loan);
-        ApiResponse extra =
-                loan.owner()
-                        .post(
-                                "/api/debt-plan/planned-extras",
-                                "{\"month\":\"2026-12\",\"amount\":\"1000.00\",\"debtId\":\"%s\"}"
-                                        .formatted(loan.debt()));
-        assertThat(extra.status()).as(extra.body()).isEqualTo(201);
-        UUID extraId = UUID.fromString(extra.stringField("id"));
-        // Linked to 7 January with the box ticked, and 100.00 of it counted toward December's
-        // planned extra (#170's correction).
-        assertThat(link(loan, row, JAN_7, ",\"recordDebtPayment\":true").status()).isEqualTo(200);
-        Map<String, Object> logged =
-                jdbc.queryForMap(
-                        "SELECT id, version FROM debt_payments WHERE debt_id = ?", loan.debt());
-        ApiResponse counted =
-                loan.owner()
-                        .patch(
-                                "/api/debts/" + loan.debt() + "/payments/" + logged.get("id"),
-                                "{\"version\":%d,\"plannedExtraId\":\"%s\",\"plannedExtraPart\":\"100.00\"}"
-                                        .formatted(
-                                                ((Number) logged.get("version")).longValue(),
-                                                extraId));
-        assertThat(counted.status()).as(counted.body()).isEqualTo(200);
-        BigDecimal owed = debtBalance(loan);
-
-        ApiResponse moved = move(loan, JAN_7, "{\"to\":\"2026-12-24\"}");
-
-        assertThat(moved.status()).as(moved.body()).isEqualTo(200);
-        List<Map<String, Object>> now =
-                jdbc.queryForList(
-                        """
-                        SELECT p.amount, p.planned_extra_id, p.planned_extra_part, o.due_date
-                          FROM debt_payments p JOIN bill_occurrences o ON o.id = p.bill_occurrence_id
-                         WHERE p.debt_id = ?
-                        """,
-                        loan.debt());
-        assertThat(now).as("one payment, moved with its count").hasSize(1);
-        assertThat(now.getFirst().get("due_date").toString()).isEqualTo("2026-12-24");
-        assertThat(now.getFirst().get("planned_extra_id").toString()).isEqualTo(extraId.toString());
-        assertThat((BigDecimal) now.getFirst().get("planned_extra_part"))
-                .isEqualByComparingTo("100.00");
         assertThat(debtBalance(loan)).isEqualByComparingTo(owed);
         assertThat(accountBalance(loan.owner(), loan.sofi())).isEqualByComparingTo(AFTER_THE_ROW);
     }
@@ -895,7 +512,7 @@ class BankRowPaysItsLoanIT extends ApiTestBase {
     }
 
     @Test
-    void m1_true_to_a_far_date_after_a_tick_with_the_debt_box_links_and_says_already_logged() {
+    void m1_true_to_a_far_date_after_a_tick_that_recorded_its_own_row_pays_for_this_row() {
         Loan loan = teslaLoan();
         UUID row = autopayplus(loan);
         tickedWithTheDebtBox(loan);
@@ -905,9 +522,9 @@ class BankRowPaysItsLoanIT extends ApiTestBase {
         ApiResponse linked = linkFar(loan, row, ",\"recordDebtPayment\":true");
 
         assertThat(linked.status()).as(linked.body()).isEqualTo(200);
-        assertThat(linked.body()).contains("\"debtPaymentSkipped\":\"ALREADY_LOGGED\"");
-        assertThat(payments(loan)).hasSize(1);
-        assertThat(debtBalance(loan)).isEqualByComparingTo(owed);
+        assertThat(linked.body()).contains("\"debtPaymentRecorded\":true");
+        assertThat(payments(loan)).as("one per row").hasSize(2);
+        assertThat(debtBalance(loan)).isLessThan(owed);
         assertThat(accountBalance(loan.owner(), loan.sofi())).isEqualByComparingTo(sofi);
     }
 
@@ -1026,5 +643,514 @@ class BankRowPaysItsLoanIT extends ApiTestBase {
 
         assertThat(payments(loan)).hasSize(2);
         assertThat(accountBalance(owner, checking)).isEqualByComparingTo("0.00");
+    }
+
+    // --------------------- the review of 6645e877 (limit 2): the Bills sheet says what was done
+
+    private ApiResponse sheetLink(Loan loan, UUID row, LocalDate due, String extra) {
+        return loan.owner()
+                .put(
+                        "/api/bills/" + loan.bill() + "/occurrences/" + due,
+                        "{\"status\":\"PAID\",\"transactionId\":\"%s\"%s}".formatted(row, extra));
+    }
+
+    @Test
+    void the_sheets_link_past_a_typed_payment_says_already_logged_and_records_nothing() {
+        Loan loan = teslaLoan();
+        UUID row = autopayplus(loan);
+        typedOnTheLoan(loan);
+        BigDecimal owed = debtBalance(loan);
+
+        ApiResponse linked = sheetLink(loan, row, JAN_7, ",\"recordDebtPayment\":true");
+
+        assertThat(linked.status()).as(linked.body()).isEqualTo(200);
+        assertThat(linked.body())
+                .as("never the box as it was sent")
+                .contains("\"debtPaymentRecorded\":false")
+                .contains("\"debtPaymentSkipped\":\"ALREADY_LOGGED\"");
+        assertThat(occurrence(loan, "2027-01", JAN_7).get("status").asString()).isEqualTo("PAID");
+        assertThat(payments(loan)).hasSize(1);
+        assertThat(debtBalance(loan)).isEqualByComparingTo(owed);
+        assertThat(accountBalance(loan.owner(), loan.sofi())).isEqualByComparingTo(AFTER_THE_ROW);
+    }
+
+    @Test
+    void the_sheets_link_with_second_debt_payment_records_a_second_and_says_so() {
+        Loan loan = teslaLoan();
+        UUID row = autopayplus(loan);
+        typedOnTheLoan(loan);
+        BigDecimal owed = debtBalance(loan);
+
+        ApiResponse linked =
+                sheetLink(
+                        loan, row, JAN_7, ",\"recordDebtPayment\":true,\"secondDebtPayment\":true");
+
+        assertThat(linked.status()).as(linked.body()).isEqualTo(200);
+        assertThat(linked.body())
+                .contains("\"debtPaymentRecorded\":true")
+                .doesNotContain("debtPaymentSkipped");
+        assertThat(payments(loan)).as("the person said it is another payment").hasSize(2);
+        assertThat(debtBalance(loan)).isLessThan(owed);
+        assertThat(accountBalance(loan.owner(), loan.sofi())).isEqualByComparingTo(AFTER_THE_ROW);
+    }
+
+    @Test
+    void the_sheets_link_with_nothing_on_the_loan_records_it_and_says_so() {
+        Loan loan = teslaLoan();
+        UUID row = autopayplus(loan);
+        BigDecimal owed = debtBalance(loan);
+
+        ApiResponse linked = sheetLink(loan, row, DEC_24, ",\"recordDebtPayment\":true");
+
+        assertThat(linked.body()).contains("\"debtPaymentRecorded\":true");
+        assertThat(payments(loan)).hasSize(1);
+        assertThat(debtBalance(loan)).isLessThan(owed);
+        assertThat(accountBalance(loan.owner(), loan.sofi())).isEqualByComparingTo(AFTER_THE_ROW);
+        assertThat(sheetLink(loan, row, DEC_24, ",\"recordDebtPayment\":true").body())
+                .as("a repeat answers what stands")
+                .contains("\"debtPaymentRecorded\":true");
+        assertThat(payments(loan)).hasSize(1);
+    }
+
+    @Test
+    void a_tick_says_whether_the_loan_was_paid_down() {
+        Loan loan = teslaLoan();
+        BigDecimal owed = debtBalance(loan);
+
+        ApiResponse ticked =
+                loan.owner()
+                        .put(
+                                "/api/bills/" + loan.bill() + "/occurrences/" + DEC_24,
+                                ("{\"status\":\"PAID\",\"paidFromAccountId\":\"%s\","
+                                                + "\"recordDebtPayment\":true}")
+                                        .formatted(loan.sofi()));
+
+        assertThat(ticked.body()).contains("\"debtPaymentRecorded\":true");
+        assertThat(payments(loan)).hasSize(1);
+        assertThat(debtBalance(loan)).isLessThan(owed);
+        assertThat(
+                        loan.owner()
+                                .put(
+                                        "/api/bills/" + loan.bill() + "/occurrences/" + DEC_24,
+                                        "{\"status\":\"DUE\"}")
+                                .body())
+                .contains("\"debtPaymentRecorded\":false");
+        assertThat(payments(loan)).isEmpty();
+        assertThat(debtBalance(loan)).isEqualByComparingTo(owed);
+    }
+
+    @Test
+    void the_sheets_rows_each_say_whether_the_loan_already_has_them() {
+        Loan loan = teslaLoan();
+        UUID row = autopayplus(loan);
+        typedOnTheLoan(loan);
+
+        JsonNode picked =
+                JSON.readTree(
+                        loan.owner()
+                                .get(
+                                        "/api/bills/"
+                                                + loan.bill()
+                                                + "/occurrences/"
+                                                + JAN_7
+                                                + "/transaction-candidates")
+                                .body());
+
+        JsonNode theRow = null;
+        for (JsonNode each : picked.get("transactions")) {
+            if (each.get("id").asString().equals(row.toString())) {
+                theRow = each;
+            }
+        }
+        assertThat(theRow).as(picked.toString()).isNotNull();
+        assertThat(new BigDecimal(theRow.get("existingPayment").get("amount").asString()))
+                .as("Jan 7's own claim is empty; this row's real payment is already on the loan")
+                .isEqualByComparingTo("886.79");
+    }
+
+    // ------------------------- round 3 on 6645e877: claims, not "near" (ADR-0086, decision 10)
+
+    private static final String INSTALLMENT = "441.90";
+
+    /** Every other Thursday from 17 December, a loan behind it, and the bank's name for it. */
+    private Loan fortnightly() {
+        ApiClient owner = seedHousehold().owner();
+        clock.moveTo(Instant.parse("2026-12-01T12:00:00Z"));
+        UUID sofi = createAccount(owner, "SoFi Checking", null);
+        UUID bill =
+                UUID.fromString(
+                        owner.post(
+                                        "/api/bills",
+                                        """
+                                        {"name":"Car loan","expectedAmount":"441.90","schedule":
+                                         {"kind":"FORTNIGHTLY","dayOfWeek":"THURSDAY",
+                                          "anchorDate":"2026-12-17"}}
+                                        """)
+                                .stringField("id"));
+        UUID debt =
+                UUID.fromString(
+                        owner.post(
+                                        "/api/debts",
+                                        """
+                                        {"name":"Car loan","kind":"INSTALLMENT","type":"CAR_LOAN",
+                                         "balance":"30000.00","balanceDate":"2026-12-01","apr":"6",
+                                         "minimumPayment":"957.45","billId":"%s"}
+                                        """
+                                                .formatted(bill))
+                                .stringField("id"));
+        assertThat(
+                        owner.put(
+                                        "/api/bills/" + bill + "/statement-names",
+                                        "{\"names\":[{\"matchText\":\"AutoPayPlus\"}]}")
+                                .status())
+                .isEqualTo(200);
+        clock.moveTo(Instant.parse("2026-12-28T04:35:00Z"));
+        return new Loan(
+                owner,
+                jdbc.queryForObject(
+                        "SELECT household_id FROM accounts WHERE id = ?", UUID.class, sofi),
+                sofi,
+                bill,
+                debt);
+    }
+
+    private UUID occurrenceId(Loan loan, String due) {
+        return jdbc.queryForObject(
+                "SELECT id FROM bill_occurrences WHERE bill_id = ? AND due_date = ?",
+                UUID.class,
+                loan.bill(),
+                LocalDate.parse(due));
+    }
+
+    /** The early row for 31 December, on the 24th, marked to the 31st from Needs you. */
+    private void theNextInstallmentPaidEarly(Loan loan) {
+        syncedRow(loan, loan.sofi(), "2026-12-24", "-" + INSTALLMENT, "AutoPayPlus");
+        JsonNode asks = JSON.readTree(loan.owner().get("/api/bill-matches").body()).get("asks");
+        JsonNode ask = null;
+        for (JsonNode each : asks) {
+            if (each.toString().contains("2026-12-31")) {
+                ask = each;
+            }
+        }
+        assertThat(ask).as(asks.toString()).isNotNull();
+        ApiResponse paid =
+                loan.owner()
+                        .post(
+                                "/api/bill-matches/" + ask.get("id").asString() + "/mark-paid",
+                                "{\"billId\":\"%s\",\"dueDate\":\"2026-12-31\"}"
+                                        .formatted(loan.bill()));
+        assertThat(paid.status()).as(paid.body()).isIn(200, 204);
+    }
+
+    /** The oracle: two installments of $441.90 on the loan, and the balance down for both. */
+    private void bothInstallmentsPaidTheLoan(Loan loan, BigDecimal afterTheFirst) {
+        List<Map<String, Object>> made = payments(loan);
+        assertThat(made).as("one payment per real payment").hasSize(2);
+        assertThat(
+                        made.stream()
+                                .map(row -> (BigDecimal) row.get("amount"))
+                                .reduce(BigDecimal.ZERO, BigDecimal::add))
+                .isEqualByComparingTo("883.80");
+        assertThat(debtBalance(loan))
+                .as("the second installment paid it down")
+                .isLessThan(afterTheFirst);
+    }
+
+    @Test
+    void h1_a_ticked_date_its_row_filled_then_the_next_paid_early_pays_the_loan_twice() {
+        Loan loan = fortnightly();
+        // 17 December ticked with nothing recorded, and its loan payment logged naming no row.
+        assertThat(
+                        loan.owner()
+                                .put(
+                                        "/api/bills/" + loan.bill() + "/occurrences/2026-12-17",
+                                        "{\"status\":\"PAID\",\"actualAmount\":\"441.90\"}")
+                                .status())
+                .isEqualTo(200);
+        ApiResponse logged =
+                loan.owner()
+                        .post(
+                                "/api/debts/" + loan.debt() + "/payments",
+                                "{\"paidDate\":\"2026-12-17\",\"amount\":\"441.90\","
+                                        + "\"billOccurrenceId\":\"%s\"}"
+                                                .formatted(occurrenceId(loan, "2026-12-17")));
+        assertThat(logged.status()).as(logged.body()).isEqualTo(201);
+        // Its bank row fills it.
+        UUID r0 = syncedRow(loan, loan.sofi(), "2026-12-17", "-" + INSTALLMENT, "AutoPayPlus");
+        assertThat(
+                        occurrence(loan, "2026-12", LocalDate.parse("2026-12-17"))
+                                .get("transactionId")
+                                .asString())
+                .isEqualTo(r0.toString());
+        assertThat(payments(loan)).hasSize(1);
+        BigDecimal afterTheFirst = debtBalance(loan);
+
+        theNextInstallmentPaidEarly(loan);
+
+        bothInstallmentsPaidTheLoan(loan, afterTheFirst);
+        assertThat(accountBalance(loan.owner(), loan.sofi()))
+                .as("each row once")
+                .isEqualByComparingTo("-783.80");
+    }
+
+    @Test
+    void h1_a_date_paid_from_the_account_then_the_next_paid_early_pays_the_loan_twice() {
+        Loan loan = fortnightly();
+        ApiResponse ticked =
+                loan.owner()
+                        .put(
+                                "/api/bills/" + loan.bill() + "/occurrences/2026-12-17",
+                                ("{\"status\":\"PAID\",\"paidFromAccountId\":\"%s\","
+                                                + "\"requireTransaction\":true,\"recordDebtPayment\":true}")
+                                        .formatted(loan.sofi()));
+        assertThat(ticked.status()).as(ticked.body()).isEqualTo(200);
+        assertThat(payments(loan)).hasSize(1);
+        BigDecimal afterTheFirst = debtBalance(loan);
+
+        theNextInstallmentPaidEarly(loan);
+
+        bothInstallmentsPaidTheLoan(loan, afterTheFirst);
+        assertThat(accountBalance(loan.owner(), loan.sofi()))
+                .as("the tick's own row, and the bank's")
+                .isEqualByComparingTo("-783.80");
+    }
+
+    @Test
+    void h1_a_payment_typed_on_the_loan_then_the_next_paid_early_pays_the_loan_twice() {
+        Loan loan = fortnightly();
+        ApiResponse typed =
+                loan.owner()
+                        .post(
+                                "/api/debts/" + loan.debt() + "/payments",
+                                ("{\"paidDate\":\"2026-12-17\",\"amount\":\"441.90\","
+                                                + "\"paidFromAccountId\":\"%s\",\"recordTransaction\":true,"
+                                                + "\"billDueDate\":\"2026-12-17\"}")
+                                        .formatted(loan.sofi()));
+        assertThat(typed.status()).as(typed.body()).isEqualTo(201);
+        assertThat(payments(loan)).hasSize(1);
+        BigDecimal afterTheFirst = debtBalance(loan);
+
+        theNextInstallmentPaidEarly(loan);
+
+        bothInstallmentsPaidTheLoan(loan, afterTheFirst);
+        assertThat(accountBalance(loan.owner(), loan.sofi()))
+                .as("the typed payment's row, and the bank's")
+                .isEqualByComparingTo("-783.80");
+    }
+
+    @Test
+    void rule_2_a_tick_naming_no_row_answers_the_row_its_date_claims() {
+        Loan loan = fortnightly();
+        assertThat(
+                        loan.owner()
+                                .put(
+                                        "/api/bills/" + loan.bill() + "/occurrences/2026-12-17",
+                                        "{\"status\":\"PAID\",\"actualAmount\":\"441.90\"}")
+                                .status())
+                .isEqualTo(200);
+        assertThat(
+                        loan.owner()
+                                .post(
+                                        "/api/debts/" + loan.debt() + "/payments",
+                                        "{\"paidDate\":\"2026-12-17\",\"amount\":\"441.90\","
+                                                + "\"billOccurrenceId\":\"%s\"}"
+                                                        .formatted(
+                                                                occurrenceId(loan, "2026-12-17")))
+                                .status())
+                .isEqualTo(201);
+        BigDecimal owed = debtBalance(loan);
+        // The bank's row for the 17th, a day late, linked by hand to the 31st: the tick was it.
+        UUID row = jdbcRow(loan, "2026-12-18");
+
+        ApiResponse linked =
+                loan.owner()
+                        .post(
+                                "/api/transactions/" + row + "/plan-link",
+                                "{\"billId\":\"%s\",\"dueDate\":\"2026-12-31\"}"
+                                        .formatted(loan.bill()));
+
+        assertThat(linked.status()).as(linked.body()).isEqualTo(200);
+        assertThat(linked.body()).contains("\"debtPaymentSkipped\":\"ALREADY_LOGGED\"");
+        assertThat(payments(loan)).hasSize(1);
+        assertThat(debtBalance(loan)).isEqualByComparingTo(owed);
+    }
+
+    @Test
+    void rule_1_a_payment_naming_the_chosen_date_answers_a_fill() {
+        Loan loan = teslaLoan();
+        assertThat(
+                        loan.owner()
+                                .put(
+                                        "/api/bills/" + loan.bill() + "/occurrences/" + DEC_24,
+                                        "{\"status\":\"PAID\",\"actualAmount\":\"441.90\"}")
+                                .status())
+                .isEqualTo(200);
+        assertThat(
+                        loan.owner()
+                                .post(
+                                        "/api/debts/" + loan.debt() + "/payments",
+                                        "{\"paidDate\":\"2026-12-24\",\"amount\":\"441.90\","
+                                                + "\"billOccurrenceId\":\"%s\"}"
+                                                        .formatted(occurrenceIdOf(loan, DEC_24)))
+                                .status())
+                .isEqualTo(201);
+        UUID row = autopayplus(loan);
+        BigDecimal owed = debtBalance(loan);
+
+        ApiResponse linked = link(loan, row, DEC_24, ",\"recordDebtPayment\":true");
+
+        assertThat(linked.status()).as(linked.body()).isEqualTo(200);
+        assertThat(linked.body()).contains("\"debtPaymentSkipped\":\"ALREADY_LOGGED\"");
+        assertThat(payments(loan)).hasSize(1);
+        assertThat(debtBalance(loan)).isEqualByComparingTo(owed);
+    }
+
+    @Test
+    void weak_evidence_a_typed_payment_with_no_claim_beside_the_row_holds_and_asks() {
+        ApiClient owner = seedHousehold().owner();
+        clock.moveTo(Instant.parse("2026-12-01T12:00:00Z"));
+        UUID sofi = createAccount(owner, "SoFi Checking", null);
+        UUID bill =
+                UUID.fromString(
+                        owner.post(
+                                        "/api/bills",
+                                        """
+                                        {"name":"Truck loan","expectedAmount":"500.00","schedule":
+                                         {"kind":"MONTHLY","dayOfMonth":1}}
+                                        """)
+                                .stringField("id"));
+        UUID debt =
+                UUID.fromString(
+                        owner.post(
+                                        "/api/debts",
+                                        """
+                                        {"name":"Truck loan","kind":"INSTALLMENT","type":"CAR_LOAN",
+                                         "balance":"20000.00","balanceDate":"2026-12-01","apr":"5",
+                                         "minimumPayment":"500.00","billId":"%s"}
+                                        """
+                                                .formatted(bill))
+                                .stringField("id"));
+        clock.moveTo(Instant.parse("2026-12-28T04:35:00Z"));
+        Loan loan =
+                new Loan(
+                        owner,
+                        jdbc.queryForObject(
+                                "SELECT household_id FROM accounts WHERE id = ?", UUID.class, sofi),
+                        sofi,
+                        bill,
+                        debt);
+        // Typed on the 18th, ten days or more from every 1st: it claims no date.
+        assertThat(
+                        owner.post(
+                                        "/api/debts/" + debt + "/payments",
+                                        "{\"paidDate\":\"2026-12-18\",\"amount\":\"500.00\"}")
+                                .status())
+                .isEqualTo(201);
+        BigDecimal owed = debtBalance(loan);
+        UUID row = syncedRow(loan, sofi, "2026-12-19", "-500.00", "TRUCK FINANCE");
+
+        // Linked to 1 February, which the typed payment may not claim: only the amount and the day
+        // say it may be the same payment. The box left out: the link holds the pay-down and asks.
+        ApiResponse linked =
+                owner.post(
+                        "/api/transactions/" + row + "/plan-link",
+                        "{\"billId\":\"%s\",\"dueDate\":\"2027-02-01\"}".formatted(bill));
+
+        assertThat(linked.status()).as(linked.body()).isEqualTo(200);
+        assertThat(linked.body()).contains("\"debtPaymentRecorded\":false");
+        assertThat(payments(loan)).as("never decided silently: asked").hasSize(1);
+        assertThat(debtBalance(loan)).isEqualByComparingTo(owed);
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT debt_payment_held FROM bill_occurrences WHERE bill_id = ?"
+                                        + " AND due_date = DATE '2027-02-01'",
+                                Boolean.class,
+                                bill))
+                .isTrue();
+        JsonNode inbox = JSON.readTree(owner.get("/api/bill-matches").body());
+        assertThat(inbox.get("claimAsks").toString() + inbox.get("heldAsks").toString())
+                .as("Needs you asks about the date")
+                .contains("2027-02-01");
+        assertThat(accountBalance(owner, sofi)).isEqualByComparingTo("-400.00");
+    }
+
+    private UUID occurrenceIdOf(Loan loan, LocalDate due) {
+        return occurrenceId(loan, due.toString());
+    }
+
+    /** A bank row for the installment that no matcher has seen: linked by hand only. */
+    private UUID jdbcRow(Loan loan, String date) {
+        UUID row = UUID.randomUUID();
+        jdbc.update(
+                """
+                INSERT INTO transactions (id, household_id, account_id, date, amount, status,
+                                          external_id)
+                VALUES (?, ?, ?, ?, CAST(? AS numeric), 'CLEARED', ?)
+                """,
+                row,
+                loan.household(),
+                loan.sofi(),
+                LocalDate.parse(date),
+                "-" + INSTALLMENT,
+                "sfin1:" + String.format("%064d", ++synced));
+        return row;
+    }
+
+    // ----------------------------------------- upgrading: what 0.8.2 left is left alone
+
+    private Map<String, Object> household(Loan loan) {
+        Map<String, Object> state = new TreeMap<>();
+        state.put(
+                "dates",
+                jdbc.queryForList(
+                        """
+                        SELECT due_date, status, actual_amount, paid_date, transaction_id,
+                               recorded_transaction, debt_payment_held, version
+                          FROM bill_occurrences WHERE bill_id = ? ORDER BY due_date
+                        """,
+                        loan.bill()));
+        state.put(
+                "payments",
+                jdbc.queryForList(
+                        "SELECT id, amount FROM debt_payments WHERE household_id = ? ORDER BY id",
+                        loan.household()));
+        state.put(
+                "rows",
+                jdbc.queryForList(
+                        "SELECT id, date, amount, version FROM transactions WHERE household_id = ?"
+                                + " ORDER BY id",
+                        loan.household()));
+        return state;
+    }
+
+    @Test
+    void a_bank_row_0_8_2_linked_to_a_far_date_is_left_as_it_is_after_the_upgrade() {
+        // What 0.8.2 left: the bank's $886.79 of 25 December on 7 January, 24 December open, and
+        // the loan never paid. There is no migration and no rewrite: nothing changes by itself.
+        Loan loan = teslaLoan();
+        UUID row = theOwnersState(loan);
+        Map<String, Object> before = household(loan);
+
+        // What the new code does on its own: the lists are read, and the nightly sync's matcher
+        // passes over the row again.
+        for (String period : List.of("2026-11", "2026-12", "2027-01")) {
+            ApiResponse listed = loan.owner().get("/api/bills?period=" + period);
+            assertThat(listed.status()).as(listed.body()).isEqualTo(200);
+            assertThat(listed.body()).doesNotContain("belongsOn").doesNotContain("debtNotPaidDown");
+        }
+        assertThat(loan.owner().get("/api/bill-matches").status()).isEqualTo(200);
+        assertThat(loan.owner().get("/api/transactions/" + row + "/plan-candidates").status())
+                .isEqualTo(200);
+        autoMark.onSynced(new BankRowsWritten(loan.household(), List.of(row), false));
+        autoMark.afterPairing(loan.household(), List.of(row));
+
+        assertThat(household(loan)).as("nothing rewritten").isEqualTo(before);
+        assertThat(payments(loan)).isEmpty();
+        assertThat(debtBalance(loan)).isEqualByComparingTo("30000.00");
+        assertThat(accountBalance(loan.owner(), loan.sofi())).isEqualByComparingTo(AFTER_THE_ROW);
+        JsonNode jan7 = occurrence(loan, "2027-01", JAN_7);
+        assertThat(jan7.get("status").asString()).isEqualTo("PAID");
+        assertThat(jan7.get("transactionId").asString()).isEqualTo(row.toString());
+        assertThat(occurrence(loan, "2026-12", DEC_24).get("status").asString()).isEqualTo("DUE");
     }
 }

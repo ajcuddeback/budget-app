@@ -354,6 +354,12 @@ public final class BillRequests {
      * or {@code transactionId} (or an occurrence this payment already recorded), because the
      * payment names the transaction behind it so that un-paying takes back exactly that one. Absent
      * or false, nothing about the occurrence {@code PUT} changes.
+     *
+     * <p>{@code secondDebtPayment} (0.8.3), with {@code transactionId} or {@code bankMatchToken}
+     * and {@code recordDebtPayment}: the person ticked the debt box past "already logged", so the
+     * payment is recorded even though one on the loan already answers this real payment, as the
+     * plan-link attach's field of the same name does. Absent or false, a link the rule finds
+     * already paid down logs nothing and answers {@code debtPaymentSkipped: ALREADY_LOGGED}.
      */
     public record RecordStatusRequest(
             @NotNull OccurrenceStatus status,
@@ -365,7 +371,8 @@ public final class BillRequests {
             Boolean requireTransaction,
             Boolean recordDebtPayment,
             @Size(max = 200) String bankMatchToken,
-            Boolean bankRowsDeclined) {
+            Boolean bankRowsDeclined,
+            Boolean secondDebtPayment) {
 
         @AssertTrue(
                 message =
@@ -381,6 +388,11 @@ public final class BillRequests {
 
         boolean recordsDebtPayment() {
             return Boolean.TRUE.equals(recordDebtPayment);
+        }
+
+        /** The box ticked past "already logged" (0.8.3): a second payment, on purpose. */
+        boolean recordsSecondDebtPayment() {
+            return Boolean.TRUE.equals(secondDebtPayment);
         }
 
         @AssertTrue(
@@ -405,11 +417,4 @@ public final class BillRequests {
             return "RecordStatusRequest[status=" + status + "]";
         }
     }
-
-    /**
-     * <i>Move this payment to {date}</i> (0.8.2): {@code to} is another date of the same bill.
-     * {@code recordDebtPayment} is the debt box: absent pays the loan down when that is certain,
-     * {@code false} leaves it.
-     */
-    public record MovePaymentRequest(@NotNull LocalDate to, Boolean recordDebtPayment) {}
 }

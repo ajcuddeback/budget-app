@@ -209,9 +209,30 @@ public class PlanLinkCandidateService {
                 debts.promptedFor(householdId, billId, household.baseCurrency())
                         .filter(any -> !debts.paidAndLogged(householdId, billId, dueDate))
                         .orElse(null);
+        // Each row's own answer, by the rule its link applies (0.8.2): a payment already on the
+        // loan
+        // for that real payment starts the box unticked when that row is chosen.
+        List<TransactionPick> picks =
+                debt == null
+                        ? picked.picks()
+                        : picked.picks().stream()
+                                .map(
+                                        pick ->
+                                                pick.withExistingPayment(
+                                                        debts.existingFor(
+                                                                        householdId,
+                                                                        debt.id(),
+                                                                        billId,
+                                                                        dueDate,
+                                                                        pick.date(),
+                                                                        pick.id(),
+                                                                        pick.amount().amount(),
+                                                                        household.baseCurrency())
+                                                                .orElse(null)))
+                                .toList();
         return new TransactionPicks(
                 household.baseCurrency().getCurrencyCode(),
-                picked.picks(),
+                picks,
                 picked.truncated(),
                 debt != null,
                 debt == null
@@ -361,7 +382,8 @@ public class PlanLinkCandidateService {
                             Money.of(each.amount(), household.baseCurrency()),
                             each.payeeId().map(payeeNames::get).orElse(null),
                             (int) ChronoUnit.DAYS.between(around, each.date()),
-                            each == suggested ? by : null));
+                            each == suggested ? by : null,
+                            null));
         }
         return new Picked(List.copyOf(picks), truncated);
     }
@@ -496,6 +518,7 @@ public class PlanLinkCandidateService {
                                                     each.dueDate(),
                                                     date,
                                                     transactionId,
+                                                    charge,
                                                     household.baseCurrency())
                                             .orElse(null)
                                     : null);

@@ -1,6 +1,7 @@
 package com.budgetowl.planlink.service;
 
 import com.budgetowl.bill.domain.StatusSource;
+import com.budgetowl.bill.service.OccurrenceView;
 import com.budgetowl.common.Money;
 import java.time.LocalDate;
 import java.util.List;
@@ -229,6 +230,8 @@ public final class PlanLinkViews {
      * One such transaction; {@code amount} is signed, as in the ledger.
      *
      * @param suggestedBy why this one looks like the payment, on at most one of the list; else null
+     * @param existingPayment with a debt prompt only: the payment on the loan that already answers
+     *     this row (0.8.2), else null
      */
     public record TransactionPick(
             UUID id,
@@ -238,11 +241,42 @@ public final class PlanLinkViews {
             Money amount,
             String payeeName,
             int daysFromDue,
-            SuggestedBy suggestedBy) {
+            SuggestedBy suggestedBy,
+            ExistingPayment existingPayment) {
 
         @Override
         public String toString() {
             return "TransactionPick[id=" + id + "]";
+        }
+
+        TransactionPick withExistingPayment(ExistingPayment existing) {
+            return new TransactionPick(
+                    id,
+                    accountId,
+                    accountName,
+                    date,
+                    amount,
+                    payeeName,
+                    daysFromDue,
+                    suggestedBy,
+                    existing);
+        }
+    }
+
+    /**
+     * The occurrence {@code PUT}'s link of a transaction (0.8.2), and what it did on the loan.
+     *
+     * @param debtPaymentRecorded a payment on the bill's loan answers the date now, this write's or
+     *     one already there: what a screen may say was recorded
+     * @param debtPaymentSkipped {@link Attached#ALREADY_LOGGED} when the link logged none because a
+     *     payment already on the loan answers this real payment; null otherwise
+     */
+    public record MarkedPaid(
+            OccurrenceView occurrence, boolean debtPaymentRecorded, String debtPaymentSkipped) {
+
+        @Override
+        public String toString() {
+            return "MarkedPaid[debtPaymentRecorded=" + debtPaymentRecorded + "]";
         }
     }
 
