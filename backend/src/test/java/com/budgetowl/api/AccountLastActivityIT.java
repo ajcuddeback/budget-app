@@ -76,4 +76,20 @@ class AccountLastActivityIT extends ApiTestBase {
                 .isEqualTo(today.toString());
         assertThat(accountBalance(household.owner(), account)).isEqualByComparingTo("50.0000");
     }
+
+    @Test
+    void leaves_out_a_post_dated_row_until_its_day() throws Exception {
+        Household household = seedHousehold();
+        UUID account = createAccount(household.owner(), "Current", null);
+        LocalDate today = LocalDate.now(ZoneOffset.UTC);
+        createTransaction(
+                household.owner(), account, today.minusDays(3).toString(), "-4.0000", null);
+        createTransaction(
+                household.owner(), account, today.plusDays(30).toString(), "-9.0000", null);
+
+        assertThat(row(household.owner(), account).get("lastActivityOn").asString())
+                .isEqualTo(today.minusDays(3).toString());
+        JsonNode one = JSON.readTree(household.owner().get("/api/accounts/" + account).body());
+        assertThat(one.get("lastActivityOn").asString()).isEqualTo(today.minusDays(3).toString());
+    }
 }

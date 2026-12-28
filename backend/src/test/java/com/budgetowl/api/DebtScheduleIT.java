@@ -17,7 +17,10 @@ import tools.jackson.databind.json.JsonMapper;
 class DebtScheduleIT extends ApiTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
-    private static final String TODAY = LocalDate.now(ZoneOffset.UTC).toString();
+
+    private static String today() {
+        return LocalDate.now(ZoneOffset.UTC).toString();
+    }
 
     @Test
     void the_schedule_is_the_plans_rows_its_interest_is_the_plans_and_it_ends_at_zero()
@@ -199,7 +202,7 @@ class DebtScheduleIT extends ApiTestBase {
                                                 type,
                                                 extraFields,
                                                 balance,
-                                                TODAY,
+                                                today(),
                                                 apr,
                                                 minimum));
         assertThat(created.status()).as(created.body()).isEqualTo(201);

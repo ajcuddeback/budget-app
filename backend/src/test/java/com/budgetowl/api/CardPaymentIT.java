@@ -40,7 +40,9 @@ class CardPaymentIT extends ApiTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
 
-    private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
+    private static LocalDate today() {
+        return LocalDate.now(ZoneOffset.UTC);
+    }
 
     @Autowired private PlatformTransactionManager transactionManager;
 
@@ -61,7 +63,7 @@ class CardPaymentIT extends ApiTestBase {
         UUID older = createTransaction(household.owner(), card, "2026-08-01", "-40.00", null);
         UUID newer = createTransaction(household.owner(), card, "2026-08-03", "-30.00", null);
 
-        ApiResponse paid = payCards(household.owner(), checking, TODAY.toString(), card, "50.00");
+        ApiResponse paid = payCards(household.owner(), checking, today().toString(), card, "50.00");
 
         assertThat(paid.status()).as(paid.body()).isEqualTo(201);
         JsonNode body = JSON.readTree(paid.body());
@@ -108,7 +110,7 @@ class CardPaymentIT extends ApiTestBase {
                 payCards(
                         household.owner(),
                         checking,
-                        TODAY.toString(),
+                        today().toString(),
                         amex,
                         "40.00",
                         visa,
@@ -171,7 +173,7 @@ class CardPaymentIT extends ApiTestBase {
                 payCards(
                         household.owner(),
                         checking,
-                        TODAY.toString(),
+                        today().toString(),
                         amex,
                         "40.00",
                         euros,
@@ -193,7 +195,13 @@ class CardPaymentIT extends ApiTestBase {
 
         ApiResponse refused =
                 payCards(
-                        household.owner(), checking, TODAY.toString(), amex, "40.00", old, "10.00");
+                        household.owner(),
+                        checking,
+                        today().toString(),
+                        amex,
+                        "40.00",
+                        old,
+                        "10.00");
 
         assertThat(refused.status()).isEqualTo(409);
         assertThat(refused.stringField("code")).isEqualTo("account-archived");
@@ -228,7 +236,7 @@ class CardPaymentIT extends ApiTestBase {
                     payCards(
                             household.owner(),
                             checking,
-                            TODAY.toString(),
+                            today().toString(),
                             amex,
                             "40.00",
                             visa,
@@ -257,19 +265,20 @@ class CardPaymentIT extends ApiTestBase {
         }
 
         ApiResponse tooMany =
-                payCards(household.owner(), checking, TODAY.toString(), asked.toArray());
-        ApiResponse none = payCards(household.owner(), checking, TODAY.toString());
+                payCards(household.owner(), checking, today().toString(), asked.toArray());
+        ApiResponse none = payCards(household.owner(), checking, today().toString());
         ApiResponse repeated =
                 payCards(
                         household.owner(),
                         checking,
-                        TODAY.toString(),
+                        today().toString(),
                         six.get(0),
                         "1.00",
                         six.get(0),
                         "2.00");
         List<Object> five = asked.subList(0, 10);
-        ApiResponse five_ = payCards(household.owner(), checking, TODAY.toString(), five.toArray());
+        ApiResponse five_ =
+                payCards(household.owner(), checking, today().toString(), five.toArray());
 
         assertThat(tooMany.status()).as(tooMany.body()).isEqualTo(400);
         assertThat(tooMany.stringField("code")).isEqualTo("validation-failed");
@@ -289,9 +298,10 @@ class CardPaymentIT extends ApiTestBase {
         UUID savings = account(household.owner(), "Savings", "SAVINGS", "GBP", "500.00");
 
         ApiResponse notACard =
-                payCards(household.owner(), checking, TODAY.toString(), savings, "5.00");
-        ApiResponse cardSource = payCards(household.owner(), visa, TODAY.toString(), amex, "5.00");
-        ApiResponse itself = payCards(household.owner(), amex, TODAY.toString(), amex, "5.00");
+                payCards(household.owner(), checking, today().toString(), savings, "5.00");
+        ApiResponse cardSource =
+                payCards(household.owner(), visa, today().toString(), amex, "5.00");
+        ApiResponse itself = payCards(household.owner(), amex, today().toString(), amex, "5.00");
 
         assertThat(notACard.status()).isEqualTo(400);
         assertThat(notACard.stringField("reason")).isEqualTo("not-a-card");
@@ -308,11 +318,11 @@ class CardPaymentIT extends ApiTestBase {
         UUID amex = card(household.owner(), "Amex", "-100.00");
         UUID checking = account(household.owner(), "Checking", "CHECKING", "GBP", "500.00");
 
-        assertThat(payCards(household.owner(), checking, TODAY.toString(), amex, "-5").status())
+        assertThat(payCards(household.owner(), checking, today().toString(), amex, "-5").status())
                 .isEqualTo(400);
-        assertThat(payCards(household.owner(), checking, TODAY.toString(), amex, "0").status())
+        assertThat(payCards(household.owner(), checking, today().toString(), amex, "0").status())
                 .isEqualTo(400);
-        assertThat(payCards(household.owner(), checking, TODAY.toString(), amex, "1e3").status())
+        assertThat(payCards(household.owner(), checking, today().toString(), amex, "1e3").status())
                 .isEqualTo(400);
         assertThat(count("transactions WHERE transfer_group_id IS NOT NULL")).isZero();
     }
@@ -326,7 +336,8 @@ class CardPaymentIT extends ApiTestBase {
         UUID checking = account(household.owner(), "Checking", "CHECKING", "GBP", "500.00");
         UUID debt = manualDebt(household.owner(), "Amex debt", amex, "1000.00", "25.00", null);
 
-        ApiResponse paid = payCards(household.owner(), checking, TODAY.toString(), amex, "200.00");
+        ApiResponse paid =
+                payCards(household.owner(), checking, today().toString(), amex, "200.00");
 
         assertThat(paid.status()).as(paid.body()).isEqualTo(201);
         JsonNode one = JSON.readTree(paid.body()).get("payments").get(0);
@@ -337,7 +348,7 @@ class CardPaymentIT extends ApiTestBase {
         JsonNode payment = debtPayments(household.owner(), debt).get("content").get(0);
         assertThat(payment.get("id").asString()).isEqualTo(debtPaymentId);
         assertThat(payment.get("amount").asString()).isEqualTo("200.0000");
-        assertThat(payment.get("paidDate").asString()).isEqualTo(TODAY.toString());
+        assertThat(payment.get("paidDate").asString()).isEqualTo(today().toString());
         // 1000 x 20 / 1200 = 16.67 interest the month's first payment carries; the rest is
         // principal.
         assertThat(payment.get("interest").asString()).isEqualTo("16.6700");
@@ -365,7 +376,8 @@ class CardPaymentIT extends ApiTestBase {
                                 "{\"minimumPayment\":\"35.00\",\"apr\":\"22.9\"}")
                         .stringField("id");
 
-        ApiResponse paid = payCards(household.owner(), checking, TODAY.toString(), amex, "200.00");
+        ApiResponse paid =
+                payCards(household.owner(), checking, today().toString(), amex, "200.00");
 
         assertThat(paid.status()).isEqualTo(201);
         JsonNode one = JSON.readTree(paid.body()).get("payments").get(0);
@@ -383,7 +395,7 @@ class CardPaymentIT extends ApiTestBase {
         UUID amex = card(household.owner(), "Amex", "-1000.00");
         UUID checking = account(household.owner(), "Checking", "CHECKING", "GBP", "500.00");
         UUID debt = manualDebt(household.owner(), "Amex debt", amex, "1000.00", "25.00", null);
-        String future = TODAY.plusDays(10).toString();
+        String future = today().plusDays(10).toString();
 
         ApiResponse paid = payCards(household.owner(), checking, future, amex, "200.00");
 
@@ -405,7 +417,7 @@ class CardPaymentIT extends ApiTestBase {
         assertThat(household.owner().post("/api/debts/" + debt + "/archive", null).status())
                 .isEqualTo(200);
 
-        ApiResponse paid = payCards(household.owner(), checking, TODAY.toString(), amex, "50.00");
+        ApiResponse paid = payCards(household.owner(), checking, today().toString(), amex, "50.00");
 
         JsonNode one = JSON.readTree(paid.body()).get("payments").get(0);
         assertThat(paid.status()).isEqualTo(201);
@@ -430,7 +442,7 @@ class CardPaymentIT extends ApiTestBase {
                                 """
                                 {"fromAccountId":"%s","amount":"150.00","date":"%s","itemIds":[]}
                                 """
-                                        .formatted(checking, TODAY));
+                                        .formatted(checking, today()));
 
         assertThat(paid.status()).as(paid.body()).isEqualTo(201);
         JsonNode body = JSON.readTree(paid.body());
@@ -453,7 +465,8 @@ class CardPaymentIT extends ApiTestBase {
         UUID bill = bill(household.owner(), "Amex payment", "100.00", 15);
         manualDebt(household.owner(), "Amex debt", amex, "1000.00", "25.00", bill);
 
-        ApiResponse paid = payCards(household.owner(), checking, TODAY.toString(), amex, "150.00");
+        ApiResponse paid =
+                payCards(household.owner(), checking, today().toString(), amex, "150.00");
 
         JsonNode one = JSON.readTree(paid.body()).get("payments").get(0);
         assertThat(one.get("billPaid").get("billId").asString()).isEqualTo(bill.toString());
@@ -461,11 +474,11 @@ class CardPaymentIT extends ApiTestBase {
         assertThat(occurrence.get("status").asString()).isEqualTo("PAID");
         assertThat(occurrence.get("statusSource").asString()).isEqualTo("AUTO_MATCHED");
         assertThat(occurrence.get("actualAmount").asString()).isEqualTo("150.0000");
-        assertThat(occurrence.get("paidDate").asString()).isEqualTo(TODAY.toString());
+        assertThat(occurrence.get("paidDate").asString()).isEqualTo(today().toString());
         assertThat(occurrence.get("paidByCardPayment").get("transferGroupId").asString())
                 .isEqualTo(one.get("transferGroupId").asString());
         assertThat(occurrence.get("paidByCardPayment").get("date").asString())
-                .isEqualTo(TODAY.toString());
+                .isEqualTo(today().toString());
         assertThat(count("transactions WHERE amount < 0 AND transfer_group_id IS NULL"))
                 .as("marking the bill wrote no spending")
                 .isZero();
@@ -497,7 +510,8 @@ class CardPaymentIT extends ApiTestBase {
                                         .formatted(ledgerDebt));
         assertThat(linked.status()).as(linked.body()).isEqualTo(201);
         UUID bill = UUID.fromString(linked.stringField("id"));
-        ApiResponse paid = payCards(household.owner(), checking, TODAY.toString(), amex, "100.00");
+        ApiResponse paid =
+                payCards(household.owner(), checking, today().toString(), amex, "100.00");
 
         assertThat(paid.status()).isEqualTo(201);
         assertThat(JSON.readTree(paid.body()).get("payments").get(0).get("billPaid").isNull())
@@ -524,7 +538,7 @@ class CardPaymentIT extends ApiTestBase {
                         .owner()
                         .post(
                                 "/api/debts/" + ledgerDebt + "/payments",
-                                "{\"amount\":\"50.00\",\"paidDate\":\"" + TODAY + "\"}");
+                                "{\"amount\":\"50.00\",\"paidDate\":\"" + today() + "\"}");
         ApiResponse moved =
                 household
                         .owner()
@@ -545,7 +559,7 @@ class CardPaymentIT extends ApiTestBase {
         UUID checking = account(household.owner(), "Checking", "CHECKING", "GBP", "500.00");
         UUID bill = bill(household.owner(), "Amex payment", "100.00", 15);
         manualDebt(household.owner(), "Amex debt", amex, "1000.00", "25.00", bill);
-        String due = TODAY.withDayOfMonth(15).toString();
+        String due = today().withDayOfMonth(15).toString();
         assertThat(
                         household
                                 .owner()
@@ -555,7 +569,8 @@ class CardPaymentIT extends ApiTestBase {
                                 .status())
                 .isEqualTo(200);
 
-        ApiResponse paid = payCards(household.owner(), checking, TODAY.toString(), amex, "150.00");
+        ApiResponse paid =
+                payCards(household.owner(), checking, today().toString(), amex, "150.00");
 
         assertThat(JSON.readTree(paid.body()).get("payments").get(0).get("billPaid").isNull())
                 .isTrue();
@@ -575,10 +590,10 @@ class CardPaymentIT extends ApiTestBase {
         household
                 .owner()
                 .put(
-                        "/api/bills/" + bill + "/occurrences/" + TODAY.withDayOfMonth(15),
+                        "/api/bills/" + bill + "/occurrences/" + today().withDayOfMonth(15),
                         "{\"status\":\"SKIPPED\"}");
 
-        payCards(household.owner(), checking, TODAY.toString(), amex, "150.00");
+        payCards(household.owner(), checking, today().toString(), amex, "150.00");
 
         assertThat(occurrence(household.owner(), bill).get("status").asString())
                 .isEqualTo("SKIPPED");
@@ -594,7 +609,8 @@ class CardPaymentIT extends ApiTestBase {
         UUID item = createTransaction(household.owner(), amex, "2026-08-01", "-40.00", null);
         UUID bill = bill(household.owner(), "Amex payment", "100.00", 15);
         UUID debt = manualDebt(household.owner(), "Amex debt", amex, "1000.00", "25.00", bill);
-        ApiResponse paid = payCards(household.owner(), checking, TODAY.toString(), amex, "150.00");
+        ApiResponse paid =
+                payCards(household.owner(), checking, today().toString(), amex, "150.00");
         String transfer =
                 JSON.readTree(paid.body()).get("payments").get(0).get("transferGroupId").asString();
         assertThat(count("debt_payments")).isEqualTo(1L);
@@ -622,7 +638,7 @@ class CardPaymentIT extends ApiTestBase {
         UUID debt = manualDebt(household.owner(), "Amex debt", amex, "100.00", "25.00", null);
         JsonNode paid =
                 JSON.readTree(
-                        payCards(household.owner(), checking, TODAY.toString(), amex, "120.00")
+                        payCards(household.owner(), checking, today().toString(), amex, "120.00")
                                 .body());
         assertThat(household.owner().get("/api/debts/" + debt).stringField("paidOffAt"))
                 .as("paid off by the payment")
@@ -650,7 +666,7 @@ class CardPaymentIT extends ApiTestBase {
                                 payCards(
                                                 household.owner(),
                                                 checking,
-                                                TODAY.toString(),
+                                                today().toString(),
                                                 amex,
                                                 "150.00")
                                         .body())
@@ -662,7 +678,7 @@ class CardPaymentIT extends ApiTestBase {
         household
                 .owner()
                 .put(
-                        "/api/bills/" + bill + "/occurrences/" + TODAY.withDayOfMonth(15),
+                        "/api/bills/" + bill + "/occurrences/" + today().withDayOfMonth(15),
                         "{\"status\":\"PAID\",\"actualAmount\":\"148.00\"}");
 
         household.owner().delete("/api/transfers/" + transfer);
@@ -684,7 +700,7 @@ class CardPaymentIT extends ApiTestBase {
                         payCards(
                                         household.owner(),
                                         checking,
-                                        TODAY.toString(),
+                                        today().toString(),
                                         amex,
                                         "40.00",
                                         visa,
@@ -721,7 +737,7 @@ class CardPaymentIT extends ApiTestBase {
                         payCards(
                                         household.owner(),
                                         checking,
-                                        TODAY.toString(),
+                                        today().toString(),
                                         amex,
                                         "40.00",
                                         visa,
@@ -748,7 +764,7 @@ class CardPaymentIT extends ApiTestBase {
                                 payCards(
                                                 household.owner(),
                                                 checking,
-                                                TODAY.toString(),
+                                                today().toString(),
                                                 amex,
                                                 "150.00")
                                         .body())
@@ -778,7 +794,7 @@ class CardPaymentIT extends ApiTestBase {
         UUID amex = card(household.owner(), "Amex", "-1000.00");
         UUID checking = account(household.owner(), "Checking", "CHECKING", "GBP", "500.00");
         UUID debt = manualDebt(household.owner(), "Amex debt", amex, "1000.00", "25.00", null);
-        payCards(household.owner(), checking, TODAY.toString(), amex, "200.00");
+        payCards(household.owner(), checking, today().toString(), amex, "200.00");
         JsonNode payment = debtPayments(household.owner(), debt).get("content").get(0);
         String id = payment.get("id").asString();
         long version = payment.get("version").asLong();
@@ -808,7 +824,7 @@ class CardPaymentIT extends ApiTestBase {
                         .owner()
                         .post(
                                 "/api/debts/" + debt + "/payments",
-                                "{\"amount\":\"50.00\",\"paidDate\":\"" + TODAY + "\"}");
+                                "{\"amount\":\"50.00\",\"paidDate\":\"" + today() + "\"}");
 
         assertThat(logged.status()).isEqualTo(201);
         assertThat(JSON.readTree(logged.body()).get("fromCardPayment").isNull()).isTrue();
@@ -840,7 +856,7 @@ class CardPaymentIT extends ApiTestBase {
                                         "/api/accounts/" + amex,
                                         "{\"dueDay\":%d,\"version\":%d}"
                                                 .formatted(
-                                                        TODAY.getDayOfMonth(),
+                                                        today().getDayOfMonth(),
                                                         household
                                                                 .owner()
                                                                 .get("/api/accounts/" + amex)
@@ -852,17 +868,17 @@ class CardPaymentIT extends ApiTestBase {
                 .post(
                         "/api/accounts/" + amex + "/debt",
                         "{\"minimumPayment\":\"35.00\",\"apr\":\"22.9\"}");
-        LocalDate lastMonth = TODAY.minusMonths(1).withDayOfMonth(10);
+        LocalDate lastMonth = today().minusMonths(1).withDayOfMonth(10);
         payCards(household.owner(), checking, lastMonth.toString(), amex, "100.00");
-        payCards(household.owner(), checking, TODAY.toString(), amex, "60.00");
-        payCards(household.owner(), checking, TODAY.toString(), amex, "15.50");
+        payCards(household.owner(), checking, today().toString(), amex, "60.00");
+        payCards(household.owner(), checking, today().toString(), amex, "15.50");
 
         JsonNode page = card(household.owner(), amex);
 
         assertThat(page.get("paidThisMonth").asString()).isEqualTo("75.5000");
         assertThat(page.get("paidLastMonth").asString()).isEqualTo("100.0000");
         assertThat(page.get("minimumPayment").asString()).isEqualTo("35.0000");
-        assertThat(page.get("nextDueDate").asString()).isEqualTo(TODAY.toString());
+        assertThat(page.get("nextDueDate").asString()).isEqualTo(today().toString());
     }
 
     @Test
@@ -889,34 +905,35 @@ class CardPaymentIT extends ApiTestBase {
         UUID theirChecking = seedAnAccountInTheSecondHousehold("CHECKING");
 
         ApiResponse foreignCard =
-                payCards(household.owner(), checking, TODAY.toString(), theirCard, "5.00");
+                payCards(household.owner(), checking, today().toString(), theirCard, "5.00");
         ApiResponse foreignAmongMine =
                 payCards(
                         household.owner(),
                         checking,
-                        TODAY.toString(),
+                        today().toString(),
                         mine,
                         "5.00",
                         theirCard,
                         "5.00");
         ApiResponse foreignSource =
-                payCards(household.owner(), theirChecking, TODAY.toString(), mine, "5.00");
+                payCards(household.owner(), theirChecking, today().toString(), mine, "5.00");
         ApiResponse foreignOnPayFrom =
                 household
                         .owner()
                         .post(
                                 "/api/accounts/" + theirCard + "/card-payments",
                                 "{\"fromAccountId\":\"%s\",\"amount\":\"5.00\",\"date\":\"%s\"}"
-                                        .formatted(checking, TODAY));
+                                        .formatted(checking, today()));
         ApiResponse foreignSourceOnPayFrom =
                 household
                         .owner()
                         .post(
                                 "/api/accounts/" + mine + "/card-payments",
                                 "{\"fromAccountId\":\"%s\",\"amount\":\"5.00\",\"date\":\"%s\"}"
-                                        .formatted(theirChecking, TODAY));
+                                        .formatted(theirChecking, today()));
         ApiResponse unknown =
-                payCards(household.owner(), checking, TODAY.toString(), UUID.randomUUID(), "5.00");
+                payCards(
+                        household.owner(), checking, today().toString(), UUID.randomUUID(), "5.00");
 
         assertThat(foreignCard.status()).isEqualTo(404);
         assertThat(foreignAmongMine.status()).isEqualTo(404);
@@ -961,11 +978,11 @@ class CardPaymentIT extends ApiTestBase {
         UUID checking = account(household.owner(), "Checking", "CHECKING", "GBP", "500.00");
         JsonNode paid =
                 JSON.readTree(
-                        payCards(household.owner(), checking, TODAY.toString(), amex, "10.00")
+                        payCards(household.owner(), checking, today().toString(), amex, "10.00")
                                 .body());
         String transfer = paid.get("payments").get(0).get("transferGroupId").asString();
 
-        ApiResponse lump = payCards(household.viewer(), checking, TODAY.toString(), amex, "5.00");
+        ApiResponse lump = payCards(household.viewer(), checking, today().toString(), amex, "5.00");
         ApiResponse undo = household.viewer().delete("/api/transfers/" + transfer);
 
         assertThat(lump.status()).isEqualTo(403);
@@ -985,8 +1002,9 @@ class CardPaymentIT extends ApiTestBase {
         ApiClient viewerPhone = mobile(VIEWER_EMAIL, VIEWER_SECRET, "Phone");
 
         ApiResponse refused =
-                payCards(viewerPhone, checking, TODAY.toString(), amex, "5.00", visa, "5.00");
-        ApiResponse paid = payCards(phone, checking, TODAY.toString(), amex, "5.00", visa, "5.00");
+                payCards(viewerPhone, checking, today().toString(), amex, "5.00", visa, "5.00");
+        ApiResponse paid =
+                payCards(phone, checking, today().toString(), amex, "5.00", visa, "5.00");
 
         assertThat(refused.status()).isEqualTo(403);
         assertThat(paid.status()).as(paid.body()).isEqualTo(201);
@@ -1006,7 +1024,7 @@ class CardPaymentIT extends ApiTestBase {
                 """
                 {"fromAccountId":"%s","date":"%s","cards":[{"accountId":"%s","amount":"1.00"}]}
                 """
-                        .formatted(checking, TODAY, amex);
+                        .formatted(checking, today(), amex);
 
         assertThat(browser().post("/api/card-payments", body).status()).isEqualTo(401);
         assertThat(
@@ -1047,7 +1065,7 @@ class CardPaymentIT extends ApiTestBase {
                                 return payCards(
                                         household.owner(),
                                         checking,
-                                        TODAY.toString(),
+                                        today().toString(),
                                         amex,
                                         "40.00",
                                         visa,
@@ -1060,7 +1078,7 @@ class CardPaymentIT extends ApiTestBase {
                                 return payCards(
                                         household.member(),
                                         checking,
-                                        TODAY.toString(),
+                                        today().toString(),
                                         visa,
                                         "25.00",
                                         amex,
@@ -1103,7 +1121,7 @@ class CardPaymentIT extends ApiTestBase {
                                 payCards(
                                                 household.owner(),
                                                 checking,
-                                                TODAY.toString(),
+                                                today().toString(),
                                                 amex,
                                                 "100.00")
                                         .body())
@@ -1130,7 +1148,7 @@ class CardPaymentIT extends ApiTestBase {
                                 return payCards(
                                         household.member(),
                                         checking,
-                                        TODAY.toString(),
+                                        today().toString(),
                                         amex,
                                         "50.00");
                             });
@@ -1161,7 +1179,7 @@ class CardPaymentIT extends ApiTestBase {
                                 payCards(
                                                 household.owner(),
                                                 checking,
-                                                TODAY.toString(),
+                                                today().toString(),
                                                 amex,
                                                 "150.00")
                                         .body())
@@ -1212,7 +1230,7 @@ class CardPaymentIT extends ApiTestBase {
                                 payCards(
                                                 household.owner(),
                                                 checking,
-                                                TODAY.toString(),
+                                                today().toString(),
                                                 amex,
                                                 "150.00")
                                         .body())
@@ -1234,7 +1252,7 @@ class CardPaymentIT extends ApiTestBase {
                         .patch(
                                 "/api/transfers/" + transfer,
                                 "{\"date\":\""
-                                        + TODAY.minusDays(1)
+                                        + today().minusDays(1)
                                         + "\",\"version\":"
                                         + version
                                         + "}");
@@ -1263,7 +1281,7 @@ class CardPaymentIT extends ApiTestBase {
                                 payCards(
                                                 household.owner(),
                                                 checking,
-                                                TODAY.toString(),
+                                                today().toString(),
                                                 amex,
                                                 "150.00")
                                         .body())
@@ -1294,7 +1312,8 @@ class CardPaymentIT extends ApiTestBase {
         // Both exist from before the refusal: one of them is made the card's ledger directly.
         jdbc.update("UPDATE debts SET balance_from_account = true WHERE id = ?", second);
 
-        ApiResponse paid = payCards(household.owner(), checking, TODAY.toString(), amex, "100.00");
+        ApiResponse paid =
+                payCards(household.owner(), checking, today().toString(), amex, "100.00");
 
         assertThat(paid.status()).as(paid.body()).isEqualTo(201);
         JsonNode one = JSON.readTree(paid.body()).get("payments").get(0);
@@ -1328,7 +1347,7 @@ class CardPaymentIT extends ApiTestBase {
                                  "balanceDate":"%s","apr":"20.000","minimumPayment":"25.00",
                                  "accountId":"%s"}
                                 """
-                                        .formatted(TODAY, inPlan));
+                                        .formatted(today(), inPlan));
         ApiResponse planOnTrackedCard =
                 household
                         .owner()
@@ -1408,7 +1427,7 @@ class CardPaymentIT extends ApiTestBase {
                                 .formatted(
                                         name,
                                         balance,
-                                        TODAY.minusDays(20),
+                                        today().minusDays(20),
                                         minimum,
                                         card,
                                         billId == null ? "null" : "\"" + billId + "\""));
@@ -1435,7 +1454,8 @@ class CardPaymentIT extends ApiTestBase {
 
     /** This month's occurrence of the bill, as the bills list shows it. */
     private JsonNode occurrence(ApiClient client, UUID bill) {
-        ApiResponse response = client.get("/api/bills?period=" + TODAY.toString().substring(0, 7));
+        ApiResponse response =
+                client.get("/api/bills?period=" + today().toString().substring(0, 7));
         assertThat(response.status()).as(response.body()).isEqualTo(200);
         for (JsonNode each : JSON.readTree(response.body()).get("content")) {
             if (each.get("id").asString().equals(bill.toString())) {

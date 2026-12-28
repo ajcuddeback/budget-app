@@ -6,6 +6,7 @@ import com.budgetowl.common.Money;
 import com.budgetowl.transaction.persistence.AccountLastActivity;
 import com.budgetowl.transaction.persistence.AccountTotal;
 import com.budgetowl.transaction.persistence.TransactionRepository;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.Currency;
@@ -35,11 +36,13 @@ public class PostedTransactions implements AccountTransactions {
 
     private final TransactionRepository transactions;
     private final CardCashBackRepository cashBacks;
+    private final Clock clock;
 
     public PostedTransactions(
-            TransactionRepository transactions, CardCashBackRepository cashBacks) {
+            TransactionRepository transactions, CardCashBackRepository cashBacks, Clock clock) {
         this.transactions = transactions;
         this.cashBacks = cashBacks;
+        this.clock = clock;
     }
 
     @Override
@@ -83,7 +86,7 @@ public class PostedTransactions implements AccountTransactions {
         }
         Map<UUID, LocalDate> newest = new HashMap<>();
         for (AccountLastActivity row :
-                transactions.lastActivityByAccount(householdId, accountIds)) {
+                transactions.lastActivityByAccount(householdId, accountIds, LocalDate.now(clock))) {
             newest.put(row.accountId(), row.lastOn());
         }
         return newest;

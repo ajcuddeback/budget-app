@@ -72,8 +72,9 @@ public interface AccountTransactions {
     Set<UUID> withHistory(UUID householdId, Collection<UUID> accountIds);
 
     /**
-     * The date of each account's newest transaction, a balance correction included (redesign API
-     * gap 3). An account with no transactions is absent. Batched, like {@link #totalsByAccount}.
+     * The date of each account's newest transaction dated today or earlier, a balance correction
+     * included (redesign API gap 3). An account with no such transaction is absent. Batched, like
+     * {@link #totalsByAccount}.
      *
      * @param accountIds the accounts to ask about; all of them must belong to {@code householdId}
      */

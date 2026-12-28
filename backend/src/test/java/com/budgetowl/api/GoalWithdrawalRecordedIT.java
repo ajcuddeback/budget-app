@@ -35,7 +35,10 @@ import tools.jackson.databind.json.JsonMapper;
 class GoalWithdrawalRecordedIT extends ImportApiTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
-    private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
+
+    private static LocalDate today() {
+        return LocalDate.now(ZoneOffset.UTC);
+    }
 
     @Autowired private PlatformTransactionManager transactionManager;
 
@@ -140,7 +143,7 @@ class GoalWithdrawalRecordedIT extends ImportApiTestBase {
                         .owner()
                         .post(
                                 "/api/goals/" + goal + "/contributions",
-                                "{\"amount\":\"-100.00\",\"date\":\"%s\"}".formatted(TODAY));
+                                "{\"amount\":\"-100.00\",\"date\":\"%s\"}".formatted(today()));
 
         assertThat(taken.status()).isEqualTo(201);
         assertThat(taken.body()).contains("\"recordedTransaction\":false");
@@ -200,14 +203,14 @@ class GoalWithdrawalRecordedIT extends ImportApiTestBase {
         UUID checking = createAccount(household.owner(), "Checking", "1111");
         UUID goal = goal(household.owner(), "Holiday", null);
         UUID typed =
-                createTransaction(household.owner(), checking, TODAY.toString(), "75.00", null);
+                createTransaction(household.owner(), checking, today().toString(), "75.00", null);
         String linked =
                 household
                         .owner()
                         .post(
                                 "/api/goals/" + goal + "/contributions",
                                 "{\"amount\":\"-75.00\",\"date\":\"%s\",\"transactionId\":\"%s\"}"
-                                        .formatted(TODAY, typed))
+                                        .formatted(today(), typed))
                         .stringField("id");
 
         ApiResponse removed =
@@ -223,14 +226,14 @@ class GoalWithdrawalRecordedIT extends ImportApiTestBase {
         UUID checking = createAccount(household.owner(), "Checking", "1111");
         UUID goal = goal(household.owner(), "Holiday", null);
         UUID typed =
-                createTransaction(household.owner(), checking, TODAY.toString(), "75.00", null);
+                createTransaction(household.owner(), checking, today().toString(), "75.00", null);
         ApiResponse linked =
                 household
                         .owner()
                         .post(
                                 "/api/goals/" + goal + "/contributions",
                                 "{\"amount\":\"-75.00\",\"date\":\"%s\",\"transactionId\":\"%s\"}"
-                                        .formatted(TODAY, typed));
+                                        .formatted(today(), typed));
         assertThat(linked.status()).as(linked.body()).isEqualTo(201);
 
         assertThat(
@@ -387,18 +390,18 @@ class GoalWithdrawalRecordedIT extends ImportApiTestBase {
                         .post(
                                 "/api/goals/" + goal + "/contributions",
                                 "{\"amount\":\"-10.00\",\"date\":\"%s\",\"intoAccountId\":\"%s\",\"fromAccountId\":\"%s\"}"
-                                        .formatted(TODAY, checking, checking));
+                                        .formatted(today(), checking, checking));
         ApiResponse currency = withdraw(household.owner(), goal, "-10.00", euros);
         ApiResponse archivedRefusal = withdraw(household.owner(), goal, "-10.00", archived);
         UUID typed =
-                createTransaction(household.owner(), checking, TODAY.toString(), "10.00", null);
+                createTransaction(household.owner(), checking, today().toString(), "10.00", null);
         ApiResponse linkedAndInto =
                 household
                         .owner()
                         .post(
                                 "/api/goals/" + goal + "/contributions",
                                 "{\"amount\":\"-10.00\",\"date\":\"%s\",\"intoAccountId\":\"%s\",\"transactionId\":\"%s\"}"
-                                        .formatted(TODAY, checking, typed));
+                                        .formatted(today(), checking, typed));
 
         assertThat(setAsideInto.status()).isEqualTo(400);
         assertThat(setAsideInto.body()).contains("not-a-withdrawal");
@@ -420,7 +423,7 @@ class GoalWithdrawalRecordedIT extends ImportApiTestBase {
         UUID goal = goal(household.owner(), "Holiday", null);
         String body =
                 "{\"amount\":\"-10.00\",\"date\":\"%s\",\"intoAccountId\":\"%s\"}"
-                        .formatted(TODAY, checking);
+                        .formatted(today(), checking);
 
         ApiResponse viewer = household.viewer().post("/api/goals/" + goal + "/contributions", body);
         ApiResponse noToken =
@@ -514,14 +517,14 @@ class GoalWithdrawalRecordedIT extends ImportApiTestBase {
                 owner.post(
                         "/api/envelopes",
                         "{\"name\":\"Groceries\",\"period\":\"2026-08\",\"amount\":\"400.00\"}");
-        UUID out = createTransaction(owner, savings, TODAY.toString(), "-100.00", null);
+        UUID out = createTransaction(owner, savings, today().toString(), "-100.00", null);
 
         List<ApiResponse> refusals =
                 List.of(
                         owner.post(
                                 "/api/debts/" + visa + "/payments",
                                 "{\"paidDate\":\"%s\",\"amount\":\"50.00\",\"transactionId\":\"%s\"}"
-                                        .formatted(TODAY, deposit)),
+                                        .formatted(today(), deposit)),
                         owner.post(
                                 "/api/envelopes/" + envelope.stringField("id") + "/entries",
                                 "{\"transactionId\":\"%s\"}".formatted(deposit)),
@@ -669,21 +672,21 @@ class GoalWithdrawalRecordedIT extends ImportApiTestBase {
         return client.post(
                 "/api/goals/" + goal + "/contributions",
                 "{\"amount\":\"%s\",\"date\":\"%s\",\"intoAccountId\":\"%s\"}"
-                        .formatted(amount, TODAY, into));
+                        .formatted(amount, today(), into));
     }
 
     private static ApiResponse setAside(ApiClient client, UUID goal, String amount, UUID from) {
         return client.post(
                 "/api/goals/" + goal + "/contributions",
                 "{\"amount\":\"%s\",\"date\":\"%s\",\"fromAccountId\":\"%s\"}"
-                        .formatted(amount, TODAY, from));
+                        .formatted(amount, today(), from));
     }
 
     private static void contribute(ApiClient client, UUID goal, String amount, UUID from) {
         ApiResponse set =
                 client.post(
                         "/api/goals/" + goal + "/contributions",
-                        "{\"amount\":\"%s\",\"date\":\"%s\"}".formatted(amount, TODAY));
+                        "{\"amount\":\"%s\",\"date\":\"%s\"}".formatted(amount, today()));
         assertThat(set.status()).as(set.body()).isEqualTo(201);
     }
 

@@ -28,24 +28,33 @@ import tools.jackson.databind.json.JsonMapper;
 class DebtBillEndIT extends ApiTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
-    private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
-    private static final YearMonth NOW = YearMonth.from(TODAY);
-    private static final YearMonth LAST_BILL_MONTH = NOW.plusMonths(3);
+
+    private static LocalDate today() {
+        return LocalDate.now(ZoneOffset.UTC);
+    }
+
+    private static YearMonth now() {
+        return YearMonth.from(today());
+    }
+
+    private static YearMonth lastBillMonth() {
+        return now().plusMonths(3);
+    }
 
     @Test
     void after_the_bill_ends_the_debt_pays_its_minimum_as_if_no_bill_were_linked() {
         Household household = seedHousehold();
-        UUID bill = bill(household, LAST_BILL_MONTH.atEndOfMonth().toString());
+        UUID bill = bill(household, lastBillMonth().atEndOfMonth().toString());
         UUID loan = loan(household, bill, null);
         patch(household, loan, "\"billSplitConfirmed\":true");
 
         Map<YearMonth, String> paid = paidByMonth(household, loan);
-        assertThat(paid.get(LAST_BILL_MONTH)).as("the bill's last month").isEqualTo("400.0000");
-        assertThat(paid.get(LAST_BILL_MONTH.minusMonths(1))).isEqualTo("400.0000");
-        assertThat(paid.get(LAST_BILL_MONTH.plusMonths(1)))
+        assertThat(paid.get(lastBillMonth())).as("the bill's last month").isEqualTo("400.0000");
+        assertThat(paid.get(lastBillMonth().minusMonths(1))).isEqualTo("400.0000");
+        assertThat(paid.get(lastBillMonth().plusMonths(1)))
                 .as("the first month without the bill")
                 .isEqualTo("300.0000");
-        assertThat(paid.get(LAST_BILL_MONTH.plusMonths(2))).isEqualTo("300.0000");
+        assertThat(paid.get(lastBillMonth().plusMonths(2))).isEqualTo("300.0000");
 
         ApiResponse detail = household.owner().get("/api/debts/" + loan);
         String payoffMonth = detail.stringField("payoffMonth");
@@ -54,9 +63,9 @@ class DebtBillEndIT extends ApiTestBase {
         assertThat(planPayoff).as("the debt plan says the same").isEqualTo(payoffMonth);
 
         // What's left counts the same payment the plan makes, on both sides of the end.
-        assertThat(debtPayments(household, LAST_BILL_MONTH)).isEqualTo(paid.get(LAST_BILL_MONTH));
-        assertThat(debtPayments(household, LAST_BILL_MONTH.plusMonths(1)))
-                .isEqualTo(paid.get(LAST_BILL_MONTH.plusMonths(1)));
+        assertThat(debtPayments(household, lastBillMonth())).isEqualTo(paid.get(lastBillMonth()));
+        assertThat(debtPayments(household, lastBillMonth().plusMonths(1)))
+                .isEqualTo(paid.get(lastBillMonth().plusMonths(1)));
 
         // The same loan with no bill, paying $100 of its own on top until the same month: the
         // payoff and the interest are the bill's to the cent.
@@ -71,7 +80,7 @@ class DebtBillEndIT extends ApiTestBase {
                                 {"extraPerMonth":"0.00","effectiveMonth":"%s","version":%d}
                                 """
                                         .formatted(
-                                                LAST_BILL_MONTH.plusMonths(1),
+                                                lastBillMonth().plusMonths(1),
                                                 household
                                                         .owner()
                                                         .get("/api/debts/" + twin)
@@ -97,7 +106,7 @@ class DebtBillEndIT extends ApiTestBase {
         long version =
                 household
                         .owner()
-                        .get("/api/bills/" + bill + "?period=" + NOW)
+                        .get("/api/bills/" + bill + "?period=" + now())
                         .numberField("version");
         ApiResponse ended =
                 household
@@ -146,7 +155,7 @@ class DebtBillEndIT extends ApiTestBase {
                                 """
                                         .formatted(
                                                 extraFields == null ? "" : extraFields,
-                                                TODAY,
+                                                today(),
                                                 bill == null ? "null" : "\"" + bill + "\""));
         assertThat(created.status()).as(created.body()).isEqualTo(201);
         return UUID.fromString(created.stringField("id"));

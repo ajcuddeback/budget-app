@@ -41,14 +41,21 @@ import tools.jackson.databind.json.JsonMapper;
 class DebtLinkIT extends ImportApiTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
-    private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
+
+    private static LocalDate today() {
+        return LocalDate.now(ZoneOffset.UTC);
+    }
+
     private static final String THEIR_HOUSEHOLD = "Lovelace";
 
     /** A day this month, no later than today, that every month has. */
-    private static final LocalDate DUE =
-            TODAY.getDayOfMonth() <= 28 ? TODAY : TODAY.withDayOfMonth(28);
+    private static LocalDate due() {
+        return today().getDayOfMonth() <= 28 ? today() : today().withDayOfMonth(28);
+    }
 
-    private static final String MONTH = YearMonth.from(DUE).toString();
+    private static String month() {
+        return YearMonth.from(due()).toString();
+    }
 
     @Autowired private PlatformTransactionManager transactionManager;
 
@@ -64,7 +71,7 @@ class DebtLinkIT extends ImportApiTestBase {
     @Test
     void a_typed_row_becomes_the_debts_payment_and_no_second_row_is_written() {
         Home h = home(false);
-        UUID row = charge(h, DUE, "-400.00", "Acme Auto");
+        UUID row = charge(h, due(), "-400.00", "Acme Auto");
         BigDecimal account = balance(h);
         BigDecimal debt = debtBalance(h);
         long rows = count("transactions");
@@ -74,7 +81,7 @@ class DebtLinkIT extends ImportApiTestBase {
         assertThat(linked.status()).as(linked.body()).isEqualTo(201);
         assertThat(linked.stringField("transactionId")).isEqualTo(row.toString());
         assertThat(linked.body()).contains("\"recordedTransaction\":false");
-        assertThat(linked.stringField("paidDate")).isEqualTo(DUE.toString());
+        assertThat(linked.stringField("paidDate")).isEqualTo(due().toString());
         assertThat(count("transactions")).as("linked, never a second row").isEqualTo(rows);
         assertThat(balance(h)).as("the account moved when the row was typed").isEqualTo(account);
         BigDecimal principal = new BigDecimal(linked.stringField("principal"));
@@ -89,7 +96,7 @@ class DebtLinkIT extends ImportApiTestBase {
     @Test
     void the_payment_takes_the_rows_date_and_may_be_less_than_the_row_but_never_more() {
         Home h = home(false);
-        UUID row = charge(h, DUE, "-400.00", "Acme Auto");
+        UUID row = charge(h, due(), "-400.00", "Acme Auto");
 
         ApiResponse more = link(h.client(), h.loan(), row, "400.01", "");
         assertThat(more.status()).as(more.body()).isEqualTo(400);
@@ -100,9 +107,9 @@ class DebtLinkIT extends ImportApiTestBase {
                         .post(
                                 "/api/debts/" + h.loan() + "/payments",
                                 "{\"paidDate\":\"%s\",\"amount\":\"350.00\",\"transactionId\":\"%s\"}"
-                                        .formatted(DUE.minusMonths(1), row));
+                                        .formatted(due().minusMonths(1), row));
         assertThat(less.status()).as(less.body()).isEqualTo(201);
-        assertThat(less.stringField("paidDate")).isEqualTo(DUE.toString());
+        assertThat(less.stringField("paidDate")).isEqualTo(due().toString());
     }
 
     @Test
@@ -115,7 +122,7 @@ class DebtLinkIT extends ImportApiTestBase {
                         "CSV",
                         utf8(
                                 "Date,Payee,Reference,Amount\n%s,ACME AUTO,R1,-400.00\n"
-                                        .formatted(slashed(DUE))),
+                                        .formatted(slashed(due()))),
                         CSV_OPTIONS);
         assertThat(imported.status()).as(imported.body()).isIn(200, 201);
         UUID importedRow =
@@ -124,7 +131,7 @@ class DebtLinkIT extends ImportApiTestBase {
                                 + " IS NOT NULL",
                         UUID.class,
                         h.checking());
-        UUID synced = charge(h, DUE, "-120.00", "ACME AUTO");
+        UUID synced = charge(h, due(), "-120.00", "ACME AUTO");
         jdbc.update("UPDATE transactions SET external_id = 'sfin1:test:1' WHERE id = ?", synced);
         BigDecimal account = balance(h);
 
@@ -139,7 +146,7 @@ class DebtLinkIT extends ImportApiTestBase {
     void counting_toward_the_planned_extra_uses_the_parts_rules_and_deleting_keeps_the_row() {
         Home h = home(false);
         UUID extra = plannedExtra(h, "500.00");
-        UUID row = charge(h, DUE, "-400.00", "Acme Auto");
+        UUID row = charge(h, due(), "-400.00", "Acme Auto");
         BigDecimal account = balance(h);
         BigDecimal debt = debtBalance(h);
 
@@ -170,11 +177,11 @@ class DebtLinkIT extends ImportApiTestBase {
     @Test
     void a_row_that_is_not_one_payments_money_is_refused_and_nothing_is_written() {
         Home h = home(false);
-        UUID twice = charge(h, DUE, "-50.00", "Acme Auto");
+        UUID twice = charge(h, due(), "-50.00", "Acme Auto");
         assertThat(link(h.client(), h.loan(), twice, "50.00", "").status()).isEqualTo(201);
         UUID other = debt(h.client(), "Student loan", null);
-        UUID moneyIn = charge(h, DUE, "50.00", "Refund");
-        UUID billed = charge(h, DUE, "-50.00", "Gym");
+        UUID moneyIn = charge(h, due(), "50.00", "Refund");
+        UUID billed = charge(h, due(), "-50.00", "Gym");
         UUID gym = bill(h.client(), "Gym", "50.00");
         ApiResponse attached = attach(h.client(), billed, gym);
         assertThat(attached.status()).as(attached.body()).isEqualTo(200);
@@ -187,7 +194,7 @@ class DebtLinkIT extends ImportApiTestBase {
                                  "splits":[{"amount":"-30.00","categoryId":null},
                                            {"amount":"-20.00","categoryId":null}]}
                                 """
-                                        .formatted(h.checking(), DUE));
+                                        .formatted(h.checking(), due()));
         assertThat(split.status()).as(split.body()).isEqualTo(201);
         UUID savings = createAccount(h.client(), "Savings", null);
         ApiResponse transfer =
@@ -195,7 +202,7 @@ class DebtLinkIT extends ImportApiTestBase {
                         .post(
                                 "/api/transfers",
                                 "{\"fromAccountId\":\"%s\",\"toAccountId\":\"%s\",\"date\":\"%s\",\"amount\":\"50.00\"}"
-                                        .formatted(h.checking(), savings, DUE));
+                                        .formatted(h.checking(), savings, due()));
         assertThat(transfer.status()).as(transfer.body()).isEqualTo(201);
         UUID leg =
                 jdbc.queryForObject(
@@ -225,7 +232,7 @@ class DebtLinkIT extends ImportApiTestBase {
     @Test
     void a_linked_row_is_owned_so_nothing_else_may_claim_or_split_it() {
         Home h = home(false);
-        UUID row = charge(h, DUE, "-65.00", "TECO PEOPLES");
+        UUID row = charge(h, due(), "-65.00", "TECO PEOPLES");
         assertThat(link(h.client(), h.loan(), row, "65.00", "").status()).isEqualTo(201);
         UUID teco = bill(h.client(), "TECO", "65.00");
         long version = ledgerRow(h, row).get("version").asLong();
@@ -257,7 +264,7 @@ class DebtLinkIT extends ImportApiTestBase {
                                 "/api/assets",
                                 "{\"name\":\"Robo\",\"kind\":\"INVESTMENT\",\"valuation\":\"MANUAL\","
                                         + "\"currency\":\"GBP\",\"value\":\"1000.00\",\"valueAsOf\":\""
-                                        + DUE.minusDays(30)
+                                        + due().minusDays(30)
                                         + "\"}");
         assertThat(investment.status()).as(investment.body()).isEqualTo(201);
         ApiResponse filed =
@@ -274,14 +281,14 @@ class DebtLinkIT extends ImportApiTestBase {
     void an_envelope_or_a_goal_refuses_a_row_a_debt_payment_names() {
         // Security review M1: the owned check holds both ways, so the row never counts twice.
         Home h = home(false);
-        UUID row = charge(h, DUE, "-65.00", "Acme Auto");
+        UUID row = charge(h, due(), "-65.00", "Acme Auto");
         assertThat(link(h.client(), h.loan(), row, "65.00", "").status()).isEqualTo(201);
         ApiResponse envelope =
                 h.client()
                         .post(
                                 "/api/envelopes",
                                 "{\"name\":\"Car\",\"period\":\"%s\",\"amount\":\"100.00\"}"
-                                        .formatted(MONTH));
+                                        .formatted(month()));
         assertThat(envelope.status()).as(envelope.body()).isEqualTo(201);
         ApiResponse goal =
                 h.client().post("/api/goals", "{\"name\":\"Fund\",\"targetAmount\":\"6000\"}");
@@ -299,7 +306,7 @@ class DebtLinkIT extends ImportApiTestBase {
                         .post(
                                 "/api/goals/" + goal.stringField("id") + "/contributions",
                                 "{\"amount\":\"65\",\"date\":\"%s\",\"transactionId\":\"%s\"}"
-                                        .formatted(DUE, row)),
+                                        .formatted(due(), row)),
                 409,
                 "transaction-already-planned");
         assertThat(count("envelope_entries")).isZero();
@@ -310,7 +317,7 @@ class DebtLinkIT extends ImportApiTestBase {
     void a_linked_row_keeps_its_amount_sign_and_month_until_the_payment_is_removed() {
         // Security review M2: the payment is that amount in that month.
         Home h = home(false);
-        UUID row = charge(h, DUE, "-500.00", "Acme Auto");
+        UUID row = charge(h, due(), "-500.00", "Acme Auto");
         ApiResponse linked = link(h.client(), h.loan(), row, "500.00", "");
         assertThat(linked.status()).isEqualTo(201);
         BigDecimal account = balance(h);
@@ -318,14 +325,14 @@ class DebtLinkIT extends ImportApiTestBase {
         assertRefused(edit(h, row, "\"amount\":\"-50.00\""), 409, "transaction-pays-a-debt");
         assertRefused(edit(h, row, "\"amount\":\"500.00\""), 409, "transaction-pays-a-debt");
         assertRefused(
-                edit(h, row, "\"date\":\"%s\"".formatted(DUE.minusMonths(1))),
+                edit(h, row, "\"date\":\"%s\"".formatted(due().minusMonths(1))),
                 409,
                 "transaction-pays-a-debt");
         assertThat(balance(h)).isEqualTo(account);
 
         ApiResponse renamed = edit(h, row, "\"payeeName\":\"Ally\",\"note\":\"car\"");
         assertThat(renamed.status()).as(renamed.body()).isEqualTo(200);
-        ApiResponse sameMonth = edit(h, row, "\"date\":\"%s\"".formatted(DUE.withDayOfMonth(1)));
+        ApiResponse sameMonth = edit(h, row, "\"date\":\"%s\"".formatted(due().withDayOfMonth(1)));
         assertThat(sameMonth.status()).as(sameMonth.body()).isEqualTo(200);
 
         h.client().delete("/api/debts/" + h.loan() + "/payments/" + linked.stringField("id"));
@@ -337,7 +344,7 @@ class DebtLinkIT extends ImportApiTestBase {
     void a_linked_row_is_never_paired_into_a_transfer_and_linking_moves_its_version() {
         // Delta review: a leg's amount and date follow the transfer, which would reopen M2.
         Home h = home(false);
-        UUID row = charge(h, DUE, "-50.00", "Acme Auto");
+        UUID row = charge(h, due(), "-50.00", "Acme Auto");
         long before = ledgerRow(h, row).get("version").asLong();
         assertThat(link(h.client(), h.loan(), row, "50.00", "").status()).isEqualTo(201);
         long after = ledgerRow(h, row).get("version").asLong();
@@ -350,7 +357,7 @@ class DebtLinkIT extends ImportApiTestBase {
         assertRefused(stale, 409, "stale-version");
 
         UUID savings = createAccount(h.client(), "Savings", null);
-        UUID incoming = createTransaction(h.client(), savings, DUE.toString(), "50.00", null);
+        UUID incoming = createTransaction(h.client(), savings, due().toString(), "50.00", null);
         ApiResponse paired =
                 h.client()
                         .post(
@@ -370,8 +377,8 @@ class DebtLinkIT extends ImportApiTestBase {
     void a_correction_is_checked_against_the_row_after_both_changes() {
         // Security review L1: a bigger amount, or the payment moved to a smaller row, is refused.
         Home h = home(false);
-        UUID big = charge(h, DUE, "-400.00", "Acme Auto");
-        UUID small = charge(h, DUE, "-100.00", "Acme Auto");
+        UUID big = charge(h, due(), "-400.00", "Acme Auto");
+        UUID small = charge(h, due(), "-100.00", "Acme Auto");
         ApiResponse linked = link(h.client(), h.loan(), big, "300.00", "");
         assertThat(linked.status()).isEqualTo(201);
         String payment = "/api/debts/" + h.loan() + "/payments/" + linked.stringField("id");
@@ -406,7 +413,7 @@ class DebtLinkIT extends ImportApiTestBase {
     @Test
     void a_viewer_may_not_link_and_another_households_row_or_debt_is_not_found() {
         Home h = home(false);
-        UUID row = charge(h, DUE, "-50.00", "Acme Auto");
+        UUID row = charge(h, due(), "-50.00", "Acme Auto");
         Theirs theirs = seedTheirs();
 
         assertRefused(
@@ -430,7 +437,7 @@ class DebtLinkIT extends ImportApiTestBase {
         Home h = home(true);
         UUID extra = plannedExtra(h, "500.00");
 
-        UUID row = charge(h, DUE, "-450.00", "ACME AUTO");
+        UUID row = charge(h, due(), "-450.00", "ACME AUTO");
 
         JsonNode ask = onlyAsk(h);
         assertThat(ask.get("reason").asString())
@@ -439,7 +446,7 @@ class DebtLinkIT extends ImportApiTestBase {
         assertThat(ask.get("transactionId").asString()).isEqualTo(row.toString());
         JsonNode offer = ask.get("countExtra");
         assertThat(offer.get("plannedExtraId").asString()).isEqualTo(extra.toString());
-        assertThat(offer.get("month").asString()).isEqualTo(MONTH);
+        assertThat(offer.get("month").asString()).isEqualTo(month());
         assertThat(new BigDecimal(offer.get("amount").asString())).isEqualByComparingTo("150.00");
         assertThat(offer.get("debtName").asString()).isEqualTo("Car loan");
     }
@@ -448,7 +455,7 @@ class DebtLinkIT extends ImportApiTestBase {
     void yes_marks_the_bill_paid_records_the_whole_row_and_counts_the_extra() {
         Home h = home(true);
         UUID extra = plannedExtra(h, "500.00");
-        UUID row = charge(h, DUE, "-450.00", "ACME AUTO");
+        UUID row = charge(h, due(), "-450.00", "ACME AUTO");
         JsonNode ask = onlyAsk(h);
         BigDecimal account = balance(h);
         BigDecimal debt = debtBalance(h);
@@ -475,7 +482,7 @@ class DebtLinkIT extends ImportApiTestBase {
     void no_marks_the_bill_paid_and_records_the_payment_without_the_extra() {
         Home h = home(true);
         UUID extra = plannedExtra(h, "500.00");
-        charge(h, DUE, "-450.00", "ACME AUTO");
+        charge(h, due(), "-450.00", "ACME AUTO");
         BigDecimal account = balance(h);
 
         ApiResponse no = answer(h.client(), onlyAsk(h), false);
@@ -493,7 +500,7 @@ class DebtLinkIT extends ImportApiTestBase {
     void the_extra_is_capped_at_what_is_left_of_the_planned_extra() {
         Home h = home(true);
         UUID extra = plannedExtra(h, "100.00");
-        charge(h, DUE, "-450.00", "ACME AUTO");
+        charge(h, due(), "-450.00", "ACME AUTO");
 
         JsonNode ask = onlyAsk(h);
         assertThat(new BigDecimal(ask.at("/countExtra/amount").asString()))
@@ -507,7 +514,7 @@ class DebtLinkIT extends ImportApiTestBase {
     @Test
     void without_a_planned_extra_the_question_is_the_usual_one() {
         Home h = home(true);
-        charge(h, DUE, "-450.00", "ACME AUTO");
+        charge(h, due(), "-450.00", "ACME AUTO");
 
         assertThat(onlyAsk(h).get("countExtra").isNull()).isTrue();
     }
@@ -516,7 +523,7 @@ class DebtLinkIT extends ImportApiTestBase {
     void a_planned_extra_with_nothing_left_asks_the_usual_question() {
         Home h = home(true);
         UUID extra = plannedExtra(h, "50.00");
-        UUID earlier = charge(h, DUE, "-50.00", "Elsewhere");
+        UUID earlier = charge(h, due(), "-50.00", "Elsewhere");
         ApiResponse paid =
                 link(
                         h.client(),
@@ -527,7 +534,7 @@ class DebtLinkIT extends ImportApiTestBase {
                                 .formatted(extra));
         assertThat(paid.status()).as(paid.body()).isEqualTo(201);
 
-        charge(h, DUE, "-450.00", "ACME AUTO");
+        charge(h, due(), "-450.00", "ACME AUTO");
 
         assertThat(onlyAsk(h).get("countExtra").isNull()).isTrue();
     }
@@ -536,7 +543,7 @@ class DebtLinkIT extends ImportApiTestBase {
     void undoing_the_mark_puts_back_the_bill_the_debt_and_the_planned_extra_exactly() {
         Home h = home(true);
         UUID extra = plannedExtra(h, "500.00");
-        UUID row = charge(h, DUE, "-450.00", "ACME AUTO");
+        UUID row = charge(h, due(), "-450.00", "ACME AUTO");
         BigDecimal account = balance(h);
         BigDecimal debt = debtBalance(h);
         assertThat(answer(h.client(), onlyAsk(h), true).status()).isEqualTo(204);
@@ -556,7 +563,7 @@ class DebtLinkIT extends ImportApiTestBase {
     void an_answer_to_an_offer_that_has_gone_is_refused_and_changes_nothing() {
         Home h = home(true);
         UUID extra = plannedExtra(h, "500.00");
-        charge(h, DUE, "-450.00", "ACME AUTO");
+        charge(h, due(), "-450.00", "ACME AUTO");
         JsonNode ask = onlyAsk(h);
         ApiResponse deleted = h.client().delete("/api/debt-plan/planned-extras/" + extra);
         assertThat(deleted.status()).as(deleted.body()).isEqualTo(204);
@@ -572,7 +579,7 @@ class DebtLinkIT extends ImportApiTestBase {
     void a_viewer_reads_the_offer_and_may_not_answer_and_another_households_item_is_not_found() {
         Home h = home(true);
         plannedExtra(h, "500.00");
-        charge(h, DUE, "-450.00", "ACME AUTO");
+        charge(h, due(), "-450.00", "ACME AUTO");
         JsonNode ask = onlyAsk(h);
         assertThat(inbox(h.household().viewer()).at("/asks/0/countExtra/amount").isMissingNode())
                 .isFalse();
@@ -584,7 +591,7 @@ class DebtLinkIT extends ImportApiTestBase {
                         .post(
                                 "/api/bill-matches/" + theirs.asked() + "/mark-paid",
                                 "{\"billId\":\"%s\",\"dueDate\":\"%s\",\"countExtra\":true}"
-                                        .formatted(theirs.bill(), DUE)),
+                                        .formatted(theirs.bill(), due())),
                 404,
                 "not-found");
 
@@ -662,7 +669,7 @@ class DebtLinkIT extends ImportApiTestBase {
                                             + " 300.0000, 'MONTHLY', ?)",
                                     theirs.bill(),
                                     household,
-                                    DUE.getDayOfMonth());
+                                    due().getDayOfMonth());
                             jdbc.update(
                                     """
                                     INSERT INTO debts (id, household_id, name, kind, type, currency,
@@ -681,7 +688,7 @@ class DebtLinkIT extends ImportApiTestBase {
                                     theirs.row(),
                                     household,
                                     account,
-                                    DUE);
+                                    due());
                             jdbc.update(
                                     "INSERT INTO bill_match_outcomes (id, household_id,"
                                             + " transaction_id, kind, reason, bill_id, due_date)"
@@ -690,7 +697,7 @@ class DebtLinkIT extends ImportApiTestBase {
                                     household,
                                     theirs.row(),
                                     theirs.bill(),
-                                    DUE);
+                                    due());
                         });
         return theirs;
     }
@@ -710,7 +717,7 @@ class DebtLinkIT extends ImportApiTestBase {
                         """
                                 .formatted(
                                         name,
-                                        DUE.withDayOfMonth(1),
+                                        due().withDayOfMonth(1),
                                         bill == null ? "null" : "\"" + bill + "\""));
         assertThat(made.status()).as(made.body()).isEqualTo(201);
         return UUID.fromString(made.stringField("id"));
@@ -724,7 +731,7 @@ class DebtLinkIT extends ImportApiTestBase {
                         {"name":"%s","expectedAmount":"%s",
                          "schedule":{"kind":"MONTHLY","dayOfMonth":%d}}
                         """
-                                .formatted(name, amount, DUE.getDayOfMonth()));
+                                .formatted(name, amount, due().getDayOfMonth()));
         assertThat(made.status()).as(made.body()).isEqualTo(201);
         return UUID.fromString(made.stringField("id"));
     }
@@ -735,7 +742,7 @@ class DebtLinkIT extends ImportApiTestBase {
                         .post(
                                 "/api/debt-plan/planned-extras",
                                 "{\"month\":\"%s\",\"amount\":\"%s\",\"debtId\":\"%s\"}"
-                                        .formatted(MONTH, amount, h.loan()));
+                                        .formatted(month(), amount, h.loan()));
         assertThat(made.status()).as(made.body()).isEqualTo(201);
         return UUID.fromString(made.stringField("id"));
     }
@@ -756,7 +763,7 @@ class DebtLinkIT extends ImportApiTestBase {
         return client.post(
                 "/api/debts/" + debt + "/payments",
                 "{\"paidDate\":\"%s\",\"amount\":\"%s\",\"transactionId\":\"%s\",\"recordTransaction\":false%s}"
-                        .formatted(DUE, amount, row, more));
+                        .formatted(due(), amount, row, more));
     }
 
     private ApiResponse edit(Home h, UUID row, String fields) {
@@ -770,7 +777,7 @@ class DebtLinkIT extends ImportApiTestBase {
     private static ApiResponse attach(ApiClient client, UUID row, UUID bill) {
         return client.post(
                 "/api/transactions/" + row + "/plan-link",
-                "{\"billId\":\"%s\",\"dueDate\":\"%s\"}".formatted(bill, DUE));
+                "{\"billId\":\"%s\",\"dueDate\":\"%s\"}".formatted(bill, due()));
     }
 
     private static ApiResponse answer(ApiClient client, JsonNode ask, boolean count) {
@@ -811,14 +818,14 @@ class DebtLinkIT extends ImportApiTestBase {
                         "SELECT status, transaction_id FROM bill_occurrences"
                                 + " WHERE bill_id = ? AND due_date = ?",
                         bill,
-                        DUE);
+                        due());
         return rows.isEmpty() ? Map.of("status", "DUE") : rows.getFirst();
     }
 
     private static BigDecimal remaining(Home h, UUID extra) {
         JsonNode page =
                 JSON.readTree(
-                        h.client().get("/api/debt-plan/planned-extras?month=" + MONTH).body());
+                        h.client().get("/api/debt-plan/planned-extras?month=" + month()).body());
         for (JsonNode row : page.get("content")) {
             if (row.get("id").asString().equals(extra.toString())) {
                 return new BigDecimal(row.get("remaining").asString());

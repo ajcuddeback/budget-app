@@ -28,7 +28,9 @@ class ApplyBackIT extends PlannerTestBase {
 
     @Autowired private EnvelopeService envelopeService;
 
-    private static final String NEXT = NOW.plusMonths(1).toString();
+    private static String next() {
+        return now().plusMonths(1).toString();
+    }
 
     @Test
     void editing_a_bill_changes_the_real_bill_and_consumes_the_change() {
@@ -44,7 +46,7 @@ class ApplyBackIT extends PlannerTestBase {
                         plan.rent(),
                         "{\"expectedAmount\":\"1500.00\"}");
         String before =
-                comparison(owner, scenario, NOW.plusMonths(1))
+                comparison(owner, scenario, now().plusMonths(1))
                         .get("scenario")
                         .get("left")
                         .asString();
@@ -54,12 +56,12 @@ class ApplyBackIT extends PlannerTestBase {
         assertThat(applied.get("targetType").asString()).isEqualTo("BILL");
         assertThat(applied.get("targetId").asString()).isEqualTo(plan.rent().toString());
         assertThat(
-                        ok(owner.get("/api/bills/" + plan.rent() + "?period=" + NEXT))
+                        ok(owner.get("/api/bills/" + plan.rent() + "?period=" + next()))
                                 .get("expectedAmount")
                                 .asString())
                 .isEqualTo("1500.0000");
         assertThat(applied.get("scenario").get("changeCount").asInt()).isZero();
-        JsonNode after = comparison(owner, scenario, NOW.plusMonths(1));
+        JsonNode after = comparison(owner, scenario, now().plusMonths(1));
         assertThat(after.get("scenario").get("left").asString())
                 .as("the scenario's own column is unchanged")
                 .isEqualTo(before);
@@ -94,8 +96,8 @@ class ApplyBackIT extends PlannerTestBase {
 
         ok(apply(owner, scenario, change, billVersion(owner, plan.rent())));
 
-        JsonNode applied = ok(owner.get("/api/bills/" + plan.rent() + "?period=" + NEXT));
-        JsonNode direct = ok(owner.get("/api/bills/" + twin + "?period=" + NEXT));
+        JsonNode applied = ok(owner.get("/api/bills/" + plan.rent() + "?period=" + next()));
+        JsonNode direct = ok(owner.get("/api/bills/" + twin + "?period=" + next()));
         for (String field :
                 new String[] {"expectedAmount", "recurrence", "active", "amountVaries"}) {
             assertThat(applied.get(field)).as(field).isEqualTo(direct.get(field));
@@ -125,14 +127,15 @@ class ApplyBackIT extends PlannerTestBase {
         ok(apply(owner, scenario, remove, billVersion(owner, plan.phone())));
 
         UUID gym = UUID.fromString(created.get("targetId").asString());
-        assertThat(ok(owner.get("/api/bills/" + gym + "?period=" + NEXT)).get("name").asString())
+        assertThat(ok(owner.get("/api/bills/" + gym + "?period=" + next())).get("name").asString())
                 .isEqualTo("Gym");
         assertThat(
-                        ok(owner.get("/api/bills/" + plan.phone() + "?period=" + NEXT))
+                        ok(owner.get("/api/bills/" + plan.phone() + "?period=" + next()))
                                 .get("active")
                                 .asBoolean())
                 .isFalse();
-        assertThat(summary(owner, NOW.plusMonths(1)).get("left").asString()).isEqualTo("423.0000");
+        assertThat(summary(owner, now().plusMonths(1)).get("left").asString())
+                .isEqualTo("423.0000");
     }
 
     @Test
@@ -164,7 +167,7 @@ class ApplyBackIT extends PlannerTestBase {
                         "INCOME",
                         plan.salary(),
                         "{\"amount\":\"3000.00\",\"effectiveFrom\":\"%s-01\"}"
-                                .formatted(NOW.plusMonths(2)));
+                                .formatted(now().plusMonths(2)));
         UUID remove =
                 change(
                         owner,
@@ -172,19 +175,23 @@ class ApplyBackIT extends PlannerTestBase {
                         "REMOVE",
                         "INCOME",
                         side,
-                        "{\"endDate\":\"%s-28\"}".formatted(NOW.plusMonths(1)));
+                        "{\"endDate\":\"%s-28\"}".formatted(now().plusMonths(1)));
 
         ok(apply(owner, scenario, add, null));
         ok(apply(owner, scenario, edit, incomeVersion(owner, plan.salary())));
         ok(apply(owner, scenario, remove, incomeVersion(owner, side)));
 
         JsonNode income =
-                ok(owner.get("/api/income?period=" + NOW.plusMonths(2) + "&includeInactive=true"));
+                ok(
+                        owner.get(
+                                "/api/income?period="
+                                        + now().plusMonths(2)
+                                        + "&includeInactive=true"));
         assertThat(income.toString()).contains("Gig");
         // Salary 3000 + Gig 200; Side ended on the 28th of next month, so it is gone by then.
-        assertThat(summary(owner, NOW.plusMonths(2)).get("income").asString())
+        assertThat(summary(owner, now().plusMonths(2)).get("income").asString())
                 .isEqualTo("3200.0000");
-        assertThat(summary(owner, NOW.plusMonths(1)).get("income").asString())
+        assertThat(summary(owner, now().plusMonths(1)).get("income").asString())
                 .isEqualTo("2700.0000");
     }
 
@@ -192,7 +199,7 @@ class ApplyBackIT extends PlannerTestBase {
     void an_envelope_is_added_edited_and_deleted() {
         ApiClient owner = seedHousehold().owner();
         Plan plan = seedPlan(owner);
-        UUID misc = envelope(owner, "Misc", NOW.toString(), "50.00");
+        UUID misc = envelope(owner, "Misc", now().toString(), "50.00");
         UUID scenario = scenario(owner, "Envelopes");
         UUID add =
                 change(
@@ -202,7 +209,7 @@ class ApplyBackIT extends PlannerTestBase {
                         "ENVELOPE",
                         null,
                         "{\"name\":\"Holiday\",\"month\":\"%s\",\"amount\":\"250.00\"}"
-                                .formatted(NOW));
+                                .formatted(now()));
         UUID edit =
                 change(
                         owner,
@@ -217,7 +224,8 @@ class ApplyBackIT extends PlannerTestBase {
         ok(apply(owner, scenario, edit, envelopeVersion(owner, plan.groceries())));
         ok(apply(owner, scenario, remove, envelopeVersion(owner, misc)));
 
-        assertThat(summary(owner, NOW).get("envelopesAllocated").asString()).isEqualTo("750.0000");
+        assertThat(summary(owner, now()).get("envelopesAllocated").asString())
+                .isEqualTo("750.0000");
         assertThat(owner.get("/api/envelopes/" + misc).status()).isEqualTo(404);
     }
 
@@ -234,10 +242,10 @@ class ApplyBackIT extends PlannerTestBase {
         assertThat(applied.get("targetType").asString()).isEqualTo("DEBT_PLAN");
         assertThat(ok(owner.get("/api/debt-plan")).get("extraAmount").asString())
                 .isEqualTo("200.0000");
-        assertThat(summary(owner, NOW.plusMonths(1)).get("debtPlanExtra").asString())
+        assertThat(summary(owner, now().plusMonths(1)).get("debtPlanExtra").asString())
                 .isEqualTo("200.0000");
         assertThat(
-                        comparison(owner, scenario, NOW.plusMonths(1))
+                        comparison(owner, scenario, now().plusMonths(1))
                                 .get("difference")
                                 .get("left")
                                 .asString())
@@ -264,7 +272,7 @@ class ApplyBackIT extends PlannerTestBase {
         assertThat(refused.status()).isEqualTo(409);
         assertThat(refused.body()).contains("stale-version");
         assertThat(
-                        ok(owner.get("/api/bills/" + plan.rent() + "?period=" + NEXT))
+                        ok(owner.get("/api/bills/" + plan.rent() + "?period=" + next()))
                                 .get("expectedAmount")
                                 .asString())
                 .isEqualTo("900.0000");
@@ -411,7 +419,7 @@ class ApplyBackIT extends PlannerTestBase {
 
         ok(apply(owner, scenario, change, billVersion(owner, plan.rent())));
 
-        JsonNode bill = ok(owner.get("/api/bills/" + plan.rent() + "?period=" + NEXT));
+        JsonNode bill = ok(owner.get("/api/bills/" + plan.rent() + "?period=" + next()));
         assertThat(bill.get("expectedAmount").asString()).isEqualTo("1500.0000");
         assertThat(bill.get("name").asString()).isEqualTo("Rent (flat)");
     }
@@ -436,7 +444,7 @@ class ApplyBackIT extends PlannerTestBase {
         assertThat(apply(phone, scenario, change, version).status()).isEqualTo(403);
 
         assertThat(
-                        ok(household.owner().get("/api/bills/" + plan.rent() + "?period=" + NEXT))
+                        ok(household.owner().get("/api/bills/" + plan.rent() + "?period=" + next()))
                                 .get("expectedAmount")
                                 .asString())
                 .isEqualTo("900.0000");
@@ -462,7 +470,7 @@ class ApplyBackIT extends PlannerTestBase {
         ok(apply(phone, scenario, change, billVersion(household.owner(), plan.rent())));
 
         assertThat(
-                        ok(household.owner().get("/api/bills/" + plan.rent() + "?period=" + NEXT))
+                        ok(household.owner().get("/api/bills/" + plan.rent() + "?period=" + next()))
                                 .get("expectedAmount")
                                 .asString())
                 .isEqualTo("1500.0000");
@@ -505,7 +513,7 @@ class ApplyBackIT extends PlannerTestBase {
         assertThat(apply(owner, UUID.randomUUID(), change, version).status()).isEqualTo(404);
         assertThat(apply(owner, other, UUID.randomUUID(), version).status()).isEqualTo(404);
         assertThat(
-                        ok(owner.get("/api/bills/" + plan.rent() + "?period=" + NEXT))
+                        ok(owner.get("/api/bills/" + plan.rent() + "?period=" + next()))
                                 .get("expectedAmount")
                                 .asString())
                 .isEqualTo("900.0000");
@@ -516,7 +524,7 @@ class ApplyBackIT extends PlannerTestBase {
     @Test
     void deleting_an_envelope_re_checks_its_version_under_a_lock_and_deletes_nothing_when_stale() {
         ApiClient owner = seedHousehold().owner();
-        UUID envelope = envelope(owner, "Misc", NOW.toString(), "50.00");
+        UUID envelope = envelope(owner, "Misc", now().toString(), "50.00");
         UUID actor = userIdOf(OWNER_EMAIL);
         long version = envelopeVersion(owner, envelope);
         assertThat(
@@ -544,11 +552,13 @@ class ApplyBackIT extends PlannerTestBase {
     }
 
     private static long billVersion(ApiClient client, UUID bill) {
-        return ok(client.get("/api/bills/" + bill + "?period=" + NEXT)).get("version").asLong();
+        return ok(client.get("/api/bills/" + bill + "?period=" + next())).get("version").asLong();
     }
 
     private static long incomeVersion(ApiClient client, UUID source) {
-        return ok(client.get("/api/income/" + source + "?period=" + NEXT)).get("version").asLong();
+        return ok(client.get("/api/income/" + source + "?period=" + next()))
+                .get("version")
+                .asLong();
     }
 
     private static long envelopeVersion(ApiClient client, UUID envelope) {

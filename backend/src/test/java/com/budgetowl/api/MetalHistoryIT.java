@@ -39,7 +39,9 @@ class MetalHistoryIT extends ApiTestBase {
 
     private static final ObjectMapper JSON = JsonMapper.builder().build();
 
-    private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
+    private static LocalDate today() {
+        return LocalDate.now(ZoneOffset.UTC);
+    }
 
     private static final String THEIR_HOUSEHOLD = "Hopper";
 
@@ -159,7 +161,10 @@ class MetalHistoryIT extends ApiTestBase {
         // the twelve readings of the last two days that falls on today is valued.
         long onToday =
                 java.util.stream.IntStream.range(0, 12)
-                        .filter(k -> LocalDate.ofInstant(reading(k), ZoneOffset.UTC).equals(TODAY))
+                        .filter(
+                                k ->
+                                        LocalDate.ofInstant(reading(k), ZoneOffset.UTC)
+                                                .equals(today()))
                         .count();
         assertThat(silver).hasSize((int) onToday);
     }
@@ -359,7 +364,7 @@ class MetalHistoryIT extends ApiTestBase {
     /** 2 oz until 5 days ago, then 1 oz: the holding as {@link #scenario} builds it. */
     private static BigDecimal goldValue(Instant at, String price) {
         LocalDate day = LocalDate.ofInstant(at, ZoneOffset.UTC);
-        BigDecimal ounces = day.isBefore(TODAY.minusDays(5)) ? BigDecimal.TWO : BigDecimal.ONE;
+        BigDecimal ounces = day.isBefore(today().minusDays(5)) ? BigDecimal.TWO : BigDecimal.ONE;
         return ounces.multiply(new BigDecimal("0.9999"))
                 .multiply(new BigDecimal(price))
                 .setScale(2, RoundingMode.HALF_EVEN);
@@ -375,7 +380,7 @@ class MetalHistoryIT extends ApiTestBase {
         UUID silver = create(household.owner(), metal("Bars", "SILVER", "5", "0.999"));
         jdbc.update(
                 "UPDATE metal_entries SET entry_date = ? WHERE asset_id = ?",
-                TODAY.minusDays(500),
+                today().minusDays(500),
                 gold);
         ApiResponse sold =
                 household
@@ -383,7 +388,7 @@ class MetalHistoryIT extends ApiTestBase {
                         .post(
                                 "/api/assets/" + gold + "/metal-entries",
                                 "{\"kind\":\"SOLD\",\"date\":\"%s\",\"quantity\":\"1\"}"
-                                        .formatted(TODAY.minusDays(5)));
+                                        .formatted(today().minusDays(5)));
         assertThat(sold.status()).isEqualTo(201);
         assertThat(silver).isNotNull();
 
@@ -450,7 +455,7 @@ class MetalHistoryIT extends ApiTestBase {
                 "quantity":"%s","unit":"TROY_OUNCE","purity":"%s","value":"1","valueAsOf":"%s",
                 "currency":"USD"}
                """
-                .formatted(name, metal, quantity, purity, TODAY);
+                .formatted(name, metal, quantity, purity, today());
     }
 
     private UUID create(ApiClient client, String body) {

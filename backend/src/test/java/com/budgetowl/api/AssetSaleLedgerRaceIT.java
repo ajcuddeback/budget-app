@@ -28,29 +28,34 @@ import org.junit.jupiter.api.Test;
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
 class AssetSaleLedgerRaceIT extends ApiTestBase {
 
-    private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
+    private static LocalDate today() {
+        return LocalDate.now(ZoneOffset.UTC);
+    }
+
     private static final int ROUNDS = 8;
 
-    private static final String GOLD =
-            """
+    private static String gold() {
+        return """
             {"name":"Coins","kind":"PRECIOUS_METAL","valuation":"MANUAL","metal":"GOLD",
              "quantity":"10","unit":"TROY_OUNCE","purity":"0.9999","value":"1000",
              "valueAsOf":"%s","currency":"GBP"}
             """
-                    .formatted(TODAY);
+                .formatted(today());
+    }
 
-    private static final String HOME =
-            """
+    private static String home() {
+        return """
             {"name":"Home","kind":"PROPERTY","valuation":"MANUAL","value":"410000.00",
              "valueAsOf":"%s","currency":"GBP"}
             """
-                    .formatted(TODAY.minusDays(30));
+                .formatted(today().minusDays(30));
+    }
 
     @Test
     void undoing_a_metal_sale_races_deleting_its_transaction_with_no_error_and_no_orphan()
             throws Exception {
         Household household = seedHousehold();
-        UUID gold = create(household.owner(), GOLD);
+        UUID gold = create(household.owner(), gold());
         UUID sofi = createAccount(household.owner(), "SoFi", null);
 
         for (int round = 0; round < ROUNDS; round++) {
@@ -60,7 +65,7 @@ class AssetSaleLedgerRaceIT extends ApiTestBase {
                             .post(
                                     "/api/assets/" + gold + "/sale",
                                     "{\"date\":\"%s\",\"quantity\":\"4\",\"amount\":\"500.00\",\"intoAccountId\":\"%s\"}"
-                                            .formatted(TODAY, sofi));
+                                            .formatted(today(), sofi));
             assertThat(sold.status()).as(sold.body()).isEqualTo(200);
             String entry = sold.stringField("entryId");
             String transaction = sold.stringField("transactionId");
@@ -112,7 +117,7 @@ class AssetSaleLedgerRaceIT extends ApiTestBase {
     void undoing_a_whole_sale_races_deleting_its_transaction_with_no_error_and_no_orphan()
             throws Exception {
         Household household = seedHousehold();
-        UUID home = create(household.owner(), HOME);
+        UUID home = create(household.owner(), home());
         UUID sofi = createAccount(household.owner(), "SoFi", null);
 
         for (int round = 0; round < ROUNDS; round++) {
@@ -122,7 +127,7 @@ class AssetSaleLedgerRaceIT extends ApiTestBase {
                             .post(
                                     "/api/assets/" + home + "/sale",
                                     "{\"date\":\"%s\",\"amount\":\"400000.00\",\"intoAccountId\":\"%s\"}"
-                                            .formatted(TODAY, sofi));
+                                            .formatted(today(), sofi));
             assertThat(sold.status()).as(sold.body()).isEqualTo(200);
             String transaction = sold.stringField("transactionId");
 

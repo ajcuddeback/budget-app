@@ -450,6 +450,9 @@ public interface TransactionRepository extends Repository<Transaction, UUID> {
     /**
      * The newest row's date per account, whatever its status: a balance correction is a row, so it
      * counts (redesign API gap 3, *"By hand · Aug 9"*). One grouped read for the whole list.
+     *
+     * <p>Rows dated after {@code through} (today) are left out: a post-dated row is not activity
+     * yet, and would otherwise read as *"By hand · Dec 31"* in August.
      */
     @Query(
             """
@@ -458,11 +461,13 @@ public interface TransactionRepository extends Repository<Transaction, UUID> {
             from Transaction t
             where t.householdId = :householdId
               and t.accountId in :accountIds
+              and t.date <= :through
             group by t.accountId
             """)
     List<AccountLastActivity> lastActivityByAccount(
             @Param("householdId") UUID householdId,
-            @Param("accountIds") Collection<UUID> accountIds);
+            @Param("accountIds") Collection<UUID> accountIds,
+            @Param("through") LocalDate through);
 
     /**
      * Whether this one account has any transaction. Used by the delete and re-denominate guards.

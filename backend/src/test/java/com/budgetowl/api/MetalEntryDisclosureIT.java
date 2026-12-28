@@ -31,7 +31,9 @@ import org.slf4j.LoggerFactory;
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
 class MetalEntryDisclosureIT extends ApiTestBase {
 
-    private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
+    private static LocalDate today() {
+        return LocalDate.now(ZoneOffset.UTC);
+    }
 
     private static final String OPENING = "1234.5";
     private static final String BOUGHT = "4321.987654";
@@ -73,13 +75,13 @@ class MetalEntryDisclosureIT extends ApiTestBase {
                          "quantity":"%s","unit":"TROY_OUNCE","purity":"0.9999","value":"1",
                          "valueAsOf":"%s","currency":"USD"}
                         """
-                                .formatted(OPENING, TODAY));
+                                .formatted(OPENING, today()));
         UUID gold = UUID.fromString(created.stringField("id"));
         String entries = "/api/assets/" + gold + "/metal-entries";
         jdbc.update(
                 "INSERT INTO metal_prices (metal, price_day, price, currency, taken_at, fetched_at)"
                         + " VALUES ('GOLD', ?, ?::numeric, 'USD', now(), now())",
-                TODAY,
+                today(),
                 SPOT);
 
         ApiResponse added = owner.post(entries, body("BOUGHT", BOUGHT));
@@ -126,7 +128,7 @@ class MetalEntryDisclosureIT extends ApiTestBase {
 
     private static String body(String kind, String quantity) {
         return "{\"kind\":\"%s\",\"date\":\"%s\",\"quantity\":\"%s\"}"
-                .formatted(kind, TODAY, quantity);
+                .formatted(kind, today(), quantity);
     }
 
     private void captureLogs(Level level) {

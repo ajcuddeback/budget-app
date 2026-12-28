@@ -234,11 +234,13 @@ the request DTOs (see `../memory/gotchas.md`).
 is **not** the same field as `openingBalance`. They are equal only because there are no
 transactions yet.
 
-**`lastActivityOn`** (0.9.x, redesign API gap 3) is the date of the account's newest transaction, a
-balance correction included, or `null` while it has none. One grouped read for the whole list,
-filtered by household like the totals (`TransactionRepository.lastActivityByAccount`). Additive: a
-client a release behind ignores it. It is the date on the Accounts tab's *"By hand · Aug 9"*.
-Tested in `AccountLastActivityIT`.
+**`lastActivityOn`** (0.9.x, redesign API gap 3) is the date of the account's newest transaction
+dated today or earlier (the instance's time zone), a balance correction included, or `null` while it
+has none. A post-dated row is left out until its day, so it never reads as activity that has not
+happened. One grouped read for the whole list, filtered by household like the totals
+(`TransactionRepository.lastActivityByAccount`). Additive: a client a release behind ignores it. It
+is the date on the Accounts tab's *"By hand · Aug 9"*. Tested in `AccountLastActivityIT`, and with a
+second household's later row in `AccountCrossHouseholdIT`.
 
 `POST` takes `name`, `lastFour` (optional), `type`, `currency`, `openingBalance`. No `householdId`
 and no user: both come from the authenticated caller's verified membership, and a field for either

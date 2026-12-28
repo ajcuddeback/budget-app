@@ -54,7 +54,9 @@ class VehicleEstimateUpgradeIT {
     private static final UUID BROKERAGE = UUID.fromString("00000000-0000-0000-0000-0000000000c6");
     private static final UUID COTTAGE = UUID.fromString("00000000-0000-0000-0000-0000000000c7");
 
-    private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
+    private static LocalDate today() {
+        return LocalDate.now(ZoneOffset.UTC);
+    }
 
     static {
         POSTGRES.start();
@@ -63,14 +65,14 @@ class VehicleEstimateUpgradeIT {
             owner.setAutoCommit(false);
             UpgradeDatabase.household(owner, OWNER, "ada@example.com", DEMO, "Demo");
             asset(owner, HOME, "Home", "PROPERTY", null);
-            value(owner, HOME, "380000.00", TODAY.minusDays(400), "MANUAL");
-            value(owner, HOME, "410000.00", TODAY.minusDays(30), "MANUAL");
+            value(owner, HOME, "380000.00", today().minusDays(400), "MANUAL");
+            value(owner, HOME, "410000.00", today().minusDays(30), "MANUAL");
             asset(owner, CAR, "Subaru", "VEHICLE", null);
-            value(owner, CAR, "16500.00", TODAY.minusDays(15), "MANUAL");
+            value(owner, CAR, "16500.00", today().minusDays(15), "MANUAL");
             asset(owner, BARS, "Silver bars", "PRECIOUS_METAL", "SILVER");
-            value(owner, BARS, "570.00", TODAY.minusDays(10), "MANUAL");
+            value(owner, BARS, "570.00", today().minusDays(10), "MANUAL");
             asset(owner, BROKERAGE, "Brokerage", "INVESTMENT", null);
-            value(owner, BROKERAGE, "52000.00", TODAY.minusDays(1), "BANK");
+            value(owner, BROKERAGE, "52000.00", today().minusDays(1), "BANK");
             // V77's estimate: a home following the index from its typed value, with one estimate.
             asset(owner, COTTAGE, "Cottage", "PROPERTY", null);
             UpgradeDatabase.update(
@@ -79,8 +81,8 @@ class VehicleEstimateUpgradeIT {
                             + " index_place_id = 'OH', index_series = 'PURCHASE_ONLY'"
                             + " WHERE id = ?",
                     COTTAGE);
-            value(owner, COTTAGE, "200000.00", TODAY.minusDays(200), "MANUAL");
-            value(owner, COTTAGE, "210000.00", TODAY.minusDays(100), "INDEX");
+            value(owner, COTTAGE, "200000.00", today().minusDays(200), "MANUAL");
+            value(owner, COTTAGE, "210000.00", today().minusDays(100), "INDEX");
             owner.commit();
         } catch (SQLException e) {
             throw new IllegalStateException("could not seed the V77 database", e);
@@ -90,7 +92,7 @@ class VehicleEstimateUpgradeIT {
     private static void asset(Connection owner, UUID id, String name, String kind, String metal)
             throws SQLException {
         OffsetDateTime created =
-                OffsetDateTime.of(TODAY.minusDays(500), LocalTime.NOON, ZoneOffset.UTC);
+                OffsetDateTime.of(today().minusDays(500), LocalTime.NOON, ZoneOffset.UTC);
         UpgradeDatabase.update(
                 owner,
                 "INSERT INTO assets (id, household_id, name, kind, currency, valuation, metal,"
@@ -148,7 +150,7 @@ class VehicleEstimateUpgradeIT {
 
         assertThat(home.value().amount()).isEqualByComparingTo("410000");
         assertThat(car.value().amount()).isEqualByComparingTo("16500");
-        assertThat(car.valueAsOf()).isEqualTo(TODAY.minusDays(15));
+        assertThat(car.valueAsOf()).isEqualTo(today().minusDays(15));
         assertThat(bars.value().amount()).isEqualByComparingTo("570");
         assertThat(brokerage.valueSource()).isEqualTo(AssetValueSource.BANK);
         assertThat(List.of(home, car, bars, brokerage))
@@ -176,7 +178,7 @@ class VehicleEstimateUpgradeIT {
         assertThat(cottage.estimate()).isEqualTo(AssetEstimate.HOUSE_PRICE_INDEX);
         assertThat(cottage.valueSource()).isEqualTo(AssetValueSource.INDEX);
         assertThat(cottage.value().amount()).isEqualByComparingTo("210000");
-        assertThat(cottage.valueAsOf()).isEqualTo(TODAY.minusDays(100));
+        assertThat(cottage.valueAsOf()).isEqualTo(today().minusDays(100));
         assertThat(cottage.vehicle()).isNull();
         assertThat(
                         jdbc.queryForList(

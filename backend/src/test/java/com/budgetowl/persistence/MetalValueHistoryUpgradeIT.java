@@ -56,7 +56,9 @@ class MetalValueHistoryUpgradeIT {
     private static final UUID BARS = UUID.fromString("00000000-0000-0000-0000-0000000000c3");
     private static final UUID PLATINUM = UUID.fromString("00000000-0000-0000-0000-0000000000c4");
 
-    private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
+    private static LocalDate today() {
+        return LocalDate.now(ZoneOffset.UTC);
+    }
 
     static {
         POSTGRES.start();
@@ -69,7 +71,7 @@ class MetalValueHistoryUpgradeIT {
             UpgradeDatabase.update(
                     owner, "UPDATE instance_settings SET time_zone = 'America/New_York'");
             asset(
-                    owner, CAR, "Subaru", "VEHICLE", "MANUAL", null, null, null, null, TODAY,
+                    owner, CAR, "Subaru", "VEHICLE", "MANUAL", null, null, null, null, today(),
                     "12:00");
             asset(
                     owner,
@@ -81,7 +83,7 @@ class MetalValueHistoryUpgradeIT {
                     "79.880000",
                     "GRAM",
                     "0.9167",
-                    TODAY.minusDays(60),
+                    today().minusDays(60),
                     "02:30");
             asset(
                     owner,
@@ -93,7 +95,7 @@ class MetalValueHistoryUpgradeIT {
                     "20.000000",
                     "TROY_OUNCE",
                     "0.9990",
-                    TODAY.minusDays(10),
+                    today().minusDays(10),
                     "12:00");
             asset(
                     owner,
@@ -105,13 +107,13 @@ class MetalValueHistoryUpgradeIT {
                     "2.000000",
                     "TROY_OUNCE",
                     "0.9995",
-                    TODAY.minusDays(5),
+                    today().minusDays(5),
                     "12:00");
-            price(owner, "GOLD", TODAY.minusDays(65), "2200.00");
-            price(owner, "GOLD", TODAY.minusDays(30), "2318.75");
-            price(owner, "GOLD", TODAY.minusDays(1), "2341.10");
-            price(owner, "SILVER", TODAY.minusDays(20), "28.10");
-            price(owner, "SILVER", TODAY.minusDays(2), "28.62");
+            price(owner, "GOLD", today().minusDays(65), "2200.00");
+            price(owner, "GOLD", today().minusDays(30), "2318.75");
+            price(owner, "GOLD", today().minusDays(1), "2341.10");
+            price(owner, "SILVER", today().minusDays(20), "28.10");
+            price(owner, "SILVER", today().minusDays(2), "28.62");
             owner.commit();
         } catch (SQLException e) {
             throw new IllegalStateException("could not seed the V52 database", e);
@@ -207,7 +209,7 @@ class MetalValueHistoryUpgradeIT {
                                         + " AND entry_date = ?",
                                 Long.class,
                                 PLATINUM,
-                                TODAY.minusDays(5)))
+                                today().minusDays(5)))
                 .isEqualTo(1);
         assertThat(
                         jdbc.queryForObject(
@@ -227,9 +229,9 @@ class MetalValueHistoryUpgradeIT {
     void the_entry_is_dated_the_day_the_holding_was_created_in_the_instances_zone() {
         // Created 02:30 UTC, which is the evening before in New York.
         assertThat(entries.list(OWNER, SOVEREIGNS, 0, 50).content().getFirst().date())
-                .isEqualTo(TODAY.minusDays(61));
+                .isEqualTo(today().minusDays(61));
         assertThat(entries.list(OWNER, BARS, 0, 50).content().getFirst().date())
-                .isEqualTo(TODAY.minusDays(10));
+                .isEqualTo(today().minusDays(10));
     }
 
     @Test
@@ -294,7 +296,7 @@ class MetalValueHistoryUpgradeIT {
         assertThat(recorded.getFirst().quantity()).isEqualByComparingTo("5");
         assertThat(recorded.getFirst().date())
                 .isEqualTo(java.time.LocalDate.now(java.time.ZoneId.of("America/New_York")));
-        assertThat(recorded.getLast().date()).isEqualTo(TODAY.minusDays(5));
+        assertThat(recorded.getLast().date()).isEqualTo(today().minusDays(5));
     }
 
     @Test

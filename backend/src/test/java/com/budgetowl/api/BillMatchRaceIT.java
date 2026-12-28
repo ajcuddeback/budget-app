@@ -25,7 +25,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
  */
 class BillMatchRaceIT extends ApiTestBase {
 
-    private static final LocalDate DUE = BillStatementNameIT.DUE;
+    private static final LocalDate DUE = BillStatementNameIT.due();
 
     @MockitoSpyBean private OpenBillOccurrences openBills;
 

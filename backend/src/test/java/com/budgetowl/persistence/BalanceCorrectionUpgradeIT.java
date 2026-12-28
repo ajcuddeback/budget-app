@@ -47,7 +47,9 @@ class BalanceCorrectionUpgradeIT {
     private static final UUID GROCERIES = UUID.fromString("00000000-0000-0000-0000-0000000000d1");
     private static final UUID PAIR = UUID.fromString("00000000-0000-0000-0000-0000000000f1");
 
-    private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
+    private static LocalDate today() {
+        return LocalDate.now(ZoneOffset.UTC);
+    }
 
     static {
         POSTGRES.start();
@@ -106,7 +108,7 @@ class BalanceCorrectionUpgradeIT {
                         + " VALUES (gen_random_uuid(), ?, ?, ?, ?::numeric, ?, ?, ?)",
                 DEMO,
                 account,
-                TODAY.minusDays(daysAgo),
+                today().minusDays(daysAgo),
                 amount,
                 status,
                 category,

@@ -32,22 +32,26 @@ class AssetValueEntryIT extends ApiTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
 
-    private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
+    private static LocalDate today() {
+        return LocalDate.now(ZoneOffset.UTC);
+    }
 
-    private static final String HOME =
-            """
+    private static String home() {
+        return """
             {"name":"Home","kind":"PROPERTY","valuation":"MANUAL","value":"410000.00",
              "valueAsOf":"%s"}
             """
-                    .formatted(TODAY.minusDays(100));
+                .formatted(today().minusDays(100));
+    }
 
-    private static final String GOLD =
-            """
+    private static String gold() {
+        return """
             {"name":"Coins","kind":"PRECIOUS_METAL","valuation":"MANUAL","metal":"GOLD",
              "quantity":"10","unit":"TROY_OUNCE","purity":"0.9999","value":"1000",
              "valueAsOf":"%s","currency":"USD"}
             """
-                    .formatted(TODAY);
+                .formatted(today());
+    }
 
     private static final String THEIR_HOUSEHOLD = "Hopper";
 
@@ -63,7 +67,7 @@ class AssetValueEntryIT extends ApiTestBase {
     static List<Endpoint> everyRoute() {
         return List.of(
                 new Endpoint("GET", "/api/assets/{id}/value-entries", null),
-                new Endpoint("POST", "/api/assets/{id}/value-entries", entry("1", TODAY)),
+                new Endpoint("POST", "/api/assets/{id}/value-entries", entry("1", today())),
                 new Endpoint("DELETE", "/api/assets/{id}/value-entries/{entry}", null),
                 new Endpoint("GET", "/api/assets/{id}/value-history", null),
                 new Endpoint("GET", "/api/assets/values/history?kind=PROPERTY", null));
@@ -111,7 +115,7 @@ class AssetValueEntryIT extends ApiTestBase {
     void a_viewer_may_write_nothing_whether_or_not_the_ids_exist(
             Endpoint endpoint, Transport transport) {
         Household household = seedHousehold();
-        UUID home = create(household.owner(), HOME);
+        UUID home = create(household.owner(), home());
         UUID first = onlyEntry(household.owner(), home);
         ApiClient viewer = caller(household, transport, true);
 
@@ -128,7 +132,7 @@ class AssetValueEntryIT extends ApiTestBase {
     @MethodSource("everyWrite")
     void a_write_without_a_csrf_token_is_refused_on_the_cookie_transport(Endpoint endpoint) {
         Household household = seedHousehold();
-        UUID home = create(household.owner(), HOME);
+        UUID home = create(household.owner(), home());
         UUID first = onlyEntry(household.owner(), home);
 
         ApiResponse refused =
@@ -144,7 +148,7 @@ class AssetValueEntryIT extends ApiTestBase {
     @EnumSource(Transport.class)
     void a_viewer_reads_every_route_that_reads(Transport transport) {
         Household household = seedHousehold();
-        UUID home = create(household.owner(), HOME);
+        UUID home = create(household.owner(), home());
         ApiClient viewer = caller(household, transport, true);
 
         assertThat(viewer.get("/api/assets/" + home + "/value-entries").status()).isEqualTo(200);
@@ -157,13 +161,13 @@ class AssetValueEntryIT extends ApiTestBase {
     @Test
     void a_member_may_write_on_the_bearer_transport_too() {
         Household household = seedHousehold();
-        UUID home = create(household.owner(), HOME);
+        UUID home = create(household.owner(), home());
         ApiClient phone = mobile(OWNER_EMAIL, OWNER_SECRET, "Ada's phone");
 
         assertThat(
                         phone.post(
                                         "/api/assets/" + home + "/value-entries",
-                                        entry("400000", TODAY.minusDays(50)))
+                                        entry("400000", today().minusDays(50)))
                                 .status())
                 .isEqualTo(201);
         assertThat(
@@ -171,7 +175,7 @@ class AssetValueEntryIT extends ApiTestBase {
                                 .member()
                                 .post(
                                         "/api/assets/" + home + "/value-entries",
-                                        entry("401000", TODAY.minusDays(40)))
+                                        entry("401000", today().minusDays(40)))
                                 .status())
                 .isEqualTo(201);
     }
@@ -201,7 +205,7 @@ class AssetValueEntryIT extends ApiTestBase {
             Transport transport) {
         Household household = seedHousehold();
         ApiClient owner = caller(household, transport, false);
-        UUID mine = create(owner, HOME);
+        UUID mine = create(owner, home());
         UUID theirs = seedTheirHome();
         UUID theirEntry =
                 jdbc.queryForObject(
@@ -229,7 +233,7 @@ class AssetValueEntryIT extends ApiTestBase {
     @Test
     void the_kind_history_never_includes_another_households_assets() {
         Household household = seedHousehold();
-        create(household.owner(), HOME);
+        create(household.owner(), home());
         seedTheirHome();
 
         JsonNode history =
@@ -245,7 +249,7 @@ class AssetValueEntryIT extends ApiTestBase {
     void a_new_asset_has_one_entry_its_first_value() {
         Household household = seedHousehold();
 
-        UUID home = create(household.owner(), HOME);
+        UUID home = create(household.owner(), home());
 
         JsonNode content = entries(household.owner(), home).path("content");
         assertThat(content).hasSize(1);
@@ -253,7 +257,7 @@ class AssetValueEntryIT extends ApiTestBase {
                 .isEqualByComparingTo("410000");
         assertThat(content.get(0).path("currency").asString()).isEqualTo("GBP");
         assertThat(content.get(0).path("date").asString())
-                .isEqualTo(TODAY.minusDays(100).toString());
+                .isEqualTo(today().minusDays(100).toString());
         assertThat(content.get(0).path("source").asString()).isEqualTo("MANUAL");
         assertThat(content.get(0).path("createdAt").asString()).isNotBlank();
     }
@@ -261,14 +265,14 @@ class AssetValueEntryIT extends ApiTestBase {
     @Test
     void adding_a_past_value_is_201_with_a_location_and_lists_newest_date_first() {
         Household household = seedHousehold();
-        UUID home = create(household.owner(), HOME);
+        UUID home = create(household.owner(), home());
 
         ApiResponse added =
                 household
                         .owner()
                         .post(
                                 "/api/assets/" + home + "/value-entries",
-                                entry("380000.50", TODAY.minusDays(200)));
+                                entry("380000.50", today().minusDays(200)));
 
         assertThat(added.status()).isEqualTo(201);
         assertThat(added.header("Location")).isPresent();
@@ -279,32 +283,32 @@ class AssetValueEntryIT extends ApiTestBase {
         JsonNode content = entries(household.owner(), home).path("content");
         assertThat(content).hasSize(2);
         assertThat(content.get(0).path("date").asString())
-                .isEqualTo(TODAY.minusDays(100).toString());
+                .isEqualTo(today().minusDays(100).toString());
         assertThat(content.get(1).path("date").asString())
-                .isEqualTo(TODAY.minusDays(200).toString());
+                .isEqualTo(today().minusDays(200).toString());
     }
 
     @Test
     void a_past_value_does_not_change_the_current_value_but_a_later_one_does() {
         Household household = seedHousehold();
-        UUID home = create(household.owner(), HOME);
+        UUID home = create(household.owner(), home());
 
         household
                 .owner()
                 .post(
                         "/api/assets/" + home + "/value-entries",
-                        entry("1000", TODAY.minusDays(300)));
+                        entry("1000", today().minusDays(300)));
         assertThat(currentValue(household.owner(), home)).isEqualByComparingTo("410000");
 
-        household.owner().post("/api/assets/" + home + "/value-entries", entry("420000", TODAY));
+        household.owner().post("/api/assets/" + home + "/value-entries", entry("420000", today()));
         assertThat(currentValue(household.owner(), home)).isEqualByComparingTo("420000");
     }
 
     @Test
     void a_second_value_for_the_same_day_replaces_the_first() {
         Household household = seedHousehold();
-        UUID home = create(household.owner(), HOME);
-        LocalDate day = TODAY.minusDays(100);
+        UUID home = create(household.owner(), home());
+        LocalDate day = today().minusDays(100);
 
         ApiResponse again =
                 household
@@ -321,14 +325,14 @@ class AssetValueEntryIT extends ApiTestBase {
     @Test
     void a_future_date_is_refused_naming_the_field() {
         Household household = seedHousehold();
-        UUID home = create(household.owner(), HOME);
+        UUID home = create(household.owner(), home());
 
         ApiResponse refused =
                 household
                         .owner()
                         .post(
                                 "/api/assets/" + home + "/value-entries",
-                                entry("1", TODAY.plusDays(2)));
+                                entry("1", today().plusDays(2)));
 
         assertThat(refused.status()).isEqualTo(400);
         assertThat(refused.stringField("code")).isEqualTo("validation-failed");
@@ -339,15 +343,16 @@ class AssetValueEntryIT extends ApiTestBase {
     @Test
     void a_date_before_1900_a_negative_or_malformed_value_and_unknown_fields_are_refused() {
         Household household = seedHousehold();
-        UUID home = create(household.owner(), HOME);
+        UUID home = create(household.owner(), home());
         String path = "/api/assets/" + home + "/value-entries";
 
         assertThat(household.owner().post(path, entry("1", LocalDate.of(1899, 12, 31))).status())
                 .isEqualTo(400);
-        assertThat(household.owner().post(path, entry("-5", TODAY)).status()).isEqualTo(400);
-        assertThat(household.owner().post(path, entry("12.34567", TODAY)).status()).isEqualTo(400);
-        assertThat(household.owner().post(path, entry("abc", TODAY)).status()).isEqualTo(400);
-        assertThat(household.owner().post(path, "{\"date\":\"" + TODAY + "\"}").status())
+        assertThat(household.owner().post(path, entry("-5", today())).status()).isEqualTo(400);
+        assertThat(household.owner().post(path, entry("12.34567", today())).status())
+                .isEqualTo(400);
+        assertThat(household.owner().post(path, entry("abc", today())).status()).isEqualTo(400);
+        assertThat(household.owner().post(path, "{\"date\":\"" + today() + "\"}").status())
                 .isEqualTo(400);
         assertThat(household.owner().post(path, "{\"value\":\"1\"}").status()).isEqualTo(400);
         assertThat(
@@ -356,7 +361,7 @@ class AssetValueEntryIT extends ApiTestBase {
                                 .post(
                                         path,
                                         "{\"value\":\"1\",\"date\":\""
-                                                + TODAY
+                                                + today()
                                                 + "\",\"householdId\":\""
                                                 + UUID.randomUUID()
                                                 + "\"}")
@@ -375,14 +380,14 @@ class AssetValueEntryIT extends ApiTestBase {
                         {"name":"Flat","kind":"PROPERTY","valuation":"MANUAL","value":"5000000",
                          "valueAsOf":"%s","currency":"JPY"}
                         """
-                                .formatted(TODAY.minusDays(10)));
+                                .formatted(today().minusDays(10)));
 
         ApiResponse refused =
                 household
                         .owner()
                         .post(
                                 "/api/assets/" + home + "/value-entries",
-                                entry("5000000.5", TODAY.minusDays(5)));
+                                entry("5000000.5", today().minusDays(5)));
 
         assertThat(refused.status()).isEqualTo(400);
         assertThat(refused.body()).contains("\"field\":\"value\"");
@@ -393,8 +398,8 @@ class AssetValueEntryIT extends ApiTestBase {
     @Test
     void an_entry_can_be_deleted_while_another_remains_and_the_value_follows() {
         Household household = seedHousehold();
-        UUID home = create(household.owner(), HOME);
-        household.owner().post("/api/assets/" + home + "/value-entries", entry("430000", TODAY));
+        UUID home = create(household.owner(), home());
+        household.owner().post("/api/assets/" + home + "/value-entries", entry("430000", today()));
         JsonNode content = entries(household.owner(), home).path("content");
         UUID latest = UUID.fromString(content.get(0).path("id").asString());
         assertThat(currentValue(household.owner(), home)).isEqualByComparingTo("430000");
@@ -412,7 +417,7 @@ class AssetValueEntryIT extends ApiTestBase {
     void the_last_remaining_entry_is_never_deleted(Transport transport) {
         Household household = seedHousehold();
         ApiClient owner = caller(household, transport, false);
-        UUID home = create(owner, HOME);
+        UUID home = create(owner, home());
         UUID only = onlyEntry(owner, home);
 
         ApiResponse refused = owner.delete("/api/assets/" + home + "/value-entries/" + only);
@@ -426,7 +431,7 @@ class AssetValueEntryIT extends ApiTestBase {
     @Test
     void an_unknown_entry_of_my_own_asset_is_a_404() {
         Household household = seedHousehold();
-        UUID home = create(household.owner(), HOME);
+        UUID home = create(household.owner(), home());
 
         assertThat(
                         household
@@ -445,7 +450,7 @@ class AssetValueEntryIT extends ApiTestBase {
     @Test
     void an_asset_is_capped_at_a_thousand_entries() {
         Household household = seedHousehold();
-        UUID home = create(household.owner(), HOME);
+        UUID home = create(household.owner(), home());
         jdbc.update(
                 "INSERT INTO asset_values (id, household_id, asset_id, value, value_as_of)"
                         + " SELECT gen_random_uuid(), household_id, asset_id, 1,"
@@ -458,7 +463,7 @@ class AssetValueEntryIT extends ApiTestBase {
                         .owner()
                         .post(
                                 "/api/assets/" + home + "/value-entries",
-                                entry("5", TODAY.minusDays(1)));
+                                entry("5", today().minusDays(1)));
 
         assertThat(refused.status()).isEqualTo(409);
         assertThat(refused.stringField("code")).isEqualTo("asset-limit-reached");
@@ -468,7 +473,7 @@ class AssetValueEntryIT extends ApiTestBase {
                                 .owner()
                                 .post(
                                         "/api/assets/" + home + "/value-entries",
-                                        entry("5", TODAY.minusDays(100)))
+                                        entry("5", today().minusDays(100)))
                                 .status())
                 .isEqualTo(201);
     }
@@ -476,7 +481,7 @@ class AssetValueEntryIT extends ApiTestBase {
     @Test
     void a_metal_holding_is_refused_on_every_route_with_its_own_code() {
         Household household = seedHousehold();
-        UUID gold = create(household.owner(), GOLD);
+        UUID gold = create(household.owner(), gold());
         UUID first =
                 UUID.fromString(
                         jdbc.queryForObject(
@@ -503,7 +508,7 @@ class AssetValueEntryIT extends ApiTestBase {
     @Test
     void the_older_edit_path_adds_an_entry_and_the_asset_reads_as_before() {
         Household household = seedHousehold();
-        UUID home = create(household.owner(), HOME);
+        UUID home = create(household.owner(), home());
         long version = household.owner().get("/api/assets/" + home).numberField("version");
 
         ApiResponse edited =
@@ -512,19 +517,19 @@ class AssetValueEntryIT extends ApiTestBase {
                         .patch(
                                 "/api/assets/" + home,
                                 "{\"value\":\"450000\",\"valueAsOf\":\""
-                                        + TODAY
+                                        + today()
                                         + "\",\"version\":"
                                         + version
                                         + "}");
 
         assertThat(edited.status()).isEqualTo(200);
         assertThat(new BigDecimal(edited.stringField("value"))).isEqualByComparingTo("450000");
-        assertThat(edited.stringField("valueAsOf")).isEqualTo(TODAY.toString());
+        assertThat(edited.stringField("valueAsOf")).isEqualTo(today().toString());
         JsonNode content = entries(household.owner(), home).path("content");
         assertThat(content).hasSize(2);
         assertThat(new BigDecimal(content.get(0).path("value").asString()))
                 .isEqualByComparingTo("450000");
-        assertThat(content.get(0).path("date").asString()).isEqualTo(TODAY.toString());
+        assertThat(content.get(0).path("date").asString()).isEqualTo(today().toString());
         // The old history route lists the same two values.
         assertThat(json(household.owner().get("/api/assets/" + home + "/values")).path("content"))
                 .hasSize(2);
@@ -533,7 +538,7 @@ class AssetValueEntryIT extends ApiTestBase {
     @Test
     void editing_the_value_again_the_same_day_replaces_that_days_entry() {
         Household household = seedHousehold();
-        UUID home = create(household.owner(), HOME);
+        UUID home = create(household.owner(), home());
         for (String value : List.of("450000", "460000")) {
             long version = household.owner().get("/api/assets/" + home).numberField("version");
             assertThat(
@@ -544,7 +549,7 @@ class AssetValueEntryIT extends ApiTestBase {
                                             "{\"value\":\""
                                                     + value
                                                     + "\",\"valueAsOf\":\""
-                                                    + TODAY
+                                                    + today()
                                                     + "\",\"version\":"
                                                     + version
                                                     + "}")
@@ -561,12 +566,12 @@ class AssetValueEntryIT extends ApiTestBase {
     @Test
     void an_entry_moves_the_assets_version_so_an_older_client_sees_a_conflict() {
         Household household = seedHousehold();
-        UUID home = create(household.owner(), HOME);
+        UUID home = create(household.owner(), home());
         long before = household.owner().get("/api/assets/" + home).numberField("version");
 
         household
                 .owner()
-                .post("/api/assets/" + home + "/value-entries", entry("1", TODAY.minusDays(7)));
+                .post("/api/assets/" + home + "/value-entries", entry("1", today().minusDays(7)));
 
         assertThat(household.owner().get("/api/assets/" + home).numberField("version"))
                 .isGreaterThan(before);
@@ -577,12 +582,12 @@ class AssetValueEntryIT extends ApiTestBase {
     @Test
     void an_assets_history_is_a_step_line_from_its_first_entry_to_today() {
         Household household = seedHousehold();
-        UUID home = create(household.owner(), HOME);
+        UUID home = create(household.owner(), home());
         household
                 .owner()
                 .post(
                         "/api/assets/" + home + "/value-entries",
-                        entry("420000", TODAY.minusDays(40)));
+                        entry("420000", today().minusDays(40)));
 
         JsonNode all =
                 json(household.owner().get("/api/assets/" + home + "/value-history?range=all"));
@@ -591,10 +596,12 @@ class AssetValueEntryIT extends ApiTestBase {
         assertThat(all.path("currency").asString()).isEqualTo("GBP");
         JsonNode points = all.path("points");
         assertThat(points).hasSize(3);
-        assertThat(points.get(0).path("day").asString()).isEqualTo(TODAY.minusDays(100).toString());
+        assertThat(points.get(0).path("day").asString())
+                .isEqualTo(today().minusDays(100).toString());
         assertThat(new BigDecimal(points.get(0).path("value").asString()))
                 .isEqualByComparingTo("410000");
-        assertThat(points.get(1).path("day").asString()).isEqualTo(TODAY.minusDays(40).toString());
+        assertThat(points.get(1).path("day").asString())
+                .isEqualTo(today().minusDays(40).toString());
         assertThat(new BigDecimal(points.get(2).path("value").asString()))
                 .isEqualByComparingTo("420000");
     }
@@ -602,12 +609,12 @@ class AssetValueEntryIT extends ApiTestBase {
     @Test
     void a_range_starts_with_the_value_in_effect_then_and_the_default_is_a_month() {
         Household household = seedHousehold();
-        UUID home = create(household.owner(), HOME);
+        UUID home = create(household.owner(), home());
         household
                 .owner()
                 .post(
                         "/api/assets/" + home + "/value-entries",
-                        entry("420000", TODAY.minusDays(5)));
+                        entry("420000", today().minusDays(5)));
 
         JsonNode month = json(household.owner().get("/api/assets/" + home + "/value-history"));
         JsonNode week =
@@ -624,7 +631,7 @@ class AssetValueEntryIT extends ApiTestBase {
     @Test
     void an_unknown_range_or_kind_is_a_400_naming_the_field() {
         Household household = seedHousehold();
-        UUID home = create(household.owner(), HOME);
+        UUID home = create(household.owner(), home());
 
         ApiResponse range =
                 household.owner().get("/api/assets/" + home + "/value-history?range=2y");
@@ -642,28 +649,28 @@ class AssetValueEntryIT extends ApiTestBase {
     @Test
     void a_kinds_history_has_a_line_per_asset_and_a_total_in_the_base_currency() {
         Household household = seedHousehold();
-        UUID home = create(household.owner(), HOME);
+        UUID home = create(household.owner(), home());
         create(
                 household.owner(),
                 """
                 {"name":"Cabin","kind":"PROPERTY","valuation":"MANUAL","value":"90000",
                  "valueAsOf":"%s"}
                 """
-                        .formatted(TODAY.minusDays(20)));
+                        .formatted(today().minusDays(20)));
         create(
                 household.owner(),
                 """
                 {"name":"Chalet","kind":"PROPERTY","valuation":"MANUAL","value":"700000",
                  "valueAsOf":"%s","currency":"EUR"}
                 """
-                        .formatted(TODAY.minusDays(20)));
+                        .formatted(today().minusDays(20)));
         create(
                 household.owner(),
                 """
                 {"name":"Subaru","kind":"VEHICLE","valuation":"MANUAL","value":"17000",
                  "valueAsOf":"%s"}
                 """
-                        .formatted(TODAY.minusDays(20)));
+                        .formatted(today().minusDays(20)));
 
         JsonNode history =
                 json(household.owner().get("/api/assets/values/history?kind=PROPERTY&range=all"));
@@ -674,7 +681,8 @@ class AssetValueEntryIT extends ApiTestBase {
         // The euro chalet has its own line but is not added to the dollar total.
         JsonNode total = history.path("total");
         assertThat(total).hasSize(3);
-        assertThat(total.get(0).path("day").asString()).isEqualTo(TODAY.minusDays(100).toString());
+        assertThat(total.get(0).path("day").asString())
+                .isEqualTo(today().minusDays(100).toString());
         assertThat(new BigDecimal(total.get(0).path("value").asString()))
                 .isEqualByComparingTo("410000");
         assertThat(new BigDecimal(total.get(2).path("value").asString()))

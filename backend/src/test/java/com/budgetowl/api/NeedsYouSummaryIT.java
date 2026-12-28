@@ -29,7 +29,9 @@ class NeedsYouSummaryIT extends ApiTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
 
-    private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
+    private static LocalDate today() {
+        return LocalDate.now(ZoneOffset.UTC);
+    }
 
     private static final String SUMMARY = "/api/needs-you/summary";
 
@@ -90,12 +92,12 @@ class NeedsYouSummaryIT extends ApiTestBase {
         UUID account = createAccount(household.owner(), "Current", "2211");
         for (String payee : new String[] {"NETFLIX.COM", "GYM CLUB"}) {
             for (int back = 2; back >= 0; back--) {
-                charge(household.owner(), account, TODAY.minusMonths(back), payee);
+                charge(household.owner(), account, today().minusMonths(back), payee);
             }
         }
 
         JsonNode summary =
-                NeedsYouCounts.assertSummaryMatchesReads(household.owner(), TODAY.toString());
+                NeedsYouCounts.assertSummaryMatchesReads(household.owner(), today().toString());
 
         assertThat(summary.get("billSuggestions").asLong()).isEqualTo(2);
         assertThat(summary.get("uncategorised").asLong()).isEqualTo(6);
@@ -133,7 +135,7 @@ class NeedsYouSummaryIT extends ApiTestBase {
         Household household = seedHousehold();
         UUID account = createAccount(household.owner(), "Current", null);
         for (int back = 2; back >= 0; back--) {
-            charge(household.owner(), account, TODAY.minusMonths(back), "NETFLIX.COM");
+            charge(household.owner(), account, today().minusMonths(back), "NETFLIX.COM");
         }
 
         JsonNode summary = JSON.readTree(household.owner().get(SUMMARY).body());
@@ -150,7 +152,7 @@ class NeedsYouSummaryIT extends ApiTestBase {
         seedASecondHouseholdWithAMonthlyCharge();
 
         JsonNode summary =
-                NeedsYouCounts.assertSummaryMatchesReads(household.owner(), TODAY.toString());
+                NeedsYouCounts.assertSummaryMatchesReads(household.owner(), today().toString());
 
         assertThat(summary.get("uncategorised").asLong()).isZero();
         assertThat(summary.get("billSuggestions").asLong()).isZero();
@@ -215,7 +217,7 @@ class NeedsYouSummaryIT extends ApiTestBase {
                                         UUID.randomUUID(),
                                         household,
                                         account,
-                                        java.sql.Date.valueOf(TODAY.minusMonths(back)),
+                                        java.sql.Date.valueOf(today().minusMonths(back)),
                                         payee);
                             }
                         });

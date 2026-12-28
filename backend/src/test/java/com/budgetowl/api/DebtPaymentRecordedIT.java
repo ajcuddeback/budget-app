@@ -33,7 +33,9 @@ class DebtPaymentRecordedIT extends ImportApiTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
 
-    private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
+    private static LocalDate today() {
+        return LocalDate.now(ZoneOffset.UTC);
+    }
 
     @Autowired private PlatformTransactionManager transactionManager;
 
@@ -68,7 +70,7 @@ class DebtPaymentRecordedIT extends ImportApiTestBase {
                         """,
                         transaction);
         assertThat(row.get("account_id")).isEqualTo(checking);
-        assertThat(row.get("date")).isEqualTo(TODAY.toString());
+        assertThat(row.get("date")).isEqualTo(today().toString());
         assertThat((BigDecimal) row.get("amount")).isEqualByComparingTo("-50.00");
         assertThat(row.get("payee")).isEqualTo("Visa");
         assertThat(row.get("category_id")).as("no bill pays this debt, so no category").isNull();
@@ -158,7 +160,7 @@ class DebtPaymentRecordedIT extends ImportApiTestBase {
         UUID checking = createAccount(household.owner(), "Current", null);
         UUID visa = createDebt(household.owner(), "Visa", "6180.00", "22.900", "118.00", null);
         UUID typed =
-                createTransaction(household.owner(), checking, TODAY.toString(), "-50.00", null);
+                createTransaction(household.owner(), checking, today().toString(), "-50.00", null);
         ApiResponse linked =
                 household
                         .owner()
@@ -167,7 +169,7 @@ class DebtPaymentRecordedIT extends ImportApiTestBase {
                                 """
                                 {"paidDate":"%s","amount":"50.00","transactionId":"%s"}
                                 """
-                                        .formatted(TODAY, typed));
+                                        .formatted(today(), typed));
         assertThat(linked.body()).contains("\"recordedTransaction\":false");
 
         assertThat(
@@ -239,7 +241,7 @@ class DebtPaymentRecordedIT extends ImportApiTestBase {
         UUID visa = createDebt(household.owner(), "Visa", "6180.00", "22.900", "118.00", null);
         ApiResponse logged = pay(household.owner(), visa, checking, "50.00", "true");
         UUID transaction = UUID.fromString(logged.stringField("transactionId"));
-        LocalDate earlier = TODAY.minusDays(3);
+        LocalDate earlier = today().minusDays(3);
 
         ApiResponse edited =
                 household
@@ -339,7 +341,7 @@ class DebtPaymentRecordedIT extends ImportApiTestBase {
         UUID visa = createDebt(household.owner(), "Visa", "6180.00", "22.900", "118.00", null);
         ApiResponse logged = pay(household.owner(), visa, checking, "50.00", "true");
         UUID spending = UUID.fromString(logged.stringField("transactionId"));
-        UUID in = createTransaction(household.owner(), savings, TODAY.toString(), "50.00", null);
+        UUID in = createTransaction(household.owner(), savings, today().toString(), "50.00", null);
         ApiResponse paired =
                 household
                         .owner()
@@ -425,7 +427,7 @@ class DebtPaymentRecordedIT extends ImportApiTestBase {
                         .post(
                                 "/api/debts/" + visa + "/payments",
                                 "{\"paidDate\":\"%s\",\"amount\":\"50.00\",\"recordTransaction\":true}"
-                                        .formatted(TODAY));
+                                        .formatted(today()));
 
         assertThat(refused.status()).isEqualTo(400);
         assertThat(refused.body()).contains("needs-paid-from");
@@ -438,7 +440,7 @@ class DebtPaymentRecordedIT extends ImportApiTestBase {
         UUID checking = createAccount(household.owner(), "Current", null);
         UUID visa = createDebt(household.owner(), "Visa", "6180.00", "22.900", "118.00", null);
         UUID typed =
-                createTransaction(household.owner(), checking, TODAY.toString(), "-50.00", null);
+                createTransaction(household.owner(), checking, today().toString(), "-50.00", null);
 
         ApiResponse refused =
                 household
@@ -449,7 +451,7 @@ class DebtPaymentRecordedIT extends ImportApiTestBase {
                                 {"paidDate":"%s","amount":"50.00","paidFromAccountId":"%s",
                                  "transactionId":"%s","recordTransaction":true}
                                 """
-                                        .formatted(TODAY, checking, typed));
+                                        .formatted(today(), checking, typed));
 
         assertThat(refused.status()).isEqualTo(400);
         assertThat(refused.body()).contains("one-or-the-other");
@@ -515,7 +517,7 @@ class DebtPaymentRecordedIT extends ImportApiTestBase {
                 noToken.post(
                         path,
                         "{\"paidDate\":\"%s\",\"amount\":\"10.00\",\"paidFromAccountId\":\"%s\",\"recordTransaction\":true}"
-                                .formatted(TODAY, checking));
+                                .formatted(today(), checking));
         ApiResponse delete = noToken.delete(path + "/" + logged.stringField("id"));
         assertThat(post.status()).isEqualTo(403);
         assertThat(post.stringField("code")).isEqualTo("csrf-token-required");
@@ -553,7 +555,7 @@ class DebtPaymentRecordedIT extends ImportApiTestBase {
                         .post(
                                 "/api/debts/" + visa + "/payments",
                                 "{\"paidDate\":\"%s\",\"amount\":\"50.00\",\"transactionId\":\"%s\"}"
-                                        .formatted(TODAY, theirs.transaction()));
+                                        .formatted(today(), theirs.transaction()));
 
         for (ApiResponse refused :
                 List.of(foreignAccount, foreignDebt, foreignDelete, foreignLink)) {
@@ -692,11 +694,11 @@ class DebtPaymentRecordedIT extends ImportApiTestBase {
                         owner.post(
                                 "/api/goals/" + goal + "/contributions",
                                 "{\"amount\":\"80.00\",\"date\":\"%s\",\"transactionId\":\"%s\"}"
-                                        .formatted(TODAY, spending)),
+                                        .formatted(today(), spending)),
                         owner.post(
                                 "/api/debts/" + other + "/payments",
                                 "{\"paidDate\":\"%s\",\"amount\":\"50.00\",\"transactionId\":\"%s\"}"
-                                        .formatted(TODAY, spending)),
+                                        .formatted(today(), spending)),
                         owner.post(
                                 "/api/envelopes/" + envelope.stringField("id") + "/entries",
                                 "{\"transactionId\":\"%s\"}".formatted(spending)));
@@ -720,7 +722,7 @@ class DebtPaymentRecordedIT extends ImportApiTestBase {
                 {"paidDate":"%s","amount":"%s","paidFromAccountId":"%s"%s}
                 """
                         .formatted(
-                                TODAY,
+                                today(),
                                 amount,
                                 account,
                                 record == null ? "" : ",\"recordTransaction\":" + record));

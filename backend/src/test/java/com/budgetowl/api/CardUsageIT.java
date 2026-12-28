@@ -26,7 +26,9 @@ class CardUsageIT extends ApiTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
 
-    private static final String TODAY = LocalDate.now(ZoneOffset.UTC).toString();
+    private static String today() {
+        return LocalDate.now(ZoneOffset.UTC).toString();
+    }
 
     // --------------------------------------------------------------------------- a card's page
 
@@ -267,7 +269,7 @@ class CardUsageIT extends ApiTestBase {
                                  "balance":"600.00","balanceDate":"%s","apr":"19.9",
                                  "minimumPayment":"25.00","creditLimit":"1000.00"}
                                 """
-                                        .formatted(TODAY));
+                                        .formatted(today()));
 
         assertThat(created.status()).as(created.body()).isEqualTo(201);
         JsonNode debt = JSON.readTree(created.body()).get("debt");
@@ -313,7 +315,7 @@ class CardUsageIT extends ApiTestBase {
                                  "balance":"6000.00","balanceDate":"%s","apr":"6.9",
                                  "minimumPayment":"250.00","creditLimit":"9000.00"}
                                 """
-                                        .formatted(TODAY));
+                                        .formatted(today()));
 
         assertThat(refused.status()).isEqualTo(400);
         assertThat(refused.stringField("field")).isEqualTo("creditLimit");
@@ -383,7 +385,7 @@ class CardUsageIT extends ApiTestBase {
                                  "balance":"600.00","balanceDate":"%s","apr":"19.9",
                                  "minimumPayment":"25.00","creditLimit":"1000.00"}
                                 """
-                                        .formatted(TODAY));
+                                        .formatted(today()));
 
         assertThat(patched.status()).isEqualTo(403);
         assertThat(created.status()).isEqualTo(403);
@@ -424,7 +426,7 @@ class CardUsageIT extends ApiTestBase {
                                  "balance":"600.00","balanceDate":"%s","apr":"19.9",
                                  "minimumPayment":"25.00","creditLimit":"%s"}
                                 """
-                                        .formatted(TODAY, limit));
+                                        .formatted(today(), limit));
         assertThat(created.status()).as(created.body()).isEqualTo(201);
         return UUID.fromString(JSON.readTree(created.body()).get("debt").get("id").asString());
     }

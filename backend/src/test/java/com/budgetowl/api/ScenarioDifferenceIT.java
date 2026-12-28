@@ -30,7 +30,7 @@ class ScenarioDifferenceIT extends PlannerTestBase {
                 null,
                 "{\"name\":\"Side gig\",\"amount\":\"500.00\",\"schedule\":" + MONTHLY_1 + "}");
 
-        JsonNode compared = comparison(owner, scenario, NOW.plusMonths(1));
+        JsonNode compared = comparison(owner, scenario, now().plusMonths(1));
 
         assertThat(compared.get("real").get("left").asString()).isEqualTo("433.0000");
         assertThat(compared.get("scenario").get("left").asString()).isEqualTo("933.0000");
@@ -54,13 +54,13 @@ class ScenarioDifferenceIT extends PlannerTestBase {
                 "INCOME",
                 plan.salary(),
                 "{\"amount\":\"3000.00\",\"effectiveFrom\":\"%s-01\"}"
-                        .formatted(NOW.plusMonths(3)));
+                        .formatted(now().plusMonths(3)));
 
-        assertThat(difference(owner, scenario, NOW.plusMonths(2))).isEqualTo("0.0000");
-        assertThat(difference(owner, scenario, NOW.plusMonths(3))).isEqualTo("600.0000");
-        assertThat(difference(owner, scenario, NOW.plusMonths(4))).isEqualTo("600.0000");
+        assertThat(difference(owner, scenario, now().plusMonths(2))).isEqualTo("0.0000");
+        assertThat(difference(owner, scenario, now().plusMonths(3))).isEqualTo("600.0000");
+        assertThat(difference(owner, scenario, now().plusMonths(4))).isEqualTo("600.0000");
         JsonNode line =
-                line(comparison(owner, scenario, NOW.plusMonths(3)).get("income"), "Salary");
+                line(comparison(owner, scenario, now().plusMonths(3)).get("income"), "Salary");
         assertThat(line.get("real").asString()).isEqualTo("2400.0000");
         assertThat(line.get("scenario").asString()).isEqualTo("3000.0000");
         assertThat(line.get("mark").asString()).isEqualTo("EDITED");
@@ -80,7 +80,7 @@ class ScenarioDifferenceIT extends PlannerTestBase {
                 "{\"name\":\"Gym\",\"expectedAmount\":\"40.00\",\"schedule\":{\"kind\":\"MONTHLY\","
                         + "\"dayOfMonth\":10}}");
 
-        JsonNode compared = comparison(owner, scenario, NOW.plusMonths(1));
+        JsonNode compared = comparison(owner, scenario, now().plusMonths(1));
 
         assertThat(compared.get("difference").get("left").asString()).isEqualTo("-40.0000");
         assertThat(compared.get("difference").get("committed").asString()).isEqualTo("40.0000");
@@ -104,10 +104,10 @@ class ScenarioDifferenceIT extends PlannerTestBase {
                 null,
                 "{\"name\":\"Course\",\"expectedAmount\":\"80.00\",\"schedule\":"
                         + MONTHLY_15
-                        + ",\"startDate\":\"%s-01\"}".formatted(NOW.plusMonths(1)));
+                        + ",\"startDate\":\"%s-01\"}".formatted(now().plusMonths(1)));
 
-        assertThat(difference(owner, scenario, NOW)).isEqualTo("0.0000");
-        assertThat(difference(owner, scenario, NOW.plusMonths(1))).isEqualTo("-80.0000");
+        assertThat(difference(owner, scenario, now())).isEqualTo("0.0000");
+        assertThat(difference(owner, scenario, now().plusMonths(1))).isEqualTo("-80.0000");
     }
 
     @Test
@@ -117,7 +117,7 @@ class ScenarioDifferenceIT extends PlannerTestBase {
         UUID scenario = scenario(owner, "No phone");
         change(owner, scenario, "REMOVE", "BILL", plan.phone(), "{}");
 
-        JsonNode compared = comparison(owner, scenario, NOW.plusMonths(1));
+        JsonNode compared = comparison(owner, scenario, now().plusMonths(1));
 
         assertThat(compared.get("difference").get("left").asString()).isEqualTo("30.0000");
         JsonNode line = line(compared.get("bills"), "Phone");
@@ -133,7 +133,7 @@ class ScenarioDifferenceIT extends PlannerTestBase {
         UUID scenario = scenario(owner, "Rent up");
         change(owner, scenario, "EDIT", "BILL", plan.rent(), "{\"expectedAmount\":\"1500.00\"}");
 
-        assertThat(difference(owner, scenario, NOW.plusMonths(2))).isEqualTo("-600.0000");
+        assertThat(difference(owner, scenario, now().plusMonths(2))).isEqualTo("-600.0000");
     }
 
     @Test
@@ -143,8 +143,8 @@ class ScenarioDifferenceIT extends PlannerTestBase {
         UUID scenario = scenario(owner, "More groceries");
         change(owner, scenario, "EDIT", "ENVELOPE", plan.groceries(), "{\"amount\":\"500.00\"}");
 
-        assertThat(difference(owner, scenario, NOW)).isEqualTo("-100.0000");
-        assertThat(difference(owner, scenario, NOW.plusMonths(1))).isEqualTo("0.0000");
+        assertThat(difference(owner, scenario, now())).isEqualTo("-100.0000");
+        assertThat(difference(owner, scenario, now().plusMonths(1))).isEqualTo("0.0000");
     }
 
     @Test
@@ -155,7 +155,7 @@ class ScenarioDifferenceIT extends PlannerTestBase {
         UUID scenario = scenario(owner, "Smaller groceries");
         change(owner, scenario, "EDIT", "ENVELOPE", plan.groceries(), "{\"amount\":\"100.00\"}");
 
-        JsonNode compared = comparison(owner, scenario, NOW);
+        JsonNode compared = comparison(owner, scenario, now());
 
         // 400 allocated and 150 spent counts 400. At 100 allocated the 150 spent counts 150: the
         // 50 past the plan is over plan, so the scenario frees 250, not 300.
@@ -178,7 +178,7 @@ class ScenarioDifferenceIT extends PlannerTestBase {
         UUID scenario = scenario(owner, "No groceries");
         change(owner, scenario, "REMOVE", "ENVELOPE", plan.groceries(), "{}");
 
-        JsonNode compared = comparison(owner, scenario, NOW);
+        JsonNode compared = comparison(owner, scenario, now());
 
         // The 400 stops being set aside; what was already spent from it has not stopped.
         assertThat(compared.get("scenario").get("envelopesAllocated").asString())
@@ -202,9 +202,9 @@ class ScenarioDifferenceIT extends PlannerTestBase {
                 "ADD",
                 "ENVELOPE",
                 null,
-                "{\"name\":\"Holiday\",\"month\":\"%s\",\"amount\":\"250.00\"}".formatted(NOW));
+                "{\"name\":\"Holiday\",\"month\":\"%s\",\"amount\":\"250.00\"}".formatted(now()));
 
-        JsonNode compared = comparison(owner, scenario, NOW);
+        JsonNode compared = comparison(owner, scenario, now());
 
         assertThat(compared.get("difference").get("overPlan").asString()).isEqualTo("0.0000");
         assertThat(compared.get("difference").get("left").asString()).isEqualTo("-250.0000");
@@ -218,11 +218,15 @@ class ScenarioDifferenceIT extends PlannerTestBase {
         Plan plan = seedPlan(owner);
         UUID checking = createAccount(owner, "Checking", "1111");
         createTransaction(
-                owner, checking, NOW.atDay(1).toString(), "-150.00", seededCategoryId("Groceries"));
+                owner,
+                checking,
+                now().atDay(1).toString(),
+                "-150.00",
+                seededCategoryId("Groceries"));
         UUID scenario = scenario(owner, "Smaller groceries");
         change(owner, scenario, "EDIT", "ENVELOPE", plan.groceries(), "{\"amount\":\"300.00\"}");
 
-        JsonNode compared = comparison(owner, scenario, NOW);
+        JsonNode compared = comparison(owner, scenario, now());
 
         // The row is not linked to the envelope, so editing the envelope neither covers it nor
         // uncovers it: it is 150 of notInPlan before and after, and only the 100 moves.
@@ -239,7 +243,7 @@ class ScenarioDifferenceIT extends PlannerTestBase {
         ApiResponse entry =
                 owner.post(
                         "/api/envelopes/" + envelope + "/entries",
-                        "{\"amount\":\"%s\",\"date\":\"%s\"}".formatted(amount, NOW.atDay(1)));
+                        "{\"amount\":\"%s\",\"date\":\"%s\"}".formatted(amount, now().atDay(1)));
         assertThat(entry.status()).as(entry.body()).isEqualTo(201);
     }
 
@@ -276,10 +280,10 @@ class ScenarioDifferenceIT extends PlannerTestBase {
                 "ENVELOPE",
                 null,
                 "{\"name\":\"Holiday\",\"month\":\"%s\",\"amount\":\"250.00\"}"
-                        .formatted(NOW.plusMonths(2)));
+                        .formatted(now().plusMonths(2)));
 
-        assertThat(difference(owner, scenario, NOW.plusMonths(2))).isEqualTo("-250.0000");
-        assertThat(difference(owner, scenario, NOW.plusMonths(3))).isEqualTo("0.0000");
+        assertThat(difference(owner, scenario, now().plusMonths(2))).isEqualTo("-250.0000");
+        assertThat(difference(owner, scenario, now().plusMonths(3))).isEqualTo("0.0000");
     }
 
     @Test
@@ -289,7 +293,7 @@ class ScenarioDifferenceIT extends PlannerTestBase {
         UUID scenario = scenario(owner, "Pay the card off early");
         change(owner, scenario, "EDIT", "DEBT_PLAN", null, "{\"extraAmount\":\"200.00\"}");
 
-        JsonNode compared = comparison(owner, scenario, NOW.plusMonths(1));
+        JsonNode compared = comparison(owner, scenario, now().plusMonths(1));
 
         assertThat(compared.get("difference").get("debtPayments").asString()).isEqualTo("200.0000");
         assertThat(compared.get("difference").get("left").asString()).isEqualTo("-200.0000");
@@ -306,7 +310,7 @@ class ScenarioDifferenceIT extends PlannerTestBase {
         UUID scenario = scenario(owner, "Rent up");
         change(owner, scenario, "EDIT", "BILL", plan.rent(), "{\"expectedAmount\":\"1500.00\"}");
         long version =
-                owner.get("/api/bills/" + plan.rent() + "?period=" + NOW).numberField("version");
+                owner.get("/api/bills/" + plan.rent() + "?period=" + now()).numberField("version");
         assertThat(
                         owner.patch(
                                         "/api/bills/" + plan.rent(),
@@ -315,7 +319,7 @@ class ScenarioDifferenceIT extends PlannerTestBase {
                                 .status())
                 .isEqualTo(200);
 
-        JsonNode compared = comparison(owner, scenario, NOW.plusMonths(1));
+        JsonNode compared = comparison(owner, scenario, now().plusMonths(1));
 
         assertThat(compared.get("changes").get(0).get("status").asString())
                 .isEqualTo("TARGET_CHANGED");
@@ -334,9 +338,9 @@ class ScenarioDifferenceIT extends PlannerTestBase {
         UUID scenario = scenario(owner, "Nothing changed");
 
         // Neither debt clears within two years at its minimum; DebtPayoffMonthsIT has the note.
-        assertThat(comparison(owner, scenario, NOW).get("note").isNull()).isTrue();
-        assertThat(comparison(owner, scenario, NOW.plusMonths(1)).get("note").isNull()).isTrue();
-        assertThat(comparison(owner, scenario, NOW.plusMonths(24)).get("note").isNull()).isTrue();
+        assertThat(comparison(owner, scenario, now()).get("note").isNull()).isTrue();
+        assertThat(comparison(owner, scenario, now().plusMonths(1)).get("note").isNull()).isTrue();
+        assertThat(comparison(owner, scenario, now().plusMonths(24)).get("note").isNull()).isTrue();
     }
 
     @Test
@@ -346,7 +350,7 @@ class ScenarioDifferenceIT extends PlannerTestBase {
 
         JsonNode compared = ok(owner.get("/api/scenarios/" + scenario + "/comparison"));
 
-        assertThat(compared.get("month").asString()).isEqualTo(NOW.plusMonths(1).toString());
+        assertThat(compared.get("month").asString()).isEqualTo(now().plusMonths(1).toString());
     }
 
     private String difference(ApiClient client, UUID scenario, YearMonth month) {

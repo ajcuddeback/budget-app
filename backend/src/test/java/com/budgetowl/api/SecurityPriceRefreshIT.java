@@ -38,7 +38,9 @@ import org.springframework.context.annotation.Primary;
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
 class SecurityPriceRefreshIT extends ApiTestBase {
 
-    private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
+    private static LocalDate today() {
+        return LocalDate.now(ZoneOffset.UTC);
+    }
 
     @Autowired private SecurityPriceService feed;
     @Autowired private RecordingSource source;
@@ -187,7 +189,7 @@ class SecurityPriceRefreshIT extends ApiTestBase {
                         + " fetched_at) VALUES (?, ?, 100, 'USD', now() - interval '2 days',"
                         + " now() - interval '2 days')",
                 ticker,
-                TODAY.minusDays(2));
+                today().minusDays(2));
         switchOn();
         source.answers.put(ticker, "1500");
 
@@ -338,7 +340,7 @@ class SecurityPriceRefreshIT extends ApiTestBase {
                 "INSERT INTO security_price_candidates (symbol, price_day, price, fetched_at)"
                         + " VALUES (?, ?, ?::numeric, now() - make_interval(days => ?))",
                 ticker,
-                TODAY.minusDays(daysAgo),
+                today().minusDays(daysAgo),
                 price,
                 daysAgo);
     }
@@ -356,7 +358,7 @@ class SecurityPriceRefreshIT extends ApiTestBase {
                         + " fetched_at) VALUES (?, ?, ?::numeric, 'USD', now() - make_interval(days => ?),"
                         + " now() - make_interval(days => ?))",
                 ticker,
-                TODAY.minusDays(daysAgo),
+                today().minusDays(daysAgo),
                 price,
                 daysAgo,
                 daysAgo);
@@ -404,7 +406,7 @@ class SecurityPriceRefreshIT extends ApiTestBase {
                                                         ? ""
                                                         : ",\"price\":\"" + price + "\"")
                                                 + "}")
-                                        .formatted(ticker, TODAY.minusDays(3)));
+                                        .formatted(ticker, today().minusDays(3)));
         assertThat(position.status()).as(position.body()).isEqualTo(201);
     }
 }

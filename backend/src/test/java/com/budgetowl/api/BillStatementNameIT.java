@@ -39,10 +39,14 @@ class BillStatementNameIT extends ApiTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
 
-    private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
+    private static LocalDate today() {
+        return LocalDate.now(ZoneOffset.UTC);
+    }
 
     /** A date at most three days ago whose day of the month every month has. */
-    static final LocalDate DUE = TODAY.getDayOfMonth() <= 28 ? TODAY : TODAY.withDayOfMonth(28);
+    static LocalDate due() {
+        return today().getDayOfMonth() <= 28 ? today() : today().withDayOfMonth(28);
+    }
 
     static List<Endpoint> everyRoute() {
         UUID any = UUID.fromString("00000000-0000-4000-8000-00000000f00d");
@@ -84,7 +88,7 @@ class BillStatementNameIT extends ApiTestBase {
                         {"name":"%s","expectedAmount":"%s",
                          "schedule":{"kind":"MONTHLY","dayOfMonth":%d}%s}
                         """
-                                .formatted(name, amount, DUE.getDayOfMonth(), extra));
+                                .formatted(name, amount, due().getDayOfMonth(), extra));
         assertThat(made.status()).as(made.body()).isEqualTo(201);
         return UUID.fromString(made.stringField("id"));
     }
@@ -128,7 +132,7 @@ class BillStatementNameIT extends ApiTestBase {
                                 + " recorded_transaction FROM bill_occurrences"
                                 + " WHERE bill_id = ? AND due_date = ?",
                         bill,
-                        DUE);
+                        due());
         return rows.isEmpty() ? Map.of("status", "DUE") : rows.getFirst();
     }
 
@@ -149,7 +153,7 @@ class BillStatementNameIT extends ApiTestBase {
         UUID checking = createAccount(home.owner(), "Checking", null);
         UUID teco = names(home.owner(), bill(home.owner(), "TECO", "65.00", ""), "teco");
 
-        UUID row = charge(home.owner(), checking, DUE, "-65.00", "TECO PEOPLES GAS");
+        UUID row = charge(home.owner(), checking, due(), "-65.00", "TECO PEOPLES GAS");
 
         Map<String, Object> paid = occurrence(teco);
         assertThat(paid.get("status")).isEqualTo("PAID");
@@ -182,7 +186,7 @@ class BillStatementNameIT extends ApiTestBase {
                                  "splits":[{"amount":"-40.00","categoryId":null},
                                            {"amount":"-25.00","categoryId":null}]}
                                 """
-                                        .formatted(checking, DUE));
+                                        .formatted(checking, due()));
         assertThat(recorded.status()).as(recorded.body()).isEqualTo(201);
         UUID split = UUID.fromString(recorded.stringField("id"));
         assertThat(occurrence(teco).get("status")).as("a split row is not marked").isEqualTo("DUE");
@@ -193,11 +197,11 @@ class BillStatementNameIT extends ApiTestBase {
                                 "/api/assets",
                                 "{\"name\":\"Robo\",\"kind\":\"INVESTMENT\",\"valuation\":\"MANUAL\","
                                         + "\"currency\":\"GBP\",\"value\":\"1000.00\",\"valueAsOf\":\""
-                                        + DUE.minusDays(30)
+                                        + due().minusDays(30)
                                         + "\"}");
         assertThat(investment.status()).as(investment.body()).isEqualTo(201);
         UUID other = names(home.owner(), bill(home.owner(), "ROBO", "50.00", ""), "robo");
-        UUID moved = charge(home.owner(), checking, DUE, "-50.00", "Payee");
+        UUID moved = charge(home.owner(), checking, due(), "-50.00", "Payee");
         ApiResponse filed =
                 home.owner()
                         .put(
@@ -231,8 +235,8 @@ class BillStatementNameIT extends ApiTestBase {
         UUID checking = createAccount(home.owner(), "Checking", null);
         UUID savings = createAccount(home.owner(), "Savings", null);
         UUID teco = bill(home.owner(), "TECO", "65.00", "");
-        UUID out = charge(home.owner(), checking, DUE, "-65.00", "TECO");
-        UUID in = charge(home.owner(), savings, DUE, "65.00", "TECO");
+        UUID out = charge(home.owner(), checking, due(), "-65.00", "TECO");
+        UUID in = charge(home.owner(), savings, due(), "65.00", "TECO");
         ApiResponse paired =
                 home.owner()
                         .post(
@@ -276,7 +280,7 @@ class BillStatementNameIT extends ApiTestBase {
                                 ",\"amountVaries\":true,\"tolerance\":\"10.00\""),
                         "metro power");
 
-        charge(home.owner(), checking, DUE.minusDays(2), "-142.10", "METRO POWER");
+        charge(home.owner(), checking, due().minusDays(2), "-142.10", "METRO POWER");
 
         assertThat(occurrence(power).get("status")).isEqualTo("DUE");
         JsonNode asks = inbox(home.owner()).get("asks");
@@ -285,10 +289,10 @@ class BillStatementNameIT extends ApiTestBase {
         assertThat(ask.get("reason").asString()).isEqualTo("OUT_OF_RANGE");
         assertThat(ask.get("choices").get(0).get("low").asString()).isEqualTo("60.0000");
         assertThat(ask.get("choices").get(0).get("high").asString()).isEqualTo("80.0000");
-        assertThat(ask.get("choices").get(0).get("dueDate").asString()).isEqualTo(DUE.toString());
+        assertThat(ask.get("choices").get(0).get("dueDate").asString()).isEqualTo(due().toString());
 
         UUID second = createAccount(home.owner(), "Joint", null);
-        charge(home.owner(), second, DUE, "-80.00", "METRO POWER");
+        charge(home.owner(), second, due(), "-80.00", "METRO POWER");
         assertThat(occurrence(power).get("status"))
                 .as("the top of the range is in")
                 .isEqualTo("PAID");
@@ -299,7 +303,7 @@ class BillStatementNameIT extends ApiTestBase {
         Household home = seedHousehold();
         UUID checking = createAccount(home.owner(), "Checking", null);
         UUID teco = names(home.owner(), bill(home.owner(), "TECO", "65.00", ""), "teco");
-        UUID row = charge(home.owner(), checking, DUE, "-142.10", "TECO");
+        UUID row = charge(home.owner(), checking, due(), "-142.10", "TECO");
         JsonNode ask = inbox(home.owner()).get("asks").get(0);
         String id = ask.get("id").asString();
 
@@ -307,7 +311,7 @@ class BillStatementNameIT extends ApiTestBase {
                 home.viewer()
                         .post(
                                 "/api/bill-matches/" + id + "/mark-paid",
-                                "{\"billId\":\"" + teco + "\",\"dueDate\":\"" + DUE + "\"}");
+                                "{\"billId\":\"" + teco + "\",\"dueDate\":\"" + due() + "\"}");
         assertThat(viewer.status()).isEqualTo(403);
         ApiResponse wrongDate =
                 home.owner()
@@ -316,7 +320,7 @@ class BillStatementNameIT extends ApiTestBase {
                                 "{\"billId\":\""
                                         + teco
                                         + "\",\"dueDate\":\""
-                                        + DUE.plusMonths(1)
+                                        + due().plusMonths(1)
                                         + "\"}");
         assertThat(wrongDate.status()).as("only the date offered").isEqualTo(409);
 
@@ -324,7 +328,7 @@ class BillStatementNameIT extends ApiTestBase {
                 home.owner()
                         .post(
                                 "/api/bill-matches/" + id + "/mark-paid",
-                                "{\"billId\":\"" + teco + "\",\"dueDate\":\"" + DUE + "\"}");
+                                "{\"billId\":\"" + teco + "\",\"dueDate\":\"" + due() + "\"}");
 
         assertThat(paid.status()).as(paid.body()).isEqualTo(204);
         assertThat(occurrence(teco).get("transaction_id")).isEqualTo(row);
@@ -336,7 +340,11 @@ class BillStatementNameIT extends ApiTestBase {
                         home.owner()
                                 .post(
                                         "/api/bill-matches/" + id + "/mark-paid",
-                                        "{\"billId\":\"" + teco + "\",\"dueDate\":\"" + DUE + "\"}")
+                                        "{\"billId\":\""
+                                                + teco
+                                                + "\",\"dueDate\":\""
+                                                + due()
+                                                + "\"}")
                                 .status())
                 .as("answered once")
                 .isEqualTo(409);
@@ -347,7 +355,7 @@ class BillStatementNameIT extends ApiTestBase {
         Household home = seedHousehold();
         UUID checking = createAccount(home.owner(), "Checking", null);
         UUID teco = names(home.owner(), bill(home.owner(), "TECO", "65.00", ""), "teco");
-        UUID row = charge(home.owner(), checking, DUE, "-65.00", "TECO");
+        UUID row = charge(home.owner(), checking, due(), "-65.00", "TECO");
         String id = inbox(home.owner()).get("marked").get(0).get("id").asString();
 
         assertThat(home.viewer().post("/api/bill-matches/" + id + "/undo", null).status())
@@ -383,13 +391,13 @@ class BillStatementNameIT extends ApiTestBase {
         ApiResponse tick =
                 home.owner()
                         .put(
-                                "/api/bills/" + teco + "/occurrences/" + DUE,
+                                "/api/bills/" + teco + "/occurrences/" + due(),
                                 "{\"status\":\"PAID\",\"actualAmount\":\"64.00\",\"paidDate\":\""
-                                        + DUE
+                                        + due()
                                         + "\"}");
         assertThat(tick.status()).as(tick.body()).isEqualTo(200);
 
-        UUID row = charge(home.owner(), checking, DUE, "-64.00", "TECO");
+        UUID row = charge(home.owner(), checking, due(), "-64.00", "TECO");
 
         assertThat(occurrence(teco).get("transaction_id")).isEqualTo(row);
         assertThat(occurrence(teco).get("status_source"))
@@ -414,20 +422,20 @@ class BillStatementNameIT extends ApiTestBase {
         assertThat(
                         home.owner()
                                 .put(
-                                        "/api/bills/" + teco + "/occurrences/" + DUE,
+                                        "/api/bills/" + teco + "/occurrences/" + due(),
                                         "{\"status\":\"PAID\",\"actualAmount\":\"60.00\","
                                                 + "\"paidDate\":\""
-                                                + DUE
+                                                + due()
                                                 + "\"}")
                                 .status())
                 .isEqualTo(200);
-        UUID row = charge(home.owner(), checking, DUE, "-60.00", "TECO");
+        UUID row = charge(home.owner(), checking, due(), "-60.00", "TECO");
         assertThat(occurrence(teco).get("transaction_id")).as("filled").isEqualTo(row);
         String id = inbox(home.owner()).get("marked").get(0).get("id").asString();
 
         assertThat(home.owner().delete("/api/transactions/" + row + "/plan-link").status())
                 .isEqualTo(204);
-        LocalDate next = DUE.plusMonths(1);
+        LocalDate next = due().plusMonths(1);
         ApiResponse moved =
                 home.owner()
                         .post(
@@ -456,13 +464,13 @@ class BillStatementNameIT extends ApiTestBase {
         Household home = seedHousehold();
         UUID checking = createAccount(home.owner(), "Checking", null);
         UUID teco = names(home.owner(), bill(home.owner(), "TECO", "65.00", ""), "teco");
-        UUID row = charge(home.owner(), checking, DUE, "-65.00", "TECO");
+        UUID row = charge(home.owner(), checking, due(), "-65.00", "TECO");
         String id = inbox(home.owner()).get("marked").get(0).get("id").asString();
         home.owner().delete("/api/transactions/" + row + "/plan-link");
         home.owner()
                 .post(
                         "/api/transactions/" + row + "/plan-link",
-                        "{\"billId\":\"" + teco + "\",\"dueDate\":\"" + DUE + "\"}");
+                        "{\"billId\":\"" + teco + "\",\"dueDate\":\"" + due() + "\"}");
 
         assertThat(home.owner().post("/api/bill-matches/" + id + "/undo", null).status())
                 .isEqualTo(409);
@@ -475,12 +483,12 @@ class BillStatementNameIT extends ApiTestBase {
         Household home = seedHousehold();
         UUID checking = createAccount(home.owner(), "Checking", null);
         UUID teco = names(home.owner(), bill(home.owner(), "TECO", "65.00", ""), "teco");
-        UUID linked = charge(home.owner(), checking, DUE, "-99.00", "TECO");
-        charge(home.owner(), checking, DUE.minusDays(1), "-98.00", "TECO");
+        UUID linked = charge(home.owner(), checking, due(), "-99.00", "TECO");
+        charge(home.owner(), checking, due().minusDays(1), "-98.00", "TECO");
         home.owner()
                 .post(
                         "/api/transactions/" + linked + "/plan-link",
-                        "{\"billId\":\"" + teco + "\",\"dueDate\":\"" + DUE + "\"}");
+                        "{\"billId\":\"" + teco + "\",\"dueDate\":\"" + due() + "\"}");
 
         JsonNode inbox = inbox(home.owner());
 
@@ -493,7 +501,7 @@ class BillStatementNameIT extends ApiTestBase {
         Household home = seedHousehold();
         UUID checking = createAccount(home.owner(), "Checking", null);
         names(home.owner(), bill(home.owner(), "TECO", "65.00", ""), "teco");
-        charge(home.member(), checking, DUE, "-65.00", "TECO");
+        charge(home.member(), checking, due(), "-65.00", "TECO");
 
         assertThat(jdbc.queryForObject("SELECT decided_by FROM bill_match_outcomes", UUID.class))
                 .isEqualTo(userIdOf(MEMBER_EMAIL));
@@ -504,7 +512,7 @@ class BillStatementNameIT extends ApiTestBase {
         Household home = seedHousehold();
         UUID checking = createAccount(home.owner(), "Checking", null);
         UUID teco = names(home.owner(), bill(home.owner(), "TECO", "65.00", ""), "teco");
-        charge(home.owner(), checking, DUE, "-65.00", "TECO");
+        charge(home.owner(), checking, due(), "-65.00", "TECO");
         String id = inbox(home.owner()).get("marked").get(0).get("id").asString();
 
         assertThat(
@@ -531,7 +539,7 @@ class BillStatementNameIT extends ApiTestBase {
         UUID electric = names(home.owner(), bill(home.owner(), "TECO", "65.00", ""), "teco");
         UUID gas = names(home.owner(), bill(home.owner(), "TECO Gas", "65.00", ""), "teco");
 
-        charge(home.owner(), checking, DUE, "-65.00", "TECO PEOPLES");
+        charge(home.owner(), checking, due(), "-65.00", "TECO PEOPLES");
 
         assertThat(occurrence(electric).get("status")).isEqualTo("DUE");
         assertThat(occurrence(gas).get("status")).isEqualTo("DUE");
@@ -547,7 +555,7 @@ class BillStatementNameIT extends ApiTestBase {
         UUID checking = createAccount(home.owner(), "Checking", null);
         names(home.owner(), bill(home.owner(), "TECO", "65.00", ""), "teco");
 
-        charge(home.owner(), checking, DUE.minusDays(12), "-65.00", "TECO");
+        charge(home.owner(), checking, due().minusDays(12), "-65.00", "TECO");
 
         JsonNode ask = inbox(home.owner()).get("asks").get(0);
         assertThat(ask.get("reason").asString()).isIn("NO_DATE", "TWO_DATES");
@@ -568,9 +576,9 @@ class BillStatementNameIT extends ApiTestBase {
                                 ",\"paidFromAccountId\":\"" + checking + "\""),
                         "teco");
 
-        charge(home.owner(), savings, DUE, "-65.00", "TECO");
-        charge(home.owner(), checking, DUE, "65.00", "TECO REFUND");
-        charge(home.owner(), checking, DUE, "-65.00", "ENT");
+        charge(home.owner(), savings, due(), "-65.00", "TECO");
+        charge(home.owner(), checking, due(), "65.00", "TECO REFUND");
+        charge(home.owner(), checking, due(), "-65.00", "ENT");
 
         assertThat(occurrence(teco).get("status")).isEqualTo("DUE");
         JsonNode inbox = inbox(home.owner());
@@ -584,7 +592,7 @@ class BillStatementNameIT extends ApiTestBase {
         Household home = seedHousehold();
         UUID checking = createAccount(home.owner(), "Checking", null);
         UUID teco = names(home.owner(), bill(home.owner(), "TECO", "65.00", ""), "teco");
-        charge(home.owner(), checking, DUE, "-99.00", "TECO");
+        charge(home.owner(), checking, due(), "-99.00", "TECO");
         String id = inbox(home.owner()).get("asks").get(0).get("id").asString();
 
         assertThat(home.viewer().post("/api/bill-matches/" + id + "/not-this-bill", null).status())
@@ -603,14 +611,14 @@ class BillStatementNameIT extends ApiTestBase {
         Household home = seedHousehold();
         UUID checking = createAccount(home.owner(), "Checking", null);
         UUID teco = names(home.owner(), bill(home.owner(), "TECO", "65.00", ""), "teco");
-        UUID row = charge(home.owner(), checking, DUE, "-99.00", "TECO");
+        UUID row = charge(home.owner(), checking, due(), "-99.00", "TECO");
         assertThat(inbox(home.owner()).get("asks")).hasSize(1);
 
         ApiResponse linked =
                 home.owner()
                         .post(
                                 "/api/transactions/" + row + "/plan-link",
-                                "{\"billId\":\"" + teco + "\",\"dueDate\":\"" + DUE + "\"}");
+                                "{\"billId\":\"" + teco + "\",\"dueDate\":\"" + due() + "\"}");
         assertThat(linked.status()).as(linked.body()).isLessThan(300);
 
         assertThat(inbox(home.owner()).get("asks")).isEmpty();
@@ -623,8 +631,8 @@ class BillStatementNameIT extends ApiTestBase {
         Household home = seedHousehold();
         UUID checking = createAccount(home.owner(), "Checking", null);
         UUID teco = bill(home.owner(), "TECO", "65.00", "");
-        charge(home.owner(), checking, DUE.minusMonths(1), "-64.00", "TECO PEOPLES GAS");
-        charge(home.owner(), checking, DUE.minusMonths(1), "-12.00", "Corner shop");
+        charge(home.owner(), checking, due().minusMonths(1), "-64.00", "TECO PEOPLES GAS");
+        charge(home.owner(), checking, due().minusMonths(1), "-12.00", "Corner shop");
 
         ApiResponse put =
                 home.owner()
@@ -703,7 +711,7 @@ class BillStatementNameIT extends ApiTestBase {
         Household home = seedHousehold();
         UUID checking = createAccount(home.owner(), "Checking", null);
         UUID teco = bill(home.owner(), "TECO", "65.00", "");
-        UUID row = charge(home.owner(), checking, DUE, "-65.00", "TECO");
+        UUID row = charge(home.owner(), checking, due(), "-65.00", "TECO");
         assertThat(occurrence(teco).get("status")).isEqualTo("DUE");
 
         ApiResponse added =
@@ -733,7 +741,7 @@ class BillStatementNameIT extends ApiTestBase {
         Household home = seedHousehold();
         UUID checking = createAccount(home.owner(), "Checking", null);
         UUID teco = bill(home.owner(), "TECO", "65.00", "");
-        UUID row = charge(home.owner(), checking, DUE.minusMonths(1), "-65.00", "TECO PEOPLES");
+        UUID row = charge(home.owner(), checking, due().minusMonths(1), "-65.00", "TECO PEOPLES");
         UUID payee =
                 jdbc.queryForObject(
                         "SELECT payee_id FROM transactions WHERE id = ?", UUID.class, row);

@@ -20,7 +20,10 @@ import tools.jackson.databind.json.JsonMapper;
 class BalanceCorrectionIT extends ApiTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
-    private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
+
+    private static LocalDate today() {
+        return LocalDate.now(ZoneOffset.UTC);
+    }
 
     static String body(String stated, LocalDate asOf, String note) {
         return "{\"statedBalance\":%s%s%s}"
@@ -52,7 +55,7 @@ class BalanceCorrectionIT extends ApiTestBase {
         assertThat(response.status()).as(response.body()).isEqualTo(201);
         JsonNode node = json(response);
         assertThat(node.get("currency").asString()).isEqualTo("GBP");
-        assertThat(node.get("asOf").asString()).isEqualTo(TODAY.toString());
+        assertThat(node.get("asOf").asString()).isEqualTo(today().toString());
         assertThat(node.get("balanceAsOf").asString()).isEqualTo("100.0000");
         assertThat(node.get("statedBalance").asString()).isEqualTo("250.5000");
         assertThat(node.get("difference").asString()).isEqualTo("150.5000");
@@ -169,7 +172,7 @@ class BalanceCorrectionIT extends ApiTestBase {
     void bad_input_is_400_naming_the_field() {
         Household household = seedHousehold();
         UUID account = createAccount(household.owner(), "Current", null);
-        String tomorrowPlus = TODAY.plusDays(2).toString();
+        String tomorrowPlus = today().plusDays(2).toString();
 
         String[] bodies = {
             "{\"statedBalance\":\"abc\"}",
@@ -211,7 +214,7 @@ class BalanceCorrectionIT extends ApiTestBase {
         assertThat(
                         household
                                 .owner()
-                                .post(path(account), body("5", TODAY.plusDays(1), null))
+                                .post(path(account), body("5", today().plusDays(1), null))
                                 .status())
                 .isEqualTo(201);
     }
@@ -277,7 +280,7 @@ class BalanceCorrectionIT extends ApiTestBase {
             throws Exception {
         Household household = seedHousehold();
         UUID account = createAccount(household.owner(), "Current", null);
-        LocalDate asOf = TODAY.minusDays(10);
+        LocalDate asOf = today().minusDays(10);
         createTransaction(household.owner(), account, asOf.toString(), "-30", null); // on the day
         household
                 .owner()
@@ -285,7 +288,7 @@ class BalanceCorrectionIT extends ApiTestBase {
                         "/api/transactions",
                         "{\"accountId\":\"%s\",\"date\":\"%s\",\"amount\":\"-20\",\"status\":\"PENDING\"}"
                                 .formatted(account, asOf.minusDays(1)));
-        createTransaction(household.owner(), account, TODAY.minusDays(2).toString(), "-5", null);
+        createTransaction(household.owner(), account, today().minusDays(2).toString(), "-5", null);
         // At the end of asOf: 100 - 30 - 20 = 50. The later -5 is not in that figure.
 
         ApiResponse preview =
@@ -340,7 +343,7 @@ class BalanceCorrectionIT extends ApiTestBase {
         for (String change :
                 new String[] {
                     "\"amount\":\"1\"",
-                    "\"date\":\"" + TODAY.minusDays(1) + "\"",
+                    "\"date\":\"" + today().minusDays(1) + "\"",
                     "\"payeeName\":\"Shop\"",
                     "\"categoryId\":\"" + seededCategoryId("Groceries") + "\"",
                     "\"status\":\"PENDING\"",

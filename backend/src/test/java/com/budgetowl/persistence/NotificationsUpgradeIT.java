@@ -53,7 +53,10 @@ class NotificationsUpgradeIT {
     private static final UUID RENT = UUID.fromString("00000000-0000-0000-0000-0000000000d1");
     private static final UUID PHONE = UUID.fromString("00000000-0000-0000-0000-0000000000d2");
     private static final UUID CARD_BILL = UUID.fromString("00000000-0000-0000-0000-0000000000d3");
-    private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
+
+    private static LocalDate today() {
+        return LocalDate.now(ZoneOffset.UTC);
+    }
 
     /** The tables an upgrade must leave exactly as they were. */
     private static final List<String> UNTOUCHED =
@@ -84,7 +87,7 @@ class NotificationsUpgradeIT {
                             + " 24.99)",
                     AMEX,
                     DEMO,
-                    TODAY.getDayOfMonth());
+                    today().getDayOfMonth());
             UpgradeDatabase.update(
                     owner,
                     "INSERT INTO transactions (id, household_id, account_id, date, amount)"
@@ -92,15 +95,15 @@ class NotificationsUpgradeIT {
                             + " (gen_random_uuid(), ?, ?, ?, -1240.00)",
                     DEMO,
                     CHECKING,
-                    TODAY,
+                    today(),
                     DEMO,
                     AMEX,
-                    TODAY.minusDays(20));
+                    today().minusDays(20));
             String bill =
                     "INSERT INTO bills (id, household_id, name, expected_amount, schedule,"
                             + " day_of_month, amount_varies, active) VALUES (?, ?, ?, ?::numeric,"
                             + " 'MONTHLY', ?, false, true)";
-            int due = TODAY.plusDays(1).getDayOfMonth();
+            int due = today().plusDays(1).getDayOfMonth();
             UpgradeDatabase.update(owner, bill, RENT, DEMO, "Rent", "1200.00", due);
             UpgradeDatabase.update(owner, bill, PHONE, DEMO, "Phone", "45.00", due);
             UpgradeDatabase.update(owner, bill, CARD_BILL, DEMO, "AMEX payment", "35.00", due);

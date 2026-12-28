@@ -25,7 +25,9 @@ import org.junit.jupiter.api.Test;
         })
 class RecordedRowFollowsIT extends ApiTestBase {
 
-    private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
+    private static LocalDate today() {
+        return LocalDate.now(ZoneOffset.UTC);
+    }
 
     private static UUID loan(ApiClient owner) {
         return UUID.fromString(
@@ -36,7 +38,7 @@ class RecordedRowFollowsIT extends ApiTestBase {
                                  "balance":"10000.00","balanceDate":"%s","apr":"6",
                                  "minimumPayment":"300.00"}
                                 """
-                                        .formatted(TODAY.withDayOfMonth(1)))
+                                        .formatted(today().withDayOfMonth(1)))
                         .stringField("id"));
     }
 
@@ -44,7 +46,7 @@ class RecordedRowFollowsIT extends ApiTestBase {
         return owner.post(
                 "/api/debts/" + debt + "/payments",
                 "{\"paidDate\":\"%s\",\"amount\":\"300.00\",\"paidFromAccountId\":\"%s\","
-                                .formatted(TODAY, account)
+                                .formatted(today(), account)
                         + "\"recordTransaction\":true"
                         + extra
                         + "}");
@@ -90,7 +92,7 @@ class RecordedRowFollowsIT extends ApiTestBase {
     void a_paychecks_deposit_edited_in_transactions_is_what_was_received() {
         ApiClient owner = seedHousehold().owner();
         UUID checking = createAccount(owner, "Checking", null);
-        int day = Math.min(TODAY.getDayOfMonth(), 28);
+        int day = Math.min(today().getDayOfMonth(), 28);
         UUID wages =
                 UUID.fromString(
                         owner.post(
@@ -102,7 +104,7 @@ class RecordedRowFollowsIT extends ApiTestBase {
                                         """
                                                 .formatted(day, checking))
                                 .stringField("id"));
-        String paycheck = "/api/income/" + wages + "/paychecks/" + TODAY.withDayOfMonth(day);
+        String paycheck = "/api/income/" + wages + "/paychecks/" + today().withDayOfMonth(day);
         ApiResponse received = owner.put(paycheck, "{\"recordDeposit\":true}");
         assertThat(received.status()).as(received.body()).isEqualTo(200);
         UUID row = jdbc.queryForObject("SELECT transaction_id FROM income_receipts", UUID.class);
@@ -140,7 +142,7 @@ class RecordedRowFollowsIT extends ApiTestBase {
                         owner.post(
                                         "/api/debt-plan/planned-extras",
                                         "{\"month\":\"%s\",\"amount\":\"300.00\",\"debtId\":\"%s\"}"
-                                                .formatted(YearMonth.from(TODAY), debt))
+                                                .formatted(YearMonth.from(today()), debt))
                                 .stringField("id"));
         ApiResponse logged =
                 logFrom(owner, debt, checking, ",\"plannedExtraId\":\"" + extra + "\"");
@@ -148,7 +150,10 @@ class RecordedRowFollowsIT extends ApiTestBase {
         UUID row = UUID.fromString(logged.stringField("transactionId"));
 
         ApiResponse moved =
-                edit(owner, row, "\"date\":\"%s\"".formatted(TODAY.withDayOfMonth(1).minusDays(1)));
+                edit(
+                        owner,
+                        row,
+                        "\"date\":\"%s\"".formatted(today().withDayOfMonth(1).minusDays(1)));
 
         assertThat(moved.status()).as(moved.body()).isEqualTo(409);
         assertThat(moved.stringField("code"))

@@ -36,22 +36,26 @@ class MetalEntryIT extends ApiTestBase {
 
     private static final ObjectMapper JSON = JsonMapper.builder().build();
 
-    private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
+    private static LocalDate today() {
+        return LocalDate.now(ZoneOffset.UTC);
+    }
 
-    private static final String GOLD =
-            """
+    private static String gold() {
+        return """
             {"name":"Coins","kind":"PRECIOUS_METAL","valuation":"MANUAL","metal":"GOLD",
              "quantity":"10","unit":"TROY_OUNCE","purity":"0.9999","value":"1000",
              "valueAsOf":"%s","currency":"USD"}
             """
-                    .formatted(TODAY);
+                .formatted(today());
+    }
 
-    private static final String HOME =
-            """
+    private static String home() {
+        return """
             {"name":"Home","kind":"PROPERTY","valuation":"MANUAL","value":"410000.00",
              "valueAsOf":"%s"}
             """
-                    .formatted(TODAY);
+                .formatted(today());
+    }
 
     private static final String THEIR_HOUSEHOLD = "Hopper";
 
@@ -70,7 +74,7 @@ class MetalEntryIT extends ApiTestBase {
                 new Endpoint(
                         "POST",
                         "/api/assets/{id}/metal-entries",
-                        "{\"kind\":\"BOUGHT\",\"date\":\"" + TODAY + "\",\"quantity\":\"1\"}"),
+                        "{\"kind\":\"BOUGHT\",\"date\":\"" + today() + "\",\"quantity\":\"1\"}"),
                 new Endpoint("DELETE", "/api/assets/{id}/metal-entries/{entry}", null),
                 new Endpoint("GET", "/api/assets/metals/history", null));
     }
@@ -120,7 +124,7 @@ class MetalEntryIT extends ApiTestBase {
     void a_viewer_may_write_nothing_whether_or_not_the_ids_exist(
             Endpoint endpoint, Transport transport) {
         Household household = seedHousehold();
-        UUID gold = create(household.owner(), GOLD);
+        UUID gold = create(household.owner(), gold());
         UUID entry = onlyEntry(household.owner(), gold);
         ApiClient viewer = caller(household, transport, true);
 
@@ -137,7 +141,7 @@ class MetalEntryIT extends ApiTestBase {
     @MethodSource("everyWrite")
     void a_write_without_a_csrf_token_is_refused_on_the_cookie_transport(Endpoint endpoint) {
         Household household = seedHousehold();
-        UUID gold = create(household.owner(), GOLD);
+        UUID gold = create(household.owner(), gold());
         UUID entry = onlyEntry(household.owner(), gold);
 
         ApiResponse refused =
@@ -152,7 +156,7 @@ class MetalEntryIT extends ApiTestBase {
     @Test
     void a_viewer_reads_the_entries_and_the_history() {
         Household household = seedHousehold();
-        UUID gold = create(household.owner(), GOLD);
+        UUID gold = create(household.owner(), gold());
 
         assertThat(household.viewer().get("/api/assets/" + gold + "/metal-entries").status())
                 .isEqualTo(200);
@@ -165,7 +169,7 @@ class MetalEntryIT extends ApiTestBase {
         Household household = seedHousehold();
         ApiClient phone = mobile(OWNER_EMAIL, OWNER_SECRET, "Ada's phone");
         ApiClient viewersPhone = mobile(VIEWER_EMAIL, VIEWER_SECRET, "Alan's phone");
-        UUID gold = create(phone, GOLD);
+        UUID gold = create(phone, gold());
 
         assertThat(phone.post("/api/assets/" + gold + "/metal-entries", bought("1")).status())
                 .isEqualTo(201);
@@ -188,7 +192,7 @@ class MetalEntryIT extends ApiTestBase {
     @Test
     void a_member_may_write() {
         Household household = seedHousehold();
-        UUID gold = create(household.owner(), GOLD);
+        UUID gold = create(household.owner(), gold());
 
         assertThat(
                         household
@@ -218,7 +222,7 @@ class MetalEntryIT extends ApiTestBase {
     @Test
     void an_asset_that_is_not_a_metal_holding_has_no_entries() {
         Household household = seedHousehold();
-        UUID home = create(household.owner(), HOME);
+        UUID home = create(household.owner(), home());
 
         assertThat(household.owner().get("/api/assets/" + home + "/metal-entries").status())
                 .isEqualTo(404);
@@ -238,7 +242,7 @@ class MetalEntryIT extends ApiTestBase {
             Transport transport) {
         Household household = seedHousehold();
         ApiClient owner = caller(household, transport, false);
-        UUID mine = create(owner, GOLD);
+        UUID mine = create(owner, gold());
         UUID theirs = seedTheirGold();
         UUID theirEntry =
                 jdbc.queryForObject(
@@ -281,19 +285,19 @@ class MetalEntryIT extends ApiTestBase {
     void a_new_metal_holding_starts_with_one_bought_entry_of_its_quantity_dated_today() {
         Household household = seedHousehold();
 
-        UUID gold = create(household.owner(), GOLD);
+        UUID gold = create(household.owner(), gold());
 
         JsonNode entries = entries(household.owner(), gold).path("content");
         assertThat(entries).hasSize(1);
         assertThat(entries.get(0).path("kind").asString()).isEqualTo("BOUGHT");
         assertThat(entries.get(0).path("quantity").asString()).isEqualTo("10.000000");
-        assertThat(entries.get(0).path("date").asString()).isEqualTo(TODAY.toString());
+        assertThat(entries.get(0).path("date").asString()).isEqualTo(today().toString());
     }
 
     @Test
     void a_purchase_adds_to_the_quantity_and_moves_the_version() {
         Household household = seedHousehold();
-        UUID gold = create(household.owner(), GOLD);
+        UUID gold = create(household.owner(), gold());
         long before = household.owner().get("/api/assets/" + gold).numberField("version");
 
         ApiResponse recorded =
@@ -301,7 +305,7 @@ class MetalEntryIT extends ApiTestBase {
                         .owner()
                         .post(
                                 "/api/assets/" + gold + "/metal-entries",
-                                bought("2.5", TODAY.minusDays(30)));
+                                bought("2.5", today().minusDays(30)));
 
         assertThat(recorded.status()).isEqualTo(201);
         assertThat(recorded.header("Location")).isPresent();
@@ -316,7 +320,7 @@ class MetalEntryIT extends ApiTestBase {
     @Test
     void a_sale_subtracts_and_selling_everything_leaves_a_holding_of_zero() {
         Household household = seedHousehold();
-        UUID gold = create(household.owner(), GOLD);
+        UUID gold = create(household.owner(), gold());
 
         ApiResponse partly =
                 household.owner().post("/api/assets/" + gold + "/metal-entries", sold("4"));
@@ -342,14 +346,14 @@ class MetalEntryIT extends ApiTestBase {
     @Test
     void selling_more_than_was_held_is_refused_with_a_code_and_changes_nothing() {
         Household household = seedHousehold();
-        UUID gold = create(household.owner(), GOLD);
+        UUID gold = create(household.owner(), gold());
 
         ApiResponse refused =
                 household.owner().post("/api/assets/" + gold + "/metal-entries", sold("10.000001"));
 
         assertThat(refused.status()).isEqualTo(400);
         assertThat(refused.stringField("code")).isEqualTo("metal-quantity-negative");
-        assertThat(refused.stringField("date")).isEqualTo(TODAY.toString());
+        assertThat(refused.stringField("date")).isEqualTo(today().toString());
         assertThat(refused.stringField("short")).isEqualTo("0.000001");
         assertThat(refused.body()).contains("\"quantity\"");
         assertThat(entries(household.owner(), gold).path("content")).hasSize(1);
@@ -360,14 +364,14 @@ class MetalEntryIT extends ApiTestBase {
     @Test
     void a_backdated_sale_is_refused_when_it_would_go_negative_on_any_date_in_between() {
         Household household = seedHousehold();
-        UUID gold = create(household.owner(), GOLD);
-        redateOpening(gold, TODAY.minusDays(20));
+        UUID gold = create(household.owner(), gold());
+        redateOpening(gold, today().minusDays(20));
         assertThat(
                         household
                                 .owner()
                                 .post(
                                         "/api/assets/" + gold + "/metal-entries",
-                                        sold("8", TODAY.minusDays(10)))
+                                        sold("8", today().minusDays(10)))
                                 .status())
                 .isEqualTo(201);
 
@@ -377,11 +381,11 @@ class MetalEntryIT extends ApiTestBase {
                         .owner()
                         .post(
                                 "/api/assets/" + gold + "/metal-entries",
-                                sold("3", TODAY.minusDays(10)));
+                                sold("3", today().minusDays(10)));
 
         assertThat(refused.status()).isEqualTo(400);
         assertThat(refused.stringField("code")).isEqualTo("metal-quantity-negative");
-        assertThat(refused.stringField("date")).isEqualTo(TODAY.minusDays(10).toString());
+        assertThat(refused.stringField("date")).isEqualTo(today().minusDays(10).toString());
         assertThat(refused.stringField("short")).isEqualTo("1");
         // Before the holding was first bought there was nothing to sell.
         ApiResponse tooEarly =
@@ -389,7 +393,7 @@ class MetalEntryIT extends ApiTestBase {
                         .owner()
                         .post(
                                 "/api/assets/" + gold + "/metal-entries",
-                                sold("1", TODAY.minusDays(25)));
+                                sold("1", today().minusDays(25)));
         assertThat(tooEarly.status()).isEqualTo(400);
         assertThat(tooEarly.stringField("code")).isEqualTo("metal-quantity-negative");
     }
@@ -397,9 +401,9 @@ class MetalEntryIT extends ApiTestBase {
     @Test
     void a_purchase_and_a_sale_on_the_same_day_net_out_in_either_order() {
         Household household = seedHousehold();
-        UUID gold = create(household.owner(), GOLD);
-        redateOpening(gold, TODAY.minusDays(20));
-        String day = TODAY.minusDays(30).toString();
+        UUID gold = create(household.owner(), gold());
+        redateOpening(gold, today().minusDays(20));
+        String day = today().minusDays(30).toString();
 
         // Nothing was held on the 30th-ago, so the sale first would go below zero on its own...
         assertThat(
@@ -407,7 +411,7 @@ class MetalEntryIT extends ApiTestBase {
                                 .owner()
                                 .post(
                                         "/api/assets/" + gold + "/metal-entries",
-                                        sold("2", TODAY.minusDays(30)))
+                                        sold("2", today().minusDays(30)))
                                 .status())
                 .isEqualTo(400);
         // ...but together with a purchase that day the day nets to zero or more, and is allowed.
@@ -416,7 +420,7 @@ class MetalEntryIT extends ApiTestBase {
                                 .owner()
                                 .post(
                                         "/api/assets/" + gold + "/metal-entries",
-                                        bought("2", TODAY.minusDays(30)))
+                                        bought("2", today().minusDays(30)))
                                 .status())
                 .isEqualTo(201);
         assertThat(
@@ -424,7 +428,7 @@ class MetalEntryIT extends ApiTestBase {
                                 .owner()
                                 .post(
                                         "/api/assets/" + gold + "/metal-entries",
-                                        sold("2", TODAY.minusDays(30)))
+                                        sold("2", today().minusDays(30)))
                                 .status())
                 .as("the day %s nets to zero", day)
                 .isEqualTo(201);
@@ -433,19 +437,19 @@ class MetalEntryIT extends ApiTestBase {
     @Test
     void deleting_a_purchase_a_later_sale_depends_on_is_refused() {
         Household household = seedHousehold();
-        UUID gold = create(household.owner(), GOLD);
-        redateOpening(gold, TODAY.minusDays(20));
+        UUID gold = create(household.owner(), gold());
+        redateOpening(gold, today().minusDays(20));
         UUID extra =
                 UUID.fromString(
                         household
                                 .owner()
                                 .post(
                                         "/api/assets/" + gold + "/metal-entries",
-                                        bought("5", TODAY.minusDays(15)))
+                                        bought("5", today().minusDays(15)))
                                 .stringField("id"));
         household
                 .owner()
-                .post("/api/assets/" + gold + "/metal-entries", sold("12", TODAY.minusDays(5)));
+                .post("/api/assets/" + gold + "/metal-entries", sold("12", today().minusDays(5)));
 
         ApiResponse refused =
                 household.owner().delete("/api/assets/" + gold + "/metal-entries/" + extra);
@@ -460,7 +464,7 @@ class MetalEntryIT extends ApiTestBase {
     @Test
     void deleting_an_entry_puts_the_quantity_back_in_step() {
         Household household = seedHousehold();
-        UUID gold = create(household.owner(), GOLD);
+        UUID gold = create(household.owner(), gold());
         UUID extra =
                 UUID.fromString(
                         household
@@ -486,28 +490,29 @@ class MetalEntryIT extends ApiTestBase {
     @Test
     void the_entries_are_listed_newest_first_and_paginated() {
         Household household = seedHousehold();
-        UUID gold = create(household.owner(), GOLD);
+        UUID gold = create(household.owner(), gold());
         household
                 .owner()
-                .post("/api/assets/" + gold + "/metal-entries", bought("1", TODAY.minusDays(9)));
+                .post("/api/assets/" + gold + "/metal-entries", bought("1", today().minusDays(9)));
         household
                 .owner()
-                .post("/api/assets/" + gold + "/metal-entries", bought("2", TODAY.minusDays(3)));
+                .post("/api/assets/" + gold + "/metal-entries", bought("2", today().minusDays(3)));
 
         JsonNode page =
                 json(household.owner().get("/api/assets/" + gold + "/metal-entries?size=2"));
 
         assertThat(page.path("totalElements").asInt()).isEqualTo(3);
         assertThat(page.path("content")).hasSize(2);
-        assertThat(page.path("content").get(0).path("date").asString()).isEqualTo(TODAY.toString());
+        assertThat(page.path("content").get(0).path("date").asString())
+                .isEqualTo(today().toString());
         assertThat(page.path("content").get(1).path("date").asString())
-                .isEqualTo(TODAY.minusDays(3).toString());
+                .isEqualTo(today().minusDays(3).toString());
     }
 
     @Test
     void deleting_the_asset_deletes_its_entries() {
         Household household = seedHousehold();
-        UUID gold = create(household.owner(), GOLD);
+        UUID gold = create(household.owner(), gold());
 
         assertThat(household.owner().delete("/api/assets/" + gold).status()).isEqualTo(204);
 
@@ -517,7 +522,7 @@ class MetalEntryIT extends ApiTestBase {
     @Test
     void a_holding_is_limited_to_a_thousand_entries() {
         Household household = seedHousehold();
-        UUID gold = create(household.owner(), GOLD);
+        UUID gold = create(household.owner(), gold());
         jdbc.update(
                 """
                 INSERT INTO metal_entries (id, household_id, asset_id, kind, entry_date, quantity)
@@ -558,7 +563,7 @@ class MetalEntryIT extends ApiTestBase {
     @MethodSource("badBodies")
     void a_malformed_entry_is_a_400_and_records_nothing(String body) {
         Household household = seedHousehold();
-        UUID gold = create(household.owner(), GOLD);
+        UUID gold = create(household.owner(), gold());
 
         ApiResponse refused =
                 household.owner().post("/api/assets/" + gold + "/metal-entries", body);
@@ -570,7 +575,7 @@ class MetalEntryIT extends ApiTestBase {
     @Test
     void a_zero_quantity_is_refused_naming_the_field() {
         Household household = seedHousehold();
-        UUID gold = create(household.owner(), GOLD);
+        UUID gold = create(household.owner(), gold());
 
         ApiResponse refused =
                 household.owner().post("/api/assets/" + gold + "/metal-entries", bought("0"));
@@ -583,14 +588,14 @@ class MetalEntryIT extends ApiTestBase {
     @Test
     void a_date_in_the_future_or_before_1900_is_refused() {
         Household household = seedHousehold();
-        UUID gold = create(household.owner(), GOLD);
+        UUID gold = create(household.owner(), gold());
 
         assertThat(
                         household
                                 .owner()
                                 .post(
                                         "/api/assets/" + gold + "/metal-entries",
-                                        bought("1", TODAY.plusDays(5)))
+                                        bought("1", today().plusDays(5)))
                                 .status())
                 .isEqualTo(400);
         assertThat(
@@ -608,8 +613,8 @@ class MetalEntryIT extends ApiTestBase {
     @Test
     void raising_the_quantity_on_the_older_edit_path_records_a_purchase_of_the_difference_today() {
         Household household = seedHousehold();
-        UUID gold = create(household.owner(), GOLD);
-        redateOpening(gold, TODAY.minusDays(40));
+        UUID gold = create(household.owner(), gold());
+        redateOpening(gold, today().minusDays(40));
 
         ApiResponse edited = patchQuantity(household.owner(), gold, "12.5");
 
@@ -619,14 +624,14 @@ class MetalEntryIT extends ApiTestBase {
         assertThat(entries).hasSize(2);
         assertThat(entries.get(0).path("kind").asString()).isEqualTo("BOUGHT");
         assertThat(entries.get(0).path("quantity").asString()).isEqualTo("2.500000");
-        assertThat(entries.get(0).path("date").asString()).isEqualTo(TODAY.toString());
+        assertThat(entries.get(0).path("date").asString()).isEqualTo(today().toString());
     }
 
     @Test
     void lowering_it_records_a_sale_of_the_difference_today() {
         Household household = seedHousehold();
-        UUID gold = create(household.owner(), GOLD);
-        redateOpening(gold, TODAY.minusDays(40));
+        UUID gold = create(household.owner(), gold());
+        redateOpening(gold, today().minusDays(40));
 
         patchQuantity(household.owner(), gold, "4");
 
@@ -640,7 +645,7 @@ class MetalEntryIT extends ApiTestBase {
     @Test
     void an_edit_that_leaves_the_quantity_alone_records_nothing() {
         Household household = seedHousehold();
-        UUID gold = create(household.owner(), GOLD);
+        UUID gold = create(household.owner(), gold());
         long version = household.owner().get("/api/assets/" + gold).numberField("version");
 
         household
@@ -657,12 +662,12 @@ class MetalEntryIT extends ApiTestBase {
     @Test
     void an_edit_that_would_take_the_holding_below_zero_on_a_later_date_is_refused_whole() {
         Household household = seedHousehold();
-        UUID gold = create(household.owner(), GOLD);
-        redateOpening(gold, TODAY.minusDays(40));
+        UUID gold = create(household.owner(), gold());
+        redateOpening(gold, today().minusDays(40));
         // 5 more bought tomorrow (a household east of the server): 15 held in all.
         household
                 .owner()
-                .post("/api/assets/" + gold + "/metal-entries", bought("5", TODAY.plusDays(1)));
+                .post("/api/assets/" + gold + "/metal-entries", bought("5", today().plusDays(1)));
 
         // Selling 14 today leaves 10 - 14 < 0 today, even though the total stays above zero.
         ApiResponse refused = patchQuantity(household.owner(), gold, "1");
@@ -677,7 +682,7 @@ class MetalEntryIT extends ApiTestBase {
     @Test
     void typing_zero_on_the_older_edit_path_is_still_refused() {
         Household household = seedHousehold();
-        UUID gold = create(household.owner(), GOLD);
+        UUID gold = create(household.owner(), gold());
 
         assertThat(patchQuantity(household.owner(), gold, "0").status()).isEqualTo(400);
     }
@@ -692,7 +697,7 @@ class MetalEntryIT extends ApiTestBase {
     }
 
     private static String bought(String quantity) {
-        return bought(quantity, TODAY);
+        return bought(quantity, today());
     }
 
     private static String bought(String quantity, LocalDate date) {
@@ -701,7 +706,7 @@ class MetalEntryIT extends ApiTestBase {
     }
 
     private static String sold(String quantity) {
-        return sold(quantity, TODAY);
+        return sold(quantity, today());
     }
 
     private static String sold(String quantity, LocalDate date) {

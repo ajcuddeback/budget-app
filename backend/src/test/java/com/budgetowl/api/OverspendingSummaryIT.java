@@ -29,8 +29,14 @@ import tools.jackson.databind.json.JsonMapper;
 class OverspendingSummaryIT extends ApiTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
-    private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
-    private static final YearMonth MONTH = YearMonth.from(TODAY);
+
+    private static LocalDate today() {
+        return LocalDate.now(ZoneOffset.UTC);
+    }
+
+    private static YearMonth month() {
+        return YearMonth.from(today());
+    }
 
     @Autowired private PlatformTransactionManager transactionManager;
 
@@ -110,7 +116,7 @@ class OverspendingSummaryIT extends ApiTestBase {
                 household
                         .owner()
                         .put(
-                                "/api/bills/" + rent + "/occurrences/" + MONTH.atDay(15),
+                                "/api/bills/" + rent + "/occurrences/" + month().atDay(15),
                                 "{\"status\":\"PAID\",\"actualAmount\":\"1400.00\","
                                         + "\"paidFromAccountId\":\"%s\"}".formatted(checking));
         ApiResponse after = summary(household.owner());
@@ -134,8 +140,8 @@ class OverspendingSummaryIT extends ApiTestBase {
         UUID checking = createAccount(household.owner(), "Checking", "1111");
 
         createTransaction(
-                household.owner(), checking, TODAY.toString(), "-75.00", category("Eating Out"));
-        createTransaction(household.owner(), checking, TODAY.toString(), "-20.00", null);
+                household.owner(), checking, today().toString(), "-75.00", category("Eating Out"));
+        createTransaction(household.owner(), checking, today().toString(), "-20.00", null);
         ApiResponse after = summary(household.owner());
 
         assertThat(after.stringField("notInPlan")).isEqualTo("95.0000");
@@ -147,7 +153,7 @@ class OverspendingSummaryIT extends ApiTestBase {
         assertThat(unplanned.get("goalWithdrawals").asString()).isEqualTo("0.0000");
         assertThat(unplanned.at("/items/0/amount").asString()).isEqualTo("75.0000");
         assertThat(unplanned.at("/items/0/accountName").asString()).isEqualTo("Checking");
-        assertThat(unplanned.at("/items/0/date").asString()).isEqualTo(TODAY.toString());
+        assertThat(unplanned.at("/items/0/date").asString()).isEqualTo(today().toString());
         assertThat(unplanned.at("/items/1/amount").asString()).isEqualTo("20.0000");
         assertTies(after);
     }
@@ -165,7 +171,7 @@ class OverspendingSummaryIT extends ApiTestBase {
                         .post(
                                 "/api/transfers",
                                 "{\"fromAccountId\":\"%s\",\"toAccountId\":\"%s\",\"date\":\"%s\",\"amount\":\"250.00\"}"
-                                        .formatted(checking, savings, TODAY));
+                                        .formatted(checking, savings, today()));
         ApiResponse after = summary(household.owner());
 
         assertThat(moved.status()).as(moved.body()).isEqualTo(201);
@@ -181,7 +187,7 @@ class OverspendingSummaryIT extends ApiTestBase {
         UUID checking = createAccount(household.owner(), "Checking", "1111");
         UUID card = account(household.owner(), "Travel Card", "CREDIT_CARD", "0.00");
         createTransaction(
-                household.owner(), card, TODAY.toString(), "-60.00", category("Shopping"));
+                household.owner(), card, today().toString(), "-60.00", category("Shopping"));
 
         ApiResponse payment =
                 household
@@ -189,7 +195,7 @@ class OverspendingSummaryIT extends ApiTestBase {
                         .post(
                                 "/api/accounts/" + card + "/card-payments",
                                 "{\"fromAccountId\":\"%s\",\"amount\":\"60.00\",\"date\":\"%s\",\"itemIds\":[]}"
-                                        .formatted(checking, TODAY));
+                                        .formatted(checking, today()));
         ApiResponse after = summary(household.owner());
 
         assertThat(payment.status()).as(payment.body()).isEqualTo(201);
@@ -213,7 +219,7 @@ class OverspendingSummaryIT extends ApiTestBase {
                 .post(
                         "/api/accounts/" + card + "/card-payments",
                         "{\"fromAccountId\":\"%s\",\"amount\":\"60.00\",\"date\":\"%s\",\"itemIds\":[]}"
-                                .formatted(checking, TODAY));
+                                .formatted(checking, today()));
         ApiResponse after = summary(household.owner());
 
         assertThat(entry.status()).as(entry.body()).isEqualTo(201);
@@ -230,10 +236,10 @@ class OverspendingSummaryIT extends ApiTestBase {
         UUID checking = createAccount(household.owner(), "Checking", "1111");
         UUID shopping = category("Shopping");
 
-        createTransaction(household.owner(), checking, TODAY.toString(), "-100.00", shopping);
-        createTransaction(household.owner(), checking, TODAY.toString(), "30.00", shopping);
+        createTransaction(household.owner(), checking, today().toString(), "-100.00", shopping);
+        createTransaction(household.owner(), checking, today().toString(), "30.00", shopping);
         ApiResponse refunded = summary(household.owner());
-        createTransaction(household.owner(), checking, TODAY.toString(), "500.00", shopping);
+        createTransaction(household.owner(), checking, today().toString(), "500.00", shopping);
         ApiResponse more = summary(household.owner());
 
         assertThat(refunded.stringField("notInPlan")).isEqualTo("100.0000");
@@ -254,7 +260,7 @@ class OverspendingSummaryIT extends ApiTestBase {
         UUID goal = goal(household.owner());
         contribute(household.owner(), goal, "-100.00");
         createTransaction(
-                household.owner(), checking, TODAY.toString(), "-150.00", category("Shopping"));
+                household.owner(), checking, today().toString(), "-150.00", category("Shopping"));
 
         ApiResponse after = summary(household.owner());
 
@@ -302,7 +308,7 @@ class OverspendingSummaryIT extends ApiTestBase {
                 household
                         .owner()
                         .put(
-                                "/api/income/" + wages + "/paychecks/" + MONTH.atDay(1),
+                                "/api/income/" + wages + "/paychecks/" + month().atDay(1),
                                 "{\"recordDeposit\":true}");
         assertThat(received.status()).as(received.body()).isEqualTo(200);
         // Filed as a refund in an expense category, the deposit would net against real spending.
@@ -311,7 +317,7 @@ class OverspendingSummaryIT extends ApiTestBase {
                 "UPDATE transactions SET category_id = ? WHERE amount = 3000 AND account_id = ?",
                 shopping,
                 checking);
-        createTransaction(household.owner(), checking, TODAY.toString(), "-100.00", shopping);
+        createTransaction(household.owner(), checking, today().toString(), "-100.00", shopping);
 
         ApiResponse after = summary(household.owner());
 
@@ -353,14 +359,14 @@ class OverspendingSummaryIT extends ApiTestBase {
                         .post(
                                 "/api/assets/" + asset + "/sale",
                                 "{\"date\":\"%s\",\"amount\":\"980.00\",\"intoAccountId\":\"%s\"}"
-                                        .formatted(TODAY, checking));
+                                        .formatted(today(), checking));
         assertThat(sold.status()).as(sold.body()).isEqualTo(200);
         // Filed under an expense category, an uncounted sale would net against the spending below.
         jdbc.update(
                 "UPDATE transactions SET category_id = ? WHERE amount = 980 AND account_id = ?",
                 shopping,
                 checking);
-        createTransaction(household.owner(), checking, TODAY.toString(), "-100.00", shopping);
+        createTransaction(household.owner(), checking, today().toString(), "-100.00", shopping);
 
         ApiResponse after = summary(household.owner());
 
@@ -388,7 +394,7 @@ class OverspendingSummaryIT extends ApiTestBase {
         Household household = seedHousehold();
         salary(household.owner(), "3000.00");
         UUID checking = createAccount(household.owner(), "Checking", "1111");
-        createTransaction(household.owner(), checking, TODAY.toString(), "-20.00", null);
+        createTransaction(household.owner(), checking, today().toString(), "-20.00", null);
 
         assertThat(summary(household.viewer()).stringField("notInPlan")).isEqualTo("20.0000");
         assertThat(summary(household.viewer()).body()).isEqualTo(summary(household.owner()).body());
@@ -422,13 +428,13 @@ class OverspendingSummaryIT extends ApiTestBase {
                 household
                         .owner()
                         .put(
-                                "/api/bills/" + insurance + "/occurrences/" + MONTH.atDay(15),
+                                "/api/bills/" + insurance + "/occurrences/" + month().atDay(15),
                                 "{\"status\":\"PAID\",\"actualAmount\":\"100.00\","
                                         + "\"paidFromAccountId\":\"%s\"}".formatted(checking));
         assertThat(paid.status()).as(paid.body()).isEqualTo(200);
 
         createTransaction(
-                household.owner(), checking, TODAY.toString(), "-150.00", category("Other"));
+                household.owner(), checking, today().toString(), "-150.00", category("Other"));
         ApiResponse after = summary(household.owner());
 
         assertThat(after.stringField("notInPlan")).isEqualTo("150.0000");
@@ -447,7 +453,7 @@ class OverspendingSummaryIT extends ApiTestBase {
         billIn(household.owner(), "Insurance", "100.00", "Other");
 
         createTransaction(
-                household.owner(), checking, TODAY.toString(), "-100.00", category("Other"));
+                household.owner(), checking, today().toString(), "-100.00", category("Other"));
         ApiResponse after = summary(household.owner());
 
         // The bill's 100 and the unmarked payment's 100: the trade-off of ADR-0064.
@@ -465,7 +471,7 @@ class OverspendingSummaryIT extends ApiTestBase {
         envelope(household.owner(), "Groceries", "400.00", "Groceries");
 
         createTransaction(
-                household.owner(), checking, TODAY.toString(), "-30.00", category("Groceries"));
+                household.owner(), checking, today().toString(), "-30.00", category("Groceries"));
         ApiResponse after = summary(household.owner());
 
         assertThat(after.stringField("overPlan")).isEqualTo("0.0000");
@@ -497,10 +503,10 @@ class OverspendingSummaryIT extends ApiTestBase {
         UUID checking = createAccount(household.owner(), "Checking", "1111");
 
         createTransaction(
-                household.owner(), checking, TODAY.toString(), "-80.00", category("Groceries"));
+                household.owner(), checking, today().toString(), "-80.00", category("Groceries"));
         createTransaction(
-                household.owner(), checking, TODAY.toString(), "20.00", category("Groceries"));
-        createTransaction(household.owner(), checking, TODAY.toString(), "2620.00", null);
+                household.owner(), checking, today().toString(), "20.00", category("Groceries"));
+        createTransaction(household.owner(), checking, today().toString(), "2620.00", null);
         ApiResponse after = summary(household.owner());
 
         assertThat(after.stringField("notInPlan")).isEqualTo("80.0000");
@@ -512,7 +518,7 @@ class OverspendingSummaryIT extends ApiTestBase {
     // ------------------------------------------------------------------------------- internals
 
     private ApiResponse summary(ApiClient client) {
-        ApiResponse response = client.get("/api/periods/" + MONTH + "/summary");
+        ApiResponse response = client.get("/api/periods/" + month() + "/summary");
         assertThat(response.status()).as(response.body()).isEqualTo(200);
         return response;
     }
@@ -601,7 +607,7 @@ class OverspendingSummaryIT extends ApiTestBase {
                         """
                                 .formatted(
                                         name,
-                                        MONTH,
+                                        month(),
                                         amount,
                                         categoryName == null
                                                 ? "null"
@@ -619,7 +625,7 @@ class OverspendingSummaryIT extends ApiTestBase {
                         "{\"amount\":\"%s\",\"date\":\"%s\"%s}"
                                 .formatted(
                                         amount,
-                                        TODAY,
+                                        today(),
                                         paidWith == null
                                                 ? ""
                                                 : ",\"paidFromAccountId\":\"" + paidWith + "\""));
@@ -647,7 +653,7 @@ class OverspendingSummaryIT extends ApiTestBase {
         return client.post(
                 "/api/accounts/" + card + "/card-charges",
                 "{\"kind\":\"INTEREST\",\"amount\":\"%s\",\"date\":\"%s\"}"
-                        .formatted(amount, TODAY));
+                        .formatted(amount, today()));
     }
 
     private UUID goal(ApiClient client) {
@@ -662,7 +668,7 @@ class OverspendingSummaryIT extends ApiTestBase {
         ApiResponse response =
                 client.post(
                         "/api/goals/" + goal + "/contributions",
-                        "{\"amount\":\"%s\",\"date\":\"%s\"}".formatted(amount, TODAY));
+                        "{\"amount\":\"%s\",\"date\":\"%s\"}".formatted(amount, today()));
         assertThat(response.status()).as(response.body()).isEqualTo(201);
     }
 
@@ -677,7 +683,7 @@ class OverspendingSummaryIT extends ApiTestBase {
                 "quantity":"10","unit":"TROY_OUNCE","purity":"0.9999","value":"1000",
                 "valueAsOf":"%s","currency":"GBP"%s}
                """
-                .formatted(TODAY, extra.isEmpty() ? "" : "," + extra);
+                .formatted(today(), extra.isEmpty() ? "" : "," + extra);
     }
 
     /** A second household with spending in it, which this household must never see. */
@@ -716,7 +722,7 @@ class OverspendingSummaryIT extends ApiTestBase {
                                     UUID.randomUUID(),
                                     household,
                                     account,
-                                    TODAY);
+                                    today());
                         });
     }
 }

@@ -27,12 +27,18 @@ import org.junit.jupiter.api.Test;
 class DebtPeriodSummaryIT extends ApiTestBase {
 
     /** A month ahead, before the payoff plan clears any of these debts (ADR-0081). */
-    private static final YearMonth MONTH_AHEAD = YearMonth.now(ZoneOffset.UTC).plusMonths(2);
+    private static YearMonth monthAhead() {
+        return YearMonth.now(ZoneOffset.UTC).plusMonths(2);
+    }
 
-    private static final String MARCH = MONTH_AHEAD.toString();
+    private static String march() {
+        return monthAhead().toString();
+    }
 
     /** The month the yearly bill falls in: three months after {@link #MARCH}. */
-    private static final YearMonth DUE = MONTH_AHEAD.plusMonths(3);
+    private static YearMonth due() {
+        return monthAhead().plusMonths(3);
+    }
 
     @Test
     void a_minimum_that_is_also_a_bill_is_counted_once() {
@@ -42,7 +48,7 @@ class DebtPeriodSummaryIT extends ApiTestBase {
         createDebt(household.owner(), "Car loan", "10650.00", "6.400", "342.00", carPayment);
         createDebt(household.owner(), "Nelnet", "9650.00", "4.500", "118.00", null);
 
-        ApiResponse summary = household.owner().get("/api/periods/" + MARCH + "/summary");
+        ApiResponse summary = household.owner().get("/api/periods/" + march() + "/summary");
 
         assertThat(summary.status()).isEqualTo(200);
         assertThat(summary.numberField("debtCount")).isEqualTo(3L);
@@ -61,7 +67,7 @@ class DebtPeriodSummaryIT extends ApiTestBase {
         createDebt(household.owner(), "Car loan", "10650.00", "6.400", "342.00", carPayment);
         createDebt(household.owner(), "Nelnet", "9650.00", "4.500", "118.00", null);
 
-        ApiResponse summary = household.owner().get("/api/periods/" + MARCH + "/summary");
+        ApiResponse summary = household.owner().get("/api/periods/" + march() + "/summary");
 
         // 2400 income − 342 bills − 0 envelopes − 303 minimums not in bills = 1755.
         assertThat(summary.stringField("income")).isEqualTo("2400.0000");
@@ -85,7 +91,7 @@ class DebtPeriodSummaryIT extends ApiTestBase {
 
         assertThat(household.owner().delete("/api/bills/" + carPayment).status()).isEqualTo(204);
 
-        ApiResponse summary = household.owner().get("/api/periods/" + MARCH + "/summary");
+        ApiResponse summary = household.owner().get("/api/periods/" + march() + "/summary");
         // fk_debts_bill is ON DELETE SET NULL (bill_id), in the column-list form: the link is
         // nulled and the debt is untouched. So the minimum starts counting here instead — and the
         // committed total RISES when a bill is deleted, which is correct and surprising.
@@ -122,7 +128,7 @@ class DebtPeriodSummaryIT extends ApiTestBase {
                                         + "}");
         assertThat(retired.status()).isEqualTo(200);
 
-        ApiResponse summary = household.owner().get("/api/periods/" + MARCH + "/summary");
+        ApiResponse summary = household.owner().get("/api/periods/" + march() + "/summary");
 
         // Retiring is NOT deleting: the link survives, so `bill_id` is still set and the obvious
         // implementation of the counted-once rule — "has a bill_id, so a bill carries it" — would
@@ -186,7 +192,7 @@ class DebtPeriodSummaryIT extends ApiTestBase {
                         """
                                 .formatted(java.time.LocalDate.now(java.time.ZoneOffset.UTC)));
 
-        ApiResponse summary = household.owner().get("/api/periods/" + MARCH + "/summary");
+        ApiResponse summary = household.owner().get("/api/periods/" + march() + "/summary");
         // A retired debt is not a commitment and a settled one is not either. Counting either
         // would understate what is left by a figure nobody is paying.
         assertThat(summary.numberField("debtCount")).isZero();
@@ -212,7 +218,7 @@ class DebtPeriodSummaryIT extends ApiTestBase {
                                         java.time.LocalDate.now(java.time.ZoneOffset.UTC)
                                                 .minusMonths(3)));
 
-        ApiResponse summary = household.owner().get("/api/periods/" + MARCH + "/summary");
+        ApiResponse summary = household.owner().get("/api/periods/" + march() + "/summary");
         ApiResponse plan = household.owner().get("/api/debt-plan");
 
         assertThat(plan.stringField("minimums")).isEqualTo("185.0000");
@@ -241,7 +247,7 @@ class DebtPeriodSummaryIT extends ApiTestBase {
                         """
                                 .formatted(java.time.LocalDate.now(java.time.ZoneOffset.UTC)));
 
-        ApiResponse summary = household.owner().get("/api/periods/" + MARCH + "/summary");
+        ApiResponse summary = household.owner().get("/api/periods/" + march() + "/summary");
 
         // The Store card's 40 is no longer a minimum here, and the plan still spends it.
         assertThat(summary.stringField("debtMinimums")).isEqualTo("185.0000");
@@ -268,7 +274,7 @@ class DebtPeriodSummaryIT extends ApiTestBase {
                         """
                                 .formatted(java.time.LocalDate.now(java.time.ZoneOffset.UTC)));
 
-        ApiResponse summary = household.owner().get("/api/periods/" + MARCH + "/summary");
+        ApiResponse summary = household.owner().get("/api/periods/" + march() + "/summary");
         ApiResponse plan = household.owner().get("/api/debt-plan");
 
         assertThat(plan.stringField("freedAmount")).isEqualTo("0.0000");
@@ -283,7 +289,7 @@ class DebtPeriodSummaryIT extends ApiTestBase {
         createDebt(household.owner(), "Visa", "6180.00", "22.900", "185.00", null);
         createDebt(household.owner(), "Car loan", "10650.00", "6.400", "342.00", carPayment);
 
-        ApiResponse summary = household.owner().get("/api/periods/" + MARCH + "/summary");
+        ApiResponse summary = household.owner().get("/api/periods/" + march() + "/summary");
         ApiResponse debts = household.owner().get("/api/debts");
 
         // The summary is composed from DebtService rather than querying the tables again, so the
@@ -305,12 +311,12 @@ class DebtPeriodSummaryIT extends ApiTestBase {
         // A YEARLY bill due in June. In March its occurrence list is empty, so it adds nothing to
         // the bills term — and the debt's link to it survives, which is the trap.
         UUID yearly =
-                createYearlyBill(household.owner(), "Car payment", "342.00", DUE.getMonthValue());
+                createYearlyBill(household.owner(), "Car payment", "342.00", due().getMonthValue());
         createDebt(household.owner(), "Visa", "6180.00", "22.900", "185.00", null);
         createDebt(household.owner(), "Car loan", "10650.00", "6.400", "342.00", yearly);
         createDebt(household.owner(), "Nelnet", "9650.00", "4.500", "118.00", null);
 
-        ApiResponse march = household.owner().get("/api/periods/" + MARCH + "/summary");
+        ApiResponse march = household.owner().get("/api/periods/" + march() + "/summary");
 
         // Eleven months in twelve, the bills term does not carry it. Treating the debt as covered
         // because it names a bill would drop 342 from both terms and read `left` as 2097.
@@ -323,7 +329,7 @@ class DebtPeriodSummaryIT extends ApiTestBase {
         // the headline does not move. That is the counted-once rule doing its job in both
         // directions, which is what makes it a rule rather than a subtraction that happens to
         // work this month.
-        ApiResponse june = household.owner().get("/api/periods/" + DUE + "/summary");
+        ApiResponse june = household.owner().get("/api/periods/" + due() + "/summary");
         assertThat(june.stringField("bills")).isEqualTo("342.0000");
         assertThat(june.stringField("debtMinimumsNotInBills")).isEqualTo("303.0000");
         assertThat(june.stringField("left")).isEqualTo("1755.0000");
@@ -342,11 +348,11 @@ class DebtPeriodSummaryIT extends ApiTestBase {
                 household
                         .owner()
                         .put(
-                                "/api/bills/" + carPayment + "/occurrences/" + MARCH + "-15",
+                                "/api/bills/" + carPayment + "/occurrences/" + march() + "-15",
                                 "{\"status\":\"SKIPPED\"}");
         assertThat(skipped.status()).isEqualTo(200);
 
-        ApiResponse summary = household.owner().get("/api/periods/" + MARCH + "/summary");
+        ApiResponse summary = household.owner().get("/api/periods/" + march() + "/summary");
 
         // A skipped occurrence is excluded from the bills total by name, so the debt's minimum has
         // to count or it is counted nowhere. The household said it is not paying that bill this
@@ -362,7 +368,11 @@ class DebtPeriodSummaryIT extends ApiTestBase {
         Household household = seedHousehold();
         createDebt(household.owner(), "Visa", "6180.00", "22.900", "185.00", null);
 
-        assertThat(household.viewer().get("/api/periods/" + MARCH + "/summary").stringField("owed"))
+        assertThat(
+                        household
+                                .viewer()
+                                .get("/api/periods/" + march() + "/summary")
+                                .stringField("owed"))
                 .isEqualTo("6180.0000");
     }
 
@@ -417,7 +427,7 @@ class DebtPeriodSummaryIT extends ApiTestBase {
     private long billVersion(Household household, UUID billId) {
         return household
                 .owner()
-                .get("/api/bills/" + billId + "?period=" + MARCH)
+                .get("/api/bills/" + billId + "?period=" + march())
                 .numberField("version");
     }
 }

@@ -53,7 +53,9 @@ class AssetValueEntriesUpgradeIT {
     private static final UUID SOVEREIGNS = UUID.fromString("00000000-0000-0000-0000-0000000000c5");
     private static final UUID BIKE = UUID.fromString("00000000-0000-0000-0000-0000000000c6");
 
-    private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
+    private static LocalDate today() {
+        return LocalDate.now(ZoneOffset.UTC);
+    }
 
     /**
      * Rows in {@code asset_values} before the upgrade, not counting the bike (a test adds to it):
@@ -68,19 +70,19 @@ class AssetValueEntriesUpgradeIT {
             owner.setAutoCommit(false);
             UpgradeDatabase.household(owner, OWNER, "ada@example.com", DEMO, "Demo");
             asset(owner, HOME, "Home", "PROPERTY", "MANUAL", null);
-            value(owner, HOME, "380000.00", TODAY.minusDays(400));
-            value(owner, HOME, "395000.00", TODAY.minusDays(200));
-            value(owner, HOME, "410000.00", TODAY.minusDays(30));
+            value(owner, HOME, "380000.00", today().minusDays(400));
+            value(owner, HOME, "395000.00", today().minusDays(200));
+            value(owner, HOME, "410000.00", today().minusDays(30));
             asset(owner, CAR, "Subaru", "VEHICLE", "MANUAL", null);
-            value(owner, CAR, "17200.00", TODAY.minusDays(120));
-            value(owner, CAR, "16500.00", TODAY.minusDays(15));
+            value(owner, CAR, "17200.00", today().minusDays(120));
+            value(owner, CAR, "16500.00", today().minusDays(15));
             asset(owner, GUITAR, "Vintage guitar", "OTHER", "MANUAL", null);
-            value(owner, GUITAR, "4200.0000", TODAY.minusDays(60));
+            value(owner, GUITAR, "4200.0000", today().minusDays(60));
             asset(owner, BARS, "Silver bars", "PRECIOUS_METAL", "MANUAL", "SILVER");
-            value(owner, BARS, "570.00", TODAY.minusDays(10));
+            value(owner, BARS, "570.00", today().minusDays(10));
             asset(owner, SOVEREIGNS, "Gold sovereigns", "PRECIOUS_METAL", "LIVE_PRICE", "GOLD");
             asset(owner, BIKE, "Bike", "OTHER", "MANUAL", null);
-            value(owner, BIKE, "900.00", TODAY.minusDays(20));
+            value(owner, BIKE, "900.00", today().minusDays(20));
             owner.commit();
         } catch (SQLException e) {
             throw new IllegalStateException("could not seed the V56 database", e);
@@ -91,7 +93,7 @@ class AssetValueEntriesUpgradeIT {
             Connection owner, UUID id, String name, String kind, String valuation, String metal)
             throws SQLException {
         OffsetDateTime created =
-                OffsetDateTime.of(TODAY.minusDays(500), java.time.LocalTime.NOON, ZoneOffset.UTC);
+                OffsetDateTime.of(today().minusDays(500), java.time.LocalTime.NOON, ZoneOffset.UTC);
         boolean isMetal = metal != null;
         UpgradeDatabase.update(
                 owner,
@@ -178,9 +180,9 @@ class AssetValueEntriesUpgradeIT {
         AssetView bars = assets.get(OWNER, BARS);
 
         assertThat(home.value().amount()).isEqualByComparingTo("410000");
-        assertThat(home.valueAsOf()).isEqualTo(TODAY.minusDays(30));
+        assertThat(home.valueAsOf()).isEqualTo(today().minusDays(30));
         assertThat(car.value().amount()).isEqualByComparingTo("16500");
-        assertThat(car.valueAsOf()).isEqualTo(TODAY.minusDays(15));
+        assertThat(car.valueAsOf()).isEqualTo(today().minusDays(15));
         assertThat(guitar.value().amount()).isEqualByComparingTo("4200");
         assertThat(bars.value().amount()).isEqualByComparingTo("570");
         assertThat(home.version()).isZero();
@@ -193,7 +195,8 @@ class AssetValueEntriesUpgradeIT {
 
         assertThat(home)
                 .extracting(EntryView::date)
-                .containsExactly(TODAY.minusDays(30), TODAY.minusDays(200), TODAY.minusDays(400));
+                .containsExactly(
+                        today().minusDays(30), today().minusDays(200), today().minusDays(400));
         assertThat(home.getFirst().value().amount()).isEqualByComparingTo("410000");
         assertThat(home.getLast().value().amount()).isEqualByComparingTo("380000");
         assertThat(home).allSatisfy(entry -> assertThat(entry.source().name()).isEqualTo("MANUAL"));
@@ -220,7 +223,7 @@ class AssetValueEntriesUpgradeIT {
                                                 + " ?, ?, 1, ?)",
                                         DEMO,
                                         CAR,
-                                        TODAY.minusDays(15)))
+                                        today().minusDays(15)))
                 .isInstanceOf(DataIntegrityViolationException.class);
         assertThatThrownBy(
                         () ->
@@ -230,13 +233,13 @@ class AssetValueEntriesUpgradeIT {
                                                 + " VALUES (gen_random_uuid(), ?, ?, 1, ?, 'GUESS')",
                                         DEMO,
                                         CAR,
-                                        TODAY.minusDays(14)))
+                                        today().minusDays(14)))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 
     @Test
     void a_past_value_can_be_added_afterwards_and_the_current_value_stays() {
-        entries.add(OWNER, BIKE, new AssetValueEntryService.NewEntry("700", TODAY.minusDays(90)));
+        entries.add(OWNER, BIKE, new AssetValueEntryService.NewEntry("700", today().minusDays(90)));
 
         assertThat(entries.list(OWNER, BIKE, 0, 50).content()).hasSize(2);
         assertThat(assets.get(OWNER, BIKE).value().amount()).isEqualByComparingTo("900");

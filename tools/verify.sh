@@ -161,6 +161,15 @@ else
   pass "no webfont CDN references outside design/canvas/"
 fi
 
+# A test's "today" is read when the test runs, never once when its class loads: a suite that ran
+# across midnight UTC kept yesterday while the server moved on, and ten tests failed (#187).
+if git grep -nIE 'static final [A-Za-z<>, ]+ [A-Z_]+ = .*\.now\(' -- 'backend/src/test/java' \
+     2>/dev/null | grep -q .; then
+  fail "no test fixes the date when its class loads"
+else
+  pass "no test fixes the date when its class loads"
+fi
+
 # The workflows: every action pinned to a commit, and the Android release-signing secrets only in
 # release-apk.yml's one job, only on a published Release (issue #38, ADR-0048). The self-check
 # proves each rule refuses the mistake it is for.

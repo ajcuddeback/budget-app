@@ -30,9 +30,14 @@ import tools.jackson.databind.json.JsonMapper;
 class CardPathsSettleIT extends ApiTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
-    private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
-    private static final LocalDate DUE =
-            TODAY.getDayOfMonth() <= 28 ? TODAY : TODAY.withDayOfMonth(28);
+
+    private static LocalDate today() {
+        return LocalDate.now(ZoneOffset.UTC);
+    }
+
+    private static LocalDate due() {
+        return today().getDayOfMonth() <= 28 ? today() : today().withDayOfMonth(28);
+    }
 
     private record Amex(ApiClient owner, UUID checking, UUID card, UUID debt, UUID bill) {}
 
@@ -41,7 +46,7 @@ class CardPathsSettleIT extends ApiTestBase {
         ApiClient owner = seedHousehold().owner();
         UUID checking = account(owner, "Checking", "CHECKING", "1000.00");
         UUID card = account(owner, "Amex", "CREDIT_CARD", "0.00");
-        createTransaction(owner, card, DUE.minusDays(5).toString(), "-300.00", null);
+        createTransaction(owner, card, due().minusDays(5).toString(), "-300.00", null);
         UUID bill =
                 created(
                         owner.post(
@@ -50,7 +55,7 @@ class CardPathsSettleIT extends ApiTestBase {
                                 {"name":"Amex","expectedAmount":"300.00",
                                  "schedule":{"kind":"MONTHLY","dayOfMonth":%d}}
                                 """
-                                        .formatted(DUE.getDayOfMonth())));
+                                        .formatted(due().getDayOfMonth())));
         UUID debt =
                 created(
                         owner.post(
@@ -60,7 +65,7 @@ class CardPathsSettleIT extends ApiTestBase {
                                  "balanceDate":"%s","apr":"20","minimumPayment":"25.00",
                                  "accountId":"%s","billId":"%s"}
                                 """
-                                        .formatted(DUE.minusDays(20), card, bill)));
+                                        .formatted(due().minusDays(20), card, bill)));
         return new Amex(owner, checking, card, debt, bill);
     }
 
@@ -113,7 +118,7 @@ class CardPathsSettleIT extends ApiTestBase {
                         .post(
                                 "/api/transfers",
                                 "{\"fromAccountId\":\"%s\",\"toAccountId\":\"%s\",\"date\":\"%s\",\"amount\":\"300.00\"}"
-                                        .formatted(amex.checking(), amex.card(), DUE));
+                                        .formatted(amex.checking(), amex.card(), due()));
         assertThat(moved.status()).as(moved.body()).isEqualTo(201);
 
         assertThat(new BigDecimal(card(amex).get("unpaidTotal").asString()))
@@ -145,7 +150,7 @@ class CardPathsSettleIT extends ApiTestBase {
                         .post(
                                 "/api/debts/" + amex.debt() + "/payments",
                                 "{\"paidDate\":\"%s\",\"amount\":\"300.00\",\"paidFromAccountId\":\"%s\",\"recordTransaction\":true}"
-                                        .formatted(DUE, amex.checking()));
+                                        .formatted(due(), amex.checking()));
 
         assertThat(logged.status()).as(logged.body()).isEqualTo(201);
         assertThat(accountBalance(amex.owner(), amex.checking())).isEqualByComparingTo("700");
@@ -167,7 +172,7 @@ class CardPathsSettleIT extends ApiTestBase {
                 amex.owner()
                         .post(
                                 "/api/debts/" + amex.debt() + "/payments",
-                                "{\"paidDate\":\"%s\",\"amount\":\"100.00\"}".formatted(DUE));
+                                "{\"paidDate\":\"%s\",\"amount\":\"100.00\"}".formatted(due()));
 
         assertThat(logged.status()).as(logged.body()).isEqualTo(201);
         assertThat(accountBalance(amex.owner(), amex.card())).isEqualByComparingTo("-300");
@@ -181,20 +186,20 @@ class CardPathsSettleIT extends ApiTestBase {
         ApiResponse paidFrom =
                 amex.owner()
                         .put(
-                                "/api/bills/" + amex.bill() + "/occurrences/" + DUE,
+                                "/api/bills/" + amex.bill() + "/occurrences/" + due(),
                                 "{\"status\":\"PAID\",\"actualAmount\":\"300.00\",\"paidFromAccountId\":\"%s\"}"
                                         .formatted(amex.checking()));
         assertThat(paidFrom.status()).as(paidFrom.body()).isEqualTo(400);
         assertThat(paidFrom.body()).contains("\"reason\":\"pay-the-card\"");
 
         UUID row =
-                createTransaction(amex.owner(), amex.checking(), DUE.toString(), "-300.00", null);
+                createTransaction(amex.owner(), amex.checking(), due().toString(), "-300.00", null);
         ApiResponse boxed =
                 amex.owner()
                         .post(
                                 "/api/transactions/" + row + "/plan-link",
                                 "{\"billId\":\"%s\",\"dueDate\":\"%s\",\"recordDebtPayment\":true}"
-                                        .formatted(amex.bill(), DUE));
+                                        .formatted(amex.bill(), due()));
         assertThat(boxed.status()).as(boxed.body()).isEqualTo(400);
         assertThat(boxed.body()).contains("\"reason\":\"pay-the-card\"");
         assertThat(debtPayments(amex)).isZero();
@@ -207,14 +212,14 @@ class CardPathsSettleIT extends ApiTestBase {
     void a_row_already_in_the_ledger_named_as_a_card_held_debts_payment_points_to_pay_a_card() {
         Amex amex = amex();
         UUID row =
-                createTransaction(amex.owner(), amex.checking(), DUE.toString(), "-300.00", null);
+                createTransaction(amex.owner(), amex.checking(), due().toString(), "-300.00", null);
 
         ApiResponse named =
                 amex.owner()
                         .post(
                                 "/api/debts/" + amex.debt() + "/payments",
                                 "{\"paidDate\":\"%s\",\"amount\":\"300.00\",\"transactionId\":\"%s\"}"
-                                        .formatted(DUE, row));
+                                        .formatted(due(), row));
 
         assertThat(named.status()).as(named.body()).isEqualTo(400);
         assertThat(named.body()).contains("\"reason\":\"pay-the-card\"");
@@ -232,12 +237,12 @@ class CardPathsSettleIT extends ApiTestBase {
                 amex.owner()
                         .post(
                                 "/api/debts/" + amex.debt() + "/payments",
-                                "{\"paidDate\":\"%s\",\"amount\":\"300.00\"}".formatted(DUE));
+                                "{\"paidDate\":\"%s\",\"amount\":\"300.00\"}".formatted(due()));
         assertThat(alone.status()).as(alone.body()).isEqualTo(201);
         String payment = alone.stringField("id");
         long version = JSON.readTree(alone.body()).get("version").asLong();
         UUID row =
-                createTransaction(amex.owner(), amex.checking(), DUE.toString(), "-300.00", null);
+                createTransaction(amex.owner(), amex.checking(), due().toString(), "-300.00", null);
 
         ApiResponse named =
                 amex.owner()
@@ -275,7 +280,7 @@ class CardPathsSettleIT extends ApiTestBase {
                                         {"name":"Car loan","expectedAmount":"250.00",
                                          "schedule":{"kind":"MONTHLY","dayOfMonth":%d}}
                                         """
-                                                .formatted(DUE.getDayOfMonth())));
+                                                .formatted(due().getDayOfMonth())));
         created(
                 amex.owner()
                         .post(
@@ -285,8 +290,8 @@ class CardPathsSettleIT extends ApiTestBase {
                                  "balanceDate":"%s","apr":"6","minimumPayment":"250.00",
                                  "billId":"%s"}
                                 """
-                                        .formatted(DUE.minusDays(20), loanBill)));
-        String period = DUE.toString().substring(0, 7);
+                                        .formatted(due().minusDays(20), loanBill)));
+        String period = due().toString().substring(0, 7);
 
         JsonNode amexBill =
                 JSON.readTree(
@@ -303,7 +308,7 @@ class CardPathsSettleIT extends ApiTestBase {
         assertThat(loan.get("debtPrompt").asBoolean()).isTrue();
 
         UUID row =
-                createTransaction(amex.owner(), amex.checking(), DUE.toString(), "-300.00", null);
+                createTransaction(amex.owner(), amex.checking(), due().toString(), "-300.00", null);
         JsonNode offered =
                 JSON.readTree(
                         amex.owner().get("/api/transactions/" + row + "/plan-candidates").body());
@@ -318,7 +323,7 @@ class CardPathsSettleIT extends ApiTestBase {
                                         "/api/bills/"
                                                 + amex.bill()
                                                 + "/occurrences/"
-                                                + DUE
+                                                + due()
                                                 + "/transaction-candidates")
                                 .body());
         assertThat(picker.get("debtPrompt").asBoolean()).isFalse();

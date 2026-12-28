@@ -19,23 +19,26 @@ import org.junit.jupiter.api.Test;
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
 class MetalEntryRaceIT extends ApiTestBase {
 
-    private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
+    private static LocalDate today() {
+        return LocalDate.now(ZoneOffset.UTC);
+    }
 
-    private static final String GOLD =
-            """
+    private static String gold() {
+        return """
             {"name":"Coins","kind":"PRECIOUS_METAL","valuation":"MANUAL","metal":"GOLD",
              "quantity":"10","unit":"TROY_OUNCE","purity":"0.9999","value":"1000",
              "valueAsOf":"%s","currency":"USD"}
             """
-                    .formatted(TODAY);
+                .formatted(today());
+    }
 
     private static String entry(String kind, String quantity) {
         return "{\"kind\":\"%s\",\"date\":\"%s\",\"quantity\":\"%s\"}"
-                .formatted(kind, TODAY, quantity);
+                .formatted(kind, today(), quantity);
     }
 
     private UUID create(ApiClient client) {
-        ApiResponse response = client.post("/api/assets", GOLD);
+        ApiResponse response = client.post("/api/assets", gold());
         assertThat(response.status()).isEqualTo(201);
         return UUID.fromString(response.stringField("id"));
     }
