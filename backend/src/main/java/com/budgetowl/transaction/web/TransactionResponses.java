@@ -239,10 +239,10 @@ public final class TransactionResponses {
         }
     }
 
-    /** A tag on a row (#96). */
     /** A payee the jump bar can open the ledger on, by id (0.9.0). */
     public record PayeeChoice(UUID id, String name) {}
 
+    /** A tag on a row (#96). */
     public record TagChip(UUID id, String name) {
 
         static TagChip of(TagView tag) {
