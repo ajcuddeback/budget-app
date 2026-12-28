@@ -136,7 +136,7 @@ void main() {
   testWidgets('a bill that pays a debt asks, ticked, and the one request carries it', (
     tester,
   ) async {
-    final shape = shapeWith(debt: true);
+    final shape = shapeWith(debt: true)..putAnswer = {'debtPaymentRecorded': true};
     final p = await bills(tester, shape, nextMonth: true);
     await correct(tester, 'Car payment');
     await p.tap(l.bills_useTransaction);
@@ -148,6 +148,68 @@ void main() {
     expect(shape.puts.single, containsPair('recordDebtPayment', true));
     expect(shape.puts.single, contains('transactionId'));
     expect(shape.bodies, isEmpty);
+    expect(find.text(l.planLink_doneBillDebt), findsOneWidget);
+  });
+
+  testWidgets('says what the server did on the loan, never the box as sent (0.8.2)', (
+    tester,
+  ) async {
+    final shape = shapeWith(debt: true)
+      ..putAnswer = {'debtPaymentRecorded': false, 'debtPaymentSkipped': 'ALREADY_LOGGED'};
+    final p = await bills(tester, shape, nextMonth: true);
+    await correct(tester, 'Car payment');
+    await p.tap(l.bills_useTransaction);
+
+    await p.tap(l.bills_useTransactionUse);
+
+    expect(shape.puts.single, containsPair('recordDebtPayment', true));
+    expect(shape.puts.single, isNot(contains('secondDebtPayment')));
+    expect(find.text(l.planLink_doneBillAlreadyLogged), findsOneWidget);
+    expect(find.text(l.planLink_doneBillDebt), findsNothing);
+  });
+
+  testWidgets('claims no debt payment when an older server says nothing (0.8.2)', (tester) async {
+    final shape = shapeWith(debt: true);
+    final p = await bills(tester, shape, nextMonth: true);
+    await correct(tester, 'Car payment');
+    await p.tap(l.bills_useTransaction);
+
+    await p.tap(l.bills_useTransactionUse);
+
+    expect(find.text(l.planLink_doneBillDebt), findsNothing);
+    expect(find.text(l.bills_useTransactionDone), findsOneWidget);
+  });
+
+  testWidgets('the row the loan already has starts the box unticked; a tick is a second (0.8.2)', (
+    tester,
+  ) async {
+    final shape = shapeWith(debt: true)
+      ..pickerRows = [
+        pick(
+          'txn-a',
+          payee: 'Metro Power',
+          date: '2026-08-15',
+          amount: '-128.3000',
+          suggestedBy: 'NAME_MATCH',
+          existingPayment: {'amount': '128.3000', 'date': '2026-08-15'},
+        ),
+      ]
+      ..putAnswer = {'debtPaymentRecorded': true};
+    final p = await bills(tester, shape, nextMonth: true);
+    await correct(tester, 'Car payment');
+    await p.tap(l.bills_useTransaction);
+
+    final box = tester.widget<CheckboxListTile>(
+      find.widgetWithText(CheckboxListTile, l.bills_markPaid_recordDebt('Car loan')),
+    );
+    expect(box.value, isFalse);
+    expect(find.textContaining('is already logged for this debt'), findsOneWidget);
+
+    await p.tap(l.bills_markPaid_recordDebt('Car loan'));
+    await p.tap(l.bills_useTransactionUse);
+
+    expect(shape.puts.single, containsPair('recordDebtPayment', true));
+    expect(shape.puts.single, containsPair('secondDebtPayment', true));
     expect(find.text(l.planLink_doneBillDebt), findsOneWidget);
   });
 

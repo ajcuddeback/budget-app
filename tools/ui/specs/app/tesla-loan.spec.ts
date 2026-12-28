@@ -3,14 +3,12 @@ import { expect, test } from '../../helpers/ui-test.js';
 
 /**
  * The owner's Tesla loan (0.8.2), `docs/features/bills-and-income.md`, "Which date, and which bill
- * first" and "A payment on the wrong date, or one that never reached its loan".
+ * first".
  *
  * - Linking a bank row offers each bill once, on its date nearest the payment, with the others
  *   behind "Another date"; the debt box starts ticked; a different amount is said plainly.
- * - A payment linked to a date it is not near says so on Bills, with **Move it**; a paid date whose
- *   row never reached the loan offers **Record it on {debt}**. Nothing moves without the tap.
  *
- * The demo has no such loan, so the two reads are answered here, in the API's own shape.
+ * The demo has no such loan, so the reads are answered here, in the API's own shape.
  */
 
 const LOAN_BILL = {
@@ -42,24 +40,6 @@ const LOAN_BILL = {
   updatedAt: '2026-08-01T09:00:00Z',
   version: 0,
 };
-
-const occurrence = (dueDate: string, extra: Record<string, unknown> = {}) => ({
-  billId: LOAN_BILL.id,
-  dueDate,
-  expectedAmount: '441.9000',
-  status: 'DUE',
-  actualAmount: null,
-  paidDate: null,
-  transactionId: null,
-  statusSource: 'MANUAL',
-  recorded: false,
-  overdue: false,
-  surprising: false,
-  beforeStart: false,
-  afterEnd: false,
-  version: null,
-  ...extra,
-});
 
 const candidate = (dueDate: string, overdue = false) => ({
   billId: LOAN_BILL.id,
@@ -133,75 +113,6 @@ test.describe('the Tesla loan (0.8.2)', () => {
       dueDate: '2026-08-20',
       recordDebtPayment: true,
     });
-    ui.noErrors();
-  });
-
-  test('a payment on the wrong date says so on Bills and moves with one tap', async ({
-    page,
-    ui,
-  }) => {
-    await mockApi(page, { session: 'owner' });
-    let movedTo: unknown = null;
-    await page.route(
-      (url) => url.pathname === '/api/bills',
-      (route) =>
-        route.request().method() === 'GET'
-          ? route.fulfill({
-              status: 200,
-              contentType: 'application/json',
-              body: JSON.stringify({
-                content: [
-                  {
-                    ...LOAN_BILL,
-                    occurrences: [
-                      occurrence('2026-08-06', { overdue: true }),
-                      occurrence('2026-08-20', {
-                        status: 'PAID',
-                        actualAmount: '886.7900',
-                        paidDate: '2026-08-07',
-                        transactionId: 'txn-0010',
-                        paidFromAccountId: 'acc-0001',
-                        paidFromAccountName: 'Everyday Checking',
-                        recorded: true,
-                        version: 0,
-                        belongsOn: '2026-08-06',
-                        debtNotPaidDown: false,
-                      }),
-                    ],
-                  },
-                ],
-                total: '1328.6900',
-                outstanding: '441.9000',
-                overdue: '441.9000',
-                currency: 'USD',
-                byAccount: [],
-              }),
-            })
-          : route.fallback(),
-    );
-    await page.route(
-      (url) => url.pathname.endsWith('/occurrences/2026-08-20/move'),
-      (route) => {
-        movedTo = route.request().postDataJSON();
-        return route.fulfill({
-          status: 200,
-          contentType: 'application/json',
-          body: JSON.stringify(occurrence('2026-08-06', { status: 'PAID' })),
-        });
-      },
-    );
-    await page.goto('/bills');
-
-    await expect(
-      page.getByText('Paid Aug 7, 2026, which looks like the Aug 6, 2026 payment.'),
-    ).toBeVisible();
-    await ui.shot('tesla-loan-bills-move');
-    expect(await ui.a11y('Bills, a payment on the wrong date')).toBe(0);
-    await ui.noOverflow();
-    await page.getByRole('button', { name: 'Move it to Aug 6, 2026' }).click();
-
-    await expect(page.getByRole('status').filter({ hasText: 'Moved.' })).toBeVisible();
-    expect(movedTo).toEqual({ to: '2026-08-06' });
     ui.noErrors();
   });
 });

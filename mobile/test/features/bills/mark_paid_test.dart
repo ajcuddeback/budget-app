@@ -493,7 +493,9 @@ void main() {
     });
 
     testWidgets('a debt bill links it with the debt payment, as the picker does', (tester) async {
-      final s = shape(rows: [metroPower()])..pickerExtra = {'debtPrompt': true};
+      final s = shape(rows: [metroPower()])
+        ..pickerExtra = {'debtPrompt': true}
+        ..putAnswer = {'debtPaymentRecorded': true};
       await bills(
         tester,
         s,

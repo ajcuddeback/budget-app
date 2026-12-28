@@ -3862,11 +3862,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_beforeStartSkipped => 'Before this bill started · not counted';
 
   @override
-  String bills_belongsOn(String paid, String date) {
-    return 'Paid $paid, which looks like the $date payment.';
-  }
-
-  @override
   String get bills_billPaidFromHint =>
       'Usually paid from this account or card. Mark paid uses it; change it per payment.';
 
@@ -4049,14 +4044,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bills_debt_which => 'Which debt';
-
-  @override
-  String bills_debtNotPaidDown(String debt) {
-    return '$debt wasn\'t paid down for this payment.';
-  }
-
-  @override
-  String get bills_debtRecorded => 'Recorded on the debt.';
 
   @override
   String bills_deleteHeading(String name) {
@@ -4514,14 +4501,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_moreActions => 'Correct this';
 
   @override
-  String bills_moveTo(String date) {
-    return 'Move it to $date';
-  }
-
-  @override
-  String get bills_moved => 'Moved. The payment is on the date it pays.';
-
-  @override
   String get bills_name => 'Name';
 
   @override
@@ -4727,11 +4706,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bills_recordIt => 'Record it';
-
-  @override
-  String bills_recordOnDebt(String debt) {
-    return 'Record it on $debt';
-  }
 
   @override
   String get bills_recordPayment => 'Record a payment';
@@ -14994,6 +14968,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transactions_createdLinked => 'Transaction recorded and linked.';
 
   @override
+  String get transactions_createdLinkedAlreadyLogged =>
+      'Transaction recorded and linked. The loan already has this payment.';
+
+  @override
   String get transactions_date => 'Date';
 
   @override
@@ -15388,6 +15366,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get transactions_updatedLinked => 'Transaction saved and linked.';
+
+  @override
+  String get transactions_updatedLinkedAlreadyLogged =>
+      'Transaction saved and linked. The loan already has this payment.';
 
   @override
   String transfers_accountsFixed(String from, String to) {

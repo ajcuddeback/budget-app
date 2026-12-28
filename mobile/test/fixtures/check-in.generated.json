@@ -1580,9 +1580,7 @@
           "version" : 0,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -1639,9 +1637,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -1704,9 +1700,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -1763,9 +1757,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -1822,9 +1814,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -1896,9 +1886,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -1955,9 +1943,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -2020,9 +2006,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -2079,9 +2063,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -2138,9 +2120,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -5669,9 +5649,7 @@
           "version" : 0,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -5728,9 +5706,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -5793,9 +5769,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -5852,9 +5826,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -5911,9 +5883,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -5985,9 +5955,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -6044,9 +6012,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -6109,9 +6075,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -6168,9 +6132,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -6227,9 +6189,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -10216,9 +10176,7 @@
           "version" : 0,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -10275,9 +10233,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -10340,9 +10296,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -10399,9 +10353,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -10458,9 +10410,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -10532,9 +10482,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -10591,9 +10539,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -10656,9 +10602,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -10715,9 +10659,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -10774,9 +10716,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -14317,9 +14257,7 @@
           "version" : 0,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -14376,9 +14314,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -14441,9 +14377,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -14500,9 +14434,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -14559,9 +14491,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -14633,9 +14563,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -14692,9 +14620,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -14757,9 +14683,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -14816,9 +14740,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -14875,9 +14797,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -18848,9 +18768,7 @@
           "version" : 0,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -18907,9 +18825,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -18972,9 +18888,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -19031,9 +18945,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -19090,9 +19002,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -19164,9 +19074,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -19223,9 +19131,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -19288,9 +19194,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -19347,9 +19251,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -19406,9 +19308,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -23426,9 +23326,7 @@
           "version" : 0,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -23485,9 +23383,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -23550,9 +23446,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -23609,9 +23503,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -23668,9 +23560,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -23742,9 +23632,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -23801,9 +23689,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -23866,9 +23752,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -23925,9 +23809,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -23984,9 +23866,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -27587,9 +27467,7 @@
           "version" : 0,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -27646,9 +27524,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -27711,9 +27587,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -27770,9 +27644,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -27829,9 +27701,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -27903,9 +27773,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -27962,9 +27830,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -28027,9 +27893,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -28086,9 +27950,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -28145,9 +28007,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -32233,9 +32093,7 @@
           "version" : 0,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -32292,9 +32150,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -32357,9 +32213,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -32416,9 +32270,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -32475,9 +32327,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -32549,9 +32399,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -32608,9 +32456,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -32673,9 +32519,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -32732,9 +32576,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -32791,9 +32633,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -36898,9 +36738,7 @@
           "version" : 0,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -36957,9 +36795,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -37022,9 +36858,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -37081,9 +36915,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -37140,9 +36972,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -37214,9 +37044,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -37273,9 +37101,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -37338,9 +37164,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -37397,9 +37221,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -37456,9 +37278,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -41604,9 +41424,7 @@
           "version" : 0,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -41663,9 +41481,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -41728,9 +41544,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -41787,9 +41601,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -41846,9 +41658,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -41920,9 +41730,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -41979,9 +41787,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -42044,9 +41850,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -42103,9 +41907,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -42162,9 +41964,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -46373,9 +46173,7 @@
           "version" : 0,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -46432,9 +46230,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -46497,9 +46293,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -46556,9 +46350,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -46615,9 +46407,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -46689,9 +46479,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -46748,9 +46536,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -46813,9 +46599,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -46872,9 +46656,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -46931,9 +46713,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -51375,9 +51155,7 @@
           "version" : 0,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -51434,9 +51212,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -51499,9 +51275,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -51558,9 +51332,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -51617,9 +51389,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -51691,9 +51461,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -51750,9 +51518,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -51815,9 +51581,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -51874,9 +51638,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -51933,9 +51695,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -55892,9 +55652,7 @@
           "version" : 0,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -55951,9 +55709,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -56016,9 +55772,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -56075,9 +55829,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -56134,9 +55886,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -56208,9 +55958,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -56267,9 +56015,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -56332,9 +56078,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -56391,9 +56135,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -56450,9 +56192,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -61070,9 +60810,7 @@
           "version" : 0,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -61129,9 +60867,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -61194,9 +60930,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -61253,9 +60987,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -61312,9 +61044,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -61386,9 +61116,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -61445,9 +61173,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -61510,9 +61236,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -61569,9 +61293,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -61628,9 +61350,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -65591,9 +65311,7 @@
           "version" : 0,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -65650,9 +65368,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -65715,9 +65431,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -65774,9 +65488,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -65833,9 +65545,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -65907,9 +65617,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -65966,9 +65674,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -66031,9 +65737,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -66090,9 +65794,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -66149,9 +65851,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -69901,9 +69601,7 @@
           "version" : 0,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -69960,9 +69658,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -70025,9 +69721,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -70084,9 +69778,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -70143,9 +69835,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -70217,9 +69907,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -70276,9 +69964,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -70341,9 +70027,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -70400,9 +70084,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -70459,9 +70141,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -74891,9 +74571,7 @@
           "version" : 0,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -74950,9 +74628,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -75015,9 +74691,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -75074,9 +74748,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -75133,9 +74805,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -75207,9 +74877,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -75266,9 +74934,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -75331,9 +74997,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -75390,9 +75054,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -75449,9 +75111,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -80069,9 +79729,7 @@
           "version" : 0,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -80128,9 +79786,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -80193,9 +79849,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -80252,9 +79906,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -80311,9 +79963,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -80385,9 +80035,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -80444,9 +80092,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -80509,9 +80155,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -80568,9 +80212,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -80627,9 +80269,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -84260,9 +83900,7 @@
           "version" : 0,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -84319,9 +83957,7 @@
           "version" : 0,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -84384,9 +84020,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -84443,9 +84077,7 @@
           "version" : 0,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0006",
@@ -84508,9 +84140,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -84582,9 +84212,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -84641,9 +84269,7 @@
           "version" : 0,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -84706,9 +84332,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -84765,9 +84389,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0006",
@@ -84830,9 +84452,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -87807,9 +87427,7 @@
           "version" : 0,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -87866,9 +87484,7 @@
           "version" : 0,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -87931,9 +87547,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -87990,9 +87604,7 @@
           "version" : 0,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0006",
@@ -88055,9 +87667,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -88129,9 +87739,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -88188,9 +87796,7 @@
           "version" : 0,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0004",
@@ -88253,9 +87859,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -88312,9 +87916,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0006",
@@ -88377,9 +87979,7 @@
           "version" : null,
           "paidByCardPayment" : null,
           "paidWithoutTransaction" : false,
-          "afterEnd" : false,
-          "belongsOn" : null,
-          "debtNotPaidDown" : false
+          "afterEnd" : false
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",

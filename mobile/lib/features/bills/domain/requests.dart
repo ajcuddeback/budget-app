@@ -405,11 +405,17 @@ Map<String, Object?> markPaidBody(
 ///
 /// [recordDebtPayment] is the debt box when it was shown, sent either way (0.8.2): an absent one
 /// now pays the loan down when that is certain. Null when no box was shown.
-Map<String, Object?> linkPaidBody(String transactionId, {bool? recordDebtPayment}) => {
+Map<String, Object?> linkPaidBody(
+  String transactionId, {
+  bool? recordDebtPayment,
+  // The box ticked past "already logged" (0.8.2): a second payment on the loan, on purpose.
+  bool secondDebtPayment = false,
+}) => {
   'status': OccurrenceStatus.paid.wire,
   'transactionId': transactionId,
   'requireTransaction': true,
   'recordDebtPayment': ?recordDebtPayment,
+  if (recordDebtPayment == true && secondDebtPayment) 'secondDebtPayment': true,
 };
 
 /// A payment that was not simply "what was budgeted, today". Both figures are left out when empty.

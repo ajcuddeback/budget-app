@@ -732,9 +732,15 @@ export class TransactionsPage {
     this.dialogError.set(null);
     try {
       if (target.transaction === null) {
-        await firstValueFrom(this.service.create(buildTransactionCreate(form)));
+        const created = await firstValueFrom(this.service.create(buildTransactionCreate(form)));
         this.lastAccount.remember('transaction', form.accountId);
-        this.notice.set(form.planLink ? 'transactions.createdLinked' : 'transactions.created');
+        this.notice.set(
+          !form.planLink
+            ? 'transactions.created'
+            : alreadyLogged(created)
+              ? 'transactions.createdLinkedAlreadyLogged'
+              : 'transactions.createdLinked',
+        );
       } else {
         const original = target.transaction;
         const patch = buildTransactionPatch(original, form);
@@ -749,8 +755,9 @@ export class TransactionsPage {
         if (moveChanges && current !== null) {
           await firstValueFrom(this.moves.unfile(original.id));
         }
+        let saved: Transaction | null = null;
         if (!patchIsEmpty(patch)) {
-          await firstValueFrom(this.service.update(original.id, patch));
+          saved = await firstValueFrom(this.service.update(original.id, patch));
         }
         if (moveChanges && wanted !== null) {
           await firstValueFrom(this.moves.file(original.id, wanted));
@@ -759,7 +766,9 @@ export class TransactionsPage {
           moveChanges && wanted !== null
             ? 'moves.filed'
             : form.planLink
-              ? 'transactions.updatedLinked'
+              ? alreadyLogged(saved)
+                ? 'transactions.updatedLinkedAlreadyLogged'
+                : 'transactions.updatedLinked'
               : 'transactions.updated',
         );
       }
@@ -1377,4 +1386,9 @@ export function newestNew(rows: readonly Transaction[]): string | null {
     }
   }
   return newest;
+}
+
+/** The save's link found the loan already had this payment, so logged none (0.8.2). */
+function alreadyLogged(saved: Transaction | null | undefined): boolean {
+  return saved?.planLink?.debtPaymentSkipped === 'ALREADY_LOGGED';
 }

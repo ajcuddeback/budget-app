@@ -132,6 +132,11 @@ export interface TransactionCandidate {
   daysFromDue: number;
   /** The one row a charge rule or the payee's name points at. Absent from an older server. */
   suggestedBy?: SuggestedBy | null;
+  /**
+   * With a debt prompt (0.8.2): the payment already on the loan that answers this row's real
+   * payment, so linking it records none. Absent from an older server, and when none does.
+   */
+  existingPayment?: ExistingPayment | null;
 }
 
 /** The row to offer first: the one the server flagged, never one guessed here. */

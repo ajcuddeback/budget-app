@@ -281,6 +281,7 @@ final class TransactionCandidate {
     required this.amount,
     this.payeeName,
     this.suggestedBy,
+    this.existingPayment,
   });
 
   factory TransactionCandidate.fromJson(JsonMap json) => TransactionCandidate(
@@ -292,6 +293,8 @@ final class TransactionCandidate {
     payeeName: json.stringOrNull('payeeName'),
     // Absent from a server a release behind: nothing is suggested.
     suggestedBy: SuggestedBy.parse(json.stringOrNull('suggestedBy')),
+    // 0.8.2; absent from an older server, and when the loan has nothing for this row.
+    existingPayment: ExistingPayment.fromJson(json, json.string('currency')),
   );
 
   final String id;
@@ -303,6 +306,10 @@ final class TransactionCandidate {
 
   /// Set on at most one row: the one Mark paid or Received offers to use (#115).
   final SuggestedBy? suggestedBy;
+
+  /// With a debt prompt (0.8.2): the payment already on the loan that answers this row's real
+  /// payment, so linking it records none.
+  final ExistingPayment? existingPayment;
 
   String get title => payeeName ?? accountName;
 }
@@ -338,8 +345,8 @@ final class RecordedCandidates {
       transactions.where((row) => row.suggestedBy != null).firstOrNull;
 }
 
-/// What an attach answered: whether a debt payment was written, and why not when one was asked
-/// for or certain.
+/// What an attach, or the occurrence `PUT` (0.8.2), answered: whether a debt payment was written,
+/// and why not when one was asked for or certain. A server that says nothing is read as nothing.
 final class PlanLinked {
   const PlanLinked({required this.debtPaymentRecorded, this.alreadyLogged = false});
 
