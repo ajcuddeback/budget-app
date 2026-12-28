@@ -513,6 +513,39 @@ class DebtLinkIT extends ImportApiTestBase {
     }
 
     @Test
+    void la_a_row_the_loan_already_has_asks_the_usual_question_and_mark_paid_logs_nothing() {
+        // Round 3 on 6645e877, L-A: the payment typed on the loan claims the date, so nothing of
+        // this row would count toward the extra; the offer would only ever come back stale.
+        Home h = home(true);
+        plannedExtra(h, "500.00");
+        ApiResponse typed =
+                h.client()
+                        .post(
+                                "/api/debts/" + h.loan() + "/payments",
+                                "{\"paidDate\":\"%s\",\"amount\":\"450.00\"}".formatted(DUE));
+        assertThat(typed.status()).as(typed.body()).isEqualTo(201);
+        BigDecimal owed = debtBalance(h);
+        charge(h, DUE, "-450.00", "ACME AUTO");
+
+        JsonNode ask = onlyAsk(h);
+        assertThat(ask.get("countExtra").isNull()).isTrue();
+        // The plain Mark paid, as a client sends it when no extra is offered.
+        ApiResponse paid =
+                h.client()
+                        .post(
+                                "/api/bill-matches/" + ask.get("id").asString() + "/mark-paid",
+                                "{\"billId\":\"%s\",\"dueDate\":\"%s\"}"
+                                        .formatted(
+                                                ask.at("/choices/0/billId").asString(),
+                                                ask.at("/choices/0/dueDate").asString()));
+
+        assertThat(paid.status()).as(paid.body()).isIn(200, 204);
+        assertThat(count("debt_payments")).as("the typed payment, and no other").isEqualTo(1);
+        assertThat(debtBalance(h)).isEqualByComparingTo(owed);
+        assertThat(inbox(h.client()).get("asks")).isEmpty();
+    }
+
+    @Test
     void a_planned_extra_with_nothing_left_asks_the_usual_question() {
         Home h = home(true);
         UUID extra = plannedExtra(h, "50.00");

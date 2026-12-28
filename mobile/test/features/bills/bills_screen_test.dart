@@ -722,78 +722,8 @@ void main() {
     });
   });
 
-  /// The Tesla loan (0.8.2): the Bills screen says what it noticed about a paid date and offers one
-  /// tap. The recordings predate the two hints, so the month's read is rewritten to carry them.
-  group('a paid date that needs a look (0.8.2)', () {
-    void hint(FixtureServer server, Map<String, Object?> fields) {
-      server
-        ..transform = (path, body) {
-          if (path != '/api/bills' || body is! Map<String, Object?>) return null;
-          var done = false;
-          final bills = [
-            for (final bill in (body['content']! as List).cast<Map<String, Object?>>())
-              {
-                ...bill,
-                'debtId': 'debt-0001',
-                'debtName': 'Tesla Loan',
-                'occurrences': [
-                  for (final o in (bill['occurrences']! as List).cast<Map<String, Object?>>())
-                    if (!done && o['status'] == 'PAID' && (done = true))
-                      {...o, 'transactionId': 'txn-0001', 'paidDate': '2026-08-17', ...fields}
-                    else
-                      o,
-                ],
-              },
-          ];
-          return {...body, 'content': bills};
-        }
-        ..intercept = (method, uri, body) => method == 'POST' && uri.path.contains('/occurrences/')
-            ? (status: 200, body: <String, Object?>{})
-            : null;
-    }
-
-    testWidgets('a payment linked to a date it is not near says so and moves with one tap', (
-      tester,
-    ) async {
-      final p = await bills(
-        tester,
-        state: 'paid',
-        paid: true,
-        prepare: (server) => hint(server, {'belongsOn': '2026-08-03'}),
-      );
-
-      expect(
-        find.text('Paid Aug 17, 2026, which looks like the Aug 3, 2026 payment.'),
-        findsOneWidget,
-      );
-      await tapVisible(tester, find.text('Move it to Aug 3, 2026'));
-
-      expect(p.server.handBodies.last, {'to': '2026-08-03'});
-      expect(
-        p.server.served.where((s) => s.startsWith('POST ') && s.endsWith('/move')),
-        hasLength(1),
-      );
-      expect(find.text('Moved. The payment is on the date it pays.'), findsOneWidget);
-    });
-
-    testWidgets('a paid date whose row never reached the loan offers to record it', (tester) async {
-      final p = await bills(
-        tester,
-        state: 'paid',
-        paid: true,
-        prepare: (server) => hint(server, {'debtNotPaidDown': true}),
-      );
-
-      expect(find.text("Tesla Loan wasn't paid down for this payment."), findsOneWidget);
-      await tapVisible(tester, find.text('Record it on Tesla Loan'));
-
-      expect(
-        p.server.served.where((s) => s.startsWith('POST ') && s.endsWith('/debt-payment')),
-        hasLength(1),
-      );
-      expect(find.text('Recorded on the debt.'), findsOneWidget);
-    });
-
+  /// The Tesla loan (0.8.2): a date skipped before the bill started.
+  group('a date before the bill started (0.8.2)', () {
     testWidgets('a date skipped before the bill started is one plain chip', (tester) async {
       await bills(
         tester,

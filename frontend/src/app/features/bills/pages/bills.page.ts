@@ -935,7 +935,12 @@ export class BillsPage {
       const row = found ? suggestedRow(found.transactions) : null;
       const recorded =
         found && row && !bankRows.includes(row.id)
-          ? { row, debtPrompt: found.debtPrompt, existingPayment: found.existingPayment }
+          ? {
+              row,
+              debtPrompt: found.debtPrompt,
+              // The row's own answer (0.8.2): the payment on the loan its link would find.
+              existingPayment: found.existingPayment ?? row.existingPayment ?? null,
+            }
           : null;
       return { recorded, bankRows: bankRows.length > 0 };
     } finally {
@@ -1007,11 +1012,16 @@ export class BillsPage {
   protected async useRecordedFromMarkPaid(pick: {
     transactionId: string;
     recordDebtPayment?: boolean;
+    secondDebtPayment?: boolean;
   }): Promise<void> {
     const target = this.markPaidDialog();
     if (target) {
-      await this.linkTransaction(target, pick.transactionId, pick.recordDebtPayment, () =>
-        this.markPaidDialog.set(null),
+      await this.linkTransaction(
+        target,
+        pick.transactionId,
+        pick.recordDebtPayment,
+        () => this.markPaidDialog.set(null),
+        pick.secondDebtPayment === true,
       );
     }
   }
@@ -1036,7 +1046,7 @@ export class BillsPage {
     this.dialogBusy.set(true);
     this.dialogError.set(null);
     try {
-      await firstValueFrom(
+      const marked = await firstValueFrom(
         this.bills.record(target.bill.id, target.occurrence.dueDate, {
           ...buildMarkPaidRecord(new Date(), accountId, recordDebtPayment),
           // The server finds the offered row again from the amount beside the token.
@@ -1047,10 +1057,15 @@ export class BillsPage {
         }),
       );
       this.lastAccount.remember('bill-payment', accountId);
-      this.notice.set('bills.markedPaid');
+      // What the server did on the loan, never the box as it was sent (0.8.2).
+      this.notice.set(
+        marked?.debtPaymentSkipped === 'ALREADY_LOGGED'
+          ? 'planLink.doneBillAlreadyLogged'
+          : 'bills.markedPaid',
+      );
       this.markPaidDialog.set(null);
       await this.reload();
-      await this.refreshDebts(recordDebtPayment);
+      await this.refreshDebts(marked?.debtPaymentRecorded ?? recordDebtPayment);
     } catch (thrown) {
       this.dialogError.set(asApiError(thrown));
     } finally {
@@ -1177,32 +1192,6 @@ export class BillsPage {
     return occurrence.status === 'SKIPPED' && occurrence.beforeStart === true;
   }
 
-  /** **Move it** (0.8.2): the payment goes to the date its bank row is near. */
-  protected async movePayment(bill: Bill, occurrence: BillOccurrence): Promise<void> {
-    const to = occurrence.belongsOn;
-    if (!to) {
-      return;
-    }
-    await this.run(
-      occurrenceId(occurrence),
-      bill.name,
-      () => this.bills.movePayment(bill.id, occurrence.dueDate, to),
-      'bills.moved',
-    );
-    await this.refreshDebts(true);
-  }
-
-  /** **Record it on {debt}** (0.8.2): the loan payment this paid date never made. */
-  protected async recordDebtPayment(bill: Bill, occurrence: BillOccurrence): Promise<void> {
-    await this.run(
-      occurrenceId(occurrence),
-      bill.name,
-      () => this.bills.recordDebtPayment(bill.id, occurrence.dueDate),
-      'bills.debtRecorded',
-    );
-    await this.refreshDebts(true);
-  }
-
   /** An assertion that it is due — which is not the same as forgetting what was recorded. */
   protected async markDue(bill: Bill, occurrence: BillOccurrence): Promise<void> {
     await this.run(
@@ -1233,12 +1222,14 @@ export class BillsPage {
     try {
       // The due date identifies the occurrence; the sheet only chooses it for an irregular bill.
       const dueDate = target.occurrence?.dueDate ?? form.dueDate;
-      await firstValueFrom(this.bills.record(target.bill.id, dueDate, buildPaidRecord(form)));
+      const marked = await firstValueFrom(
+        this.bills.record(target.bill.id, dueDate, buildPaidRecord(form)),
+      );
       this.lastAccount.remember('bill-payment', form.paidFromAccountId);
       this.notice.set('bills.markedPaid');
       this.paymentDialog.set(null);
       await this.reload();
-      await this.refreshDebts(form.recordDebtPayment === true);
+      await this.refreshDebts(marked?.debtPaymentRecorded ?? form.recordDebtPayment === true);
     } catch (thrown) {
       this.dialogError.set(asApiError(thrown));
     } finally {
@@ -1317,11 +1308,16 @@ export class BillsPage {
   protected async useTransaction(pick: {
     transaction: TransactionCandidate;
     recordDebt?: boolean;
+    secondDebtPayment?: boolean;
   }): Promise<void> {
     const target = this.useDialog();
     if (target) {
-      await this.linkTransaction(target, pick.transaction.id, pick.recordDebt, () =>
-        this.useDialog.set(null),
+      await this.linkTransaction(
+        target,
+        pick.transaction.id,
+        pick.recordDebt,
+        () => this.useDialog.set(null),
+        pick.secondDebtPayment === true,
       );
     }
   }
@@ -1332,6 +1328,8 @@ export class BillsPage {
     /** The debt box as shown, or undefined when none was (sent then as absent). */
     recordDebt: boolean | undefined,
     close: () => void,
+    /** The box was ticked past "already logged": a second payment, on purpose (0.8.2). */
+    secondDebtPayment = false,
   ): Promise<void> {
     this.dialogBusy.set(true);
     this.dialogError.set(null);
@@ -1342,28 +1340,40 @@ export class BillsPage {
       const viaMarkPaid = target.occurrence.status === 'DUE';
       // The debt box, when the sheet showed it, is sent either way (0.8.2).
       const offered = recordDebt !== undefined;
+      // What the server did on the loan, never the box as it was sent (0.8.2): an older server
+      // that says nothing is read as nothing recorded.
       let debtRecorded = false;
+      let alreadyLogged = false;
       if (viaMarkPaid) {
-        await firstValueFrom(
+        const marked = await firstValueFrom(
           this.bills.record(
             target.bill.id,
             target.occurrence.dueDate,
-            buildLinkRecord(transactionId, new Date(), recordDebt),
+            buildLinkRecord(transactionId, new Date(), recordDebt, secondDebtPayment),
           ),
         );
-        debtRecorded = recordDebt === true;
+        debtRecorded = marked?.debtPaymentRecorded === true;
+        alreadyLogged = marked?.debtPaymentSkipped === 'ALREADY_LOGGED';
       } else {
         const linked = await firstValueFrom(
           this.planLinks.attach(transactionId, {
             billId: target.bill.id,
             dueDate: target.occurrence.dueDate,
             ...(offered ? { recordDebtPayment: recordDebt } : {}),
+            ...(offered && recordDebt && secondDebtPayment ? { secondDebtPayment: true } : {}),
           }),
         );
         debtRecorded = linked.debtPaymentRecorded;
+        alreadyLogged = linked.debtPaymentSkipped === 'ALREADY_LOGGED';
       }
       close();
-      this.notice.set(debtRecorded ? 'planLink.doneBillDebt' : 'bills.useTransactionDone');
+      this.notice.set(
+        debtRecorded
+          ? 'planLink.doneBillDebt'
+          : alreadyLogged
+            ? 'planLink.doneBillAlreadyLogged'
+            : 'bills.useTransactionDone',
+      );
       await this.reload();
       await this.refreshDebts(debtRecorded);
     } catch (thrown) {

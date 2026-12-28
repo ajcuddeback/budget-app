@@ -9,6 +9,8 @@ import com.budgetowl.bill.service.BillsForPeriod;
 import com.budgetowl.bill.service.OccurrenceView;
 import com.budgetowl.common.PayUrls;
 import com.budgetowl.common.schedule.web.ScheduleResponse;
+import com.budgetowl.planlink.service.PlanLinkViews.MarkedPaid;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -69,6 +71,10 @@ public final class BillResponses {
      *     "Mark paid" recorded or linked, or whose transaction was deleted): the client shows
      *     "Paid, no transaction" and offers to link one (#115). False for a card payment's match
      * @param afterEnd recorded after the bill's end date, and kept (#85)
+     * @param debtPaymentRecorded on a write's answer only (0.8.3): a payment on the bill's loan
+     *     answers this date now. What a screen may say was recorded; absent on a read
+     * @param debtPaymentSkipped on a link's answer only (0.8.3): {@code ALREADY_LOGGED} when no
+     *     payment was logged on the loan because one already answers this real payment; else absent
      */
     public record OccurrenceResponse(
             UUID billId,
@@ -90,8 +96,8 @@ public final class BillResponses {
             OccurrenceView.PaidByCardPayment paidByCardPayment,
             boolean paidWithoutTransaction,
             boolean afterEnd,
-            LocalDate belongsOn,
-            boolean debtNotPaidDown) {
+            @JsonInclude(JsonInclude.Include.NON_NULL) Boolean debtPaymentRecorded,
+            @JsonInclude(JsonInclude.Include.NON_NULL) String debtPaymentSkipped) {
 
         /** Redacted: a generated one would put what somebody pays for their home into a log. */
         @Override
@@ -100,14 +106,17 @@ public final class BillResponses {
         }
 
         static OccurrenceResponse of(OccurrenceView view) {
-            return of(view, DateHint.NONE);
+            return of(view, null, null);
         }
 
-        /**
-         * @param hint what the list noticed about this date (0.8.2); {@link DateHint#NONE} on every
-         *     write's answer
-         */
-        static OccurrenceResponse of(OccurrenceView view, DateHint hint) {
+        /** A write's answer that says what it did on the loan (0.8.3). */
+        static OccurrenceResponse of(MarkedPaid marked) {
+            return of(
+                    marked.occurrence(), marked.debtPaymentRecorded(), marked.debtPaymentSkipped());
+        }
+
+        private static OccurrenceResponse of(
+                OccurrenceView view, Boolean debtPaymentRecorded, String debtPaymentSkipped) {
             return new OccurrenceResponse(
                     view.billId(),
                     view.dueDate(),
@@ -128,22 +137,9 @@ public final class BillResponses {
                     view.paidByCardPayment(),
                     view.paidWithoutTransaction(),
                     view.afterEnd(),
-                    hint.belongsOn(),
-                    hint.debtNotPaidDown());
+                    debtPaymentRecorded,
+                    debtPaymentSkipped);
         }
-    }
-
-    /**
-     * What the Bills list noticed about a paid date (0.8.2, the Tesla loan).
-     *
-     * @param belongsOn the open date of the same bill the linked bank row is near, when this paid
-     *     date is not: the screen offers <i>Move it</i>. Null otherwise
-     * @param debtNotPaidDown the row never reached the loan behind the bill: the screen offers
-     *     <i>Record it on {debt}</i>
-     */
-    public record DateHint(LocalDate belongsOn, boolean debtNotPaidDown) {
-
-        public static final DateHint NONE = new DateHint(null, false);
     }
 
     /**
@@ -193,9 +189,7 @@ public final class BillResponses {
             long version,
             LocalDate endDate,
             boolean ended,
-            @com.fasterxml.jackson.annotation.JsonInclude(
-                            com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
-                    LoggedPaymentResponse existingPayment,
+            @JsonInclude(JsonInclude.Include.NON_NULL) LoggedPaymentResponse existingPayment,
             boolean debtPrompt) {
 
         /** Redacted — amounts are financial data. */
@@ -214,14 +208,6 @@ public final class BillResponses {
          *     answers with none, as it answers with no occurrences
          */
         static BillResponse of(BillView view, List<MappingResponse> mappings) {
-            return of(view, mappings, Map.of());
-        }
-
-        /**
-         * @param hints what the list noticed, by due date; most dates have none
-         */
-        static BillResponse of(
-                BillView view, List<MappingResponse> mappings, Map<LocalDate, DateHint> hints) {
             LinkedDebt debt = view.debt();
             return new BillResponse(
                     view.id(),
@@ -245,14 +231,7 @@ public final class BillResponses {
                     view.payUrl(),
                     view.payAtUrl(),
                     PayUrls.host(view.payAtUrl()),
-                    view.occurrences().stream()
-                            .map(
-                                    occurrence ->
-                                            OccurrenceResponse.of(
-                                                    occurrence,
-                                                    hints.getOrDefault(
-                                                            occurrence.dueDate(), DateHint.NONE)))
-                            .toList(),
+                    view.occurrences().stream().map(OccurrenceResponse::of).toList(),
                     List.copyOf(mappings),
                     view.createdAt(),
                     view.updatedAt(),
@@ -319,24 +298,13 @@ public final class BillResponses {
         }
 
         static BillsResponse of(BillsForPeriod found, Map<UUID, List<MappingResponse>> mappings) {
-            return of(found, mappings, Map.of());
-        }
-
-        /**
-         * @param hints per bill, what the list noticed about each date (0.8.2)
-         */
-        static BillsResponse of(
-                BillsForPeriod found,
-                Map<UUID, List<MappingResponse>> mappings,
-                Map<UUID, Map<LocalDate, DateHint>> hints) {
             return new BillsResponse(
                     found.bills().stream()
                             .map(
                                     bill ->
                                             BillResponse.of(
                                                     bill,
-                                                    mappings.getOrDefault(bill.id(), List.of()),
-                                                    hints.getOrDefault(bill.id(), Map.of())))
+                                                    mappings.getOrDefault(bill.id(), List.of())))
                             .toList(),
                     found.total().amount(),
                     found.outstanding().amount(),

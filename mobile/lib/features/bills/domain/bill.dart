@@ -186,8 +186,6 @@ final class BillOccurrence {
     this.afterEnd = false,
     this.paidByCardPayment,
     this.paidWithoutTransaction = false,
-    this.belongsOn,
-    this.debtNotPaidDown = false,
   });
 
   factory BillOccurrence.fromJson(JsonMap json) {
@@ -215,20 +213,8 @@ final class BillOccurrence {
       paidByCardPayment: byCard == null ? null : PaidByCardPayment.fromJson(byCard),
       // Absent from a server a release behind (#115): read as false.
       paidWithoutTransaction: json.booleanOr('paidWithoutTransaction', fallback: false),
-      // Absent from a server a release behind (0.8.2): read as none.
-      belongsOn: json.stringOrNull('belongsOn') == null
-          ? null
-          : CalendarDate.parse(json.string('belongsOn')),
-      debtNotPaidDown: json.booleanOr('debtNotPaidDown', fallback: false),
     );
   }
-
-  /// The open date of this bill the linked bank row is near, when this paid date is not (0.8.2):
-  /// "Paid Dec 25, which looks like the Dec 24 payment", with **Move it**.
-  final CalendarDate? belongsOn;
-
-  /// The linked bank row never reached the loan behind this bill (0.8.2): **Record it on {debt}**.
-  final bool debtNotPaidDown;
 
   /// Skipped before the bill started: one plain chip says all of it (0.8.2).
   bool get skippedBeforeStart => status == OccurrenceStatus.skipped && beforeStart;

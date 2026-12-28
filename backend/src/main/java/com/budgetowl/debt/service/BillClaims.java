@@ -177,6 +177,44 @@ public class BillClaims {
     }
 
     /**
+     * The bill date a <b>bank row</b> claims (ADR-0086, decision 10, the review of 6645e877): the
+     * bill's date nearest the row in the matcher's window, earlier of two as near, <b>never one
+     * held by a different row</b> (its occurrence already holds another transaction). A row stands
+     * for exactly one real payment, so a date another row already paid is that row's, never this
+     * one's, whatever the payments on it name. Unlike {@link #claimedDue} it does not prefer a date
+     * nothing has paid: the payment typed on the loan for this very row may be what paid it.
+     *
+     * @param rowId the row, or null for one not saved yet (then any held date is another row's)
+     */
+    public Optional<LocalDate> claimedDueForRow(
+            UUID householdId, Debt debt, LocalDate rowDate, UUID rowId) {
+        if (debt.billId().isEmpty() || rowDate == null) {
+            return Optional.empty();
+        }
+        Bill bill = bills.findByIdAndHouseholdId(debt.billId().get(), householdId).orElse(null);
+        if (bill == null) {
+            return Optional.empty();
+        }
+        Comparator<LocalDate> nearest =
+                Comparator.comparingLong(
+                                (LocalDate date) ->
+                                        Math.abs(ChronoUnit.DAYS.between(rowDate, date)))
+                        .thenComparing(Comparator.naturalOrder());
+        return datesBetween(bill, rowDate.minusDays(BEFORE), rowDate.plusDays(AFTER)).stream()
+                .filter(date -> !heldByAnotherRow(householdId, bill.id(), date, rowId))
+                .min(nearest);
+    }
+
+    /** Whether this date's occurrence holds a transaction that is not {@code rowId}. */
+    public boolean heldByAnotherRow(UUID householdId, UUID billId, LocalDate date, UUID rowId) {
+        return occurrences
+                .findOne(householdId, billId, date)
+                .flatMap(BillOccurrence::transactionId)
+                .filter(held -> !held.equals(rowId))
+                .isPresent();
+    }
+
+    /**
      * {@link #claimedDue} of a payment already saved: its occurrence's date, the date the person
      * said it pays ({@code claimed_due_date}, V94), or the window rule.
      */

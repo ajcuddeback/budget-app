@@ -6,16 +6,15 @@ import com.budgetowl.bill.service.BillService;
 import com.budgetowl.bill.service.BillView;
 import com.budgetowl.bill.service.BillsForPeriod;
 import com.budgetowl.bill.service.NewBill;
+import com.budgetowl.bill.service.OccurrenceView;
 import com.budgetowl.bill.service.StatusRecord;
 import com.budgetowl.bill.web.BillRequests.CreateBillRequest;
 import com.budgetowl.bill.web.BillRequests.DebtFromBillRequest;
-import com.budgetowl.bill.web.BillRequests.MovePaymentRequest;
 import com.budgetowl.bill.web.BillRequests.PaysOffDebtRequest;
 import com.budgetowl.bill.web.BillRequests.RecordStatusRequest;
 import com.budgetowl.bill.web.BillRequests.UpdateBillRequest;
 import com.budgetowl.bill.web.BillResponses.BillResponse;
 import com.budgetowl.bill.web.BillResponses.BillsResponse;
-import com.budgetowl.bill.web.BillResponses.DateHint;
 import com.budgetowl.bill.web.BillResponses.MappingResponse;
 import com.budgetowl.bill.web.BillResponses.OccurrenceResponse;
 import com.budgetowl.checkin.service.ChargeRuleService;
@@ -24,8 +23,8 @@ import com.budgetowl.common.DeclinedBankRows;
 import com.budgetowl.debt.service.BillDebts;
 import com.budgetowl.debt.service.BillDebts.DebtForBill;
 import com.budgetowl.idempotency.web.Idempotent;
-import com.budgetowl.planlink.service.MisplacedPayments;
 import com.budgetowl.planlink.service.PlanLinkService;
+import com.budgetowl.planlink.service.PlanLinkViews.MarkedPaid;
 import jakarta.validation.Valid;
 import java.net.URI;
 import java.time.LocalDate;
@@ -73,19 +72,16 @@ public class BillController {
     private final ChargeRuleService chargeRules;
     private final BillDebts billDebts;
     private final PlanLinkService planLinks;
-    private final MisplacedPayments misplaced;
 
     public BillController(
             BillService bills,
             ChargeRuleService chargeRules,
             BillDebts billDebts,
-            PlanLinkService planLinks,
-            MisplacedPayments misplaced) {
+            PlanLinkService planLinks) {
         this.bills = bills;
         this.chargeRules = chargeRules;
         this.billDebts = billDebts;
         this.planLinks = planLinks;
-        this.misplaced = misplaced;
     }
 
     /**
@@ -122,24 +118,7 @@ public class BillController {
                                                     rule.accountLastFour()))
                             .toList());
         }
-        // A bank row linked to a date it is not near, with a nearer one open (Move it), and a
-        // paid date whose row never reached the loan (Record it on the debt): 0.8.2.
-        Map<UUID, Map<LocalDate, DateHint>> hints = new HashMap<>();
-        Map<MisplacedPayments.DateKey, LocalDate> moves =
-                misplaced.belongsOn(caller.userId(), found);
-        Set<MisplacedPayments.DateKey> unpaid = misplaced.loanNotPaidDown(caller.userId(), found);
-        Set<MisplacedPayments.DateKey> noticed = new HashSet<>(moves.keySet());
-        noticed.addAll(unpaid);
-        for (MisplacedPayments.DateKey key : noticed) {
-            hints.computeIfAbsent(key.billId(), any -> new HashMap<>())
-                    .put(
-                            key.dueDate(),
-                            new DateHint(
-                                    moves.get(key),
-                                    // Moving it records the payment; one offer at a time.
-                                    unpaid.contains(key) && !moves.containsKey(key)));
-        }
-        return BillsResponse.of(found, mappings, hints);
+        return BillsResponse.of(found, mappings);
     }
 
     /**
@@ -258,7 +237,8 @@ public class BillController {
                             body.actualAmount(),
                             body.paidDate(),
                             body.today(),
-                            body.recordsDebtPayment()));
+                            body.recordsDebtPayment(),
+                            body.recordsSecondDebtPayment()));
         }
         if (body.transactionId() != null) {
             // Linking an existing transaction is the plan-link attach, rule for rule.
@@ -270,10 +250,11 @@ public class BillController {
                             body.transactionId(),
                             // Absent is never, on purpose (0.8.2 review, M2): the Bills sheet of a
                             // phone a release behind sends nothing when its box is unticked.
-                            body.recordsDebtPayment()));
+                            body.recordsDebtPayment(),
+                            body.recordsSecondDebtPayment()));
         }
         // Through the plan-link service so the debt's side (#127) is taken in the lock order.
-        return OccurrenceResponse.of(
+        OccurrenceView recorded =
                 planLinks.recordOccurrence(
                         caller.userId(),
                         id,
@@ -285,48 +266,13 @@ public class BillController {
                                 body.today(),
                                 body.paidFromAccountId(),
                                 body.requiresTransaction()),
-                        body.recordsDebtPayment()));
-    }
-
-    /**
-     * <i>Move this payment to {date}</i> (0.8.2): the bank row linked to this date is linked to
-     * {@code to}, another open date of the same bill, in one save; this date goes back to due and
-     * the loan follows the row exactly once ({@link PlanLinkService#movePayment}): the payment the
-     * row logged moves with it, or one is recorded when certain. {@code recordDebtPayment: true} is
-     * a {@code 400}. Answers with the occurrence on {@code to}. {@code OWNER} or {@code MEMBER}.
-     */
-    @PostMapping("/{id}/occurrences/{dueDate}/move")
-    @Idempotent
-    OccurrenceResponse move(
-            TransportAuthentication caller,
-            @PathVariable UUID id,
-            @PathVariable LocalDate dueDate,
-            @Valid @RequestBody MovePaymentRequest body) {
+                        body.recordsDebtPayment());
         return OccurrenceResponse.of(
-                planLinks.movePayment(
-                        caller.userId(), id, dueDate, body.to(), body.recordDebtPayment()));
+                new MarkedPaid(
+                        recorded,
+                        planLinks.debtPaymentAnswers(caller.userId(), id, dueDate),
+                        null));
     }
-
-    /**
-     * <i>Record it on {debt}</i> (0.8.2): a paid date whose bank row never reached the loan behind
-     * the bill gets that one debt payment, writing no transaction ({@link
-     * PlanLinkService#recordMissingDebtPayment}). {@code 409 conflict} when the date no longer
-     * needs it, or when the row is not near the date (Move it is the repair then). Answers with the
-     * payment's id. {@code OWNER} or {@code MEMBER}.
-     */
-    @PostMapping("/{id}/occurrences/{dueDate}/debt-payment")
-    @Idempotent
-    @ResponseStatus(HttpStatus.CREATED)
-    RecordedDebtPaymentResponse recordDebtPayment(
-            TransportAuthentication caller,
-            @PathVariable UUID id,
-            @PathVariable LocalDate dueDate) {
-        return new RecordedDebtPaymentResponse(
-                planLinks.recordMissingDebtPayment(caller.userId(), id, dueDate));
-    }
-
-    /** The debt payment <i>Record it on {debt}</i> logged. */
-    record RecordedDebtPaymentResponse(UUID paymentId) {}
 
     /**
      * Forgets what was recorded, so the date reads as its projection again.

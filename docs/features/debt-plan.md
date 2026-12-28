@@ -2164,12 +2164,14 @@ The Tesla loan's bank row was linked to its bill from Transactions and the loan 
 link sent no debt box, and an absent one meant never. ADR-0086's amendment closes the class:
 
 - **One rule.** One real payment pays the loan down at most once, and a payment that really went
-  to the loan always pays it down. `PlanLinkDebts.alreadyPaidNear` is the single test for every
-  hand link (the plan-link `POST`, *Pays a bill*, Needs you's *Mark paid*, *Move it*) and for
-  *Record it*, whatever the distance from the row to the date: a payment typed on the loan, a tick
-  with the debt box on, or another link's payment for this same real payment means the bill is
-  linked and nothing more is logged (`debtPaymentSkipped: ALREADY_LOGGED`), unless the person sends
-  `secondDebtPayment`. A payment that answers a date by linking a different bank row is that row's.
+  to the loan always pays it down. `PlanLinkDebts.alreadyAnswered` is the single test for every
+  hand link (the plan-link `POST`, *Pays a bill*, Needs you's *Mark paid*, the occurrence `PUT`'s
+  link, a check-in's attach) and for the extra offer. It goes
+  by claims: a payment answers a row only when it answers the chosen date or the date the row's
+  own date claims, never a date another row holds. Then the bill is linked and nothing more is
+  logged (`debtPaymentSkipped: ALREADY_LOGGED`), unless the person sends `secondDebtPayment`. A
+  payment typed on the loan that only may be this one (weak evidence) holds the pay-down back and
+  Needs you asks; anything else near the row is another installment, and the loan is paid.
   The occurrence `PUT` (with a `transactionId` or a `bankMatchToken`) keeps absent = never on
   purpose: it is the Bills sheet, which older phones start ticked, so their absence is a no.
 - **The doors are fixed.** Only `BillService` sets a bill date paid, and only `PlanLinkService`,
@@ -2177,20 +2179,17 @@ link sent no debt box, and an absent one meant never. ADR-0086's amendment close
   bill date makes (`DebtPaymentService.logForPlanLink`). `BillPaysItsLoanArchitectureTest` fails the
   build for any other caller, so a new way of marking a bill paid is added there on purpose, with a
   row in `MoneyMovementMatrixIT`.
-- **The invariant is checked after every movement.** `MoneyMovementMatrixIT.loansFollowTheirBills`
-  asserts, after each of its rows, that no bill date paid by a row on a self-paying loan has
-  nothing on the loan (the Bills list's `debtNotPaidDown`) unless the row is one where the person
-  declined, that no bill date is paid down twice, that no bank row pays down two dates, and that a
-  payment typed on the loan, or a tick with the debt box on, and one a row's link logged never
-  claim the same date (one real payment twice). The matrix's two M1 rows (a typed payment, then a
-  far link with the box left out; a tick with the box, then a far link sending `true`) fail on
-  e4fd48dc and 75c911d6 respectively. The matrix gained the two rows that would
+- **The invariant is checked after every movement.** Each row of `MoneyMovementMatrixIT` states,
+  worked out by hand from what the row does, how many payments it adds to the mortgage and what
+  they total, and the balance must move the same way: an oracle that never asks the rule, so
+  "never none" cannot agree with the code it checks. `loansFollowTheirBills`
+  then asserts that no bill date is paid down twice, that no bank row pays down two dates, and that
+  a payment typed on the loan, or a tick with the debt box on, and one a row's link logged never
+  claim the same date (one real payment twice). Since round 3 on 6645e877 the row "the mortgage
+  ticked paid with the debt box, then its bank row linked to next month's date" adds a payment: the
+  tick recorded its own row, so the bank row is another real payment. The matrix gained the two rows that would
   have caught this: the Transactions link with the box left out (pays down) and with the box said
-  no (does not, and the date offers *Record it*).
-- **Not built:** a count on Admin → System health. That page is about the instance, not a
-  household's money; reading every household's bill dates for it would put the administrator in
-  front of financial data the security model keeps per household. The Bills screen's own offer is
-  where a household sees it.
+  no (does not).
 
 ### Recording the payment (#88, 0.6.0)
 
@@ -2428,8 +2427,7 @@ item links to it. Bills, envelopes and paychecks did this first; manual debt pay
   account."* (it read *"Which account the money left. Nothing is recorded there; used to match a
   charge later."*, which a person read as true with the box ticked too, and nearly logged the Tesla
   loan's $886.79 out of SoFi a second time). A synced row the bank already shows and nothing owns
-  is still offered in the box's place (rule 30's bank-row offer); one a bill already owns is not,
-  and the right repair for it is the Bills screen's *Record it on {debt}* (bills-and-income.md).
+  is still offered in the box's place (rule 30's bank-row offer); one a bill already owns is not.
 - *Log a payment* and *Pay extra* (one sheet) show a **Take it out of {account}** box under *Paid from*,
   ticked by default and **only once an account is chosen**. Ticked, the body carries
   `recordTransaction: true`; unticked, or with no account, the key is absent and the body is exactly what an

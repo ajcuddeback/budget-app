@@ -239,14 +239,6 @@ final class AuthorizationEndpoints {
                         "/api/bills/" + any + "/occurrences/2099-03-15",
                         "{\"status\":\"PAID\"}"),
                 new Endpoint("DELETE", "/api/bills/" + any + "/occurrences/2099-03-15", null),
-                // Move a payment to its date, and record the loan payment a date never made
-                // (0.8.2).
-                new Endpoint(
-                        "POST",
-                        "/api/bills/" + any + "/occurrences/2099-03-15/move",
-                        "{\"to\":\"2099-03-01\"}"),
-                new Endpoint(
-                        "POST", "/api/bills/" + any + "/occurrences/2099-03-15/debt-payment", "{}"),
                 // The history of a bill's amount (ADR-0056).
                 new Endpoint("GET", "/api/bills/" + any + "/terms", null),
                 new Endpoint("DELETE", "/api/bills/" + any + "/terms/" + any, null),

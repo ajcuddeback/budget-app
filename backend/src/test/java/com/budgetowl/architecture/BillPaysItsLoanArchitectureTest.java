@@ -29,18 +29,22 @@ import java.util.Set;
  *       hand attach and its callers ({@link PlanLinkService}), the automatic marks ({@link
  *       AutomaticBillPayment}), Needs you's held dates ({@link PossibleClaimQuestions}) and the
  *       weekly check-in ({@link CheckInCompletion}). A new one is added here on purpose, with a row
- *       in {@code MoneyMovementMatrixIT}, whose {@code loansFollowTheirBills} then holds it to
- *       exactly one payment per paid date.
+ *       in {@code MoneyMovementMatrixIT}, whose oracle states what it adds to the loan.
  * </ul>
  *
- * <p><b>The one rule they all ask</b> ({@code PlanLinkDebts.alreadyPaidNear}, ADR-0086 decision
- * 10): one real payment pays the loan down at most once, and a payment that really went to the loan
- * always pays it down. An absent {@code recordDebtPayment} pays when certain on the Transactions
- * link (the plan-link {@code POST}, the form's {@code planLink}), Needs you's <i>Mark paid</i> and
- * <i>Move it</i>, whatever the distance. The occurrence {@code PUT}, with a {@code transactionId}
- * or a {@code bankMatchToken}, keeps absent = never <b>on purpose</b>: it is the Bills sheet, which
- * phones a release behind start ticked and send nothing for when the person unticks it (the
- * security review of e4fd48dc, M2).
+ * <p><b>The one rule</b> ({@code PlanLinkDebts.alreadyAnswered}, ADR-0086 decision 10, claim-based
+ * since round 3 on 6645e877): one real payment pays the loan down at most once, and a payment that
+ * really went to the loan always pays it down. Every payment answers one bill date and a row stands
+ * for one real payment, so a payment answers a link only when it answers the chosen date or the
+ * date the row's own date claims, never one another row holds; weak evidence asks instead ({@code
+ * weakEvidence}). The hand links ask it ({@link PlanLinkService}: the plan-link, the form's {@code
+ * planLink}, Needs you's <i>Mark paid</i>, the occurrence {@code PUT}'s link), and so do the
+ * check-in's attach and the extra offer. {@link AutomaticBillPayment} links a row only to the open
+ * date its own window picks and holds the pay-down for any hand payment that claims or may claim
+ * it, and {@link PossibleClaimQuestions} logs only on the person's own answer. The occurrence
+ * {@code PUT} keeps absent = never <b>on purpose</b>: it is the Bills sheet, which phones a release
+ * behind start ticked and send nothing for when the person unticks it (the security review of
+ * e4fd48dc, M2).
  */
 @AnalyzeClasses(packages = "com.budgetowl", importOptions = ImportOption.DoNotIncludeTests.class)
 class BillPaysItsLoanArchitectureTest {

@@ -279,8 +279,6 @@ describe('BillsPage', () => {
     dismissSuggestion: vi.fn(),
     undismissSuggestion: vi.fn(),
     linkSuggestion: vi.fn(),
-    movePayment: vi.fn(),
-    recordDebtPayment: vi.fn(),
   };
   const income = {
     list: vi.fn(),
@@ -523,57 +521,6 @@ describe('BillsPage', () => {
       debtName: 'Tesla Loan',
       startDate: '2026-12-24',
     };
-    const paidJan7 = due({
-      billId: 'tesla',
-      dueDate: '2027-01-07',
-      expectedAmount: '441.9000',
-      status: 'PAID',
-      actualAmount: '886.7900',
-      paidDate: '2026-12-25',
-      transactionId: 'tx1',
-      recorded: true,
-      version: 0,
-      belongsOn: '2026-12-24',
-    });
-
-    it('says a payment looks like the date before it, and moves it there with one tap', async () => {
-      const fixture = await render({
-        bills: [{ ...LOAN, occurrences: [paidJan7] }],
-        paidOpen: true,
-      });
-      bills.movePayment.mockReturnValue(of(paidJan7));
-
-      expect(text(fixture)).toContain(
-        'Paid 25 Dec 2026, which looks like the 24 Dec 2026 payment.',
-      );
-      buttonNamed(root(fixture), /Move it to 24 Dec 2026/).click();
-      await settle(fixture);
-
-      expect(bills.movePayment).toHaveBeenCalledWith('tesla', '2027-01-07', '2026-12-24');
-      expect(text(fixture)).toContain('Moved. The payment is on the date it pays.');
-    });
-
-    it('offers to record the loan payment a paid date never made', async () => {
-      const fixture = await render({
-        bills: [
-          {
-            ...LOAN,
-            occurrences: [
-              { ...paidJan7, dueDate: '2026-12-24', belongsOn: null, debtNotPaidDown: true },
-            ],
-          },
-        ],
-        paidOpen: true,
-      });
-      bills.recordDebtPayment.mockReturnValue(of({ paymentId: 'p1' }));
-
-      expect(text(fixture)).toContain("Tesla Loan wasn't paid down for this payment.");
-      buttonNamed(root(fixture), /Record it on Tesla Loan/).click();
-      await settle(fixture);
-
-      expect(bills.recordDebtPayment).toHaveBeenCalledWith('tesla', '2026-12-24');
-    });
-
     it('says a date skipped before the bill started in one plain chip', async () => {
       const fixture = await render({
         bills: [
@@ -1415,6 +1362,42 @@ describe('BillsPage', () => {
         '2026-08-15',
         expect.objectContaining({ bankMatchToken: 'tok1' }),
       );
+    });
+
+    it("says the loan already had the bank's row when the server logged none (0.8.2)", async () => {
+      const fixture = await render({
+        bills: [{ ...RENT, ...REMEMBERED }],
+        accounts: [CURRENT],
+        bankRows: [
+          {
+            token: 'tok1',
+            transactionId: 'tx9',
+            date: '2026-08-14',
+            amount: '-1200.0000',
+            currency: 'GBP',
+            payeeName: 'Landlord Ltd',
+            note: null,
+          },
+        ],
+      });
+      planLinks.billTransactions.mockReturnValue(rows(LANDLORD));
+      bills.record.mockReturnValue(
+        of(
+          due({
+            status: 'PAID',
+            debtPaymentRecorded: false,
+            debtPaymentSkipped: 'ALREADY_LOGGED',
+          }),
+        ),
+      );
+
+      const dialog = await tap(fixture);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      await settle(fixture);
+      buttonNamed(dialog, /Record it/).click();
+      await settle(fixture);
+
+      expect(text(fixture)).toContain('the loan already has this payment');
     });
 
     it("keeps its own offer beside the bank's when the bank's row is another transaction", async () => {
@@ -2949,7 +2932,7 @@ describe('BillsPage', () => {
         debtId: 'd1',
         debtName: 'Car loan',
       });
-      bills.record.mockReturnValue(of(due({ status: 'PAID' })));
+      bills.record.mockReturnValue(of(due({ status: 'PAID', debtPaymentRecorded: true })));
       expect(text(fixture)).toContain('Also record this against Car loan');
       const box = root(fixture).querySelector<HTMLInputElement>('dialog input[type=checkbox]')!;
       expect(box.checked).toBe(true);
@@ -2963,6 +2946,62 @@ describe('BillsPage', () => {
         expect.objectContaining({ transactionId: 'tx1', recordDebtPayment: true }),
       );
       expect(planLinks.attach).not.toHaveBeenCalled();
+      expect(text(fixture)).toContain('debt payment is recorded');
+    });
+
+    it('says what the server did on the loan, never the box as it was sent (0.8.2)', async () => {
+      const fixture = await open([pick()], false, { ...RENT, debtId: 'd1', debtName: 'Car loan' });
+      bills.record.mockReturnValue(
+        of(
+          due({
+            status: 'PAID',
+            debtPaymentRecorded: false,
+            debtPaymentSkipped: 'ALREADY_LOGGED',
+          }),
+        ),
+      );
+
+      buttonNamed(root(fixture), /Use this one/).click();
+      await settle(fixture);
+
+      expect(bills.record.mock.calls[0][2]).toMatchObject({ recordDebtPayment: true });
+      expect(bills.record.mock.calls[0][2]).not.toHaveProperty('secondDebtPayment');
+      expect(text(fixture)).toContain('the loan already has this payment');
+      expect(text(fixture)).not.toContain('debt payment is recorded');
+    });
+
+    it('claims no debt payment when an older server says nothing about the loan', async () => {
+      const fixture = await open([pick()], false, { ...RENT, debtId: 'd1', debtName: 'Car loan' });
+      bills.record.mockReturnValue(of(due({ status: 'PAID' })));
+
+      buttonNamed(root(fixture), /Use this one/).click();
+      await settle(fixture);
+
+      expect(text(fixture)).toContain('The bill is marked paid');
+      expect(text(fixture)).not.toContain('debt payment is recorded');
+    });
+
+    it('starts the box unticked beside the row the loan already has, and ticking it sends a second', async () => {
+      const already = pick({
+        suggestedBy: 'NAME_MATCH',
+        existingPayment: { amount: '1200.0000', date: '2026-08-14' },
+      });
+      const fixture = await open([already], false, { ...RENT, debtId: 'd1', debtName: 'Car loan' });
+      bills.record.mockReturnValue(of(due({ status: 'PAID', debtPaymentRecorded: true })));
+      const box = root(fixture).querySelector<HTMLInputElement>('dialog input[type=checkbox]')!;
+
+      expect(box.checked).toBe(false);
+      expect(text(fixture)).toContain('is already logged for this debt');
+
+      box.click();
+      await settle(fixture);
+      buttonNamed(root(fixture), /Use this one/).click();
+      await settle(fixture);
+
+      expect(bills.record.mock.calls[0][2]).toMatchObject({
+        recordDebtPayment: true,
+        secondDebtPayment: true,
+      });
       expect(text(fixture)).toContain('debt payment is recorded');
     });
 

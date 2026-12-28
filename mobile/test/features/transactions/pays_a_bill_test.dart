@@ -130,6 +130,22 @@ void main() {
       expect(find.text(l.transactions_created), findsOneWidget);
     });
 
+    testWidgets('says the loan already had the payment when the link logged none (0.8.2)', (
+      tester,
+    ) async {
+      final shape = electricity()
+        ..saveLink = {'debtPaymentRecorded': false, 'debtPaymentSkipped': 'ALREADY_LOGGED'};
+      await ledger(tester, shape);
+      await openForm(tester);
+      await fill(tester, payee: 'Corner Kitchen');
+      await tapInForm(tester, find.text(l.transactions_paysBill));
+      await tapInForm(tester, find.textContaining('Electricity ·'));
+      await save(tester);
+
+      expect(find.text(l.transactions_createdLinkedAlreadyLogged), findsOneWidget);
+      expect(find.text(l.transactions_created), findsNothing);
+    });
+
     testWidgets('"remember this payee" and the debt option are the existing ones', (tester) async {
       final shape = electricity(debt: 'Car loan');
       await ledger(tester, shape);

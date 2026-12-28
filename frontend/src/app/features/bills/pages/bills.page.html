@@ -928,46 +928,8 @@
                       >
                     }
 
-                    @if (occurrence.belongsOn) {
-                      <!-- 0.8.2: a bank row linked to a date it is not near, with a nearer one
-                           open. Said plainly, moved only by the person's tap. -->
-                      <p class="field-hint occurrence-note">
-                        {{
-                          'bills.belongsOn'
-                            | t
-                              : {
-                                  paid: (occurrence.paidDate | dateOnly),
-                                  date: (occurrence.belongsOn | dateOnly),
-                                }
-                        }}
-                      </p>
-                    } @else if (occurrence.debtNotPaidDown && bill.debtName) {
-                      <p class="field-hint occurrence-note">
-                        {{ 'bills.debtNotPaidDown' | t: { debt: bill.debtName } }}
-                      </p>
-                    }
-
                     @if (canWrite()) {
                       <span class="row-actions occurrence-actions">
-                        @if (occurrence.belongsOn; as to) {
-                          <button
-                            type="button"
-                            class="btn btn-primary btn-small"
-                            [disabled]="busyId() === rowId(occurrence)"
-                            (click)="movePayment(bill, occurrence)"
-                          >
-                            {{ 'bills.moveTo' | t: { date: (to | dateOnly) } }}
-                          </button>
-                        } @else if (occurrence.debtNotPaidDown && bill.debtName) {
-                          <button
-                            type="button"
-                            class="btn btn-primary btn-small"
-                            [disabled]="busyId() === rowId(occurrence)"
-                            (click)="recordDebtPayment(bill, occurrence)"
-                          >
-                            {{ 'bills.recordOnDebt' | t: { debt: bill.debtName } }}
-                          </button>
-                        }
                         @if (occurrence.status === 'DUE') {
                           <!-- One tap: paid, for what was budgeted, today. The ONLY control
                              kept in the open — a weekly bill has four or five rows a month,

@@ -6512,12 +6512,6 @@ abstract class AppLocalizations {
   /// **'Before this bill started · not counted'**
   String get bills_beforeStartSkipped;
 
-  /// Web en.json "bills.belongsOn".
-  ///
-  /// In en, this message translates to:
-  /// **'Paid {paid}, which looks like the {date} payment.'**
-  String bills_belongsOn(String paid, String date);
-
   /// Web en.json "bills.billPaidFromHint".
   ///
   /// In en, this message translates to:
@@ -6823,18 +6817,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Which debt'**
   String get bills_debt_which;
-
-  /// Web en.json "bills.debtNotPaidDown".
-  ///
-  /// In en, this message translates to:
-  /// **'{debt} wasn\'t paid down for this payment.'**
-  String bills_debtNotPaidDown(String debt);
-
-  /// Web en.json "bills.debtRecorded".
-  ///
-  /// In en, this message translates to:
-  /// **'Recorded on the debt.'**
-  String get bills_debtRecorded;
 
   /// Web en.json "bills.deleteHeading".
   ///
@@ -7610,18 +7592,6 @@ abstract class AppLocalizations {
   /// **'Correct this'**
   String get bills_moreActions;
 
-  /// Web en.json "bills.moveTo".
-  ///
-  /// In en, this message translates to:
-  /// **'Move it to {date}'**
-  String bills_moveTo(String date);
-
-  /// Web en.json "bills.moved".
-  ///
-  /// In en, this message translates to:
-  /// **'Moved. The payment is on the date it pays.'**
-  String get bills_moved;
-
   /// Web en.json "bills.name".
   ///
   /// In en, this message translates to:
@@ -7963,12 +7933,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Record it'**
   String get bills_recordIt;
-
-  /// Web en.json "bills.recordOnDebt".
-  ///
-  /// In en, this message translates to:
-  /// **'Record it on {debt}'**
-  String bills_recordOnDebt(String debt);
 
   /// Web en.json "bills.recordPayment".
   ///
@@ -24751,6 +24715,12 @@ abstract class AppLocalizations {
   /// **'Transaction recorded and linked.'**
   String get transactions_createdLinked;
 
+  /// Web en.json "transactions.createdLinkedAlreadyLogged".
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction recorded and linked. The loan already has this payment.'**
+  String get transactions_createdLinkedAlreadyLogged;
+
   /// Web en.json "transactions.date".
   ///
   /// In en, this message translates to:
@@ -25422,6 +25392,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Transaction saved and linked.'**
   String get transactions_updatedLinked;
+
+  /// Web en.json "transactions.updatedLinkedAlreadyLogged".
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction saved and linked. The loan already has this payment.'**
+  String get transactions_updatedLinkedAlreadyLogged;
 
   /// Web en.json "transfers.accountsFixed".
   ///

@@ -11,6 +11,7 @@ import com.budgetowl.planlink.service.PlanLinkViews.Reason;
 import com.budgetowl.planlink.service.PlanLinkViews.SuggestedBy;
 import com.budgetowl.planlink.service.PlanLinkViews.TransactionPick;
 import com.budgetowl.planlink.service.PlanLinkViews.TransactionPicks;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
@@ -243,6 +244,9 @@ public final class PlanLinkResponses {
      * @param daysFromDue negative before the due date, positive after
      * @param suggestedBy {@code RULE_MATCH} or {@code NAME_MATCH} on the one row that looks like
      *     the payment (#115), else null
+     * @param existingPayment with a debt prompt only (0.8.2): the payment already on the loan that
+     *     answers this row's real payment, by the rule a link applies; absent when none does. A
+     *     client starts the box unticked beside it
      */
     record TransactionCandidateResponse(
             UUID id,
@@ -253,7 +257,8 @@ public final class PlanLinkResponses {
             String currency,
             String payeeName,
             int daysFromDue,
-            SuggestedBy suggestedBy) {
+            SuggestedBy suggestedBy,
+            @JsonInclude(JsonInclude.Include.NON_NULL) ExistingPaymentResponse existingPayment) {
 
         static TransactionCandidateResponse of(TransactionPick view) {
             return new TransactionCandidateResponse(
@@ -265,7 +270,8 @@ public final class PlanLinkResponses {
                     view.amount().currency().getCurrencyCode(),
                     view.payeeName(),
                     view.daysFromDue(),
-                    view.suggestedBy());
+                    view.suggestedBy(),
+                    ExistingPaymentResponse.of(view.existingPayment()));
         }
 
         @Override

@@ -242,22 +242,4 @@ public interface BillOccurrenceRepository extends Repository<BillOccurrence, UUI
             @Param("householdId") UUID householdId,
             @Param("billId") UUID billId,
             @Param("period") LocalDate period);
-
-    /**
-     * One bill's recorded dates from {@code from} to {@code to}, both included: what a bank row's
-     * own window around its date holds (0.8.2 review, M1).
-     */
-    @Query(
-            """
-            select o from BillOccurrence o
-            where o.householdId = :householdId
-              and o.billId = :billId
-              and o.dueDate between :from and :to
-            order by o.dueDate asc, o.id asc
-            """)
-    List<BillOccurrence> findForBillBetween(
-            @Param("householdId") UUID householdId,
-            @Param("billId") UUID billId,
-            @Param("from") LocalDate from,
-            @Param("to") LocalDate to);
 }

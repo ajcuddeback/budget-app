@@ -13,12 +13,9 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ### Fixed
 
-- **Linking a bank payment to a bill pays the right date and the loan behind it.** It goes on the nearest open date, at what you really paid, and a misplaced one offers to move.
+- **Linking a bank payment to a bill pays the right date and the loan behind it.** It goes on the nearest open date, at what you really paid.
 - **A remembered payee marks a bill paid only at that bill's amount.** One shop can charge for several things, and any other amount is asked about.
-
-### Upgrading
-
-- **A payment linked to the wrong date, or one that never reached its loan, is offered a one-tap fix on Bills.** Nothing changes until you tap it.
+- **A loan paid every week or two is paid down for each payment, and the screen says what was recorded.** When it is unclear whether a payment is one you typed, Needs you asks.
 
 ## [0.8.2] - 2026-12-27
 

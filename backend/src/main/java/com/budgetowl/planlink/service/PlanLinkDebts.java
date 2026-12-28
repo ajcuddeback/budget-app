@@ -2,7 +2,6 @@ package com.budgetowl.planlink.service;
 
 import com.budgetowl.bill.domain.BillOccurrence;
 import com.budgetowl.bill.persistence.BillOccurrenceRepository;
-import com.budgetowl.billmatch.domain.StatementMatch;
 import com.budgetowl.common.Money;
 import com.budgetowl.debt.domain.Debt;
 import com.budgetowl.debt.domain.DebtPayment;
@@ -11,6 +10,7 @@ import com.budgetowl.debt.persistence.DebtRepository;
 import com.budgetowl.debt.service.BillClaims;
 import com.budgetowl.debt.service.DebtBox;
 import com.budgetowl.planlink.service.PlanLinkViews.ExistingPayment;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Currency;
 import java.util.List;
@@ -96,86 +96,110 @@ class PlanLinkDebts {
                 .filter(debt -> claims.paysDownByItself(householdId, debt, base));
     }
 
+    /** How near a row a payment typed on the loan with no claim of its own is weak evidence. */
+    static final int WEAK_DAYS = 3;
+
     /**
      * The payment already on this loan for the real payment a bank row is, if any (ADR-0086,
-     * decision 10, 0.8.2): <b>one real payment pays the loan down at most once</b>. The single test
-     * every hand link (the plan-link, a transaction's {@code planLink}, Needs you's <i>Mark
-     * paid</i>, <i>Move it</i>) and <i>Record it on {debt}</i> ask, whatever the distance from the
-     * row to the date it is linked to. A payment counts when it:
+     * decision 10, claim-based since the review of 6645e877): <b>one real payment pays the loan
+     * down at most once, and a payment that really went to the loan always pays it down</b>. Every
+     * payment on the loan answers exactly one bill date (the occurrence it names, or the date it
+     * claims, {@link BillClaims#claimedDue}), and a row stands for exactly one real payment. So a
+     * payment answers this row only when it answers:
      *
-     * <ul>
-     *   <li>claims the chosen date, or may: one typed on the loan ({@link BillClaims#loggedFor}),
-     *       or one already answering that date;
-     *   <li>claims the date the <b>row's own date</b> claims ({@link BillClaims#claimedDue}): the
-     *       Tesla loan's $886.79 typed on 25 December claims the 24th, as the bank's row of the
-     *       25th does, so linking that row to 7 January finds it;
-     *   <li>falls inside the row's window (a due date from ten days before the row to five after
-     *       it): a payment typed on the loan then, or one answering a date of this bill then, such
-     *       as a tick with the debt box on.
-     * </ul>
+     * <ol>
+     *   <li><b>the chosen date</b>: it names that date's occurrence, or it is typed on the loan and
+     *       claims it ({@link BillClaims#handPaymentFor}); or
+     *   <li><b>the date the row's own date claims</b> ({@link BillClaims#claimedDueForRow}), which
+     *       is never a date a different row already holds: the Tesla loan's $886.79 typed on 25
+     *       December claims the 24th, as the bank's row of the 25th does, so linking that row to 7
+     *       January finds it; the last installment, paid by its own row, is never found.
+     * </ol>
      *
-     * <p><b>The one exception:</b> a payment that answers a date by linking a <b>different</b> bank
-     * row is that row's real payment, not this one's, so a weekly bill's two rows each pay. A tick
-     * that recorded its own row is the person's account of this very payment, and counts.
+     * Nothing else counts, however near: a payment near the row that answers neither date is
+     * another installment's, and the loan is paid. The single test every hand link (the plan-link,
+     * a transaction's {@code planLink}, Needs you's <i>Mark paid</i>, the occurrence {@code PUT}'s
+     * link, a check-in's attach) and the extra offer ask. Where the evidence is weak, {@link
+     * #weakEvidence} asks instead.
      *
      * @param rowId the row being linked, or null for a form that has not saved it yet
      */
-    Optional<DebtPayment> alreadyPaidNear(
+    Optional<DebtPayment> alreadyAnswered(
             UUID householdId,
             Debt debt,
             UUID billId,
             LocalDate dueDate,
             LocalDate rowDate,
             UUID rowId) {
-        Optional<DebtPayment> typed = claims.loggedFor(householdId, debt, dueDate);
-        if (typed.isPresent()) {
-            return typed;
+        Optional<DebtPayment> chosen = answering(householdId, debt, billId, dueDate);
+        if (chosen.isPresent()) {
+            return chosen;
         }
-        LocalDate from = rowDate.minusDays(StatementMatch.LATE_DAYS);
-        LocalDate to = rowDate.plusDays(StatementMatch.EARLY_DAYS);
-        Optional<LocalDate> claimed = claims.claimedDue(householdId, debt, rowDate, null, false);
-        if (claimed.isPresent()) {
-            typed = claims.loggedFor(householdId, debt, claimed.get());
-            if (typed.isPresent()) {
-                return typed;
-            }
+        return claims.claimedDueForRow(householdId, debt, rowDate, rowId)
+                .filter(own -> !own.equals(dueDate))
+                .flatMap(own -> answering(householdId, debt, billId, own));
+    }
+
+    /**
+     * A payment on the loan that <b>may</b> be this row's real payment though it answers neither of
+     * {@link #alreadyAnswered}'s dates (ADR-0086, decisions 9 and 10): one typed on the loan that
+     * only may claim the chosen date (the possible tier, {@link
+     * BillClaims#possibleHandPaymentFor}), or one typed within {@value #WEAK_DAYS} days of the row
+     * for the row's very amount that claims no date at all. Ambiguity is never silent: a link that
+     * would pay by itself holds the pay-down back instead, and Needs you asks <i>"Was your {amount}
+     * payment on {date} the {due} payment for {bill}?"</i>. A person's own tick pays, as asked.
+     */
+    Optional<DebtPayment> weakEvidence(
+            UUID householdId,
+            Debt debt,
+            LocalDate dueDate,
+            LocalDate rowDate,
+            BigDecimal rowAmount) {
+        Optional<DebtPayment> possible = claims.possibleHandPaymentFor(householdId, debt, dueDate);
+        if (possible.isPresent() || rowDate == null || rowAmount == null) {
+            return possible;
         }
-        for (DebtPayment payment :
-                payments.findLoggedOutsideBills(householdId, debt.id(), from, to)) {
-            if (!payment.isExtraPayment() && payment.plannedExtraId().isEmpty()) {
-                return Optional.of(payment);
-            }
-        }
-        java.util.Set<LocalDate> dates = new java.util.LinkedHashSet<>();
-        dates.add(dueDate);
-        claimed.ifPresent(dates::add);
-        for (BillOccurrence answered :
-                occurrences.findForBillBetween(householdId, billId, from, to)) {
-            dates.add(answered.dueDate());
-        }
-        for (LocalDate date : dates) {
-            BillOccurrence answered = occurrences.findOne(householdId, billId, date).orElse(null);
-            if (answered == null) {
-                continue;
-            }
-            for (DebtPayment payment :
-                    payments.findAllByHouseholdIdAndBillOccurrenceId(householdId, answered.id())) {
-                UUID named = payment.planLinkTransactionId().orElse(null);
-                boolean anotherRowsOwn =
-                        named != null && !named.equals(rowId) && !answered.recordedTransaction();
-                if (payment.debtId().equals(debt.id()) && !anotherRowsOwn) {
-                    return Optional.of(payment);
-                }
-            }
-        }
-        return Optional.empty();
+        return payments
+                .findLoggedOutsideBills(
+                        householdId,
+                        debt.id(),
+                        rowDate.minusDays(WEAK_DAYS),
+                        rowDate.plusDays(WEAK_DAYS))
+                .stream()
+                .filter(payment -> !payment.isExtraPayment())
+                .filter(payment -> payment.plannedExtraId().isEmpty())
+                .filter(payment -> payment.amount().compareTo(rowAmount.abs()) == 0)
+                .filter(payment -> claims.claimedDue(householdId, debt, payment).isEmpty())
+                .findFirst();
+    }
+
+    /**
+     * A payment on this debt that answers this date: one naming its occurrence (a tick, a link, a
+     * check-in, whatever row it names), or one typed on the loan that claims it.
+     */
+    private Optional<DebtPayment> answering(
+            UUID householdId, Debt debt, UUID billId, LocalDate date) {
+        Optional<DebtPayment> named =
+                occurrences
+                        .findOne(householdId, billId, date)
+                        .flatMap(
+                                occurrence ->
+                                        payments
+                                                .findAllByHouseholdIdAndBillOccurrenceId(
+                                                        householdId, occurrence.id())
+                                                .stream()
+                                                .filter(
+                                                        payment ->
+                                                                payment.debtId().equals(debt.id()))
+                                                .findFirst());
+        return named.isPresent() ? named : claims.handPaymentFor(householdId, debt, date);
     }
 
     /**
      * What a candidate's {@code existingPayment} says (0.8.2): the payment typed on the debt that
-     * claims the date, else the payment {@link #alreadyPaidNear} finds for this row. A client
-     * starts the debt box unticked with "already logged" beside it, and a person who ticks it
-     * anyway sends {@code secondDebtPayment}.
+     * claims the date, else the payment {@link #alreadyAnswered} finds for this row, else the one
+     * {@link #weakEvidence} would ask about. A client starts the debt box unticked with "already
+     * logged" beside it, and a person who ticks it anyway sends {@code secondDebtPayment}.
      */
     Optional<ExistingPayment> existingFor(
             UUID householdId,
@@ -184,6 +208,7 @@ class PlanLinkDebts {
             LocalDate dueDate,
             LocalDate rowDate,
             UUID rowId,
+            BigDecimal rowAmount,
             Currency currency) {
         Optional<ExistingPayment> claimed =
                 loggedOutsideBills(householdId, debtId, dueDate, currency);
@@ -192,20 +217,20 @@ class PlanLinkDebts {
         }
         return debts.findByIdAndHouseholdId(debtId, householdId)
                 .flatMap(
-                        debt -> alreadyPaidNear(householdId, debt, billId, dueDate, rowDate, rowId))
+                        debt ->
+                                alreadyAnswered(householdId, debt, billId, dueDate, rowDate, rowId)
+                                        .or(
+                                                () ->
+                                                        weakEvidence(
+                                                                householdId,
+                                                                debt,
+                                                                dueDate,
+                                                                rowDate,
+                                                                rowAmount)))
                 .map(
                         payment ->
                                 new ExistingPayment(
                                         Money.of(payment.amount(), currency), payment.paidDate()));
-    }
-
-    /** The payment a link of {@code rowId} logged for this bill date, if any. */
-    Optional<DebtPayment> loggedByRow(UUID householdId, UUID occurrenceId, UUID rowId) {
-        return payments.findAllByHouseholdIdAndBillOccurrenceId(householdId, occurrenceId).stream()
-                .filter(
-                        payment ->
-                                payment.planLinkTransactionId().filter(rowId::equals).isPresent())
-                .findFirst();
     }
 
     /** {@link BillClaims#heldForAHandPayment}. */

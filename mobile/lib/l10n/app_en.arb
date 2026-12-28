@@ -5832,18 +5832,6 @@
   "@bills_beforeStartSkipped": {
     "description": "Web en.json \"bills.beforeStartSkipped\"."
   },
-  "bills_belongsOn": "Paid {paid}, which looks like the {date} payment.",
-  "@bills_belongsOn": {
-    "description": "Web en.json \"bills.belongsOn\".",
-    "placeholders": {
-      "paid": {
-        "type": "String"
-      },
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "bills_billPaidFromHint": "Usually paid from this account or card. Mark paid uses it; change it per payment.",
   "@bills_billPaidFromHint": {
     "description": "Web en.json \"bills.billPaidFromHint\"."
@@ -6130,19 +6118,6 @@
   "bills_debt_which": "Which debt",
   "@bills_debt_which": {
     "description": "Web en.json \"bills.debt.which\"."
-  },
-  "bills_debtNotPaidDown": "{debt} wasn't paid down for this payment.",
-  "@bills_debtNotPaidDown": {
-    "description": "Web en.json \"bills.debtNotPaidDown\".",
-    "placeholders": {
-      "debt": {
-        "type": "String"
-      }
-    }
-  },
-  "bills_debtRecorded": "Recorded on the debt.",
-  "@bills_debtRecorded": {
-    "description": "Web en.json \"bills.debtRecorded\"."
   },
   "bills_deleteHeading": "Delete {name}?",
   "@bills_deleteHeading": {
@@ -6811,19 +6786,6 @@
   "@bills_moreActions": {
     "description": "Web en.json \"bills.moreActions\"."
   },
-  "bills_moveTo": "Move it to {date}",
-  "@bills_moveTo": {
-    "description": "Web en.json \"bills.moveTo\".",
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "bills_moved": "Moved. The payment is on the date it pays.",
-  "@bills_moved": {
-    "description": "Web en.json \"bills.moved\"."
-  },
   "bills_name": "Name",
   "@bills_name": {
     "description": "Web en.json \"bills.name\"."
@@ -7132,15 +7094,6 @@
   "bills_recordIt": "Record it",
   "@bills_recordIt": {
     "description": "Web en.json \"bills.recordIt\"."
-  },
-  "bills_recordOnDebt": "Record it on {debt}",
-  "@bills_recordOnDebt": {
-    "description": "Web en.json \"bills.recordOnDebt\".",
-    "placeholders": {
-      "debt": {
-        "type": "String"
-      }
-    }
   },
   "bills_recordPayment": "Record a payment",
   "@bills_recordPayment": {
@@ -22893,6 +22846,10 @@
   "@transactions_createdLinked": {
     "description": "Web en.json \"transactions.createdLinked\"."
   },
+  "transactions_createdLinkedAlreadyLogged": "Transaction recorded and linked. The loan already has this payment.",
+  "@transactions_createdLinkedAlreadyLogged": {
+    "description": "Web en.json \"transactions.createdLinkedAlreadyLogged\"."
+  },
   "transactions_date": "Date",
   "@transactions_date": {
     "description": "Web en.json \"transactions.date\"."
@@ -23496,6 +23453,10 @@
   "transactions_updatedLinked": "Transaction saved and linked.",
   "@transactions_updatedLinked": {
     "description": "Web en.json \"transactions.updatedLinked\"."
+  },
+  "transactions_updatedLinkedAlreadyLogged": "Transaction saved and linked. The loan already has this payment.",
+  "@transactions_updatedLinkedAlreadyLogged": {
+    "description": "Web en.json \"transactions.updatedLinkedAlreadyLogged\"."
   },
   "transfers_accountsFixed": "{from} → {to}",
   "@transfers_accountsFixed": {

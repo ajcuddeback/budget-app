@@ -941,6 +941,26 @@ describe('TransactionsPage', () => {
       expect(text(fixture)).toContain('recorded and linked');
     });
 
+    it('says the loan already had the payment when the save’s link logged none (0.8.2)', async () => {
+      const fixture = await render();
+      planLinks.formCandidates.mockReturnValue(of(FORM_BILLS));
+      service.create.mockReturnValue(
+        of({
+          ...SHOP,
+          planLink: { debtPaymentRecorded: false, debtPaymentSkipped: 'ALREADY_LOGGED' as const },
+        }),
+      );
+      await openAdd(fixture);
+      await typeInto(fixture, '#transaction-amount', '42.50');
+      await pause();
+      await settle(fixture);
+
+      buttonNamed(root(fixture), /^\s*Save\s*$/).click();
+      await settle(fixture);
+
+      expect(text(fixture)).toContain('The loan already has this payment.');
+    });
+
     it('forgets the bill list after a save, so the next form asks afresh', async () => {
       const fixture = await render();
       planLinks.formCandidates.mockReturnValue(of(FORM_BILLS));
