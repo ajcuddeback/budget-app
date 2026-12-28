@@ -51,8 +51,9 @@ You can do it while you record the transaction, or later from the row in your li
    its own. So a shop that charges you for different things can be remembered for each of them.
 
 4. If the bill pays a debt, such as a car payment, **Also record this against** the debt is
-   already ticked. Leave it ticked, unless you've already logged this payment on the debt.
-   Skip this step if there's no such box.
+   already ticked. Leave it ticked. If this payment is already on the debt, the box starts
+   unticked and says so, such as **$886.79 is already logged for this debt on Dec 25, 2026.** Tick
+   it only if this is a second, separate payment. Skip this step if there's no such box.
 
    ![The window for a payment to Ally Auto: Pays a bill is already set to Car payment, due Aug 5, 2026, $342.00, with Suggested: you linked this payee before, and Also record this against Car loan ticked and circled.](../images/link-a-transaction-to-a-bill-or-paycheck--debt.png)
 
