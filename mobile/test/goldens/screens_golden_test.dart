@@ -76,6 +76,29 @@ final List<Scenario> scenarios = [
     return phone;
   }),
 
+  Scenario('setup-household', bothThemes, (tester, v) async {
+    final phone = TestPhone(server: FixtureServer.load('first-run', state: 'fresh'))..connected();
+    await pumpPhone(tester, v, phone);
+    await tapText(tester, 'Set up a new server');
+    await fillSetupYou(tester);
+    await tapVisible(tester, find.widgetWithText(FilledButton, 'Continue'));
+    return phone;
+  }),
+
+  Scenario('setup-ready', bothThemes, (tester, v) async {
+    final phone = TestPhone(server: FixtureServer.load('first-run', state: 'fresh'))..connected();
+    await pumpPhone(tester, v, phone);
+    await tapText(tester, 'Set up a new server');
+    await fillSetupYou(tester);
+    await tapVisible(tester, find.widgetWithText(FilledButton, 'Continue'));
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Household name'),
+      'Rivera Household',
+    );
+    await tapVisible(tester, find.widgetWithText(FilledButton, 'Continue'));
+    return phone;
+  }),
+
   Scenario('join-paste', bothThemes, (tester, v) async {
     final phone = TestPhone(server: FixtureServer.load('first-run', state: 'invited'))..connected();
     await pumpPhone(tester, v, phone);
@@ -232,4 +255,11 @@ final class _UntrustedCertificate implements HttpClientAdapter {
 
   @override
   void close({bool force = false}) {}
+}
+
+/// The first setup step, filled with the demo owner as the web's capture fills it.
+Future<void> fillSetupYou(WidgetTester tester) async {
+  await tester.enterText(find.widgetWithText(TextFormField, 'Your name'), 'Ada Rivera');
+  await tester.enterText(find.widgetWithText(TextFormField, 'Email address'), 'ada@example.com');
+  await tester.enterText(find.widgetWithText(TextFormField, 'Password'), 'correct-horse-battery');
 }

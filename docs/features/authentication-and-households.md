@@ -586,7 +586,7 @@ CSRF, error and i18n plumbing in `core/`.
 | Route | Screen | Notes |
 |---|---|---|
 | `/setup` | First-run setup | Only while `GET /api/setup/status` says the instance is fresh. Creates the user, then signs in with the same credentials (the server hands out none). Tells the *operator* they can see everything the household records. |
-| `/login` | Sign in | Email + password. A fresh instance is sent to `/setup`. `?reason=expired\|created\|joined` shows a note. One sentence for every bad credential; a `429` says how long to wait. |
+| `/login` | Sign in | Email + password. A fresh instance is sent to `/setup`. `?reason=expired\|created\|joined\|password-changed` shows a note. One sentence for every bad credential; a `429` says how long to wait. |
 | `/join/:token` | Accept an invitation | **Public.** Carries the join-time disclosure. See below. |
 | `/household` | Household settings | Owner: rename, base currency, invite, change roles, remove. Member/viewer: read-only, and may leave. The only owner is told why they cannot leave. A user with no membership sees "you are not part of a household yet" — never an error. |
 | `/devices` | Logged-in devices | Browsers (summarised as "Chrome on Linux") and phones, each revocable. Signing out the browser in use asks first. An owner also gets **Household devices**: every other member under their name and role, each device revocable without a prompt (their own devices are the first list, not repeated). |
@@ -796,7 +796,7 @@ in your household choose their own."* Rows in cards, each a label, one hint line
   /api/auth/devices`, `kind` and `current`) · **Review**; *Sign out* · *"On this device only."* ·
   **Sign out**.
 - **Reminders and calendars**: rows opening Notifications and Calendar feed (their own pages).
-- **About**: *"Budget Owl 0.9.0"* (`GET /api/meta`) · **What's new**; *"Your data"* · *"Stored on your
+- **About**: *"Budget Owl 0.9.0"* (`GET /api/release-notes`; see *As built*) · **What's new**; *"Your data"* · *"Stored on your
   server only."*
 - Cut from the mockup, because nothing is built behind them: *Week starts on* (the check-in uses ISO
   weeks), *Hide amounts on open*, *"Changed 3 months ago"* and *"Updated 2 days ago"*. Each would be a
@@ -810,7 +810,7 @@ in your household choose their own."* Rows in cards, each a label, one hint line
   hashing rule, keyed on `displayName`), *"Alex Rivera (you)"*, *"alex@example.test · joined June 1"*
   (`email`, `joinedAt`), *"Sees euros, in German"* when `displayCurrency` or `locale` differ from the
   household's, and a role chip. An `OWNER` changes another member's role from the chip's menu (`PATCH
-  …/members/{id}`), with the existing confirm.
+  …/members/{id}`), confirmed first (see *As built* below).
 - **Who can do what**, three rows, one fact each: *Owner* · *"Everything, plus people."*; *Member* ·
   *"Add, change and pay."*; *Viewer* · *"Sees it all, changes nothing."* The roles keep today's labels
   **Owner**, **Member** and **Viewer** (owner decision, 2026-12-26); the one-line facts say what each can do.
@@ -843,6 +843,41 @@ a reload starts over and **no endpoint changes**: the last step sends the existi
 
 Then Home's first-run welcome. `owl-happy.svg` sits above step 1 only.
 
+### As built (web), where it differs from the text above
+
+- **Tabs** are drawn by the shell (`mobile-app.md`, *Redesign (A)*), not by each page.
+- **Language and Show amounts in save as they change**; there is no Save button. A change made while
+  an earlier one is still saving is sent once that save is done (the latest only), and the screen keeps
+  showing it rather than snapping back.
+- **Theme** gained a real *Match device*: it is the default, and choosing it stores nothing, so the
+  page follows the device's setting live. *Light* and *Dark* are stored on the device as before.
+- **Password**: **Change** opens the form in place (*Current password*, *New password*, the existing
+  12-character rule, *"Changing it signs you out everywhere, here too."*). On success the server has
+  already ended every session, this one included, so the client clears its own state and goes to
+  sign-in with *"Password changed. Sign in again with the new one."*; it does not call logout, which
+  would be refused. A wrong current password (`403 current-password-incorrect`) says so, clears both
+  password fields, and signs nobody out.
+- **About** reads the version from `GET /api/release-notes` (the newest release), because
+  `GET /api/meta` carries no app version. With none, the row says *"Budget Owl"* alone.
+- **Notifications** and **Calendar feed** are their own pages, `/preferences/notifications` and
+  `/preferences/calendar`, each with a way back to Preferences. **Devices** is reached from *Signed-in
+  devices* · **Review**, with the same way back.
+- **Roles**: an owner picks another member's role from a select drawn as a chip (the phone: the chip's
+  menu). **A role change asks first** (owner decision, 2026-12-27): *"Make Sam a viewer?"* with one line
+  of what the new role allows (*"Viewers can see everything but can't change anything."*, *"Members
+  can see and change the household's money."*, *"Owners can do everything, including inviting and
+  removing people."*) and **Make viewer** / **Make member** / **Make owner**, through the same confirm
+  as removing and leaving (web `ConfirmDialog`, phone `confirmAction`). **Cancel** sends nothing and
+  the select still shows the role they have. On **Make …** it saves as before; a refused change (the
+  last owner) is explained and the select goes back. The request is unchanged, so an older phone
+  that changes a role without asking still works.
+- **Sign in** draws no *Sign in with…* button: neither client has an OIDC sign-in flow yet (see *What
+  the web client does*), so there is nothing to offer.
+- **First run** keeps the operator note (*"you can see everything your household records"*) on step 3,
+  above **Create my household**. Each step checks its own fields before **Continue**, and **Back**
+  keeps what was typed.
+- **Join** takes the same centred card as Sign in; its words and calls are unchanged.
+
 ### Phone and tests
 
 The phone's Preferences, Household and sign-in screens take the same rows and copy; the phone has
@@ -850,3 +885,32 @@ no `/setup` (first run is done on the web), unchanged. Tests: role labels map to
 the setup steps send one request with all fields; Sign in shows OIDC only when enabled; no cut row is
 drawn. User guide: *your-display-settings*, *invite-someone*, *manage-members*, *sign-in*,
 *create-your-account*, *your-devices*.
+
+### As built (phone), where it differs from the text above
+
+- **Settings is a place in More** (the phone's shell, `mobile-app.md`): the shell draws its tabs,
+  *Preferences*, *Household*, *Banks* where connections are in use and *Admin* for the administrator,
+  above each page, and each page is titled by its tab rather than *Settings*, as the phone's other
+  tabbed places are.
+- **Language and Show amounts in save as they change**, as on the web: no Save button, a choice made
+  during a save is sent once that save is done (the latest only), and offline both are disabled
+  beside the offline note. *Language*'s hint is the phone's own (*"This app is English-only for
+  now…"*), because the phone does not format by the member's locale yet.
+- **Password**: **Change** opens a sheet. On `204` the phone signs out through the ordinary sign-out
+  (token out of secure storage, best-effort logout, wipe) and sign-in shows *"Password changed. Sign
+  in again with the new one."*; on `403 current-password-incorrect` it says so under the field and
+  stays signed in. Both fields are cleared after every attempt; the request is never queued or
+  retried.
+- **Signed-in devices** counts this user's other devices from `GET /api/auth/devices`; with no answer
+  (an older server) the row is not drawn.
+- **Notifications** and **Calendar feed** open their own pages (`/more/preferences/notifications`,
+  `/more/preferences/calendar`).
+- **Admin**'s tiles read `GET /api/admin/health` when the page opens; with no answer they say
+  *"Couldn't check"*. The tiles stack on a phone. Calendar links stay a row in *Optional features*.
+- **Currency hints** show the code and symbol (*"USD · $"*): the phone has no table of currency names.
+- **First run** is on the phone too (the text above says it is not; the connect screen's *Set up a
+  new server* offers it, `mobile-app.md`): the same three steps and words as the web, the currency starting at
+  *USD*, one `POST /api/setup/first-user` with all five fields at the end. The password is cleared
+  after any attempt, as before, so a refused create goes back to step 1 to type it again.
+- **Sign in** draws no *Sign in with…*, as on the web. **Connect** and **join** take the warm card;
+  their requests are unchanged.

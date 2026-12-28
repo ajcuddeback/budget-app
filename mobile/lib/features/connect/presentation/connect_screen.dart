@@ -7,6 +7,7 @@ import 'package:budget_owl/core/session/server_store.dart';
 import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/connect/data/setup_status.dart';
+import 'package:budget_owl/features/connect/presentation/auth_card.dart';
 import 'package:budget_owl/l10n/gen/app_localizations.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
@@ -92,7 +93,7 @@ class _AddressStepState extends ConsumerState<_AddressStep> {
     final l = context.l10n;
     final problem = _problem;
     final failure = _failure;
-    return Screen(
+    return AuthCard(
       title: l.connect_title,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -162,7 +163,7 @@ class _Choices extends ConsumerWidget {
     final l = context.l10n;
     final status = ref.watch(setupStatusProvider);
     final fresh = status.value?.setupComplete == false;
-    return Screen(
+    return AuthCard(
       title: l.connect_connectedTo(server.display),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -230,7 +231,7 @@ class _SignOutIncompleteState extends ConsumerState<_SignOutIncomplete> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    return Screen(
+    return AuthCard(
       title: l.nav_signOut,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -254,7 +255,7 @@ class _Unsupported extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    return Screen(
+    return AuthCard(
       title: server.display,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

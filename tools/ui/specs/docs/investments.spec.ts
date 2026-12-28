@@ -1,6 +1,7 @@
 import { expect, test } from '../../helpers/doc-capture.js';
 import { mockApi } from '../../helpers/mock-api.js';
 import { mockBank } from '../../helpers/mock-bank.js';
+import { openOptionalFeatures } from '../../helpers/nav.js';
 
 /**
  * Screens for the guides track-your-investments, turn-on-investment-prices and the investment part
@@ -107,6 +108,7 @@ test('@doc the administrator turns on investment prices', async ({ page, doc }) 
   await mockApi(page, { session: 'owner' });
 
   await page.goto('/admin');
+  await openOptionalFeatures(page);
   const section = page.locator('section[aria-labelledby="admin-security-prices-heading"]');
   await expect(section).toBeVisible();
   await doc.capture(

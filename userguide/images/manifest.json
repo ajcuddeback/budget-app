@@ -3242,9 +3242,9 @@
     "name": "manage-members--members-owner",
     "file": "userguide/images/manage-members--members-owner.png",
     "guide": "manage-members",
-    "caption": "The Household screen as an owner, listing three people and their roles.",
-    "capturedAt": "2026-12-26",
-    "commit": "84ae9df9",
+    "caption": "The Household tab as an owner: the People card listing three people, each with their email, when they joined, and their role.",
+    "capturedAt": "2026-12-27",
+    "commit": "f113957c",
     "viewport": "1280x720"
   },
   {
@@ -3252,8 +3252,8 @@
     "file": "userguide/images/manage-members--members-remove-confirm.png",
     "guide": "manage-members",
     "caption": "The window asking you to confirm removing Sam Rivera.",
-    "capturedAt": "2026-12-26",
-    "commit": "84ae9df9",
+    "capturedAt": "2026-12-27",
+    "commit": "f113957c",
     "viewport": "1280x720"
   },
   {
@@ -3261,8 +3261,17 @@
     "file": "userguide/images/manage-members--members-role-changed.png",
     "guide": "manage-members",
     "caption": "Jordan Rivera now shown with the Member role.",
-    "capturedAt": "2026-12-26",
-    "commit": "84ae9df9",
+    "capturedAt": "2026-12-27",
+    "commit": "f113957c",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "manage-members--members-role-confirm",
+    "file": "userguide/images/manage-members--members-role-confirm.png",
+    "guide": "manage-members",
+    "caption": "The window asking Make Jordan Rivera a member?, with Cancel and Make member buttons.",
+    "capturedAt": "2026-12-27",
+    "commit": "f113957c",
     "viewport": "1280x720"
   },
   {

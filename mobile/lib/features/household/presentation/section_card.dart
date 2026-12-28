@@ -6,6 +6,7 @@ import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/l10n/gen/app_localizations.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
+import 'package:budget_owl/shared/widgets/status_chip.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -113,22 +114,34 @@ class ChoiceField extends StatelessWidget {
     required this.onChanged,
     this.hint,
     this.validator,
+    this.showLabel = true,
     super.key,
   });
 
   final String? value;
   final List<Choice> choices;
   final String label;
+
+  /// False under a [SettingsRow] that already says the label: it is then the field's semantics
+  /// label only, not drawn twice.
+  final bool showLabel;
   final String? hint;
   final ValueChanged<String?>? onChanged;
   final FormFieldValidator<String>? validator;
 
   @override
-  Widget build(BuildContext context) => DropdownButtonFormField<String>(
+  Widget build(BuildContext context) =>
+      Semantics(label: showLabel ? null : label, child: _field(context));
+
+  Widget _field(BuildContext context) => DropdownButtonFormField<String>(
     initialValue: value,
     isExpanded: true,
     menuMaxHeight: 400,
-    decoration: InputDecoration(labelText: label, helperText: hint, helperMaxLines: 12),
+    decoration: InputDecoration(
+      labelText: showLabel ? label : null,
+      helperText: hint,
+      helperMaxLines: 12,
+    ),
     selectedItemBuilder: (_) => [
       for (final choice in choices)
         Align(
@@ -171,9 +184,195 @@ String roleLabel(AppLocalizations l, Role role) => switch (role) {
   Role.viewer => l.role_VIEWER,
 };
 
+/// The web's role chips: Owner brand (no icon), Member by-hand (pencil), Viewer info (eye).
+ChipTone roleTone(Role role) => switch (role) {
+  Role.owner => ChipTone.brand,
+  Role.member => ChipTone.byHand,
+  Role.viewer => ChipTone.info,
+};
+
 /// What a role may do, in the web's words (`role.OWNER.description` …).
 String roleDescription(AppLocalizations l, Role role) => switch (role) {
   Role.owner => l.role_OWNER_description,
   Role.member => l.role_MEMBER_description,
   Role.viewer => l.role_VIEWER_description,
 };
+
+/// The web's `--shadow-2` and `--ring-card` for a card, from roles: the scrim's base (warm brown in
+/// light, black in dark) at the sheet's own alphas. Local to the settings screens until the shared
+/// card lands (redesign-a components).
+List<BoxShadow> cardShadow(BuildContext context) {
+  final c = context.colors;
+  final dark = Theme.of(context).brightness == Brightness.dark;
+  final base = c.scrim.withValues(alpha: 1);
+  return [
+    BoxShadow(
+      color: base.withValues(alpha: dark ? 0.35 : 0.05),
+      offset: const Offset(0, 2),
+      blurRadius: dark ? 6 : 4,
+    ),
+    BoxShadow(
+      color: base.withValues(alpha: dark ? 0.5 : 0.12),
+      offset: Offset(0, dark ? 10 : 8),
+      blurRadius: 24,
+      spreadRadius: dark ? -8 : -6,
+    ),
+  ];
+}
+
+/// The 6 % hairline every card carries (`--ring-card`): brown on light, cream on dark.
+Color cardRing(BuildContext context) {
+  final c = context.colors;
+  return Theme.of(context).brightness == Brightness.dark
+      ? c.ink.withValues(alpha: 0.06)
+      : c.scrim.withValues(alpha: 1).withValues(alpha: 0.06);
+}
+
+/// A card of settings rows (Redesign (A), Settings): `--surface`, `--radius-lg`, `--shadow-2`, a
+/// display-face heading, then rows divided by `--line`.
+class SettingsCard extends StatelessWidget {
+  const SettingsCard({required this.children, this.title, this.action, this.lede, super.key});
+
+  final String? title;
+
+  /// Beside the heading, such as **Invite someone**.
+  final Widget? action;
+
+  /// One quiet line under the heading.
+  final String? lede;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final text = Theme.of(context).textTheme;
+    final heading = title;
+    return Padding(
+      padding: const EdgeInsetsDirectional.symmetric(
+        horizontal: SpaceTokens.s4,
+        vertical: SpaceTokens.s2,
+      ),
+      // The shadow on a box of its own, the ground on a Material, so a ListTile's ink inside
+      // still shows.
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(RadiusTokens.lg),
+          boxShadow: cardShadow(context),
+        ),
+        child: Material(
+          color: c.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(RadiusTokens.lg),
+            side: BorderSide(color: cardRing(context)),
+          ),
+          child: Padding(
+            padding: const EdgeInsetsDirectional.all(SpaceTokens.s5),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (heading != null) ...[
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: SpaceTokens.s2,
+                    runSpacing: SpaceTokens.s2,
+                    children: [
+                      Semantics(header: true, child: Text(heading, style: text.titleLarge)),
+                      ?action,
+                    ],
+                  ),
+                  if (lede case final lede?)
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s1),
+                      child: Text(lede, style: text.bodySmall?.copyWith(color: c.ink3)),
+                    ),
+                  const SizedBox(height: SpaceTokens.s2),
+                ],
+                for (final (index, child) in children.indexed) ...[
+                  if (index > 0 && child is SettingsRow && children[index - 1] is SettingsRow)
+                    Divider(height: 1, color: c.line),
+                  child,
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One row of a [SettingsCard]: a label, one hint line, and a control at the end. At large text,
+/// or when the control is wide, the control moves under the words instead of squeezing them.
+class SettingsRow extends StatelessWidget {
+  const SettingsRow({
+    required this.label,
+    this.hint,
+    this.hintColor,
+    this.control,
+    this.below,
+    this.leading,
+    super.key,
+  });
+
+  final String label;
+  final String? hint;
+
+  /// The hint's colour when it carries a state (`--warning`, `--negative`); `--ink-3` otherwise.
+  final Color? hintColor;
+
+  /// A button, a switch or a chip.
+  final Widget? control;
+
+  /// A full-width control under the words: a segmented choice, a dropdown.
+  final Widget? below;
+  final Widget? leading;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final text = Theme.of(context).textTheme;
+    final words = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: text.titleMedium),
+        if (hint case final hint?)
+          Text(hint, style: text.bodySmall?.copyWith(color: hintColor ?? c.ink3)),
+      ],
+    );
+    final large = MediaQuery.textScalerOf(context).scale(10) > 15;
+    final head = Row(
+      children: [
+        if (leading case final leading?) ...[leading, const SizedBox(width: SpaceTokens.s3)],
+        Expanded(child: words),
+      ],
+    );
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: SizeTokens.touchLg),
+      child: Padding(
+        padding: const EdgeInsetsDirectional.symmetric(vertical: SpaceTokens.s3),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (control case final control? when !large)
+              Row(
+                children: [
+                  Expanded(child: head),
+                  const SizedBox(width: SpaceTokens.s3),
+                  control,
+                ],
+              )
+            else ...[
+              head,
+              if (control case final control?) ...[
+                const SizedBox(height: SpaceTokens.s2),
+                Align(alignment: AlignmentDirectional.centerStart, child: control),
+              ],
+            ],
+            if (below case final below?) ...[const SizedBox(height: SpaceTokens.s2), below],
+          ],
+        ),
+      ),
+    );
+  }
+}

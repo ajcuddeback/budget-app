@@ -1714,6 +1714,11 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       session = 'owner';
       return json(route, 200, DEMO_ME);
     }
+    if (at === 'POST /api/auth/password') {
+      // As the server does: every session of this person ends, this one included.
+      session = 'anonymous';
+      return route.fulfill({ status: 204 });
+    }
     if (at === 'POST /api/auth/logout') {
       const was = session;
       session = 'anonymous';

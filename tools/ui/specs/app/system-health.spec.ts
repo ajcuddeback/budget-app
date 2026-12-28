@@ -20,7 +20,7 @@ for (const theme of THEMES) {
     test('is reached from Admin, and a healthy server says so', async ({ page, ui }) => {
       await mockApi(page, { session: 'owner' });
       await page.goto('/admin');
-      await page.getByRole('link', { name: 'Open System health' }).click();
+      await page.getByRole('link', { name: /System health/ }).click();
 
       await expect(page.getByRole('heading', { name: 'System health', level: 1 })).toBeVisible();
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);

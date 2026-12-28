@@ -370,6 +370,26 @@ change is audited.
   is dropped (one household per instance, ADR-0026) and *Last seen* is cut (no field). Footer:
   *"Admins manage accounts, never household money."*
 - **System health** keeps its own page, linked from the tile, restyled with the same tokens.
+- **As built (web)**: the tiles read `GET /api/admin/health` on each console load, separately from
+  the console's own reads, so a slow or failed health read never holds the page; it shows *"Checking…"*,
+  then the result, or *"Couldn't check"*. *Version* comes from the console's instance read
+  (`GET /api/admin/instance`), which already has it. The System health card is gone; the *Health* tile
+  is the way in. A seventh feature row, *Calendar feeds* · *"A private link for each member's
+  calendar app."*, sits after *Notifications* (the switch existed; the mockup predates it). The page
+  is two columns from 64 rem: features and sign-ups on the left, people and *This server* (the
+  instance facts and the time zone) on the right; one column below that.
+- **As built (phone)**: the same rows, tiles and table words, on the *Admin* tab of the phone's
+  Settings place. The tiles read `GET /api/admin/health` when the screen opens and stack
+  one above another; the *Health* tile opens System health. Every switch and *New sign-ups* still
+  saves through `PATCH /api/admin/settings` with the version, unchanged.
+- **Optional features start folded** (owner decision, 2026-12-27), on both clients: the card's heading
+  is the button, *"Optional features (3 on)"* (*"(all off)"* when none is), with the lede *"All off by
+  default. Each says what it sends."* under it and a chevron that turns. Seven switches, each with its
+  disclosure, were a long way to scroll past to reach sign-ups and people, and most visits change
+  none of them. Web: a `<button>` inside the `h2` with `aria-expanded` and `aria-controls`; the rows
+  are `hidden`, not removed, so a switch keeps its state across a fold. Phone: `FeaturesHeading`, a
+  heading and a button with its expanded state in semantics; the rows' state lives in the screen.
+  Only switches the server sends are counted. Nothing is remembered: each visit starts folded.
 - **Phone**: the admin screen under Settings, same rows. **Tests**: the tiles' states, no *Up to
   date*, each feature row's words, the table's columns. User guide: *check-your-servers-health*,
   *choose-how-people-sign-in*, *see-who-can-sign-in*.

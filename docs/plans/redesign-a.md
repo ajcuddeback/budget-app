@@ -374,6 +374,17 @@ calmest option that fits this plan.
     under the accounts and above **Link more accounts**. Both spots are marked in
     `connection-card.component.html` and `bank_screen.dart`. 0.8.2 itself is merged at integration.
 
+## Owner decisions (2026-12-27), from phase 7's questions
+
+10. **A role change asks first.** On Household, choosing another role (the web's select, the phone's
+    chip menu) opens the same confirm as removing someone: *"Make Sam a viewer?"*, one line of what
+    the new role can do, and **Make viewer**. Cancelling sends nothing and leaves the role as it was.
+    The request does not change (`authentication-and-households.md`, *As built*).
+11. **Admin's optional features start folded.** The card's heading is a disclosure, *"Optional
+    features (3 on)"*, on the web and the phone, with `aria-expanded` (the phone's semantics say
+    expanded or not). Phase 7 asked because the seven switches, each with its disclosure, push
+    sign-ups and people far down the page (`admin-console.md`, *Redesign (A)*).
+
 ## 0.8.2 additions the redesign must carry
 
 Built on `main` in parallel (`claude/release-0.8.2` for #184, and `claude/admin-logs`) and merged into

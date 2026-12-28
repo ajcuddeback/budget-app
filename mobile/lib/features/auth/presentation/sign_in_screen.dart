@@ -3,15 +3,19 @@ import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/l10n/l10n.dart';
 import 'package:budget_owl/core/platform/device_label.dart';
 import 'package:budget_owl/core/session/session.dart';
+import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/connect/data/setup_status.dart';
+import 'package:budget_owl/features/connect/presentation/auth_card.dart';
 import 'package:budget_owl/features/connect/presentation/back_to_connect.dart';
-import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Email, password, and a name for this phone (authentication-and-households.md, Sign in).
+/// Email, password, and a name for this phone (authentication-and-households.md, Sign in), in the
+/// centred card of Redesign (A): *Welcome back*, the server's address, the form, and the footer
+/// *Your data stays on this server.* There is no OIDC sign-in on the phone (nor on the web yet),
+/// so no provider button is drawn.
 ///
 /// The password is sent only to the server that answered `/api/meta` over verified TLS, and only
 /// in this one request; it is not kept, logged or put anywhere a crash could carry it. One
@@ -85,28 +89,31 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     final passwordLogin = ref.watch(setupStatusProvider).value?.passwordLoginEnabled ?? true;
     final error = _error;
 
-    return Screen(
+    return AuthCard(
       leading: const BackToConnect(),
-      title: l.login_title,
-      body: AutofillGroup(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (server != null) Lede(l.login_server(server.display)),
-            if (notice != null)
-              Gutter(
-                child: NoticeBanner(
+      title: l.signIn_welcome,
+      subtitle: server == null ? null : l.signIn_where(server.display),
+      footer: AuthFooter(l.signIn_footer),
+      gutters: true,
+      children: [
+        AutofillGroup(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (notice != null) ...[
+                NoticeBanner(
                   success: notice != SignInNotice.expired,
                   text: switch (notice) {
                     SignInNotice.expired => l.login_notice_expired,
                     SignInNotice.created => l.login_notice_created,
                     SignInNotice.joined => l.login_notice_joined,
+                    SignInNotice.passwordChanged => l.login_notice_password,
                   },
                 ),
-              ),
-            if (!passwordLogin) Gutter(child: NoticeBanner(text: l.login_passwordLoginDisabled)),
-            Gutter(
-              child: TextField(
+                authGap,
+              ],
+              if (!passwordLogin) ...[NoticeBanner(text: l.login_passwordLoginDisabled), authGap],
+              TextField(
                 controller: _email,
                 keyboardType: TextInputType.emailAddress,
                 autocorrect: false,
@@ -115,9 +122,8 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                 textInputAction: TextInputAction.next,
                 decoration: InputDecoration(labelText: l.login_email),
               ),
-            ),
-            Gutter(
-              child: TextField(
+              authGap,
+              TextField(
                 controller: _password,
                 obscureText: true,
                 autocorrect: false,
@@ -126,9 +132,8 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                 textInputAction: TextInputAction.next,
                 decoration: InputDecoration(labelText: l.login_password),
               ),
-            ),
-            Gutter(
-              child: TextField(
+              authGap,
+              TextField(
                 controller: _label,
                 maxLength: maximumDeviceLabelLength,
                 maxLengthEnforcement: MaxLengthEnforcement.enforced,
@@ -138,23 +143,21 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                   helperText: l.login_deviceLabelHint,
                 ),
               ),
-            ),
-            if (error != null) Gutter(child: NoticeBanner(text: context.errorMessage(error))),
-            Gutter(
-              child: FilledButton(
+              if (error != null) AuthError(context.errorMessage(error)),
+              authGap,
+              FilledButton(
                 onPressed: _busy || !passwordLogin ? null : _signIn,
                 child: Text(_busy ? l.login_signingIn : l.login_signIn),
               ),
-            ),
-            Gutter(
-              child: TextButton(
+              const SizedBox(height: SpaceTokens.s2),
+              TextButton(
                 onPressed: () => ref.read(sessionProvider.notifier).signOut(forgetServer: true),
                 child: Text(l.connect_changeServer),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-      ),
+      ],
     );
   }
 }

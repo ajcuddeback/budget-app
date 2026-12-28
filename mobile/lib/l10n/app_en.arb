@@ -749,19 +749,19 @@
   "@admin_accountsEmpty": {
     "description": "Web en.json \"admin.accountsEmpty\"."
   },
-  "admin_accountsHeading": "Accounts",
+  "admin_accountsFooter": "Admins manage accounts, never household money.",
+  "@admin_accountsFooter": {
+    "description": "Web en.json \"admin.accountsFooter\"."
+  },
+  "admin_accountsHeading": "People on this server",
   "@admin_accountsHeading": {
     "description": "Web en.json \"admin.accountsHeading\"."
-  },
-  "admin_accountsLede": "Everybody who can sign in here. Read-only: this screen can't suspend or remove accounts.",
-  "@admin_accountsLede": {
-    "description": "Web en.json \"admin.accountsLede\"."
   },
   "admin_administratorLabel": "Administrator",
   "@admin_administratorLabel": {
     "description": "Web en.json \"admin.administratorLabel\"."
   },
-  "admin_administratorTag": "Administrator",
+  "admin_administratorTag": "Instance admin",
   "@admin_administratorTag": {
     "description": "Web en.json \"admin.administratorTag\"."
   },
@@ -857,6 +857,18 @@
   "@admin_calendarFeeds_what_off": {
     "description": "Web en.json \"admin.calendarFeeds.what.off\"."
   },
+  "admin_column_email": "Email",
+  "@admin_column_email": {
+    "description": "Web en.json \"admin.column.email\"."
+  },
+  "admin_column_joined": "Joined",
+  "@admin_column_joined": {
+    "description": "Web en.json \"admin.column.joined\"."
+  },
+  "admin_column_name": "Name",
+  "@admin_column_name": {
+    "description": "Web en.json \"admin.column.name\"."
+  },
   "admin_conflictChanged": "What changed:",
   "@admin_conflictChanged": {
     "description": "Web en.json \"admin.conflictChanged\"."
@@ -872,6 +884,27 @@
   "admin_conflictTitle": "Somebody else saved first",
   "@admin_conflictTitle": {
     "description": "Web en.json \"admin.conflictTitle\"."
+  },
+  "admin_features_allOff": "(all off)",
+  "@admin_features_allOff": {
+    "description": "Web en.json \"admin.features.allOff\"."
+  },
+  "admin_features_heading": "Optional features",
+  "@admin_features_heading": {
+    "description": "Web en.json \"admin.features.heading\"."
+  },
+  "admin_features_lede": "All off by default. Each says what it sends.",
+  "@admin_features_lede": {
+    "description": "Web en.json \"admin.features.lede\"."
+  },
+  "admin_features_onCount": "({count} on)",
+  "@admin_features_onCount": {
+    "description": "Web en.json \"admin.features.onCount\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
   },
   "admin_field_oidcClientId": "Client ID",
   "@admin_field_oidcClientId": {
@@ -897,7 +930,7 @@
   "@admin_field_passwordLoginEnabled": {
     "description": "Web en.json \"admin.field.passwordLoginEnabled\"."
   },
-  "admin_field_registrationOpen": "Registration",
+  "admin_field_registrationOpen": "New sign-ups",
   "@admin_field_registrationOpen": {
     "description": "Web en.json \"admin.field.registrationOpen\"."
   },
@@ -980,24 +1013,15 @@
   "@admin_housePriceIndex_whenOff": {
     "description": "Web en.json \"admin.housePriceIndex.whenOff\"."
   },
-  "admin_instanceHeading": "This instance",
+  "admin_instanceHeading": "This server",
   "@admin_instanceHeading": {
     "description": "Web en.json \"admin.instanceHeading\"."
-  },
-  "admin_joined": "Joined {date}",
-  "@admin_joined": {
-    "description": "Web en.json \"admin.joined\".",
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
   },
   "admin_keepMine": "Save my changes anyway",
   "@admin_keepMine": {
     "description": "Web en.json \"admin.keepMine\"."
   },
-  "admin_lede": "Who can sign in to this server, and how. Everything else is done on the machine.",
+  "admin_lede": "This server. Only instance admins see this.",
   "@admin_lede": {
     "description": "Web en.json \"admin.lede\"."
   },
@@ -1240,21 +1264,29 @@
   "@admin_passwordSwitch": {
     "description": "Web en.json \"admin.passwordSwitch\"."
   },
+  "admin_registrationClosed": "Invite only",
+  "@admin_registrationClosed": {
+    "description": "Web en.json \"admin.registrationClosed\"."
+  },
   "admin_registrationConsequence": "Anyone who can reach this server can make an account. Keep it closed and invite.",
   "@admin_registrationConsequence": {
     "description": "Web en.json \"admin.registrationConsequence\"."
   },
-  "admin_registrationLegend": "Registration",
+  "admin_registrationHint": "Who can create an account here.",
+  "@admin_registrationHint": {
+    "description": "Web en.json \"admin.registrationHint\"."
+  },
+  "admin_registrationLegend": "New sign-ups",
   "@admin_registrationLegend": {
     "description": "Web en.json \"admin.registrationLegend\"."
+  },
+  "admin_registrationOpen": "Anyone",
+  "@admin_registrationOpen": {
+    "description": "Web en.json \"admin.registrationOpen\"."
   },
   "admin_registrationOpening": "Saving now will open registration.",
   "@admin_registrationOpening": {
     "description": "Web en.json \"admin.registrationOpening\"."
-  },
-  "admin_registrationSwitch": "Let anyone create an account",
-  "@admin_registrationSwitch": {
-    "description": "Web en.json \"admin.registrationSwitch\"."
   },
   "admin_saved": "Saved.",
   "@admin_saved": {
@@ -1348,6 +1380,34 @@
   "@admin_securityPrices_whenOff": {
     "description": "Web en.json \"admin.securityPrices.whenOff\"."
   },
+  "admin_sends_bankConnections": "SimpleFIN, with each household's own account.",
+  "@admin_sends_bankConnections": {
+    "description": "Web en.json \"admin.sends.bankConnections\"."
+  },
+  "admin_sends_calendarFeeds": "A private link for each member's calendar app.",
+  "@admin_sends_calendarFeeds": {
+    "description": "Web en.json \"admin.sends.calendarFeeds\"."
+  },
+  "admin_sends_housePriceIndex": "Downloads a public file. Sends nothing about you.",
+  "@admin_sends_housePriceIndex": {
+    "description": "Web en.json \"admin.sends.housePriceIndex\"."
+  },
+  "admin_sends_metalPrices": "Sends only the metal names.",
+  "@admin_sends_metalPrices": {
+    "description": "Web en.json \"admin.sends.metalPrices\"."
+  },
+  "admin_sends_notifications": "Each member chooses where theirs go.",
+  "@admin_sends_notifications": {
+    "description": "Web en.json \"admin.sends.notifications\"."
+  },
+  "admin_sends_securityPrices": "Sends only the ticker symbols.",
+  "@admin_sends_securityPrices": {
+    "description": "Web en.json \"admin.sends.securityPrices\"."
+  },
+  "admin_sends_vinLookup": "Sends only the VIN, to the US government's decoder.",
+  "@admin_sends_vinLookup": {
+    "description": "Web en.json \"admin.sends.vinLookup\"."
+  },
   "admin_setupLabel": "Set up",
   "@admin_setupLabel": {
     "description": "Web en.json \"admin.setupLabel\"."
@@ -1356,7 +1416,7 @@
   "@admin_setupUnrecorded": {
     "description": "Web en.json \"admin.setupUnrecorded\"."
   },
-  "admin_signingInHeading": "Signing in",
+  "admin_signingInHeading": "Sign-ups and sign-in",
   "@admin_signingInHeading": {
     "description": "Web en.json \"admin.signingInHeading\"."
   },
@@ -1371,6 +1431,61 @@
   "admin_status_unknown": "Unknown status",
   "@admin_status_unknown": {
     "description": "Web en.json \"admin.status.unknown\"."
+  },
+  "admin_tile_backup": "Last backup",
+  "@admin_tile_backup": {
+    "description": "Web en.json \"admin.tile.backup\"."
+  },
+  "admin_tile_checking": "Checking…",
+  "@admin_tile_checking": {
+    "description": "Web en.json \"admin.tile.checking\"."
+  },
+  "admin_tile_health": "Health",
+  "@admin_tile_health": {
+    "description": "Web en.json \"admin.tile.health\"."
+  },
+  "admin_tile_healthy": "Healthy",
+  "@admin_tile_healthy": {
+    "description": "Web en.json \"admin.tile.healthy\"."
+  },
+  "admin_tile_lookAt_many": "{count} things to look at",
+  "@admin_tile_lookAt_many": {
+    "description": "Web en.json \"admin.tile.lookAt.many\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "admin_tile_lookAt_one": "1 thing to look at",
+  "@admin_tile_lookAt_one": {
+    "description": "Web en.json \"admin.tile.lookAt.one\"."
+  },
+  "admin_tile_noBackup": "No backup yet",
+  "@admin_tile_noBackup": {
+    "description": "Web en.json \"admin.tile.noBackup\"."
+  },
+  "admin_tile_unknown": "Couldn't check",
+  "@admin_tile_unknown": {
+    "description": "Web en.json \"admin.tile.unknown\"."
+  },
+  "admin_tile_version": "Version {version}",
+  "@admin_tile_version": {
+    "description": "Web en.json \"admin.tile.version\".",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "admin_tiles_today": "Today, {time}",
+  "@admin_tiles_today": {
+    "description": "Mobile only (l10n/mobile.en.json \"admin.tiles.today\").",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
   },
   "admin_timeZone_choose": "Choose a time zone",
   "@admin_timeZone_choose": {
@@ -1412,10 +1527,6 @@
   "admin_timeZone_search": "Search time zones",
   "@admin_timeZone_search": {
     "description": "Mobile only (l10n/mobile.en.json \"admin.timeZone.search\")."
-  },
-  "admin_title": "Administration",
-  "@admin_title": {
-    "description": "Web en.json \"admin.title\"."
   },
   "admin_useLatest": "Take the latest",
   "@admin_useLatest": {
@@ -17988,23 +18099,32 @@
   "@home_welcome_viewer": {
     "description": "Web en.json \"home.welcome.viewer\"."
   },
-  "household_baseCurrency": "Base currency",
+  "household_baseCurrency": "Main currency",
   "@household_baseCurrency": {
     "description": "Web en.json \"household.baseCurrency\"."
   },
-  "household_baseCurrencyHint": "Totals are shown in this currency unless a member chooses another in their preferences.",
-  "@household_baseCurrencyHint": {
-    "description": "Web en.json \"household.baseCurrencyHint\"."
+  "household_baseCurrencyFieldHint": "Totals use it. Accounts can still be in other currencies.",
+  "@household_baseCurrencyFieldHint": {
+    "description": "Web en.json \"household.baseCurrencyFieldHint\"."
   },
-  "household_detailsHeading": "Details",
+  "household_baseCurrencyHint": "{currency}. Totals use it.",
+  "@household_baseCurrencyHint": {
+    "description": "Web en.json \"household.baseCurrencyHint\".",
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "household_change": "Change",
+  "@household_change": {
+    "description": "Web en.json \"household.change\"."
+  },
+  "household_detailsHeading": "Household",
   "@household_detailsHeading": {
     "description": "Web en.json \"household.detailsHeading\"."
   },
-  "household_lede": "The household is the shared pot of money everyone here sees. This instance holds one.",
-  "@household_lede": {
-    "description": "Web en.json \"household.lede\"."
-  },
-  "household_name": "Household name",
+  "household_name": "Name",
   "@household_name": {
     "description": "Web en.json \"household.name\"."
   },
@@ -18012,13 +18132,21 @@
   "@household_ownerOnlyEdit": {
     "description": "Web en.json \"household.ownerOnlyEdit\"."
   },
+  "household_rename": "Rename",
+  "@household_rename": {
+    "description": "Web en.json \"household.rename\"."
+  },
+  "household_roles_heading": "Who can do what",
+  "@household_roles_heading": {
+    "description": "Web en.json \"household.roles.heading\"."
+  },
+  "household_rulesLink": "Rules for new rows",
+  "@household_rulesLink": {
+    "description": "Web en.json \"household.rulesLink\"."
+  },
   "household_saved": "Household saved.",
   "@household_saved": {
     "description": "Web en.json \"household.saved\"."
-  },
-  "household_title": "Household",
-  "@household_title": {
-    "description": "Web en.json \"household.title\"."
   },
   "import_account": "Account",
   "@import_account": {
@@ -19683,14 +19811,6 @@
   "@login_email": {
     "description": "Web en.json \"login.email\"."
   },
-  "login_heading": "Your account",
-  "@login_heading": {
-    "description": "Web en.json \"login.heading\"."
-  },
-  "login_lede": "Welcome back. Sign in to see your household's budget.",
-  "@login_lede": {
-    "description": "Web en.json \"login.lede\"."
-  },
   "login_notice_created": "Your account is ready. Sign in to continue.",
   "@login_notice_created": {
     "description": "Web en.json \"login.notice.created\"."
@@ -19702,6 +19822,10 @@
   "login_notice_joined": "You have joined the household. Sign in to continue.",
   "@login_notice_joined": {
     "description": "Web en.json \"login.notice.joined\"."
+  },
+  "login_notice_password": "Password changed. Sign in again with the new one.",
+  "@login_notice_password": {
+    "description": "Web en.json \"login.notice.password\"."
   },
   "login_password": "Password",
   "@login_password": {
@@ -19728,11 +19852,20 @@
   "@login_signingIn": {
     "description": "Web en.json \"login.signingIn\"."
   },
-  "login_title": "Sign in",
-  "@login_title": {
-    "description": "Web en.json \"login.title\"."
+  "members_count_many": "{count} people",
+  "@members_count_many": {
+    "description": "Web en.json \"members.count.many\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
   },
-  "members_heading": "Members",
+  "members_count_one": "1 person",
+  "@members_count_one": {
+    "description": "Web en.json \"members.count.one\"."
+  },
+  "members_heading": "People",
   "@members_heading": {
     "description": "Web en.json \"members.heading\"."
   },
@@ -19740,7 +19873,7 @@
   "@members_invite": {
     "description": "Web en.json \"members.invite\"."
   },
-  "members_joined": "Joined {date}",
+  "members_joined": "joined {date}",
   "@members_joined": {
     "description": "Web en.json \"members.joined\".",
     "placeholders": {
@@ -19783,6 +19916,18 @@
       }
     }
   },
+  "members_roleConfirm_MEMBER": "Make member",
+  "@members_roleConfirm_MEMBER": {
+    "description": "Web en.json \"members.roleConfirm.MEMBER\"."
+  },
+  "members_roleConfirm_OWNER": "Make owner",
+  "@members_roleConfirm_OWNER": {
+    "description": "Web en.json \"members.roleConfirm.OWNER\"."
+  },
+  "members_roleConfirm_VIEWER": "Make viewer",
+  "@members_roleConfirm_VIEWER": {
+    "description": "Web en.json \"members.roleConfirm.VIEWER\"."
+  },
   "members_roleFor": "Role for {name}",
   "@members_roleFor": {
     "description": "Web en.json \"members.roleFor\".",
@@ -19792,9 +19937,82 @@
       }
     }
   },
+  "members_roleHeading_MEMBER": "Make {name} a member?",
+  "@members_roleHeading_MEMBER": {
+    "description": "Web en.json \"members.roleHeading.MEMBER\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "members_roleHeading_OWNER": "Make {name} an owner?",
+  "@members_roleHeading_OWNER": {
+    "description": "Web en.json \"members.roleHeading.OWNER\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "members_roleHeading_VIEWER": "Make {name} a viewer?",
+  "@members_roleHeading_VIEWER": {
+    "description": "Web en.json \"members.roleHeading.VIEWER\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "members_roleMessage_MEMBER": "Members can see and change the household's money.",
+  "@members_roleMessage_MEMBER": {
+    "description": "Web en.json \"members.roleMessage.MEMBER\"."
+  },
+  "members_roleMessage_OWNER": "Owners can do everything, including inviting and removing people.",
+  "@members_roleMessage_OWNER": {
+    "description": "Web en.json \"members.roleMessage.OWNER\"."
+  },
+  "members_roleMessage_VIEWER": "Viewers can see everything but can't change anything.",
+  "@members_roleMessage_VIEWER": {
+    "description": "Web en.json \"members.roleMessage.VIEWER\"."
+  },
+  "members_seesBoth": "Sees {currency}, in {language}",
+  "@members_seesBoth": {
+    "description": "Web en.json \"members.seesBoth\".",
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      },
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "members_seesCurrency": "Sees {currency}",
+  "@members_seesCurrency": {
+    "description": "Web en.json \"members.seesCurrency\".",
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "members_seesLanguage": "Sees it in {language}",
+  "@members_seesLanguage": {
+    "description": "Web en.json \"members.seesLanguage\".",
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
   "members_soleOwner": "You are the only owner. Make someone else an owner before you can leave.",
   "@members_soleOwner": {
     "description": "Web en.json \"members.soleOwner\"."
+  },
+  "members_you": "(you)",
+  "@members_you": {
+    "description": "Web en.json \"members.you\"."
   },
   "moneyFlow_from": "From {account}",
   "@moneyFlow_from": {
@@ -21262,6 +21480,26 @@
   "pairing_title": "Pair this with the other half of a transfer",
   "@pairing_title": {
     "description": "Web en.json \"pairing.title\"."
+  },
+  "password_current": "Current password",
+  "@password_current": {
+    "description": "Web en.json \"password.current\"."
+  },
+  "password_new": "New password",
+  "@password_new": {
+    "description": "Web en.json \"password.new\"."
+  },
+  "password_save": "Change password",
+  "@password_save": {
+    "description": "Web en.json \"password.save\"."
+  },
+  "password_saving": "Changing password…",
+  "@password_saving": {
+    "description": "Web en.json \"password.saving\"."
+  },
+  "password_signsOut": "Changing it signs you out everywhere, here too.",
+  "@password_signsOut": {
+    "description": "Web en.json \"password.signsOut\"."
   },
   "place_accounts": "Accounts",
   "@place_accounts": {
@@ -23069,6 +23307,22 @@
   "@planner_viewer": {
     "description": "Web en.json \"planner.viewer\"."
   },
+  "preferences_about_heading": "About",
+  "@preferences_about_heading": {
+    "description": "Web en.json \"preferences.about.heading\"."
+  },
+  "preferences_back": "Back to Preferences",
+  "@preferences_back": {
+    "description": "Web en.json \"preferences.back\"."
+  },
+  "preferences_calendar": "Calendar feed",
+  "@preferences_calendar": {
+    "description": "Web en.json \"preferences.calendar\"."
+  },
+  "preferences_calendarHint": "Bills and paydays in your own calendar app.",
+  "@preferences_calendarHint": {
+    "description": "Web en.json \"preferences.calendarHint\"."
+  },
   "preferences_cardReminders": "Card reminders",
   "@preferences_cardReminders": {
     "description": "Mobile only (l10n/mobile.en.json \"preferences.cardReminders\")."
@@ -23085,9 +23339,56 @@
   "@preferences_currency": {
     "description": "Web en.json \"preferences.currency\"."
   },
-  "preferences_currencyHint": "Each account keeps its own currency; this is the one totals are shown in for you.",
+  "preferences_currencyHint": "Your household uses {currency}.",
   "@preferences_currencyHint": {
-    "description": "Web en.json \"preferences.currencyHint\"."
+    "description": "Web en.json \"preferences.currencyHint\".",
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "preferences_devices": "Signed-in devices",
+  "@preferences_devices": {
+    "description": "Web en.json \"preferences.devices\"."
+  },
+  "preferences_devicesOnlyThis": "Only this browser",
+  "@preferences_devicesOnlyThis": {
+    "description": "Web en.json \"preferences.devicesOnlyThis\"."
+  },
+  "preferences_devicesReview": "Review",
+  "@preferences_devicesReview": {
+    "description": "Web en.json \"preferences.devicesReview\"."
+  },
+  "preferences_devicesSummary_many": "This browser and {count} more",
+  "@preferences_devicesSummary_many": {
+    "description": "Web en.json \"preferences.devicesSummary.many\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "preferences_devicesSummary_one": "This browser and 1 more",
+  "@preferences_devicesSummary_one": {
+    "description": "Web en.json \"preferences.devicesSummary.one\"."
+  },
+  "preferences_devicesSummaryPhone_many": "This phone and {count} more",
+  "@preferences_devicesSummaryPhone_many": {
+    "description": "Mobile only (l10n/mobile.en.json \"preferences.devicesSummaryPhone.many\").",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "preferences_devicesSummaryPhone_none": "Only this phone",
+  "@preferences_devicesSummaryPhone_none": {
+    "description": "Mobile only (l10n/mobile.en.json \"preferences.devicesSummaryPhone.none\")."
+  },
+  "preferences_devicesSummaryPhone_one": "This phone and 1 more",
+  "@preferences_devicesSummaryPhone_one": {
+    "description": "Mobile only (l10n/mobile.en.json \"preferences.devicesSummaryPhone.one\")."
   },
   "preferences_followDevice": "Follow this device",
   "@preferences_followDevice": {
@@ -23102,19 +23403,20 @@
       }
     }
   },
-  "preferences_heading": "Display",
-  "@preferences_heading": {
-    "description": "Web en.json \"preferences.heading\"."
-  },
-  "preferences_lede": "Yours alone. They change what you see, never what is recorded.",
+  "preferences_lede": "Just for you, {name}. Others in your household choose their own.",
   "@preferences_lede": {
-    "description": "Web en.json \"preferences.lede\"."
+    "description": "Web en.json \"preferences.lede\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
-  "preferences_locale": "Language and number format",
+  "preferences_locale": "Language",
   "@preferences_locale": {
     "description": "Web en.json \"preferences.locale\"."
   },
-  "preferences_localeHint": "Text uses this language where translated, English otherwise. Dates and numbers follow it.",
+  "preferences_localeHint": "Dates and numbers follow it.",
   "@preferences_localeHint": {
     "description": "Web en.json \"preferences.localeHint\"."
   },
@@ -23122,45 +23424,74 @@
   "@preferences_localeHintPhone": {
     "description": "Mobile only (l10n/mobile.en.json \"preferences.localeHintPhone\")."
   },
+  "preferences_look_heading": "Look and language",
+  "@preferences_look_heading": {
+    "description": "Web en.json \"preferences.look.heading\"."
+  },
+  "preferences_password": "Password",
+  "@preferences_password": {
+    "description": "Web en.json \"preferences.password\"."
+  },
+  "preferences_passwordChange": "Change",
+  "@preferences_passwordChange": {
+    "description": "Web en.json \"preferences.passwordChange\"."
+  },
+  "preferences_privacy_heading": "Privacy and sign-in",
+  "@preferences_privacy_heading": {
+    "description": "Web en.json \"preferences.privacy.heading\"."
+  },
+  "preferences_reminders_heading": "Reminders and calendars",
+  "@preferences_reminders_heading": {
+    "description": "Web en.json \"preferences.reminders.heading\"."
+  },
   "preferences_saved": "Preferences saved.",
   "@preferences_saved": {
     "description": "Web en.json \"preferences.saved\"."
   },
-  "preferences_serverNotifications": "Bills, debts and bank sync",
-  "@preferences_serverNotifications": {
-    "description": "Mobile only (l10n/mobile.en.json \"preferences.serverNotifications\")."
+  "preferences_signOut": "Sign out",
+  "@preferences_signOut": {
+    "description": "Web en.json \"preferences.signOut\"."
   },
-  "preferences_serverNotificationsHint": "Sent by your Budget Owl server to your own ntfy or a webhook, once you set it up.",
-  "@preferences_serverNotificationsHint": {
-    "description": "Mobile only (l10n/mobile.en.json \"preferences.serverNotificationsHint\")."
+  "preferences_signOutHint": "On this device only.",
+  "@preferences_signOutHint": {
+    "description": "Web en.json \"preferences.signOutHint\"."
   },
   "preferences_theme": "Theme",
   "@preferences_theme": {
-    "description": "Mobile only (l10n/mobile.en.json \"preferences.theme\")."
+    "description": "Web en.json \"preferences.theme\"."
   },
-  "preferences_themeDark": "Dark",
-  "@preferences_themeDark": {
-    "description": "Mobile only (l10n/mobile.en.json \"preferences.themeDark\")."
+  "preferences_theme_dark": "Dark",
+  "@preferences_theme_dark": {
+    "description": "Web en.json \"preferences.theme.dark\"."
   },
-  "preferences_themeHeading": "Appearance",
-  "@preferences_themeHeading": {
-    "description": "Mobile only (l10n/mobile.en.json \"preferences.themeHeading\")."
+  "preferences_theme_light": "Light",
+  "@preferences_theme_light": {
+    "description": "Web en.json \"preferences.theme.light\"."
   },
-  "preferences_themeHint": "Automatic follows this phone. Your choice stays on this phone, never sent to your server.",
+  "preferences_theme_system": "Match device",
+  "@preferences_theme_system": {
+    "description": "Web en.json \"preferences.theme.system\"."
+  },
+  "preferences_themeHint": "Dark is easier at night.",
   "@preferences_themeHint": {
-    "description": "Mobile only (l10n/mobile.en.json \"preferences.themeHint\")."
+    "description": "Web en.json \"preferences.themeHint\"."
   },
-  "preferences_themeLight": "Light",
-  "@preferences_themeLight": {
-    "description": "Mobile only (l10n/mobile.en.json \"preferences.themeLight\")."
+  "preferences_version": "Budget Owl {version}",
+  "@preferences_version": {
+    "description": "Web en.json \"preferences.version\".",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
   },
-  "preferences_themeSystem": "Automatic",
-  "@preferences_themeSystem": {
-    "description": "Mobile only (l10n/mobile.en.json \"preferences.themeSystem\")."
+  "preferences_yourData": "Your data",
+  "@preferences_yourData": {
+    "description": "Web en.json \"preferences.yourData\"."
   },
-  "preferences_title": "Your preferences",
-  "@preferences_title": {
-    "description": "Web en.json \"preferences.title\"."
+  "preferences_yourDataHint": "Stored on your server only.",
+  "@preferences_yourDataHint": {
+    "description": "Web en.json \"preferences.yourDataHint\"."
   },
   "privacy_hidden": "Budget Owl is hidden while the app is in the background.",
   "@privacy_hidden": {
@@ -23191,6 +23522,10 @@
   "@role_MEMBER_description": {
     "description": "Web en.json \"role.MEMBER.description\"."
   },
+  "role_MEMBER_fact": "Add, change and pay.",
+  "@role_MEMBER_fact": {
+    "description": "Web en.json \"role.MEMBER.fact\"."
+  },
   "role_OWNER": "Owner",
   "@role_OWNER": {
     "description": "Web en.json \"role.OWNER\"."
@@ -23199,6 +23534,10 @@
   "@role_OWNER_description": {
     "description": "Web en.json \"role.OWNER.description\"."
   },
+  "role_OWNER_fact": "Everything, plus people.",
+  "@role_OWNER_fact": {
+    "description": "Web en.json \"role.OWNER.fact\"."
+  },
   "role_VIEWER": "Viewer",
   "@role_VIEWER": {
     "description": "Web en.json \"role.VIEWER\"."
@@ -23206,6 +23545,10 @@
   "role_VIEWER_description": "can see the household's money, but not change it",
   "@role_VIEWER_description": {
     "description": "Web en.json \"role.VIEWER.description\"."
+  },
+  "role_VIEWER_fact": "Sees it all, changes nothing.",
+  "@role_VIEWER_fact": {
+    "description": "Web en.json \"role.VIEWER.fact\"."
   },
   "rules_add": "Add a rule",
   "@rules_add": {
@@ -23529,23 +23872,31 @@
   "@rules_updated": {
     "description": "Web en.json \"rules.updated\"."
   },
-  "setup_accountHeading": "Your account",
-  "@setup_accountHeading": {
-    "description": "Web en.json \"setup.accountHeading\"."
+  "settings_title": "Settings",
+  "@settings_title": {
+    "description": "Web en.json \"settings.title\"."
   },
-  "setup_baseCurrency": "Base currency",
+  "setup_back": "Back",
+  "@setup_back": {
+    "description": "Web en.json \"setup.back\"."
+  },
+  "setup_baseCurrency": "Main currency",
   "@setup_baseCurrency": {
     "description": "Web en.json \"setup.baseCurrency\"."
   },
-  "setup_baseCurrencyHint": "The currency totals are shown in by default. Each member can choose to see another.",
+  "setup_baseCurrencyHint": "Totals use this. Accounts can still be in other currencies.",
   "@setup_baseCurrencyHint": {
     "description": "Web en.json \"setup.baseCurrencyHint\"."
   },
-  "setup_create": "Create account",
+  "setup_continue": "Continue",
+  "@setup_continue": {
+    "description": "Web en.json \"setup.continue\"."
+  },
+  "setup_create": "Create my household",
   "@setup_create": {
     "description": "Web en.json \"setup.create\"."
   },
-  "setup_creating": "Creating account…",
+  "setup_creating": "Creating your household…",
   "@setup_creating": {
     "description": "Web en.json \"setup.creating\"."
   },
@@ -23556,10 +23907,6 @@
   "setup_householdName": "Household name",
   "@setup_householdName": {
     "description": "Web en.json \"setup.householdName\"."
-  },
-  "setup_lede": "This instance is new. Create the first account — it becomes the owner of your household.",
-  "@setup_lede": {
-    "description": "Web en.json \"setup.lede\"."
   },
   "setup_name": "Your name",
   "@setup_name": {
@@ -23582,9 +23929,37 @@
       }
     }
   },
-  "setup_title": "Set up Budget Owl",
-  "@setup_title": {
-    "description": "Web en.json \"setup.title\"."
+  "setup_step": "Step {step} of {total}",
+  "@setup_step": {
+    "description": "Web en.json \"setup.step\".",
+    "placeholders": {
+      "step": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "setup_step1": "Let's get you set up",
+  "@setup_step1": {
+    "description": "Web en.json \"setup.step1\"."
+  },
+  "setup_step2": "Name your household",
+  "@setup_step2": {
+    "description": "Web en.json \"setup.step2\"."
+  },
+  "setup_step2Lede": "The people you budget with. You can invite them next.",
+  "@setup_step2Lede": {
+    "description": "Web en.json \"setup.step2Lede\"."
+  },
+  "setup_step3": "Ready when you are",
+  "@setup_step3": {
+    "description": "Web en.json \"setup.step3\"."
+  },
+  "setup_youOwn": "You'll be its owner and this server's admin.",
+  "@setup_youOwn": {
+    "description": "Web en.json \"setup.youOwn\"."
   },
   "shell_addSpending": "Add spending",
   "@shell_addSpending": {
@@ -23645,6 +24020,23 @@
     "description": "Web en.json \"shell.tabs\".",
     "placeholders": {
       "place": {
+        "type": "String"
+      }
+    }
+  },
+  "signIn_footer": "Your data stays on this server.",
+  "@signIn_footer": {
+    "description": "Web en.json \"signIn.footer\"."
+  },
+  "signIn_welcome": "Welcome back",
+  "@signIn_welcome": {
+    "description": "Web en.json \"signIn.welcome\"."
+  },
+  "signIn_where": "Sign in to Budget Owl on {host}",
+  "@signIn_where": {
+    "description": "Web en.json \"signIn.where\".",
+    "placeholders": {
+      "host": {
         "type": "String"
       }
     }
@@ -24127,6 +24519,10 @@
   "@title_bills": {
     "description": "Web en.json \"title.bills\"."
   },
+  "title_calendar": "Calendar feed",
+  "@title_calendar": {
+    "description": "Web en.json \"title.calendar\"."
+  },
   "title_card": "Card",
   "@title_card": {
     "description": "Web en.json \"title.card\"."
@@ -24190,6 +24586,10 @@
   "title_netWorth": "Net worth",
   "@title_netWorth": {
     "description": "Web en.json \"title.netWorth\"."
+  },
+  "title_notifications": "Notifications",
+  "@title_notifications": {
+    "description": "Web en.json \"title.notifications\"."
   },
   "title_planner": "What if…",
   "@title_planner": {

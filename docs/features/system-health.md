@@ -253,8 +253,10 @@ counts are JSON numbers: they are storage, not money (ADR-0006 is about amounts)
 - Running, scheduling or configuring a backup from the app, and restoring one. Those stay at the
   machine (`deploy/`).
 - Logs, upgrades, and metrics beyond these figures. No history of the figures over time.
-- A banner on the main Admin page. Every console load would run the size and count queries, and
-  the phone's fixtures would need a health read in every admin state. Admin links to the page.
+- A banner on the main Admin page. Since the redesign (0.9.0) Admin shows small *Health* and *Last
+  backup* tiles instead (`admin-console.md`, *Redesign (A)*): every console load now reads
+  `GET /api/admin/health` once, beside the console's other reads and never in their way. A failed
+  read shows *"Couldn't check"* on the tiles; the rest of the console is unaffected.
 - Keeping a history of failures. Only the latest attempt matters, and a good backup clears it.
 - A backup killed outright (`SIGKILL`, a power cut) cannot run its trap; it shows as the record
   ageing past 48 hours instead.

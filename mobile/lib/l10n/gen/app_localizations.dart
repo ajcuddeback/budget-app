@@ -938,17 +938,17 @@ abstract class AppLocalizations {
   /// **'Nobody can sign in.'**
   String get admin_accountsEmpty;
 
+  /// Web en.json "admin.accountsFooter".
+  ///
+  /// In en, this message translates to:
+  /// **'Admins manage accounts, never household money.'**
+  String get admin_accountsFooter;
+
   /// Web en.json "admin.accountsHeading".
   ///
   /// In en, this message translates to:
-  /// **'Accounts'**
+  /// **'People on this server'**
   String get admin_accountsHeading;
-
-  /// Web en.json "admin.accountsLede".
-  ///
-  /// In en, this message translates to:
-  /// **'Everybody who can sign in here. Read-only: this screen can\'t suspend or remove accounts.'**
-  String get admin_accountsLede;
 
   /// Web en.json "admin.administratorLabel".
   ///
@@ -959,7 +959,7 @@ abstract class AppLocalizations {
   /// Web en.json "admin.administratorTag".
   ///
   /// In en, this message translates to:
-  /// **'Administrator'**
+  /// **'Instance admin'**
   String get admin_administratorTag;
 
   /// Web en.json "admin.bankConnections.heading".
@@ -1100,6 +1100,24 @@ abstract class AppLocalizations {
   /// **'This server sends nothing. Turning this off ends every link for good.'**
   String get admin_calendarFeeds_what_off;
 
+  /// Web en.json "admin.column.email".
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get admin_column_email;
+
+  /// Web en.json "admin.column.joined".
+  ///
+  /// In en, this message translates to:
+  /// **'Joined'**
+  String get admin_column_joined;
+
+  /// Web en.json "admin.column.name".
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get admin_column_name;
+
   /// Web en.json "admin.conflictChanged".
   ///
   /// In en, this message translates to:
@@ -1123,6 +1141,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Somebody else saved first'**
   String get admin_conflictTitle;
+
+  /// Web en.json "admin.features.allOff".
+  ///
+  /// In en, this message translates to:
+  /// **'(all off)'**
+  String get admin_features_allOff;
+
+  /// Web en.json "admin.features.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Optional features'**
+  String get admin_features_heading;
+
+  /// Web en.json "admin.features.lede".
+  ///
+  /// In en, this message translates to:
+  /// **'All off by default. Each says what it sends.'**
+  String get admin_features_lede;
+
+  /// Web en.json "admin.features.onCount".
+  ///
+  /// In en, this message translates to:
+  /// **'({count} on)'**
+  String admin_features_onCount(String count);
 
   /// Web en.json "admin.field.oidcClientId".
   ///
@@ -1163,7 +1205,7 @@ abstract class AppLocalizations {
   /// Web en.json "admin.field.registrationOpen".
   ///
   /// In en, this message translates to:
-  /// **'Registration'**
+  /// **'New sign-ups'**
   String get admin_field_registrationOpen;
 
   /// Web en.json "admin.health.heading".
@@ -1265,14 +1307,8 @@ abstract class AppLocalizations {
   /// Web en.json "admin.instanceHeading".
   ///
   /// In en, this message translates to:
-  /// **'This instance'**
+  /// **'This server'**
   String get admin_instanceHeading;
-
-  /// Web en.json "admin.joined".
-  ///
-  /// In en, this message translates to:
-  /// **'Joined {date}'**
-  String admin_joined(String date);
 
   /// Web en.json "admin.keepMine".
   ///
@@ -1283,7 +1319,7 @@ abstract class AppLocalizations {
   /// Web en.json "admin.lede".
   ///
   /// In en, this message translates to:
-  /// **'Who can sign in to this server, and how. Everything else is done on the machine.'**
+  /// **'This server. Only instance admins see this.'**
   String get admin_lede;
 
   /// Web en.json "admin.metalPrices.heading".
@@ -1622,29 +1658,41 @@ abstract class AppLocalizations {
   /// **'Offer sign-in with an email address and a password'**
   String get admin_passwordSwitch;
 
+  /// Web en.json "admin.registrationClosed".
+  ///
+  /// In en, this message translates to:
+  /// **'Invite only'**
+  String get admin_registrationClosed;
+
   /// Web en.json "admin.registrationConsequence".
   ///
   /// In en, this message translates to:
   /// **'Anyone who can reach this server can make an account. Keep it closed and invite.'**
   String get admin_registrationConsequence;
 
+  /// Web en.json "admin.registrationHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Who can create an account here.'**
+  String get admin_registrationHint;
+
   /// Web en.json "admin.registrationLegend".
   ///
   /// In en, this message translates to:
-  /// **'Registration'**
+  /// **'New sign-ups'**
   String get admin_registrationLegend;
+
+  /// Web en.json "admin.registrationOpen".
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone'**
+  String get admin_registrationOpen;
 
   /// Web en.json "admin.registrationOpening".
   ///
   /// In en, this message translates to:
   /// **'Saving now will open registration.'**
   String get admin_registrationOpening;
-
-  /// Web en.json "admin.registrationSwitch".
-  ///
-  /// In en, this message translates to:
-  /// **'Let anyone create an account'**
-  String get admin_registrationSwitch;
 
   /// Web en.json "admin.saved".
   ///
@@ -1754,6 +1802,48 @@ abstract class AppLocalizations {
   /// **'Off, nothing is sent. Prices already stored stay, with their dates.'**
   String get admin_securityPrices_whenOff;
 
+  /// Web en.json "admin.sends.bankConnections".
+  ///
+  /// In en, this message translates to:
+  /// **'SimpleFIN, with each household\'s own account.'**
+  String get admin_sends_bankConnections;
+
+  /// Web en.json "admin.sends.calendarFeeds".
+  ///
+  /// In en, this message translates to:
+  /// **'A private link for each member\'s calendar app.'**
+  String get admin_sends_calendarFeeds;
+
+  /// Web en.json "admin.sends.housePriceIndex".
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads a public file. Sends nothing about you.'**
+  String get admin_sends_housePriceIndex;
+
+  /// Web en.json "admin.sends.metalPrices".
+  ///
+  /// In en, this message translates to:
+  /// **'Sends only the metal names.'**
+  String get admin_sends_metalPrices;
+
+  /// Web en.json "admin.sends.notifications".
+  ///
+  /// In en, this message translates to:
+  /// **'Each member chooses where theirs go.'**
+  String get admin_sends_notifications;
+
+  /// Web en.json "admin.sends.securityPrices".
+  ///
+  /// In en, this message translates to:
+  /// **'Sends only the ticker symbols.'**
+  String get admin_sends_securityPrices;
+
+  /// Web en.json "admin.sends.vinLookup".
+  ///
+  /// In en, this message translates to:
+  /// **'Sends only the VIN, to the US government\'s decoder.'**
+  String get admin_sends_vinLookup;
+
   /// Web en.json "admin.setupLabel".
   ///
   /// In en, this message translates to:
@@ -1769,7 +1859,7 @@ abstract class AppLocalizations {
   /// Web en.json "admin.signingInHeading".
   ///
   /// In en, this message translates to:
-  /// **'Signing in'**
+  /// **'Sign-ups and sign-in'**
   String get admin_signingInHeading;
 
   /// Web en.json "admin.status.ACTIVE".
@@ -1789,6 +1879,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unknown status'**
   String get admin_status_unknown;
+
+  /// Web en.json "admin.tile.backup".
+  ///
+  /// In en, this message translates to:
+  /// **'Last backup'**
+  String get admin_tile_backup;
+
+  /// Web en.json "admin.tile.checking".
+  ///
+  /// In en, this message translates to:
+  /// **'Checking…'**
+  String get admin_tile_checking;
+
+  /// Web en.json "admin.tile.health".
+  ///
+  /// In en, this message translates to:
+  /// **'Health'**
+  String get admin_tile_health;
+
+  /// Web en.json "admin.tile.healthy".
+  ///
+  /// In en, this message translates to:
+  /// **'Healthy'**
+  String get admin_tile_healthy;
+
+  /// Web en.json "admin.tile.lookAt.many".
+  ///
+  /// In en, this message translates to:
+  /// **'{count} things to look at'**
+  String admin_tile_lookAt_many(String count);
+
+  /// Web en.json "admin.tile.lookAt.one".
+  ///
+  /// In en, this message translates to:
+  /// **'1 thing to look at'**
+  String get admin_tile_lookAt_one;
+
+  /// Web en.json "admin.tile.noBackup".
+  ///
+  /// In en, this message translates to:
+  /// **'No backup yet'**
+  String get admin_tile_noBackup;
+
+  /// Web en.json "admin.tile.unknown".
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t check'**
+  String get admin_tile_unknown;
+
+  /// Web en.json "admin.tile.version".
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String admin_tile_version(String version);
+
+  /// Mobile only (l10n/mobile.en.json "admin.tiles.today").
+  ///
+  /// In en, this message translates to:
+  /// **'Today, {time}'**
+  String admin_tiles_today(String time);
 
   /// Web en.json "admin.timeZone.choose".
   ///
@@ -1843,12 +1993,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Search time zones'**
   String get admin_timeZone_search;
-
-  /// Web en.json "admin.title".
-  ///
-  /// In en, this message translates to:
-  /// **'Administration'**
-  String get admin_title;
 
   /// Web en.json "admin.useLatest".
   ///
@@ -19019,31 +19163,37 @@ abstract class AppLocalizations {
   /// Web en.json "household.baseCurrency".
   ///
   /// In en, this message translates to:
-  /// **'Base currency'**
+  /// **'Main currency'**
   String get household_baseCurrency;
+
+  /// Web en.json "household.baseCurrencyFieldHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Totals use it. Accounts can still be in other currencies.'**
+  String get household_baseCurrencyFieldHint;
 
   /// Web en.json "household.baseCurrencyHint".
   ///
   /// In en, this message translates to:
-  /// **'Totals are shown in this currency unless a member chooses another in their preferences.'**
-  String get household_baseCurrencyHint;
+  /// **'{currency}. Totals use it.'**
+  String household_baseCurrencyHint(String currency);
+
+  /// Web en.json "household.change".
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get household_change;
 
   /// Web en.json "household.detailsHeading".
   ///
   /// In en, this message translates to:
-  /// **'Details'**
+  /// **'Household'**
   String get household_detailsHeading;
-
-  /// Web en.json "household.lede".
-  ///
-  /// In en, this message translates to:
-  /// **'The household is the shared pot of money everyone here sees. This instance holds one.'**
-  String get household_lede;
 
   /// Web en.json "household.name".
   ///
   /// In en, this message translates to:
-  /// **'Household name'**
+  /// **'Name'**
   String get household_name;
 
   /// Web en.json "household.ownerOnlyEdit".
@@ -19052,17 +19202,29 @@ abstract class AppLocalizations {
   /// **'Only an owner can change these.'**
   String get household_ownerOnlyEdit;
 
+  /// Web en.json "household.rename".
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get household_rename;
+
+  /// Web en.json "household.roles.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Who can do what'**
+  String get household_roles_heading;
+
+  /// Web en.json "household.rulesLink".
+  ///
+  /// In en, this message translates to:
+  /// **'Rules for new rows'**
+  String get household_rulesLink;
+
   /// Web en.json "household.saved".
   ///
   /// In en, this message translates to:
   /// **'Household saved.'**
   String get household_saved;
-
-  /// Web en.json "household.title".
-  ///
-  /// In en, this message translates to:
-  /// **'Household'**
-  String get household_title;
 
   /// Web en.json "import.account".
   ///
@@ -20995,18 +21157,6 @@ abstract class AppLocalizations {
   /// **'Email address'**
   String get login_email;
 
-  /// Web en.json "login.heading".
-  ///
-  /// In en, this message translates to:
-  /// **'Your account'**
-  String get login_heading;
-
-  /// Web en.json "login.lede".
-  ///
-  /// In en, this message translates to:
-  /// **'Welcome back. Sign in to see your household\'s budget.'**
-  String get login_lede;
-
   /// Web en.json "login.notice.created".
   ///
   /// In en, this message translates to:
@@ -21024,6 +21174,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You have joined the household. Sign in to continue.'**
   String get login_notice_joined;
+
+  /// Web en.json "login.notice.password".
+  ///
+  /// In en, this message translates to:
+  /// **'Password changed. Sign in again with the new one.'**
+  String get login_notice_password;
 
   /// Web en.json "login.password".
   ///
@@ -21055,16 +21211,22 @@ abstract class AppLocalizations {
   /// **'Signing in…'**
   String get login_signingIn;
 
-  /// Web en.json "login.title".
+  /// Web en.json "members.count.many".
   ///
   /// In en, this message translates to:
-  /// **'Sign in'**
-  String get login_title;
+  /// **'{count} people'**
+  String members_count_many(String count);
+
+  /// Web en.json "members.count.one".
+  ///
+  /// In en, this message translates to:
+  /// **'1 person'**
+  String get members_count_one;
 
   /// Web en.json "members.heading".
   ///
   /// In en, this message translates to:
-  /// **'Members'**
+  /// **'People'**
   String get members_heading;
 
   /// Web en.json "members.invite".
@@ -21076,7 +21238,7 @@ abstract class AppLocalizations {
   /// Web en.json "members.joined".
   ///
   /// In en, this message translates to:
-  /// **'Joined {date}'**
+  /// **'joined {date}'**
   String members_joined(String date);
 
   /// Web en.json "members.leave".
@@ -21115,17 +21277,95 @@ abstract class AppLocalizations {
   /// **'{name} loses access straight away and is signed out everywhere. Their records stay.'**
   String members_removeMessage(String name);
 
+  /// Web en.json "members.roleConfirm.MEMBER".
+  ///
+  /// In en, this message translates to:
+  /// **'Make member'**
+  String get members_roleConfirm_MEMBER;
+
+  /// Web en.json "members.roleConfirm.OWNER".
+  ///
+  /// In en, this message translates to:
+  /// **'Make owner'**
+  String get members_roleConfirm_OWNER;
+
+  /// Web en.json "members.roleConfirm.VIEWER".
+  ///
+  /// In en, this message translates to:
+  /// **'Make viewer'**
+  String get members_roleConfirm_VIEWER;
+
   /// Web en.json "members.roleFor".
   ///
   /// In en, this message translates to:
   /// **'Role for {name}'**
   String members_roleFor(String name);
 
+  /// Web en.json "members.roleHeading.MEMBER".
+  ///
+  /// In en, this message translates to:
+  /// **'Make {name} a member?'**
+  String members_roleHeading_MEMBER(String name);
+
+  /// Web en.json "members.roleHeading.OWNER".
+  ///
+  /// In en, this message translates to:
+  /// **'Make {name} an owner?'**
+  String members_roleHeading_OWNER(String name);
+
+  /// Web en.json "members.roleHeading.VIEWER".
+  ///
+  /// In en, this message translates to:
+  /// **'Make {name} a viewer?'**
+  String members_roleHeading_VIEWER(String name);
+
+  /// Web en.json "members.roleMessage.MEMBER".
+  ///
+  /// In en, this message translates to:
+  /// **'Members can see and change the household\'s money.'**
+  String get members_roleMessage_MEMBER;
+
+  /// Web en.json "members.roleMessage.OWNER".
+  ///
+  /// In en, this message translates to:
+  /// **'Owners can do everything, including inviting and removing people.'**
+  String get members_roleMessage_OWNER;
+
+  /// Web en.json "members.roleMessage.VIEWER".
+  ///
+  /// In en, this message translates to:
+  /// **'Viewers can see everything but can\'t change anything.'**
+  String get members_roleMessage_VIEWER;
+
+  /// Web en.json "members.seesBoth".
+  ///
+  /// In en, this message translates to:
+  /// **'Sees {currency}, in {language}'**
+  String members_seesBoth(String currency, String language);
+
+  /// Web en.json "members.seesCurrency".
+  ///
+  /// In en, this message translates to:
+  /// **'Sees {currency}'**
+  String members_seesCurrency(String currency);
+
+  /// Web en.json "members.seesLanguage".
+  ///
+  /// In en, this message translates to:
+  /// **'Sees it in {language}'**
+  String members_seesLanguage(String language);
+
   /// Web en.json "members.soleOwner".
   ///
   /// In en, this message translates to:
   /// **'You are the only owner. Make someone else an owner before you can leave.'**
   String get members_soleOwner;
+
+  /// Web en.json "members.you".
+  ///
+  /// In en, this message translates to:
+  /// **'(you)'**
+  String get members_you;
 
   /// Web en.json "moneyFlow.from".
   ///
@@ -22620,6 +22860,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pair this with the other half of a transfer'**
   String get pairing_title;
+
+  /// Web en.json "password.current".
+  ///
+  /// In en, this message translates to:
+  /// **'Current password'**
+  String get password_current;
+
+  /// Web en.json "password.new".
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get password_new;
+
+  /// Web en.json "password.save".
+  ///
+  /// In en, this message translates to:
+  /// **'Change password'**
+  String get password_save;
+
+  /// Web en.json "password.saving".
+  ///
+  /// In en, this message translates to:
+  /// **'Changing password…'**
+  String get password_saving;
+
+  /// Web en.json "password.signsOut".
+  ///
+  /// In en, this message translates to:
+  /// **'Changing it signs you out everywhere, here too.'**
+  String get password_signsOut;
 
   /// Web en.json "place.accounts".
   ///
@@ -24379,6 +24649,30 @@ abstract class AppLocalizations {
   /// **'You can look, not change.'**
   String get planner_viewer;
 
+  /// Web en.json "preferences.about.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get preferences_about_heading;
+
+  /// Web en.json "preferences.back".
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Preferences'**
+  String get preferences_back;
+
+  /// Web en.json "preferences.calendar".
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar feed'**
+  String get preferences_calendar;
+
+  /// Web en.json "preferences.calendarHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Bills and paydays in your own calendar app.'**
+  String get preferences_calendarHint;
+
   /// Mobile only (l10n/mobile.en.json "preferences.cardReminders").
   ///
   /// In en, this message translates to:
@@ -24406,8 +24700,56 @@ abstract class AppLocalizations {
   /// Web en.json "preferences.currencyHint".
   ///
   /// In en, this message translates to:
-  /// **'Each account keeps its own currency; this is the one totals are shown in for you.'**
-  String get preferences_currencyHint;
+  /// **'Your household uses {currency}.'**
+  String preferences_currencyHint(String currency);
+
+  /// Web en.json "preferences.devices".
+  ///
+  /// In en, this message translates to:
+  /// **'Signed-in devices'**
+  String get preferences_devices;
+
+  /// Web en.json "preferences.devicesOnlyThis".
+  ///
+  /// In en, this message translates to:
+  /// **'Only this browser'**
+  String get preferences_devicesOnlyThis;
+
+  /// Web en.json "preferences.devicesReview".
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get preferences_devicesReview;
+
+  /// Web en.json "preferences.devicesSummary.many".
+  ///
+  /// In en, this message translates to:
+  /// **'This browser and {count} more'**
+  String preferences_devicesSummary_many(String count);
+
+  /// Web en.json "preferences.devicesSummary.one".
+  ///
+  /// In en, this message translates to:
+  /// **'This browser and 1 more'**
+  String get preferences_devicesSummary_one;
+
+  /// Mobile only (l10n/mobile.en.json "preferences.devicesSummaryPhone.many").
+  ///
+  /// In en, this message translates to:
+  /// **'This phone and {count} more'**
+  String preferences_devicesSummaryPhone_many(String count);
+
+  /// Mobile only (l10n/mobile.en.json "preferences.devicesSummaryPhone.none").
+  ///
+  /// In en, this message translates to:
+  /// **'Only this phone'**
+  String get preferences_devicesSummaryPhone_none;
+
+  /// Mobile only (l10n/mobile.en.json "preferences.devicesSummaryPhone.one").
+  ///
+  /// In en, this message translates to:
+  /// **'This phone and 1 more'**
+  String get preferences_devicesSummaryPhone_one;
 
   /// Web en.json "preferences.followDevice".
   ///
@@ -24421,28 +24763,22 @@ abstract class AppLocalizations {
   /// **'Follow the household ({currency})'**
   String preferences_followHousehold(String currency);
 
-  /// Web en.json "preferences.heading".
-  ///
-  /// In en, this message translates to:
-  /// **'Display'**
-  String get preferences_heading;
-
   /// Web en.json "preferences.lede".
   ///
   /// In en, this message translates to:
-  /// **'Yours alone. They change what you see, never what is recorded.'**
-  String get preferences_lede;
+  /// **'Just for you, {name}. Others in your household choose their own.'**
+  String preferences_lede(String name);
 
   /// Web en.json "preferences.locale".
   ///
   /// In en, this message translates to:
-  /// **'Language and number format'**
+  /// **'Language'**
   String get preferences_locale;
 
   /// Web en.json "preferences.localeHint".
   ///
   /// In en, this message translates to:
-  /// **'Text uses this language where translated, English otherwise. Dates and numbers follow it.'**
+  /// **'Dates and numbers follow it.'**
   String get preferences_localeHint;
 
   /// Mobile only (l10n/mobile.en.json "preferences.localeHintPhone").
@@ -24451,65 +24787,101 @@ abstract class AppLocalizations {
   /// **'Saved with your membership. This app is English-only for now, whatever you choose.'**
   String get preferences_localeHintPhone;
 
+  /// Web en.json "preferences.look.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Look and language'**
+  String get preferences_look_heading;
+
+  /// Web en.json "preferences.password".
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get preferences_password;
+
+  /// Web en.json "preferences.passwordChange".
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get preferences_passwordChange;
+
+  /// Web en.json "preferences.privacy.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy and sign-in'**
+  String get preferences_privacy_heading;
+
+  /// Web en.json "preferences.reminders.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders and calendars'**
+  String get preferences_reminders_heading;
+
   /// Web en.json "preferences.saved".
   ///
   /// In en, this message translates to:
   /// **'Preferences saved.'**
   String get preferences_saved;
 
-  /// Mobile only (l10n/mobile.en.json "preferences.serverNotifications").
+  /// Web en.json "preferences.signOut".
   ///
   /// In en, this message translates to:
-  /// **'Bills, debts and bank sync'**
-  String get preferences_serverNotifications;
+  /// **'Sign out'**
+  String get preferences_signOut;
 
-  /// Mobile only (l10n/mobile.en.json "preferences.serverNotificationsHint").
+  /// Web en.json "preferences.signOutHint".
   ///
   /// In en, this message translates to:
-  /// **'Sent by your Budget Owl server to your own ntfy or a webhook, once you set it up.'**
-  String get preferences_serverNotificationsHint;
+  /// **'On this device only.'**
+  String get preferences_signOutHint;
 
-  /// Mobile only (l10n/mobile.en.json "preferences.theme").
+  /// Web en.json "preferences.theme".
   ///
   /// In en, this message translates to:
   /// **'Theme'**
   String get preferences_theme;
 
-  /// Mobile only (l10n/mobile.en.json "preferences.themeDark").
+  /// Web en.json "preferences.theme.dark".
   ///
   /// In en, this message translates to:
   /// **'Dark'**
-  String get preferences_themeDark;
+  String get preferences_theme_dark;
 
-  /// Mobile only (l10n/mobile.en.json "preferences.themeHeading").
-  ///
-  /// In en, this message translates to:
-  /// **'Appearance'**
-  String get preferences_themeHeading;
-
-  /// Mobile only (l10n/mobile.en.json "preferences.themeHint").
-  ///
-  /// In en, this message translates to:
-  /// **'Automatic follows this phone. Your choice stays on this phone, never sent to your server.'**
-  String get preferences_themeHint;
-
-  /// Mobile only (l10n/mobile.en.json "preferences.themeLight").
+  /// Web en.json "preferences.theme.light".
   ///
   /// In en, this message translates to:
   /// **'Light'**
-  String get preferences_themeLight;
+  String get preferences_theme_light;
 
-  /// Mobile only (l10n/mobile.en.json "preferences.themeSystem").
+  /// Web en.json "preferences.theme.system".
   ///
   /// In en, this message translates to:
-  /// **'Automatic'**
-  String get preferences_themeSystem;
+  /// **'Match device'**
+  String get preferences_theme_system;
 
-  /// Web en.json "preferences.title".
+  /// Web en.json "preferences.themeHint".
   ///
   /// In en, this message translates to:
-  /// **'Your preferences'**
-  String get preferences_title;
+  /// **'Dark is easier at night.'**
+  String get preferences_themeHint;
+
+  /// Web en.json "preferences.version".
+  ///
+  /// In en, this message translates to:
+  /// **'Budget Owl {version}'**
+  String preferences_version(String version);
+
+  /// Web en.json "preferences.yourData".
+  ///
+  /// In en, this message translates to:
+  /// **'Your data'**
+  String get preferences_yourData;
+
+  /// Web en.json "preferences.yourDataHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Stored on your server only.'**
+  String get preferences_yourDataHint;
 
   /// Mobile only (l10n/mobile.en.json "privacy.hidden").
   ///
@@ -24547,6 +24919,12 @@ abstract class AppLocalizations {
   /// **'can see and change the household\'s money'**
   String get role_MEMBER_description;
 
+  /// Web en.json "role.MEMBER.fact".
+  ///
+  /// In en, this message translates to:
+  /// **'Add, change and pay.'**
+  String get role_MEMBER_fact;
+
   /// Web en.json "role.OWNER".
   ///
   /// In en, this message translates to:
@@ -24559,6 +24937,12 @@ abstract class AppLocalizations {
   /// **'everything, including inviting and removing people'**
   String get role_OWNER_description;
 
+  /// Web en.json "role.OWNER.fact".
+  ///
+  /// In en, this message translates to:
+  /// **'Everything, plus people.'**
+  String get role_OWNER_fact;
+
   /// Web en.json "role.VIEWER".
   ///
   /// In en, this message translates to:
@@ -24570,6 +24954,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'can see the household\'s money, but not change it'**
   String get role_VIEWER_description;
+
+  /// Web en.json "role.VIEWER.fact".
+  ///
+  /// In en, this message translates to:
+  /// **'Sees it all, changes nothing.'**
+  String get role_VIEWER_fact;
 
   /// Web en.json "rules.add".
   ///
@@ -24943,34 +25333,46 @@ abstract class AppLocalizations {
   /// **'Rule saved.'**
   String get rules_updated;
 
-  /// Web en.json "setup.accountHeading".
+  /// Web en.json "settings.title".
   ///
   /// In en, this message translates to:
-  /// **'Your account'**
-  String get setup_accountHeading;
+  /// **'Settings'**
+  String get settings_title;
+
+  /// Web en.json "setup.back".
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get setup_back;
 
   /// Web en.json "setup.baseCurrency".
   ///
   /// In en, this message translates to:
-  /// **'Base currency'**
+  /// **'Main currency'**
   String get setup_baseCurrency;
 
   /// Web en.json "setup.baseCurrencyHint".
   ///
   /// In en, this message translates to:
-  /// **'The currency totals are shown in by default. Each member can choose to see another.'**
+  /// **'Totals use this. Accounts can still be in other currencies.'**
   String get setup_baseCurrencyHint;
+
+  /// Web en.json "setup.continue".
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get setup_continue;
 
   /// Web en.json "setup.create".
   ///
   /// In en, this message translates to:
-  /// **'Create account'**
+  /// **'Create my household'**
   String get setup_create;
 
   /// Web en.json "setup.creating".
   ///
   /// In en, this message translates to:
-  /// **'Creating account…'**
+  /// **'Creating your household…'**
   String get setup_creating;
 
   /// Web en.json "setup.email".
@@ -24984,12 +25386,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Household name'**
   String get setup_householdName;
-
-  /// Web en.json "setup.lede".
-  ///
-  /// In en, this message translates to:
-  /// **'This instance is new. Create the first account — it becomes the owner of your household.'**
-  String get setup_lede;
 
   /// Web en.json "setup.name".
   ///
@@ -25015,11 +25411,41 @@ abstract class AppLocalizations {
   /// **'At least {min} characters. A long phrase is stronger than a clever short one.'**
   String setup_passwordHint(String min);
 
-  /// Web en.json "setup.title".
+  /// Web en.json "setup.step".
   ///
   /// In en, this message translates to:
-  /// **'Set up Budget Owl'**
-  String get setup_title;
+  /// **'Step {step} of {total}'**
+  String setup_step(String step, String total);
+
+  /// Web en.json "setup.step1".
+  ///
+  /// In en, this message translates to:
+  /// **'Let\'s get you set up'**
+  String get setup_step1;
+
+  /// Web en.json "setup.step2".
+  ///
+  /// In en, this message translates to:
+  /// **'Name your household'**
+  String get setup_step2;
+
+  /// Web en.json "setup.step2Lede".
+  ///
+  /// In en, this message translates to:
+  /// **'The people you budget with. You can invite them next.'**
+  String get setup_step2Lede;
+
+  /// Web en.json "setup.step3".
+  ///
+  /// In en, this message translates to:
+  /// **'Ready when you are'**
+  String get setup_step3;
+
+  /// Web en.json "setup.youOwn".
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll be its owner and this server\'s admin.'**
+  String get setup_youOwn;
 
   /// Web en.json "shell.addSpending".
   ///
@@ -25080,6 +25506,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{place} pages'**
   String shell_tabs(String place);
+
+  /// Web en.json "signIn.footer".
+  ///
+  /// In en, this message translates to:
+  /// **'Your data stays on this server.'**
+  String get signIn_footer;
+
+  /// Web en.json "signIn.welcome".
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back'**
+  String get signIn_welcome;
+
+  /// Web en.json "signIn.where".
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to Budget Owl on {host}'**
+  String signIn_where(String host);
 
   /// Mobile only (l10n/mobile.en.json "signOut.incomplete").
   ///
@@ -25627,6 +26071,12 @@ abstract class AppLocalizations {
   /// **'Bills & income'**
   String get title_bills;
 
+  /// Web en.json "title.calendar".
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar feed'**
+  String get title_calendar;
+
   /// Web en.json "title.card".
   ///
   /// In en, this message translates to:
@@ -25722,6 +26172,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Net worth'**
   String get title_netWorth;
+
+  /// Web en.json "title.notifications".
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get title_notifications;
 
   /// Web en.json "title.planner".
   ///

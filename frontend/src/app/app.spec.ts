@@ -166,16 +166,19 @@ describe('App, the shell', () => {
       http.expectNone('/api/bank-connections/status');
     });
 
-    it('stamps the theme on the root element, and the switch changes it', async () => {
+    it('follows the device until a look is chosen, then the switch stamps and flips it', async () => {
       const fixture = TestBed.createComponent(App);
       await fixture.whenStable();
-      const before = document.documentElement.getAttribute('data-theme');
-      expect(['light', 'dark']).toContain(before);
+      expect(document.documentElement.hasAttribute('data-theme')).toBe(false);
 
       root(fixture).querySelector('button')!.click();
       await fixture.whenStable();
+      const chosen = document.documentElement.getAttribute('data-theme');
+      expect(['light', 'dark']).toContain(chosen);
 
-      expect(document.documentElement.getAttribute('data-theme')).not.toBe(before);
+      root(fixture).querySelector('button')!.click();
+      await fixture.whenStable();
+      expect(document.documentElement.getAttribute('data-theme')).not.toBe(chosen);
     });
   });
 

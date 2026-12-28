@@ -206,6 +206,7 @@ test.describe('accounts, as an owner', () => {
     await expect(page.getByRole('link', { name: 'Link a bank' })).toHaveCount(0);
     // A first run is not a fault: nothing here may be an alert or a zero-row list.
     await expect(page.getByRole('alert')).toHaveCount(0);
+    // In the page itself: the desktop sidebar is a list of places.
     await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(0);
     await noCrossCurrencyTotal(page);
 

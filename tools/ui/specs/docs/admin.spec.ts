@@ -30,29 +30,31 @@ test.beforeEach(async ({ page }) => {
 test('@doc the Admin screen: see who can sign in to your server', async ({ page, doc }) => {
   doc.guide('see-who-can-sign-in');
   await page.goto('/preferences');
-  const admin = page.getByRole('navigation', { name: 'Settings pages' }).getByRole('link', { name: 'Admin' });
-  await expect(admin).toBeVisible();
-  await doc.capture('admin-link', 'The Admin tab of Settings.', {
-    highlight: admin,
-    step: 1,
-  });
+  const tabs = page.getByRole('navigation', { name: 'Settings pages' });
+  const adminTab = tabs.getByRole('link', { name: 'Admin' });
+  await expect(adminTab).toBeVisible();
+  await doc.capture(
+    'admin-link',
+    'The Settings tabs: Preferences, Household, Banks and Admin, with Admin at the end.',
+    {
+      highlight: adminTab,
+      step: 2,
+    },
+  );
 
-  await admin.click();
-  await expect(page.getByRole('heading', { name: 'Administration', level: 1 })).toBeVisible();
+  await adminTab.click();
+  await expect(page.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'This server', exact: true })).toBeVisible();
   await doc.capture(
     'admin-page',
-    'The whole Administration screen: This instance with Live metal prices, System health, Signing in, and Accounts.',
+    'The whole Admin tab: tiles for System health, Last backup and Version, then Optional features, Sign-ups and sign-in, People on this server, and This server.',
     { fullPage: true },
   );
 
   await doc.capture(
     'instance',
-    'The This instance block: version, when the server was set up, who administers it, how many accounts exist, then the Time zone, Live metal prices and Investment prices sections, both price lookups off.',
-    {
-      focus: page
-        .locator('section')
-        .filter({ has: page.getByRole('heading', { name: 'This instance' }) }),
-    },
+    'The This server card: version, when the server was set up, who administers it, how many accounts exist, then the Time zone section.',
+    { focus: page.locator('section[aria-labelledby="admin-instance-heading"]') },
   );
 
   await doc.capture(
@@ -61,14 +63,12 @@ test('@doc the Admin screen: see who can sign in to your server', async ({ page,
     { focus: page.locator('section[aria-labelledby="admin-time-zone-heading"]') },
   );
 
+  const people = page.locator('section[aria-labelledby="admin-accounts-heading"]');
+  await expect(people.getByRole('rowheader')).toHaveCount(4);
   await doc.capture(
     'accounts',
-    'The Accounts block listing four people, one tagged Administrator, one tagged Disabled.',
-    {
-      focus: page
-        .locator('section')
-        .filter({ has: page.getByRole('heading', { name: 'Accounts' }) }),
-    },
+    'The People on this server card: a table of four people with when each joined, one tagged Instance admin, one tagged Disabled.',
+    { focus: people },
   );
 });
 
@@ -90,10 +90,11 @@ test('@doc no Admin link for anybody else', async ({ page, doc }) => {
   await page.goto('/preferences');
   const tabs = page.getByRole('navigation', { name: 'Settings pages' });
   await expect(tabs.getByRole('link', { name: 'Preferences' })).toBeVisible();
+  await expect(tabs.getByRole('link', { name: 'Household' })).toBeVisible();
   await expect(tabs.getByRole('link', { name: 'Admin' })).toHaveCount(0);
   await doc.capture(
     'no-admin-link',
-    'The Settings tabs as somebody who is not the administrator: no Admin tab.',
+    'The Settings tabs as somebody who is not the administrator: Preferences and Household, no Admin.',
     { focus: tabs },
   );
 
@@ -106,13 +107,11 @@ test('@doc no Admin link for anybody else', async ({ page, doc }) => {
 test('@doc Admin: let anyone create an account', async ({ page, doc }) => {
   doc.guide('choose-how-people-sign-in');
   await page.goto('/admin');
-  await expect(page.getByRole('heading', { name: 'Signing in' })).toBeVisible();
-  const signingIn = page
-    .locator('section')
-    .filter({ has: page.getByRole('heading', { name: 'Signing in' }) });
+  await expect(page.getByRole('heading', { name: 'Sign-ups and sign-in' })).toBeVisible();
+  const signingIn = page.locator('section[aria-labelledby="admin-signing-in-heading"]');
   await doc.capture(
     'signing-in',
-    'The Signing in block on a server with no provider: Registration, Email and password, Single sign-on.',
+    'The Sign-ups and sign-in card on a server with no provider: New sign-ups, Email and password, Single sign-on.',
     {
       focus: signingIn,
     },
@@ -120,32 +119,38 @@ test('@doc Admin: let anyone create an account', async ({ page, doc }) => {
 
   // A ringed element is captured at viewport size, never cropped to its own group: the ring is
   // drawn in page coordinates, so a crop cuts it in half and loses the numbered badge entirely.
+  const signUps = page.getByRole('group', { name: 'New sign-ups' });
+  await expect(page.getByRole('radio', { name: 'Invite only' })).toBeChecked();
   await doc.capture(
     'registration-off',
-    'The Registration box on the Signing in block, unticked, with the consequence of ticking it stated beneath.',
+    'The New sign-ups choice on the Sign-ups and sign-in card, set to Invite only, with what choosing Anyone means stated beneath.',
     {
-      highlight: page.getByLabel('Let anyone create an account'),
+      highlight: signUps,
       step: 2,
     },
   );
 
-  await page.getByLabel('Let anyone create an account').check();
+  // The radios are drawn as a segmented control; a person clicks the word.
+  await page.getByText('Anyone', { exact: true }).click();
+  await expect(page.getByRole('radio', { name: 'Anyone' })).toBeChecked();
   await expect(page.getByText('Saving now will open registration.')).toBeVisible();
   await doc.capture(
     'registration-opening',
-    'The Registration group with the box ticked, warning that saving now will open registration.',
+    'The New sign-ups choice set to Anyone, warning that saving now will open registration.',
     {
-      focus: page
-        .getByRole('group')
-        .filter({ has: page.getByLabel('Let anyone create an account') }),
+      focus: signUps,
     },
   );
 
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByText('Saved.')).toBeVisible();
-  await doc.capture('saved', 'The Signing in block confirming "Saved." above the settings.', {
-    focus: signingIn,
-  });
+  await doc.capture(
+    'saved',
+    'The Sign-ups and sign-in card confirming "Saved." above the settings.',
+    {
+      focus: signingIn,
+    },
+  );
 });
 
 test('@doc Admin: email and password sign-in cannot be turned off yet', async ({ page, doc }) => {
@@ -164,14 +169,14 @@ test('@doc Admin: email and password sign-in cannot be turned off yet', async ({
 test('@doc Admin: point the server at your own provider', async ({ page, doc }) => {
   doc.guide('choose-how-people-sign-in');
   await page.goto('/admin');
-  await expect(page.getByRole('heading', { name: 'Signing in' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Sign-ups and sign-in' })).toBeVisible();
 
   const ssoGroup = page
     .getByRole('group')
     .filter({ has: page.getByLabel('Offer sign-in through my provider') });
   await doc.capture(
     'sso-off',
-    'The Single sign-on box on the Signing in block, unticked, with no provider fields showing.',
+    'The Single sign-on box on the Sign-ups and sign-in card, unticked, with no provider fields showing.',
     {
       highlight: page.getByLabel('Offer sign-in through my provider'),
       step: 2,
@@ -219,7 +224,7 @@ test('@doc Admin: hide email and password sign-in once the provider works', asyn
   doc.guide('choose-how-people-sign-in');
   await mockApi(page, { session: 'owner', adminSettings: WITH_PROVIDER });
   await page.goto('/admin');
-  await expect(page.getByRole('heading', { name: 'Signing in' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Sign-ups and sign-in' })).toBeVisible();
 
   await doc.capture(
     'provider-proven',
@@ -282,9 +287,7 @@ test('@doc Admin: replacing the client secret brings password sign-in back', asy
     'secret-rotated',
     'After replacing the client secret: email and password sign-in is on again and cannot be turned off until an owner signs in through the provider.',
     {
-      focus: page
-        .locator('section')
-        .filter({ has: page.getByRole('heading', { name: 'Signing in' }) }),
+      focus: page.locator('section[aria-labelledby="admin-signing-in-heading"]'),
     },
   );
 });
@@ -339,7 +342,7 @@ test('@doc Admin: turn single sign-on off again', async ({ page, doc }) => {
 test('@doc Admin: saving with nothing changed', async ({ page, doc }) => {
   doc.guide('choose-how-people-sign-in');
   await page.goto('/admin');
-  await expect(page.getByRole('heading', { name: 'Signing in' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Sign-ups and sign-in' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByText('Nothing had changed, so nothing was saved.')).toBeVisible();
@@ -347,9 +350,7 @@ test('@doc Admin: saving with nothing changed', async ({ page, doc }) => {
     'nothing-changed',
     'The message shown when Save is selected and none of the settings differ from what is stored.',
     {
-      focus: page
-        .locator('section')
-        .filter({ has: page.getByRole('heading', { name: 'Signing in' }) }),
+      focus: page.locator('section[aria-labelledby="admin-signing-in-heading"]'),
     },
   );
 });
@@ -361,18 +362,16 @@ test('@doc Admin: somebody else saved first', async ({ page, doc }) => {
     adminConflict: { registrationOpen: true },
   });
   await page.goto('/admin');
-  await expect(page.getByRole('heading', { name: 'Signing in' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Sign-ups and sign-in' })).toBeVisible();
 
-  await page.getByLabel('Let anyone create an account').check();
+  await page.getByText('Anyone', { exact: true }).click();
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByText('Somebody else saved first')).toBeVisible();
   await doc.capture(
     'conflict',
     'The notice saying somebody else saved first, naming which setting changed, with Take the latest and Save my changes anyway.',
     {
-      focus: page
-        .locator('section')
-        .filter({ has: page.getByRole('heading', { name: 'Signing in' }) }),
+      focus: page.locator('section[aria-labelledby="admin-signing-in-heading"]'),
     },
   );
 });

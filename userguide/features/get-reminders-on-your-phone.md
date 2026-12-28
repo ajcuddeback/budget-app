@@ -19,9 +19,11 @@ nothing to set up. See [Pay a credit card](pay-a-credit-card.md).
 
 ## Turn notifications on (for the administrator)
 
-1. Select **Settings** in the menu on the left, then **Admin**. In the mobile app, it's under **More** too.
+1. Select **Settings** in the menu on the left, then select the **Admin** tab. In the mobile app,
+   it's under **More** too.
 
-   Under **This instance**, find **Notifications**. It says what is sent and to whom.
+   Under **Optional features**, select the heading to open the list, and find **Notifications**.
+   It says what is sent and to whom.
 
    ![Notifications under This instance on the Admin screen: off, what is sent and to whom, a Turn on notifications button, and the switch for servers on this network.](../images/get-reminders-on-your-phone--admin.png)
 
@@ -42,8 +44,9 @@ nothing to set up. See [Pay a credit card](pay-a-credit-card.md).
 
 ## Set up where your reminders go
 
-1. Select **Settings** in the menu on the left, then **Preferences**. In the mobile app, go to
-   **More**, then **Preferences**, and under **Notifications** select **Bills, debts and bank sync**.
+1. Select **Settings** in the menu on the left, then under **Reminders and calendars** select
+   **Notifications**. In the mobile app, go to **More**, then **Preferences**, and under **Reminders
+   and calendars** select **Notifications**.
 
 2. Under **Send to**, choose **An ntfy server** or **A webhook**.
 

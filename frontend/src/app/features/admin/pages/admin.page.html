@@ -1,221 +1,248 @@
-<div class="stack">
-  <div>
-    <h1 class="page-title">{{ 'admin.title' | t }}</h1>
-    <p class="page-lede">{{ 'admin.lede' | t }}</p>
-  </div>
+<h1 class="page-title">{{ 'settings.title' | t }}</h1>
+<p class="page-lede">{{ 'admin.lede' | t }}</p>
 
-  @if (loading()) {
-    <p role="status">{{ 'common.loading' | t }}</p>
-  } @else if (loadError(); as failure) {
+@if (loading()) {
+  <p role="status">{{ 'common.loading' | t }}</p>
+} @else if (loadError(); as failure) {
+  <div class="stack">
     <app-error-alert [error]="failure" />
     <div>
       <button type="button" class="btn btn-secondary" (click)="load()">
         {{ 'common.retry' | t }}
       </button>
     </div>
-  } @else {
-    @if (instance(); as server) {
-      <section class="card" aria-labelledby="admin-instance-heading">
-        <h2 class="card-title" id="admin-instance-heading">{{ 'admin.instanceHeading' | t }}</h2>
-        <app-instance-facts [instance]="server" />
-        <!-- In "This instance" because it is about what the server does, not who signs in. A
-             server a release behind sends no source, and gets no switch. -->
-        @if (settings(); as current) {
-          @if (current.timeZone !== undefined) {
-            <section class="subsection" aria-labelledby="admin-time-zone-heading">
-              <h3 class="subsection-title" id="admin-time-zone-heading">
-                {{ 'admin.timeZone.heading' | t }}
-              </h3>
-              <app-time-zone-picker
-                [zone]="current.timeZone"
-                [zones]="zoneNames()"
-                [busy]="zoneSaving()"
-                [error]="zoneError()"
-                [saved]="zoneSaved()"
-                [fromDevice]="zoneFromDevice()"
-                (chosen)="setTimeZone($event)"
-              />
-            </section>
-          }
-          @if (current.metalPricesSource !== undefined) {
-            <section class="subsection" aria-labelledby="admin-metal-prices-heading">
-              <h3 class="subsection-title" id="admin-metal-prices-heading">
-                {{ 'admin.metalPrices.heading' | t }}
-              </h3>
-              <app-metal-prices-switch
-                [enabled]="current.metalPricesEnabled === true"
-                [source]="current.metalPricesSource"
-                [busy]="metalSaving()"
-                [error]="metalError()"
-                [savedOn]="metalSavedOn()"
-                (toggled)="setMetalPrices($event)"
-              />
-            </section>
-          }
-          @if (current.securityPricesSource !== undefined) {
-            <section class="subsection" aria-labelledby="admin-security-prices-heading">
-              <h3 class="subsection-title" id="admin-security-prices-heading">
-                {{ 'admin.securityPrices.heading' | t }}
-              </h3>
-              <app-security-prices-switch
-                [enabled]="current.securityPricesEnabled === true"
-                [configured]="current.securityPricesConfigured === true"
-                [source]="current.securityPricesSource"
-                [busy]="securitySaving()"
-                [error]="securityError()"
-                [savedOn]="securitySavedOn()"
-                (toggled)="setSecurityPrices($event)"
-              />
-            </section>
-          }
-          @if (current.housePriceIndexSource !== undefined) {
-            <section class="subsection" aria-labelledby="admin-house-price-index-heading">
-              <h3 class="subsection-title" id="admin-house-price-index-heading">
-                {{ 'admin.housePriceIndex.heading' | t }}
-              </h3>
-              <app-house-price-index-switch
-                [enabled]="current.housePriceIndexEnabled === true"
-                [source]="current.housePriceIndexSource"
-                [loadedAt]="indexLoadedAt()"
-                [busy]="indexSaving()"
-                [error]="indexError()"
-                [savedOn]="indexSavedOn()"
-                (toggled)="setHousePriceIndex($event)"
-              />
-            </section>
-          }
-          @if (current.vinLookupSource !== undefined) {
-            <section class="subsection" aria-labelledby="admin-vin-lookup-heading">
-              <h3 class="subsection-title" id="admin-vin-lookup-heading">
-                {{ 'admin.vinLookup.heading' | t }}
-              </h3>
-              <app-vin-lookup-switch
-                [enabled]="current.vinLookupEnabled === true"
-                [source]="current.vinLookupSource"
-                [busy]="vinSaving()"
-                [error]="vinError()"
-                [savedOn]="vinSavedOn()"
-                (toggled)="setVinLookup($event)"
-              />
-            </section>
-          }
-          @if (current.notificationsEnabled !== undefined) {
-            <section class="subsection" aria-labelledby="admin-notifications-heading">
-              <h3 class="subsection-title" id="admin-notifications-heading">
-                {{ 'admin.notifications.heading' | t }}
-              </h3>
-              <app-notifications-switch
-                [enabled]="current.notificationsEnabled === true"
-                [lanHosts]="current.notificationsLanHosts ?? []"
-                [configured]="current.notificationsConfigured === true"
-                [busy]="notificationsSaving()"
-                [error]="notificationsError()"
-                [saved]="notificationsSaved()"
-                (changed)="setNotifications($event)"
-              />
-            </section>
-          }
-          @if (current.bankConnectionsEnabled !== undefined) {
-            <section class="subsection" aria-labelledby="admin-bank-connections-heading">
-              <h3 class="subsection-title" id="admin-bank-connections-heading">
-                {{ 'admin.bankConnections.heading' | t }}
-              </h3>
-              <app-bank-connections-switch
-                [enabled]="current.bankConnectionsEnabled === true"
-                [configured]="current.bankConnectionsConfigured === true"
-                [warnings]="current.bankConnectionsWarnings ?? []"
-                [busy]="bankSaving()"
-                [error]="bankError()"
-                [savedOn]="bankSavedOn()"
-                (toggled)="setBankConnections($event)"
-              />
-            </section>
-          }
-          @if (current.calendarFeedsEnabled !== undefined) {
-            <section class="subsection" aria-labelledby="admin-calendar-feeds-heading">
-              <h3 class="subsection-title" id="admin-calendar-feeds-heading">
-                {{ 'admin.calendarFeeds.heading' | t }}
-              </h3>
-              <app-calendar-feeds-switch
-                [enabled]="current.calendarFeedsEnabled === true"
-                [busy]="calendarSaving()"
-                [error]="calendarError()"
-                [savedOn]="calendarSavedOn()"
-                (toggled)="setCalendarFeeds($event)"
-              />
-            </section>
-          }
-        }
-      </section>
-    }
+  </div>
+} @else if (instance(); as server) {
+  <div class="stack">
+    <app-admin-tiles [read]="healthRead()" [version]="server.version" />
 
-    <!-- System health (ADR-0070): its own page, because it reads the database's size and counts
-         rows, and opening the console to change a sign-in setting should not cost that. -->
-    <section class="card" aria-labelledby="admin-health-heading">
-      <h2 class="card-title" id="admin-health-heading">{{ 'admin.health.heading' | t }}</h2>
-      <p class="card-note">{{ 'admin.health.lede' | t }}</p>
-      <div>
-        <a class="btn btn-secondary" routerLink="health">{{ 'admin.health.open' | t }}</a>
-      </div>
-    </section>
-
-    @if (settings(); as current) {
-      <section class="card" aria-labelledby="admin-signing-in-heading">
-        <h2 class="card-title" id="admin-signing-in-heading">
-          {{ 'admin.signingInHeading' | t }}
-        </h2>
-        <div class="stack">
-          @if (savedKey(); as notice) {
-            <div class="alert alert-success" role="status">
-              <p>{{ notice | t }}</p>
-            </div>
-          }
-
-          @if (conflict(); as changed) {
-            <div class="alert" role="alert">
-              <strong class="alert-title">{{ 'admin.conflictTitle' | t }}</strong>
-              <p>{{ 'admin.conflictMessage' | t }}</p>
-              @if (changed.length > 0) {
-                <p>{{ 'admin.conflictChanged' | t }}</p>
-                <ul class="conflict-fields">
-                  @for (label of changed; track label) {
-                    <li>{{ label | t }}</li>
-                  }
-                </ul>
-              } @else {
-                <p>{{ 'admin.conflictNothingVisible' | t }}</p>
+    <div class="settings-grid">
+      <div class="settings-column">
+        <section class="card" aria-labelledby="admin-features-heading">
+          <h2 class="card-title">
+            <button
+              type="button"
+              class="features-toggle"
+              id="admin-features-heading"
+              aria-controls="admin-features-list"
+              [attr.aria-expanded]="featuresOpen()"
+              (click)="featuresOpen.set(!featuresOpen())"
+            >
+              <span
+                >{{ 'admin.features.heading' | t }}
+                <span class="features-count">{{
+                  featuresSummaryKey() | t: { count: featuresOn() }
+                }}</span></span
+              >
+              <app-icon name="chev-d" class="features-chevron" />
+            </button>
+          </h2>
+          <p class="card-note">{{ 'admin.features.lede' | t }}</p>
+          <div id="admin-features-list" class="features-list" [hidden]="!featuresOpen()">
+            @if (settings(); as current) {
+              @if (current.bankConnectionsEnabled !== undefined) {
+                <section class="subsection" aria-labelledby="admin-bank-connections-heading">
+                  <h3 class="subsection-title" id="admin-bank-connections-heading">
+                    {{ 'admin.bankConnections.heading' | t }}
+                  </h3>
+                  <p class="setting-hint">{{ 'admin.sends.bankConnections' | t }}</p>
+                  <app-bank-connections-switch
+                    [enabled]="current.bankConnectionsEnabled === true"
+                    [configured]="current.bankConnectionsConfigured === true"
+                    [warnings]="current.bankConnectionsWarnings ?? []"
+                    [busy]="bankSaving()"
+                    [error]="bankError()"
+                    [savedOn]="bankSavedOn()"
+                    (toggled)="setBankConnections($event)"
+                  />
+                </section>
               }
-              <div class="cluster conflict-actions">
-                <button type="button" class="btn btn-secondary btn-small" (click)="useLatest()">
-                  {{ 'admin.useLatest' | t }}
-                </button>
-                <button type="button" class="btn btn-secondary btn-small" (click)="keepMine()">
-                  {{ 'admin.keepMine' | t }}
-                </button>
-              </div>
+              @if (current.metalPricesSource !== undefined) {
+                <section class="subsection" aria-labelledby="admin-metal-prices-heading">
+                  <h3 class="subsection-title" id="admin-metal-prices-heading">
+                    {{ 'admin.metalPrices.heading' | t }}
+                  </h3>
+                  <p class="setting-hint">{{ 'admin.sends.metalPrices' | t }}</p>
+                  <app-metal-prices-switch
+                    [enabled]="current.metalPricesEnabled === true"
+                    [source]="current.metalPricesSource"
+                    [busy]="metalSaving()"
+                    [error]="metalError()"
+                    [savedOn]="metalSavedOn()"
+                    (toggled)="setMetalPrices($event)"
+                  />
+                </section>
+              }
+              @if (current.securityPricesSource !== undefined) {
+                <section class="subsection" aria-labelledby="admin-security-prices-heading">
+                  <h3 class="subsection-title" id="admin-security-prices-heading">
+                    {{ 'admin.securityPrices.heading' | t }}
+                  </h3>
+                  <p class="setting-hint">{{ 'admin.sends.securityPrices' | t }}</p>
+                  <app-security-prices-switch
+                    [enabled]="current.securityPricesEnabled === true"
+                    [configured]="current.securityPricesConfigured === true"
+                    [source]="current.securityPricesSource"
+                    [busy]="securitySaving()"
+                    [error]="securityError()"
+                    [savedOn]="securitySavedOn()"
+                    (toggled)="setSecurityPrices($event)"
+                  />
+                </section>
+              }
+              @if (current.housePriceIndexSource !== undefined) {
+                <section class="subsection" aria-labelledby="admin-house-price-index-heading">
+                  <h3 class="subsection-title" id="admin-house-price-index-heading">
+                    {{ 'admin.housePriceIndex.heading' | t }}
+                  </h3>
+                  <p class="setting-hint">{{ 'admin.sends.housePriceIndex' | t }}</p>
+                  <app-house-price-index-switch
+                    [enabled]="current.housePriceIndexEnabled === true"
+                    [source]="current.housePriceIndexSource"
+                    [loadedAt]="indexLoadedAt()"
+                    [busy]="indexSaving()"
+                    [error]="indexError()"
+                    [savedOn]="indexSavedOn()"
+                    (toggled)="setHousePriceIndex($event)"
+                  />
+                </section>
+              }
+              @if (current.vinLookupSource !== undefined) {
+                <section class="subsection" aria-labelledby="admin-vin-lookup-heading">
+                  <h3 class="subsection-title" id="admin-vin-lookup-heading">
+                    {{ 'admin.vinLookup.heading' | t }}
+                  </h3>
+                  <p class="setting-hint">{{ 'admin.sends.vinLookup' | t }}</p>
+                  <app-vin-lookup-switch
+                    [enabled]="current.vinLookupEnabled === true"
+                    [source]="current.vinLookupSource"
+                    [busy]="vinSaving()"
+                    [error]="vinError()"
+                    [savedOn]="vinSavedOn()"
+                    (toggled)="setVinLookup($event)"
+                  />
+                </section>
+              }
+              @if (current.notificationsEnabled !== undefined) {
+                <section class="subsection" aria-labelledby="admin-notifications-heading">
+                  <h3 class="subsection-title" id="admin-notifications-heading">
+                    {{ 'admin.notifications.heading' | t }}
+                  </h3>
+                  <p class="setting-hint">{{ 'admin.sends.notifications' | t }}</p>
+                  <app-notifications-switch
+                    [enabled]="current.notificationsEnabled === true"
+                    [lanHosts]="current.notificationsLanHosts ?? []"
+                    [configured]="current.notificationsConfigured === true"
+                    [busy]="notificationsSaving()"
+                    [error]="notificationsError()"
+                    [saved]="notificationsSaved()"
+                    (changed)="setNotifications($event)"
+                  />
+                </section>
+              }
+              @if (current.calendarFeedsEnabled !== undefined) {
+                <section class="subsection" aria-labelledby="admin-calendar-feeds-heading">
+                  <h3 class="subsection-title" id="admin-calendar-feeds-heading">
+                    {{ 'admin.calendarFeeds.heading' | t }}
+                  </h3>
+                  <p class="setting-hint">{{ 'admin.sends.calendarFeeds' | t }}</p>
+                  <app-calendar-feeds-switch
+                    [enabled]="current.calendarFeedsEnabled === true"
+                    [busy]="calendarSaving()"
+                    [error]="calendarError()"
+                    [savedOn]="calendarSavedOn()"
+                    (toggled)="setCalendarFeeds($event)"
+                  />
+                </section>
+              }
+            }
+          </div>
+        </section>
+
+        @if (settings(); as current) {
+          <section class="card" aria-labelledby="admin-signing-in-heading">
+            <h2 class="card-title" id="admin-signing-in-heading">
+              {{ 'admin.signingInHeading' | t }}
+            </h2>
+            <div class="stack">
+              @if (savedKey(); as notice) {
+                <div class="alert alert-success" role="status">
+                  <p>{{ notice | t }}</p>
+                </div>
+              }
+
+              @if (conflict(); as changed) {
+                <div class="alert" role="alert">
+                  <strong class="alert-title">{{ 'admin.conflictTitle' | t }}</strong>
+                  <p>{{ 'admin.conflictMessage' | t }}</p>
+                  @if (changed.length > 0) {
+                    <p>{{ 'admin.conflictChanged' | t }}</p>
+                    <ul class="conflict-fields">
+                      @for (label of changed; track label) {
+                        <li>{{ label | t }}</li>
+                      }
+                    </ul>
+                  } @else {
+                    <p>{{ 'admin.conflictNothingVisible' | t }}</p>
+                  }
+                  <div class="cluster conflict-actions">
+                    <button type="button" class="btn btn-secondary btn-small" (click)="useLatest()">
+                      {{ 'admin.useLatest' | t }}
+                    </button>
+                    <button type="button" class="btn btn-secondary btn-small" (click)="keepMine()">
+                      {{ 'admin.keepMine' | t }}
+                    </button>
+                  </div>
+                </div>
+              }
+
+              <app-signing-in-form
+                [settings]="current"
+                [resetKey]="formRevision()"
+                [restoreOidcKey]="oidcRestore()"
+                [busy]="saving()"
+                [error]="saveError()"
+                [blocked]="inConflict()"
+                (submitted)="submit($event)"
+              />
             </div>
+          </section>
+        }
+      </div>
+
+      <div class="settings-column">
+        <section class="card" aria-labelledby="admin-accounts-heading">
+          <h2 class="card-title" id="admin-accounts-heading">{{ 'admin.accountsHeading' | t }}</h2>
+          <app-admin-account-list [accounts]="accounts()" [myUserId]="myUserId()" />
+          <p class="card-note">{{ 'admin.accountsFooter' | t }}</p>
+        </section>
+
+        <section class="card" aria-labelledby="admin-instance-heading">
+          <h2 class="card-title" id="admin-instance-heading">{{ 'admin.instanceHeading' | t }}</h2>
+          <app-instance-facts [instance]="server" />
+          @if (settings(); as current) {
+            @if (current.timeZone !== undefined) {
+              <section class="subsection" aria-labelledby="admin-time-zone-heading">
+                <h3 class="subsection-title" id="admin-time-zone-heading">
+                  {{ 'admin.timeZone.heading' | t }}
+                </h3>
+                <app-time-zone-picker
+                  [zone]="current.timeZone"
+                  [zones]="zoneNames()"
+                  [busy]="zoneSaving()"
+                  [error]="zoneError()"
+                  [saved]="zoneSaved()"
+                  [fromDevice]="zoneFromDevice()"
+                  (chosen)="setTimeZone($event)"
+                />
+              </section>
+            }
           }
-
-          <app-signing-in-form
-            [settings]="current"
-            [resetKey]="formRevision()"
-            [restoreOidcKey]="oidcRestore()"
-            [busy]="saving()"
-            [error]="saveError()"
-            [blocked]="inConflict()"
-            (submitted)="submit($event)"
-          />
-        </div>
-      </section>
-    }
-
-    <section class="card" aria-labelledby="admin-accounts-heading">
-      <h2 class="card-title" id="admin-accounts-heading">{{ 'admin.accountsHeading' | t }}</h2>
-      <p class="card-note">{{ 'admin.accountsLede' | t }}</p>
-      <app-admin-account-list [accounts]="accounts()" [myUserId]="myUserId()" />
-    </section>
-  }
-</div>
+        </section>
+      </div>
+    </div>
+  </div>
+}
 
 @if (pendingOidcOff()) {
   <app-confirm-dialog

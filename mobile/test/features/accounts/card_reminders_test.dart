@@ -7,6 +7,7 @@ import 'package:budget_owl/core/platform/shared_file.dart';
 import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/features/accounts/domain/card_reminder.dart';
 import 'package:budget_owl/features/accounts/presentation/card_reminder_sync.dart';
+import 'package:budget_owl/features/household/presentation/section_card.dart';
 import 'package:budget_owl/features/preferences/data/card_reminders_choice.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -354,7 +355,11 @@ void main() {
         await tapVisible(tester, find.text('Preferences').last);
       }
 
-      Finder reminderSwitch() => find.widgetWithText(SwitchListTile, 'Card reminders');
+      // Redesign (A): the switch sits at the end of the Card reminders row.
+      Finder reminderSwitch() => find.descendant(
+        of: find.ancestor(of: find.text('Card reminders'), matching: find.byType(SettingsRow)),
+        matching: find.byType(Switch),
+      );
 
       testWidgets('turning reminders on asks for notifications and books at once', (tester) async {
         final (_, phone, _) = await start(
@@ -364,12 +369,12 @@ void main() {
         );
         expect(phone.reminders.bookedReminders, isEmpty);
         await openPreferences(tester);
-        expect(tester.widget<SwitchListTile>(reminderSwitch()).value, isFalse);
+        expect(tester.widget<Switch>(reminderSwitch()).value, isFalse);
 
         await tapVisible(tester, reminderSwitch());
 
         expect(phone.reminders.asked, 1);
-        expect(tester.widget<SwitchListTile>(reminderSwitch()).value, isTrue);
+        expect(tester.widget<Switch>(reminderSwitch()).value, isTrue);
         expect(phone.reminders.bookedReminders, hasLength(1));
       });
 
@@ -387,7 +392,7 @@ void main() {
 
         await tapVisible(tester, reminderSwitch());
 
-        expect(tester.widget<SwitchListTile>(reminderSwitch()).value, isFalse);
+        expect(tester.widget<Switch>(reminderSwitch()).value, isFalse);
         expect(
           find.text("Notifications are off for Budget Owl. Turn them on in your phone's settings."),
           findsOneWidget,

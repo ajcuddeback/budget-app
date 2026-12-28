@@ -884,7 +884,7 @@ way to record "offered, then refused". `DemoFixtureIT` changed **only** in six m
 | Recovery command | Web: its own line, wrapping | One line that never wraps and scrolls sideways with a visible bar | A hyphen a line break adds cannot be told from one in the filename |
 | OIDC secret field | Web: `maxlength` | No character counter | A counter would show the length of the secret typed |
 | Household switching | Asked for if the web has it | **None** | An instance holds exactly one household (ADR-0026) and the web has no switcher. `CachedResource` keys by household and session epoch; leaving ends the session and the wipe removes every cached copy |
-| Role change | — | No confirmation; a picker, as the web's `<select>` | Parity: the web confirms removal and leaving, not a role change. The server refuses what it must |
+| Role change | — | The chip's menu, then *"Make Grace a viewer?"* through `confirmAction`, as the web's `<select>` and `ConfirmDialog` | Parity: both clients confirm a role change, as they confirm removal and leaving (owner decision, 2026-12-27). The server refuses what it must |
 
 **Sabotage proofs** (each broken, tests run and seen to fail, restored with `git checkout`, `git
 diff` empty):

@@ -1,3 +1,4 @@
+import { DOCUMENT } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -15,17 +16,19 @@ import { LoginRequest } from '../../../core/auth.models';
 import { MessageKey } from '../../../core/i18n/messages';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
+import { IconComponent } from '../../../shared/components/icon.component';
 import { LoginFormComponent } from '../components/login-form.component';
 
 const NOTICES: Readonly<Record<string, MessageKey>> = {
   expired: 'login.notice.expired',
   created: 'login.notice.created',
   joined: 'login.notice.joined',
+  'password-changed': 'login.notice.password',
 };
 
 @Component({
   selector: 'app-login-page',
-  imports: [LoginFormComponent, ErrorAlertComponent, TranslatePipe],
+  imports: [LoginFormComponent, ErrorAlertComponent, IconComponent, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './login.page.html',
 })
@@ -38,6 +41,9 @@ export class LoginPage {
     inject(ActivatedRoute).queryParamMap.pipe(map((params) => params.get('reason'))),
     { initialValue: null },
   );
+
+  /** The address this browser reached the server on, so a household with two instances can tell. */
+  protected readonly host = inject(DOCUMENT).location.host;
 
   protected readonly busy = signal(false);
   protected readonly error = signal<ApiError | null>(null);

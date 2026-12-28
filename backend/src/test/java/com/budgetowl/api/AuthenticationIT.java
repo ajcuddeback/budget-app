@@ -230,6 +230,36 @@ class AuthenticationIT extends ApiTestBase {
         assertThat(signIn(OWNER_EMAIL, "a-different-example-passphrase")).isNotNull();
     }
 
+    /**
+     * The phone changes the password with its bearer token (Settings → Preferences on the phone).
+     * The change must end the phone's own token and every browser session too, exactly as the
+     * browser-made change above does: neither transport may keep a credential the other would lose.
+     */
+    @Test
+    void changesAPasswordWithABearerTokenAndRevokesEveryCredentialTheUserHeld() {
+        seedHousehold();
+        ApiClient phone = mobile(OWNER_EMAIL, OWNER_SECRET, "Ada's phone");
+        ApiClient browser = signIn(OWNER_EMAIL, OWNER_SECRET);
+
+        ApiResponse response =
+                phone.post(
+                        "/api/auth/password",
+                        """
+                        {"currentPassword":"%s","newPassword":"a-different-example-passphrase"}
+                        """
+                                .formatted(OWNER_SECRET));
+
+        assertThat(response.status()).isEqualTo(204);
+        assertThat(phone.get("/api/auth/me").status())
+                .as("the token that made the change ends with it")
+                .isEqualTo(401);
+        assertThat(browser.get("/api/auth/me").status())
+                .as("a browser session for the same person ends too")
+                .isEqualTo(401);
+        assertThat(attemptLogin(OWNER_EMAIL, OWNER_SECRET).status()).isEqualTo(401);
+        assertThat(signIn(OWNER_EMAIL, "a-different-example-passphrase")).isNotNull();
+    }
+
     @Test
     void keepsAMembersPasswordWorkingAfterTheyChangeTheirOwnPreferences() {
         // Legacy defect 7 (docs/domain/legacy-app.md): any profile edit re-hashed the hash.

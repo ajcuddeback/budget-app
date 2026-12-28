@@ -1,6 +1,7 @@
 import { expect, test } from '../../helpers/doc-capture.js';
 import { mockApi } from '../../helpers/mock-api.js';
 import type { Page } from '@playwright/test';
+import { openOptionalFeatures } from '../../helpers/nav.js';
 
 /**
  * Screens for the assets guides: track-what-you-own, see-your-net-worth and
@@ -151,6 +152,7 @@ test('@doc the administrator turns on live metal prices', async ({ page, doc }) 
   await mockApi(page, { session: 'owner' });
 
   await page.goto('/admin');
+  await openOptionalFeatures(page);
   const section = page.locator('section[aria-labelledby="admin-metal-prices-heading"]');
   await expect(section).toBeVisible();
   await doc.capture(

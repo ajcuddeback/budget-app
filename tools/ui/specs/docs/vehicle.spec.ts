@@ -1,5 +1,6 @@
 import { expect, test } from '../../helpers/doc-capture.js';
 import { mockApi } from '../../helpers/mock-api.js';
+import { openOptionalFeatures } from '../../helpers/nav.js';
 
 /**
  * Screens for the guide estimate-your-cars-value (#151). The car is the demo household's Subaru;
@@ -79,6 +80,7 @@ test('@doc the VIN lookup switch', async ({ page, doc }) => {
   await mockApi(page, { session: 'owner' });
 
   await page.goto('/admin');
+  await openOptionalFeatures(page);
   const section = page.locator('section[aria-labelledby="admin-vin-lookup-heading"]');
   await section.scrollIntoViewIfNeeded();
   await doc.capture(

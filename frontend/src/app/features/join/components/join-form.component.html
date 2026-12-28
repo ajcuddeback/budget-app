@@ -47,14 +47,12 @@
     <app-field-error [control]="form.controls.password" errorId="join-password-error" />
   </div>
 
-  <div>
-    <button
-      type="submit"
-      class="btn btn-primary"
-      aria-describedby="join-disclosure"
-      [disabled]="busy()"
-    >
-      {{ (busy() ? 'join.joining' : 'join.accept') | t }}
-    </button>
-  </div>
+  <button
+    type="submit"
+    class="btn btn-primary btn-block"
+    aria-describedby="join-disclosure"
+    [disabled]="busy()"
+  >
+    {{ (busy() ? 'join.joining' : 'join.accept') | t }}
+  </button>
 </form>

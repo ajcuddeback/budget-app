@@ -73,7 +73,7 @@ void main() {
   }) async {
     final (server, _) = await openFromMore(tester, 'Preferences', who: who);
     final sent = serve(server, start);
-    await tapVisible(tester, find.text('Bills, debts and bank sync'));
+    await openNotifications(tester);
     expect(find.byType(NotificationsScreen), findsOneWidget);
     return (server, sent);
   }

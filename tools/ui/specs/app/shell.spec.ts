@@ -51,7 +51,7 @@ test.describe('app shell, signed out', () => {
   test('renders in the light theme', async ({ page, ui }) => {
     await page.goto('/');
 
-    await expect(page.getByRole('heading', { name: 'Sign in', level: 1 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Welcome back', level: 1 })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Budget Owl' })).toBeVisible();
     await expect(main(page)).toHaveCount(0);
 
@@ -64,7 +64,7 @@ test.describe('app shell, signed out', () => {
 
   test('the tokens reach the page rather than sitting in a file', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByRole('heading', { name: 'Sign in', level: 1 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Welcome back', level: 1 })).toBeVisible();
 
     // The failure this catches is a stylesheet that never loaded: the page would still render,
     // just unstyled and with the browser default background.
@@ -202,7 +202,8 @@ test.describe('app shell, signed in', () => {
 
   test('Settings links the pages the sidebar does not list', async ({ page }) => {
     for (const [from, link, to] of [
-      ['/preferences', 'Devices', /\/devices$/],
+      // Devices is Review, beside Signed-in devices (authentication-and-households.md, Redesign (A)).
+      ['/preferences', 'Review', /\/devices$/],
       ['/preferences', "What's new", /\/whats-new$/],
       ['/household', 'Categories', /\/categories$/],
     ] as const) {

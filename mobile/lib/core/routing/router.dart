@@ -15,6 +15,7 @@ import 'package:budget_owl/features/debt/presentation/debt_detail_screen.dart';
 import 'package:budget_owl/features/goals/presentation/goal_detail_screen.dart';
 import 'package:budget_owl/features/more/presentation/more_screen.dart';
 import 'package:budget_owl/features/planner/presentation/scenario_screen.dart';
+import 'package:budget_owl/features/preferences/presentation/calendar_feed_screen.dart';
 import 'package:budget_owl/features/preferences/presentation/notifications_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -117,6 +118,7 @@ final Map<String, List<RouteBase>> _detailRoutes = {
   // Notifications (ADR-0074): the member's own, under Preferences as the web's section is.
   '/more/preferences': [
     GoRoute(path: 'notifications', builder: (_, _) => const NotificationsScreen()),
+    GoRoute(path: 'calendar', builder: (_, _) => const CalendarFeedScreen()),
   ],
   // System health (ADR-0070), under Admin so the administrator-only redirect above covers it.
   '/more/admin': [GoRoute(path: 'health', builder: (_, _) => const SystemHealthScreen())],

@@ -123,9 +123,14 @@ the web.
 This is for whoever runs your Budget Owl server: you need to be its **administrator**, the one
 account that sees **Admin** in the menu. It's off on every new server.
 
-1. Select **Settings** in the menu on the left, then **Admin**.
+1. Select **Settings** in the menu on the left, then select the **Admin** tab.
 
-2. Find **VIN lookup**, inside **This instance**.
+2. Select **Optional features**.
+
+   The list opens. Its heading says how many optional features are on, for example
+   **Optional features (all off)**.
+
+3. Find **VIN lookup**.
 
    It says exactly what your server would send, and to whom: only the VIN, to
    **vpic.nhtsa.dot.gov**, the US government's free vehicle decoder, and only when a member taps
@@ -134,7 +139,7 @@ account that sees **Admin** in the menu. It's off on every new server.
 
    ![The VIN lookup part of Admin, switched off, saying it sends only the VIN, and only when a member taps Fill in from the VIN.](../images/estimate-your-cars-value--admin.png)
 
-3. Select **Turn on VIN lookup**.
+4. Select **Turn on VIN lookup**.
 
    You'll see _"VIN lookup is on. Members see Fill in from the VIN in a car's details."_
 

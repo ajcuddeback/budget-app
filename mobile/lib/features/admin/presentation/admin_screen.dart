@@ -1,6 +1,7 @@
 import 'dart:async';
 
-import 'package:budget_owl/core/cache/cached_resource.dart' show Snapshot;
+import 'package:budget_owl/core/cache/cached_resource.dart';
+import 'package:budget_owl/core/config/environment.dart';
 import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/l10n/l10n.dart';
 import 'package:budget_owl/core/session/session.dart';
@@ -9,12 +10,15 @@ import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/admin/data/admin_repository.dart';
 import 'package:budget_owl/features/admin/domain/admin.dart';
 import 'package:budget_owl/features/admin/domain/settings_patch.dart';
+import 'package:budget_owl/features/admin/domain/system_health.dart';
 import 'package:budget_owl/features/admin/presentation/time_zone_sheet.dart';
 import 'package:budget_owl/features/household/presentation/section_card.dart';
 import 'package:budget_owl/l10n/gen/app_localizations.dart';
-import 'package:budget_owl/shared/widgets/plan_widgets.dart' show CardNote, PlanCard, Sentence;
+import 'package:budget_owl/shared/widgets/bo_icon.dart';
+import 'package:budget_owl/shared/widgets/plan_widgets.dart' show CardNote, Sentence;
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
+import 'package:budget_owl/shared/widgets/status_chip.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -51,6 +55,11 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
   final _clientId = TextEditingController();
   final _secret = TextEditingController();
   bool _registrationOpen = false;
+
+  /// Optional features start folded (the owner's decision, 2026-12-27), as on the web: the heading
+  /// says how many are on, and a tap opens the rows. Each row's state lives here, not in the row,
+  /// so folding loses nothing.
+  bool _featuresOpen = false;
   bool _passwordLoginEnabled = true;
   bool _oidcEnabled = false;
   bool _provisioning = false;
@@ -287,7 +296,7 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
     final accounts = ref.watch(adminAccountsProvider);
     final myUserId = ref.watch(signedInProvider)?.user.id ?? '';
     return Screen(
-      title: l.admin_title,
+      title: l.nav_admin,
       onRefresh: _refresh,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -300,6 +309,10 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (stale != null) Gutter(child: stale),
+                // Health, Last backup and Version, from System health's own read
+                // (`GET /api/admin/health`) and the instance block. Never "Up to date": knowing
+                // that would mean asking a server we run (non-negotiable 9).
+                _StatusTiles(health: ref.watch(systemHealthProvider), version: info.version),
                 _InstanceFacts(
                   info: info,
                   below: [if (_opened?.hasTimeZone ?? false) _timeZone(context, _opened!)],
@@ -307,21 +320,6 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
               ],
             ),
           ),
-          // System health (ADR-0070): its own screen, read only when opened, because it sizes the
-          // database and counts rows and opening Admin should not cost that.
-          if (instance.hasData)
-            SectionCard(
-              title: l.admin_health_heading,
-              children: [
-                ListTile(
-                  contentPadding: EdgeInsetsDirectional.zero,
-                  title: Text(l.admin_health_open),
-                  subtitle: Text(l.admin_health_lede),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => context.go('/more/admin/health'),
-                ),
-              ],
-            ),
           if (instance.hasData)
             SnapshotView(
               snapshot: settings,
@@ -330,14 +328,10 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   if (stale != null && !instance.isStale) Gutter(child: stale),
-                  if (_opened?.metalPricesSource != null) _metalPrices(context, _opened!),
-                  if (_opened?.securityPricesSource != null) _securityPrices(context, _opened!),
-                  if (_opened?.housePriceIndexSource != null) _houseIndex(context, _opened!),
-                  if (_opened?.vinLookupSource != null) _vinLookup(context, _opened!),
-                  if (_opened?.notificationsEnabled != null) _notifications(context, _opened!),
-                  if (_opened?.bankConnectionsEnabled != null) _bankConnections(context, _opened!),
-                  if (_opened?.calendarFeedsEnabled != null) _calendarFeeds(context, _opened!),
-                  if (_opened != null) _signingIn(context, _opened!),
+                  if (_opened case final opened?) ...[
+                    if (_hasFeatures(opened)) _features(context, opened),
+                    _signingIn(context, opened),
+                  ],
                 ],
               ),
             ),
@@ -351,6 +345,50 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
       ),
     );
   }
+
+  static bool _hasFeatures(InstanceSettings o) =>
+      o.bankConnectionsEnabled != null ||
+      o.metalPricesSource != null ||
+      o.securityPricesSource != null ||
+      o.housePriceIndexSource != null ||
+      o.vinLookupSource != null ||
+      o.notificationsEnabled != null ||
+      o.calendarFeedsEnabled != null;
+
+  /// Optional features: folded under a heading that says how many are on; open, one row per
+  /// switch, each its name, one line saying what it sends, and the switch; under each, the full
+  /// disclosure it always carried. A switch saves at once, as its button did, against the version
+  /// the screen holds.
+  Widget _features(BuildContext context, InstanceSettings opened) {
+    final l = context.l10n;
+    return SettingsCard(
+      children: [
+        FeaturesHeading(
+          on: optionalFeaturesOn(opened),
+          open: _featuresOpen,
+          onToggle: () => setState(() => _featuresOpen = !_featuresOpen),
+        ),
+        Padding(
+          padding: const EdgeInsetsDirectional.only(bottom: SpaceTokens.s2),
+          child: Text(
+            l.admin_features_lede,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.colors.ink3),
+          ),
+        ),
+        if (_featuresOpen) ..._featureRows(context, opened),
+      ],
+    );
+  }
+
+  List<Widget> _featureRows(BuildContext context, InstanceSettings opened) => [
+    if (opened.bankConnectionsEnabled != null) _bankConnections(context, opened),
+    if (opened.metalPricesSource != null) _metalPrices(context, opened),
+    if (opened.securityPricesSource != null) _securityPrices(context, opened),
+    if (opened.housePriceIndexSource != null) _houseIndex(context, opened),
+    if (opened.vinLookupSource != null) _vinLookup(context, opened),
+    if (opened.notificationsEnabled != null) _notifications(context, opened),
+    if (opened.calendarFeedsEnabled != null) _calendarFeeds(context, opened),
+  ];
 
   /// The instance's time zone (ADR-0053), under "This instance" as on the web. Its own save, and
   /// the list is read only when the picker opens.
@@ -426,8 +464,11 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
     final host = opened.metalPricesSource ?? '';
     final online = canWriteNow(ref);
     final error = _metalError;
-    return PlanCard(
-      title: l.admin_metalPrices_heading,
+    return _FeatureRow(
+      name: l.admin_metalPrices_heading,
+      hint: l.admin_sends_metalPrices,
+      on: on,
+      onChanged: _metalSaving || !online ? null : (to) => _setMetalPrices(opened, to),
       children: [
         CardNote(on ? l.admin_metalPrices_on : l.admin_metalPrices_off),
         const SizedBox(height: SpaceTokens.s2),
@@ -446,19 +487,6 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
               text: _metalSavedOn! ? l.admin_metalPrices_savedOn : l.admin_metalPrices_savedOff,
             ),
           ),
-        const SizedBox(height: SpaceTokens.s3),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: on
-              ? OutlinedButton(
-                  onPressed: _metalSaving || !online ? null : () => _setMetalPrices(opened, false),
-                  child: Text(l.admin_metalPrices_turnOff),
-                )
-              : FilledButton(
-                  onPressed: _metalSaving || !online ? null : () => _setMetalPrices(opened, true),
-                  child: Text(l.admin_metalPrices_turnOn),
-                ),
-        ),
       ],
     );
   }
@@ -498,8 +526,14 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
     final host = opened.securityPricesSource ?? '';
     final online = canWriteNow(ref);
     final error = _securityError;
-    return PlanCard(
-      title: l.admin_securityPrices_heading,
+    final usable = opened.securityPricesConfigured || on;
+    return _FeatureRow(
+      name: l.admin_securityPrices_heading,
+      hint: l.admin_sends_securityPrices,
+      on: on,
+      // Without the self-hoster's key: how to add one, and no switch.
+      showSwitch: usable,
+      onChanged: _securitySaving || !online ? null : (to) => _setSecurityPrices(opened, to),
       children: [
         CardNote(on ? l.admin_securityPrices_on : l.admin_securityPrices_off),
         const SizedBox(height: SpaceTokens.s2),
@@ -529,26 +563,7 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
                   : l.admin_securityPrices_savedOff,
             ),
           ),
-        const SizedBox(height: SpaceTokens.s3),
-        if (!opened.securityPricesConfigured && !on)
-          CardNote(l.admin_securityPrices_noKey)
-        else
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: on
-                ? OutlinedButton(
-                    onPressed: _securitySaving || !online
-                        ? null
-                        : () => _setSecurityPrices(opened, false),
-                    child: Text(l.admin_securityPrices_turnOff),
-                  )
-                : FilledButton(
-                    onPressed: _securitySaving || !online
-                        ? null
-                        : () => _setSecurityPrices(opened, true),
-                    child: Text(l.admin_securityPrices_turnOn),
-                  ),
-          ),
+        if (!usable) CardNote(l.admin_securityPrices_noKey),
       ],
     );
   }
@@ -589,8 +604,11 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
     final loaded = opened.housePriceIndexLoadedAt;
     final online = canWriteNow(ref);
     final error = _indexError;
-    return PlanCard(
-      title: l.admin_housePriceIndex_heading,
+    return _FeatureRow(
+      name: l.admin_housePriceIndex_heading,
+      hint: l.admin_sends_housePriceIndex,
+      on: on,
+      onChanged: _indexSaving || !online ? null : (to) => _setHouseIndex(opened, to),
       children: [
         CardNote(on ? l.admin_housePriceIndex_on : l.admin_housePriceIndex_off),
         const SizedBox(height: SpaceTokens.s2),
@@ -622,19 +640,6 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
                   : l.admin_housePriceIndex_savedOff,
             ),
           ),
-        const SizedBox(height: SpaceTokens.s3),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: on
-              ? OutlinedButton(
-                  onPressed: _indexSaving || !online ? null : () => _setHouseIndex(opened, false),
-                  child: Text(l.admin_housePriceIndex_turnOff),
-                )
-              : FilledButton(
-                  onPressed: _indexSaving || !online ? null : () => _setHouseIndex(opened, true),
-                  child: Text(l.admin_housePriceIndex_turnOn),
-                ),
-        ),
       ],
     );
   }
@@ -674,8 +679,11 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
     final host = opened.vinLookupSource ?? '';
     final online = canWriteNow(ref);
     final error = _vinError;
-    return PlanCard(
-      title: l.admin_vinLookup_heading,
+    return _FeatureRow(
+      name: l.admin_vinLookup_heading,
+      hint: l.admin_sends_vinLookup,
+      on: on,
+      onChanged: _vinSaving || !online ? null : (to) => _setVinLookup(opened, to),
       children: [
         CardNote(on ? l.admin_vinLookup_on : l.admin_vinLookup_off),
         const SizedBox(height: SpaceTokens.s2),
@@ -700,19 +708,6 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
               text: _vinSavedOn! ? l.admin_vinLookup_savedOn : l.admin_vinLookup_savedOff,
             ),
           ),
-        const SizedBox(height: SpaceTokens.s3),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: on
-              ? OutlinedButton(
-                  onPressed: _vinSaving || !online ? null : () => _setVinLookup(opened, false),
-                  child: Text(l.admin_vinLookup_turnOff),
-                )
-              : FilledButton(
-                  onPressed: _vinSaving || !online ? null : () => _setVinLookup(opened, true),
-                  child: Text(l.admin_vinLookup_turnOn),
-                ),
-        ),
       ],
     );
   }
@@ -753,8 +748,13 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
     final online = canWriteNow(ref);
     final error = _notificationsError;
     final busy = _notificationsSaving || !online;
-    return PlanCard(
-      title: l.admin_notifications_heading,
+    final usable = opened.notificationsConfigured || on;
+    return _FeatureRow(
+      name: l.admin_notifications_heading,
+      hint: l.admin_sends_notifications,
+      on: on,
+      showSwitch: usable,
+      onChanged: busy ? null : (to) => _setNotifications(opened, {'notificationsEnabled': to}),
       children: [
         CardNote(on ? l.admin_notifications_on : l.admin_notifications_off),
         const SizedBox(height: SpaceTokens.s2),
@@ -775,26 +775,7 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
             padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),
             child: NoticeBanner(success: true, text: l.admin_notifications_saved),
           ),
-        const SizedBox(height: SpaceTokens.s3),
-        if (!opened.notificationsConfigured && !on)
-          CardNote(l.admin_notifications_noKey)
-        else
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: on
-                ? OutlinedButton(
-                    onPressed: busy
-                        ? null
-                        : () => _setNotifications(opened, {'notificationsEnabled': false}),
-                    child: Text(l.admin_notifications_turnOff),
-                  )
-                : FilledButton(
-                    onPressed: busy
-                        ? null
-                        : () => _setNotifications(opened, {'notificationsEnabled': true}),
-                    child: Text(l.admin_notifications_turnOn),
-                  ),
-          ),
+        if (!usable) CardNote(l.admin_notifications_noKey),
         const SizedBox(height: SpaceTokens.s3),
         Text(l.admin_notifications_lanHeading, style: Theme.of(context).textTheme.titleSmall),
         const SizedBox(height: SpaceTokens.s1),
@@ -893,8 +874,13 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
     final on = opened.bankConnectionsEnabled ?? false;
     final online = canWriteNow(ref);
     final error = _bankError;
-    return PlanCard(
-      title: l.admin_bankConnections_heading,
+    final usable = opened.bankConnectionsConfigured || on;
+    return _FeatureRow(
+      name: l.admin_bankConnections_heading,
+      hint: l.admin_sends_bankConnections,
+      on: on,
+      showSwitch: usable,
+      onChanged: _bankSaving || !online ? null : (to) => _setBankConnections(opened, to),
       children: [
         CardNote(on ? l.admin_bankConnections_on : l.admin_bankConnections_off),
         const SizedBox(height: SpaceTokens.s2),
@@ -936,26 +922,7 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
                   : l.admin_bankConnections_savedOff,
             ),
           ),
-        const SizedBox(height: SpaceTokens.s3),
-        if (!opened.bankConnectionsConfigured && !on)
-          CardNote(l.admin_bankConnections_noKey)
-        else
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: on
-                ? OutlinedButton(
-                    onPressed: _bankSaving || !online
-                        ? null
-                        : () => _setBankConnections(opened, false),
-                    child: Text(l.admin_bankConnections_turnOff),
-                  )
-                : FilledButton(
-                    onPressed: _bankSaving || !online
-                        ? null
-                        : () => _setBankConnections(opened, true),
-                    child: Text(l.admin_bankConnections_turnOn),
-                  ),
-          ),
+        if (!usable) CardNote(l.admin_bankConnections_noKey),
       ],
     );
   }
@@ -994,8 +961,11 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
     final on = opened.calendarFeedsEnabled ?? false;
     final online = canWriteNow(ref);
     final error = _calendarError;
-    return PlanCard(
-      title: l.admin_calendarFeeds_heading,
+    return _FeatureRow(
+      name: l.admin_calendarFeeds_heading,
+      hint: l.admin_sends_calendarFeeds,
+      on: on,
+      onChanged: _calendarSaving || !online ? null : (to) => _setCalendarFeeds(opened, to),
       children: [
         CardNote(on ? l.admin_calendarFeeds_on : l.admin_calendarFeeds_off),
         const SizedBox(height: SpaceTokens.s2),
@@ -1021,23 +991,6 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
                   : l.admin_calendarFeeds_savedOff,
             ),
           ),
-        const SizedBox(height: SpaceTokens.s3),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: on
-              ? OutlinedButton(
-                  onPressed: _calendarSaving || !online
-                      ? null
-                      : () => _setCalendarFeeds(opened, false),
-                  child: Text(l.admin_calendarFeeds_turnOff),
-                )
-              : FilledButton(
-                  onPressed: _calendarSaving || !online
-                      ? null
-                      : () => _setCalendarFeeds(opened, true),
-                  child: Text(l.admin_calendarFeeds_turnOn),
-                ),
-        ),
       ],
     );
   }
@@ -1094,7 +1047,7 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
       ),
     );
 
-    return SectionCard(
+    return SettingsCard(
       title: l.admin_signingInHeading,
       children: [
         if (notice != null) ...[NoticeBanner(text: notice, success: true), gap],
@@ -1117,22 +1070,36 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              group(l.admin_registrationLegend, [
-                SwitchListTile(
-                  contentPadding: EdgeInsetsDirectional.zero,
-                  title: Text(l.admin_registrationSwitch),
-                  value: _registrationOpen,
-                  onChanged: (on) => setState(() => _registrationOpen = on),
-                ),
-                // In the flow and at full size, never a tooltip: this is the one setting here
-                // that can let a stranger in, and the words are the control.
-                NoticeBanner(
-                  text: openingRegistration
-                      ? '${l.admin_registrationConsequence}\n\n${l.admin_registrationOpening}'
-                      : l.admin_registrationConsequence,
-                  icon: Icons.warning_amber_outlined,
-                ),
-              ]),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SettingsRow(
+                    label: l.admin_registrationLegend,
+                    hint: l.admin_registrationHint,
+                    below: Semantics(
+                      label: l.admin_registrationLegend,
+                      child: SegmentedButton<bool>(
+                        segments: [
+                          ButtonSegment(value: false, label: Text(l.admin_registrationClosed)),
+                          ButtonSegment(value: true, label: Text(l.admin_registrationOpen)),
+                        ],
+                        selected: {_registrationOpen},
+                        showSelectedIcon: false,
+                        onSelectionChanged: (chosen) =>
+                            setState(() => _registrationOpen = chosen.first),
+                      ),
+                    ),
+                  ),
+                  // In the flow and at full size, never a tooltip: this is the one setting here
+                  // that can let a stranger in, and the words are the control.
+                  NoticeBanner(
+                    text: openingRegistration
+                        ? '${l.admin_registrationConsequence}\n\n${l.admin_registrationOpening}'
+                        : l.admin_registrationConsequence,
+                    icon: Icons.warning_amber_outlined,
+                  ),
+                ],
+              ),
               group(l.admin_passwordLegend, [
                 if (opened.offerPasswordSwitch) ...[
                   SwitchListTile(
@@ -1291,10 +1258,9 @@ class _InstanceFacts extends StatelessWidget {
         ],
       ),
     );
-    return SectionCard(
+    return SettingsCard(
       title: l.admin_instanceHeading,
       children: [
-        fact(l.admin_versionLabel, info.version),
         fact(
           l.admin_setupLabel,
           setup == null ? l.admin_setupUnrecorded : _dateTime(context, setup),
@@ -1413,19 +1379,15 @@ class _ConflictNotice extends StatelessWidget {
   }
 }
 
-/// Who can sign in, their status and when they joined. Read-only: suspending or removing an
-/// account is out of scope (admin-console.md).
+/// People on this server: name, email and when they joined, with an *Instance admin* chip and the
+/// account's status. Read-only: suspending or removing an account is out of scope
+/// (admin-console.md). No household (an instance holds one, ADR-0026) and no "last seen" (the API
+/// has no such field).
 class _Accounts extends StatelessWidget {
   const _Accounts({required this.accounts, required this.myUserId});
 
   final List<AdminAccount> accounts;
   final String myUserId;
-
-  String _status(AppLocalizations l, String status) => switch (status) {
-    'ACTIVE' => l.admin_status_ACTIVE,
-    'DISABLED' => l.admin_status_DISABLED,
-    _ => l.admin_status_unknown,
-  };
 
   @override
   Widget build(BuildContext context) {
@@ -1433,47 +1395,329 @@ class _Accounts extends StatelessWidget {
     final c = context.colors;
     final text = Theme.of(context).textTheme;
     final dates = DateFormat.yMMMd(context.localeName);
-    return SectionCard(
+    return SettingsCard(
       title: l.admin_accountsHeading,
       children: [
-        Hint(l.admin_accountsLede),
-        const SizedBox(height: SpaceTokens.s2),
         if (accounts.isEmpty) Text(l.admin_accountsEmpty, style: text.bodyMedium),
         for (final (index, account) in accounts.indexed) ...[
-          if (index > 0) const Divider(),
+          if (index > 0) Divider(height: 1, color: c.line),
           Padding(
-            padding: const EdgeInsetsDirectional.symmetric(vertical: SpaceTokens.s2),
+            padding: const EdgeInsetsDirectional.symmetric(vertical: SpaceTokens.s3),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Wrap(
-                  spacing: SpaceTokens.s2,
-                  runSpacing: SpaceTokens.s1,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Text(account.displayName, style: text.titleSmall),
-                    if (account.id == myUserId) Tag(l.common_you, strong: true),
-                  ],
-                ),
-                Text(account.email, style: text.bodySmall?.copyWith(color: c.muted)),
                 Text(
-                  l.admin_joined(dates.format(account.createdAt.toLocal())),
-                  style: text.bodySmall?.copyWith(color: c.muted),
+                  account.id == myUserId
+                      ? '${account.displayName} ${l.members_you}'
+                      : account.displayName,
+                  style: text.titleMedium,
                 ),
-                const SizedBox(height: SpaceTokens.s1),
+                Text(account.email, style: text.bodySmall?.copyWith(color: c.ink3)),
+                Text(
+                  '${l.admin_column_joined} ${dates.format(account.createdAt.toLocal())}',
+                  style: text.bodySmall?.copyWith(color: c.ink3),
+                ),
+                const SizedBox(height: SpaceTokens.s2),
                 Wrap(
                   spacing: SpaceTokens.s2,
                   runSpacing: SpaceTokens.s1,
                   children: [
-                    if (account.instanceAdmin) Tag(l.admin_administratorTag, strong: true),
-                    Tag(_status(l, account.status)),
+                    if (account.instanceAdmin)
+                      StatusChip(
+                        tone: ChipTone.brand,
+                        icon: BoIcons.shield,
+                        label: l.admin_administratorTag,
+                      ),
+                    accountStatusChip(l, account.status),
                   ],
                 ),
               ],
             ),
           ),
         ],
+        const SizedBox(height: SpaceTokens.s2),
+        Hint(l.admin_accountsFooter),
       ],
+    );
+  }
+}
+
+/// An account's status in words and tone: *Active* with a check, *Disabled* with a warning.
+StatusChip accountStatusChip(AppLocalizations l, String status) => switch (status) {
+  'ACTIVE' => StatusChip(tone: ChipTone.positive, label: l.admin_status_ACTIVE),
+  'DISABLED' => StatusChip(tone: ChipTone.negative, label: l.admin_status_DISABLED),
+  _ => StatusChip(tone: ChipTone.info, label: l.admin_status_unknown),
+};
+
+/// How many optional features are on, for the folded heading's *"Optional features (3 on)"*. A
+/// switch an older server does not send is not on: the card draws no row for it either.
+int optionalFeaturesOn(InstanceSettings o) => [
+  o.bankConnectionsEnabled,
+  o.metalPricesEnabled,
+  o.securityPricesEnabled,
+  o.housePriceIndexEnabled,
+  o.vinLookupEnabled,
+  o.notificationsEnabled,
+  o.calendarFeedsEnabled,
+].where((on) => on ?? false).length;
+
+/// Optional features' heading, which is also the button that folds them: the name, how many are
+/// on, and a chevron that turns. A screen reader hears a heading and a button, and whether it is
+/// open.
+class FeaturesHeading extends StatelessWidget {
+  const FeaturesHeading({required this.on, required this.open, required this.onToggle, super.key});
+
+  final int on;
+  final bool open;
+  final VoidCallback onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final c = context.colors;
+    final text = Theme.of(context).textTheme;
+    final count = on == 0 ? l.admin_features_allOff : l.admin_features_onCount('$on');
+    final disableAnimations = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    return Semantics(
+      header: true,
+      button: true,
+      expanded: open,
+      label: '${l.admin_features_heading} $count',
+      excludeSemantics: true,
+      onTap: onToggle,
+      child: InkWell(
+        onTap: onToggle,
+        borderRadius: BorderRadius.circular(RadiusTokens.sm),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(text: l.admin_features_heading, style: text.titleLarge),
+                      const TextSpan(text: ' '),
+                      TextSpan(
+                        text: count,
+                        style: text.bodyMedium?.copyWith(color: c.ink2),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(width: SpaceTokens.s2),
+              AnimatedRotation(
+                turns: open ? 0.5 : 0,
+                duration: disableAnimations ? Duration.zero : MotionTokens.base,
+                child: BoIcon(BoIcons.chevD, color: c.ink3),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A feature's row in Optional features: its name, one line of what it sends, the switch, and
+/// under them the disclosure it always carried, saved notices and errors included.
+class _FeatureRow extends StatelessWidget {
+  const _FeatureRow({
+    required this.name,
+    required this.hint,
+    required this.on,
+    required this.onChanged,
+    required this.children,
+    this.showSwitch = true,
+  });
+
+  final String name;
+  final String hint;
+  final bool on;
+
+  /// Null while saving or offline: the switch shows the state and cannot be moved.
+  final ValueChanged<bool>? onChanged;
+
+  /// False where the feature cannot be turned on yet (no key): the disclosure says how instead.
+  final bool showSwitch;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Divider(height: 1, color: context.colors.line),
+      SettingsRow(
+        label: name,
+        hint: hint,
+        control: showSwitch
+            ? Semantics(
+                label: name,
+                child: Switch(value: on, onChanged: onChanged),
+              )
+            : null,
+      ),
+      ...children,
+      const SizedBox(height: SpaceTokens.s3),
+    ],
+  );
+}
+
+/// Health, Last backup and Version, side by side where there is room and stacked on a phone.
+class _StatusTiles extends ConsumerWidget {
+  const _StatusTiles({required this.health, required this.version});
+
+  final Snapshot<SystemHealth> health;
+  final String version;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final c = context.colors;
+    final data = health.data;
+    final now = ref.watch(clockProvider)();
+    final Widget healthTile;
+    final Widget backupTile;
+    if (data == null) {
+      final line = health.loading ? l.admin_tile_checking : l.admin_tile_unknown;
+      healthTile = _Tile(label: l.admin_tile_health, value: line);
+      backupTile = _Tile(label: l.admin_tile_backup, value: line);
+    } else {
+      final count = data.warnings.length;
+      healthTile = count == 0
+          ? _Tile(
+              label: l.admin_tile_health,
+              value: l.admin_tile_healthy,
+              icon: BoIcons.check,
+              color: c.positive,
+            )
+          : _Tile(
+              label: l.admin_tile_health,
+              value: count == 1 ? l.admin_tile_lookAt_one : l.admin_tile_lookAt_many('$count'),
+              icon: BoIcons.alert,
+              color: c.warning,
+            );
+      final finished = data.backup.finishedAt;
+      backupTile = finished == null
+          ? _Tile(
+              label: l.admin_tile_backup,
+              value: l.admin_tile_noBackup,
+              icon: BoIcons.alert,
+              color: c.negative,
+            )
+          : _Tile(label: l.admin_tile_backup, value: backupWhen(context, finished, now));
+    }
+    final tiles = [
+      // The health tile opens System health, where every warning is said in full.
+      _Tappable(
+        label: l.admin_health_open,
+        onTap: () => context.go('/more/admin/health'),
+        child: healthTile,
+      ),
+      backupTile,
+      _Tile(label: l.admin_versionLabel, value: version),
+    ];
+    return Padding(
+      padding: const EdgeInsetsDirectional.symmetric(
+        horizontal: SpaceTokens.s4,
+        vertical: SpaceTokens.s2,
+      ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final wide =
+              constraints.maxWidth >= 600 && MediaQuery.textScalerOf(context).scale(10) <= 15;
+          return wide
+              ? IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: SpaceTokens.s3,
+                    children: [for (final tile in tiles) Expanded(child: tile)],
+                  ),
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: SpaceTokens.s3,
+                  children: tiles,
+                );
+        },
+      ),
+    );
+  }
+}
+
+/// "Today, 3:00 AM", or the date and time of an older backup, in the viewer's own time.
+String backupWhen(BuildContext context, DateTime finished, DateTime now) {
+  final at = finished.toLocal();
+  final local = now.toLocal();
+  final time = DateFormat.jm(context.localeName).format(at);
+  final today = at.year == local.year && at.month == local.month && at.day == local.day;
+  return today
+      ? context.l10n.admin_tiles_today(time)
+      : DateFormat.yMMMd(context.localeName).add_jm().format(at);
+}
+
+class _Tappable extends StatelessWidget {
+  const _Tappable({required this.label, required this.onTap, required this.child});
+
+  final String label;
+  final VoidCallback onTap;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: label,
+    child: Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(RadiusTokens.md),
+        onTap: onTap,
+        child: child,
+      ),
+    ),
+  );
+}
+
+class _Tile extends StatelessWidget {
+  const _Tile({required this.label, required this.value, this.icon, this.color});
+
+  final String label;
+  final String value;
+  final BoIcons? icon;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final text = Theme.of(context).textTheme;
+    return Container(
+      constraints: const BoxConstraints(minHeight: SizeTokens.touchLg),
+      padding: const EdgeInsetsDirectional.all(SpaceTokens.s4),
+      decoration: BoxDecoration(
+        color: c.surface,
+        borderRadius: BorderRadius.circular(RadiusTokens.md),
+        border: Border.all(color: cardRing(context)),
+        boxShadow: cardShadow(context),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: text.labelMedium?.copyWith(color: c.ink3)),
+          const SizedBox(height: SpaceTokens.s1),
+          Row(
+            children: [
+              if (icon case final shown?) ...[
+                BoIcon(shown, size: 18, color: color),
+                const SizedBox(width: SpaceTokens.s2),
+              ],
+              Flexible(
+                child: Text(value, style: text.titleMedium?.copyWith(color: color ?? c.ink)),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

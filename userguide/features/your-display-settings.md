@@ -6,11 +6,12 @@ household can read the same figures their own way.
 
 ## Steps
 
-1. Select **Settings** in the menu on the left, then **Preferences**.
+1. Select **Settings** in the menu on the left.
 
-   You'll see the **Your preferences** screen with two lists.
+   **Preferences** opens first. Under **Look and language** are **Theme**, **Language** and
+   **Show amounts in**.
 
-   ![The Your preferences screen with Show amounts in set to Follow the household (USD), and Language and number format set to Follow this device.](../images/your-display-settings--preferences.png)
+   ![The Look and language card: Theme set to Match device, Language set to Follow this device, and Show amounts in set to Follow the household (USD).](../images/your-display-settings--preferences.png)
 
 2. Choose a currency in **Show amounts in**.
 
@@ -18,21 +19,20 @@ household can read the same figures their own way.
    example **(USD)**. Each account keeps its own currency; this is the currency totals are shown
    in for you.
 
-3. Choose a language in **Language and number format**.
+   It saves as soon as you choose. You'll see **Preferences saved.**
 
-   To begin with it says **Follow this device**, which uses your browser's settings.
+   ![Euro chosen in Show amounts in, saved as soon as it was chosen, with Show amounts in circled and numbered 2.](../images/your-display-settings--preferences-chosen.png)
 
-4. Select **Save**.
+3. Choose a language in **Language**.
 
-   ![The preferences with EUR — Euro and Deutsch (Deutschland) chosen, and the Save button circled.](../images/your-display-settings--preferences-chosen.png)
+   To begin with it says **Follow this device**, which uses your browser's settings. This saves as
+   soon as you choose too.
 
-   You'll see **Preferences saved.**
-
-   ![The preferences screen with the green message "Preferences saved."](../images/your-display-settings--preferences-saved.png)
+   ![Euro and German chosen, with the green message "Preferences saved."](../images/your-display-settings--preferences-saved.png)
 
 ## What you'll see
 
-After you save, dates and numbers follow your choice. For example, choosing German
+Once saved, dates and numbers follow your choice. For example, choosing German
 (Germany) changes a date such as Jun 1, 2026 to 01.06.2026.
 
 Words on the screen change to your language **where a translation exists, and to English
@@ -40,9 +40,15 @@ otherwise**. Budget Owl is not translated into every language in the list yet, s
 may change dates and numbers but leave the words in English. For a language written right to
 left, the whole layout flips.
 
+## Light or dark
+
+**Theme** has three choices: **Light**, **Dark** and **Match device**. **Match device** is where it
+starts, and it follows your device's own light or dark setting as it changes. Your choice is kept
+on this device only, so your phone and your computer can differ.
+
 ## Go back to the default
 
-Choose **Follow the household** and **Follow this device** again, then select **Save**.
+Choose **Follow the household** and **Follow this device** again. Each saves as you choose it.
 
 ## Things that can go wrong
 
