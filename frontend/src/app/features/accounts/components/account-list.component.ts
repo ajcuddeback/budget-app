@@ -19,7 +19,7 @@ import { CreditUsageComponent } from '../../../shared/components/credit-usage.co
 import { IconComponent } from '../../../shared/components/icon.component';
 import { CreditUsage } from '../../../shared/credit-usage';
 import { Account, accountTypeKey, isCard, isKnownToHaveHistory } from '../data/account.models';
-import { accountIcon, handActions } from '../data/accounts-overview';
+import { accountIcon, handActions, shortDay } from '../data/accounts-overview';
 
 /** Which group the rows belong to: it decides the meta line, the chip and the actions. */
 export type AccountListMode = 'linked' | 'hand' | 'archived';
@@ -118,6 +118,14 @@ export class AccountListComponent {
       };
     }
     return { key: accountTypeKey(account.type) };
+  }
+
+  /** *By hand · Aug 9* once the server sends the newest row's date; else *By hand*. */
+  protected handChip(account: Account): string {
+    const day = account.lastActivityOn;
+    return day
+      ? this.i18n.t('accounts.owed.byHandOn', { date: shortDay(day, this.i18n) })
+      : this.i18n.t('accounts.hand.chip');
   }
 
   protected syncedAt(account: Account): string | null {

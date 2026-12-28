@@ -131,3 +131,20 @@ export function nearDay(date: string, today: string): 'today' | 'tomorrow' | 'da
 export function isZeroAmount(amount: string): boolean {
   return /^[-+]?0*(\.0*)?$/.test(amount.trim());
 }
+
+/** The part of a statement-name question {@link asksAbout} reads. */
+interface AskAbout {
+  choices: readonly { billId: string; dueDate: string | null }[];
+}
+
+/**
+ * The questions about a bill still to pay: any choice naming one of `due`, each `billId:dueDate`.
+ * In the order the server sent them. Needs you keeps the whole list.
+ */
+export function asksAbout<T extends AskAbout>(asks: readonly T[], due: ReadonlySet<string>): T[] {
+  return asks.filter((ask) =>
+    ask.choices.some(
+      (choice) => choice.dueDate !== null && due.has(`${choice.billId}:${choice.dueDate}`),
+    ),
+  );
+}

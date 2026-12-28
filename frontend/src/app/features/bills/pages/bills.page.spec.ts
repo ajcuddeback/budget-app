@@ -1,5 +1,5 @@
 import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BankService } from '../../bank/data/bank.service';
 import { BankLeg, BankRowCandidate } from '../../bank/data/bank.models';
@@ -3367,9 +3367,106 @@ describe('BillsPage', () => {
     });
   });
 
+  describe('Needs you’s bill question under Still to pay (kind 1)', () => {
+    const ask = (billId: string, dueDate: string | null) => ({
+      id: 'q1',
+      reason: 'OUT_OF_RANGE',
+      transactionId: 't1',
+      date: '2026-08-14',
+      amount: '-1250.0000',
+      payeeName: 'LANDLORD LTD',
+      accountName: 'Current',
+      choices: [
+        {
+          billId,
+          billName: 'Rent',
+          dueDate,
+          low: '1200.0000',
+          high: '1200.0000',
+          amountVaries: false,
+        },
+      ],
+    });
+    const inbox = (asks: object[]) => ({
+      marked: [],
+      asks,
+      asksTotal: asks.length,
+      currency: 'GBP',
+    });
+    const http = () => TestBed.inject(HttpTestingController);
+    const asked = (fixture: ComponentFixture<BillsPageComponent>): HTMLElement | null =>
+      root(fixture).querySelector('[data-testid="bill-asks"]');
+
+    it('asks about a bill still to pay under the list, and marks it paid with the bank’s charge', async () => {
+      const fixture = await render({ bills: [RENT] });
+      http()
+        .expectOne('/api/bill-matches')
+        .flush(inbox([ask('b1', '2026-08-15')]));
+      await settle(fixture);
+
+      const card = asked(fixture);
+      expect(card?.textContent).toContain('Rent');
+      expect(card?.textContent).toContain('£1,250.00');
+      buttonNamed(card!, /^\s*Mark paid/).click();
+      await settle(fixture);
+
+      const write = http().expectOne('/api/bill-matches/q1/mark-paid');
+      expect(write.request.method).toBe('POST');
+      expect(write.request.body).toEqual(
+        expect.objectContaining({ billId: 'b1', dueDate: '2026-08-15' }),
+      );
+      write.flush(null);
+      await settle(fixture);
+      http().expectOne('/api/bill-matches').flush(inbox([]));
+      await settle(fixture);
+      // The month is read again, so a paid Rent leaves Still to pay.
+      expect(bills.list).toHaveBeenCalledTimes(2);
+      expect(asked(fixture)).toBeNull();
+    });
+
+    it('leaves a question about any other bill to Needs you', async () => {
+      const fixture = await render({ bills: [RENT] });
+      http()
+        .expectOne('/api/bill-matches')
+        .flush(inbox([ask('b9', '2026-08-15'), ask('b1', null)]));
+      await settle(fixture);
+
+      expect(asked(fixture)).toBeNull();
+    });
+
+    it('shows a viewer the question and no answer', async () => {
+      const fixture = await render({ bills: [RENT], role: 'VIEWER' });
+      http()
+        .expectOne('/api/bill-matches')
+        .flush(inbox([ask('b1', '2026-08-15')]));
+      await settle(fixture);
+
+      expect(asked(fixture)?.textContent).toContain('Rent');
+      expect(asked(fixture)?.querySelector('button')).toBeNull();
+    });
+
+    it('reads the page as before when the questions cannot be read', async () => {
+      const fixture = await render({ bills: [RENT] });
+      http().expectOne('/api/bill-matches').flush(null, { status: 404, statusText: 'Not Found' });
+      await settle(fixture);
+
+      expect(asked(fixture)).toBeNull();
+      expect(text(fixture)).toContain('Rent');
+    });
+  });
+
   describe('Looks like a bill (#98)', () => {
     const card = (fixture: ComponentFixture<BillsPageComponent>): HTMLElement | null =>
       root(fixture).querySelector('section[aria-labelledby="suggest-heading"]');
+
+    it('says adding it plans money and moves none, tied to the primary answer', async () => {
+      const fixture = await render({ suggestions: [NETFLIX] });
+
+      const note = card(fixture)?.querySelector('.inbox-note');
+      expect(note?.textContent?.trim()).toBe('Adding it plans £15.49 monthly. No money moves.');
+      const primary = buttonNamed(card(fixture)!, /Add it/);
+      expect(primary.getAttribute('aria-describedby')).toContain(note!.id);
+    });
 
     it('offers a steady charge with its amount, cadence, next date and where it was seen', async () => {
       const fixture = await render({ suggestions: [NETFLIX] });

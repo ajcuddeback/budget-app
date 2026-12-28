@@ -154,3 +154,18 @@ export function currencyCard(accounts: readonly Account[], base: string): Curren
     apart: open.filter((account) => account.currency !== base).map((account) => account.name),
   };
 }
+
+/** The part of I18nService {@link shortDay} needs. */
+interface DayFormatter {
+  formatMonthDay(month: number, day: number): string;
+  formatDate(day: string): string;
+}
+
+/**
+ * "Aug 9" this year; with the year when it is older, so an old date never reads as new. The *By
+ * hand* chips of an account and of a debt.
+ */
+export function shortDay(day: string, i18n: DayFormatter, now: Date = new Date()): string {
+  const [year, month, date] = day.split('-').map(Number);
+  return year === now.getFullYear() ? i18n.formatMonthDay(month, date) : i18n.formatDate(day);
+}

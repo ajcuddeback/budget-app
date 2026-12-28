@@ -100,7 +100,13 @@ test.describe('accounts, as an owner', () => {
     await expect(hand.getByText('-$318.44')).toBeVisible();
     await expect(hand.getByText('Savings · in EUR, kept apart from USD totals')).toBeVisible();
     await expect(hand.getByText('€1,200.00')).toBeVisible();
-    await expect(hand.getByText('By hand', { exact: true })).toHaveCount(4);
+    // The date each one last moved, where it has a row; plain By hand where it has none.
+    await expect(hand.getByText(/^By hand · August 20(, 2026)?$/)).toBeVisible();
+    await expect(hand.getByText(/^By hand · August 9(, 2026)?$/)).toBeVisible();
+    await expect(hand.getByText('By hand', { exact: true })).toHaveCount(1);
+
+    // Every hand-kept account takes a row in the open: kept by hand is never second class.
+    await expect(hand.getByRole('link', { name: /^Add spending\s/ })).toHaveCount(4);
 
     // Each row's one obvious action, as a pill, and the rest behind its menu.
     await expect(hand.getByRole('link', { name: /Pay this card\s+Travel Card/ })).toBeVisible();
@@ -115,7 +121,7 @@ test.describe('accounts, as an owner', () => {
     // What you owe: the debts, what each costs a month, and where its balance comes from.
     const owed = page.getByRole('region', { name: 'What you owe' });
     await expect(owed.getByRole('link', { name: 'Debt plan' })).toBeVisible();
-    await expect(owed.getByRole('link', { name: 'Car loan' })).toBeVisible();
+    await expect(owed.getByRole('link', { name: 'Car loan', exact: true })).toBeVisible();
     await expect(owed.getByText('Ally · 6.4% · $342.00 a month')).toBeVisible();
     await expect(owed.getByText('$10,650.00')).toBeVisible();
     await expect(owed.getByText(/^By hand · /).first()).toBeVisible();
@@ -162,6 +168,29 @@ test.describe('accounts, as an owner', () => {
     await ui.shot('accounts-list');
     expect(await ui.a11y('accounts, populated list')).toBe(0);
     await ui.noOverflow();
+    ui.noErrors();
+  });
+
+  test('Add spending opens Record a transaction on that account', async ({ page, ui }) => {
+    await page.goto('/accounts');
+    await page
+      .getByRole('region', { name: 'Kept by hand' })
+      .getByRole('link', { name: /^Add spending\s+Emergency Fund/ })
+      .click();
+
+    const dialog = page.getByRole('dialog', { name: 'Record a transaction' });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByLabel('Account')).toHaveValue('acc-0002');
+    // ?do=add is dropped at once, so Back or a reload never opens the form again.
+    await expect(page).not.toHaveURL(/do=add/);
+    ui.noErrors();
+  });
+
+  test('a debt no bank sends is kept up in the open, from its own page', async ({ page, ui }) => {
+    await page.goto('/accounts');
+    const owed = page.getByRole('region', { name: 'What you owe' });
+    await owed.getByRole('link', { name: /^Update the balance\s+Car loan/ }).click();
+    await expect(page).toHaveURL(/\/debt-plan\//);
     ui.noErrors();
   });
 

@@ -375,6 +375,61 @@ describe('AccountsPage', () => {
       expect(section(fixture, 'What you owe')?.textContent).toContain('By hand · 5 March');
     });
 
+    it('keeps every hand-kept account usable by hand: Add spending, and the date it last moved', async () => {
+      const year = new Date().getFullYear();
+      const fixture = await render({
+        accounts: [
+          { ...SAVINGS, lastActivityOn: `${year}-08-09` },
+          { ...CHASE, lastActivityOn: null },
+        ],
+      });
+      await answer(fixture, [LOAN]);
+      const hand = section(fixture, 'Kept by hand');
+      const chips = Array.from(hand?.querySelectorAll('app-chip[data-tone="by-hand"]') ?? []).map(
+        (chip) => chip.textContent?.trim(),
+      );
+
+      expect(chips.sort()).toEqual(['By hand', 'By hand · 9 August']);
+      const adds = Array.from(hand?.querySelectorAll<HTMLAnchorElement>('a') ?? []).filter((link) =>
+        link.textContent?.includes('Add spending'),
+      );
+      expect(adds.map((link) => link.getAttribute('href')).sort()).toEqual([
+        '/transactions?accountId=a1&do=add',
+        '/transactions?accountId=a2&do=add',
+      ]);
+      // A debt no bank sends is kept up from its own page, said in the open.
+      const owed = section(fixture, 'What you owe');
+      const update = Array.from(owed?.querySelectorAll<HTMLAnchorElement>('a.btn') ?? []);
+      expect(update.map((link) => link.textContent?.trim())).toEqual([
+        'Update the balance Car loan',
+      ]);
+      expect(update[0].getAttribute('href')).toBe('/debt-plan/d1');
+    });
+
+    it('offers a viewer no Add spending and no Update the balance', async () => {
+      const viewer = await render({ role: 'VIEWER', accounts: [SAVINGS] });
+      await answer(viewer, [LOAN]);
+      expect(root(viewer).querySelector('a[href*="do=add"]')).toBeNull();
+      expect(section(viewer, 'What you owe')?.querySelector('a.btn')).toBeNull();
+    });
+
+    it('offers no Update the balance on a loan the bank sends', async () => {
+      const owner = await render({ accounts: [SAVINGS] });
+      const banked = { ...connection(), loans: [{ id: 'l1', debtId: 'd1' }] };
+      await answer(owner, [LOAN], { ...connections(), content: [banked] });
+      expect(section(owner, 'What you owe')?.querySelector('a.btn')).toBeNull();
+    });
+
+    it('puts a linked account’s bank facts in the one status slot 0.8.2 fills', async () => {
+      const fixture = await render({ accounts: [LINKED] });
+      await answer(fixture, []);
+      const linked = section(fixture, 'Linked to your bank');
+
+      expect(linked?.querySelectorAll('.row-status')).toHaveLength(1);
+      expect(linked?.querySelector('.row-status app-bank-balance-note')).toBeTruthy();
+      expect(linked?.textContent).not.toContain('Add spending');
+    });
+
     it('fails only its own group when the debts cannot be read', async () => {
       const fixture = await render({ accounts: [CHASE, SAVINGS] });
       await answer(fixture, 'fail');
@@ -525,13 +580,17 @@ describe('AccountsPage', () => {
       expect(menus[0].querySelector('summary')?.textContent).toContain('More actions');
       expect(menus[0].open).toBe(false);
     }
-    // Beside the menu, only the everyday action or two a kept-by-hand account has.
+    // Beside the menu, Add spending and the everyday action or two a kept-by-hand account has.
     const pills = (row: HTMLElement) =>
       Array.from(row.querySelectorAll('.row-actions > .btn')).map((pill) =>
         pill.textContent?.replace(/\s+/g, ' ').trim(),
       );
-    expect(pills(chase)).toEqual(['Pay this card Chase', 'Import a statement Chase']);
-    expect(pills(savings)).toEqual(['Update the balance Savings']);
+    expect(pills(chase)).toEqual([
+      'Add spending Chase',
+      'Pay this card Chase',
+      'Import a statement Chase',
+    ]);
+    expect(pills(savings)).toEqual(['Add spending Savings', 'Update the balance Savings']);
     expect(chase.querySelector('a[href="/accounts/a1/card?pay=a1"]')).toBeTruthy();
     expect(chase.querySelector('a[href="/import?accountId=a1"]')).toBeTruthy();
     const labels = (row: HTMLElement) =>

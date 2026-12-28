@@ -1,5 +1,6 @@
 import { Bill, BillOccurrence, IncomeSource, Paycheck } from './bills.models';
 import {
+  asksAbout,
   billCounts,
   daysLate,
   hasNoSetDate,
@@ -126,5 +127,31 @@ describe('the month as rows (bills-and-income.md, Redesign A)', () => {
     expect(isZeroAmount('-0.00')).toBe(true);
     expect(isZeroAmount('186.0000')).toBe(false);
     expect(isZeroAmount('0.0100')).toBe(false);
+  });
+
+  it('picks the questions about a bill still to pay, by bill and date, in the server’s order', () => {
+    const ask = (id: string, billId: string, dueDate: string | null) => ({
+      id,
+      choices: [{ billId, dueDate }],
+    });
+    const due = new Set(['b1:2026-08-15', 'b2:2026-08-07']);
+
+    expect(
+      asksAbout(
+        [
+          ask('q1', 'b2', '2026-08-07'),
+          ask('q2', 'b1', '2026-07-15'),
+          ask('q3', 'b1', null),
+          {
+            id: 'q4',
+            choices: [
+              { billId: 'b9', dueDate: '2026-08-01' },
+              { billId: 'b1', dueDate: '2026-08-15' },
+            ],
+          },
+        ],
+        due,
+      ).map((one) => one.id),
+    ).toEqual(['q1', 'q4']);
   });
 });

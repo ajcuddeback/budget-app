@@ -83,6 +83,11 @@ export interface Account {
   apr?: string | null;
   /** Only on an account linked to a bank account; absent from an older server. */
   bank?: AccountBank;
+  /**
+   * The date of the newest transaction, a balance correction included (redesign API gap 3); `null`
+   * while there is none. Absent from a server a release behind: the *By hand* chip then has no date.
+   */
+  lastActivityOn?: string | null;
 }
 
 /**

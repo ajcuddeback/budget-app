@@ -124,7 +124,11 @@ import {
   paycheckRows,
   skippedRows,
   stillToPay,
+  asksAbout,
 } from '../data/bills-month';
+import { BillMatchesStore } from '../data/bill-matches.store';
+import { BillAnswer, BillQuestionListComponent } from '../components/bill-question-list.component';
+import { BillAnswerNoticeComponent } from '../components/answer-notice.component';
 import { PeriodSummaryService } from '../data/summary.service';
 import { BankService } from '../../bank/data/bank.service';
 import { AdviceService } from '../../advice/data/advice.service';
@@ -242,10 +246,13 @@ const SUGGESTIONS_SHOWN = 3;
     MonthSwitcherComponent,
     ChipComponent,
     InboxItemComponent,
+    BillQuestionListComponent,
+    BillAnswerNoticeComponent,
     OverByComponent,
     MoneyTipsComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [BillMatchesStore],
   templateUrl: './bills.page.html',
   styleUrl: './bills.page.css',
 })
@@ -522,6 +529,8 @@ export class BillsPage {
       this.loading.set(false);
       return;
     }
+    // Its own read: a failure, or an older server without it, leaves only these questions out.
+    void this.billMatches.load();
     try {
       const [categories, accounts, debts] = await Promise.all([
         firstValueFrom(this.categoriesService.list()),
@@ -772,6 +781,14 @@ export class BillsPage {
   }
 
   /** *Add it*, and *Already have it* once there is a bill to have. *Not a bill* sits under them. */
+  /** *"Adding it plans $15.99 monthly. No money moves."*: a plan, never a payment (CLAUDE.md #13). */
+  protected suggestionNote(suggestion: BillSuggestion): string {
+    return this.i18n.t('bills.suggest.note', {
+      amount: this.i18n.formatMoney(suggestion.amount, this.currency()),
+      cadence: this.i18n.t(cadenceKey(suggestion.cadence)),
+    });
+  }
+
   protected readonly suggestionActions = computed((): readonly InboxAction[] => [
     { id: 'add', label: this.i18n.t('bills.suggest.add'), primary: true },
     ...(this.activeBills().length > 0
@@ -1268,6 +1285,40 @@ export class BillsPage {
     const overdue = this.billTotals()?.overdue;
     return overdue !== undefined && !isZeroAmount(overdue) ? overdue : null;
   });
+
+  /** Statement-name questions (#163) and what an answer did; read with the month. */
+  protected readonly billMatches = inject(BillMatchesStore);
+
+  /**
+   * Needs you's *Is this your Phone bill?* (kind 1) for a bill in Still to pay: any choice naming
+   * one of its occurrences. Questions about other bills stay on Needs you alone.
+   */
+  protected readonly billAsks = computed(() => {
+    const due = new Set(this.dueRows().map((row) => `${row.bill.id}:${row.occurrence.dueDate}`));
+    return asksAbout(this.billMatches.asks(), due);
+  });
+
+  /** The same answers as Needs you: Yes marks the bill paid with the bank's charge, No asks no more. */
+  protected async answerBillAsk(answered: BillAnswer): Promise<void> {
+    if (answered.choice?.dueDate) {
+      await this.billMatches.markPaid(
+        answered.ask,
+        answered.choice.billId,
+        answered.choice.dueDate,
+        answered.countExtra,
+      );
+    } else {
+      await this.billMatches.notThisBill(answered.ask);
+    }
+    if (this.billMatches.answerError() === null) {
+      await this.reload();
+    }
+  }
+
+  protected async undoBillAsk(): Promise<void> {
+    await this.billMatches.undoAnswer();
+    await this.reload();
+  }
 
   /** *Still to pay*: every due occurrence of the bills shown, overdue first, then by date. */
   protected readonly dueRows = computed<readonly RowView[]>(() =>

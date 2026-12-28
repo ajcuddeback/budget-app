@@ -23,7 +23,7 @@
             <app-chip tone="bank">{{ time }}</app-chip>
           }
         } @else if (mode() === 'hand') {
-          <app-chip tone="by-hand">{{ 'accounts.hand.chip' | t }}</app-chip>
+          <app-chip tone="by-hand">{{ handChip(account) }}</app-chip>
         }
       </div>
 
@@ -33,8 +33,14 @@
         </div>
       }
 
+      <!--
+        The row's one bank status line (redesign-a.md, 0.8.2 additions 1, 2 and 4): 0.8.2's
+        app-bank-status takes this slot whole (the last sync, "N new", pending at the bank, rows
+        left out by Sync from, the stale-bank notice), and the muted pending rows open under it.
+        Use the bank's balance stays in the gap note, where its double-count warning goes.
+      -->
       @if (mode() === 'linked' && account.bank; as bank) {
-        <div class="row-wide">
+        <div class="row-wide row-status">
           @if (matches(account)) {
             <p class="matches">
               <app-chip tone="positive">{{ 'accounts.linked.matches' | t }}</app-chip>
@@ -79,6 +85,15 @@
           } @else {
             @if (mode() === 'hand') {
               @let actions = actionsOf(account.type);
+              <!-- Every hand-kept account can take a row: the ledger opens on it with the form. -->
+              <a
+                class="btn btn-secondary btn-small"
+                routerLink="/transactions"
+                [queryParams]="{ accountId: account.id, do: 'add' }"
+              >
+                {{ 'accounts.hand.add' | t }}
+                <span class="visually-hidden">{{ account.name }}</span>
+              </a>
               @if (actions.pay) {
                 <!-- The card's page opens Pay a card at once and then drops ?pay from the address. -->
                 <a

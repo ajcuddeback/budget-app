@@ -260,6 +260,27 @@
                     }
                   </ul>
                 }
+                <!-- Needs you's bill questions (kind 1) about a bill still to pay, under the list.
+                     The same card and answers as Needs you; the rest stay on Needs you. -->
+                @if (billAsks().length > 0) {
+                  <div class="bill-asks" data-testid="bill-asks">
+                    <app-error-alert [error]="billMatches.answerError()" />
+                    <app-bill-question-list
+                      [asks]="billAsks()"
+                      [currency]="currency()"
+                      [canAnswer]="canWrite()"
+                      [busyId]="billMatches.busyId()"
+                      (answered)="answerBillAsk($event)"
+                    />
+                  </div>
+                }
+                @if (billMatches.notice(); as said) {
+                  <app-bill-answer-notice
+                    [notice]="said"
+                    [busy]="billMatches.busyId() !== null"
+                    (undone)="undoBillAsk()"
+                  />
+                }
 
                 <section class="paid" aria-labelledby="paid-heading">
                   <h3 class="subheading" id="paid-heading">{{ 'bills.paidLabel' | t }}</h3>
@@ -712,6 +733,7 @@
                     [title]="suggestion.payeeName"
                     [detail]="suggestionDetail(suggestion)"
                     [actions]="suggestionActions()"
+                    [note]="suggestionNote(suggestion)"
                     [canAnswer]="canWrite()"
                     [busy]="suggestionBusy()"
                     (acted)="onSuggestionAction(suggestion, $event)"

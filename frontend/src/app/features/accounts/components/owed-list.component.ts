@@ -6,7 +6,7 @@ import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { ChipComponent } from '../../../shared/components/chip.component';
 import { IconComponent } from '../../../shared/components/icon.component';
 import type { Debt } from '../../debt/data/debt.models';
-import { OwedRow, debtIcon } from '../data/accounts-overview';
+import { OwedRow, debtIcon, shortDay } from '../data/accounts-overview';
 
 /**
  * *What you owe* (accounts.md, *Redesign (A)*): each open debt, what it costs a month, and where
@@ -45,6 +45,15 @@ import { OwedRow, debtIcon } from '../data/accounts-overview';
               }
             </span>
           </div>
+          <!-- A debt no bank sends, a mortgage say, is kept up from its own page: said in the open. -->
+          @if (canWrite() && !row.fromBank) {
+            <div class="row-wide row-actions">
+              <a class="btn btn-secondary btn-small" [routerLink]="['/debt-plan', row.debt.id]">
+                {{ 'accounts.hand.update' | t }}
+                <span class="visually-hidden">{{ row.debt.name }}</span>
+              </a>
+            </div>
+          }
         </li>
       }
     </ul>
@@ -63,15 +72,14 @@ export class OwedListComponent {
   private readonly i18n = inject(I18nService);
 
   readonly rows = input.required<readonly OwedRow[]>();
+  /** An `OWNER` or `MEMBER`: a hand-kept debt then shows *Update the balance*. */
+  readonly canWrite = input(false);
 
   protected readonly iconOf = debtIcon;
 
   /** "August 20" this year; with the year when the balance is older, so it never reads as new. */
   protected shortDate(day: string): string {
-    const [year, month, date] = day.split('-').map(Number);
-    return year === new Date().getFullYear()
-      ? this.i18n.formatMonthDay(month, date)
-      : this.i18n.formatDate(day);
+    return shortDay(day, this.i18n);
   }
 
   /** "Ally · 6.4% · $342.00 a month": each part only when the debt has it. */
