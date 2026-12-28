@@ -1,30 +1,46 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ResourceRef,
   computed,
+  effect,
   inject,
   signal,
-  effect,
   untracked,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { rxResource } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Observable, firstValueFrom } from 'rxjs';
 import { ApiError, asApiError } from '../../../core/api-error';
 import { AuthService } from '../../../core/auth.service';
 import { pageAction } from '../../../core/shell/page-action';
 import { I18nService } from '../../../core/i18n/i18n.service';
-import { MessageKey } from '../../../core/i18n/messages';
-import { DateOnlyPipe, MoneyPipe } from '../../../core/i18n/format.pipes';
+import { MessageKey, MessageParams } from '../../../core/i18n/messages';
+import { MoneyPipe } from '../../../core/i18n/format.pipes';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { LastAccountService } from '../../../core/last-account.service';
-import { currentPeriod, isPeriod, shiftPeriod } from '../../../core/period';
+import { magnitude } from '../../../core/money';
+import { currentDate, currentPeriod, isPeriod, shiftPeriod } from '../../../core/period';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog.component';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
 import { NoHouseholdComponent } from '../../../shared/components/no-household.component';
+import { IconComponent } from '../../../shared/components/icon.component';
+import { MonthSwitcherComponent } from '../../../shared/components/month-switcher.component';
+import { OwlNoteComponent } from '../../../shared/components/owl-note.component';
+import { SpendingCardComponent } from '../../../shared/components/spending-card.component';
 import { Account } from '../../accounts/data/account.models';
 import { AccountsService } from '../../accounts/data/accounts.service';
 import { Category } from '../../categories/data/category.models';
 import { CategoriesService } from '../../categories/data/categories.service';
+import { BillsService } from '../../bills/data/bills.service';
+import { PeriodSummaryService } from '../../bills/data/summary.service';
+import { ReportsService } from '../../insights/data/reports.service';
+import { BillsMonthCardComponent } from '../components/bills-month-card.component';
+import { EnvelopeCardComponent } from '../components/envelope-card.component';
+import { EnvelopeLogComponent } from '../components/envelope-log.component';
+import { FreshMonthComponent } from '../components/fresh-month.component';
+import { StillFreeCardComponent } from '../components/still-free-card.component';
 import { EnvelopeDialogComponent } from '../components/envelope-dialog.component';
 import { QuickAddComponent } from '../components/quick-add.component';
 import { StopRepeatingDialogComponent } from '../components/stop-repeating-dialog.component';
@@ -38,12 +54,8 @@ import {
   patchIsEmpty,
   startsRepeating,
 } from '../data/envelope-patch';
-import {
-  Envelope,
-  EnvelopeEntry,
-  EnvelopePage as EnvelopeList,
-  entrySourceKey,
-} from '../data/envelope.models';
+import { furthestOver, repeatAll } from '../data/budget';
+import { Envelope, EnvelopeEntry, EnvelopePage as EnvelopeList } from '../data/envelope.models';
 import { EnvelopesService } from '../data/envelopes.service';
 
 interface EnvelopeDialogTarget {
@@ -57,20 +69,33 @@ interface EntryDialogTarget {
   entry: EnvelopeEntry | null;
 }
 
+/** A raise the owl's note made, so **Undo** can put the old amount back. */
+interface Raised {
+  envelope: Envelope;
+  previousAmount: string;
+}
+
+/** Envelopes whose over-plan note was left, on this device: an id names one month's copy. */
+const LEFT_KEY = 'budget-owl.budget.fix-left';
+const LEFT_KEPT = 50;
+
 type PendingAction =
   | { kind: 'archive' | 'delete'; envelope: Envelope }
   | { kind: 'deleteEntry'; envelope: Envelope; entry: EnvelopeEntry };
 
 /**
- * What a household decided to spend, and what is left of it.
+ * **Budget, This month**: what is still free, the month's envelopes as jars, where the money
+ * went and the bills still to pay (`docs/features/envelopes.md`, *Redesign (A)*).
  *
- * Smart: it fetches, coordinates and holds the state. Four behaviours here are the feature's rules
- * rather than UI taste:
+ * Smart: it fetches, coordinates and holds the state. Each card reads on its own, so one failed
+ * read stays in its card. Five behaviours here are the feature's rules rather than UI taste:
  *
- * - **`remaining` is the headline on every card**, and it is rendered negative when an envelope is
- *   overspent. Nothing clamps it — "you are £11.20 over" is the information somebody needs.
- * - **Logging spend is one click from the list**, and the sheet it opens asks for an amount and
- *   nothing else. This is the action somebody takes eighty times a month.
+ * - **`remaining` is the headline on every card**, and an overspent one says *Over by*. Nothing
+ *   clamps it — "you are $11.20 over" is the information somebody needs.
+ * - **The owl's one fix moves no money and says so.** Raising the plan to what was spent leaves
+ *   Still free where it was (ADR-0064), and **Undo** puts the old amount back.
+ * - **Logging spend is two taps from the list**: the card, then **Log spend**, which asks for an
+ *   amount and nothing else.
  * - **The log says where every row came from.** A figure typed and a figure taken from a
  *   transaction are different kinds of claim and are never presented identically.
  * - **The totals are safe to add** where account balances are not (ADR-0022): every envelope in a
@@ -80,11 +105,20 @@ type PendingAction =
 @Component({
   selector: 'app-envelopes-page',
   imports: [
+    NgTemplateOutlet,
     RouterLink,
     TranslatePipe,
     MoneyPipe,
-    DateOnlyPipe,
     ErrorAlertComponent,
+    BillsMonthCardComponent,
+    EnvelopeCardComponent,
+    EnvelopeLogComponent,
+    FreshMonthComponent,
+    IconComponent,
+    MonthSwitcherComponent,
+    OwlNoteComponent,
+    SpendingCardComponent,
+    StillFreeCardComponent,
     NoHouseholdComponent,
     EnvelopeDialogComponent,
     QuickAddComponent,
@@ -102,6 +136,9 @@ export class EnvelopesPage {
   private readonly lastAccount = inject(LastAccountService);
   private readonly auth = inject(AuthService);
   private readonly i18n = inject(I18nService);
+  private readonly summaryService = inject(PeriodSummaryService);
+  private readonly billsService = inject(BillsService);
+  private readonly reportsService = inject(ReportsService);
   private readonly query = inject(ActivatedRoute).snapshot.queryParamMap;
   /** `?period=2026-08`, from a transaction's chip or Bills & income: the month to open on. */
   private readonly askedPeriod = this.query.get('period');
@@ -139,8 +176,31 @@ export class EnvelopesPage {
 
   protected readonly showArchived = signal(false);
 
-  /** The envelope whose log is open, and the log itself. One at a time: this is a list, not a grid. */
+  /** Set once the month to open on is chosen, so the other cards ask for the right one. */
+  private readonly ready = signal(false);
+  private readonly ask = computed(() => (this.ready() ? this.period() : undefined));
+
+  protected readonly summary = rxResource({
+    params: this.ask,
+    stream: ({ params }) => this.summaryService.get(params),
+  });
+  protected readonly bills = rxResource({
+    params: this.ask,
+    stream: ({ params }) => this.billsService.list(params, false),
+  });
+  protected readonly spending = rxResource({
+    params: this.ask,
+    stream: ({ params }) => this.reportsService.spendingByCategory(params, params),
+  });
+  protected readonly lastMonthName = computed(() =>
+    this.i18n.formatMonth(shiftPeriod(this.period(), -1)),
+  );
+
+  /** The envelope whose log is open, and the log itself. */
   protected readonly openLogFor = signal<string | null>(null);
+  protected readonly opened = computed(
+    () => this.envelopes().find((e) => e.id === this.openLogFor()) ?? null,
+  );
   protected readonly logEntries = signal<readonly EnvelopeEntry[]>([]);
   protected readonly logLoading = signal(false);
 
@@ -156,7 +216,18 @@ export class EnvelopesPage {
   );
   /** The month, named for the viewer's locale — "August 2026", never "2026-08". */
   protected readonly periodName = computed(() => this.i18n.formatMonth(this.period()));
-  protected readonly sourceKey = entrySourceKey;
+
+  /** Envelope ids whose note was left on this device. */
+  private readonly left = signal<readonly string[]>(readLeft());
+  protected readonly raised = signal<Raised | null>(null);
+  /** The owl's note: the envelope furthest over, unless it was left or has just been raised. */
+  protected readonly fix = computed(() => {
+    const worst = furthestOver(this.active());
+    return worst && !this.left().includes(worst.id) && this.raised() === null ? worst : null;
+  });
+  protected readonly magnitude = magnitude;
+  protected readonly repeatingAll = signal(false);
+  protected readonly repeatAllNotice = signal<string | null>(null);
 
   protected readonly envelopeDialog = signal<EnvelopeDialogTarget | null>(null);
   protected readonly entryDialog = signal<EntryDialogTarget | null>(null);
@@ -167,13 +238,11 @@ export class EnvelopesPage {
   protected readonly actionError = signal<ApiError | null>(null);
   protected readonly actionErrorSubject = signal<string | null>(null);
   protected readonly notice = signal<MessageKey | null>(null);
+  protected readonly noticeParams = signal<MessageParams | undefined>(undefined);
   protected readonly pending = signal<PendingAction | null>(null);
 
   /** Today as `YYYY-MM-DD`, in the viewer's own calendar — a date is a calendar question. */
-  protected readonly today = computed(() => {
-    const now = new Date();
-    return `${now.getFullYear()}-${`${now.getMonth() + 1}`.padStart(2, '0')}-${`${now.getDate()}`.padStart(2, '0')}`;
-  });
+  protected readonly today = currentDate();
 
   protected readonly confirmText = computed(() => {
     const action = this.pending();
@@ -260,6 +329,7 @@ export class EnvelopesPage {
         firstValueFrom(this.accountsService.list()),
       ]);
       this.show(page);
+      this.ready.set(true);
       this.categories.set(categories.content);
       this.accounts.set(accounts.content);
       this.noHousehold.set(false);
@@ -282,13 +352,22 @@ export class EnvelopesPage {
   private async reload(): Promise<void> {
     try {
       this.show(await firstValueFrom(this.service.list(this.period())));
-      const open = this.openLogFor();
-      if (open) {
-        await this.openLog(open, true);
+      // An envelope archived or deleted from its log takes the log with it.
+      const open = this.opened();
+      if (open && !open.archived) {
+        await this.openLog(open.id, true);
+      } else {
+        this.closeLog();
       }
     } catch (thrown) {
       this.loadError.set(asApiError(thrown));
     }
+  }
+
+  /** After a write that changes the month's figures, the other cards read again too. */
+  private refreshCards(): void {
+    this.summary.reload();
+    this.bills.reload();
   }
 
   private show(page: EnvelopeList): void {
@@ -305,14 +384,15 @@ export class EnvelopesPage {
   // ------------------------------------------------------------------------------ the period
 
   protected async shift(step: number): Promise<void> {
-    this.period.set(shiftPeriod(this.period(), step));
-    this.openLogFor.set(null);
-    await this.reload();
+    await this.goToPeriod(shiftPeriod(this.period(), step));
   }
 
   protected async goToPeriod(value: string): Promise<void> {
     this.period.set(value);
     this.openLogFor.set(null);
+    this.raised.set(null);
+    this.repeatAllNotice.set(null);
+    this.notice.set(null);
     await this.reload();
   }
 
@@ -322,13 +402,14 @@ export class EnvelopesPage {
 
   // --------------------------------------------------------------------------------- the log
 
-  protected async toggleLog(envelope: Envelope): Promise<void> {
-    if (this.openLogFor() === envelope.id) {
-      this.openLogFor.set(null);
-      this.logEntries.set([]);
-      return;
-    }
+  protected async showLog(envelope: Envelope): Promise<void> {
+    this.logEntries.set([]);
     await this.openLog(envelope.id, false);
+  }
+
+  protected closeLog(): void {
+    this.openLogFor.set(null);
+    this.logEntries.set([]);
   }
 
   private async openLog(envelopeId: string, quietly: boolean): Promise<void> {
@@ -343,6 +424,118 @@ export class EnvelopesPage {
       this.openLogFor.set(null);
     } finally {
       this.logLoading.set(false);
+    }
+  }
+
+  // ------------------------------------------------------------------------- the owl's one fix
+
+  /** **Raise to $41.20**: this month's plan becomes what was spent. No money moves. */
+  protected async raiseToSpent(envelope: Envelope): Promise<void> {
+    await this.run(
+      envelope.id,
+      envelope.name,
+      async () => {
+        const after = await firstValueFrom(
+          this.service.update(envelope.id, {
+            version: envelope.version,
+            amount: envelope.spent,
+            applyTo: 'THIS_MONTH',
+          }),
+        );
+        this.raised.set({ envelope: after, previousAmount: envelope.amount });
+      },
+      null,
+    );
+  }
+
+  /** **Undo**: the same change with the old amount, from the version the raise left. */
+  protected async undoRaise(): Promise<void> {
+    const raised = this.raised();
+    if (!raised) {
+      return;
+    }
+    const { envelope, previousAmount } = raised;
+    await this.run(
+      envelope.id,
+      envelope.name,
+      async () => {
+        try {
+          await firstValueFrom(
+            this.service.update(envelope.id, {
+              version: envelope.version,
+              amount: previousAmount,
+              applyTo: 'THIS_MONTH',
+            }),
+          );
+        } catch (thrown) {
+          // Changed or gone since the raise: this Undo can never work, so it goes, and the page
+          // shows the envelope as it is now.
+          const status = asApiError(thrown).status;
+          if (status === 409 || status === 404) {
+            this.raised.set(null);
+            void this.reload();
+            this.refreshCards();
+          }
+          throw thrown;
+        }
+        this.raised.set(null);
+      },
+      'budget.fix.undone',
+      { name: envelope.name, amount: this.i18n.formatMoney(previousAmount, envelope.currency) },
+    );
+  }
+
+  /** *"Eating Out went $11.20 over."* */
+  protected overLine(envelope: Envelope): string {
+    return this.i18n.t('budget.fix.over', {
+      name: envelope.name,
+      amount: this.i18n.formatMoney(magnitude(envelope.remaining), envelope.currency),
+    });
+  }
+
+  /** *"Eating Out's plan is now $41.20."* */
+  protected raisedLine({ envelope }: Raised): string {
+    return this.i18n.t('budget.fix.raised', {
+      name: envelope.name,
+      amount: this.i18n.formatMoney(envelope.amount, envelope.currency),
+    });
+  }
+
+  /** **Leave it**: no note for this envelope this month, on this device. */
+  protected leaveIt(envelope: Envelope): void {
+    this.left.set(rememberLeft(envelope.id));
+  }
+
+  // ------------------------------------------------------------------------ a fresh month
+
+  /**
+   * **Repeat August's 4 envelopes**: one after another, stopping at the first refusal and saying
+   * which were repeated, so nobody is left guessing which of a burst of requests landed.
+   */
+  protected async repeatOffered(): Promise<void> {
+    this.repeatingAll.set(true);
+    this.resetDialogState();
+    this.repeatAllNotice.set(null);
+    const result = await repeatAll(this.couldRepeat(), (envelope) =>
+      firstValueFrom(this.service.repeat(envelope.id)),
+    );
+    if (result.failed) {
+      this.actionError.set(asApiError(result.failed.error));
+      this.repeatAllNotice.set(
+        result.repeated.length === 0
+          ? this.i18n.t('budget.fresh.stoppedFirst', { name: result.failed.name })
+          : this.i18n.t('budget.fresh.stoppedAt', {
+              name: result.failed.name,
+              names: result.repeated.join(', '),
+            }),
+      );
+    } else {
+      this.notice.set('budget.fresh.repeated');
+    }
+    this.repeatingAll.set(false);
+    if (result.repeated.length > 0) {
+      await this.reload();
+      this.refreshCards();
     }
   }
 
@@ -397,6 +590,7 @@ export class EnvelopesPage {
       this.stopping.set(null);
       this.notice.set('envelopes.stopped');
       await this.reload();
+      this.refreshCards();
     } catch (thrown) {
       this.dialogError.set(asApiError(thrown));
     } finally {
@@ -461,6 +655,7 @@ export class EnvelopesPage {
       }
       this.envelopeDialog.set(null);
       await this.reload();
+      this.refreshCards();
     } catch (thrown) {
       this.dialogError.set(asApiError(thrown));
     } finally {
@@ -506,6 +701,7 @@ export class EnvelopesPage {
       }
       this.entryDialog.set(null);
       await this.reload();
+      this.refreshCards();
     } catch (thrown) {
       this.dialogError.set(asApiError(thrown));
     } finally {
@@ -581,17 +777,22 @@ export class EnvelopesPage {
   private async run(
     id: string,
     subject: string,
-    request: () => Observable<unknown>,
-    said: MessageKey,
+    request: () => Observable<unknown> | Promise<unknown>,
+    said: MessageKey | null,
+    saidParams?: MessageParams,
   ): Promise<void> {
     this.busyId.set(id);
     this.actionError.set(null);
     this.actionErrorSubject.set(null);
     this.notice.set(null);
+    this.noticeParams.set(undefined);
     try {
-      await firstValueFrom(request());
+      const pending = request();
+      await (pending instanceof Promise ? pending : firstValueFrom(pending));
       this.notice.set(said);
+      this.noticeParams.set(saidParams);
       await this.reload();
+      this.refreshCards();
     } catch (thrown) {
       this.actionError.set(asApiError(thrown));
       this.actionErrorSubject.set(subject);
@@ -600,43 +801,12 @@ export class EnvelopesPage {
     }
   }
 
-  /**
-   * Which label the log toggle wears.
-   *
-   * Two keys rather than "1 entries": the message catalogue has no plural machinery, and the
-   * accounts screen settled this the same way.
-   */
-  protected showLogKey(envelope: Envelope): MessageKey {
-    if (this.openLogFor() === envelope.id) {
-      return 'envelopes.hideLog';
+  /** Where one card's read has got to: each card shows its own loading and failure. */
+  protected cardState(resource: ResourceRef<unknown>): 'loading' | 'failed' | 'ready' {
+    if (resource.hasValue()) {
+      return 'ready';
     }
-    return envelope.entryCount === 1 ? 'envelopes.showLogOne' : 'envelopes.showLog';
-  }
-
-  /** Whether an envelope is overspent, read from the sign the server sent. */
-  protected overspent(envelope: Envelope): boolean {
-    return envelope.remaining.trimStart().startsWith('-');
-  }
-
-  /**
-   * How full the bar is, as a percentage.
-   *
-   * **The only place this client puts money through a `Number`, and deliberately so.** ADR-0006
-   * forbids it for values that are stored, displayed or compared; this produces neither — it is a
-   * bar width in whole percent, and a rounding error of a thousandth of a pixel is not a defect.
-   * Every figure a person reads comes from the server as a string and stays one.
-   *
-   * Clamped to 100 for the bar's width only. The figure beside it is not clamped: an overspent
-   * envelope shows its real negative remaining, and the bar is marked overspent so a full bar
-   * cannot be mistaken for "exactly on plan".
-   */
-  protected spentPercent(envelope: Envelope): number {
-    const amount = Number(envelope.amount);
-    const spent = Number(envelope.spent);
-    if (!Number.isFinite(amount) || amount <= 0) {
-      return spent > 0 ? 100 : 0;
-    }
-    return Math.min(100, Math.round((spent / amount) * 100));
+    return resource.status() === 'error' ? 'failed' : 'loading';
   }
 
   private resetDialogState(): void {
@@ -646,4 +816,25 @@ export class EnvelopesPage {
     this.actionError.set(null);
     this.actionErrorSubject.set(null);
   }
+}
+
+function readLeft(): readonly string[] {
+  try {
+    const stored: unknown = JSON.parse(localStorage.getItem(LEFT_KEY) ?? '[]');
+    return Array.isArray(stored) ? stored.filter((id): id is string => typeof id === 'string') : [];
+  } catch {
+    // Blocked site data or a stray value: the note shows again, which breaks nothing.
+    return [];
+  }
+}
+
+/** Adds `id` to what was left and returns the list, newest last, keeping the most recent few. */
+function rememberLeft(id: string): readonly string[] {
+  const next = [...readLeft().filter((kept) => kept !== id), id].slice(-LEFT_KEPT);
+  try {
+    localStorage.setItem(LEFT_KEY, JSON.stringify(next));
+  } catch {
+    // As above: forgetting a dismissal breaks nothing.
+  }
+  return next;
 }

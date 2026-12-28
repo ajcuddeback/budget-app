@@ -17,6 +17,7 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 - **Everything is easier to find.** Home, Transactions, Budget, Accounts and Plans sit in a sidebar or a bar along the bottom, and a badge counts what needs you. (#180)
 - **A new Home and a Needs you page**: Home tells you in one sentence how the month is going, and every question Budget Owl has for you is in one place, answered in one tap. (#180)
 - **Transactions read like a timeline.** Each day is one card, each row says the one thing that matters, and a tap opens everything you can do with it. (#180)
+- **Budget shows what's still free this month,** your envelopes as jars that empty as you spend, and a one-tap fix when one goes over. (#180)
 
 ## [0.8.1] - 2026-12-26
 

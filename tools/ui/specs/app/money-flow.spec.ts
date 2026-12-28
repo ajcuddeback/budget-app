@@ -28,7 +28,7 @@ import { expect, test } from '../../helpers/ui-test.js';
 const OTHER_AMOUNT = 'Paid a different amount…';
 
 const PAGES = [
-  ['/envelopes', /Log spending paid with an account/],
+  ['/budget', /Your plan for the month/],
   ['/bills', /Mark one paid from an account/],
   ['/transactions', /Everything that moved in your accounts/],
 ] as const;
@@ -52,14 +52,14 @@ for (const theme of ['light', 'dark'] as const) {
     });
 
     test('logging spending can name the account it was paid with', async ({ page, ui }) => {
-      await page.goto('/envelopes');
+      await page.goto('/budget');
+      await page.getByRole('button', { name: /^Groceries, / }).click();
       await page
-        .locator('.envelope')
-        .filter({ hasText: 'Groceries' })
+        .getByRole('dialog', { name: 'Groceries' })
         .getByRole('button', { name: 'Log spend' })
         .click();
 
-      const dialog = page.getByRole('dialog');
+      const dialog = page.getByRole('dialog', { name: /Log spend in Groceries/ });
       const paidWith = dialog.getByLabel('Paid with');
       await expect(paidWith).toHaveValue('');
       await expect(paidWith.locator('option').first()).toHaveText('Not from an account');
@@ -70,19 +70,15 @@ for (const theme of ['light', 'dark'] as const) {
       expect(await ui.a11y(`paid with, ${theme}`)).toBe(0);
 
       await dialog.getByRole('button', { name: 'Log it' }).click();
-      await expect(page.getByRole('dialog')).toHaveCount(0);
+      await expect(dialog).toHaveCount(0);
       ui.noErrors();
     });
 
     test('the log says which account paid and opens its transaction', async ({ page, ui }) => {
-      await page.goto('/envelopes');
-      await page
-        .locator('.envelope')
-        .filter({ hasText: 'Groceries' })
-        .getByRole('button', { name: /Show 3 entries/ })
-        .click();
+      await page.goto('/budget');
+      await page.getByRole('button', { name: /^Groceries, / }).click();
 
-      const log = page.locator('.log').first();
+      const log = page.getByRole('dialog', { name: 'Groceries' });
       await expect(log.getByRole('link', { name: 'Paid from Everyday Checking' })).toHaveCount(2);
       await ui.shot(`money-flow-envelope-log-${theme}`);
       expect(await ui.a11y(`envelope log with accounts, ${theme}`)).toBe(0);
@@ -175,13 +171,15 @@ for (const theme of ['light', 'dark'] as const) {
       await ui.shot(`money-flow-ledger-phone-${theme}`);
       await ui.noOverflow();
 
-      await page.goto('/envelopes');
+      await page.goto('/budget');
+      await page.getByRole('button', { name: /^Groceries, / }).click();
       await page
-        .locator('.envelope')
-        .filter({ hasText: 'Groceries' })
+        .getByRole('dialog', { name: 'Groceries' })
         .getByRole('button', { name: 'Log spend' })
         .click();
-      await expect(page.getByRole('dialog').getByLabel('Paid with')).toBeVisible();
+      await expect(
+        page.getByRole('dialog', { name: /Log spend in Groceries/ }).getByLabel('Paid with'),
+      ).toBeVisible();
       await ui.shot(`money-flow-paid-with-phone-${theme}`);
       await ui.noOverflow();
 

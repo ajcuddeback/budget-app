@@ -85,9 +85,13 @@ void main() {
           // and the bills' questions alone.
           ..transform = kept ? null : _withoutBillsKeptByHand
           // The check-in recordings hold no envelope months: This month opens on the current one.
+          // Their three uncategorised rows are left out too, so a count is the bills' alone.
           ..intercept = (method, uri, body) =>
               shape.call(method, uri, body) ??
-              (uri.path == '/api/envelopes/periods' ? (status: 200, body: <Object?>[]) : null);
+              (uri.path == '/api/envelopes/periods' ? (status: 200, body: <Object?>[]) : null) ??
+              (uri.path == '/api/transactions' && uri.queryParameters['uncategorised'] == 'true'
+                  ? (status: 200, body: _noRows)
+                  : null);
     return pumpApp(tester, TestPhone(server: server)..signedIn(who));
   }
 
@@ -254,6 +258,15 @@ void main() {
     expect(selected(tester), 4);
   });
 }
+
+/// A ledger page with no rows.
+const Map<String, Object?> _noRows = {
+  'content': <Object?>[],
+  'page': 0,
+  'size': 50,
+  'totalElements': 0,
+  'totalPages': 0,
+};
 
 /// The check-in household's bills with none active: no bill kept by hand is due.
 Object? _withoutBillsKeptByHand(String path, Object? body) {

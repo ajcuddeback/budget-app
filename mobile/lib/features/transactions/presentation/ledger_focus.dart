@@ -49,10 +49,18 @@ final ledgerFilterFocusProvider = NotifierProvider<LedgerFilterFocusNotifier, Le
 /// "Paid from Everyday Checking", on an envelope entry or a paid bill: opens the transaction that
 /// paid it, in the ledger. Offered to a `VIEWER` too — it only reads.
 class PaidFromLink extends ConsumerWidget {
-  const PaidFromLink({required this.account, required this.transactionId, super.key});
+  const PaidFromLink({
+    required this.account,
+    required this.transactionId,
+    this.beforeOpening,
+    super.key,
+  });
 
   final String account;
   final String transactionId;
+
+  /// Run before the ledger opens: a sheet the link sits in closes itself first.
+  final VoidCallback? beforeOpening;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Align(
@@ -62,6 +70,7 @@ class PaidFromLink extends ConsumerWidget {
         padding: const EdgeInsetsDirectional.symmetric(horizontal: SpaceTokens.s1),
       ),
       onPressed: () {
+        beforeOpening?.call();
         ref.read(ledgerFocusProvider.notifier).transaction = transactionId;
         context.go(Routes.transactions);
       },

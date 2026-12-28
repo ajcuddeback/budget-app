@@ -336,6 +336,15 @@ Every string the mockups used that a section changed, so nobody copies it back f
     over plan. Kept on both clients whenever there is a tip, Over by only when over: the
     card-spending tip warns that money is going wrong before the month goes over, and its other
     place, Bills & income, is two taps away on the phone, not one obvious step.
+11. **Last month's envelopes in a month that already has some** (decided by the lead on the owner's
+    instruction, 2026-12-27): both clients keep 0.8's per-envelope *Repeat this every month?* offer
+    (ADR-0051), shown after the jars rather than above them. Why: it changes no behaviour and no
+    endpoint, and the owl's one fix stays the only thing between the summary and the jars.
+12. **Budget's add buttons** (decided by the lead on the owner's instruction, 2026-12-27; settled
+    at integration): Budget offers **New envelope** (the month on screen) and the *Add an envelope*
+    card, on both clients. Home has no add button of its own: phase 2's Home dropped the *Add
+    envelope to this month* quick action that phase 4 had left there, so Home's first-run step
+    opens Budget on both clients. Why: one way to add, in the one place envelopes live.
 
 ## 0.8.2 additions the redesign must carry
 

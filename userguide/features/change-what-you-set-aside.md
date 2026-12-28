@@ -12,6 +12,8 @@ or **Member**.
 
 1. Select **Plans** in the menu on the left, then **Goals**, then select **Open →** on the goal.
 
+   In the mobile app, select **More**, then **Plans**, then **Goals**.
+
 2. Find **The plan** card.
 
    ![The plan card for Japan: $110.00 a month in August 2026, $165.00 a month from September 2026, when that reaches the target, and $163.13 a month to make November 2027.](../images/change-what-you-set-aside--plan.png)
@@ -52,7 +54,8 @@ or **Member**.
 and you now save $150.00 from this month, the $150.00 carries on from here. The $165.00 isn't kept.
 
 **What's left this month changes too**, if you chose **This month**. Each goal's monthly amount
-comes off what's left to spend on the **Budget** page. Putting more aside leaves less to
+comes off what's left to spend: **Still free this month** on Budget's **This month** tab, and
+**What's left this month** on its **Bills & income** tab. Putting more aside leaves less to
 spend. See [See what's left this month](see-whats-left-this-month.md).
 
 **"Keeping to its plan" means every scheduled change counts.** If a goal's plan changes in a later

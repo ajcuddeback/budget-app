@@ -7333,6 +7333,350 @@
   "@bills_variesBy": {
     "description": "Web en.json \"bills.variesBy\"."
   },
+  "budget_bills_all": "All bills",
+  "@budget_bills_all": {
+    "description": "Web en.json \"budget.bills.all\"."
+  },
+  "budget_bills_allPaid": "Every bill this month is paid.",
+  "@budget_bills_allPaid": {
+    "description": "Web en.json \"budget.bills.allPaid\"."
+  },
+  "budget_bills_due": "Due {date}",
+  "@budget_bills_due": {
+    "description": "Web en.json \"budget.bills.due\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "budget_bills_heading": "Bills this month",
+  "@budget_bills_heading": {
+    "description": "Web en.json \"budget.bills.heading\"."
+  },
+  "budget_bills_none": "No bills this month.",
+  "@budget_bills_none": {
+    "description": "Web en.json \"budget.bills.none\"."
+  },
+  "budget_bills_stillToPay": "{outstanding} still to pay of {total}",
+  "@budget_bills_stillToPay": {
+    "description": "Web en.json \"budget.bills.stillToPay\".",
+    "placeholders": {
+      "outstanding": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "budget_card_addHint": "Groceries, fuel, a night out…",
+  "@budget_card_addHint": {
+    "description": "Web en.json \"budget.card.addHint\"."
+  },
+  "budget_card_entries": "{count} entries",
+  "@budget_card_entries": {
+    "description": "Web en.json \"budget.card.entries\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "budget_card_entryOne": "1 entry",
+  "@budget_card_entryOne": {
+    "description": "Web en.json \"budget.card.entryOne\"."
+  },
+  "budget_card_everyMonth": "Every month",
+  "@budget_card_everyMonth": {
+    "description": "Web en.json \"budget.card.everyMonth\"."
+  },
+  "budget_card_name": "{name}, {left} left, spent {spent} of {amount}",
+  "@budget_card_name": {
+    "description": "Web en.json \"budget.card.name\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "left": {
+        "type": "String"
+      },
+      "spent": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "budget_card_nameOver": "{name}, over by {over}, spent {spent} of {amount}",
+  "@budget_card_nameOver": {
+    "description": "Web en.json \"budget.card.nameOver\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "over": {
+        "type": "String"
+      },
+      "spent": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "budget_card_noAmount": "No amount set",
+  "@budget_card_noAmount": {
+    "description": "Web en.json \"budget.card.noAmount\"."
+  },
+  "budget_card_nothingSpent": "Nothing spent yet",
+  "@budget_card_nothingSpent": {
+    "description": "Web en.json \"budget.card.nothingSpent\"."
+  },
+  "budget_card_overBy": "Over by {amount}",
+  "@budget_card_overBy": {
+    "description": "Web en.json \"budget.card.overBy\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "budget_card_spentOf": "Spent {spent} of {amount}",
+  "@budget_card_spentOf": {
+    "description": "Web en.json \"budget.card.spentOf\".",
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "budget_cardError": "Couldn't load this",
+  "@budget_cardError": {
+    "description": "Web en.json \"budget.cardError\"."
+  },
+  "budget_envelopes_heading": "Envelopes",
+  "@budget_envelopes_heading": {
+    "description": "Web en.json \"budget.envelopes.heading\"."
+  },
+  "budget_envelopes_jarNote": "A jar shows what's left: full means untouched, empty means spent.",
+  "@budget_envelopes_jarNote": {
+    "description": "Web en.json \"budget.envelopes.jarNote\"."
+  },
+  "budget_envelopes_lede": "For spending that changes week to week.",
+  "@budget_envelopes_lede": {
+    "description": "Web en.json \"budget.envelopes.lede\"."
+  },
+  "budget_envelopes_leftOf": "{left} left of {amount}",
+  "@budget_envelopes_leftOf": {
+    "description": "Web en.json \"budget.envelopes.leftOf\".",
+    "placeholders": {
+      "left": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "budget_fix_leave": "Leave it",
+  "@budget_fix_leave": {
+    "description": "Web en.json \"budget.fix.leave\"."
+  },
+  "budget_fix_noMoneyMoves": "Raising the plan moves no money. Still free stays the same.",
+  "@budget_fix_noMoneyMoves": {
+    "description": "Web en.json \"budget.fix.noMoneyMoves\"."
+  },
+  "budget_fix_over": "{name} went {amount} over.",
+  "@budget_fix_over": {
+    "description": "Web en.json \"budget.fix.over\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "budget_fix_raise": "Raise to {amount}",
+  "@budget_fix_raise": {
+    "description": "Web en.json \"budget.fix.raise\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "budget_fix_raised": "{name}'s plan is now {amount}.",
+  "@budget_fix_raised": {
+    "description": "Web en.json \"budget.fix.raised\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "budget_fix_undo": "Undo",
+  "@budget_fix_undo": {
+    "description": "Web en.json \"budget.fix.undo\"."
+  },
+  "budget_fix_undone": "{name}'s plan is back to {amount}.",
+  "@budget_fix_undone": {
+    "description": "Web en.json \"budget.fix.undone\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "budget_free_daysToGo": "{count} days to go.",
+  "@budget_free_daysToGo": {
+    "description": "Web en.json \"budget.free.daysToGo\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "budget_free_how": "How is this worked out?",
+  "@budget_free_how": {
+    "description": "Web en.json \"budget.free.how\"."
+  },
+  "budget_free_label": "Still free this month",
+  "@budget_free_label": {
+    "description": "Web en.json \"budget.free.label\"."
+  },
+  "budget_free_lastDay": "Last day of the month.",
+  "@budget_free_lastDay": {
+    "description": "Web en.json \"budget.free.lastDay\"."
+  },
+  "budget_free_legend": "What the month's income is planned for",
+  "@budget_free_legend": {
+    "description": "Web en.json \"budget.free.legend\"."
+  },
+  "budget_free_ofIncome": "Of {income} coming in, {committed} is already planned.",
+  "@budget_free_ofIncome": {
+    "description": "Web en.json \"budget.free.ofIncome\".",
+    "placeholders": {
+      "income": {
+        "type": "String"
+      },
+      "committed": {
+        "type": "String"
+      }
+    }
+  },
+  "budget_free_overLabel": "Over plan this month",
+  "@budget_free_overLabel": {
+    "description": "Web en.json \"budget.free.overLabel\"."
+  },
+  "budget_free_segment": "Still free",
+  "@budget_free_segment": {
+    "description": "Web en.json \"budget.free.segment\"."
+  },
+  "budget_fresh_body": "Envelopes hold money for spending that changes week to week.",
+  "@budget_fresh_body": {
+    "description": "Web en.json \"budget.fresh.body\"."
+  },
+  "budget_fresh_had": "{month} had {count}.",
+  "@budget_fresh_had": {
+    "description": "Web en.json \"budget.fresh.had\".",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "budget_fresh_heading": "{month} is a fresh page",
+  "@budget_fresh_heading": {
+    "description": "Web en.json \"budget.fresh.heading\".",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "budget_fresh_repeatAll": "Repeat {month}'s {count} envelopes",
+  "@budget_fresh_repeatAll": {
+    "description": "Web en.json \"budget.fresh.repeatAll\".",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "budget_fresh_repeatOne": "Repeat {month}'s envelope",
+  "@budget_fresh_repeatOne": {
+    "description": "Web en.json \"budget.fresh.repeatOne\".",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "budget_fresh_repeated": "They repeat every month now.",
+  "@budget_fresh_repeated": {
+    "description": "Web en.json \"budget.fresh.repeated\"."
+  },
+  "budget_fresh_scratch": "Start from scratch",
+  "@budget_fresh_scratch": {
+    "description": "Web en.json \"budget.fresh.scratch\"."
+  },
+  "budget_fresh_stoppedAt": "Stopped at {name}. Repeated so far: {names}.",
+  "@budget_fresh_stoppedAt": {
+    "description": "Web en.json \"budget.fresh.stoppedAt\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "budget_fresh_stoppedFirst": "{name} wasn't repeated, so nothing was.",
+  "@budget_fresh_stoppedFirst": {
+    "description": "Web en.json \"budget.fresh.stoppedFirst\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "budget_lede": "Your plan for the month, and how it's going.",
+  "@budget_lede": {
+    "description": "Web en.json \"budget.lede\"."
+  },
+  "budget_newEnvelope": "New envelope",
+  "@budget_newEnvelope": {
+    "description": "Web en.json \"budget.newEnvelope\"."
+  },
+  "budget_spending_heading": "Spending by category",
+  "@budget_spending_heading": {
+    "description": "Web en.json \"budget.spending.heading\"."
+  },
+  "budget_title": "Budget",
+  "@budget_title": {
+    "description": "Web en.json \"budget.title\"."
+  },
   "calendar_amounts": "Amounts",
   "@calendar_amounts": {
     "description": "Web en.json \"calendar.amounts\"."
@@ -22934,7 +23278,7 @@
   "@title_devices": {
     "description": "Web en.json \"title.devices\"."
   },
-  "title_envelopes": "Envelopes",
+  "title_envelopes": "Budget",
   "@title_envelopes": {
     "description": "Web en.json \"title.envelopes\"."
   },

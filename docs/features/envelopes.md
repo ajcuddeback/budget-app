@@ -1,8 +1,9 @@
 # Feature: Envelopes
 
-- **Status:** Shipped — slice 6. Mobile app: slice 15, phase 2 (`mobile-app.md`)
+- **Status:** Shipped — slice 6. Mobile app: slice 15, phase 2 (`mobile-app.md`). Redesign (A)
+  phase 4 (the Budget place's *This month*) built — see the end of this doc
 - **Owner:** Repository owner
-- **Last updated:** 2026-11-30
+- **Last updated:** 2026-12-27
 - **Related:** ADR-0006 (money), ADR-0017 (households), ADR-0022 (currency), ADR-0023 (i18n),
   ADR-0025 (bills are occurrences), ADR-0031 (periods and rollover), ADR-0051 (repeating
   envelopes, #51)
@@ -175,29 +176,33 @@ wrong envelope is still the wrong entry for the request that asked for it, and t
 
 ## UI
 
-Three surfaces, each at both viewports (non-negotiable #10):
+The page is **Budget**, at `/budget` (`/envelopes` redirects there); its layout is *Redesign (A)*
+below. Four surfaces, each at both viewports (non-negotiable #10):
 
 1. **Quick add** — a sheet whose first field is the amount, `inputmode="decimal"` so a phone opens
    the keypad, and `type="text"` so the figure never passes through a double. Everything else says
    it is optional. **Paid with** opens on the account this person used last, with "Not from an
-   account" always offered. The 81-times-a-month action. **Shipped.**
-2. **Envelope log** — remaining as the headline, running total beneath, entries listed with their
-   source marked. Opened inline from the list; the toggle is hidden for an envelope with nothing
-   logged, because a button that opens an empty list wastes a tap. **Shipped.**
+   account" always offered. The 81-times-a-month action. Opened with **Log spend** in an
+   envelope. **Shipped.**
+2. **Envelope log** — opened by tapping an envelope's card: a side panel beside the cards from
+   64 rem, a bottom sheet below. Remaining as the headline, *"Spent X of Y"* beneath, then the
+   writer's actions (**Log spend**, **Edit**, **Stop repeating**, **Archive**, **Delete**) and the
+   entries with their source marked, each with **Edit** and **Delete**. **Shipped.**
 3. **Envelopes on Bills & Income** — the **Envelopes** part of *Committed this month*
-   (`bills-and-income.md`), which opens to that month's envelopes and links to `/envelopes?period=`
+   (`bills-and-income.md`), which opens to that month's envelopes and links to `/budget?period=`
    that month. At $0 with envelopes in other months it says why: *"No envelopes for December.
    Groceries repeats from January"*, or *"No envelopes for December — add one"*.
-4. **Add envelope to this month** — a quick action on Envelopes, on Home and on the phone. It opens
-   on the current month; the fields are the amount, then the name and category, then **Repeats every
-   month**, switched on. One save.
+4. **Add envelope to this month** — a quick action on Home and on the phone (`/budget?add=this-month`).
+   It opens on the current month; the fields are the amount, then the name and category, then
+   **Repeats every month**, switched on. One save. Budget's own header offers **New envelope**.
 
 The screen opens on the month in `?period=`, else the current month, or — when that month has no
-envelopes and an earlier one does — the most recent month that has any. The header names the month
-between **Previous month** and **Next month**, with **This month** to come back. A repeating
-envelope says *Repeats every month* (or *Repeats until March 2027*), and its menu has **Stop
-repeating**; a single one's edit dialog has the **Repeats every month** switch. On the current month,
-last month's envelopes with no copy are offered **Repeat this every month?**.
+envelopes and an earlier one does — the most recent month that has any. The month switcher names
+the month between **Previous month** and **Next month**, with **This month** to come back. A
+repeating envelope's card carries an *Every month* chip and its log says *Repeats every month* (or
+*Repeats until March 2027*) and offers **Stop repeating**; a single one's edit dialog has the
+**Repeats every month** switch. On the current month, last month's envelopes with no copy are
+offered **Repeat this every month?**.
 
 Values come from the design tokens, never hard-coded (`design/README.md`). Dark mode is part of
 the slice, not a later pass.
@@ -264,6 +269,10 @@ changes**: remaining is still computed by the server, an envelope is still a mon
 `h1` *"Budget"* and *"Your plan for the month, and how it's going."* The **month switcher**
 (`--surface` pill, `chev-l` / `chev-r` buttons, the month in `--font-display`; `aria-label`s
 *"Previous month"* / *"Next month"*) and **New envelope** (primary; not for a `VIEWER`).
+**New envelope** adds to the month on screen; it is the page's only add button besides the *Add an
+envelope* card, on both clients. *Add envelope to this month* (always the current month, the quick
+sheet) is Home's quick action and is not repeated here (`../plans/redesign-a.md`, *Owner
+decisions*, 11).
 
 ### Still free
 
@@ -281,7 +290,8 @@ One card, from `GET /api/periods/{M}/summary` only.
   as an outlined segment. Segments meet with a 2 px `--surface` gap; ends are `--radius-pill`. The
   bar is `aria-hidden`; the **legend** under it carries everything: a swatch, the label and the
   term's `amount` for each. Nothing is summed on the client.
-- **How is this worked out?** (`<app-help-toggle>`) opens the existing What's left breakdown.
+- **How is this worked out?** is a disclosure button (`aria-expanded`) that opens Bills & income's
+  *Committed this month* parts (`app-committed-parts`), read-only.
 
 ### Envelopes
 
@@ -314,6 +324,12 @@ An over-budget card adds a `--negative-soft` ring. After the cards, an **Add an 
 (dashed `--line-strong` edge, a `plus` in a `--brand-soft` circle, *"Groceries, fuel, a night
 out…"*), not for a `VIEWER`. Under the grid: *"A jar shows what's left: full means untouched, empty
 means spent."* (`--text-small`, `--ink-3`).
+
+**Last month's envelopes, in a month that already has some.** When `couldRepeat` is not empty and
+the month has envelopes, the *Repeat this every month?* offer (ADR-0051: one row per envelope with
+its amount and **Repeat {name} every month**) comes after the grid and its note, not above it, so
+the owl's fix is the one thing between Still free and the jars. Not for a `VIEWER`. Decided by the
+lead on the owner's instruction, 2026-12-27 (`../plans/redesign-a.md`, *Owner decisions*, 10).
 
 ### The jar
 
@@ -356,7 +372,7 @@ One component on each client (`app-jar`; Flutter `Jar`, a `CustomPainter`), used
 ### Accessibility
 
 The Still free figure is in the card's `h2` text (*"Still free this month: $25.90"*). The bar and jars
-are `aria-hidden`. Each envelope card is a link named *"Eating Out, over by $11.20, spent $41.20 of
+are `aria-hidden`. Each envelope card is a button (it opens the log in place) named *"Eating Out, over by $11.20, spent $41.20 of
 $30.00"*. The month switcher's buttons have names; the month is an `aria-live="polite"` label.
 
 ### Phone
@@ -371,4 +387,23 @@ note picks the furthest-over envelope, sends `spent` and `THIS_MONTH`, and offer
 sees no buttons; the repeat-all button stops on a failure. Goldens: Budget and its empty month,
 light and dark, both widths. `tools/ui/specs/app/envelopes.spec.ts` and `money-flow.spec.ts` move
 to the Budget tab. User guide: *set-up-an-envelope*, *log-spend-in-an-envelope*,
-*change-what-you-set-aside*, *see-whats-left-this-month* are recaptured.
+*change-what-you-set-aside*, *see-whats-left-this-month* have their words updated; their
+screenshots are recaptured once phases 1–4 are on one branch (the capture runs against the shell
+phase 1 owns).
+
+### As built (phase 4)
+
+- **Web:** `features/envelopes/pages/envelopes.page.*` with `still-free-card`, `envelope-card`,
+  `envelope-log` (wraps `app-sheet`), `bills-month-card` and `fresh-month` beside it. The
+  choices (furthest over, the bar's segments, unpaid bills, days to go, repeat-all) are pure
+  functions in `data/budget.ts`, and their Dart twin is `mobile/lib/features/envelopes/domain/budget.dart`;
+  both are unit tested on the same cases. Spending by category moved to
+  `shared/components/spending-card.component.ts` so Home and Budget use one card.
+- Each card reads on its own (`rxResource` per card), so one failure shows *"Couldn't load this"*
+  in that card only and **Try again** reloads that card.
+- **Leave it** is kept per device under `budget-owl.budget.fix-left` (the last 50 envelope ids). An
+  id is one month's copy, so next month's overspend asks again.
+- After **Undo** the note comes back: the envelope is over again, so the note is true again.
+- **Repeat all** stops at the first refusal and says *"Stopped at Fuel. Repeated so far:
+  Groceries."* (or *"Couldn't repeat Groceries."* when the first one fails); what was repeated
+  stays repeated.

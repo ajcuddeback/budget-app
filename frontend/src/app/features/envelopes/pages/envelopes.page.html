@@ -1,380 +1,314 @@
-<div class="stack">
-  <div>
-    <h1 class="page-title">{{ 'envelopes.title' | t }}</h1>
-    <p class="page-lede">{{ 'envelopes.lede' | t }}</p>
-  </div>
-
-  @if (loading()) {
-    <p role="status">{{ 'common.loading' | t }}</p>
-  } @else if (noHousehold()) {
-    <app-no-household />
-  } @else if (loadError(); as failure) {
-    <app-error-alert [error]="failure" />
-    <div>
-      <button type="button" class="btn btn-secondary" (click)="load()">
-        {{ 'common.retry' | t }}
-      </button>
-    </div>
-  } @else {
-    <section class="card" aria-labelledby="envelopes-heading">
-      <div class="cluster section-head">
-        <h2 class="card-title" id="envelopes-heading">{{ 'envelopes.heading' | t }}</h2>
-        @if (canWrite()) {
-          <div class="cluster">
-            <button type="button" class="btn btn-primary" (click)="openAddToThisMonth()">
-              {{ 'envelopes.addToThisMonth' | t }}
-            </button>
-            <button type="button" class="btn btn-secondary" (click)="openAdd()">
-              {{ 'envelopes.add' | t }}
-            </button>
-          </div>
-        }
+<div class="budget-layout" [class.has-panel]="opened() !== null">
+  <div class="stack budget">
+    <header class="cluster page-head">
+      <div>
+        <h1 class="page-title">{{ 'budget.title' | t }}</h1>
+        <p class="page-lede">{{ 'budget.lede' | t }}</p>
       </div>
-
-      <div class="stack">
-        <nav class="cluster period-bar" [attr.aria-label]="'envelopes.periodLabel' | t">
-          <button type="button" class="btn btn-secondary btn-small" (click)="shift(-1)">
-            {{ 'envelopes.previousMonth' | t }}
-          </button>
-          <div class="cluster period-now">
-            <h3 class="period-name" role="status">{{ periodName() }}</h3>
-            @if (period() !== thisMonth) {
-              <button
-                type="button"
-                class="btn btn-secondary btn-small"
-                (click)="goToPeriod(thisMonth)"
-              >
-                {{ 'envelopes.thisMonth' | t }}
-              </button>
-            }
-          </div>
-          <button type="button" class="btn btn-secondary btn-small" (click)="shift(1)">
-            {{ 'envelopes.nextMonth' | t }}
-          </button>
-        </nav>
-
-        @if (canWrite() && period() === thisMonth && couldRepeat().length > 0) {
-          <section class="offer stack-tight" aria-labelledby="offer-heading">
-            <h3 class="offer-heading" id="offer-heading">{{ 'envelopes.offerHeading' | t }}</h3>
-            <p class="card-note">{{ 'envelopes.offerBody' | t: { month: periodName() } }}</p>
-            <ul class="offer-list">
-              @for (offered of couldRepeat(); track offered.id) {
-                <li class="cluster offer-row">
-                  <span> {{ offered.name }} · {{ offered.amount | money: offered.currency }} </span>
-                  <button
-                    type="button"
-                    class="btn btn-secondary btn-small"
-                    [disabled]="busyId() === offered.id"
-                    (click)="repeat(offered)"
-                  >
-                    {{ 'envelopes.offerAction' | t: { name: offered.name } }}
-                  </button>
-                </li>
-              }
-            </ul>
-          </section>
-        }
-
-        <app-error-alert [error]="actionError()" [subject]="actionErrorSubject()" />
-        @if (notice(); as said) {
-          <div class="alert alert-success" role="status">
-            <p>{{ said | t }}</p>
-          </div>
-        }
-
-        @if (totals(); as sums) {
-          @if (active().length > 0) {
-            <dl class="cluster totals">
-              <div>
-                <dt>{{ 'envelopes.totalAllocated' | t }}</dt>
-                <dd>{{ sums.allocated | money: sums.currency }}</dd>
-              </div>
-              <div>
-                <dt>{{ 'envelopes.totalSpent' | t }}</dt>
-                <dd>{{ sums.spent | money: sums.currency }}</dd>
-              </div>
-              <div>
-                <dt>{{ 'envelopes.totalRemaining' | t }}</dt>
-                <dd class="total-remaining">{{ sums.remaining | money: sums.currency }}</dd>
-              </div>
-            </dl>
+      @if (!noHousehold()) {
+        <div class="cluster head-actions">
+          <app-month-switcher [period]="period()" (periodChange)="goToPeriod($event)" />
+          @if (period() !== thisMonth) {
+            <button
+              type="button"
+              class="btn btn-secondary btn-small"
+              (click)="goToPeriod(thisMonth)"
+            >
+              {{ 'envelopes.thisMonth' | t }}
+            </button>
           }
-        }
-
-        @if (active().length === 0) {
-          <p class="card-note">{{ 'envelopes.emptyBody' | t }}</p>
           @if (canWrite()) {
-            <div>
-              <button type="button" class="btn btn-primary" (click)="openAdd()">
-                {{ 'envelopes.addFirst' | t }}
-              </button>
-            </div>
-          } @else {
-            <p class="field-hint">{{ 'envelopes.emptyReadOnly' | t }}</p>
+            <button type="button" class="btn btn-primary" (click)="openAdd()">
+              {{ 'budget.newEnvelope' | t }}
+            </button>
           }
+        </div>
+      }
+    </header>
+
+    @if (noHousehold()) {
+      <app-no-household />
+    } @else {
+      @if (!opened()) {
+        <app-error-alert [error]="actionError()" [subject]="actionErrorSubject()" />
+      }
+      @if (repeatAllNotice(); as said) {
+        <p class="card-note" role="status">{{ said }}</p>
+      }
+      @if (notice(); as said) {
+        <div class="alert alert-success" role="status">
+          <p>{{ said | t: noticeParams() }}</p>
+        </div>
+      }
+
+      <!-- Still free: the summary's left, never re-derived. -->
+      <section class="card" aria-label="{{ 'budget.free.label' | t }}">
+        @switch (cardState(summary)) {
+          @case ('loading') {
+            <div class="shape shape-hero" aria-hidden="true"></div>
+            <p class="visually-hidden" role="status">{{ 'common.loading' | t }}</p>
+          }
+          @case ('failed') {
+            <ng-container *ngTemplateOutlet="failed; context: { $implicit: summary }" />
+          }
+          @default {
+            <app-still-free-card [summary]="summary.value()!" [today]="today" />
+          }
+        }
+      </section>
+
+      <section class="stack envelopes-section" aria-labelledby="envelopes-heading">
+        <div>
+          <h2 class="section-title" id="envelopes-heading">{{ 'budget.envelopes.heading' | t }}</h2>
+          @if (totals(); as sums) {
+            @if (active().length > 0) {
+              <p class="totals">
+                {{
+                  'budget.envelopes.leftOf'
+                    | t
+                      : {
+                          left: sums.remaining | money: sums.currency,
+                          amount: sums.allocated | money: sums.currency,
+                        }
+                }}
+              </p>
+            }
+          }
+          <p class="card-note">{{ 'budget.envelopes.lede' | t }}</p>
+        </div>
+
+        @if (loading()) {
+          <div class="grid" aria-hidden="true">
+            <div class="shape shape-card"></div>
+            <div class="shape shape-card"></div>
+            <div class="shape shape-card"></div>
+          </div>
+          <p class="visually-hidden" role="status">{{ 'common.loading' | t }}</p>
+        } @else if (loadError()) {
+          <div class="card cluster" role="alert">
+            <p class="failed">{{ 'budget.cardError' | t }}</p>
+            <button type="button" class="btn btn-secondary btn-small" (click)="load()">
+              {{ 'common.retry' | t }}
+            </button>
+          </div>
+        } @else if (active().length === 0) {
+          <app-fresh-month
+            [period]="period()"
+            [offered]="couldRepeat()"
+            [canWrite]="canWrite()"
+            [busy]="repeatingAll()"
+            (repeatAll)="repeatOffered()"
+            (add)="openAdd()"
+          />
         } @else {
-          <ul class="envelopes">
-            @for (envelope of active(); track envelope.id) {
-              <li class="envelope" [class.is-busy]="busyId() === envelope.id">
-                <div class="envelope-head">
-                  <div class="envelope-naming">
-                    <p class="envelope-name">{{ envelope.name }}</p>
-                    <!-- Hidden when it only repeats the name: "Groceries / Groceries" is noise,
-                         and naming an envelope after its category is the common case. -->
-                    @if (envelope.categoryName && envelope.categoryName !== envelope.name) {
-                      <p class="envelope-category">
-                        @if (envelope.categoryParentName) {
-                          {{
-                            'transactions.categoryPath'
-                              | t
-                                : {
-                                    parent: envelope.categoryParentName,
-                                    name: envelope.categoryName,
-                                  }
-                          }}
-                        } @else {
-                          {{ envelope.categoryName }}
-                        }
-                      </p>
-                    }
-                    @if (repeatsLabel(envelope); as repeats) {
-                      <p class="envelope-repeats">{{ repeats }}</p>
-                    }
-                  </div>
-
-                  <!-- The headline. Negative when overspent, and never clamped. -->
-                  <p class="envelope-remaining" [class.overspent]="overspent(envelope)">
-                    <span class="remaining-amount">{{
-                      envelope.remaining | money: envelope.currency
-                    }}</span>
-                    <span class="remaining-label">
-                      {{ (overspent(envelope) ? 'envelopes.over' : 'envelopes.left') | t }}
-                    </span>
-                  </p>
-                </div>
-
-                <!-- Presentational only; the running total beneath says the real figures. -->
-                <div
-                  class="meter"
-                  [class.overspent]="overspent(envelope)"
-                  role="img"
-                  [attr.aria-label]="
-                    'envelopes.meterLabel'
-                      | t: { name: envelope.name, percent: spentPercent(envelope) }
-                  "
+          @if (raised(); as done) {
+            <app-owl-note role="status" tone="brand" mood="happy" [title]="raisedLine(done)">
+              @if (canWrite()) {
+                <button
+                  type="button"
+                  class="btn btn-secondary btn-small"
+                  [disabled]="busyId() !== null"
+                  (click)="undoRaise()"
                 >
-                  <span class="meter-fill" [style.width.%]="spentPercent(envelope)"></span>
-                </div>
+                  {{ 'budget.fix.undo' | t }}
+                </button>
+              }
+            </app-owl-note>
+          } @else if (fix(); as over) {
+            <app-owl-note [title]="overLine(over)" [text]="'budget.fix.noMoneyMoves' | t">
+              @if (canWrite()) {
+                <button
+                  type="button"
+                  class="btn btn-primary btn-small"
+                  [disabled]="busyId() !== null"
+                  (click)="raiseToSpent(over)"
+                >
+                  {{ 'budget.fix.raise' | t: { amount: over.spent | money: over.currency } }}
+                </button>
+                <button type="button" class="btn btn-secondary btn-small" (click)="leaveIt(over)">
+                  {{ 'budget.fix.leave' | t }}
+                </button>
+              }
+            </app-owl-note>
+          }
 
-                <p class="envelope-running">
-                  {{
-                    'envelopes.runningTotal'
-                      | t
-                        : {
-                            spent: envelope.spent,
-                            amount: envelope.amount,
-                          }
-                  }}
-                  <span class="running-figures">
-                    {{ envelope.spent | money: envelope.currency }} /
-                    {{ envelope.amount | money: envelope.currency }}
-                  </span>
-                </p>
-
-                <div class="cluster envelope-actions">
-                  @if (canWrite()) {
-                    <button
-                      type="button"
-                      class="btn btn-primary btn-small"
-                      [disabled]="busyId() === envelope.id"
-                      (click)="openQuickAdd(envelope)"
-                    >
-                      {{ 'envelopes.logSpend' | t }}
-                    </button>
-                  }
-                  @if (envelope.entryCount > 0) {
-                    <!-- Nothing logged means nothing to show: a toggle that opens an empty list is
-                         a button that wastes a tap. The running total already says there is none. -->
-                    <button
-                      type="button"
-                      class="btn btn-secondary btn-small"
-                      [attr.aria-expanded]="openLogFor() === envelope.id"
-                      [attr.aria-controls]="'log-' + envelope.id"
-                      (click)="toggleLog(envelope)"
-                    >
-                      {{ showLogKey(envelope) | t: { count: envelope.entryCount } }}
-                    </button>
-                  }
-                  @if (canWrite()) {
-                    <button
-                      type="button"
-                      class="btn btn-secondary btn-small"
-                      [disabled]="busyId() === envelope.id"
-                      (click)="openEdit(envelope)"
-                    >
-                      {{ 'common.edit' | t }}
-                    </button>
-                    @if (repeatsOn(envelope)) {
-                      <button
-                        type="button"
-                        class="btn btn-secondary btn-small"
-                        [disabled]="busyId() === envelope.id"
-                        (click)="askToStop(envelope)"
-                      >
-                        {{ 'envelopes.stopRepeating' | t }}
-                      </button>
-                    }
-                    <button
-                      type="button"
-                      class="btn btn-secondary btn-small"
-                      [disabled]="busyId() === envelope.id"
-                      (click)="askToArchive(envelope)"
-                    >
-                      {{ 'envelopes.archive' | t }}
-                    </button>
-                    <button
-                      type="button"
-                      class="btn btn-danger btn-small"
-                      [disabled]="busyId() === envelope.id"
-                      (click)="askToDelete(envelope)"
-                    >
-                      {{ 'common.delete' | t }}
-                    </button>
-                  }
-                </div>
-
-                <div [id]="'log-' + envelope.id">
-                  @if (openLogFor() === envelope.id) {
-                    @if (logLoading()) {
-                      <p role="status">{{ 'common.loading' | t }}</p>
-                    } @else if (logEntries().length === 0) {
-                      <p class="field-hint">{{ 'envelopes.logEmpty' | t }}</p>
-                    } @else {
-                      <ul class="log">
-                        @for (entry of logEntries(); track entry.id) {
-                          <li class="log-row">
-                            <span class="log-amount">{{
-                              entry.amount | money: entry.currency
-                            }}</span>
-                            <span class="log-meta">
-                              <span>{{ entry.date | dateOnly }}</span>
-                              @if (entry.payeeName) {
-                                <span class="log-sep" aria-hidden="true">·</span>
-                                <span>{{ entry.payeeName }}</span>
-                              }
-                              <span class="log-sep" aria-hidden="true">·</span>
-                              <!-- Said on every row: a figure typed and one taken from a
-                                   transaction are different kinds of claim. -->
-                              <span class="badge">{{ sourceKey(entry.source) | t }}</span>
-                              @if (entry.transactionId && entry.paidFromAccountName) {
-                                <span class="log-sep" aria-hidden="true">·</span>
-                                <!-- Opens the transaction that recorded it, in its account. -->
-                                <a
-                                  class="link"
-                                  routerLink="/transactions"
-                                  [queryParams]="{ transaction: entry.transactionId }"
-                                  >{{
-                                    'moneyFlow.paidFrom' | t: { account: entry.paidFromAccountName }
-                                  }}</a
-                                >
-                              }
-                            </span>
-                            @if (entry.note) {
-                              <span class="log-note">{{ entry.note }}</span>
-                            }
-                            @if (canWrite()) {
-                              <span class="cluster log-actions">
-                                <button
-                                  type="button"
-                                  class="btn btn-secondary btn-small"
-                                  [disabled]="busyId() === entry.id"
-                                  (click)="openEditEntry(envelope, entry)"
-                                >
-                                  {{ 'common.edit' | t }}
-                                </button>
-                                <button
-                                  type="button"
-                                  class="btn btn-danger btn-small"
-                                  [disabled]="busyId() === entry.id"
-                                  (click)="askToDeleteEntry(envelope, entry)"
-                                >
-                                  {{ 'common.delete' | t }}
-                                </button>
-                              </span>
-                            }
-                          </li>
-                        }
-                      </ul>
-                    }
-                  }
-                </div>
+          <ul class="grid">
+            @for (envelope of active(); track envelope.id) {
+              <li>
+                <app-envelope-card [envelope]="envelope" (opened)="showLog(envelope)" />
+              </li>
+            }
+            @if (canWrite()) {
+              <li>
+                <button type="button" class="add-card" (click)="openAdd()">
+                  <span class="add-plus" aria-hidden="true"><app-icon name="plus" /></span>
+                  <span class="add-title">{{ 'envelopes.add' | t }}</span>
+                  <span class="add-hint">{{ 'budget.card.addHint' | t }}</span>
+                </button>
               </li>
             }
           </ul>
-        }
-      </div>
-    </section>
+          <p class="jar-note">{{ 'budget.envelopes.jarNote' | t }}</p>
 
-    @if (archived().length > 0) {
-      <section class="card" aria-labelledby="archived-envelopes-heading">
-        <div class="cluster section-head">
-          <h2 class="card-title" id="archived-envelopes-heading">
-            {{ 'envelopes.archivedHeading' | t }}
-          </h2>
-          <button
-            type="button"
-            class="btn btn-secondary btn-small"
-            aria-controls="archived-envelopes"
-            [attr.aria-expanded]="showArchived()"
-            (click)="toggleArchived()"
-          >
-            {{
-              (showArchived() ? 'envelopes.hideArchived' : 'envelopes.showArchived')
-                | t: { count: archived().length }
-            }}
-          </button>
-        </div>
-
-        <div id="archived-envelopes">
-          @if (showArchived()) {
-            <p class="card-note">{{ 'envelopes.archivedNote' | t }}</p>
-            <ul class="envelopes">
-              @for (envelope of archived(); track envelope.id) {
-                <li class="cluster archived-row">
-                  <span class="envelope-name">{{ envelope.name }}</span>
-                  <span class="archived-figures">
-                    {{ envelope.spent | money: envelope.currency }} /
-                    {{ envelope.amount | money: envelope.currency }}
-                  </span>
-                  @if (canWrite()) {
-                    <span class="cluster log-actions">
-                      <button
-                        type="button"
-                        class="btn btn-secondary btn-small"
-                        [disabled]="busyId() === envelope.id"
-                        (click)="unarchive(envelope)"
-                      >
-                        {{ 'envelopes.unarchive' | t }}
-                      </button>
-                      <button
-                        type="button"
-                        class="btn btn-danger btn-small"
-                        [disabled]="busyId() === envelope.id"
-                        (click)="askToDelete(envelope)"
-                      >
-                        {{ 'common.delete' | t }}
-                      </button>
-                    </span>
-                  }
-                </li>
-              }
-            </ul>
+          <!-- Last month's single envelopes, offered after the jars: the owl's fix is the one moment
+               above them (redesign-a.md, Owner decisions, 10). -->
+          @if (canWrite() && couldRepeat().length > 0) {
+            <section class="offer stack-tight" aria-labelledby="offer-heading">
+              <h3 class="offer-heading" id="offer-heading">{{ 'envelopes.offerHeading' | t }}</h3>
+              <p class="card-note">{{ 'envelopes.offerBody' | t: { month: periodName() } }}</p>
+              <ul class="offer-list">
+                @for (offered of couldRepeat(); track offered.id) {
+                  <li class="cluster offer-row">
+                    <span>{{ offered.name }} · {{ offered.amount | money: offered.currency }}</span>
+                    <button
+                      type="button"
+                      class="btn btn-secondary btn-small"
+                      [disabled]="busyId() === offered.id"
+                      (click)="repeat(offered)"
+                    >
+                      {{ 'envelopes.offerAction' | t: { name: offered.name } }}
+                    </button>
+                  </li>
+                }
+              </ul>
+            </section>
           }
-        </div>
+        }
       </section>
+
+      <div class="pair">
+        <section class="card" aria-labelledby="budget-spending-heading">
+          <div class="cluster section-head">
+            <h2 class="card-title" id="budget-spending-heading">
+              {{ 'budget.spending.heading' | t }}
+            </h2>
+            <a class="link" routerLink="/insights">{{ 'nav.insights' | t }}</a>
+          </div>
+          @switch (cardState(spending)) {
+            @case ('loading') {
+              <div class="shape shape-block" aria-hidden="true"></div>
+            }
+            @case ('failed') {
+              <ng-container *ngTemplateOutlet="failed; context: { $implicit: spending }" />
+            }
+            @default {
+              <app-spending-card
+                [report]="spending.value()!"
+                [monthName]="periodName()"
+                [lastMonthName]="lastMonthName()"
+              />
+            }
+          }
+        </section>
+
+        <section class="card" aria-labelledby="budget-bills-heading">
+          <h2 class="card-title" id="budget-bills-heading">{{ 'budget.bills.heading' | t }}</h2>
+          @switch (cardState(bills)) {
+            @case ('loading') {
+              <div class="shape shape-block" aria-hidden="true"></div>
+            }
+            @case ('failed') {
+              <ng-container *ngTemplateOutlet="failed; context: { $implicit: bills }" />
+            }
+            @default {
+              <app-bills-month-card [bills]="bills.value()!" />
+            }
+          }
+        </section>
+      </div>
+
+      @if (archived().length > 0) {
+        <section class="card" aria-labelledby="archived-envelopes-heading">
+          <div class="cluster section-head">
+            <h2 class="card-title" id="archived-envelopes-heading">
+              {{ 'envelopes.archivedHeading' | t }}
+            </h2>
+            <button
+              type="button"
+              class="btn btn-secondary btn-small"
+              aria-controls="archived-envelopes"
+              [attr.aria-expanded]="showArchived()"
+              (click)="toggleArchived()"
+            >
+              {{
+                (showArchived() ? 'envelopes.hideArchived' : 'envelopes.showArchived')
+                  | t: { count: archived().length }
+              }}
+            </button>
+          </div>
+
+          <div id="archived-envelopes">
+            @if (showArchived()) {
+              <p class="card-note">{{ 'envelopes.archivedNote' | t }}</p>
+              <ul class="archived">
+                @for (envelope of archived(); track envelope.id) {
+                  <li class="cluster archived-row">
+                    <span class="archived-name">{{ envelope.name }}</span>
+                    <span class="archived-figures">
+                      {{ envelope.spent | money: envelope.currency }} /
+                      {{ envelope.amount | money: envelope.currency }}
+                    </span>
+                    @if (canWrite()) {
+                      <span class="cluster">
+                        <button
+                          type="button"
+                          class="btn btn-secondary btn-small"
+                          [disabled]="busyId() === envelope.id"
+                          (click)="unarchive(envelope)"
+                        >
+                          {{ 'envelopes.unarchive' | t }}
+                        </button>
+                        <button
+                          type="button"
+                          class="btn btn-danger btn-small"
+                          [disabled]="busyId() === envelope.id"
+                          (click)="askToDelete(envelope)"
+                        >
+                          {{ 'common.delete' | t }}
+                        </button>
+                      </span>
+                    }
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+        </section>
+      }
     }
+  </div>
+
+  @if (opened(); as envelope) {
+    <app-envelope-log
+      [envelope]="envelope"
+      [entries]="logEntries()"
+      [loading]="logLoading()"
+      [canWrite]="canWrite()"
+      [busy]="busyId() !== null"
+      [repeatsLabel]="repeatsLabel(envelope)"
+      [repeatsOn]="repeatsOn(envelope)"
+      (logSpend)="openQuickAdd(envelope)"
+      (edit)="openEdit(envelope)"
+      (stopRepeating)="askToStop(envelope)"
+      (archive)="askToArchive(envelope)"
+      (remove)="askToDelete(envelope)"
+      (editEntry)="openEditEntry(envelope, $event)"
+      (removeEntry)="askToDeleteEntry(envelope, $event)"
+      (closed)="closeLog()"
+    >
+      <app-error-alert [error]="actionError()" [subject]="actionErrorSubject()" />
+    </app-envelope-log>
   }
 </div>
+
+<ng-template #failed let-resource>
+  <div class="cluster" role="alert">
+    <p class="failed">{{ 'budget.cardError' | t }}</p>
+    <button type="button" class="btn btn-secondary btn-small" (click)="resource.reload()">
+      {{ 'common.retry' | t }}
+    </button>
+  </div>
+</ng-template>
 
 @if (envelopeDialog(); as target) {
   <app-envelope-dialog
@@ -408,7 +342,7 @@
     [entry]="target.entry"
     [accounts]="payableAccounts()"
     [defaultAccountId]="lastPaidWith()"
-    [today]="today()"
+    [today]="today"
     [busy]="dialogBusy()"
     [error]="dialogError()"
     (submitted)="submitEntry($event)"

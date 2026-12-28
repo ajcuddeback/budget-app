@@ -11,7 +11,7 @@ import { mockBank } from '../../helpers/mock-bank.js';
 const PLACES: ReadonlyArray<[string, string, RegExp]> = [
   ['Home', '/home', /./],
   ['Transactions', '/transactions', /Transactions/],
-  ['Budget', '/budget', /Envelopes/],
+  ['Budget', '/budget', /^Budget$/],
   ['Accounts', '/accounts', /Accounts/],
   ['Plans', '/goals', /Goals/],
 ];
@@ -129,7 +129,7 @@ test.describe('app shell, signed in', () => {
       await expect(page).toHaveURL(new RegExp(`${path}$`));
       await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
       const bar = isPhone(page)
-        ? page.getByRole('banner').getByText(name, { exact: true })
+        ? page.locator('.app-bar-title').getByText(name, { exact: true })
         : main(page).getByRole('link', { name, exact: true });
       if (isPhone(page)) {
         await expect(bar).toBeVisible();

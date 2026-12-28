@@ -46,7 +46,7 @@ import { HeroComponent } from '../../../shared/components/hero.component';
 import { HomeHeroComponent } from '../components/hero.component';
 import { CardState, HomeCardComponent } from '../components/home-card.component';
 import { MatchedLineComponent } from '../components/matched-line.component';
-import { SpendingCardComponent } from '../components/spending-card.component';
+import { SpendingCardComponent } from '../../../shared/components/spending-card.component';
 import { HomeWelcomeComponent, SetupSteps, stepsDone } from '../components/welcome.component';
 import { firstName } from '../data/hero';
 

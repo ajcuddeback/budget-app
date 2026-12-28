@@ -26,7 +26,7 @@ import { ComingUpCardComponent, comingUp } from './coming-up-card.component';
 import { EnvelopesCardComponent } from './envelopes-card.component';
 import { GoalsDebtCardComponent } from './goals-debt-card.component';
 import { HomeHeroComponent } from './hero.component';
-import { SpendingCardComponent } from './spending-card.component';
+import { SpendingCardComponent } from '../../../shared/components/spending-card.component';
 import { HomeWelcomeComponent } from './welcome.component';
 
 async function render<T>(

@@ -4861,6 +4861,195 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_variesBy => 'Varies by up to';
 
   @override
+  String get budget_bills_all => 'All bills';
+
+  @override
+  String get budget_bills_allPaid => 'Every bill this month is paid.';
+
+  @override
+  String budget_bills_due(String date) {
+    return 'Due $date';
+  }
+
+  @override
+  String get budget_bills_heading => 'Bills this month';
+
+  @override
+  String get budget_bills_none => 'No bills this month.';
+
+  @override
+  String budget_bills_stillToPay(String outstanding, String total) {
+    return '$outstanding still to pay of $total';
+  }
+
+  @override
+  String get budget_card_addHint => 'Groceries, fuel, a night out…';
+
+  @override
+  String budget_card_entries(String count) {
+    return '$count entries';
+  }
+
+  @override
+  String get budget_card_entryOne => '1 entry';
+
+  @override
+  String get budget_card_everyMonth => 'Every month';
+
+  @override
+  String budget_card_name(String name, String left, String spent, String amount) {
+    return '$name, $left left, spent $spent of $amount';
+  }
+
+  @override
+  String budget_card_nameOver(String name, String over, String spent, String amount) {
+    return '$name, over by $over, spent $spent of $amount';
+  }
+
+  @override
+  String get budget_card_noAmount => 'No amount set';
+
+  @override
+  String get budget_card_nothingSpent => 'Nothing spent yet';
+
+  @override
+  String budget_card_overBy(String amount) {
+    return 'Over by $amount';
+  }
+
+  @override
+  String budget_card_spentOf(String spent, String amount) {
+    return 'Spent $spent of $amount';
+  }
+
+  @override
+  String get budget_cardError => 'Couldn\'t load this';
+
+  @override
+  String get budget_envelopes_heading => 'Envelopes';
+
+  @override
+  String get budget_envelopes_jarNote =>
+      'A jar shows what\'s left: full means untouched, empty means spent.';
+
+  @override
+  String get budget_envelopes_lede => 'For spending that changes week to week.';
+
+  @override
+  String budget_envelopes_leftOf(String left, String amount) {
+    return '$left left of $amount';
+  }
+
+  @override
+  String get budget_fix_leave => 'Leave it';
+
+  @override
+  String get budget_fix_noMoneyMoves =>
+      'Raising the plan moves no money. Still free stays the same.';
+
+  @override
+  String budget_fix_over(String name, String amount) {
+    return '$name went $amount over.';
+  }
+
+  @override
+  String budget_fix_raise(String amount) {
+    return 'Raise to $amount';
+  }
+
+  @override
+  String budget_fix_raised(String name, String amount) {
+    return '$name\'s plan is now $amount.';
+  }
+
+  @override
+  String get budget_fix_undo => 'Undo';
+
+  @override
+  String budget_fix_undone(String name, String amount) {
+    return '$name\'s plan is back to $amount.';
+  }
+
+  @override
+  String budget_free_daysToGo(String count) {
+    return '$count days to go.';
+  }
+
+  @override
+  String get budget_free_how => 'How is this worked out?';
+
+  @override
+  String get budget_free_label => 'Still free this month';
+
+  @override
+  String get budget_free_lastDay => 'Last day of the month.';
+
+  @override
+  String get budget_free_legend => 'What the month\'s income is planned for';
+
+  @override
+  String budget_free_ofIncome(String income, String committed) {
+    return 'Of $income coming in, $committed is already planned.';
+  }
+
+  @override
+  String get budget_free_overLabel => 'Over plan this month';
+
+  @override
+  String get budget_free_segment => 'Still free';
+
+  @override
+  String get budget_fresh_body => 'Envelopes hold money for spending that changes week to week.';
+
+  @override
+  String budget_fresh_had(String month, String count) {
+    return '$month had $count.';
+  }
+
+  @override
+  String budget_fresh_heading(String month) {
+    return '$month is a fresh page';
+  }
+
+  @override
+  String budget_fresh_repeatAll(String month, String count) {
+    return 'Repeat $month\'s $count envelopes';
+  }
+
+  @override
+  String budget_fresh_repeatOne(String month) {
+    return 'Repeat $month\'s envelope';
+  }
+
+  @override
+  String get budget_fresh_repeated => 'They repeat every month now.';
+
+  @override
+  String get budget_fresh_scratch => 'Start from scratch';
+
+  @override
+  String budget_fresh_stoppedAt(String name, String names) {
+    return 'Stopped at $name. Repeated so far: $names.';
+  }
+
+  @override
+  String budget_fresh_stoppedFirst(String name) {
+    return '$name wasn\'t repeated, so nothing was.';
+  }
+
+  @override
+  String get budget_lede => 'Your plan for the month, and how it\'s going.';
+
+  @override
+  String get budget_newEnvelope => 'New envelope';
+
+  @override
+  String get budget_spending_heading => 'Spending by category';
+
+  @override
+  String get budget_title => 'Budget';
+
+  @override
   String get calendar_amounts => 'Amounts';
 
   @override
@@ -14967,7 +15156,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get title_devices => 'Devices';
 
   @override
-  String get title_envelopes => 'Envelopes';
+  String get title_envelopes => 'Budget';
 
   @override
   String get title_goalDetail => 'Goal';
