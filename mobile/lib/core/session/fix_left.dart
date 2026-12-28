@@ -2,10 +2,12 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:budget_owl/core/config/environment.dart';
+import 'package:budget_owl/core/session/session.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The envelopes whose owl note somebody answered with **Leave it**, kept **on this phone** and
-/// nowhere else: the web keeps the same list in its browser (`budget-owl.budget.fix-left`).
+/// nowhere else: the web keeps the same list in its browser (`budget-owl.budget.fix-left`). One
+/// person's answer, so a wipe deletes the file ([forgetFixLeft]) and a new session reads it afresh.
 ///
 /// A one-line file in Application Support beside the theme choice and the open metals: not secure
 /// storage (it is not a credential) and not `SharedPreferences`, which the architecture guards keep
@@ -18,23 +20,29 @@ final class FixLeftNotifier extends Notifier<List<String>> {
   static const int kept = 50;
 
   var _touched = false;
+  String? _user;
 
   @override
   List<String> build() {
-    unawaited(_load());
+    // A session's own: nothing is read while nobody is signed in, and a new session reads afresh.
+    _user = ref.watch(signedInProvider.select((session) => session?.user.id));
+    _touched = false;
+    final user = _user;
+    if (user != null) unawaited(_load(user));
     return const [];
   }
 
   Future<File> get _file async =>
       File('${(await ref.read(supportDirectoryProvider.future)).path}/$fileName');
 
-  Future<void> _load() async {
+  Future<void> _load(String user) async {
     try {
       final file = await _file;
       if (!file.existsSync()) return;
       final stored = parse(await file.readAsString());
-      // A Leave it tapped before the read finished is newer than the file.
-      if (ref.mounted && !_touched) state = stored;
+      // A Leave it tapped before the read finished is newer than the file; a session that ended
+      // while it was read is not to be given it back.
+      if (ref.mounted && !_touched && _user == user) state = stored;
     } on Object {
       // Unreadable: every note shows.
     }
@@ -62,3 +70,9 @@ final class FixLeftNotifier extends Notifier<List<String>> {
 }
 
 final fixLeftProvider = NotifierProvider<FixLeftNotifier, List<String>>(FixLeftNotifier.new);
+
+/// Deletes the file: a step of every wipe (`LocalState`), as the web forgets it on sign-out.
+Future<void> forgetFixLeft(Directory support) async {
+  final file = File('${support.path}/${FixLeftNotifier.fileName}');
+  if (file.existsSync()) await file.delete();
+}

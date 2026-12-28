@@ -4,6 +4,7 @@ import 'package:budget_owl/core/cache/cache_key_store.dart';
 import 'package:budget_owl/core/config/environment.dart';
 import 'package:budget_owl/core/http/api_client.dart' show debugLogFailure;
 import 'package:budget_owl/core/http/http_adapter.dart';
+import 'package:budget_owl/core/session/fix_left.dart';
 import 'package:budget_owl/core/session/kept_later.dart';
 import 'package:budget_owl/core/session/last_account.dart';
 import 'package:budget_owl/core/session/server_store.dart';
@@ -47,8 +48,8 @@ final class LocalState {
   final Future<void> Function() _sweepTemporary;
 
   /// Deletes what this person chose on this phone: the accounts they last paid with
-  /// (last_account.dart) and the bills they put off (kept_later.dart). Each is its own step, so
-  /// one failing still deletes the other.
+  /// (last_account.dart), the bills they put off (kept_later.dart) and the envelopes they left
+  /// over plan (fix_left.dart). Each is its own step, so one failing still deletes the others.
   final List<Future<void> Function()> _forgetChoices;
 
   /// Deletes what the app or a plugin left in the temporary directory (TempFiles): a step of every
@@ -120,6 +121,7 @@ final localStateProvider = Provider<LocalState>(
     forgetChoices: [
       () async => await forgetLastAccounts(await ref.read(supportDirectoryProvider.future)),
       () async => await forgetKeptLater(await ref.read(supportDirectoryProvider.future)),
+      () async => await forgetFixLeft(await ref.read(supportDirectoryProvider.future)),
     ],
   ),
 );

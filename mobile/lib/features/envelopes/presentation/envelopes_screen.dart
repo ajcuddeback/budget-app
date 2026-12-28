@@ -7,6 +7,7 @@ import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/http/reachability.dart';
 import 'package:budget_owl/core/l10n/l10n.dart';
 import 'package:budget_owl/core/money/money.dart';
+import 'package:budget_owl/core/session/fix_left.dart';
 import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
@@ -16,7 +17,6 @@ import 'package:budget_owl/features/bills/data/bills_repository.dart'
     show BillsQuery, billsProvider, periodSummaryProvider;
 import 'package:budget_owl/features/categories/data/categories.dart';
 import 'package:budget_owl/features/envelopes/data/envelopes.dart';
-import 'package:budget_owl/features/envelopes/data/fix_left.dart';
 import 'package:budget_owl/features/envelopes/domain/budget.dart';
 import 'package:budget_owl/features/envelopes/domain/envelope.dart';
 import 'package:budget_owl/features/envelopes/presentation/budget_cards.dart';

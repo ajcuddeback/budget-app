@@ -468,7 +468,10 @@ final List<Scenario> scenarios = [
       ),
     );
     // The link's one line: the bank gone quiet, and what to do.
-    await revealIn(tester, find.textContaining('You may need to sign in again at SimpleFIN Bridge.'));
+    await revealIn(
+      tester,
+      find.textContaining('You may need to sign in again at SimpleFIN Bridge.'),
+    );
     return phone;
   }),
 ];

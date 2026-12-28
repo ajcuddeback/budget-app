@@ -1,11 +1,13 @@
 import 'dart:io';
 
+import 'package:budget_owl/app.dart' show noRetry;
 import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/errors/error_text.dart';
 import 'package:budget_owl/core/http/reachability.dart';
+import 'package:budget_owl/core/session/fix_left.dart';
+import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/features/envelopes/data/envelopes.dart';
-import 'package:budget_owl/features/envelopes/data/fix_left.dart';
 import 'package:budget_owl/features/envelopes/domain/envelope.dart';
 import 'package:budget_owl/features/envelopes/domain/requests.dart';
 import 'package:budget_owl/features/envelopes/presentation/budget_cards.dart';
@@ -347,6 +349,27 @@ void main() {
         'PATCH /api/envelopes/env-2026-08-01-eating-out',
         'PATCH /api/envelopes/env-2026-08-01-eating-out',
       ]);
+    });
+
+    test('signing out forgets Leave it, on disk and in memory', () async {
+      final server = FixtureServer.load('bills', state: 'plans')
+        // The plans recordings end before signing out; the answer is the server's 204.
+        ..intercept = (method, uri, body) =>
+            uri.path == '/api/auth/logout' ? (status: 204, body: null) : null;
+      final phone = TestPhone(server: server)..signedIn('owner');
+      final file = File('${phone.supportDirectory.path}/${FixLeftNotifier.fileName}')
+        ..writeAsStringSync('env-2026-08-01-eating-out');
+      final c = ProviderContainer(overrides: phone.overrides, retry: noRetry);
+      addTearDown(c.dispose);
+      for (var i = 0; i < 400 && c.read(fixLeftProvider).isEmpty; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+      }
+      expect(c.read(fixLeftProvider), ['env-2026-08-01-eating-out']);
+
+      await c.read(sessionProvider.notifier).signOut();
+
+      expect(file.existsSync(), isFalse);
+      expect(c.read(fixLeftProvider), isEmpty);
     });
 
     testWidgets('Leave it hides the note, and only on this phone', (tester) async {
