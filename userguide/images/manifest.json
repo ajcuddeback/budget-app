@@ -140,7 +140,7 @@
     "guide": "add-a-debt",
     "caption": "The top of the Debt plan page, with the Add a debt button circled beside Pay a card.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -149,7 +149,7 @@
     "guide": "add-a-debt",
     "caption": "Balance now filled in with 1240.00 and the date that balance was true set, with the hint that it comes off the statement.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -158,7 +158,7 @@
     "guide": "add-a-debt",
     "caption": "The bill that pays its minimum, set to Car payment, with the note that saying which bill means the minimum is counted once.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -167,7 +167,7 @@
     "guide": "add-a-debt",
     "caption": "The line on the Overview tab for the mortgage: its date on its own payment beside its date in your plan, and when roll-over reaches it.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -176,7 +176,7 @@
     "guide": "add-a-debt",
     "caption": "The Edit terms window for a debt that already exists, with the Estimate the rate tick box and its note above the annual rate.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -185,7 +185,7 @@
     "guide": "add-a-debt",
     "caption": "The Debt plan page with no debts: No debts. Nothing to plan., the note about a minimum that is already a bill, and an Add a debt button circled.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -194,7 +194,7 @@
     "guide": "add-a-debt",
     "caption": "The Add a debt window: What you call it, Type, Who you owe it to, Balance now and the date that balance was true.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -203,7 +203,7 @@
     "guide": "add-a-debt",
     "caption": "The Loan terms card for the mortgage on the Terms tab, ending with the line comparing the minimum with the formula for its original terms.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -212,7 +212,7 @@
     "guide": "add-a-debt",
     "caption": "Annual rate set to 29.9 and Minimum payment set to 45, each with its hint underneath.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -221,7 +221,7 @@
     "guide": "add-a-debt",
     "caption": "The What the bill pays card once answered: $1,500.00 of each $2,100.00 payment to the loan, $153.32 of it extra, and $600.00 escrow.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -230,7 +230,7 @@
     "guide": "add-a-debt",
     "caption": "The What the bill pays card: the question about the $2,100.00 bill and the $1,346.68 minimum, with boxes for escrow, mortgage insurance and fees, and Save what the bill pays.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -487,7 +487,7 @@
     "guide": "add-an-old-statement",
     "caption": "The Kept balances card after adding: the new old statement is in the list.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -496,7 +496,7 @@
     "guide": "add-an-old-statement",
     "caption": "The window with the statement date set to 31 May 2026 and the balance 6900.25.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -505,7 +505,7 @@
     "guide": "add-an-old-statement",
     "caption": "The Kept balances card on a debt’s Payments tab: the balances the history is built from, each with its date, its kind and a Remove button on the old statements, and Add an old statement beside the heading.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -534,7 +534,7 @@
     "guide": "add-an-old-statement",
     "caption": "The Remove this old statement? window, saying today’s balance and the plan do not change, with Remove and Cancel.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -543,7 +543,7 @@
     "guide": "add-an-old-statement",
     "caption": "The Add an old statement window: Statement date and Balance on that date, each with its hint, and Add statement and Cancel.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -552,7 +552,7 @@
     "guide": "add-an-old-statement",
     "caption": "The Kept balances card as a viewer: the list of balances, and no Add an old statement or Remove.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -726,7 +726,7 @@
     "guide": "answer-bank-questions",
     "caption": "Kept yours and removed the bank's copy., with one left.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -735,7 +735,7 @@
     "guide": "answer-bank-questions",
     "caption": "A question whose recorded row has changed, with only Keep both.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -744,7 +744,7 @@
     "guide": "answer-bank-questions",
     "caption": "Two questions about rows you recorded after the bank brought them in, with their answers.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -753,7 +753,7 @@
     "guide": "answer-bank-questions",
     "caption": "Matched to your entry., with one question left.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -762,7 +762,7 @@
     "guide": "answer-bank-questions",
     "caption": "A question whose bank amount differs, saying Your $36.00 → bank's $42.00.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -771,7 +771,7 @@
     "guide": "answer-bank-questions",
     "caption": "The weekly check-in, step 1, with the bank questions under Needs you.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -780,7 +780,7 @@
     "guide": "answer-bank-questions",
     "caption": "A connection saying 2 bank transactions need an answer.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -789,7 +789,7 @@
     "guide": "answer-bank-questions",
     "caption": "Needs you, with each bank row beside the entry already there, and the answers.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -828,7 +828,7 @@
     "guide": "answer-bank-questions",
     "caption": "Needs you as a Viewer sees it, with no answer buttons.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -918,7 +918,7 @@
     "guide": "change-a-bill-or-debt-from-a-date",
     "caption": "The foot of the Edit bill window: Amount history lists a change from Jul 1, 2026 ($110.00 to $120.00) with a Remove button, and the start below it.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -927,7 +927,7 @@
     "guide": "change-a-bill-or-debt-from-a-date",
     "caption": "The Edit bill window after the amount was changed to 130: a From when? date box has appeared, set to 1 September 2026.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -936,7 +936,7 @@
     "guide": "change-a-bill-or-debt-from-a-date",
     "caption": "The Terms tab of the Mortgage: Changes over time lists an escrow change from January 2027 with a Remove button, and the start below it.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -945,7 +945,7 @@
     "guide": "change-a-bill-or-debt-from-a-date",
     "caption": "The Edit terms window after the escrow was changed to 700: a From which month? box has appeared, set to February 2027.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -1234,7 +1234,7 @@
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The Balance to zero card with a solid Actual line, a labelled Today line the projections carry on from, numbered markers, and the 1 year and All buttons.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -1243,7 +1243,7 @@
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The 1 year and All buttons above the chart, with All in use.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -1252,7 +1252,7 @@
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The Balance to zero card: the Actual line up to Today, the plan with your extra and the dotted Minimums only line beyond it, the numbered list of changes and payoffs, and the 1 year and All buttons.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -1261,7 +1261,7 @@
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The card at the top: Debt-free by April 2029, $26,480.00 to go across 3 debts, and Each month $905.00, Minimums $645.00, Your extra $260.00 and Interest saved $3,794.28.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -1270,7 +1270,7 @@
     "guide": "choose-how-to-clear-your-debts",
     "caption": "Highest rate first or smallest first: two cards side by side, each with its reasoning, its debt-free month, when the first debt goes and the interest along the way, then what an extra $50.00 a month would do.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -1279,7 +1279,7 @@
     "guide": "choose-how-to-clear-your-debts",
     "caption": "Your debts, in order: Visa on rung 1, then Car loan and Student loan, each with its rate, what it pays, how much is paid, when it is gone, its balance, Pay extra and Edit terms.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -1288,7 +1288,7 @@
     "guide": "choose-how-to-clear-your-debts",
     "caption": "Extra towards debt each month opened for editing, with the extra in a box, the hint saying it goes on top of your minimums, and Save and Cancel beside it.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -1297,7 +1297,7 @@
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The line at the foot of Your debts: Minimums, each counted once in Budget: $645.00.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -1306,7 +1306,7 @@
     "guide": "choose-how-to-clear-your-debts",
     "caption": "More about this plan once the Visa is paid off: the same monthly commitment, and the extra plus the minimum freed from the Visa.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -1315,7 +1315,7 @@
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The By type card: each kind of debt with its debt-free month, what is owed on it, and the interest it saves.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -1324,7 +1324,7 @@
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The Balance to zero card with no Actual line, and the note that the progress line appears once the plan has some history.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -1333,7 +1333,7 @@
     "guide": "choose-how-to-clear-your-debts",
     "caption": "Your debts, in order, with My order circled.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -1342,7 +1342,7 @@
     "guide": "choose-how-to-clear-your-debts",
     "caption": "Your debts under My order: the line My order: debt-free April 2029, with $2,880.41 of interest along the way, and Move up and Move down on each debt.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -1351,7 +1351,7 @@
     "guide": "choose-how-to-clear-your-debts",
     "caption": "Your debts after moving Car loan up: My order: debt-free May 2029, with $3,811.53 of interest along the way; Car loan on rung 1 with the extra, Visa on rung 2, and new dates.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -1360,7 +1360,7 @@
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The Balance to zero card after the move: the plan line follows your order, and the list under the chart names the car loan first.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -1369,7 +1369,7 @@
     "guide": "choose-how-to-clear-your-debts",
     "caption": "Your debts under My order, with Move up on Car loan circled. Visa, on rung 1, has only Move down; Student loan, on rung 3, has only Move up.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -1378,7 +1378,7 @@
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The Debt plan page: the debt-free month at the top, Balance to zero, Your debts in order, Planned extras, Interest, and More about this plan folded at the foot.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -1397,7 +1397,7 @@
     "guide": "choose-how-to-clear-your-debts",
     "caption": "Interest: before and after: the interest with each debt at its own minimum, the interest in your plan, the subtraction, and two charts comparing them.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -1406,7 +1406,7 @@
     "guide": "choose-how-to-clear-your-debts",
     "caption": "Your debts, in order, with Highest rate first, Smallest first and My order above the debts, Highest rate first in use.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -1415,7 +1415,7 @@
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The Debt plan page for someone whose role is Viewer: every figure and every date, and nothing to click.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -1424,7 +1424,7 @@
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The Your debts table as a viewer when the household uses its own order: the order in a sentence, and no Move up or Move down.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -1433,7 +1433,7 @@
     "guide": "confirm-what-you-owe",
     "caption": "The Balance now card for an estimated balance: the figure, the words estimated — not confirmed, and a Confirm the balance button.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -1442,7 +1442,7 @@
     "guide": "confirm-what-you-owe",
     "caption": "The buttons under the debt name, with Confirm the balance beside Log a payment and Edit terms.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -1451,7 +1451,7 @@
     "guide": "confirm-what-you-owe",
     "caption": "The same window after Correct it: What the statement says filled in, the date it was true, and the note that a disagreement is recorded as a correction.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -1460,7 +1460,7 @@
     "guide": "confirm-what-you-owe",
     "caption": "The foot of the Loan terms card, saying the balance is an estimate rolled forward from the figure last confirmed, with the minimum assumed paid and the interest added.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -1469,7 +1469,7 @@
     "guide": "confirm-what-you-owe",
     "caption": "The Balance over time card with no chart, saying there is no line to draw because the payment is less than the interest the balance builds up.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -1478,7 +1478,7 @@
     "guide": "confirm-what-you-owe",
     "caption": "The Is this still right? window: the estimate, what it assumed, what was last confirmed, and the buttons Confirm, Correct it and Cancel.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -1487,7 +1487,7 @@
     "guide": "confirm-what-you-owe",
     "caption": "The Balance now card for a balance estimated for over a year: the last confirmed figure, the words last confirmed over a year ago, and the sentence asking for a statement.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -1496,7 +1496,7 @@
     "guide": "confirm-what-you-owe",
     "caption": "The Time for a statement window: the last figure confirmed, how many months it has been, and the buttons underneath.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -1505,7 +1505,7 @@
     "guide": "connect-your-bank",
     "caption": "I understand ticked, ready for Continue.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -1514,7 +1514,7 @@
     "guide": "connect-your-bank",
     "caption": "Bank connections with the Before you connect notice and the Banks tab of Settings.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -1523,7 +1523,7 @@
     "guide": "connect-your-bank",
     "caption": "Bank connections saying they are off until you turn them on in Admin.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -1532,7 +1532,7 @@
     "guide": "connect-your-bank",
     "caption": "Bank connections saying they are off until whoever runs your server turns them on.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -1571,7 +1571,7 @@
     "guide": "connect-your-bank",
     "caption": "The SimpleFIN setup token field, showing dots, and Connect.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -2546,7 +2546,7 @@
     "guide": "keep-a-loan-your-bank-cant-sync",
     "caption": "The Log a payment to Car loan window: Paid from set to Everyday Checking, Take it out of Everyday Checking ticked, and under it the line This also marks its bill paid for Aug 5, 2026.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -2555,7 +2555,7 @@
     "guide": "keep-a-loan-your-bank-cant-sync",
     "caption": "Counted as the Aug 5, 2026 payment., with an Undo button, at the top of Needs you.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -2564,7 +2564,7 @@
     "guide": "keep-a-loan-your-bank-cant-sync",
     "caption": "Needs you asking Was your $342.00 payment on Jul 28, 2026 the Aug 5, 2026 payment for Car loan?, about Car payment, $342.00 from your bank on Aug 5, 2026, with Yes, that was it and No, this is another one.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -2573,7 +2573,7 @@
     "guide": "keep-a-loan-your-bank-cant-sync",
     "caption": "Needs you asking Your bank paid Car payment $342.00 on Aug 5, 2026. Record it on Car loan?, saying Recording it pays Car loan down. Your accounts don't change., with Yes, record it and No, leave the debt as is.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -2582,7 +2582,7 @@
     "guide": "keep-a-loan-your-bank-cant-sync",
     "caption": "Recorded on Car loan., with an Undo button, at the top of Needs you.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -2819,7 +2819,7 @@
     "guide": "link-your-bank-accounts",
     "caption": "Holiday Savings with Use it as set to A new account: Name, Type, Last four and Opening balance.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -2828,7 +2828,7 @@
     "guide": "link-your-bank-accounts",
     "caption": "An earlier Sync from date, with the warning about the opening balance.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -2837,7 +2837,7 @@
     "guide": "link-your-bank-accounts",
     "caption": "Link accounts saying No accounts from SimpleFIN yet, with SimpleFIN's own message under it.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -2846,7 +2846,7 @@
     "guide": "link-your-bank-accounts",
     "caption": "Checking with Use it as set to An existing account, then Account and Sync from.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -2873,7 +2873,7 @@
     "guide": "link-your-bank-accounts",
     "caption": "Link accounts, listing the bank accounts with Don't sync chosen.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -2882,7 +2882,7 @@
     "guide": "link-your-bank-accounts",
     "caption": "A link changed to another account, with Move rows already synced ticked.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -2891,7 +2891,7 @@
     "guide": "link-your-bank-accounts",
     "caption": "A bank account in a currency Budget Owl does not hold, and Save links.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -2900,7 +2900,7 @@
     "guide": "link-your-bank-accounts",
     "caption": "Some rows stayed where they were, each with why.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -2909,7 +2909,7 @@
     "guide": "link-your-bank-accounts",
     "caption": "An account opened with the bank balance: no move tick box, and a note that earlier rows are in it.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -2938,7 +2938,7 @@
     "guide": "link-your-bank-accounts",
     "caption": "A linked account with Use it as set to Don't sync, saying synced transactions stay.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -2947,7 +2947,7 @@
     "guide": "link-your-bank-accounts",
     "caption": "Link accounts saying Budget Owl couldn't read SimpleFIN's answer, with a Try again button.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -2956,7 +2956,7 @@
     "guide": "log-a-debt-payment",
     "caption": "Above Record it in the Log a payment to Car loan window: This debt's bill already recorded $342.00 for the Aug 5, 2026 payment, paid on Aug 5, 2026. On the next line: Tick “This is another payment” only if you really made a second payment. Under it, an unticked box, This is another payment.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -2965,7 +2965,7 @@
     "guide": "log-a-debt-payment",
     "caption": "The Balance now card: the figure, when it was confirmed, and how much has been paid off so far.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -2974,7 +2974,7 @@
     "guide": "log-a-debt-payment",
     "caption": "The Payment history table: date, paid, interest, principal, balance after and how each row got here, with the compounding rule underneath.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -2983,7 +2983,7 @@
     "guide": "log-a-debt-payment",
     "caption": "The Payment history table with one August payment marked Taken out of Everyday Checking.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -2992,7 +2992,7 @@
     "guide": "log-a-debt-payment",
     "caption": "Date paid set to 08/20/2026 in the Log a payment to Car loan window, and under it: Is this the Sep 5, 2026 payment?, with the buttons Yes and No, it's extra.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -3001,7 +3001,7 @@
     "guide": "log-a-debt-payment",
     "caption": "The two buttons under the debt name: Log a payment and Edit terms.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -3010,7 +3010,7 @@
     "guide": "log-a-debt-payment",
     "caption": "The Note box at the foot of the window, above Record it and Cancel.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -3019,7 +3019,7 @@
     "guide": "log-a-debt-payment",
     "caption": "The Balance over time card: what you are paying against the at-the-minimum comparison line, with the sentence saying what the extra is buying.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -3028,7 +3028,7 @@
     "guide": "log-a-debt-payment",
     "caption": "The page for one debt: the header with its name, the amount owed and when it is gone, and the buttons, with the Overview, Payments, Schedule and Terms tabs under it and Overview open.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -3037,7 +3037,7 @@
     "guide": "log-a-debt-payment",
     "caption": "The Paid from box, with the note that nothing is recorded against that account and no transaction is created.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -3046,7 +3046,7 @@
     "guide": "log-a-debt-payment",
     "caption": "The line under Amount paid giving the interest, the principal and the balance after for the amount in the box.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -3055,7 +3055,7 @@
     "guide": "log-a-debt-payment",
     "caption": "Amount paid after tapping the fifty-more button, with the split underneath already worked out again for that amount.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -3064,7 +3064,7 @@
     "guide": "log-a-debt-payment",
     "caption": "The Log a payment window with the note that the split could not be worked out just now, and Record it still there.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -3073,7 +3073,7 @@
     "guide": "log-a-debt-payment",
     "caption": "The banner after recording a payment, naming how much went on interest, how much came off the balance, and the balance now.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -3082,7 +3082,7 @@
     "guide": "log-a-debt-payment",
     "caption": "The Interest: before and after card for one debt: the interest at its own minimum, the interest in your plan, the subtraction, and the chart of interest paid so far.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -3091,7 +3091,7 @@
     "guide": "log-a-debt-payment",
     "caption": "The Schedule card with its first year open: each month’s payment, interest, principal and what is owed after, and the later years folded under their totals.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -3100,7 +3100,7 @@
     "guide": "log-a-debt-payment",
     "caption": "The Log a payment to Visa window: Amount paid filled in with what the plan puts against it, the split that amount would record, Date paid, Paid from and Note.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -3109,7 +3109,7 @@
     "guide": "log-a-debt-payment",
     "caption": "The Log a payment window with Everyday Checking chosen in Paid from, and the Take it out of Everyday Checking box under it, ticked.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -3118,7 +3118,7 @@
     "guide": "log-a-debt-payment",
     "caption": "The Loan terms card: what it started at, the balance now, the annual rate, the minimum payment, what you are paying, months left, when it is gone and the interest still to come, with Estimated and From your plan tags.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -3478,7 +3478,7 @@
     "guide": "mark-a-bill-paid",
     "caption": "The Mark Travel Card payment paid window: $200.00, due Aug 18, 2026, then This bill pays Travel Card. Use Pay a card, so its purchases are settled., and the buttons Pay a card, Use a transaction already recorded and Cancel.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -3927,7 +3927,7 @@
     "guide": "pause-reconnect-or-disconnect-your-bank",
     "caption": "The Disconnect this bank? window.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -3936,7 +3936,7 @@
     "guide": "pause-reconnect-or-disconnect-your-bank",
     "caption": "A connection Paused because its owner is no longer an owner.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -3945,7 +3945,7 @@
     "guide": "pause-reconnect-or-disconnect-your-bank",
     "caption": "The setup token field open under the connection, with Reconnect and Cancel.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -3954,7 +3954,7 @@
     "guide": "pause-reconnect-or-disconnect-your-bank",
     "caption": "A connection Paused after a restore, with Resume.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -3963,7 +3963,7 @@
     "guide": "pause-reconnect-or-disconnect-your-bank",
     "caption": "The Resume syncing? window.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -3972,7 +3972,7 @@
     "guide": "pause-reconnect-or-disconnect-your-bank",
     "caption": "The Replace their connection? window.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -3981,7 +3981,7 @@
     "guide": "pay-a-card",
     "caption": "The Travel Card payment under Paid: Paid by a card payment · Aug 18, 2026, Paid, $200.00. It is circled.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -3990,7 +3990,7 @@
     "guide": "pay-a-card",
     "caption": "The top of Transactions with Pay a card beside Move money.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -3999,7 +3999,7 @@
     "guide": "pay-a-card",
     "caption": "The Travel Card page: Paid this month, Paid last month, Minimum payment and Next due.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -4008,7 +4008,7 @@
     "guide": "pay-a-card",
     "caption": "The check-in asking Did you pay Travel Card?, with Pay it now and Not yet.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -4017,7 +4017,7 @@
     "guide": "pay-a-card",
     "caption": "The Visa's payment history with a payment marked From a card payment.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -4026,7 +4026,7 @@
     "guide": "pay-a-card",
     "caption": "The Pay a card window with two cards, Travel Card and Amex Gold, and a total of $568.44.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -4035,7 +4035,7 @@
     "guide": "pay-a-card",
     "caption": "The Travel Card payments list with one payment marked Part of a lump sum, and its Undo button.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -4072,7 +4072,7 @@
     "guide": "pay-a-card",
     "caption": "The Pay a card window for the Travel Card: Paid from Everyday Checking, Date, and an amount with Balance, Minimum and Other amount.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -4090,7 +4090,7 @@
     "guide": "pay-a-card",
     "caption": "The message after paying two cards, saying what else happened for each.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -4099,7 +4099,7 @@
     "guide": "pay-a-card",
     "caption": "Transactions as a viewer sees it: no Pay a card or Move money button.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -4108,7 +4108,7 @@
     "guide": "pay-a-card",
     "caption": "Recorded as a payment to Travel Card., with an Undo button, at the top of Needs you.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -4117,7 +4117,7 @@
     "guide": "pay-a-card",
     "caption": "Needs you asking Was this a payment to Travel Card?, about TRAVEL CARD ONLINE PMT, $150.00 from Everyday Checking on Aug 14, 2026, with Yes, it paid Travel Card and No.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -4199,7 +4199,7 @@
     "guide": "plan-an-extra-payment",
     "caption": "The Add a planned extra payment window for the Visa, with the month October 2026, what the Visa owes then ($5,058.05 before this extra), an amount of 1000.00 and the note Bonus.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x960"
   },
   {
@@ -4208,7 +4208,7 @@
     "guide": "plan-an-extra-payment",
     "caption": "The Add a planned extra payment window opened from the Budget page: Which debt is set to Let the plan decide (Visa now), a box shows the Visa still owes $5,552.94 before this extra, and the amount is 250.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x960"
   },
   {
@@ -4217,7 +4217,7 @@
     "guide": "plan-an-extra-payment",
     "caption": "The Debt payments line of What is left on the Budget page opened out, with a Planned extra: Visa row and an add button.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -4226,7 +4226,7 @@
     "guide": "plan-an-extra-payment",
     "caption": "The Debt payments line opened out on the Budget page: the Planned extra: Visa row has an Edit and a Delete button at its right.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -4235,7 +4235,7 @@
     "guide": "plan-an-extra-payment",
     "caption": "The Balance over time chart on the Visa page, with a third line, In your plan, with planned extras, and a note under the chart saying what it adds.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -4244,7 +4244,7 @@
     "guide": "plan-an-extra-payment",
     "caption": "The Delete this planned extra? window, with Delete and Cancel buttons.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -4253,7 +4253,7 @@
     "guide": "plan-an-extra-payment",
     "caption": "The Add a planned extra payment window with Let the plan decide chosen. Under Amount it says At most $5,552.94: that clears Visa that month. Below, a box shows Visa in August 2026 before this extra: owed at the start $6,180.00, interest $117.94, the plan pays $445.00, other planned extras $300.00, still owed $5,552.94.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x960"
   },
   {
@@ -4262,7 +4262,7 @@
     "guide": "plan-an-extra-payment",
     "caption": "The Log a payment to Visa window with a checkbox, Counts toward August 2026's planned extra, left unticked.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -4271,7 +4271,7 @@
     "guide": "plan-an-extra-payment",
     "caption": "The same window for the Visa with an amount of 6000. A message says it is more than is owed in August 2026 and to plan at most $5,552.94, and Save is greyed out.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x960"
   },
   {
@@ -4280,7 +4280,7 @@
     "guide": "plan-an-extra-payment",
     "caption": "The Pay extra on Visa window: the amount is filled with 300, what is left of the planned extra, and the box that counts it toward the planned extra is ticked.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -4289,7 +4289,7 @@
     "guide": "plan-an-extra-payment",
     "caption": "The top of the Visa page with two buttons, Log a payment and Pay extra.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -4298,7 +4298,7 @@
     "guide": "plan-an-extra-payment",
     "caption": "The Pay extra on Visa window with Everyday Checking chosen in Paid from, and the Take it out of Everyday Checking box under it, ticked.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -4307,7 +4307,7 @@
     "guide": "plan-an-extra-payment",
     "caption": "The Payments tab of the Visa: a Planned extra payments card lists August 2026, December 2026 and June 2026, each with its amount and how much is paid.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -4346,7 +4346,7 @@
     "guide": "plan-an-extra-payment",
     "caption": "The Change a planned extra payment window for August 2026: the month is fixed, a note says $200.00 is already paid, and a message says the amount can not be less than what is paid.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x960"
   },
   {
@@ -4355,7 +4355,7 @@
     "guide": "plan-an-extra-payment",
     "caption": "The Visa row of the Debt plan page with a Pay extra on Visa link.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -4364,7 +4364,7 @@
     "guide": "plan-an-extra-payment",
     "caption": "The Planned extras card on the Debt plan page: $500.00 to Visa for August 2026, $200.00 of $500.00 paid, with I've paid it; $300.00 to Visa for November 2026, Let the plan decide; $2,000.00 to Visa for December 2026.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -4373,7 +4373,7 @@
     "guide": "plan-an-extra-payment",
     "caption": "The Planned extras card on the Debt plan page. Each of August 2026, November 2026 (Let the plan decide) and December 2026 has a Change and a Delete button, with Change for November circled.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -4382,7 +4382,7 @@
     "guide": "plan-an-extra-payment",
     "caption": "The Planned extra payments card as a viewer sees it: the same rows, with no Add, Edit or Delete buttons.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -5170,7 +5170,7 @@
     "guide": "see-your-net-worth",
     "caption": "The line when net worth crossed zero: a dashed line labelled $0.00 separates the months below it from the months above it.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -5179,7 +5179,7 @@
     "guide": "see-your-net-worth",
     "caption": "The Accounts card on Home, its last line Net worth $8,585.12.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -5188,7 +5188,7 @@
     "guide": "see-your-net-worth",
     "caption": "The note saying Berlin Savings isn’t in this total, because it is in euros.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -5197,7 +5197,7 @@
     "guide": "see-your-net-worth",
     "caption": "The Net worth page: today’s figure with where the line started and the line, then In your accounts, Things you own and What you owe, and a note that Berlin Savings isn’t in the total.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -5226,7 +5226,7 @@
     "guide": "see-your-net-worth",
     "caption": "The hero with the 3 months, Year and All switch above it, the line, and its month-end figures shown as a table.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -5653,7 +5653,7 @@
     "guide": "sync-your-bank-and-check-balances",
     "caption": "The SimpleFIN Bridge card showing Working, when it was last checked, when it is checked next, how old the bank’s own data is, Check now, and the accounts from this bank.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -5662,7 +5662,7 @@
     "guide": "sync-your-bank-and-check-balances",
     "caption": "The Correct the balance window, filled in with the bank's balance and date.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -5671,7 +5671,7 @@
     "guide": "sync-your-bank-and-check-balances",
     "caption": "Accounts, with one line giving the bank's balance and how much more it is.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -5680,7 +5680,7 @@
     "guide": "sync-your-bank-and-check-balances",
     "caption": "The line opened: two entries not at the bank yet, the whole difference, and Use the bank's balance.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -5689,7 +5689,7 @@
     "guide": "sync-your-bank-and-check-balances",
     "caption": "The difference opened: entries not at the bank yet, and pending charges that explain the rest.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -5698,7 +5698,7 @@
     "guide": "sync-your-bank-and-check-balances",
     "caption": "Check now greyed out, with the limit and the time it can run next.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -5707,7 +5707,7 @@
     "guide": "sync-your-bank-and-check-balances",
     "caption": "A connection saying Last attempt failed: SimpleFIN says your subscription needs attention.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -5716,7 +5716,7 @@
     "guide": "sync-your-bank-and-check-balances",
     "caption": "Transactions, with a link badge on the picture of each row that came from the bank.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -5725,7 +5725,7 @@
     "guide": "sync-your-bank-and-check-balances",
     "caption": "Travel Card saying 4 bank rows were left out, with Change Sync from, and charges pending at the bank.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -5734,7 +5734,7 @@
     "guide": "sync-your-bank-and-check-balances",
     "caption": "Transactions filtered to New from your bank, with the two new rows marked New.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -5743,7 +5743,7 @@
     "guide": "sync-your-bank-and-check-balances",
     "caption": "Everyday Checking with 2 new transactions from your bank and its charges pending at the bank.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -5752,7 +5752,7 @@
     "guide": "sync-your-bank-and-check-balances",
     "caption": "The warning before Use the bank's balance: 3 charges are still pending, and Correct anyway.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -5801,7 +5801,7 @@
     "guide": "sync-your-bank-and-check-balances",
     "caption": "The SimpleFIN Bridge card showing Can't reach the bank, a message from SimpleFIN and a row that could not be read.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -5810,7 +5810,7 @@
     "guide": "sync-your-bank-and-check-balances",
     "caption": "Accounts, with one line from the bank under each linked account.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -5819,7 +5819,7 @@
     "guide": "sync-your-bank-and-check-balances",
     "caption": "Banks as a Viewer sees it, with no buttons.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -5900,7 +5900,7 @@
     "guide": "track-a-loan-from-your-bank",
     "caption": "Accounts from this bank lists Car loan, Linked · balance only.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -5909,7 +5909,7 @@
     "guide": "track-a-loan-from-your-bank",
     "caption": "Car loan saying Checked with your bank today at 9:15 AM.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -5918,7 +5918,7 @@
     "guide": "track-a-loan-from-your-bank",
     "caption": "Auto Loan (5512) with Use it as set to A loan, and Car loan chosen.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -5927,7 +5927,7 @@
     "guide": "track-a-loan-from-your-bank",
     "caption": "A loan with A new debt chosen: Debt name, Type set to Personal loan, Interest rate and Monthly payment.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -5936,7 +5936,7 @@
     "guide": "track-what-you-own",
     "caption": "The Add something button at the top of Things you own.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -5945,7 +5945,7 @@
     "guide": "track-what-you-own",
     "caption": "The Add an asset window filled in for a home: what it is, its name, a value of 410000 and the date that value is from, with a choice of the loan it secures.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -5954,7 +5954,7 @@
     "guide": "track-what-you-own",
     "caption": "The Add an asset window filled in for two troy ounces of 22 carat gold, valued at the live spot price, so it asks for no value of its own.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -5963,7 +5963,7 @@
     "guide": "track-what-you-own",
     "caption": "The Things you own tab of Accounts.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -5972,7 +5972,7 @@
     "guide": "track-what-you-own",
     "caption": "The car loan’s page, with the line under its balance saying the Subaru Outback’s equity, its value and what the loan owes.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -5981,7 +5981,7 @@
     "guide": "track-what-you-own",
     "caption": "Things you own: what it is all worth, then a card for each thing in its group: Home and vehicles, Precious metals, Everything else.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -6000,7 +6000,7 @@
     "guide": "track-what-you-own",
     "caption": "The Subaru Outback’s card: Your value · Aug 15, $16,500.00, what is still owed on the car loan and what is yours outright, then Update the value, Estimate the value, I sold it and Delete.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -6354,7 +6354,7 @@
     "guide": "turn-on-live-metal-prices",
     "caption": "The Live metal prices part of Admin, switched off, saying exactly what the server would send and to which address.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -6363,7 +6363,7 @@
     "guide": "turn-on-live-metal-prices",
     "caption": "Live metal prices switched on, with the confirmation and a button to turn them off again.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -6606,7 +6606,7 @@
     "guide": "use-the-banks-row",
     "caption": "Marking a bill paid, with the bank's row chosen.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -6615,7 +6615,7 @@
     "guide": "use-the-banks-row",
     "caption": "Paying a card, with the bank row for the account the money left.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -6624,7 +6624,7 @@
     "guide": "use-the-banks-row",
     "caption": "Logging a debt payment, with the bank row chosen.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -6633,7 +6633,7 @@
     "guide": "use-the-banks-row",
     "caption": "Setting money aside, with one bank row offered for each account.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -6642,7 +6642,7 @@
     "guide": "use-the-banks-row",
     "caption": "Marking a paycheck received, with the deposit from the bank chosen.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
@@ -6671,7 +6671,7 @@
     "guide": "use-the-banks-row",
     "caption": "Deleting a transfer: the window says rows from the bank stay.",
     "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "commit": "96bf6434",
     "viewport": "1280x720"
   },
   {
