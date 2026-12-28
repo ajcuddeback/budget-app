@@ -1901,5 +1901,16 @@ Where it reads the sections above differently, and why:
 - **On the phone, *See all* under Looks like a bill opens Needs you** (`/more/bank`), as the web's
   opens `/bank-connections/questions`. Offline with no cached income, the *Coming in* tile is left
   out and its section says why.
-- **Not yet:** the *Needs you* bill question under Still to pay, kind 6's *"Adding it plans …
-  No money moves."* line (new copy in every language), and the screenshot recapture.
+- ***Needs you*'s bill question under Still to pay** (kind 1): a question from `GET
+  /api/bill-matches` `asks` is shown under the Still to pay rows when any of its choices names one
+  of those occurrences (bill and due date; `asksAbout` in `data/bills-month.ts` and
+  `domain/bills_month.dart`, the same test cases). It is the same card, answers and Undo as Needs
+  you (`app-bill-question-list` / `BillQuestionsSection` with `about:`), and the same endpoints:
+  **Mark paid** marks the bill paid with the bank's charge, which is already recorded, so no money
+  is recorded twice. The month is read again after an answer. Questions about other bills, and the
+  card and debt questions, stay on Needs you alone. A failed read, or an older server, leaves only
+  this card out.
+- **Kind 6's note**: each *Looks like a bill* card says *"Adding it plans $15.49 monthly. No money
+  moves."* (`bills.suggest.note`, the suggestion's amount and cadence words) under its answers, tied
+  to **Add it**; a `VIEWER`, who has no answers, has no note (CLAUDE.md #13).
+- **Not yet:** the screenshot recapture (one pass at the end of 0.9.0).

@@ -31,6 +31,9 @@ You need to be an **owner** or a **member** to answer a suggestion. A **viewer**
 
 2. For each charge, choose one:
 
+   Under the buttons, each charge says what adding it does, like *"Adding it plans $15.49 monthly.
+   No money moves."* A bill is a plan. Nothing is taken from an account until you mark it paid.
+
    - **Add it** opens **Add a bill** with the name, amount and schedule filled in, and the account it's paid from. Change
      anything you need to, such as the name, and select **Save**. Later charges from that payee
      count toward the new bill.

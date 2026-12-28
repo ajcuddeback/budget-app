@@ -87,8 +87,13 @@ Your new account appears in the list with its balance beside it. A balance you o
 a minus in front of it, like **-$420.50**.
 
 **Where it appears.** An account you type in yourself is under **Kept by hand**, in name order,
-marked **By hand**. One that Budget Owl reads from your bank is under **Linked to your bank**. A card
-also says what you owe on it, like *"Credit card · you owe $420.50"*.
+marked **By hand**. Once it has a transaction, the mark also says the date of the newest one, like
+*"By hand · Aug 9"*. One that Budget Owl reads from your bank is under **Linked to your bank**. A
+card also says what you owe on it, like *"Credit card · you owe $420.50"*.
+
+**Keeping it up to date.** Every account kept by hand has **Add spending** on its row. It opens
+**Record a transaction** with that account already chosen. A card also has **Pay this card**.
+Checking and cards have **Import a statement**. Savings and cash have **Update the balance**.
 
 **The figure for your currency.** A card at the side (at the top on a phone) shows **Accounts in
 USD**: what your accounts in your household's currency come to, and how many there are.

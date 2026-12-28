@@ -79,6 +79,9 @@ time. A loan your bank can't sync works this way too: see
 If the name matches but something isn't certain, the payment waits under **Needs you** in your
 weekly check-in. Home counts it on the check-in card: *"1 waiting on you."*
 
+If the question is about a bill you still have to pay this month, it's also on **Bills & income**,
+just under **Still to pay**. The buttons are the same, and so is what they do.
+
 ![Under Needs you in the check-in: Phone, $184.60 on Aug 19, 2026. Usually $98.00 to $142.00. Is it this bill? With Mark paid and Not this bill.](../images/match-bills-to-your-bank-statement--needs-you.png)
 
 You'll be asked when:

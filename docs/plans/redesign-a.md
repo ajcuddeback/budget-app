@@ -279,7 +279,7 @@ ahead shows the same fallback against an older server.
 | --- | --- | --- | --- | --- | --- |
 | 1 | `GET /api/bank-connections` | **Already shipped as `nextCheckAt`** on each connection (0.8.1, #174); read that, no new field | Home's *Needs you* footer, *Needs you*, Accounts, Banks: *"Next check around 12:00 PM"* | None needed on a 0.8.1 server; on an older one the line is left out | 2 |
 | 2 | `GET /api/needs-you/summary` (new read) — **done** on `claude/redesign-a-api` | `{billAsks, sameOne, pairQuestions, paidFromOutside, billSuggestions, uncategorised, total}`, counts only. **`total` leaves out kind 5 (kept by hand)**: the client works those out from the device's date, so the badge adds them on the client | The sidebar, app bar and More badges | The client adds up the counts of the reads *Needs you* makes | 2 |
-| 3 | `GET /api/accounts` | `lastActivityOn` (date, nullable): the newest transaction or correction | *By hand · Aug 9* on Home, Accounts, Banks | *By hand* with no date | 5 |
+| 3 | `GET /api/accounts` | `lastActivityOn` (date, nullable): the newest transaction or correction — **done** on `claude/redesign-a-p5a` | *By hand · Aug 9* on Home, Accounts, Banks | *By hand* with no date | 5 |
 | 4 | `GET /api/transactions` | `source=BANK\|HAND` filter — **done** on `claude/redesign-a-api` | Transactions' *From your bank* and *Typed by hand* chips | The two chips are not drawn | 3 |
 | 5 | `GET /api/transactions` | `dayTotals: [{date, total, currency}]` in the page envelope, `total` null when the day mixes currencies (whole-day sums) — **done** on `claude/redesign-a-api` | Each day header in the timeline | No day total | 3 |
 | 6 | `GET /api/transactions` | `payeeId` filter — **done** on `claude/redesign-a-api` | The panel's *What was it?* chips: the payee's recent categories | Only **Other…** | 3 |
@@ -331,6 +331,15 @@ Every string the mockups used that a section changed, so nobody copies it back f
 7. **Category icons:** the English keyword table now; gap 12 (a per-category icon) later.
 8. **`flutter_svg`** on the phone for the shared icon and owl files.
 9. **The jump bar is web only.**
+10. **"Who owns it?"** (phase 5a's open question, about the *Needs you* bill question shown under
+    Bills & income's Still to pay, and kind 6's note on *Looks like a bill*): the phase that owns
+    the screen owns what is drawn on it, so phase 5a builds both on Bills & income, on both
+    clients, from the existing bill-question list and the shared `app-inbox-item` /
+    `InboxItem`; phase 2 owns the Needs you page itself and reuses the same cards and note copy.
+    Read as which member owns an account or bill, the answer is the household: no per-member
+    ownership is added. Decided by the lead on the owner's instruction, 2026-12-27, because the
+    plan's phase mapping already answers it and it keeps one card with one set of answers in
+    both places, clear by default, on web and phone alike.
 
 ## 0.8.2 additions the redesign must carry
 

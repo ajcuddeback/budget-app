@@ -15,6 +15,10 @@ mortgage works the same way.
   loan marks the bill paid too.
 - You are an **owner** or a **member**.
 
+On **Accounts**, the loan is under **What you owe**, marked **By hand** with the date of its
+balance. **Update the balance** on its row opens the loan's page, where you keep its balance up to
+date from your lender's statement.
+
 ## Which way you pay it
 
 Pick the one that matches your accounts. Do one of them for each payment, never both.

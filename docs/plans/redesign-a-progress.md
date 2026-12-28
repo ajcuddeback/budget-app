@@ -54,3 +54,58 @@ Transactions' own pages, and a new Admin page such as Logs (`/admin/logs`, `/mor
 already counts as Settings in both clients' place model, so it opens with Settings marked. The
 web's jump bar lists Settings pages by hand (`PAGES` in `jump-bar.component.ts`): add Logs there
 when it lands.
+
+## Phase 5a — Accounts and Bills & income
+
+**Done, both clients**, on `claude/redesign-a-p5a` (`claude/redesign-a` merged in, phase 1's shell
+kept). What each screen built, and where it reads its section differently, is under *What was
+built (phase 5a)* in `docs/features/accounts.md` and `docs/features/bills-and-income.md`.
+
+- **Accounts:** the three groups (*Linked to your bank*, *Kept by hand*, *What you owe*), the
+  currency card and the owl note, from one grouping rule on both clients. Kept by hand is fully
+  usable by hand: **Add spending** on every hand-kept row, the type's pill (*Pay this card*,
+  *Import a statement*, *Update the balance*), *By hand · Aug 9* from the new `lastActivityOn`, and
+  **Update the balance** on a debt no bank sends.
+- **Bills & income:** the tiles, *Still to pay*, *Paid* (three, then *Show all*), *Not due this
+  month* and *Coming in*; every correction in a row's *More*. *Needs you*'s bill question about a
+  bill still to pay sits under that list, and *Looks like a bill* says *"Adding it plans … No
+  money moves."*
+- **API gap 3** (`lastActivityOn` on `GET /api/accounts`) is built: additive, one grouped read,
+  `AccountLastActivityIT`. No other server change; every Mark paid, Received and Pay a card still
+  records its transaction as before (CLAUDE.md #13).
+- **Owner decision 10** (`redesign-a.md`): the "Who owns it?" question, settled by the lead.
+- Tests: the web specs (`accounts.page.spec.ts`, `bills.page.spec.ts`, `bills-month.spec.ts`,
+  `accounts-overview.spec.ts`), the ui specs (`accounts.spec.ts`, `bills.spec.ts`,
+  `bill-match.spec.ts`, `shell.spec.ts`), the phone tests (`accounts_screen_test.dart`,
+  `bills_screen_test.dart`, `bills_month_test.dart`, `bill_suggestions_test.dart`) and the
+  `accounts_`, `bills_` goldens rebaselined.
+- Guides: the Accounts and Bills guides were walked through the new pages earlier in the phase;
+  the last changes add *Add spending*, the dated *By hand* chip and *Update the balance*
+  (*add-an-account*, *keep-a-loan-your-bank-cant-sync*), the question under Still to pay
+  (*match-bills-to-your-bank-statement*) and the *No money moves* line
+  (*turn-regular-charges-into-bills*). Screenshots wait for the one recapture pass.
+
+**Room for 0.8.2** (`redesign-a.md`, *0.8.2 additions*; 0.8.2 is on `claude/release-0.8.2`, not
+merged here). Each linked Accounts row keeps its bank facts in one slot under the row (`.row-status`
+on the web, `_AccountRow`'s `below` on the phone), where the gap note and **Use the bank's balance**
+live today:
+
+| 0.8.2 addition | Where it goes |
+| --- | --- |
+| One calm bank status line per account | `app-bank-status` / `BankStatusLine` takes the row's status slot whole |
+| *Pending at the bank* | Muted rows opening under that line; *Why they differ* gains the group in the gap note |
+| *New* marker and *"N new"* | *"N new"* in the status line, linking to Transactions; the marker is on Transactions' rows (phase 3) |
+| *"Filed under {date}"* | Transactions and the card page, beside the row it describes; nothing on Accounts moves |
+| The stale-bank notice | In the status line, expanding, never a banner above the groups |
+| *Use the bank's balance* with its double-count warning | Inside the gap note, beside the button, with *Correct anyway* |
+
+A kept-by-hand row has no bank slot, so none of it can crowd out the hand-kept pills.
+
+**Deferred, and why:**
+
+| What | Why | When |
+| --- | --- | --- |
+| Sparklines (gap 7) | The plan draws them only "if the gap lands"; a new server read of daily balances | Its own change, with Net worth's history (phase 6) |
+| *"$220.00 received so far"*, *"$1,693.10 paid"* (gap 11) | The bills doc keeps them as gaps "if the owner wants them"; the counts stand in | If the owner asks |
+| Recapturing the guides' screenshots | The one recapture pass at the end of 0.9.0 | End of 0.9.0 |
+| Merging 0.8.2 | Not this branch's call; the integration step does it | Integration |

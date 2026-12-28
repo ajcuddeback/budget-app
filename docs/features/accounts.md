@@ -234,6 +234,12 @@ the request DTOs (see `../memory/gotchas.md`).
 is **not** the same field as `openingBalance`. They are equal only because there are no
 transactions yet.
 
+**`lastActivityOn`** (0.9.x, redesign API gap 3) is the date of the account's newest transaction, a
+balance correction included, or `null` while it has none. One grouped read for the whole list,
+filtered by household like the totals (`TransactionRepository.lastActivityByAccount`). Additive: a
+client a release behind ignores it. It is the date on the Accounts tab's *"By hand · Aug 9"*.
+Tested in `AccountLastActivityIT`.
+
 `POST` takes `name`, `lastFour` (optional), `type`, `currency`, `openingBalance`. No `householdId`
 and no user: both come from the authenticated caller's verified membership, and a field for either
 would be a field an attacker could set.
@@ -751,5 +757,27 @@ the sections above differently, and why:
   source chips are `app-chip` (`bank` for the time and **Bank**, `by-hand`, `warning` for
   **Estimate**), and *Matches your bank* is a `positive` chip. The owl note is `app-owl-note` in the
   `brand` tone (a pointer, nothing to act on), its second line projected so each fact keeps its line.
-- **Not yet:** sparklines (gap 7) and the *By hand* date (gap 3).
+- **Kept by hand stays fully usable by hand** (the owner's emphasis, 2026-12-27). Every
+  kept-by-hand row has **Add spending** first among its pills: the web opens
+  `/transactions?accountId={id}&do=add`, the phone `/transactions?do=add&accountId={id}`, and Record a
+  transaction opens on that account (the phone honours the id only when it names one of the
+  household's open accounts). A debt in *What you owe* that no bank sends has **Update the balance**,
+  opening the debt's page, where its balance is kept from the lender's statement. Neither is offered
+  to a `VIEWER`, and a bank-fed loan has no Update.
+- ***By hand · Aug 9*** reads `lastActivityOn` (gap 3, built in this phase); with none, or from an
+  older server, the chip says *By hand* alone. The date drops the year within this year, as a debt's
+  does (`shortDay` / `_chipDay`).
+- **Room for 0.8.2** (`../plans/redesign-a.md`, *0.8.2 additions*). A linked row's bank facts sit in
+  one slot under the row (`.row-status` on the web, the `below` slot of `_AccountRow` on the phone):
+  the *Matches your bank* chip or the gap note, with **Use the bank's balance** inside the note.
+  0.8.2's `app-bank-status` / `BankStatusLine` takes that slot whole (the last sync, *"N new"*
+  linking to Transactions, *"N charges pending at the bank"*, *"N rows before {date} left out by Sync
+  from"*, the stale-bank notice), the muted *Pending at the bank* rows open under it, the
+  double-count warning with *Correct anyway* goes beside **Use the bank's balance** in the note, and
+  *Why they differ* gains its *Pending at the bank* group in the note's list. The *New* marker and
+  *"Filed under {date}"* are Transactions' (phase 3) and the card page's; nothing on the Accounts
+  row needs to move for them. A kept-by-hand row has no bank slot at all, so none of it can crowd
+  out its pills.
+- **Not yet:** sparklines (gap 7). The plan draws them only *"if the gap lands"*; it is a new
+  server read of daily balances per account, left for its own change.
 
