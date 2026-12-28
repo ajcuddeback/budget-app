@@ -28,11 +28,6 @@ import { localToday } from '../../accounts/data/card.models';
 const PREVIEW_DEBOUNCE_MS = 350;
 
 /** An account as `GET /api/accounts` sends it, with the newest-activity day once it is sent. */
-export type HandAccount = Account & {
-  /** The newest transaction or correction (API gap 3); absent from a server that does not send it. */
-  readonly lastActivityOn?: string | null;
-};
-
 const TYPE_ICON: Readonly<Partial<Record<string, IconName>>> = {
   CHECKING: 'bank',
   SAVINGS: 'piggy',
@@ -140,12 +135,12 @@ export class KeptByHandComponent {
   readonly canWrite = input(false);
 
   protected readonly today = localToday();
-  private readonly all = signal<readonly HandAccount[]>([]);
+  private readonly all = signal<readonly Account[]>([]);
   protected readonly accounts = computed(() =>
     this.all().filter((account) => !account.archived && !account.bank),
   );
 
-  protected readonly correcting = signal<HandAccount | null>(null);
+  protected readonly correcting = signal<Account | null>(null);
   protected readonly preview = signal<BalanceCorrectionPreview | null>(null);
   protected readonly previewing = signal(false);
   protected readonly previewError = signal<ApiError | null>(null);
@@ -161,11 +156,11 @@ export class KeptByHandComponent {
     void this.read();
   }
 
-  protected action(account: HandAccount): 'import' | 'update' {
+  protected action(account: Account): 'import' | 'update' {
     return handAction(account);
   }
 
-  protected icon(account: HandAccount): IconName {
+  protected icon(account: Account): IconName {
     return TYPE_ICON[account.type] ?? 'wallet';
   }
 
@@ -178,7 +173,7 @@ export class KeptByHandComponent {
     }
   }
 
-  protected open(account: HandAccount): void {
+  protected open(account: Account): void {
     this.notice.set(false);
     this.error.set(null);
     this.reset();

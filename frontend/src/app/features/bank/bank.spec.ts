@@ -17,8 +17,8 @@ import { BankBalanceNoteComponent } from './components/balance-note.component';
 import { BankConnection, BankGap, BankStatus, ProviderList } from './data/bank.models';
 import { choiceFor, enableFor, linkForm, plainAmount } from './data/link-form';
 import { syncBlockedBy } from './data/bank-text';
+import { Account } from '../accounts/data/account.models';
 import { CONNECTION, LINK, PROVIDER_LIST, page, pendingRows } from './bank-testing';
-import { HandAccount } from './components/kept-by-hand.component';
 import { BankConnectionsPage } from './pages/connections.page';
 import { LinkAccountsPage } from './pages/link-accounts.page';
 
@@ -68,7 +68,7 @@ async function connections(
   status: Partial<BankStatus> = {},
   list: BankConnection[] = [CONNECTION],
   user = as(role),
-  accounts: readonly HandAccount[] = [],
+  accounts: readonly Account[] = [],
 ) {
   const made = setup(BankConnectionsPage, role, {}, user);
   await settle(made.fixture);
@@ -80,7 +80,7 @@ async function connections(
   return made;
 }
 
-function account(overrides: Partial<HandAccount>): HandAccount {
+function account(overrides: Partial<Account>): Account {
   return {
     id: 'h1',
     name: 'Travel Card',
