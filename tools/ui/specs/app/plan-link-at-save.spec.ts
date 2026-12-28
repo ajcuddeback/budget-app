@@ -631,7 +631,7 @@ test.describe('the weekly check-in, an overdue bill', () => {
         return route.fallback();
       });
       await page.goto('/check-in');
-      await expect(page.getByText('In progress')).toBeVisible();
+      await expect(page.locator('.stepper-line')).toBeVisible();
 
       await page.getByRole('button', { name: 'Mark paid' }).click();
       const panel = page.locator('.mark-paid-panel');

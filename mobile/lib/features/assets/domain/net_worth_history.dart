@@ -85,6 +85,7 @@ final class NetWorthHistory {
     required this.startsWith,
     required this.points,
     required this.parts,
+    this.change,
   });
 
   factory NetWorthHistory.fromJson(JsonMap json) => NetWorthHistory(
@@ -97,6 +98,7 @@ final class NetWorthHistory {
     parts: json['parts'] == null
         ? const []
         : [for (final p in json.objects('parts')) HistoryPart.fromJson(p)],
+    change: json.amountOrNull('change'),
   );
 
   final String currency;
@@ -110,6 +112,10 @@ final class NetWorthHistory {
 
   /// The breakdown of the last point only.
   final List<HistoryPart> parts;
+
+  /// The last point less the first, worked out by the server (API gap 8). Absent from every server
+  /// so far; the screen then says what the first point was instead.
+  final String? change;
 
   /// Fewer than two points: there is no line yet.
   bool get isEmpty => points.length < 2;
@@ -128,23 +134,25 @@ final class NetWorthHistory {
   }
 }
 
-/// Whether the history starts later than [range] reaches back from [today], so the page says where
-/// it starts: never for `all`, and only when the server named what sets the start.
-///
-/// A calendar comparison of two ISO days, not arithmetic on money.
-bool startsAfterRange(NetWorthHistory history, HistoryRange range, CalendarDate today) {
-  final startsOn = history.startsOn;
-  if (range == HistoryRange.all || startsOn == null || history.startsWith == null) return false;
-  return startsOn.compareTo(rangeStart(range, today).iso) > 0;
-}
+/// The line under the hero's figure (#180): [HeroLineKind.up] or [HeroLineKind.down] by the size
+/// of the server's `change` since the first point's day, or, without it, [HeroLineKind.was] with
+/// the first point's own figure. The first point's day is where the line starts.
+enum HeroLineKind { up, down, was }
 
-/// The first day [range] covers: [today] less its months, the day clamped to the shorter month.
-CalendarDate rangeStart(HistoryRange range, CalendarDate today) {
-  final total = today.year * 12 + today.month - 1 - range.months;
-  final year = total ~/ 12;
-  final month = total % 12 + 1;
-  final last = DateTime.utc(year, month + 1, 0).day;
-  return CalendarDate(year, month, today.day > last ? last : today.day);
+typedef HeroLine = ({HeroLineKind kind, String amount, String day});
+
+/// Null with no point. A sign read off the string, never arithmetic.
+HeroLine? heroLine(NetWorthHistory history) {
+  if (history.points.isEmpty) return null;
+  final first = history.points.first;
+  final change = history.change;
+  if (change == null) return (kind: HeroLineKind.was, amount: first.netWorth, day: first.day);
+  final down = change.startsWith('-');
+  return (
+    kind: down ? HeroLineKind.down : HeroLineKind.up,
+    amount: down ? change.substring(1) : change,
+    day: first.day,
+  );
 }
 
 extension HistoryFigures on JsonMap {

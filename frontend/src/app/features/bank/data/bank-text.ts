@@ -1,21 +1,31 @@
 import { MessageKey } from '../../../core/i18n/messages';
-import { BankConnection, ConnectionStatus, LinkFlag } from './bank.models';
-
-export const STATUS_KEY: Readonly<Record<ConnectionStatus, MessageKey>> = {
-  OK: 'bank.state.OK',
-  PARTIAL: 'bank.state.PARTIAL',
-  SUSPENDED: 'bank.state.SUSPENDED',
-  KEY_UNAVAILABLE: 'bank.state.KEY_UNAVAILABLE',
-  NEEDS_RECONNECT: 'bank.state.NEEDS_RECONNECT',
-  PROVIDER_DOWN: 'bank.state.PROVIDER_DOWN',
-  RATE_LIMITED: 'bank.state.RATE_LIMITED',
-};
+import { BankConnection, LinkFlag } from './bank.models';
 
 export const FLAG_KEY: Readonly<Record<LinkFlag, MessageKey>> = {
   MISSING: 'bank.flag.MISSING',
   CURRENCY_MISMATCH: 'bank.flag.CURRENCY_MISMATCH',
   TOO_MANY_ROWS: 'bank.flag.TOO_MANY_ROWS',
 };
+
+/** The status chip: working, paused, or not reaching the bank. */
+export type StatusChip = 'working' | 'paused' | 'failing';
+
+export const CHIP_KEY: Readonly<Record<StatusChip, MessageKey>> = {
+  working: 'bank.chip.working',
+  paused: 'bank.chip.paused',
+  failing: 'bank.chip.failing',
+};
+
+export function statusChip(connection: Pick<BankConnection, 'status'>): StatusChip {
+  switch (connection.status) {
+    case 'OK':
+      return 'working';
+    case 'SUSPENDED':
+      return 'paused';
+    default:
+      return 'failing';
+  }
+}
 
 /** The sentence under the status tag, or `null` when there is nothing to explain. */
 export function statusDetail(connection: BankConnection): MessageKey | null {

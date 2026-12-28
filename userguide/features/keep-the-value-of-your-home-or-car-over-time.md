@@ -17,17 +17,18 @@ An asset can have as many values as you like. The newest one is its value today.
 
 1. Select **Accounts** in the menu on the left, then **Things you own**.
 
-   The page has a tab for each kind of asset you hold: **Metals**, **Property**, **Vehicles** and
-   **Other**. A kind you hold nothing of has no tab.
+   **Things you own** opens. Each thing has its own card, in groups: **Home and vehicles**,
+   **Precious metals**, **Investments** and **Everything else**. A group you hold nothing in isn't
+   shown.
 
-   ![The Assets page with a tab for each kind you hold: Metals, Property, Vehicles and Other.](../images/keep-the-value-of-your-home-or-car-over-time--tabs.png)
+   ![Things you own: a card for each thing in its group, Home and vehicles, Precious metals and Everything else.](../images/keep-the-value-of-your-home-or-car-over-time--tabs.png)
 
-2. Select the tab you want, like **Vehicles**.
+2. Select the name on a card, like the car's.
 
-   The tab shows three things, in this order: the **Total** for that kind, a **Value over time**
-   chart, and the assets themselves.
+   ![The Subaru Outback's card under Home and vehicles: its name, value and where the value came from, then Update the value, Estimate the value, I sold it and Delete.](../images/keep-the-value-of-your-home-or-car-over-time--vehicles.png)
 
-   ![The Vehicles tab: the total, Value over time with a stepped line for the Subaru Outback, and the Subaru below with Value history, Sell, Edit and Delete.](../images/keep-the-value-of-your-home-or-car-over-time--vehicles.png)
+   The **Value history** page opens, headed with the asset's name. It has a **Value over time**
+   chart.
 
 3. Choose how far back to look: **1 week**, **1 month**, **3 months**, **1 year** or **All**.
 
@@ -44,11 +45,11 @@ dates and jumps on the day of a new value. The note under the chart says so.
 Use this when you learn what something is worth: a new valuation, a quote for the car, or an
 older figure you want in the history.
 
-1. Select **Accounts** in the menu on the left, then **Things you own**, then the asset's tab.
+1. Select **Accounts** in the menu on the left, then **Things you own**.
 
-2. Select **Value history** on the asset's row.
+2. Select the asset's name on its card.
 
-   ![The Other tab: the 1968 Gibson guitar with its Value history button.](../images/keep-the-value-of-your-home-or-car-over-time--link.png)
+   ![The 1968 Gibson guitar's card under Everything else, with its name to select.](../images/keep-the-value-of-your-home-or-car-over-time--link.png)
 
    The **Value history** page opens, headed with the asset's name. It shows **Value now**, a
    **Value over time** chart, an **Add a value** form and a list of **Values**, newest first.
@@ -73,8 +74,8 @@ older figure you want in the history.
    ![The message Value added, and the new value of $3,300.00 at the foot of the list. Value now is still $4,200.00.](../images/keep-the-value-of-your-home-or-car-over-time--added.png)
 
 **Value now** doesn't change when you add an older value. It always shows the value with the
-latest date. To change what the asset is worth today, add a value dated today, or select **Edit**
-on the asset's row and enter the new value there. Either way, the earlier values are kept.
+latest date. To change what the asset is worth today, add a value dated today, or select
+**Update the value** under the asset's card on **Things you own** and enter the new value there. Either way, the earlier values are kept.
 
 Each value says **Entered by you** under its date.
 
@@ -101,12 +102,12 @@ out, and the page says _"An asset keeps at least one value. Delete the asset to 
 
 ## On your phone
 
-In **More**, open **Things you own** and choose the tab. Each tab has **Value over time** under its total,
-and each home, car or other asset has **Value history** under its name.
+In **More**, open **Things you own**. It has the same groups and cards, one under another.
+Tap a home, car or other thing's name to open its **Value history**.
 
-![The Property tab in the app: the total, then Value over time with a stepped line.](../images/keep-the-value-of-your-home-or-car-over-time--phone-tab.png)
+![Things you own in the app: the cards under Home and vehicles, each with its value.](../images/keep-the-value-of-your-home-or-car-over-time--phone-tab.png)
 
-![The Homes and property list in the app, with Value history, Edit and Delete under each home.](../images/keep-the-value-of-your-home-or-car-over-time--phone-link.png)
+![A card in the app, with its name to tap and Update the value, I sold it and Delete under it.](../images/keep-the-value-of-your-home-or-car-over-time--phone-link.png)
 
 The **Value history** screen has the same parts, one under another: **Value now**, **Value over
 time**, **Add a value** and the list of values.
@@ -126,12 +127,12 @@ choose **1 year** or **All**.
 **I can't delete the value.**
 It's the only one the asset has. Add the value you want to keep first, then delete the old one.
 
-**There's no Value history button on my phone.**
+**My phone says "That asset isn't here, or it has no value history."**
 Your server hasn't been updated yet. Ask whoever runs it.
 
 **There's no Value history on my gold or silver.**
-Metals have a **Buy and sell** page and a [chart that follows the price](see-your-metals-over-time.md)
-instead.
+A metal's name opens its **Buy and sell** page instead, and metals have a
+[chart that follows the price](see-your-metals-over-time.md).
 
 ## Related
 

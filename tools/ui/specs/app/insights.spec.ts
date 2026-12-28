@@ -8,11 +8,11 @@ import { expect, test } from '../../helpers/ui-test.js';
  * Every figure on this page is a GENERATED report, summed by the real application from the demo
  * ledger (`DemoFixtureIT`). So this spec asserts **structure and rules**, not particular figures:
  *
- * - both cards, both viewports, light and dark, with axe clean and no overflow;
- * - **a real table behind the chart**, one row per month;
- * - **the two lines differ by dash and weight**, not colour alone — and a greyscale capture is taken
- *   so somebody reading the screenshots can check it with their own eyes;
- * - the change of each category **in words**;
+ * - the tiles, the bars and both category cards, both viewports, light and dark, with axe clean
+ *   and no overflow;
+ * - **a real table behind the bars**, one row per month; the bars themselves are hidden from
+ *   assistive technology, and the unfinished month is said in words as well as hatched;
+ * - "Compared with the month before" is about the **last complete** month, in amounts;
  * - the empty state and the currency switcher, from households of their own;
  * - a `VIEWER` sees exactly what an owner sees.
  *
@@ -28,33 +28,35 @@ async function open(page: Page): Promise<void> {
   await expect(page.getByRole('heading', { level: 1, name: 'Insights' })).toBeVisible();
 }
 
-const incomeCard = (page: Page) =>
-  page.locator('section[aria-labelledby="insights-income-heading"]');
+const chartCard = (page: Page) => page.locator('section[aria-labelledby="insights-chart-heading"]');
 const whereCard = (page: Page) => page.locator('section[aria-labelledby="insights-where-heading"]');
+const comparedCard = (page: Page) =>
+  page.locator('section[aria-labelledby="insights-compared-heading"]');
 
 test.describe('insights, as an owner', () => {
   test.beforeEach(async ({ page }) => {
     await mockApi(page, { session: 'owner' });
   });
 
-  test('shows income against spending and where last month went', async ({ page, ui }) => {
+  test('shows the tiles, the bars, where August went and July against June', async ({
+    page,
+    ui,
+  }) => {
     await open(page);
 
-    await expect(page.getByRole('heading', { name: 'Income vs spending' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Where July 2026 went' })).toBeVisible();
-    // The chart is readable without being seen.
-    const chart = page.getByRole('img', { name: 'Income and spending by month' });
-    await expect(chart).toBeVisible();
-    await expect(page.locator('#insights-income-chart-description')).toContainText('Income:');
-    await expect(page.locator('#insights-income-chart-description')).toContainText('Spending:');
-    // Last month's rows, each with its change in words.
+    await expect(page.getByText('How your money moved over time.')).toBeVisible();
+    await expect(page.getByTestId('insights-tile-kept')).toContainText('Kept a month, on average');
+    await expect(page.getByTestId('insights-tile-so-far')).toContainText('August so far');
+    await expect(page.getByRole('heading', { name: 'Coming in and going out' })).toBeVisible();
+    await expect(chartCard(page).getByText("August isn't finished yet.")).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Where August went' })).toBeVisible();
     await expect(whereCard(page).getByText('Groceries')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Compared with June' })).toBeVisible();
     await expect(
-      whereCard(page)
-        .getByText(/down \d+%|up \d+%|flat/)
+      comparedCard(page)
+        .getByText(/(less|more) than June|Same as June/)
         .first(),
     ).toBeVisible();
-    await expect(whereCard(page).getByText('Archived')).toBeVisible();
 
     await ui.shot('insights');
     expect(await ui.a11y()).toBe(0);
@@ -62,36 +64,44 @@ test.describe('insights, as an owner', () => {
     ui.noErrors();
   });
 
-  test('draws the two lines differently in dash and weight, not colour alone', async ({
+  // redesign-a.md, decision 10: side by side when two fit (10 rem each), stacked when not, as the
+  // phone app does. Both projects (1440 and Pixel 7's 412) fit two; a 320-wide window does not.
+  test('puts the tiles side by side when two fit, and one under another when not', async ({
+    page,
+  }) => {
+    await open(page);
+    const kept = page.getByTestId('insights-tile-kept');
+    const soFar = page.getByTestId('insights-tile-so-far');
+    const top = async (tile: typeof kept) => (await tile.boundingBox())?.y ?? Number.NaN;
+
+    expect(await top(soFar)).toBe(await top(kept));
+
+    await page.setViewportSize({ width: 320, height: 800 });
+    await expect.poll(async () => (await top(soFar)) > (await top(kept))).toBe(true);
+  });
+
+  test('keeps the bars out of the accessibility tree, and says the colours in words', async ({
     page,
     ui,
   }) => {
     await open(page);
 
-    const lines = incomeCard(page).locator('polyline');
-    await expect(lines).toHaveCount(2);
-    const styles = await lines.evaluateAll((els) =>
-      els.map((el) => {
-        const style = getComputedStyle(el);
-        return { dash: style.strokeDasharray, width: style.strokeWidth };
-      }),
-    );
-    expect(styles[0].dash).toBe('none');
-    expect(styles[1].dash).not.toBe('none');
-    expect(styles[0].width).not.toBe(styles[1].width);
+    await expect(chartCard(page).locator('.bars')).toHaveAttribute('aria-hidden', 'true');
+    await expect(chartCard(page).getByText('Coming in', { exact: true })).toBeVisible();
+    await expect(chartCard(page).getByText('Going out', { exact: true })).toBeVisible();
 
-    // For the person reading the screenshots: the chart with colour removed. If the two lines
-    // cannot be told apart in this image, WCAG 1.4.1 fails whatever the stylesheet says.
+    // For the person reading the screenshots: the chart with colour removed. The unfinished month
+    // must still read as different (hatched), whatever the stylesheet says.
     await page.addStyleTag({ content: 'html { filter: grayscale(1); }' });
     await ui.shot('insights-greyscale');
     ui.noErrors();
   });
 
-  test('has a real table behind the chart, one row per month', async ({ page, ui }) => {
+  test('has a real table behind the bars, one row per month', async ({ page, ui }) => {
     await open(page);
 
-    await page.getByText('Show the figures').click();
-    const table = incomeCard(page).getByRole('table');
+    await page.getByText('Show as a table').click();
+    const table = chartCard(page).getByRole('table');
     await expect(table).toBeVisible();
     await expect(table.locator('caption')).toContainText('in USD');
     await expect(table.locator('tbody tr')).toHaveCount(12);
@@ -103,38 +113,28 @@ test.describe('insights, as an owner', () => {
     ui.noErrors();
   });
 
-  test('re-asks for a shorter range when a chip is pressed', async ({ page, ui }) => {
+  test('re-asks for six months when that range is pressed', async ({ page, ui }) => {
     await open(page);
 
-    await page.getByRole('button', { name: 'Last 3 months' }).click();
-    await expect(page.getByRole('button', { name: 'Last 3 months' })).toHaveAttribute(
+    await page.getByRole('button', { name: '6 months' }).click();
+    await expect(page.getByRole('button', { name: '6 months' })).toHaveAttribute(
       'aria-pressed',
       'true',
     );
-    await page.getByText('Show the figures').click();
-    await expect(incomeCard(page).locator('tbody tr')).toHaveCount(3);
+    await page.getByText('Show as a table').click();
+    await expect(chartCard(page).locator('tbody tr')).toHaveCount(6);
 
-    await ui.shot('insights-three-months');
+    await ui.shot('insights-six-months');
     ui.noErrors();
   });
 
-  test('steps between months, and opens a category to what is inside it', async ({ page, ui }) => {
+  test('opens a category to what is inside it', async ({ page, ui }) => {
     await open(page);
-
-    await page.getByRole('button', { name: 'Previous month' }).click();
-    await expect(page.getByRole('heading', { name: 'Where June 2026 went' })).toBeVisible();
-    await page.getByRole('button', { name: 'Next month' }).click();
-    await page.getByRole('button', { name: 'Next month' }).click();
-    await expect(
-      page.getByRole('heading', { name: 'Where August 2026 has gone so far' }),
-    ).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Next month' })).toBeDisabled();
-    await expect(whereCard(page).getByText(/Needs a category/)).toBeVisible();
 
     await page.getByRole('button', { name: "Show what's in Bills" }).click();
     await expect(whereCard(page).getByText('Rent')).toBeVisible();
 
-    await ui.shot('insights-august-so-far');
+    await ui.shot('insights-children');
     expect(await ui.a11y()).toBe(0);
     await ui.noOverflow();
     ui.noErrors();
@@ -143,6 +143,7 @@ test.describe('insights, as an owner', () => {
   test('downloads the figures as a CSV file named from the periods only', async ({ page, ui }) => {
     await open(page);
 
+    await page.getByText('Show as a table').click();
     const download = page.waitForEvent('download');
     await page.getByRole('button', { name: /Download CSV of income and spending/ }).click();
     expect((await download).suggestedFilename()).toBe(
@@ -154,7 +155,9 @@ test.describe('insights, as an owner', () => {
   test('points the "needs a category" link at the ledger’s queue', async ({ page, ui }) => {
     await open(page);
 
-    await incomeCard(page).getByRole('link', { name: 'Give them a category' }).click();
+    await whereCard(page)
+      .getByRole('link', { name: /needs a category/ })
+      .click();
     await expect(page).toHaveURL(/\/transactions\?filter=uncategorised$/);
     // The chip, not a row: a row's name also says "Needs a category".
     await expect(page.getByRole('button', { name: /^Needs a category( · \d+)?$/ })).toHaveAttribute(
@@ -166,7 +169,7 @@ test.describe('insights, as an owner', () => {
 });
 
 test.describe('insights, in the dark theme', () => {
-  test('keeps both cards legible and the lines apart', async ({ page, ui }) => {
+  test('keeps the tiles, the bars and both cards legible', async ({ page, ui }) => {
     await page.addInitScript(() => localStorage.setItem('budget-owl.theme', 'dark'));
     await mockApi(page, { session: 'owner' });
     await open(page);
@@ -184,8 +187,7 @@ test.describe('insights, as a viewer', () => {
     await mockApi(page, { session: 'viewer' });
     await open(page);
 
-    await expect(page.getByRole('heading', { name: 'Income vs spending' })).toBeVisible();
-    await expect(page.getByRole('img', { name: 'Income and spending by month' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Coming in and going out' })).toBeVisible();
     await expect(page.getByRole('button', { name: /Download CSV/ }).first()).toBeVisible();
 
     await ui.shot('insights-viewer');
@@ -194,16 +196,15 @@ test.describe('insights, as a viewer', () => {
 });
 
 test.describe('insights, with nothing recorded', () => {
-  test('says so, rather than drawing a flat line and a zero average', async ({ page, ui }) => {
+  test('says so, rather than drawing empty bars and a zero average', async ({ page, ui }) => {
     await mockApi(page, { session: 'owner', reports: 'empty' });
     await open(page);
 
-    await expect(
-      page.getByText('Nothing recorded between September 2025 and August 2026 yet.'),
-    ).toBeVisible();
-    await expect(page.getByText(/logged straight into an envelope/)).toBeVisible();
-    await expect(page.getByRole('img', { name: 'Income and spending by month' })).toHaveCount(0);
-    await expect(page.getByText('Avg kept')).toHaveCount(0);
+    await expect(page.getByTestId('insights-empty')).toHaveText(
+      'Nothing to show yet. Insights fill in after a month.',
+    );
+    await expect(page.getByRole('heading', { name: 'Coming in and going out' })).toHaveCount(0);
+    await expect(page.getByTestId('insights-tile-kept')).toHaveCount(0);
 
     await ui.shot('insights-empty');
     expect(await ui.a11y()).toBe(0);
@@ -224,7 +225,7 @@ test.describe('insights, with two currencies', () => {
       'aria-pressed',
       'true',
     );
-    await expect(page.locator('#insights-income-chart-description')).toContainText('€');
+    await expect(page.getByText(/€/).first()).toBeVisible();
 
     await ui.shot('insights-two-currencies');
     expect(await ui.a11y()).toBe(0);

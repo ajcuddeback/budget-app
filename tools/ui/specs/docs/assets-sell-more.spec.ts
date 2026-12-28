@@ -30,16 +30,16 @@ test('@doc sell everything, and the Sold list', async ({ page, doc }) => {
   );
 });
 
-test('@doc the Sold list on the Metals tab', async ({ page, doc }) => {
+test('@doc the Sold list on Things you own', async ({ page, doc }) => {
   doc.guide('sell-an-asset-or-part-of-a-holding');
   await mockApi(page, { session: 'owner', withHome: true, withSold: true });
   await page.goto('/assets');
-  const sold = page.locator('section[aria-labelledby="assets-sold-PRECIOUS_METAL"]');
+  const sold = page.locator('section[aria-labelledby="assets-sold"]');
   await expect(sold).toContainText('Platinum coins');
   await sold.scrollIntoViewIfNeeded();
   await doc.capture(
     'sold-list',
-    'The Sold list at the foot of the Metals tab: the platinum coins, whose name opens their Buy and sell page.',
+    'The Sold list at the foot of Things you own: the platinum coins, whose name opens their Buy and sell page.',
     { focus: sold },
   );
 });

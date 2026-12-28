@@ -2,16 +2,17 @@
   <div class="cluster section-head">
     <div>
       <h1 class="page-title">{{ 'assets.title' | t }}</h1>
-      <p class="page-lede">{{ 'assets.lede' | t }}</p>
-    </div>
-    <div class="cluster">
-      <a class="btn btn-secondary" routerLink="/net-worth">{{ 'assets.seeNetWorth' | t }}</a>
-      @if (canWrite() && !loading() && !empty()) {
-        <button type="button" class="btn btn-primary" (click)="openAdd()">
-          {{ 'assets.add' | t }}
-        </button>
+      @if (worth(); as w) {
+        <p class="page-lede" data-testid="assets-worth">
+          {{ 'assets.worth' | t: { amount: (w.assets | money: w.currency) } }}
+        </p>
       }
     </div>
+    @if (canWrite() && !loading() && !empty()) {
+      <button type="button" class="btn btn-primary" (click)="openAdd()">
+        {{ 'assets.addSomething' | t }}
+      </button>
+    }
   </div>
 
   @if (loading()) {
@@ -41,276 +42,197 @@
     <app-error-alert [error]="deleteError()" />
 
     @if (empty()) {
-      <section class="card" aria-labelledby="assets-empty-heading">
-        <h2 class="card-title" id="assets-empty-heading">{{ 'assets.empty.heading' | t }}</h2>
-        <p class="card-note">{{ 'assets.empty.body' | t }}</p>
+      <app-owl-note
+        data-testid="assets-empty"
+        tone="brand"
+        [title]="'assets.empty.heading' | t"
+        [text]="'assets.empty.body' | t"
+      >
         @if (canWrite()) {
-          <div>
-            <button type="button" class="btn btn-primary" (click)="openAdd()">
-              {{ 'assets.add' | t }}
-            </button>
-          </div>
+          <button type="button" class="btn btn-primary" (click)="openAdd()">
+            {{ 'assets.addSomething' | t }}
+          </button>
         }
-      </section>
-    } @else {
-      @if (showTabs()) {
-        <div class="tablist" role="tablist" [attr.aria-label]="'assets.tabs.label' | t">
-          @for (item of tabs(); track item.id) {
-            <button
-              type="button"
-              role="tab"
-              class="tab"
-              [id]="'assets-tab-' + item.id"
-              [attr.aria-selected]="tab() === item.id"
-              aria-controls="assets-panel"
-              [attr.tabindex]="tab() === item.id ? 0 : -1"
-              (click)="selectTab(item.id)"
-              (keydown)="onTabKey($event)"
-            >
-              {{ item.label | t }}
-            </button>
-          }
-        </div>
-      }
+      </app-owl-note>
+    }
 
-      @if (shown(); as group) {
-        <div
-          class="stack tabpanel"
-          id="assets-panel"
-          [attr.role]="showTabs() ? 'tabpanel' : null"
-          [attr.tabindex]="showTabs() ? 0 : null"
-          [attr.aria-labelledby]="showTabs() ? 'assets-tab-' + tab() : null"
-        >
-          @if (group.total; as kindTotal) {
-            <p class="tab-total" data-testid="tab-total">
-              <span class="tab-total-label">{{ 'assets.tabs.total' | t }}</span>
-              <span class="tab-total-amount">{{ kindTotal | money: baseCurrency() }}</span>
-            </p>
-          }
-          @if (group.kind === 'PRECIOUS_METAL') {
-            @if (historyShown()) {
-              <app-metal-history
-                [history]="history.hasValue() ? history.value() : null"
-                [range]="historyRange()"
-                [failure]="historyFailure()"
-                (rangeChange)="historyRange.set($event)"
-                (retry)="history.reload()"
-              />
-            }
-          } @else if (valueHistoryShown()) {
-            <app-value-history
-              [series]="valueHistory.hasValue() ? valueHistory.value().series : null"
-              [total]="valueHistory.hasValue() ? valueHistory.value().total : null"
-              [totalCurrency]="valueHistory.hasValue() ? valueHistory.value().currency : ''"
-              [range]="valueRange()"
-              [failure]="valueFailure()"
-              [idPrefix]="'value-history-' + tab()"
-              (rangeChange)="valueRange.set($event)"
-              (retry)="valueHistory.reload()"
-            />
-          }
-          @if (group.active > 0) {
-            <section class="card" [attr.aria-labelledby]="'assets-' + group.kind">
-              <h2 class="card-title" [id]="'assets-' + group.kind">{{ group.heading | t }}</h2>
-              @for (section of group.sections; track section.metal) {
-                @if (section.metal; as sectionMetal) {
-                  <h3 class="metal-heading">
-                    <button
-                      type="button"
-                      class="metal-toggle"
-                      [attr.aria-expanded]="isOpen(section.metalId)"
-                      (click)="toggleMetal(section.metalId!)"
-                    >
-                      <span class="metal-chevron" aria-hidden="true"></span>
-                      <span
-                        class="metal-swatch"
-                        [style.background-color]="section.color"
-                        aria-hidden="true"
-                      ></span>
-                      <span class="metal-name">{{ sectionMetal | t }}</span>
-                      <span class="metal-count">
-                        {{ holdingsKey(section.count) | t: { count: section.count } }}
-                      </span>
-                      @if (section.total; as total) {
-                        <span class="amount">{{ total | money: baseCurrency() }}</span>
-                      }
-                    </button>
+    @for (group of groups(); track group.heading) {
+      <section class="group" [attr.aria-labelledby]="'group-' + $index">
+        <h2 class="group-title" [id]="'group-' + $index">{{ group.heading | t }}</h2>
+        <ul class="cards">
+          @for (card of group.cards; track card.asset.id) {
+            <li class="card asset" [attr.data-testid]="'asset-' + card.asset.id">
+              <div class="asset-head">
+                <span class="asset-icon" [attr.data-kind]="card.asset.kind"
+                  ><app-icon [name]="card.icon"
+                /></span>
+                <div class="asset-name">
+                  <h3 class="asset-title">
+                    <a class="asset-link" dir="auto" [routerLink]="card.page">{{
+                      card.asset.name
+                    }}</a>
                   </h3>
+                  <p class="asset-meta" dir="auto">{{ card.meta }}</p>
+                </div>
+              </div>
+              <p class="asset-source" data-testid="source">
+                @if (card.source.estimate) {
+                  <app-chip tone="warning">{{ 'assets.chip.estimate' | t }}</app-chip>
                 }
-                @if (section.metal === null || isOpen(section.metalId)) {
-                  <ul class="rows">
-                    @for (row of section.rows; track row.asset.id) {
-                      <li class="row">
-                        <div class="row-main">
-                          <span class="row-title" dir="auto">{{ row.asset.name }}</span>
-                          @if (row.holding; as holding) {
-                            <span class="row-sub">
-                              {{ holding.key | t: holding.params }}
-                              @if (row.metal; as metal) {
-                                · {{ metal | t }}
-                              }
-                            </span>
-                          }
-                          @for (line of row.source; track line.key) {
-                            <span class="row-sub">{{ line.key | t: line.params }}</span>
-                          }
-                          @if (row.index; as index) {
-                            <span class="row-sub">{{ index.key | t: index.params }}</span>
-                          }
-                          @if (row.equity; as equity) {
-                            <span class="row-sub equity">{{ equity.key | t: equity.params }}</span>
-                          }
-                          @switch (row.prompt) {
-                            @case ('car') {
-                              <a
-                                class="link row-sub prompt"
-                                [routerLink]="['/assets', row.asset.id, 'values']"
-                                [queryParams]="{ details: 'estimate' }"
-                              >
-                                {{ 'assets.vehicle.prompt' | t }}
-                                <span class="visually-hidden">{{ row.asset.name }}</span>
-                              </a>
-                            }
-                            @case ('home') {
-                              <button
-                                type="button"
-                                class="row-sub prompt"
-                                (click)="openFollow(row.asset)"
-                              >
-                                {{ 'assets.index.follow' | t }}
-                                <span class="visually-hidden">{{ row.asset.name }}</span>
-                              </button>
-                            }
-                          }
-                          @if (row.otherCurrency) {
-                            <span class="row-sub">
-                              {{ 'assets.notInTotal' | t: { currency: row.asset.currency } }}
-                            </span>
-                          }
-                        </div>
-                        <div class="row-actions">
-                          <span class="amount">
-                            @if (row.asset.value !== null) {
-                              {{ row.asset.value | money: row.asset.currency }}
-                            } @else {
-                              <span class="muted">{{ 'assets.noValueShort' | t }}</span>
-                            }
-                          </span>
-                          @if (row.metal) {
-                            <a
-                              class="btn btn-secondary btn-small"
-                              [routerLink]="['/assets', row.asset.id, 'entries']"
-                            >
-                              {{ 'assets.history2.link' | t }}
-                              <span class="visually-hidden">{{ row.asset.name }}</span>
-                            </a>
-                          }
-                          @if (row.asset.kind === 'INVESTMENT') {
-                            <a
-                              class="btn btn-secondary btn-small"
-                              [routerLink]="['/assets', row.asset.id, 'holdings']"
-                            >
-                              {{ 'assets.invest.link' | t }}
-                              <span class="visually-hidden">{{ row.asset.name }}</span>
-                            </a>
-                          }
-                          @if (!row.metal) {
-                            <a
-                              class="btn btn-secondary btn-small"
-                              [routerLink]="['/assets', row.asset.id, 'values']"
-                            >
-                              {{ 'assets.values.link' | t }}
-                              <span class="visually-hidden">{{ row.asset.name }}</span>
-                            </a>
-                          }
-                          @if (canWrite()) {
-                            @if (!row.metal) {
-                              <button
-                                type="button"
-                                class="btn btn-secondary btn-small"
-                                (click)="openSell(row.asset)"
-                              >
-                                {{ 'assets.sell.action' | t }}
-                                <span class="visually-hidden">{{ row.asset.name }}</span>
-                              </button>
-                            }
-                            <button
-                              type="button"
-                              class="btn btn-secondary btn-small"
-                              (click)="openEdit(row.asset)"
-                            >
-                              {{ 'common.edit' | t }}
-                              <span class="visually-hidden">{{ row.asset.name }}</span>
-                            </button>
-                            <button
-                              type="button"
-                              class="btn btn-ghost btn-small"
-                              (click)="askDelete(row.asset)"
-                            >
-                              {{ 'common.delete' | t }}
-                              <span class="visually-hidden">{{ row.asset.name }}</span>
-                            </button>
-                          }
-                        </div>
-                      </li>
-                    }
-                  </ul>
+                <span>{{ card.source.key | t: card.source.params }}</span>
+              </p>
+              @for (note of card.notes; track note.key) {
+                <p class="asset-note">{{ note.key | t: note.params }}</p>
+              }
+              <p class="asset-value">
+                @if (card.asset.value !== null) {
+                  {{ card.asset.value | money: card.asset.currency }}
+                } @else {
+                  <span class="muted">{{ 'assets.noValueShort' | t }}</span>
+                }
+              </p>
+              @if (card.otherCurrency) {
+                <p class="asset-note">
+                  {{ 'assets.notInTotal' | t: { currency: card.asset.currency } }}
+                </p>
+              }
+              @if (card.debt; as debt) {
+                <dl class="debt" data-testid="debt">
+                  <div class="debt-line">
+                    <dt>{{ debt.owedLabel.key | t: debt.owedLabel.params }}</dt>
+                    <dd>
+                      @if (debt.owed; as owed) {
+                        {{ owed.amount | money: owed.currency }}
+                      }
+                    </dd>
+                  </div>
+                  @if (debt.outright; as yours) {
+                    <div class="debt-line is-yours">
+                      <dt>{{ 'assets.debt.outright' | t }}</dt>
+                      <dd>{{ yours.amount | money: yours.currency }}</dd>
+                    </div>
+                  }
+                </dl>
+                @if (debt.why; as why) {
+                  <p class="asset-note">{{ why.key | t: why.params }}</p>
                 }
               }
-            </section>
+              @if (canWrite()) {
+                <div class="cluster asset-actions">
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-small"
+                    (click)="openEdit(card.asset)"
+                  >
+                    {{ 'assets.action.update' | t }}
+                    <span class="visually-hidden">{{ card.asset.name }}</span>
+                  </button>
+                  @if (card.estimate) {
+                    <a
+                      class="btn btn-ghost btn-small"
+                      [routerLink]="['/assets', card.asset.id, 'values']"
+                      [queryParams]="{ details: 'estimate' }"
+                    >
+                      {{ 'assets.action.estimate' | t }}
+                      <span class="visually-hidden">{{ card.asset.name }}</span>
+                    </a>
+                  }
+                  @if (card.follow) {
+                    <button
+                      type="button"
+                      class="btn btn-ghost btn-small"
+                      (click)="openFollow(card.asset)"
+                    >
+                      {{ 'assets.action.follow' | t }}
+                      <span class="visually-hidden">{{ card.asset.name }}</span>
+                    </button>
+                  }
+                  @if (card.asset.kind === 'PRECIOUS_METAL') {
+                    <a class="btn btn-ghost btn-small" [routerLink]="card.page">
+                      {{ 'assets.action.sold' | t }}
+                      <span class="visually-hidden">{{ card.asset.name }}</span>
+                    </a>
+                  } @else {
+                    <button
+                      type="button"
+                      class="btn btn-ghost btn-small"
+                      (click)="openSell(card.asset)"
+                    >
+                      {{ 'assets.action.sold' | t }}
+                      <span class="visually-hidden">{{ card.asset.name }}</span>
+                    </button>
+                  }
+                  <button
+                    type="button"
+                    class="btn btn-ghost btn-small"
+                    (click)="askDelete(card.asset)"
+                  >
+                    {{ 'common.delete' | t }}
+                    <span class="visually-hidden">{{ card.asset.name }}</span>
+                  </button>
+                </div>
+              }
+            </li>
           }
-          @if (group.sold.length > 0) {
-            <section class="card" [attr.aria-labelledby]="'assets-sold-' + group.kind">
-              <h2 class="card-title" [id]="'assets-sold-' + group.kind">
-                {{ 'assets.sell.listHeading' | t }}
-              </h2>
-              <ul class="rows">
-                @for (item of group.sold; track item.asset.id) {
-                  <li class="row">
-                    <div class="row-main">
-                      <!-- The name is the way to the asset's history, so the row has one action
-                           of its own: Undo sale (#105). -->
-                      <a
-                        class="row-title link"
-                        dir="auto"
-                        [routerLink]="[
-                          '/assets',
-                          item.asset.id,
-                          item.asset.kind === 'PRECIOUS_METAL' ? 'entries' : 'values',
-                        ]"
-                      >
-                        {{ item.asset.name }}
-                        <span class="visually-hidden">
-                          {{
-                            (item.asset.kind === 'PRECIOUS_METAL'
-                              ? 'assets.history2.link'
-                              : 'assets.values.link'
-                            ) | t
-                          }}
-                        </span>
-                      </a>
-                      <span class="row-sub">{{ item.summary.key | t: item.summary.params }}</span>
-                    </div>
-                    <div class="row-actions">
-                      @if (canWrite() && item.canUndo) {
-                        <button
-                          type="button"
-                          class="btn btn-ghost btn-small"
-                          (click)="askUndo(item.asset)"
-                        >
-                          {{ 'assets.sell.undo' | t }}
-                          <span class="visually-hidden">{{ item.asset.name }}</span>
-                        </button>
-                      }
-                    </div>
-                  </li>
+        </ul>
+        @if (group.metals && historyShown()) {
+          <app-metal-history
+            [history]="history.hasValue() ? history.value() : null"
+            [range]="historyRange()"
+            [failure]="historyFailure()"
+            (rangeChange)="historyRange.set($event)"
+            (retry)="history.reload()"
+          />
+        }
+      </section>
+    }
+
+    @if (sold().length > 0) {
+      <section class="card" aria-labelledby="assets-sold">
+        <h2 class="card-title" id="assets-sold">{{ 'assets.sell.listHeading' | t }}</h2>
+        <ul class="rows">
+          @for (item of sold(); track item.asset.id) {
+            <li class="row">
+              <div class="row-main">
+                <!-- The name is the way to the asset's history, so the row has one action
+                     of its own: Undo sale (#105). -->
+                <a
+                  class="row-title link"
+                  dir="auto"
+                  [routerLink]="[
+                    '/assets',
+                    item.asset.id,
+                    item.asset.kind === 'PRECIOUS_METAL' ? 'entries' : 'values',
+                  ]"
+                >
+                  {{ item.asset.name }}
+                  <span class="visually-hidden">
+                    {{
+                      (item.asset.kind === 'PRECIOUS_METAL'
+                        ? 'assets.history2.link'
+                        : 'assets.values.link'
+                      ) | t
+                    }}
+                  </span>
+                </a>
+                <span class="row-sub">{{ item.summary.key | t: item.summary.params }}</span>
+              </div>
+              <div class="row-actions">
+                @if (canWrite() && item.canUndo) {
+                  <button
+                    type="button"
+                    class="btn btn-ghost btn-small"
+                    (click)="askUndo(item.asset)"
+                  >
+                    {{ 'assets.sell.undo' | t }}
+                    <span class="visually-hidden">{{ item.asset.name }}</span>
+                  </button>
                 }
-              </ul>
-            </section>
+              </div>
+            </li>
           }
-        </div>
-      }
-      <p class="card-note">{{ 'assets.notSpendable' | t }}</p>
+        </ul>
+      </section>
     }
   }
 </div>

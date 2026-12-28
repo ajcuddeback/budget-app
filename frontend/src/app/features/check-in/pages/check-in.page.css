@@ -9,116 +9,141 @@
   gap: var(--space-2);
 }
 
-.check-in-head > *,
-.title-row h1 {
+.check-in-head > * {
   margin: 0;
 }
 
 .eyebrow {
-  margin: 0;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--color-muted);
-}
-
-.title-row {
-  align-items: center;
-  gap: var(--space-3);
+  font-size: var(--text-small);
+  color: var(--ink-3);
 }
 
 .narrow-only {
   display: none;
 }
 
-/* ---- step chips (wide) ------------------------------------------------------------------- */
+/* ---- the stepper ------------------------------------------------------------------------- */
 
-.step-chips {
-  display: flex;
-  flex-wrap: wrap;
+.stepper {
+  display: grid;
   gap: var(--space-2);
 }
 
-.step-chip {
-  padding: var(--space-1) var(--space-3);
-  border: 1px solid var(--color-divider);
-  border-radius: var(--radius-lg);
-  color: var(--color-text);
-  font-size: 0.875rem;
-  font-weight: 600;
+.step-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--touch);
+  padding-block: var(--space-1);
+  padding-inline: var(--space-1) var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--surface-sunk);
+  color: var(--ink);
+  font-size: var(--text-small);
+  font-weight: var(--weight-bold);
   text-decoration: none;
 }
 
-.step-chip.is-done {
-  border-color: var(--color-accent-text);
-  color: var(--color-accent-text);
+.step-pill.is-done {
+  background: var(--positive-soft);
 }
 
-/* ---- progress (narrow) ------------------------------------------------------------------- */
-
-.progress {
-  display: flex;
-  gap: var(--space-1);
+.step-pill.is-current {
+  background: var(--brand);
+  color: var(--on-brand);
 }
 
-.progress-segment {
-  flex: 1 1 0;
-  block-size: var(--space-2);
-  border-radius: var(--radius-sm);
-  background: var(--color-divider);
+.pill-mark,
+.step-number {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--space-8);
+  block-size: var(--space-8);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--text-small);
+  font-weight: var(--weight-bold);
 }
 
-.progress-segment.is-filled {
-  background: var(--color-primary);
+/* A step's own number sits on its card, which is --surface already: sink it, so the circle shows. */
+.step-number {
+  background: var(--surface-sunk);
+}
+
+.is-done .pill-mark,
+.step-number.is-done {
+  background: var(--positive);
+  color: var(--on-brand);
+}
+
+.stepper-line {
+  margin: 0;
+  font-size: var(--text-small);
+  color: var(--ink-3);
 }
 
 /* ---- a step ------------------------------------------------------------------------------ */
 
 .step {
-  /* The step's parts (heading, info cards, the item list, the week's line, the footer) are
-     siblings; without a gap they touched each other (slice-14 browser pass). */
+  /* The step's parts are siblings; without a gap they touched each other (slice-14 pass). */
   display: grid;
   gap: var(--space-3);
   scroll-margin-block-start: var(--space-4);
 }
 
-.step-heading {
+.step p {
   margin: 0;
-  font-family: var(--font-heading);
-  font-weight: var(--font-heading-weight);
-  font-size: 1.5rem;
-  line-height: 1.25;
 }
 
-.items {
-  display: grid;
-  gap: var(--space-4);
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
 }
 
-.item {
-  display: grid;
+.section-head h2 {
+  flex: 1 1 auto;
+  margin: 0;
+}
+
+.rule-chip {
+  justify-self: start;
+}
+
+.card-kind {
+  align-items: center;
   gap: var(--space-2);
-  padding: var(--space-4);
-  border: 1px solid var(--color-divider);
-  border-radius: var(--radius-md);
+}
+
+.inbox {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item,
+.charge {
   scroll-margin-block-start: var(--space-4);
 }
 
 .item.is-stale,
+.charge.is-stale,
 .allocation.is-stale {
-  border-color: var(--color-accent-2);
-  border-width: 2px;
-}
-
-.item p {
-  margin: 0;
-}
-
-.item-kind {
-  font-size: 0.8125rem;
-  font-weight: 700;
-  color: var(--color-accent-text);
+  outline: 2px solid var(--warning);
+  outline-offset: var(--space-1);
+  border-radius: var(--radius-md);
 }
 
 .item-line {
@@ -126,47 +151,44 @@
   flex-wrap: wrap;
   gap: var(--space-2) var(--space-4);
   align-items: flex-start;
+  justify-content: space-between;
 }
 
 .item-amount {
-  font-weight: 700;
+  font-weight: var(--weight-bold);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
 .item-question {
-  font-weight: 600;
+  font-weight: var(--weight-medium);
 }
 
-.rule-tag {
-  justify-self: start;
+.note {
+  font-size: var(--text-small);
+  color: var(--ink-3);
 }
 
 .choices {
   gap: var(--space-2);
 }
 
-.btn.is-chosen {
-  border-color: var(--color-primary);
-  background: color-mix(in srgb, var(--color-primary) 14%, var(--color-surface));
+/* The answer given: a soft fill, so its text is ink, whatever the button's own colours were
+   (a chosen primary keeps --on-brand otherwise, unreadable on --brand-soft). */
+.btn.is-chosen,
+.btn.is-chosen:hover:not(:disabled),
+.btn.is-chosen:active:not(:disabled) {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  color: var(--ink);
 }
 
-.category-pick {
-  align-items: flex-end;
-  gap: var(--space-2);
-}
-
-.category-pick .field {
-  flex: 1 1 14rem;
+.group-title {
   margin: 0;
-}
-
-.picker {
-  display: grid;
-  gap: var(--space-3);
-  padding: var(--space-3);
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--color-divider) 40%, transparent);
+  font-family: var(--font-body);
+  font-size: var(--text-small);
+  font-weight: var(--weight-bold);
+  color: var(--ink-3);
 }
 
 .info-card {
@@ -178,59 +200,135 @@
 }
 
 .info-card p {
-  margin: 0;
-  color: var(--color-text);
+  color: var(--ink);
 }
 
 .info-title {
+  font-weight: var(--weight-bold);
+}
+
+/* ---- step 2 ------------------------------------------------------------------------------ */
+
+.charges {
+  display: grid;
   margin: 0;
-  font-weight: 700;
+  padding: 0;
+  list-style: none;
 }
 
-.info-card .choices {
-  margin-block-start: var(--space-1);
+.charge {
+  display: grid;
+  gap: var(--space-2);
+  padding-block: var(--space-4);
+  border-block-end: 1px solid var(--line);
 }
 
-.group-title {
+.charge:last-child {
+  border-block-end: 0;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-block-size: var(--chip-h);
+  padding-inline: var(--chip-pad-x);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--surface-sunk);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-small);
+  font-weight: var(--weight-bold);
+  cursor: pointer;
+}
+
+.chip.is-chosen {
+  background: var(--brand);
+  color: var(--on-brand);
+}
+
+.chip:disabled {
+  cursor: default;
+}
+
+.category-pick {
   margin: 0;
-  font-family: var(--font-body);
-  font-size: 0.8125rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--color-muted);
 }
 
-.still-to-pay {
-  justify-content: space-between;
+.switch {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-small);
 }
 
-/* ---- the bills table --------------------------------------------------------------------- */
-
-.bill-table {
-  inline-size: 100%;
-  border-collapse: collapse;
-  font-variant-numeric: tabular-nums;
+.switch input {
+  accent-color: var(--brand);
+  inline-size: var(--space-6);
+  block-size: var(--space-6);
 }
 
-.bill-table th,
-.bill-table td {
-  padding: var(--space-2) var(--space-2);
-  border-block-end: 1px solid var(--color-divider);
-  text-align: start;
+.week-line {
+  font-size: var(--text-small);
+  color: var(--ink-2);
 }
 
-.bill-table th {
-  font-size: 0.8125rem;
-  color: var(--color-muted);
+.week-line.is-negative {
+  color: var(--negative);
 }
 
-.bill-table .numeric {
-  text-align: end;
+.picker {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--surface-sunk);
 }
 
-.bill-table .is-overdue td {
-  font-weight: 700;
+/* ---- step 3 ------------------------------------------------------------------------------ */
+
+.bill-rows {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bill-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding-block: var(--space-3);
+  border-block-end: 1px solid var(--line);
+}
+
+.bill-row:last-child {
+  border-block-end: 0;
+}
+
+.bill-row.is-overdue .row-title {
+  color: var(--negative);
+}
+
+.date-block {
+  display: grid;
+  justify-items: center;
+  min-inline-size: var(--avatar-md);
+  padding: var(--space-1);
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunk);
+  line-height: var(--leading-tight);
+}
+
+.date-day {
+  font-weight: var(--weight-bold);
+}
+
+.date-month {
+  font-size: var(--text-micro);
+  color: var(--ink-3);
 }
 
 /* ---- step 4 ------------------------------------------------------------------------------ */
@@ -239,32 +337,34 @@
   display: grid;
   gap: var(--space-2);
   margin: 0;
-  padding: var(--space-3);
-  border: 1px solid var(--color-divider);
-  border-radius: var(--radius-md);
+  padding: 0;
+  border: 0;
 }
 
-.allocation p {
-  margin: 0;
+.allocation-legend {
+  margin-block-end: var(--space-2);
+  padding: 0;
+  color: var(--ink-2);
 }
 
 .choice {
   display: flex;
   gap: var(--space-3);
   align-items: flex-start;
-  padding: var(--space-3);
-  border: 1px solid var(--color-divider);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius-md);
   cursor: pointer;
 }
 
 .choice.is-chosen {
-  border-color: var(--color-primary);
-  border-width: 2px;
+  border-color: var(--brand);
+  background: var(--brand-softer);
 }
 
 .choice input {
   margin-block-start: var(--space-1);
+  accent-color: var(--brand);
 }
 
 .choice-text {
@@ -272,29 +372,53 @@
   gap: var(--space-1);
 }
 
+.next-card {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+}
+
 .next-figure {
   display: grid;
   gap: var(--space-1);
+  padding-block-end: var(--space-3);
+  border-block-end: 1px solid var(--line);
 }
 
-.next-figure p {
-  margin: 0;
+.next-label {
+  font-family: var(--font-heading);
+  font-weight: var(--font-heading-weight);
+  font-size: var(--text-title);
 }
 
 .figure-amount {
-  font-family: var(--font-heading);
-  font-weight: var(--font-heading-weight);
-  font-size: 2.5rem;
-  line-height: 1.1;
+  font-family: var(--font-display);
+  font-weight: var(--weight-hero);
+  font-size: var(--text-hero);
+  line-height: var(--leading-tight);
   font-variant-numeric: tabular-nums;
 }
 
 .figure-amount.is-negative {
-  color: var(--color-accent-2);
+  color: var(--negative);
+}
+
+.streak {
+  font-weight: var(--weight-bold);
 }
 
 .finish {
-  gap: var(--space-3);
+  display: grid;
+  justify-items: stretch;
+  gap: var(--space-2);
+  text-align: center;
+}
+
+.finish .btn-ghost {
+  justify-self: center;
 }
 
 .summary {
@@ -305,7 +429,7 @@
 }
 
 .summary a {
-  color: var(--color-accent-text);
+  color: var(--brand);
 }
 
 .step-footer {
@@ -316,10 +440,6 @@
 /* ---- a phone: one step per screen -------------------------------------------------------- */
 
 @media (max-width: 40rem) {
-  .wide-only {
-    display: none;
-  }
-
   .narrow-only {
     display: block;
   }
@@ -332,15 +452,26 @@
     display: none;
   }
 
-  .choices .btn,
-  .finish .btn-primary {
+  .step-pill {
+    padding-inline-end: var(--space-3);
+  }
+
+  .bill-row {
+    grid-template-columns: auto 1fr auto;
+  }
+
+  .bill-row app-chip {
+    grid-column: 2;
+  }
+
+  .choices .btn {
     flex: 1 1 auto;
   }
 }
 
 .mark-paid-panel {
   padding: var(--space-3);
-  border: 1px solid var(--color-divider);
+  border: 1px solid var(--line);
   border-radius: var(--radius-md);
 }
 

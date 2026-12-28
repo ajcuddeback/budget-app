@@ -1,6 +1,5 @@
 import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/features/assets/domain/asset.dart';
 import 'package:budget_owl/shared/figures.dart';
 
 /// The shapes the value-history routes send (assets.md, *Value history (#102)*): a non-metal
@@ -111,29 +110,6 @@ final class AssetValueSeries {
   final List<ValuePoint> points;
 }
 
-/// `GET /api/assets/values/history?kind=`: a kind's lines and their [total] in [currency] (the
-/// household's), which leaves out an asset in another currency.
-final class KindValueHistory {
-  const KindValueHistory({
-    required this.kind,
-    required this.currency,
-    required this.total,
-    required this.series,
-  });
-
-  factory KindValueHistory.fromJson(JsonMap json) => KindValueHistory(
-    kind: json.string('kind'),
-    currency: json.string('currency'),
-    total: _points(json, 'total'),
-    series: [for (final s in json.objects('series')) AssetValueSeries.fromJson(s)],
-  );
-
-  final String kind;
-  final String currency;
-  final List<ValuePoint> total;
-  final List<AssetValueSeries> series;
-}
-
 /// [points] drawn as steps: before each later point, one more at its day holding the value
 /// before it, so the chart's straight segments run flat and then rise or fall on the day the
 /// value changed. Every figure is one of the server's own strings, never computed.
@@ -148,28 +124,3 @@ List<ValuePoint> stepPoints(List<ValuePoint> points) {
   }
   return steps;
 }
-
-/// The Assets screen's tabs in the order they are shown.
-const List<String> assetTabKinds = ['PRECIOUS_METAL', 'PROPERTY', 'VEHICLE', 'INVESTMENT', 'OTHER'];
-
-/// The word a tab carries in `?tab=`.
-String assetTabName(String kind) => switch (kind) {
-  'PRECIOUS_METAL' => 'metals',
-  'PROPERTY' => 'property',
-  'VEHICLE' => 'vehicles',
-  'INVESTMENT' => 'investments',
-  _ => 'other',
-};
-
-String? assetTabKindNamed(String? name) {
-  for (final kind in assetTabKinds) {
-    if (assetTabName(kind) == name) return kind;
-  }
-  return null;
-}
-
-/// The kinds [assets] holds, in tab order: Metals, Property, Vehicles, Other.
-List<String> heldKinds(List<Asset> assets) => [
-  for (final kind in assetTabKinds)
-    if (assets.any((a) => a.kind == kind)) kind,
-];

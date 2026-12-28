@@ -4,6 +4,7 @@ import 'package:budget_owl/features/assets/presentation/investment_holdings_scre
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../support/asset_card_steps.dart';
 import '../../support/fixture_server.dart';
 import '../../support/harness.dart';
 import '../../support/investment_shape.dart';
@@ -113,8 +114,7 @@ void main() {
         on: (p) async {
           await p.tap('More');
           await p.tap('Things you own');
-          await tapVisible(tester, find.widgetWithText(Tab, 'Investments'));
-          await tapVisible(tester, find.widgetWithText(TextButton, 'Holdings').first);
+          await openKind(tester, 'Investments');
         },
       );
     }

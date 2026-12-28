@@ -1064,7 +1064,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get admin_vinLookup_savedOff => 'VIN lookup is off. Nothing more is sent.';
 
   @override
-  String get admin_vinLookup_savedOn => 'VIN lookup is on. Members see Look up in a car’s details.';
+  String get admin_vinLookup_savedOn =>
+      'VIN lookup is on. Members see Fill in from the VIN in a car’s details.';
 
   @override
   String admin_vinLookup_sent_ip(String host) {
@@ -1077,7 +1078,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String admin_vinLookup_sent_when(String host) {
-    return 'Only when a member taps Look up, your server sends the VIN to $host.';
+    return 'Only when a member taps Fill in from the VIN, your server sends the VIN to $host.';
   }
 
   @override
@@ -1217,7 +1218,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get app_skipToContent => 'Skip to main content';
 
   @override
+  String get assets_action_estimate => 'Estimate the value';
+
+  @override
+  String get assets_action_follow => 'Follow house prices';
+
+  @override
+  String get assets_action_sold => 'I sold it';
+
+  @override
+  String get assets_action_update => 'Update the value';
+
+  @override
   String get assets_add => 'Add an asset';
+
+  @override
+  String get assets_addSomething => 'Add something';
 
   @override
   String get assets_buy_action => 'Add more';
@@ -1270,8 +1286,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assets_buy_willTake => 'The amount is taken out of this account\'s balance.';
 
   @override
+  String get assets_chip_estimate => 'Estimate';
+
+  @override
   String assets_created(String name) {
     return '$name added.';
+  }
+
+  @override
+  String get assets_debt_noValue => 'What\'s yours outright shows once this has a value.';
+
+  @override
+  String get assets_debt_otherCurrency =>
+      'The loan is in another currency, so what\'s yours isn\'t worked out.';
+
+  @override
+  String get assets_debt_outright => 'Yours outright';
+
+  @override
+  String assets_debt_owed(String debt) {
+    return '$debt still owed';
   }
 
   @override
@@ -1297,11 +1331,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assets_dialog_editTitle => 'Edit asset';
 
   @override
-  String get assets_empty_body =>
-      'Add your home or car at a value you choose, or a metal holding by its weight and purity. Link a home to its mortgage to see your equity.';
+  String get assets_empty_body => 'A home, a car, gold or anything you\'d sell.';
 
   @override
-  String get assets_empty_heading => 'No assets yet';
+  String get assets_empty_heading => 'Nothing here yet';
 
   @override
   String get assets_entries_add => 'Add an entry';
@@ -1353,14 +1386,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'This holding has 1,000 entries, the most it can have. Delete one first.';
 
   @override
-  String get assets_entries_link => 'Bought and sold';
-
-  @override
-  String assets_entries_linkFor(String name) {
-    return 'Bought and sold, $name';
-  }
-
-  @override
   String get assets_entries_list => 'Entries';
 
   @override
@@ -1393,21 +1418,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get assets_entries_title => 'Bought and sold';
-
-  @override
-  String assets_equity(String equity, String owed, String debt) {
-    return 'Equity $equity · owes $owed on $debt';
-  }
-
-  @override
-  String assets_equityCurrency(String owed, String debt) {
-    return 'Owes $owed on $debt, in another currency, so no equity is worked out.';
-  }
-
-  @override
-  String assets_equityNoValue(String owed, String debt) {
-    return 'Owes $owed on $debt. Equity appears once this has a value.';
-  }
 
   @override
   String assets_estimated_purchase(String price, String month, String rate) {
@@ -1484,6 +1494,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get assets_field_valueAsOf => 'Value as of';
+
+  @override
+  String get assets_group_homeAndVehicles => 'Home and vehicles';
+
+  @override
+  String get assets_group_investments => 'Investments';
+
+  @override
+  String get assets_group_metals => 'Precious metals';
+
+  @override
+  String get assets_group_other => 'Everything else';
 
   @override
   String get assets_history_change => 'Over this range';
@@ -1665,16 +1687,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String assets_holdingGrams(String quantity, String purity) {
-    return '$quantity g, purity $purity';
-  }
-
-  @override
-  String assets_holdingOunces(String quantity, String purity) {
-    return '$quantity troy oz, purity $purity';
-  }
-
-  @override
   String get assets_index_area => 'Area';
 
   @override
@@ -1685,16 +1697,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get assets_index_choosePlace => 'Choose one';
-
-  @override
-  String assets_index_estimated(String place, String period) {
-    return 'Estimated from the FHFA house price index for $place, through $period';
-  }
-
-  @override
-  String assets_index_estimatedOn(String date) {
-    return 'Estimated from the house price index, $date';
-  }
 
   @override
   String get assets_index_follow => 'Follow house prices in your area';
@@ -1711,15 +1713,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assets_index_legend => 'House price index';
 
   @override
-  String get assets_index_noAddress =>
-      'Uses your state or city’s prices. Your address isn’t needed or sent.';
-
-  @override
   String get assets_index_notYet =>
       'Your server hasn’t downloaded the index yet. Try again in a few minutes.';
 
   @override
   String get assets_index_place => 'Place';
+
+  @override
+  String get assets_index_sends => 'Downloads a public price index. Sends nothing about your home.';
 
   @override
   String get assets_index_typedStops =>
@@ -1904,9 +1905,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assets_invest_kind_takenOut => 'Taken out';
 
   @override
-  String get assets_invest_link => 'Holdings';
-
-  @override
   String get assets_invest_manualNote =>
       'You type this value. Add a holding to work it out from what it holds.';
 
@@ -2052,8 +2050,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assets_kind_VEHICLE => 'Vehicles';
 
   @override
-  String get assets_lede =>
-      'What you own that isn\'t in an account: a home, a car, gold and silver. Linked to the loan it secures, an asset shows your equity.';
+  String assets_meta_grams(String quantity, String metal) {
+    return '$quantity g of $metal';
+  }
+
+  @override
+  String assets_meta_ounces(String quantity, String metal) {
+    return '$quantity oz of $metal';
+  }
+
+  @override
+  String assets_meta_tied(String kind, String debt) {
+    return '$kind · tied to the $debt';
+  }
 
   @override
   String get assets_metal_GOLD => 'Gold';
@@ -2068,22 +2077,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assets_metal_SILVER => 'Silver';
 
   @override
-  String assets_metals_hide(String metal) {
-    return 'Hide $metal';
-  }
+  String get assets_metalName_GOLD => 'gold';
 
   @override
-  String get assets_metals_holdingOne => '1 holding';
+  String get assets_metalName_PALLADIUM => 'palladium';
 
   @override
-  String assets_metals_holdings(String count) {
-    return '$count holdings';
-  }
+  String get assets_metalName_PLATINUM => 'platinum';
 
   @override
-  String assets_metals_show(String metal) {
-    return 'Show $metal';
-  }
+  String get assets_metalName_SILVER => 'silver';
 
   @override
   String get assets_noPriceYet =>
@@ -2101,17 +2104,20 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get assets_notSpendable =>
-      'Assets count towards net worth. They are never part of what\'s left to spend.';
+  String get assets_noun_INVESTMENT => 'Investment';
+
+  @override
+  String get assets_noun_OTHER => 'Other';
+
+  @override
+  String get assets_noun_PROPERTY => 'Home';
+
+  @override
+  String get assets_noun_VEHICLE => 'Vehicle';
 
   @override
   String assets_phone_holdingFor(String name) {
     return 'Buy and sell, $name';
-  }
-
-  @override
-  String assets_phone_holdingsFor(String name) {
-    return 'Holdings, $name';
   }
 
   @override
@@ -2145,9 +2151,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String assets_saved(String name) {
     return '$name saved.';
   }
-
-  @override
-  String get assets_seeNetWorth => 'Net worth';
 
   @override
   String get assets_sell_action => 'Sell';
@@ -2255,43 +2258,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assets_sell_willAdd => 'The amount is added to this account\'s balance.';
 
   @override
-  String assets_spotAgo(String price, String age) {
-    return 'Spot $price/oz, $age ago';
+  String assets_source_bank(String date) {
+    return 'From your bank · $date';
   }
 
   @override
-  String assets_spotOn(String price, String date) {
-    return 'Spot $price/oz on $date';
+  String assets_source_estimate(String date) {
+    return 'Estimate · $date';
   }
 
   @override
-  String get assets_tabs_investments => 'Investments';
-
-  @override
-  String get assets_tabs_label => 'Kinds of asset';
-
-  @override
-  String get assets_tabs_metals => 'Metals';
-
-  @override
-  String get assets_tabs_other => 'Other';
-
-  @override
-  String get assets_tabs_property => 'Property';
-
-  @override
-  String get assets_tabs_total => 'Total';
-
-  @override
-  String assets_tabs_totalSaid(String kind, String amount) {
-    return '$kind total, $amount';
+  String assets_source_live(String whenValue) {
+    return 'Live price · $whenValue';
   }
 
   @override
-  String get assets_tabs_vehicles => 'Vehicles';
+  String assets_source_yours(String date) {
+    return 'Your value · $date';
+  }
 
   @override
-  String get assets_title => 'Assets';
+  String get assets_title => 'Things you own';
 
   @override
   String get assets_unit_GRAM => 'grams';
@@ -2372,11 +2359,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get assets_values_list => 'Values';
-
-  @override
-  String assets_values_notDrawn(String name, String currency) {
-    return '$name is in $currency, so it has no line here.';
-  }
 
   @override
   String get assets_values_notFound => 'That asset isn\'t here, or it has no value history.';
@@ -2526,12 +2508,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assets_vehicle_lookedUp => 'Filled in from the VIN. Check it, then save.';
 
   @override
-  String get assets_vehicle_lookup => 'Look up';
-
-  @override
-  String assets_vehicle_lookupNote(String host) {
-    return 'Look up sends only the VIN to $host, the US government’s vehicle decoder.';
-  }
+  String get assets_vehicle_lookup => 'Fill in from the VIN';
 
   @override
   String get assets_vehicle_none => 'No details yet.';
@@ -2540,13 +2517,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assets_vehicle_notEstimated => 'Not estimated. Its value is what you enter.';
 
   @override
-  String get assets_vehicle_prompt => 'Estimate its value from what you paid';
-
-  @override
   String get assets_vehicle_save => 'Save details';
 
   @override
   String get assets_vehicle_saved => 'Details saved.';
+
+  @override
+  String get assets_vehicle_sends => 'Sends only the VIN, to the US government\'s free decoder.';
 
   @override
   String assets_vehicle_showsFrom(String date) {
@@ -2571,7 +2548,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get bank_addConnection => 'Add another connection';
+  String assets_worth(String amount) {
+    return 'Worth $amount today. It counts toward your net worth.';
+  }
 
   @override
   String get bank_answer_NEW => 'New one';
@@ -2621,6 +2600,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bank_byHand => 'Not connected to your bank. Add its transactions yourself.';
 
   @override
+  String get bank_byHand_heading => 'Kept by hand';
+
+  @override
+  String get bank_byHand_import => 'Import';
+
+  @override
+  String get bank_byHand_lede =>
+      'Not every bank can link. Add spending or import a statement for these.';
+
+  @override
+  String get bank_byHand_update => 'Update the balance';
+
+  @override
+  String bank_byHand_updated(String date) {
+    return 'Last updated $date';
+  }
+
+  @override
   String bank_check_failing(String date) {
     return 'Couldn\'t reach your bank since $date. See Bank connections.';
   }
@@ -2645,6 +2642,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String bank_check_today(String time) {
     return 'Checked with your bank today at $time';
   }
+
+  @override
+  String get bank_checkNow => 'Check now';
+
+  @override
+  String get bank_checking => 'Checking…';
+
+  @override
+  String get bank_chip_failing => 'Can\'t reach the bank';
+
+  @override
+  String get bank_chip_paused => 'Paused';
+
+  @override
+  String get bank_chip_working => 'Working';
 
   @override
   String get bank_connect => 'Connect';
@@ -2703,9 +2715,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bank_disconnected => 'Disconnected.';
-
-  @override
-  String get bank_empty => 'No bank is connected yet.';
 
   @override
   String get bank_error_account_already_linked => 'That account is already linked.';
@@ -2797,6 +2806,49 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bank_error_sync_in_progress => 'This connection is already syncing.';
 
   @override
+  String bank_fact_around(String time) {
+    return 'Around $time';
+  }
+
+  @override
+  String bank_fact_aroundOn(String date, String time) {
+    return '$date, around $time';
+  }
+
+  @override
+  String bank_fact_asOf(String date) {
+    return 'As of $date';
+  }
+
+  @override
+  String get bank_fact_bankData => 'Your bank\'s own data';
+
+  @override
+  String get bank_fact_every => 'About every 6 hours';
+
+  @override
+  String get bank_fact_lag => 'Banks often lag a day.';
+
+  @override
+  String get bank_fact_lastChecked => 'Last checked';
+
+  @override
+  String get bank_fact_never => 'Not yet';
+
+  @override
+  String get bank_fact_nextCheck => 'Next check';
+
+  @override
+  String bank_fact_on(String date, String time) {
+    return '$date, $time';
+  }
+
+  @override
+  String bank_fact_today(String time) {
+    return 'Today, $time';
+  }
+
+  @override
   String get bank_flag_CURRENCY_MISMATCH => 'The currency changed, so nothing from it was added.';
 
   @override
@@ -2804,6 +2856,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bank_flag_TOO_MANY_ROWS => 'Too many rows at once, so none were added.';
+
+  @override
+  String get bank_fromThisBank => 'Accounts from this bank';
 
   @override
   String bank_gap_later(String date) {
@@ -2877,22 +2932,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'This sync couldn’t record the value. The next one tries again.';
 
   @override
-  String get bank_investment_note =>
-      'A brokerage’s balance is what it’s worth. Recording it moves no money.';
-
-  @override
   String bank_investment_skipped(String count) {
     return '$count of the bank’s holdings couldn’t be read.';
   }
 
   @override
   String get bank_investment_untrack => 'Stop tracking';
-
-  @override
-  String get bank_investment_valued => 'Value from the bank. No transactions sync.';
-
-  @override
-  String get bank_investments => 'Tracked as investments';
 
   @override
   String get bank_keyWarning_FILE_UNUSED =>
@@ -2933,7 +2978,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bank_lastFailure_unknown => 'Last attempt failed.';
 
   @override
-  String get bank_lede => 'Bring in bank transactions automatically. Read-only.';
+  String get bank_lede => 'Bank links are optional. Everything works by hand too.';
 
   @override
   String get bank_link_SKIP => 'Don\'t sync';
@@ -3100,7 +3145,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bank_linkAccounts => 'Link accounts';
 
   @override
-  String get bank_linkedAccounts => 'Linked accounts';
+  String get bank_linkAnother => 'Link another bank';
+
+  @override
+  String get bank_linkMore => 'Link more accounts';
+
+  @override
+  String get bank_linked_balance => 'Linked · balance only';
+
+  @override
+  String get bank_linked_chip => 'Linked';
+
+  @override
+  String get bank_linked_transactions => 'Linked · new transactions come in';
+
+  @override
+  String get bank_linked_value => 'Linked · value only';
 
   @override
   String get bank_loan_flag_CURRENCY_MISMATCH =>
@@ -3112,9 +3172,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get bank_loan_flag_NOT_RECORDED =>
       'This sync couldn’t update the debt. The next one tries again.';
-
-  @override
-  String get bank_loans => 'Tracked as loans';
 
   @override
   String get bank_match_removeBody => 'The bank\'s row is deleted, with any category you gave it.';
@@ -3151,9 +3208,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String bank_needsYouOne(String count) {
     return '$count bank transaction needs an answer';
   }
-
-  @override
-  String get bank_neverSynced => 'Not synced yet';
 
   @override
   String bank_next_on(String date, String time) {
@@ -3245,11 +3299,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bank_openPage => 'Open Bank connections';
 
   @override
-  String bank_owedAtBank(String date) {
-    return 'owed at the bank, $date';
-  }
-
-  @override
   String get bank_pairs_answered_NONE => 'Got it. We won\'t ask about that one again.';
 
   @override
@@ -3327,6 +3376,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String bank_prompt_waiting(String count) {
     return '$count waiting on you.';
   }
+
+  @override
+  String get bank_provider => 'SimpleFIN Bridge';
+
+  @override
+  String get bank_providerNote => 'Your own SimpleFIN account · read-only';
 
   @override
   String get bank_question_afterFromFile =>
@@ -3466,74 +3521,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bank_saved => 'Saved.';
 
   @override
-  String get bank_state_KEY_UNAVAILABLE => 'Key missing';
+  String get bank_syncBlocked_inProgress => 'A check is running now.';
 
   @override
-  String get bank_state_NEEDS_RECONNECT => 'Needs reconnect';
+  String get bank_syncBlocked_key => 'Check now is off until the key is restored.';
 
   @override
-  String get bank_state_OK => 'Connected';
+  String get bank_syncBlocked_limited => 'Check now is off while SimpleFIN is limiting requests.';
 
   @override
-  String get bank_state_PARTIAL => 'Some problems';
-
-  @override
-  String get bank_state_PROVIDER_DOWN => 'Bank service down';
-
-  @override
-  String get bank_state_RATE_LIMITED => 'Too many requests';
-
-  @override
-  String get bank_state_SUSPENDED => 'Paused';
-
-  @override
-  String get bank_state_unknown => 'Unknown state';
-
-  @override
-  String get bank_syncBlocked_inProgress => 'A sync is running now.';
-
-  @override
-  String get bank_syncBlocked_key => 'Sync now is off until the key is restored.';
-
-  @override
-  String get bank_syncBlocked_limited => 'Sync now is off while SimpleFIN is limiting requests.';
-
-  @override
-  String get bank_syncBlocked_noLinks => 'Link an account to sync.';
+  String get bank_syncBlocked_noLinks => 'Link an account to check it.';
 
   @override
   String get bank_syncBlocked_off => 'Bank connections are turned off on this server.';
 
   @override
-  String get bank_syncBlocked_reconnect => 'Sync now is off until you reconnect.';
+  String get bank_syncBlocked_reconnect => 'Check now is off until you reconnect.';
 
   @override
-  String get bank_syncBlocked_suspended => 'Sync now is off while the connection is paused.';
+  String get bank_syncBlocked_suspended => 'Check now is off while the connection is paused.';
 
   @override
   String bank_syncBlocked_until(String whenValue) {
-    return 'Sync now works up to 4 times a day, 15 minutes apart. Next: $whenValue.';
+    return 'Check now works up to 4 times a day, 15 minutes apart. Next: $whenValue.';
   }
-
-  @override
-  String get bank_syncNow => 'Sync now';
-
-  @override
-  String get bank_syncNow_limit => 'At most once every 15 minutes, 4 times a day.';
 
   @override
   String get bank_synced => 'Synced';
 
   @override
   String get bank_synced_done => 'Synced.';
-
-  @override
-  String get bank_syncing => 'Syncing…';
-
-  @override
-  String bank_syncsFrom(String date) {
-    return 'Syncs from $date';
-  }
 
   @override
   String get bank_takeoverHeading => 'Replace their connection?';
@@ -3552,9 +3569,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bank_undoKeepsBankRows => 'Rows that came from the bank stay, as ordinary rows.';
-
-  @override
-  String get bank_unnamed => 'SimpleFIN connection';
 
   @override
   String bank_unreadable(String count) {
@@ -6182,12 +6196,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkIn_backToCurrent => 'Back to this week';
 
   @override
-  String get checkIn_bills_amount => 'Amount';
-
-  @override
-  String get checkIn_bills_bill => 'Bill';
-
-  @override
   String checkIn_bills_cardMinimum(String minimum) {
     return 'The minimum is $minimum.';
   }
@@ -6196,9 +6204,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String checkIn_bills_cardOwes(String owed, String date) {
     return 'It owes $owed, due $date.';
   }
-
-  @override
-  String get checkIn_bills_date => 'Date';
 
   @override
   String checkIn_bills_didYouPay(String name) {
@@ -6217,6 +6222,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkIn_bills_mapHeading => 'One to map';
 
   @override
+  String get checkIn_bills_matchedHeading => 'Matched for you';
+
+  @override
   String get checkIn_bills_notYet => 'Not yet';
 
   @override
@@ -6232,13 +6240,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkIn_bills_skipped => 'Skipped';
 
   @override
-  String get checkIn_bills_status => 'Status';
-
-  @override
-  String get checkIn_bills_stillToPay => 'Still to leave this month';
-
-  @override
-  String get checkIn_categorize_always => 'Always file this payee here';
+  String checkIn_bills_stillToPayLine(String amount) {
+    return '$amount still to pay this month.';
+  }
 
   @override
   String get checkIn_categorize_category => 'Category';
@@ -6263,6 +6267,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkIn_categorize_headingPlaced => 'Placed by your rules';
 
   @override
+  String get checkIn_categorize_lede => 'Pick one. Budget Owl can remember the shop.';
+
+  @override
   String checkIn_categorize_more(String count) {
     return 'And $count more in the ledger.';
   }
@@ -6271,9 +6278,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkIn_categorize_moreLink => 'See them all';
 
   @override
-  String checkIn_categorize_placed(String placed, String total) {
-    return '$placed of $total placed';
-  }
+  String get checkIn_categorize_other => 'Other…';
+
+  @override
+  String get checkIn_categorize_rememberShops => 'Remember these shops next time';
 
   @override
   String checkIn_categorize_replacesRule(String category) {
@@ -6295,7 +6303,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkIn_charge_differentBill => 'Different bill';
 
   @override
-  String get checkIn_charge_mapIt => 'Yes, map it';
+  String get checkIn_charge_mapIt => 'Yes, add it';
 
   @override
   String checkIn_charge_matched(String bill) {
@@ -6334,16 +6342,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get checkIn_charge_whichDate => 'Which due date';
-
-  @override
-  String checkIn_chipDone(String number) {
-    return '$number · done';
-  }
-
-  @override
-  String checkIn_chipName(String number, String name) {
-    return '$number · $name';
-  }
 
   @override
   String checkIn_choice_debt(String debt) {
@@ -6406,6 +6404,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get checkIn_choice_noMoneyMoves => 'No money moves.';
+
+  @override
   String checkIn_choice_rollOver(String amount) {
     return 'Weekly target becomes $amount.';
   }
@@ -6444,15 +6445,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkIn_choiceName_SKIP => 'Skip this month';
 
   @override
-  String checkIn_chosen(String choice) {
-    return 'Chosen: $choice';
-  }
-
-  @override
   String get checkIn_clear => 'Clear answer';
-
-  @override
-  String get checkIn_completed => 'Check-in done';
 
   @override
   String checkIn_completedBy(String name, String date) {
@@ -6475,6 +6468,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkIn_discarded => 'The draft was discarded.';
 
   @override
+  String checkIn_doneForWeek(String week) {
+    return 'Done for week $week.';
+  }
+
+  @override
   String checkIn_draftOpen(String week) {
     return 'A check-in for $week is unfinished. Finish or discard it first.';
   }
@@ -6491,15 +6489,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String checkIn_eyebrowShort(String week) {
-    return 'Sunday check-in · week $week';
-  }
-
-  @override
   String get checkIn_finish => 'Finish check-in';
-
-  @override
-  String get checkIn_finishMobile => 'Done for the week';
 
   @override
   String get checkIn_finishing => 'Finishing…';
@@ -6533,10 +6523,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get checkIn_keptAsYouGo =>
-      'Answers are kept as you go, on any device. Nothing changes until you finish.';
-
-  @override
   String get checkIn_leaveIt => 'Leave it';
 
   @override
@@ -6558,13 +6544,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String checkIn_next_dueNextWeek(String bills) {
-    return 'That\'s after $bills, which it already counts.';
+  String checkIn_next_dueNextWeek(String count, String bills) {
+    return '$count bills due next week: $bills.';
   }
 
   @override
-  String checkIn_next_dueOn(String bill, String date) {
-    return '$bill on $date';
+  String checkIn_next_dueNextWeekOne(String bills) {
+    return '1 bill due next week: $bills.';
   }
 
   @override
@@ -6588,16 +6574,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Below zero: this month\'s plan has already spent more than it has.';
 
   @override
-  String get checkIn_next_noTarget =>
-      'This is your first check-in, so there was no target to measure against.';
-
-  @override
   String checkIn_next_perDay(String amount) {
-    return '≈ $amount/day';
-  }
-
-  @override
-  String checkIn_next_perDayPhone(String amount) {
     return 'About $amount a day';
   }
 
@@ -6607,17 +6584,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String checkIn_next_streak(String count) {
-    return '$count weeks under target in a row.';
+    return '$count weeks in a row.';
   }
 
   @override
   String checkIn_next_streakMoved(String count, String from, String to) {
     return '$count weeks under target in a row moved the debt-free date from $from to $to.';
-  }
-
-  @override
-  String checkIn_next_target(String target, String spent) {
-    return 'This week\'s target was $target, and $spent of unplanned spending went out.';
   }
 
   @override
@@ -6648,6 +6620,17 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get checkIn_notStartedReadOnly =>
       'No check-in started yet. Only an owner or member can answer it.';
+
+  @override
+  String checkIn_note_attach(String bill) {
+    return 'Marks $bill paid with this charge. No new money is recorded.';
+  }
+
+  @override
+  String get checkIn_note_markPaid => 'You\'ll choose the account it came from.';
+
+  @override
+  String get checkIn_nothingNew => 'Nothing new this week.';
 
   @override
   String get checkIn_odd_heading => 'Bigger than usual';
@@ -6707,6 +6690,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkIn_overdue_usesTransaction => 'Uses a transaction already recorded.';
 
   @override
+  String checkIn_phone_listAnd(String rest, String last) {
+    return '$rest and $last';
+  }
+
+  @override
   String checkIn_phone_paidFrom(String account) {
     return 'Finish records it from $account.';
   }
@@ -6720,11 +6708,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String checkIn_progress(String answered, String shown) {
     return '$answered of $shown answered';
-  }
-
-  @override
-  String checkIn_progressBar(String current, String total) {
-    return 'Step $current of $total';
   }
 
   @override
@@ -6785,7 +6768,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get checkIn_rules_payeeBody =>
-      'Tick \"Always file this payee here\" to remember it; the next check-in pre-answers it.';
+      'Turn on \"Remember these shops next time\" to remember it; the next check-in pre-answers it.';
 
   @override
   String get checkIn_rules_payeeEmpty => 'No payee rules yet.';
@@ -6805,16 +6788,19 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get checkIn_savedAsYouGo => 'Saved as you go. Stop any time.';
+
+  @override
   String get checkIn_saving => 'Saving…';
 
   @override
   String checkIn_spent(String amount) {
-    return 'Spent $amount this week';
+    return 'You spent $amount this week.';
   }
 
   @override
   String checkIn_spentSoFar(String amount) {
-    return 'Spent $amount so far this week';
+    return 'You spent $amount so far this week.';
   }
 
   @override
@@ -6891,15 +6877,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkIn_status_waitingOne => '1 waiting on you';
 
   @override
-  String get checkIn_statusChip_COMPLETED => 'Done';
-
-  @override
-  String get checkIn_statusChip_DRAFT => 'In progress';
-
-  @override
-  String get checkIn_statusChip_NOT_STARTED => 'Not started';
-
-  @override
   String get checkIn_step_BILLS => 'Bills';
 
   @override
@@ -6912,8 +6889,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkIn_step_WHATS_NEW => 'What\'s new';
 
   @override
-  String checkIn_stepNumbered(String number, String name) {
-    return '$number · $name';
+  String get checkIn_stepDone => 'done';
+
+  @override
+  String checkIn_stepper(String current, String total, String name, String done) {
+    return 'Step $current of $total · $name · $done done';
   }
 
   @override
@@ -6992,12 +6972,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkIn_surplus_fromNone => 'Choose an account';
 
   @override
-  String checkIn_title(String week) {
-    return 'Check-in for week $week';
+  String get checkIn_surplus_onTarget => 'Right on your weekly figure.';
+
+  @override
+  String checkIn_surplus_over(String amount) {
+    return '$amount over your weekly figure.';
   }
 
   @override
-  String get checkIn_weekInOneLine => 'Week in one line';
+  String checkIn_surplus_under(String amount) {
+    return '$amount under your weekly figure.';
+  }
+
+  @override
+  String get checkIn_title => 'Four small steps, then you\'re done';
 
   @override
   String get checkIn_whatsNew_forYourInfo => 'For your information';
@@ -7014,11 +7002,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkIn_whatsNew_headingQuiet => 'Nothing odd this week';
 
   @override
+  String get checkIn_whatsNew_justSoYouKnow => 'Just so you know. Nothing to answer.';
+
+  @override
   String get checkIn_whatsNew_needsYou => 'Needs you';
 
   @override
   String get checkIn_whatsNew_quiet =>
       'Quiet week otherwise. Nothing else looks out of the ordinary.';
+
+  @override
+  String checkIn_youSaid(String choice) {
+    return 'You said: $choice';
+  }
 
   @override
   String get checkIn_yourRule => 'Your rule';
@@ -12417,37 +12413,36 @@ class AppLocalizationsEn extends AppLocalizations {
       'Cash back recorded on your cards. It counts as money in, not as less spending.';
 
   @override
-  String insights_change_down(String percent) {
-    return 'down $percent';
-  }
-
-  @override
-  String get insights_change_downSmall => 'down less than 1%';
-
-  @override
-  String get insights_change_flat => 'flat';
-
-  @override
-  String get insights_change_new => 'new';
-
-  @override
-  String insights_change_up(String percent) {
-    return 'up $percent';
-  }
-
-  @override
-  String get insights_change_upSmall => 'up less than 1%';
-
-  @override
-  String get insights_chart_label => 'Income and spending by month';
+  String get insights_chart_heading => 'Coming in and going out';
 
   @override
   String get insights_chart_negative =>
       'Months where refunds beat spending are drawn at zero. The table has the real figure.';
 
   @override
-  String get insights_coincident =>
-      'Income and spending were the same every month, so they are drawn as one line.';
+  String insights_chart_unfinished(String month) {
+    return '$month isn\'t finished yet.';
+  }
+
+  @override
+  String insights_compared_heading(String month) {
+    return 'Compared with $month';
+  }
+
+  @override
+  String insights_compared_less(String amount, String month) {
+    return '$amount less than $month';
+  }
+
+  @override
+  String insights_compared_more(String amount, String month) {
+    return '$amount more than $month';
+  }
+
+  @override
+  String insights_compared_same(String month) {
+    return 'Same as $month';
+  }
 
   @override
   String get insights_currency_label => 'Currency';
@@ -12471,16 +12466,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get insights_downloading => 'Preparing the file…';
 
   @override
-  String insights_empty(String from, String to) {
-    return 'Nothing recorded between $from and $to yet.';
-  }
-
-  @override
-  String get insights_empty_link => 'Record a transaction';
-
-  @override
-  String get insights_envelopes =>
-      'Counts ledger transactions. Amounts logged straight into an envelope aren\'t included.';
+  String get insights_empty => 'Nothing to show yet. Insights fill in after a month.';
 
   @override
   String insights_figures_caption(String range, String currency) {
@@ -12497,7 +12483,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get insights_figures_month => 'Month';
 
   @override
-  String get insights_figures_show => 'Show the figures';
+  String get insights_figures_show => 'Show as a table';
 
   @override
   String get insights_figures_spending => 'Spending';
@@ -12509,37 +12495,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get insights_figures_uncategorisedOut => 'Needs a category, out';
 
   @override
-  String get insights_income_heading => 'Income vs spending';
+  String get insights_lede => 'How your money moved over time.';
 
   @override
-  String insights_keptLong(String amount, String month, String best) {
-    return 'Kept an average of $amount a month. Best month was $month, at $best.';
-  }
+  String get insights_legend_income => 'Coming in';
 
   @override
-  String insights_keptLongPartial(String amount, String count, String month, String best) {
-    return 'Kept $amount a month on average over $count complete months. Best: $month, $best.';
-  }
-
-  @override
-  String insights_keptLongPartialOne(String amount, String month) {
-    return 'Kept $amount in the one complete month so far, $month.';
-  }
-
-  @override
-  String insights_keptShort(String amount) {
-    return 'Avg kept $amount/mo';
-  }
-
-  @override
-  String get insights_lede =>
-      'What happened in your ledger, month by month. Added up from your transactions each time.';
-
-  @override
-  String get insights_legend_income => 'Income';
-
-  @override
-  String get insights_legend_spending => 'Spending';
+  String get insights_legend_spending => 'Going out';
 
   @override
   String insights_monthRange(String from, String to) {
@@ -12547,35 +12509,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get insights_range_12 => '12 mo';
+  String get insights_range_12 => '12 months';
 
   @override
-  String get insights_range_12_name => 'Last 12 months';
-
-  @override
-  String get insights_range_3 => '3 mo';
-
-  @override
-  String get insights_range_3_name => 'Last 3 months';
-
-  @override
-  String get insights_range_6 => '6 mo';
-
-  @override
-  String get insights_range_6_name => 'Last 6 months';
+  String get insights_range_6 => '6 months';
 
   @override
   String get insights_range_label => 'Range';
-
-  @override
-  String insights_said_income(String first, String firstMonth, String last, String lastMonth) {
-    return 'Income: $first in $firstMonth, to $last in $lastMonth.';
-  }
-
-  @override
-  String insights_said_spending(String first, String firstMonth, String last, String lastMonth) {
-    return 'Spending: $first in $firstMonth, to $last in $lastMonth.';
-  }
 
   @override
   String get insights_shareFailed =>
@@ -12588,11 +12528,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get insights_status_allTags => 'Showing all transactions.';
-
-  @override
-  String insights_status_month(String month) {
-    return 'Showing where $month went.';
-  }
 
   @override
   String insights_status_range(String range) {
@@ -12616,30 +12551,37 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get insights_tile_income => 'Average coming in';
+
+  @override
+  String get insights_tile_kept => 'Kept a month, on average';
+
+  @override
+  String insights_tile_over(String count) {
+    return 'Over $count full months';
+  }
+
+  @override
+  String get insights_tile_overOne => 'Over 1 full month';
+
+  @override
+  String insights_tile_soFar(String month) {
+    return '$month so far';
+  }
+
+  @override
+  String insights_tile_soFarBefore(String month, String amount) {
+    return '$month: $amount in all';
+  }
+
+  @override
+  String get insights_tile_spent => 'Average spent a month';
+
+  @override
+  String get insights_tiles => 'Figures for this range';
+
+  @override
   String get insights_title => 'Insights';
-
-  @override
-  String get insights_uncategorised_link => 'Give them a category';
-
-  @override
-  String insights_uncategorised_many_both(String count, String out, String inValue) {
-    return '$count transactions need a category; $out out and $inValue in aren\'t counted.';
-  }
-
-  @override
-  String insights_uncategorised_many_single(String count, String amount) {
-    return '$count transactions need a category, so $amount isn\'t counted as income or spending.';
-  }
-
-  @override
-  String insights_uncategorised_one_both(String out, String inValue) {
-    return '1 transaction needs a category; $out out and $inValue in aren\'t counted.';
-  }
-
-  @override
-  String insights_uncategorised_one_single(String amount) {
-    return '1 transaction needs a category, so $amount isn\'t counted as income or spending.';
-  }
 
   @override
   String get insights_where_archived => 'Archived';
@@ -12650,33 +12592,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String insights_where_headingSoFar(String month) {
-    return 'Where $month has gone so far';
-  }
-
-  @override
   String insights_where_hideChildren(String name) {
     return 'Hide what\'s in $name';
   }
 
   @override
-  String insights_where_list(String month) {
-    return 'Spending by category in $month';
-  }
-
-  @override
-  String get insights_where_navigation => 'Choose a month';
-
-  @override
-  String get insights_where_next => 'Next month';
-
-  @override
   String insights_where_nothing(String month) {
     return 'Nothing was spent in $month.';
   }
-
-  @override
-  String get insights_where_previous => 'Previous month';
 
   @override
   String insights_where_showAll(String count) {
@@ -12692,18 +12615,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get insights_where_showFewer => 'Show fewer categories';
 
   @override
-  String insights_where_total(String amount, String compared, String comparedMonth) {
-    return '$amount spent, against $compared in $comparedMonth.';
-  }
-
-  @override
-  String insights_where_uncategorised_many(String amount, String count) {
-    return 'Needs a category: $amount across $count transactions, not in the list above.';
-  }
-
-  @override
-  String insights_where_uncategorised_one(String amount) {
-    return 'Needs a category: $amount across 1 transaction, not in the list above.';
+  String insights_where_uncategorised(String amount) {
+    return '$amount needs a category';
   }
 
   @override
@@ -13489,30 +13402,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get needsYou_undone => 'Undone.';
 
   @override
-  String get netWorth_accounts => 'Accounts';
+  String netWorth_downSince(String amount, String month) {
+    return 'Down $amount since $month';
+  }
 
   @override
-  String get netWorth_assets => 'Assets';
+  String get netWorth_hideTable => 'Hide the table';
 
   @override
-  String get netWorth_byKind => 'Assets by kind';
-
-  @override
-  String get netWorth_countedOnce =>
-      'Accounts include cards. Debts are the debt plan\'s, except cards already counted.';
-
-  @override
-  String get netWorth_debts => 'Debts';
-
-  @override
-  String get netWorth_headlineLabel => 'Net worth today';
-
-  @override
-  String get netWorth_history_body =>
-      'Each day\'s closing figure, rebuilt from your accounts, debts and assets as they stand now.';
-
-  @override
-  String get netWorth_history_empty => 'Your net worth history starts today. Check back tomorrow.';
+  String get netWorth_history_empty => 'The line starts tomorrow.';
 
   @override
   String get netWorth_history_heading => 'Net worth over time';
@@ -13530,7 +13428,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get netWorth_history_range_label => 'Time range';
 
   @override
-  String get netWorth_history_range_oneYear => '1 year';
+  String get netWorth_history_range_oneYear => 'Year';
 
   @override
   String get netWorth_history_range_threeMonths => '3 months';
@@ -13541,68 +13439,105 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String netWorth_history_startsBalance(String month, String name) {
-    return 'History starts $month, when $name\'s balance was first recorded.';
-  }
-
-  @override
-  String netWorth_history_startsValue(String month, String name) {
-    return 'History starts $month, when $name\'s value was first recorded.';
-  }
-
-  @override
   String get netWorth_history_value => 'Net worth';
 
   @override
-  String get netWorth_lede => 'What you own minus what you owe, with each thing counted once.';
+  String get netWorth_inAccounts => 'In your accounts';
 
   @override
-  String get netWorth_notInTotal => 'Not in this total';
-
-  @override
-  String netWorth_notInTotalBody(String currency) {
-    return 'In another currency, so shown separately and not added to your $currency total.';
+  String netWorth_kindCount_INVESTMENT_one(String count) {
+    return '$count investment';
   }
 
   @override
-  String get netWorth_part_ACCOUNT => 'Account';
+  String netWorth_kindCount_INVESTMENT_other(String count) {
+    return '$count investments';
+  }
 
   @override
-  String get netWorth_part_ASSET => 'Asset';
+  String netWorth_kindCount_OTHER_one(String count) {
+    return '$count other';
+  }
 
   @override
-  String get netWorth_part_DEBT => 'Debt';
+  String netWorth_kindCount_OTHER_other(String count) {
+    return '$count others';
+  }
 
   @override
-  String get netWorth_seeAssets => 'Assets';
+  String netWorth_kindCount_PRECIOUS_METAL_one(String count) {
+    return '$count metal';
+  }
+
+  @override
+  String netWorth_kindCount_PRECIOUS_METAL_other(String count) {
+    return '$count metals';
+  }
+
+  @override
+  String netWorth_kindCount_PROPERTY_one(String count) {
+    return '$count home';
+  }
+
+  @override
+  String netWorth_kindCount_PROPERTY_other(String count) {
+    return '$count homes';
+  }
+
+  @override
+  String netWorth_kindCount_VEHICLE_one(String count) {
+    return '$count vehicle';
+  }
+
+  @override
+  String netWorth_kindCount_VEHICLE_other(String count) {
+    return '$count vehicles';
+  }
+
+  @override
+  String get netWorth_lede => 'What you have, minus what you owe.';
+
+  @override
+  String netWorth_list(String list, String last) {
+    return '$list and $last';
+  }
+
+  @override
+  String netWorth_notIn(String name) {
+    return '$name isn\'t in this total.';
+  }
+
+  @override
+  String netWorth_notInWhy(String amount, String currency) {
+    return 'It\'s $amount in $currency. Budget Owl never mixes currencies.';
+  }
+
+  @override
+  String get netWorth_showTable => 'Show as a table';
+
+  @override
+  String get netWorth_thingsYouOwn => 'Things you own';
 
   @override
   String get netWorth_title => 'Net worth';
 
   @override
-  String get netWorth_trend_body =>
-      'Month-end values from what you recorded and stored spot prices. Assets only.';
-
-  @override
-  String get netWorth_trend_heading => 'What your assets were worth';
-
-  @override
-  String get netWorth_trend_line => 'Assets';
-
-  @override
-  String get netWorth_trend_month => 'Month';
-
-  @override
-  String get netWorth_trend_notYet =>
-      'A line appears once your assets have values in two different months.';
-
-  @override
-  String netWorth_trend_said(String from, String fromMonth, String to, String toMonth) {
-    return 'Assets: $from in $fromMonth to $to in $toMonth';
+  String netWorth_today(String currency) {
+    return 'Today, in $currency';
   }
 
   @override
-  String get netWorth_trend_value => 'Assets';
+  String netWorth_upSince(String amount, String month) {
+    return 'Up $amount since $month';
+  }
+
+  @override
+  String netWorth_wasOn(String date, String amount) {
+    return 'On $date it was $amount.';
+  }
+
+  @override
+  String get netWorth_whatYouOwe => 'What you owe';
 
   @override
   String get noHousehold_body =>

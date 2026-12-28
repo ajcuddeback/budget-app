@@ -16,6 +16,9 @@ import 'package:budget_owl/features/insights/presentation/cash_back_insight.dart
 import 'package:budget_owl/features/insights/presentation/income_chart.dart';
 import 'package:budget_owl/features/tags/data/tags.dart';
 import 'package:budget_owl/l10n/gen/app_localizations.dart';
+import 'package:budget_owl/shared/widgets/bo_icons.g.dart';
+import 'package:budget_owl/shared/widgets/payee_avatar.dart';
+import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:decimal/decimal.dart';
@@ -24,12 +27,12 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Insights: what actually happened in the ledger, month by month (reporting.md).
+/// Insights: how the household's money moved over time (reporting.md).
 ///
-/// Two cards — income against spending by month, and where one month went — each read from its
-/// own report, each computed by the server on request. **This screen does no money arithmetic**:
-/// every figure, average, change and share is the server's. What it decides is which months to ask
-/// about, from the phone's own date, and how to say what came back.
+/// Three reads of the two reports: the range by month, this month by category, and the last
+/// complete month by category for the comparison. **Every figure is the server's**; the one thing
+/// the screen works out is a category's difference from the month before, exactly, from two server
+/// figures. Each currency stands alone: nothing is converted or combined.
 ///
 /// A `VIEWER` sees exactly what an `OWNER` sees: there is no write control here to hide. The CSV
 /// export is a read, offered to everyone, through the share sheet (mobile-app.md, Screens).
@@ -42,7 +45,6 @@ class InsightsScreen extends ConsumerStatefulWidget {
 
 class _InsightsScreenState extends ConsumerState<InsightsScreen> {
   RangeMonths _range = RangeMonths.twelve;
-  String? _month;
   String? _currency;
 
   /// The one tag the reports count, or null for every transaction (#96).
@@ -76,20 +78,11 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
     return (from: months.from, to: months.to, tagId: _tagId);
   }
 
-  String get _shownMonth => _month ?? lastCompleteMonth(_today);
+  String get _thisMonth => periodOf(_today);
 
-  ReportMonth get _monthQuery => (month: _shownMonth, tagId: _tagId);
+  ReportMonth get _monthQuery => (month: _thisMonth, tagId: _tagId);
 
-  /// The next month exists only up to the current one: the future has nothing to show yet.
-  bool get _canGoForward => _shownMonth.compareTo(periodOf(_today)) < 0;
-
-  void _step(int by) => setState(() {
-    final next = shiftPeriod(_shownMonth, by);
-    if (by > 0 && next.compareTo(periodOf(_today)) > 0) return;
-    _month = next;
-    _showAll = false;
-    _expanded.clear();
-  });
+  ReportMonth get _comparedQuery => (month: lastCompleteMonth(_today), tagId: _tagId);
 
   Future<void> _export(BuildContext anchor, ReportName report, String from, String to) async {
     if (_exporting != null) return;
@@ -117,17 +110,20 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
     final l = context.l10n;
     final income = ref.watch(incomeAndSpendingProvider(_rangeQuery));
     final spending = ref.watch(spendingByCategoryProvider(_monthQuery));
+    final compared = ref.watch(spendingByCategoryProvider(_comparedQuery));
     return Screen(
       title: l.insights_title,
       onRefresh: () => Future.wait([
         ref.read(incomeAndSpendingProvider(_rangeQuery).notifier).refresh(),
         ref.read(spendingByCategoryProvider(_monthQuery).notifier).refresh(),
+        ref.read(spendingByCategoryProvider(_comparedQuery).notifier).refresh(),
         ref.read(cashBackReportProvider.notifier).refresh(),
       ]),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Lede(l.insights_lede),
+          _rangeChoice(context),
           if (_exportError != null)
             Gutter(
               child: NoticeBanner(
@@ -147,13 +143,22 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                   ? report.baseCurrency
                   : _currency!;
               final figures = report.of(currency);
+              final empty = figures == null || figures.transactionCount == 0;
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   ?(stale == null ? null : Gutter(child: stale)),
                   if (report.currencies.length > 1) _currencySwitch(context, report, currency),
-                  if (figures != null) _incomeCard(context, report, figures),
-                  _whereCard(context, spending, currency),
+                  if (empty)
+                    _Card(children: [_Note(l.insights_empty)])
+                  else ...[
+                    _TileGrid(
+                      tiles: _tiles(context, figures, spending.data?.of(currency), spending.data),
+                    ),
+                    _chartCard(context, report, figures),
+                    _whereCard(context, spending, currency),
+                    ?_comparedCard(context, compared.data, currency),
+                  ],
                   const CashBackInsight(),
                 ],
               );
@@ -164,8 +169,34 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
     );
   }
 
-  /// **Tag**: every chart and table then counts only that tag's rows. Offered once the server has
-  /// listed some; an older one has none.
+  /// **6 months** / **12 months**: a range asks report 1 again and saves nothing.
+  Widget _rangeChoice(BuildContext context) {
+    final l = context.l10n;
+    return Gutter(
+      child: Semantics(
+        label: l.insights_range_label,
+        container: true,
+        child: SegmentedButton<RangeMonths>(
+          showSelectedIcon: false,
+          segments: [
+            for (final option in RangeMonths.values)
+              ButtonSegment(
+                value: option,
+                label: Text(switch (option) {
+                  RangeMonths.six => l.insights_range_6,
+                  RangeMonths.twelve => l.insights_range_12,
+                }),
+              ),
+          ],
+          selected: {_range},
+          onSelectionChanged: (chosen) => setState(() => _range = chosen.single),
+        ),
+      ),
+    );
+  }
+
+  /// **Tag**: every report then counts only that tag's rows. Offered once the server has listed
+  /// some; an older one has none.
   Widget _tagChoice(BuildContext context) {
     final l = context.l10n;
     final tags = ref.watch(tagsProvider).data?.tags ?? const <HouseholdTag>[];
@@ -224,94 +255,66 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
     );
   }
 
-  // ------------------------------------------------------------------- income vs spending
+  // ------------------------------------------------------------------------------------ tiles
 
-  Widget _incomeCard(BuildContext context, IncomeAndSpending report, CurrencyIncome figures) {
+  /// One figure each, all the server's. The two averages appear only once the server sends them
+  /// (API gap 9): the screen never averages a figure itself.
+  List<_Tile> _tiles(
+    BuildContext context,
+    CurrencyIncome figures,
+    CurrencySpending? month,
+    SpendingByCategory? report,
+  ) {
     final l = context.l10n;
-    final text = Theme.of(context).textTheme;
     final words = InsightWords(context);
-    final empty = figures.transactionCount == 0;
-    final average = figures.averageKept;
+    final over = words.overMonths(figures.completeMonths);
+    return [
+      if (figures.averageSpending case final spent?)
+        _Tile(label: l.insights_tile_spent, figure: words.money(spent), note: over),
+      if (figures.averageIncome case final income?)
+        _Tile(label: l.insights_tile_income, figure: words.money(income), note: over),
+      if (figures.averageKept case final kept?)
+        _Tile(label: l.insights_tile_kept, figure: words.money(kept), note: over),
+      if (month != null && report != null)
+        _Tile(
+          label: l.insights_tile_soFar(words.monthName(report.from)),
+          figure: words.money(month.spending),
+          note: l.insights_tile_soFarBefore(
+            words.monthName(report.comparedFrom),
+            words.money(month.comparedSpending),
+          ),
+        ),
+    ];
+  }
+
+  // ------------------------------------------------------------------- coming in, going out
+
+  Widget _chartCard(BuildContext context, IncomeAndSpending report, CurrencyIncome figures) {
+    final l = context.l10n;
+    final words = InsightWords(context);
     final months = figures.months;
-    final range = words.range(report.from, report.to);
-    final kept = words.keptLong(figures);
-    final uncategorised = words.uncategorised(figures);
-    return _Card(
+    final unfinished = unfinishedMonth(months);
+    return PlanCard(
+      title: l.insights_chart_heading,
       children: [
-        Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: SpaceTokens.s2,
-          children: [
-            Semantics(
-              header: true,
-              child: Text(
-                l.insights_income_heading.toUpperCase(),
-                style: text.labelSmall?.copyWith(color: context.colors.muted),
-              ),
-            ),
-            if (average != null && !empty)
-              Text(
-                l.insights_keptShort(words.money(average)),
-                style: text.labelLarge?.copyWith(color: context.palette.incoming),
-              ),
-          ],
-        ),
-        const SizedBox(height: SpaceTokens.s2),
-        // Pressed chips, as the web's: a chip asks report 1 again and saves nothing.
-        Semantics(
-          label: l.insights_range_label,
-          container: true,
-          explicitChildNodes: true,
-          child: Wrap(
-            spacing: SpaceTokens.s2,
-            children: [
-              for (final option in RangeMonths.values)
-                Semantics(
-                  label: words.rangeName(option),
-                  selected: option == _range,
-                  button: true,
-                  excludeSemantics: true,
-                  child: ChoiceChip(
-                    label: Text(words.rangeShort(option)),
-                    selected: option == _range,
-                    showCheckmark: false,
-                    onSelected: (_) => setState(() => _range = option),
-                  ),
-                ),
-            ],
+        IncomeChart(months: months, labelOf: words.monthLetter),
+        const SizedBox(height: SpaceTokens.s3),
+        _Legend(unfinished: unfinished == null ? null : words.monthName(unfinished)),
+        if (months.any((m) => m.spending.isNegative)) _Note(l.insights_chart_negative),
+        _FiguresTable(
+          months: months,
+          words: words,
+          caption: l.insights_figures_caption(
+            words.range(report.from, report.to),
+            figures.currency,
           ),
-        ),
-        const SizedBox(height: SpaceTokens.s2),
-        if (empty) ...[
-          _Note(l.insights_empty(words.month(report.from), words.month(report.to))),
-          _Note(l.insights_envelopes),
-          _Link(l.insights_empty_link, () => context.go('/transactions')),
-        ] else ...[
-          ?(kept == null ? null : _Note(kept)),
-          const SizedBox(height: SpaceTokens.s2),
-          IncomeChart(months: months, label: words.chartLabel(figures)),
-          const SizedBox(height: SpaceTokens.s2),
-          _Legend(coincident: coincident(months)),
-          Text(range, style: text.bodySmall?.copyWith(color: context.colors.muted)),
-          if (coincident(months)) _Note(l.insights_coincident),
-          if (months.any((m) => m.spending.isNegative)) _Note(l.insights_chart_negative),
-          if (uncategorised != null) ...[
-            _Note(uncategorised),
-            _Link(l.insights_uncategorised_link, () => context.go('/transactions')),
-          ],
-          _FiguresTable(
-            months: months,
-            words: words,
-            caption: l.insights_figures_caption(range, figures.currency),
-          ),
-          _exportButton(
+          export: _exportButton(
             l.insights_downloadIncome,
             ReportName.incomeAndSpending,
             report.from,
             report.to,
           ),
-        ],
+        ),
       ],
     );
   }
@@ -320,38 +323,11 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
 
   Widget _whereCard(BuildContext context, Snapshot<SpendingByCategory> snapshot, String currency) {
     final l = context.l10n;
-    final text = Theme.of(context).textTheme;
     final words = InsightWords(context);
-    final month = words.month(_shownMonth);
-    final report = snapshot.data;
-    return _Card(
+    final month = words.monthName(_thisMonth);
+    return PlanCard(
+      title: l.insights_where_heading(month),
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Semantics(
-                header: true,
-                child: Text(
-                  (report?.complete == false
-                          ? l.insights_where_headingSoFar(month)
-                          : l.insights_where_heading(month))
-                      .toUpperCase(),
-                  style: text.labelSmall?.copyWith(color: context.colors.muted),
-                ),
-              ),
-            ),
-            IconButton(
-              tooltip: l.insights_where_previous,
-              onPressed: () => _step(-1),
-              icon: const Icon(Icons.chevron_left),
-            ),
-            IconButton(
-              tooltip: l.insights_where_next,
-              onPressed: _canGoForward ? () => _step(1) : null,
-              icon: const Icon(Icons.chevron_right),
-            ),
-          ],
-        ),
         SnapshotView<SpendingByCategory>(
           snapshot: snapshot,
           onRetry: () => ref.read(spendingByCategoryProvider(_monthQuery).notifier).refresh(),
@@ -370,36 +346,15 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 ?stale,
-                _ShareBar(rows: rows),
-                if (rows.isNotEmpty)
-                  _Note(
-                    l.insights_where_total(
-                      words.money(figures.spending),
-                      words.money(figures.comparedSpending),
-                      words.month(report.comparedFrom),
-                    ),
+                for (final row in visible)
+                  _CategoryRow(
+                    row: row,
+                    words: words,
+                    expanded: _expanded.contains(row.categoryId),
+                    onToggle: () => setState(() {
+                      if (!_expanded.remove(row.categoryId)) _expanded.add(row.categoryId);
+                    }),
                   ),
-                Semantics(
-                  label: l.insights_where_list(month),
-                  container: true,
-                  explicitChildNodes: true,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (var i = 0; i < visible.length; i++)
-                        _CategoryRow(
-                          row: visible[i],
-                          tone: segmentTone(context, i),
-                          words: words,
-                          expanded: _expanded.contains(visible[i].categoryId),
-                          onToggle: () => setState(() {
-                            final id = visible[i].categoryId;
-                            if (!_expanded.remove(id)) _expanded.add(id);
-                          }),
-                        ),
-                    ],
-                  ),
-                ),
                 if (hidden > 0)
                   _Link(
                     _showAll
@@ -407,29 +362,52 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                         : l.insights_where_showAll(words.count(rows.length)),
                     () => setState(() => _showAll = !_showAll),
                   ),
-                if (figures.uncategorisedCount > 0) ...[
-                  _Note(
-                    figures.uncategorisedCount == 1
-                        ? l.insights_where_uncategorised_one(
-                            words.money(figures.uncategorisedSpending),
-                          )
-                        : l.insights_where_uncategorised_many(
-                            words.money(figures.uncategorisedSpending),
-                            words.count(figures.uncategorisedCount),
-                          ),
+                if (figures.uncategorisedCount > 0)
+                  _Link(
+                    l.insights_where_uncategorised(words.money(figures.uncategorisedSpending)),
+                    () => context.go('/transactions'),
                   ),
-                  _Link(l.insights_uncategorised_link, () => context.go('/transactions')),
-                ],
                 _exportButton(
                   l.insights_downloadWhere(month),
                   ReportName.spendingByCategory,
-                  _shownMonth,
-                  _shownMonth,
+                  _thisMonth,
+                  _thisMonth,
                 ),
               ],
             );
           },
         ),
+      ],
+    );
+  }
+
+  // ---------------------------------------------------------- compared with the month before
+
+  /// The last complete month against the one before; never the month in progress.
+  Widget? _comparedCard(BuildContext context, SpendingByCategory? report, String currency) {
+    final rows = comparedRows(report, currency, _today);
+    if (rows == null) return null;
+    final l = context.l10n;
+    final words = InsightWords(context);
+    final before = words.monthName(shiftPeriod(lastCompleteMonth(_today), -1));
+    return PlanCard(
+      title: l.insights_compared_heading(before),
+      children: [
+        for (final row in rows)
+          _ComparedLine(
+            name: row.name,
+            icon: switch (row.movement) {
+              Movement.less => BoIcons.downLeft,
+              Movement.more => BoIcons.upRight,
+              Movement.same => BoIcons.check,
+            },
+            said: switch (row.movement) {
+              Movement.same => l.insights_compared_same(before),
+              Movement.less => l.insights_compared_less(words.money(row.difference), before),
+              Movement.more => l.insights_compared_more(words.money(row.difference), before),
+            },
+            figure: words.money(row.spending),
+          ),
       ],
     );
   }
@@ -473,6 +451,12 @@ final class InsightWords {
   /// "August 2026".
   String month(String period) => DateFormat.yMMMM(locale).format(_at(period));
 
+  /// "August": a month of this year or last, named as the screen reads.
+  String monthName(String period) => DateFormat.MMMM(locale).format(_at(period));
+
+  /// "Aug": under a bar pair.
+  String monthLetter(String period) => DateFormat.MMM(locale).format(_at(period));
+
   /// "Aug 2026".
   String monthShort(String period) => DateFormat.yMMM(locale).format(_at(period));
 
@@ -483,175 +467,123 @@ final class InsightWords {
 
   String count(int value) => NumberFormat.decimalPattern(locale).format(value);
 
-  /// A server ratio as a whole percentage, without its sign: the direction is said in words. The
-  /// ratio is rounded in [Decimal]; only the whole percentage reaches the formatter.
+  /// "Over 11 full months".
+  String overMonths(int months) =>
+      months == 1 ? l.insights_tile_overOne : l.insights_tile_over(count(months));
+
+  /// A server ratio as a whole percentage. The ratio is rounded in [Decimal]; only the whole
+  /// percentage reaches the formatter.
   String percent(Decimal ratio) {
     final whole = (ratio.abs() * Decimal.fromInt(100)).round().toBigInt().toInt();
     return NumberFormat.percentPattern(locale).format(whole / 100);
   }
-
-  String rangeShort(RangeMonths range) => switch (range) {
-    RangeMonths.twelve => l.insights_range_12,
-    RangeMonths.six => l.insights_range_6,
-    RangeMonths.three => l.insights_range_3,
-  };
-
-  String rangeName(RangeMonths range) => switch (range) {
-    RangeMonths.twelve => l.insights_range_12_name,
-    RangeMonths.six => l.insights_range_6_name,
-    RangeMonths.three => l.insights_range_3_name,
-  };
-
-  /// The long insight. It says how many months it covers whenever a month in range is
-  /// incomplete: "over 11 months" and "over 12" otherwise look alike.
-  String? keptLong(CurrencyIncome figures) {
-    final average = figures.averageKept;
-    final period = figures.bestPeriod;
-    final best = figures.bestKept;
-    if (average == null || period == null || best == null) return null;
-    if (figures.completeMonths == 1) {
-      return l.insights_keptLongPartialOne(money(average), month(period));
-    }
-    return figures.completeMonths < figures.months.length
-        ? l.insights_keptLongPartial(
-            money(average),
-            count(figures.completeMonths),
-            month(period),
-            money(best),
-          )
-        : l.insights_keptLong(money(average), month(period), money(best));
-  }
-
-  /// The chart's text alternative: its label and each line's first and last month.
-  String chartLabel(CurrencyIncome figures) {
-    final months = figures.months;
-    if (months.isEmpty) return l.insights_chart_label;
-    final first = months.first;
-    final last = months.last;
-    return [
-      l.insights_chart_label,
-      l.insights_said_income(
-        money(first.income),
-        month(first.period),
-        money(last.income),
-        month(last.period),
-      ),
-      l.insights_said_spending(
-        money(first.spending),
-        month(first.period),
-        money(last.spending),
-        month(last.period),
-      ),
-    ].join(' ');
-  }
-
-  /// "3 transactions need a category — $54.80 isn't counted …", from the server's totals.
-  String? uncategorised(CurrencyIncome figures) {
-    final n = figures.uncategorisedCount;
-    if (n == 0) return null;
-    final out = figures.uncategorisedOut;
-    final into = figures.uncategorisedIn;
-    final hasOut = out.amount != Decimal.zero;
-    final hasIn = into.amount != Decimal.zero;
-    if (hasOut && hasIn) {
-      return n == 1
-          ? l.insights_uncategorised_one_both(money(out), money(into))
-          : l.insights_uncategorised_many_both(count(n), money(out), money(into));
-    }
-    final amount = money(hasIn ? into : out);
-    return n == 1
-        ? l.insights_uncategorised_one_single(amount)
-        : l.insights_uncategorised_many_single(count(n), amount);
-  }
-
-  /// "up 16%", "down 22%", "flat", "new" — the direction in words as well as colour.
-  String? change(CategorySpending row) {
-    final change = row.change;
-    switch (directionOf(change, row.spending)) {
-      case Direction.flat:
-        return l.insights_change_flat;
-      case Direction.fresh:
-        return l.insights_change_new;
-      case Direction.none:
-        return null;
-      case Direction.up:
-        return isUnderOnePercent(change!)
-            ? l.insights_change_upSmall
-            : l.insights_change_up(percent(change));
-      case Direction.down:
-        return isUnderOnePercent(change!)
-            ? l.insights_change_downSmall
-            : l.insights_change_down(percent(change));
-    }
-  }
 }
-
-/// The proportion bar's segment roles, in the web's order (.tone-s1 to .tone-s6); the sixth is
-/// every row after. Roles, so each steps for the dark ground by itself.
-Color segmentTone(BuildContext context, int index) => switch (index) {
-  0 => context.colors.chart1,
-  1 => context.colors.chart2,
-  2 => context.colors.chart3,
-  3 => context.colors.jarFill,
-  4 => context.colors.lineStrong,
-  _ => context.colors.ink3,
-};
 
 /// The share of a row as a whole number of ten-thousandths, for a flex factor: decided in
 /// [Decimal] from the server's own ratio, never from amounts.
 int shareFlex(Decimal share) {
   final whole = (share * Decimal.fromInt(10000)).round().toBigInt().toInt();
-  return whole < 1 ? 1 : whole;
+  return whole.clamp(0, 10000);
 }
 
-class _ShareBar extends StatelessWidget {
-  const _ShareBar({required this.rows});
+/// The tiles two to a row when two fit at this width and text size, one under another when they
+/// do not (a narrow phone, or large text). The same rule as the web's `.tiles` grid: a tile needs
+/// at least [minTileWidth] logical pixels, scaled with the text.
+class _TileGrid extends StatelessWidget {
+  const _TileGrid({required this.tiles});
 
-  final List<CategorySpending> rows;
+  final List<_Tile> tiles;
+
+  /// 10 rem, the web's `minmax(min(10rem, 100%), 1fr)`.
+  static const double minTileWidth = 160;
 
   @override
   Widget build(BuildContext context) {
-    final shared = [
-      for (var i = 0; i < rows.length; i++)
-        if (rows[i].share != null && rows[i].share!.sign > 0) (index: i, share: rows[i].share!),
-    ];
-    if (shared.isEmpty) return const SizedBox.shrink();
-    // A picture of the rows' shares and nothing more: every name and figure is in the list.
-    return ExcludeSemantics(
-      child: Padding(
-        padding: const EdgeInsetsDirectional.symmetric(vertical: SpaceTokens.s2),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(RadiusTokens.sm),
-          child: SizedBox(
-            height: SpaceTokens.s3,
-            child: Row(
+    if (tiles.isEmpty) return const SizedBox.shrink();
+    final scale = MediaQuery.textScalerOf(context).scale(1);
+    return Gutter(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final each = (constraints.maxWidth - SpaceTokens.s4) / 2;
+          final paired = each >= minTileWidth * scale;
+          if (!paired) {
+            return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final segment in shared)
-                  Expanded(
-                    flex: shareFlex(segment.share),
-                    child: ColoredBox(color: segmentTone(context, segment.index)),
+              spacing: SpaceTokens.s4,
+              children: tiles,
+            );
+          }
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: SpaceTokens.s4,
+            children: [
+              for (var i = 0; i < tiles.length; i += 2)
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: SpaceTokens.s4,
+                    children: [
+                      Expanded(child: tiles[i]),
+                      if (i + 1 < tiles.length) Expanded(child: tiles[i + 1]),
+                    ],
                   ),
-              ],
+                ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _Tile extends StatelessWidget {
+  const _Tile({required this.label, required this.figure, required this.note});
+
+  final String label;
+  final String figure;
+  final String note;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final muted = context.colors.ink2;
+    return Card(
+      margin: EdgeInsetsDirectional.zero,
+      child: Padding(
+        padding: const EdgeInsetsDirectional.all(SpaceTokens.s4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: SpaceTokens.s1,
+          children: [
+            Text(label, style: text.labelLarge?.copyWith(color: muted)),
+            // A figure is one word: shrink a very long one rather than cut it off.
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(
+                figure,
+                textDirection: context.amountDirection,
+                style: text.headlineSmall,
+              ),
             ),
-          ),
+            Text(note, style: text.bodySmall?.copyWith(color: muted)),
+          ],
         ),
       ),
     );
   }
 }
 
+/// A category: where its icon goes, the name, the server's share, the figure, and a bar.
 class _CategoryRow extends StatelessWidget {
   const _CategoryRow({
     required this.row,
-    required this.tone,
     required this.words,
     required this.expanded,
     required this.onToggle,
   });
 
   final CategorySpending row;
-  final Color tone;
   final InsightWords words;
   final bool expanded;
   final VoidCallback onToggle;
@@ -659,15 +591,26 @@ class _CategoryRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    return Container(
-      decoration: BoxDecoration(
-        border: BorderDirectional(bottom: BorderSide(color: context.colors.divider)),
-      ),
+    final share = row.share;
+    return Padding(
       padding: const EdgeInsetsDirectional.symmetric(vertical: SpaceTokens.s2),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _Line(row: row, words: words, dot: tone),
+          _Line(
+            row: row,
+            words: words,
+            share: share == null ? null : words.percent(share),
+            marked: true,
+          ),
+          if (share != null && share.sign > 0)
+            Padding(
+              padding: EdgeInsetsDirectional.only(
+                start: MediaQuery.textScalerOf(context).scale(SizeTokens.avatarSm) + SpaceTokens.s3,
+                top: SpaceTokens.s1,
+              ),
+              child: ExcludeSemantics(child: _ShareBar(share: share)),
+            ),
           if (row.children.isNotEmpty) ...[
             Align(
               alignment: AlignmentDirectional.centerStart,
@@ -682,7 +625,10 @@ class _CategoryRow extends StatelessWidget {
             ),
             if (expanded)
               Padding(
-                padding: const EdgeInsetsDirectional.only(start: SpaceTokens.s6),
+                padding: EdgeInsetsDirectional.only(
+                  start:
+                      MediaQuery.textScalerOf(context).scale(SizeTokens.avatarSm) + SpaceTokens.s3,
+                ),
                 child: Column(
                   children: [for (final child in row.children) _Line(row: child, words: words)],
                 ),
@@ -694,69 +640,85 @@ class _CategoryRow extends StatelessWidget {
   }
 }
 
-/// A dot, the name, the amount and the change, wrapping at large text rather than squeezing.
+/// The row's share, as a filled track: a picture of the percentage beside it.
+class _ShareBar extends StatelessWidget {
+  const _ShareBar({required this.share});
+
+  final Decimal share;
+
+  @override
+  Widget build(BuildContext context) {
+    final filled = shareFlex(share);
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(RadiusTokens.pill),
+      child: SizedBox(
+        height: SpaceTokens.s1,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (filled > 0)
+              Expanded(
+                flex: filled,
+                child: ColoredBox(color: context.colors.chart1),
+              ),
+            if (filled < 10000)
+              Expanded(
+                flex: 10000 - filled,
+                child: ColoredBox(color: context.colors.barTrack),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The name, the share and the figure, wrapping at large text rather than squeezing.
 class _Line extends StatelessWidget {
-  const _Line({required this.row, required this.words, this.dot});
+  const _Line({required this.row, required this.words, this.share, this.marked = false});
 
   final CategorySpending row;
   final InsightWords words;
-  final Color? dot;
+  final String? share;
+
+  /// A top-level row carries the category's mark; a child row sits indented under it.
+  final bool marked;
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final change = words.change(row);
-    final direction = directionOf(row.change, row.spending);
-    // A rise in spending in the accent, a fall in the second accent, both as text roles; the
-    // word says which as well, so colour carries nothing alone.
-    final tone = switch (direction) {
-      Direction.up => context.palette.needsCategory,
-      Direction.down => context.palette.incoming,
-      _ => context.colors.muted,
-    };
+    final muted = context.colors.ink2;
     return Padding(
       padding: const EdgeInsetsDirectional.symmetric(vertical: SpaceTokens.s1),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (dot != null) ...[
-            Padding(
-              padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s1),
-              child: ExcludeSemantics(
-                child: Container(
-                  width: SpaceTokens.s3,
-                  height: SpaceTokens.s3,
-                  decoration: BoxDecoration(color: dot, shape: BoxShape.circle),
-                ),
-              ),
-            ),
-            const SizedBox(width: SpaceTokens.s2),
+          if (marked) ...[
+            PayeeAvatar(name: row.name, category: row.name, size: AvatarSize.sm),
+            const SizedBox(width: SpaceTokens.s3),
           ],
           Expanded(
             child: Wrap(
               spacing: SpaceTokens.s2,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Text(row.name, style: text.bodyLarge),
+                Text(row.name, style: text.bodyLarge?.copyWith(fontWeight: FontWeight.w700)),
                 if (row.archived)
                   Text(
                     '(${context.l10n.insights_where_archived})',
-                    style: text.bodySmall?.copyWith(color: context.colors.muted),
+                    style: text.bodySmall?.copyWith(color: muted),
                   ),
               ],
             ),
           ),
+          if (share != null) ...[
+            const SizedBox(width: SpaceTokens.s2),
+            Text(share!, style: text.bodySmall?.copyWith(color: muted)),
+          ],
           const SizedBox(width: SpaceTokens.s2),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                words.money(row.spending),
-                textDirection: context.amountDirection,
-                style: text.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
-              ),
-              if (change != null) Text(change, style: text.bodySmall?.copyWith(color: tone)),
-            ],
+          Text(
+            words.money(row.spending),
+            textDirection: context.amountDirection,
+            style: text.bodyLarge?.copyWith(fontWeight: FontWeight.w700),
           ),
         ],
       ),
@@ -764,72 +726,106 @@ class _Line extends StatelessWidget {
   }
 }
 
-class _Legend extends StatelessWidget {
-  const _Legend({required this.coincident});
+/// A category of the last complete month against the one before.
+class _ComparedLine extends StatelessWidget {
+  const _ComparedLine({
+    required this.name,
+    required this.icon,
+    required this.said,
+    required this.figure,
+  });
 
-  final bool coincident;
+  final String name;
+  final BoIcons icon;
+  final String said;
+  final String figure;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Container(
+      decoration: BoxDecoration(
+        border: BorderDirectional(bottom: BorderSide(color: context.colors.divider)),
+      ),
+      padding: const EdgeInsetsDirectional.symmetric(vertical: SpaceTokens.s2),
+      child: Row(
+        children: [
+          PayeeAvatar(name: name, icon: icon, size: AvatarSize.sm),
+          const SizedBox(width: SpaceTokens.s3),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(name, style: text.bodyLarge?.copyWith(fontWeight: FontWeight.w700)),
+                Text(said, style: text.bodySmall?.copyWith(color: context.colors.ink2)),
+              ],
+            ),
+          ),
+          const SizedBox(width: SpaceTokens.s2),
+          Text(figure, textDirection: context.amountDirection, style: text.bodyLarge),
+        ],
+      ),
+    );
+  }
+}
+
+/// Coming in · Going out, and which month is not finished yet. Words as well as colour.
+class _Legend extends StatelessWidget {
+  const _Legend({required this.unfinished});
+
+  final String? unfinished;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    Widget key(String label, Color colour, {required bool dashed}) => Row(
+    final text = Theme.of(context).textTheme.bodySmall;
+    Widget key(String label, Color colour) => Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         ExcludeSemantics(
-          child: SizedBox(
-            width: SpaceTokens.s6,
-            height: SpaceTokens.s2,
-            child: CustomPaint(painter: _KeyPainter(colour, dashed: dashed)),
+          child: Container(
+            width: SpaceTokens.s3,
+            height: SpaceTokens.s3,
+            decoration: BoxDecoration(
+              color: colour,
+              borderRadius: BorderRadius.circular(RadiusTokens.xs),
+            ),
           ),
         ),
-        const SizedBox(width: SpaceTokens.s1),
-        Text(label, style: Theme.of(context).textTheme.bodySmall),
+        const SizedBox(width: SpaceTokens.s2),
+        Text(label, style: text),
       ],
     );
     return Wrap(
       spacing: SpaceTokens.s4,
+      runSpacing: SpaceTokens.s2,
       children: [
-        key(l.insights_legend_income, context.colors.chart1, dashed: false),
-        if (!coincident) key(l.insights_legend_spending, context.colors.chart2, dashed: true),
+        key(l.insights_legend_income, context.colors.chart1),
+        key(l.insights_legend_spending, context.colors.chart2),
+        if (unfinished case final month?)
+          Text(
+            l.insights_chart_unfinished(month),
+            style: text?.copyWith(color: context.colors.ink2),
+          ),
       ],
     );
   }
 }
 
-final class _KeyPainter extends CustomPainter {
-  _KeyPainter(this.colour, {required this.dashed});
-
-  final Color colour;
-  final bool dashed;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = colour
-      ..strokeWidth = dashed ? 2 : 3
-      ..strokeCap = StrokeCap.round;
-    final y = size.height / 2;
-    if (!dashed) {
-      canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
-      return;
-    }
-    for (var x = 0.0; x < size.width; x += 9) {
-      canvas.drawLine(Offset(x, y), Offset(x + 5 < size.width ? x + 5 : size.width, y), paint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_KeyPainter old) => old.colour != colour || old.dashed != dashed;
-}
-
-/// "Show the figures": exactly the CSV's rows. On a phone each month is a block of labelled
-/// figures rather than a table that scrolls sideways (the web's known gap at 412 px).
+/// "Show as a table": exactly the CSV's rows. On a phone each month is a block of labelled
+/// figures rather than a table that scrolls sideways.
 class _FiguresTable extends StatelessWidget {
-  const _FiguresTable({required this.months, required this.words, required this.caption});
+  const _FiguresTable({
+    required this.months,
+    required this.words,
+    required this.caption,
+    required this.export,
+  });
 
   final List<MonthFigures> months;
   final InsightWords words;
   final String caption;
+  final Widget export;
 
   @override
   Widget build(BuildContext context) {
@@ -881,6 +877,7 @@ class _FiguresTable extends StatelessWidget {
                 ),
               ),
             ),
+          export,
         ],
       ),
     );
@@ -899,9 +896,14 @@ class _Card extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Gutter(
     child: Card(
+      margin: EdgeInsetsDirectional.zero,
       child: Padding(
         padding: const EdgeInsetsDirectional.all(SpaceTokens.s4),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: SpaceTokens.s1,
+          children: children,
+        ),
       ),
     ),
   );

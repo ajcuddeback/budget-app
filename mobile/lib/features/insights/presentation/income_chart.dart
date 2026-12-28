@@ -19,7 +19,7 @@ int heightRatio(Money value, Decimal top) {
   return whole > 10000 ? 10000 : whole;
 }
 
-/// The highest month of either line: the chart's top.
+/// The highest month of either series: the tallest bar.
 Decimal chartTop(List<MonthFigures> months) {
   var top = Decimal.zero;
   for (final month in months) {
@@ -29,129 +29,141 @@ Decimal chartTop(List<MonthFigures> months) {
   return top;
 }
 
-/// Every month's income equal to its spending: drawn as one line, and said so.
-bool coincident(List<MonthFigures> months) =>
-    months.isNotEmpty && months.every((m) => m.income.amount == m.spending.amount);
-
-/// Income and spending by month, as two peer lines: **income heavier and solid, spending lighter
-/// and dashed**, so they are told apart by weight and dash and never by colour alone (WCAG 1.4.1).
-/// The strokes are the web's chart roles, --chart-1 and --chart-2, 3:1 or better on both grounds.
+/// Coming in and going out: a bar pair a month, income in `--chart-1` and spending in `--chart-2`,
+/// the unfinished month hatched in its own colours. A picture only, as the web's is `aria-hidden`:
+/// the figures are said in the table beneath it. A month where refunds beat spending stands at
+/// zero, and the screen says so.
 class IncomeChart extends StatelessWidget {
-  const IncomeChart({required this.months, required this.label, super.key});
+  const IncomeChart({required this.months, required this.labelOf, super.key});
 
   final List<MonthFigures> months;
 
-  /// The chart's text alternative: what the lines show, from the same figures, in sentences.
-  final String label;
+  /// The short month name under each pair, by period.
+  final String Function(String period) labelOf;
 
   @override
   Widget build(BuildContext context) {
     final top = chartTop(months);
-    final one = coincident(months);
-    return Semantics(
-      label: label,
-      image: true,
-      child: ExcludeSemantics(
-        child: SizedBox(
-          height: SpaceTokens.s8 * 4,
-          width: double.infinity,
-          child: CustomPaint(
-            painter: _ChartPainter(
-              income: [for (final m in months) heightRatio(m.income, top)],
-              spending: one ? const [] : [for (final m in months) heightRatio(m.spending, top)],
-              incomeColour: context.colors.chart1,
-              spendingColour: context.colors.chart2,
-              baseline: context.colors.divider,
+    final text = Theme.of(context).textTheme.labelSmall?.copyWith(color: context.colors.ink2);
+    return ExcludeSemantics(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            height: SpaceTokens.s14 * 3,
+            child: CustomPaint(
+              painter: _BarsPainter(
+                income: [for (final m in months) heightRatio(m.income, top)],
+                spending: [for (final m in months) heightRatio(m.spending, top)],
+                unfinished: [for (final m in months) !m.complete],
+                incomeColour: context.colors.chart1,
+                spendingColour: context.colors.chart2,
+              ),
             ),
           ),
-        ),
+          const SizedBox(height: SpaceTokens.s1),
+          Row(
+            children: [
+              for (final month in months)
+                Expanded(
+                  child: Text(
+                    labelOf(month.period),
+                    style: text,
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
+                    overflow: TextOverflow.clip,
+                    softWrap: false,
+                  ),
+                ),
+            ],
+          ),
+        ],
       ),
     );
   }
 }
 
-final class _ChartPainter extends CustomPainter {
-  _ChartPainter({
+final class _BarsPainter extends CustomPainter {
+  _BarsPainter({
     required this.income,
     required this.spending,
+    required this.unfinished,
     required this.incomeColour,
     required this.spendingColour,
-    required this.baseline,
   });
 
   final List<int> income;
   final List<int> spending;
+  final List<bool> unfinished;
   final Color incomeColour;
   final Color spendingColour;
-  final Color baseline;
-
-  static const double _inset = SpaceTokens.s2;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final height = size.height - _inset * 2;
-    final width = size.width - _inset * 2;
-    canvas.drawLine(
-      Offset(_inset, _inset + height),
-      Offset(_inset + width, _inset + height),
-      Paint()
-        ..color = baseline
-        ..strokeWidth = 1,
-    );
-    Offset at(int index, int ratio, int count) => Offset(
-      _inset + (count < 2 ? width / 2 : width * (index / (count - 1))),
-      _inset + height - height * (ratio / 10000),
-    );
-
-    void line(List<int> ratios, Color colour, double stroke, {required bool dashed}) {
-      if (ratios.isEmpty) return;
-      final paint = Paint()
-        ..color = colour
-        ..strokeWidth = stroke
-        ..style = PaintingStyle.stroke
-        ..strokeCap = StrokeCap.round
-        ..strokeJoin = StrokeJoin.round;
-      final points = [for (var i = 0; i < ratios.length; i++) at(i, ratios[i], ratios.length)];
-      if (!dashed) {
-        final path = Path()..moveTo(points.first.dx, points.first.dy);
-        for (final point in points.skip(1)) {
-          path.lineTo(point.dx, point.dy);
-        }
-        canvas.drawPath(path, paint);
-      } else {
-        for (var i = 1; i < points.length; i++) {
-          _dash(canvas, points[i - 1], points[i], paint);
-        }
-      }
-      final dot = Paint()..color = colour;
-      for (final point in points) {
-        canvas.drawCircle(point, stroke, dot);
-      }
+    if (income.isEmpty) return;
+    final slot = size.width / income.length;
+    const gap = SpaceTokens.s1;
+    final bar = (slot - gap * 3) / 2;
+    for (var i = 0; i < income.length; i++) {
+      final left = slot * i + gap;
+      _bar(canvas, size, left, bar, income[i], incomeColour, hatched: unfinished[i]);
+      _bar(
+        canvas,
+        size,
+        left + bar + gap,
+        bar,
+        spending[i],
+        spendingColour,
+        hatched: unfinished[i],
+      );
     }
-
-    line(income, incomeColour, 3, dashed: false);
-    line(spending, spendingColour, 2, dashed: true);
   }
 
-  void _dash(Canvas canvas, Offset from, Offset to, Paint paint) {
-    const dash = 6.0;
-    const gap = 4.0;
-    final delta = to - from;
-    final length = delta.distance;
-    if (length == 0) return;
-    final step = delta / length;
-    var drawn = 0.0;
-    while (drawn < length) {
-      final end = drawn + dash < length ? drawn + dash : length;
-      canvas.drawLine(from + step * drawn, from + step * end, paint);
-      drawn = end + gap;
+  void _bar(
+    Canvas canvas,
+    Size size,
+    double left,
+    double width,
+    int ratio,
+    Color colour, {
+    required bool hatched,
+  }) {
+    if (ratio == 0 || width <= 0) return;
+    final height = size.height * (ratio / 10000);
+    final rect = Rect.fromLTWH(left, size.height - height, width, height);
+    final shape = RRect.fromRectAndCorners(
+      rect,
+      topLeft: const Radius.circular(RadiusTokens.xs),
+      topRight: const Radius.circular(RadiusTokens.xs),
+    );
+    if (!hatched) {
+      canvas.drawRRect(shape, Paint()..color = colour);
+      return;
     }
+    // Stripes of the series' own colour inside its outline, so the month still reads as its pair.
+    final stroke = Paint()
+      ..color = colour
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1;
+    canvas
+      ..save()
+      ..clipRRect(shape);
+    final stripe = Paint()
+      ..color = colour
+      ..strokeWidth = SpaceTokens.s1;
+    for (var x = rect.left - rect.height; x < rect.right; x += SpaceTokens.s2) {
+      canvas.drawLine(Offset(x, rect.bottom), Offset(x + rect.height, rect.top), stripe);
+    }
+    canvas
+      ..restore()
+      ..drawRRect(shape.deflate(0.5), stroke);
   }
 
   @override
-  bool shouldRepaint(_ChartPainter old) =>
+  bool shouldRepaint(_BarsPainter old) =>
       old.incomeColour != incomeColour ||
       old.spendingColour != spendingColour ||
       old.income.join(',') != income.join(',') ||
-      old.spending.join(',') != spending.join(',');
+      old.spending.join(',') != spending.join(',') ||
+      old.unfinished.join(',') != unfinished.join(',');
 }

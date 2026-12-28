@@ -1,78 +1,180 @@
-/* Every value here is a design token (design/README.md). */
+/* Every value here is a design token (design/README.md, Direction A). */
 
-.headline {
-  margin: 0 0 var(--space-4);
+.segmented {
+  display: inline-flex;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--surface-sunk);
 }
 
-.headline-amount {
-  font-size: 2.5rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.1;
+.segment {
+  min-block-size: var(--touch);
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-weight: var(--weight-medium);
+  cursor: pointer;
 }
 
-.headline-label {
-  display: block;
-  color: var(--color-muted);
+.segment[aria-pressed='true'] {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-2);
 }
 
-/* Below zero is said by the sign; the colour agrees with it, as Bills' "short" does. */
-.headline.is-negative .headline-amount {
+.segment:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.hero-label {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  font-weight: var(--weight-bold);
+  color: var(--ink-2);
+}
+
+.hero-amount {
+  margin: 0;
+  font-family: var(--font-display);
+  font-variation-settings: var(--display-axes);
+  font-size: var(--text-hero);
+  font-weight: var(--weight-hero);
+  font-variant-numeric: var(--numeric);
+  line-height: var(--leading-tight);
+  color: var(--ink);
+}
+
+/* Below zero is said by the sign; the colour agrees with it. */
+.hero-amount.is-negative {
   color: var(--negative);
 }
 
-.figures {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
-  gap: var(--space-4);
-  margin: 0 0 var(--space-4);
-}
-
-.figure {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-}
-
-.figure dd {
-  margin: 0;
-}
-
-.figure-value {
-  font-size: 1.5rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-.amount {
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+.hero-line {
+  margin: var(--space-1) 0 var(--space-4);
+  font-size: var(--text-small);
+  color: var(--ink-2);
 }
 
 .trend-table {
   inline-size: 100%;
   border-collapse: collapse;
-  margin-block-start: var(--space-4);
-  font-variant-numeric: tabular-nums;
+  margin-block-start: var(--space-3);
+  font-variant-numeric: var(--numeric);
 }
 
 .trend-table th,
 .trend-table td {
   padding: var(--space-2) var(--space-3);
-  border-block-end: 1px solid var(--color-divider);
+  border-block-end: 1px solid var(--line);
   text-align: start;
 }
 
 .trend-table th {
-  color: var(--color-muted);
-  font-weight: 600;
+  color: var(--ink-2);
+  font-weight: var(--weight-medium);
 }
 
 .trend-table .num {
   text-align: end;
 }
 
-.ranges {
-  margin-block: var(--space-3);
+.parts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (width < 48rem) {
+  .parts {
+    grid-template-columns: 1fr;
+  }
+}
+
+.part {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: var(--space-3);
+  row-gap: var(--space-1);
+  block-size: 100%;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.part:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.part-icon {
+  display: inline-grid;
+  place-items: center;
+  font-size: var(--text-heading);
+  color: var(--brand);
+  inline-size: var(--avatar-md);
+  block-size: var(--avatar-md);
+  border-radius: var(--radius-sm);
+  background: var(--brand-soft);
+}
+
+.part-title {
+  font-weight: var(--weight-bold);
+}
+
+.part-amount,
+.part-meta {
+  grid-column: 1 / -1;
+}
+
+.part-amount {
+  margin-block-start: var(--space-2);
+  font-family: var(--font-display);
+  font-variation-settings: var(--display-axes);
+  font-size: var(--text-title);
+  font-weight: var(--weight-display);
+  font-variant-numeric: var(--numeric);
+}
+
+.part-meta {
+  font-size: var(--text-small);
+  color: var(--ink-2);
+}
+
+.note-info {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--info-soft);
+  color: var(--ink);
+}
+
+.note-icon {
+  display: inline-grid;
+  place-items: center;
+  color: var(--info);
+  flex: none;
+  inline-size: var(--avatar-sm);
+  block-size: var(--avatar-sm);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+}
+
+.note-title {
+  margin: 0;
+  font-weight: var(--weight-bold);
+}
+
+.note-body {
+  margin: 0;
 }

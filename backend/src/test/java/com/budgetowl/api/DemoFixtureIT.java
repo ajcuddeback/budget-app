@@ -1663,7 +1663,7 @@ class DemoFixtureIT extends ApiTestBase {
                 household.owner(),
                 "EMPTY ",
                 List.of(REPORT_RANGES.get(0)),
-                List.of("2026-07"),
+                List.of("2026-07", "2026-08"),
                 generated);
 
         clock.moveTo(Instant.now());
@@ -1674,7 +1674,7 @@ class DemoFixtureIT extends ApiTestBase {
                 household.owner(),
                 "TWO_CURRENCIES ",
                 List.of(REPORT_RANGES.get(0)),
-                List.of("2026-07"),
+                List.of("2026-07", "2026-08"),
                 generated);
 
         compareOrWrite(

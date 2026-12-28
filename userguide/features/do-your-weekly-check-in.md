@@ -25,10 +25,14 @@ a goal, you still make that payment or move that money at your bank.
 
 2. Select **Start check-in**.
 
-   ![Check-in for week 34, not started yet, with the Start check-in button.](../images/do-your-weekly-check-in--not-started.png)
+   ![Four small steps, then you're done: the check-in for week 34, not started yet, with the Start check-in button.](../images/do-your-weekly-check-in--not-started.png)
 
-   The page now says **In progress**. Your answers are kept as you go, on any device, so you can
-   stop and come back. Nothing changes in your budget until you finish.
+   The page says **Saved as you go. Stop any time.** Your answers are kept on any device, so you
+   can stop and come back. Nothing changes in your budget until you finish.
+
+   The four steps sit in a row at the top. A finished step has a tick, and the one you're on is
+   filled in. The line under them says where you are, for example **Step 2 of 4 · Categorize · 1
+   done**. Select a step to go to it.
 
 3. In **What's new**, answer anything that looks out of the ordinary.
 
@@ -37,7 +41,9 @@ a goal, you still make that payment or move that money at your bank.
    **Needs you** holds the questions, and the heading counts only these. A charge bigger than
    usual is asked about: here, $126.00 from the gym is three times the usual $42.00. Select **Yes,
    prepaid** if you paid three months at once, and the next two months are skipped. Select **Leave
-   it** if not.
+   it** if not. The line under the buttons says what your answer does, for example **Marks Gym
+   paid with this charge. No new money is recorded.** Once you've answered, the card says what you
+   chose, such as **You said: Prepaid**.
 
    A bill that's past its date and hasn't been marked paid is asked about too, under **Not marked
    paid**, with **Mark paid**, **Skip this month** and **Leave it**. **Mark paid** asks how it was
@@ -51,7 +57,7 @@ a goal, you still make that payment or move that money at your bank.
 
    ![Step 1, What's new: the Council tax bill under Not marked paid, after Mark paid was selected, with a Paid from list showing Choose an account, a dimmed Record it button and a Use a transaction already recorded button.](../images/do-your-weekly-check-in--overdue-mark-paid.png)
 
-   **For your information** lists the paychecks due this week. Each one you haven't marked received
+   **For your information** lists the paychecks due this week. There's nothing to answer there. Each one you haven't marked received
    yet has a **Mark received** button. It's the same as **Received** on **Budget**: enter
    what arrived, and it counts straight away, without waiting for you to finish. When a deposit
    looks like the paycheck, it's named under it to help you check. A paycheck you've already marked
@@ -75,20 +81,27 @@ a goal, you still make that payment or move that money at your bank.
 
 4. In **Categorize**, choose a category for each charge.
 
-   ![Step 2, Categorize: three charges given a category, Always file this payee here ticked for SQ *BLUE BOTTLE, and a Week in one line box: spent $558.99 so far this week. The step is marked All handled.](../images/do-your-weekly-check-in--categorize.png)
+   ![Step 2, Categorize: three charges each given a category by its chip or Other…, the Remember these shops next time switch, and you spent $558.99 so far this week, with the repeating charge still to answer.](../images/do-your-weekly-check-in--categorize.png)
 
-   Tick **Always file this payee here** if that payee always belongs in that category. Next week,
-   a charge from them arrives already answered and marked **Your rule**, and you can still change
-   it. The **Week in one line** box updates as you answer.
+   Once a charge has a category, it shows as a button you can select again. Select **Other…** to
+   choose a different one from the list.
+
+   Turn on **Remember these shops next time** to remember every shop you've given a category in
+   this step. Next week, a charge from them arrives already answered and marked **Your rule**, and
+   you can still change it.
+
+   Under the charges, the step says what you spent this week and how that compares with your
+   weekly figure, for example **$63.00 under your weekly figure.**
 
 5. In **Bills**, answer the charge Budget Owl thinks is a bill.
 
-   ![Step 3, Bills: a repeating $71.99 from COMCAST XFINITY mapped to the Internet bill, then the table of this month's bills and $640.99 still to leave this month.](../images/do-your-weekly-check-in--bills.png)
+   ![Step 3, Bills: a repeating $71.99 from COMCAST XFINITY added to the Internet bill, then this month's bills, each with its date, and $640.99 still to pay this month.](../images/do-your-weekly-check-in--bills.png)
 
-   Select **Yes, map it** to mark that bill paid with this charge, and to remember that this
+   Select **Yes, add it** to mark that bill paid with this charge, and to remember that this
    payee pays it. Select **Different bill** to choose another bill, or **Not a bill** if it isn't
-   one. The table under it shows this month's bills and what's still to leave. A bill that happens
-   once, like car registration, carries a **One time** tag there.
+   one. Under it are this month's bills, each with its date and whether it's paid, then what's
+   still to pay this month. A bill that happens once, like car registration, carries a **One
+   time** tag there.
 
    **Remember this for** a payee on the transaction form (see
    [Link a transaction to a bill or paycheck](link-a-transaction-to-a-bill-or-paycheck.md)) works
@@ -99,9 +112,13 @@ a goal, you still make that payment or move that money at your bank.
 
    ![Step 4, Next week: you came in $63.00 under; Pay down Visa •8823 says it would carry this month's interest of $128.70; the surplus put towards Emergency fund ($2,340.00 → $2,403.00 of $6,000.00), and next week you can spend $480.00, about $68.57 a day.](../images/do-your-weekly-check-in--next-week.png)
 
-   Nothing is chosen for you. Each choice says what it does: paying down a debt says whether it
-   moves the month you'll be clear of it, a goal shows its new total, and **Roll it into next
-   week** shows next week's bigger figure. **Next week you can spend** changes as you choose.
+   The step starts with how this week went, such as **You came in $63.00 under**, and asks
+   **Where should it go?** Nothing is chosen for you. Each choice says what it does: paying down a
+   debt says whether it moves the month you'll be clear of it, a goal shows its new total, and
+   **Roll it into next week** shows next week's bigger figure and says **No money moves.**
+
+   Under the choices, **Next week you can spend** changes as you choose, with about how much that
+   is a day, the bills due next week, and how many weeks in a row you've checked in.
 
    When you choose a debt, or a goal that's kept in an account, a **From** box appears under it.
    It's optional. Choose an account, such as Everyday Checking, and the line under the choice
@@ -122,8 +139,13 @@ a goal, you still make that payment or move that money at your bank.
 
    ![The Finish check-in button at the foot of Next week.](../images/do-your-weekly-check-in--finish.png)
 
+   Under the button, the page counts the steps you've answered, such as **2 of 3 answered**.
+
    On a phone, the check-in shows one step at a time. Select **Next** at the foot of each step,
-   and **Done for the week** on the last one.
+   or a step in the row at the top, and **Finish check-in** on the last one.
+
+   If there's nothing to ask this week, the page says **Nothing new this week.** Select **Finish
+   check-in** anyway, so the week counts.
 
 **If your bank is connected,** step 1 may also ask **Same one?** about bank transactions. See
 [Answer "Same one?" questions from your bank](answer-bank-questions.md). If the bank has already
@@ -132,9 +154,9 @@ brought in a bill's payment, mark it paid on **Budget**, not here: see
 
 ## What you'll see
 
-![Check-in done: filed 3 charges, remembered 1 payee, marked Gym prepaid, marked Internet paid and remembered the mapping, recorded $63.00 to Emergency fund, and next week $480.00.](../images/do-your-weekly-check-in--done.png)
+![Done for week 34: filed 3 charges, remembered 1 payee, marked Gym prepaid, marked Internet paid and remembered the mapping, recorded $63.00 to Emergency fund, and next week $480.00.](../images/do-your-weekly-check-in--done.png)
 
-**Check-in done**, with a list of everything it recorded. Select a line to go to where that
+The page says **Done for week 34.** and lists everything it recorded. Select a line to go to where that
 record lives. A finished check-in can't be changed: to correct something, change it there, for
 example the category on **Transactions** or the amount in the goal's history.
 
@@ -143,7 +165,7 @@ category, and a bill you didn't answer stays due.
 
 ## Remove a payee you told it to remember
 
-**Always file this payee here** makes a rule. It also files that payee's new rows from your bank and
+**Remember these shops next time** makes a rule for each shop. It also files that payee's new rows from your bank and
 your imports. To change it or remove it, go to **Categories** and select **Manage rules**. See
 [File new rows with rules](file-new-rows-with-rules.md).
 

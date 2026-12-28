@@ -174,3 +174,44 @@ A kept-by-hand row has no bank slot, so none of it can crowd out the hand-kept p
 | *"$220.00 received so far"*, *"$1,693.10 paid"* (gap 11) | The bills doc keeps them as gaps "if the owner wants them"; the counts stand in | If the owner asks |
 | Recapturing the guides' screenshots | The one recapture pass at the end of 0.9.0 | End of 0.9.0 |
 | Merging 0.8.2 | Not this branch's call; the integration step does it | Integration |
+
+## Phase 6 — the rest of the money screens
+
+Branch `claude/redesign-a-p6`, off `claude/redesign-a` with phase 1 and the shared components
+merged in. **Done, both clients**: Net worth, Things you own, Insights, the weekly check-in and
+Banks, each to its feature doc's *Redesign (A)* section and that section's *Built* note
+(`net-worth-history.md`, `assets.md`, `reporting.md`, `weekly-check-in.md`,
+`bank-connections.md`).
+
+- Every endpoint and request body is unchanged; no server behaviour changed. The check-in still
+  records its surplus payments and set-asides through the same answers, and *I sold it* and *Add
+  more* still record their transactions (rule 13); the backend's balance-asserting tests are
+  untouched. `DemoFixtureIT` records this month's spending by category for the empty and
+  two-currency households, because Insights reads it.
+- API gaps show their fallbacks: *"On {day} it was $X."* until net worth history sends `change`
+  (gap 8; the clients read it when it is there); only the *Kept* and *so far* tiles until reports
+  send averages (gap 9); no metal change line (gap 10).
+- Things you own has groups, not tabs; its old per-kind tabs and charts are gone on both clients.
+- The owner's open question on the phone's Insights tiles, and two smaller choices, were decided
+  by the lead on the owner's instruction (`redesign-a.md`, *Phase 6 decisions*, 10–12).
+- Tests: the pages' specs and the phone's widget tests rewritten for the rebuilt screens, with
+  every check on money, rights and disclosures kept; the tile rule tested at 390, 320 and double
+  text on the phone, and at both projects and 320 in Playwright; the phone goldens of every phase 6
+  screen and of the shell rebaselined after merging phase 1.
+
+**Room for 0.8.2** (`redesign-a.md`, *0.8.2 additions*), which is on `claude/release-0.8.2` and not
+yet on `claude/redesign-a`: on Banks, each linked account's sub line is where the status line
+(`app-bank-status` / `BankStatusLine`) goes, with the stale-bank notice (0.8.2's *quiet* lines) as
+its expanded line rather than extra notes; a muted *Pending at the bank* group goes under the
+accounts, above **Link more accounts**. Both spots carry a comment in
+`connection-card.component.html` and `bank_screen.dart`. 0.8.2 adds its quiet lines to the old
+card's rows; at integration, move them into the status line there.
+
+**Deferred, and why:**
+
+| What | Why | When |
+| --- | --- | --- |
+| *Add your home* card on Things you own | The create call cannot start following the index in one step; a home is added with **Add something**, then **Follow house prices** | With a server change, if wanted |
+| Banks' *Last updated* for kept-by-hand accounts | No server sends `lastActivityOn` (gap 3) | When gap 3 lands |
+| The 0.8.2 status line and pending group on Banks | 0.8.2 is not on the redesign branch | Integration |
+| Recapturing the guides' screenshots | One pass at the end of 0.9.0, as for phase 1 | End of 0.9.0 |

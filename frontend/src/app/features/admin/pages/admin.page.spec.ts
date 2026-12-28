@@ -795,7 +795,7 @@ describe('AdminPage', () => {
 
       expect(text(fixture)).toContain('Off. This server sends no VIN anywhere.');
       expect(text(fixture)).toContain(
-        'Only when a member taps Look up, your server sends the VIN to vpic.nhtsa.dot.gov.',
+        'Only when a member taps Fill in from the VIN, your server sends the VIN to vpic.nhtsa.dot.gov.',
       );
       expect(text(fixture)).toContain('Only the VIN is sent.');
     });

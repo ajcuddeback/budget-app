@@ -77,6 +77,8 @@ final class BankConnection {
     this.lastFailure,
     this.loans = const [],
     this.nextCheckAt,
+    this.nextScheduledAt,
+    this.scheduleSent = false,
   });
 
   factory BankConnection.fromJson(JsonMap json) => BankConnection(
@@ -97,6 +99,11 @@ final class BankConnection {
     syncNowBlockedReason: json.stringOrNull('syncNowBlockedReason'),
     // A server a release behind sends none (#174).
     nextCheckAt: _instant(json, 'nextCheckAt'),
+    // API gap 1's `nextSyncAt` when the server sends it, else the #174 field it names again.
+    nextScheduledAt: json.containsKey('nextSyncAt')
+        ? _instant(json, 'nextSyncAt')
+        : _instant(json, 'nextCheckAt'),
+    scheduleSent: json.containsKey('nextSyncAt') || json.containsKey('nextCheckAt'),
     // A server a release behind sends none (#99).
     investments: json['investments'] == null
         ? const []
@@ -141,6 +148,13 @@ final class BankConnection {
 
   /// When the schedule next tries it (#174); null when it will not, or from an older server.
   final DateTime? nextCheckAt;
+
+  /// The next scheduled check, from `nextSyncAt` (API gap 1) when sent, else [nextCheckAt]. Null
+  /// when none is scheduled, or when [scheduleSent] is false.
+  final DateTime? nextScheduledAt;
+
+  /// Whether the server sent a schedule at all. Without one, the screen says it in words.
+  final bool scheduleSent;
 }
 
 /// `bank_loan_links` (#165): a loan at the bank kept as a debt. [bankBalance] is what is owed.

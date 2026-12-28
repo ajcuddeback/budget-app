@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../support/asset_card_steps.dart';
 import '../support/fixture_server.dart';
 import '../support/harness.dart';
 import '../support/investment_shape.dart';
@@ -32,18 +33,16 @@ Future<TestPhone> _holdings(
   final phone = await _phone(tester, v, who: who, fake: fake);
   await tapText(tester, 'More');
   await tapText(tester, 'Things you own');
-  await tapVisible(tester, find.widgetWithText(Tab, 'Investments'));
-  await tapVisible(tester, find.widgetWithText(TextButton, 'Holdings').first);
+  await openKind(tester, 'Investments');
   return phone;
 }
 
 final List<Scenario> scenarios = [
-  // The Investments tab: its total, Value over time, then the investment with Holdings.
+  // Things you own, at the Investments group: the investment's card, its name the way in.
   Scenario('investments-tab', bothThemes, (tester, v) async {
     final phone = await _phone(tester, v);
     await tapText(tester, 'More');
     await tapText(tester, 'Things you own');
-    await tapVisible(tester, find.widgetWithText(Tab, 'Investments'));
     await scrollTo(tester, 'Retirement brokerage');
     return phone;
   }),

@@ -239,7 +239,7 @@ class _VehicleSheetState extends ConsumerState<VehicleSheet> {
               child: Text(l.assets_vehicle_lookup),
             ),
           ),
-          CardNote(l.assets_vehicle_lookupNote(lookup!.source)),
+          CardNote(l.assets_vehicle_sends, key: const ValueKey('vin-lookup-note')),
           if (_lookedUp) CardNote(l.assets_vehicle_lookedUp),
         ],
         if (ending != null)

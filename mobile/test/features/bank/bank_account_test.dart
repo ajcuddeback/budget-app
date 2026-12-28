@@ -230,7 +230,7 @@ void main() {
       findsOneWidget,
     );
     await tapVisible(tester, find.widgetWithText(OutlinedButton, 'Bank connections'));
-    expect(find.text('Link accounts'), findsOneWidget);
+    expect(find.text('Link more accounts'), findsOneWidget);
     expect(server.misses, isEmpty);
   });
 }

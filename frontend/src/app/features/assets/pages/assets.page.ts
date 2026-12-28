@@ -1,114 +1,86 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { map } from 'rxjs';
+import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { ApiError, asApiError } from '../../../core/api-error';
 import { AuthService } from '../../../core/auth.service';
 import { MoneyPipe } from '../../../core/i18n/format.pipes';
-import { addAmounts } from '../../../core/money';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { MessageKey } from '../../../core/i18n/messages';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
+import { ChipComponent } from '../../../shared/components/chip.component';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog.component';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
+import { IconComponent } from '../../../shared/components/icon.component';
+import { IconName } from '../../../shared/components/icons.generated';
+import { OwlNoteComponent } from '../../../shared/components/owl-note.component';
 import { NoHouseholdComponent } from '../../../shared/components/no-household.component';
 import { Account } from '../../accounts/data/account.models';
 import { AccountsService } from '../../accounts/data/accounts.service';
 import { Debt } from '../../debt/data/debt.models';
 import { DebtsService } from '../../debt/data/debts.service';
-import { HoldingDialogComponent } from '../components/holding-dialog.component';
 import { AssetDialogComponent } from '../components/asset-dialog.component';
+import { HoldingDialogComponent } from '../components/holding-dialog.component';
 import { MetalHistoryComponent } from '../components/metal-history.component';
-import { ValueHistoryComponent } from '../components/value-history.component';
-import {
-  ASSET_KINDS,
-  Asset,
-  AssetKind,
-  HousePriceIndex,
-  METALS,
-  Metal,
-} from '../data/asset.models';
+import { Asset, AssetKind, HousePriceIndex, NetWorth } from '../data/asset.models';
 import { HoldingFormValue, accountName, buildSellRequest, saleSentences } from '../data/asset-sale';
 import {
   AssetFormValue,
-  Formatters,
-  KIND_KEY,
-  METAL_COLOR,
-  METAL_KEY,
+  DebtLines,
   Said,
+  SourceSaid,
   buildCreateAsset,
   buildUpdateAsset,
-  equitySaid,
-  holdingSaid,
-  homeIndexSaid,
-  sourceLines,
+  debtLines,
+  metaLine,
+  sourceLine,
+  sourceNotes,
 } from '../data/asset-text';
 import { AssetsService } from '../data/assets.service';
-import { CheckFormatters } from '../../bank/data/bank-check';
 import { MetalRange } from '../data/metal-history.models';
 import { MetalHistoryService } from '../data/metal-history.service';
-import {
-  ASSETS_TABS,
-  AssetsTab,
-  AssetsTabService,
-  TAB_KIND,
-  isAssetsTab,
-} from '../data/assets-tab.service';
-import { ValueKind, ValueRange } from '../data/value-history.models';
-import { ValueHistoryService } from '../data/value-history.service';
 
-const METAL_OPEN_PREFIX = 'budget-owl.assets.metal-open.';
+/** The groups of `/assets` (#180), in their order, each the kinds it holds. */
+const GROUPS: readonly { readonly heading: MessageKey; readonly kinds: readonly AssetKind[] }[] = [
+  { heading: 'assets.group.homeAndVehicles', kinds: ['PROPERTY', 'VEHICLE'] },
+  { heading: 'assets.group.metals', kinds: ['PRECIOUS_METAL'] },
+  { heading: 'assets.group.investments', kinds: ['INVESTMENT'] },
+  { heading: 'assets.group.other', kinds: ['OTHER'] },
+];
 
-/** The metals this device left unfolded. Any failure to read reads as all folded. */
-function readOpenMetals(): ReadonlySet<Metal> {
-  const open = new Set<Metal>();
-  for (const metal of METALS) {
-    try {
-      if (localStorage.getItem(METAL_OPEN_PREFIX + metal) === '1') {
-        open.add(metal);
-      }
-    } catch {
-      return new Set();
-    }
-  }
-  return open;
-}
+/** Each kind's icon, from `design/icons/`. */
+const ICON: Readonly<Record<AssetKind, IconName>> = {
+  PROPERTY: 'house',
+  VEHICLE: 'car',
+  PRECIOUS_METAL: 'coins',
+  INVESTMENT: 'chart',
+  OTHER: 'gem',
+};
 
-/** One asset on the list, with its sentences already chosen. */
-interface AssetRow {
+/** One asset's card, with its sentences already chosen. */
+interface AssetCard {
   readonly asset: Asset;
-  /** Where the value came from, one fact a line (#174). */
-  readonly source: readonly Said[];
-  /**
-   * A way in to an estimate that is available and off (#173): a car's from what was paid, a
-   * home's from house prices in its area. Writers only.
-   */
-  readonly prompt: 'car' | 'home' | null;
-  readonly holding: Said | null;
-  readonly metal: MessageKey | null;
-  readonly equity: Said | null;
-  /** A home following the house price index that has no newer figure yet, or was held back. */
-  readonly index: Said | null;
+  readonly icon: IconName;
+  readonly meta: string;
+  readonly source: SourceSaid;
+  readonly notes: readonly Said[];
+  readonly debt: DebtLines | null;
+  /** Its own page: a metal's Buy and sell, an investment's Holdings, anything else's values. */
+  readonly page: readonly string[];
   /** A value in another currency: shown, and left out of the base-currency net worth. */
   readonly otherCurrency: boolean;
+  /** Writers only: a car's Estimate the value, a home's Follow house prices (#173). */
+  readonly estimate: boolean;
+  readonly follow: boolean;
 }
 
-/** A run of rows under one heading; `metal` is null for a kind that is not split. */
-interface Section {
-  readonly metal: MessageKey | null;
-  /** The metal itself, and its token colour; null for a kind that is not split. */
-  readonly metalId: Metal | null;
-  readonly color: string | null;
-  /** How many holdings the section folds away. */
-  readonly count: number;
-  /** The base-currency total of the section's values; null when none is to add. */
-  readonly total: string | null;
-  readonly rows: readonly AssetRow[];
+interface Group {
+  readonly heading: MessageKey;
+  readonly metals: boolean;
+  readonly cards: readonly AssetCard[];
 }
 
-/** One sold asset on a tab's Sold list. */
+/** One sold asset on the Sold list. */
 interface SoldRow {
   readonly asset: Asset;
   readonly summary: Said;
@@ -119,25 +91,14 @@ interface SoldRow {
 /** A refusal that means the page is out of date, not that the person did something wrong. */
 const STALE_CODES: readonly string[] = ['asset-already-sold', 'asset-not-sold', 'stale-version'];
 
-interface KindGroup {
-  readonly kind: AssetKind;
-  readonly heading: MessageKey;
-  /** The base-currency total of the kind's values; null when none is to add. */
-  readonly total: string | null;
-  /** How many active assets the kind has. */
-  readonly active: number;
-  readonly sections: readonly Section[];
-  /** Assets of this kind that were sold, newest sale first (#103). Not in any total. */
-  readonly sold: readonly SoldRow[];
-}
-
 /**
- * `/assets` — what the household owns that is not an account (docs/features/assets.md).
+ * `/assets`, *Things you own* — what the household owns that is not an account
+ * (docs/features/assets.md).
  *
- * Grouped by kind, in the server's order within each. Each row states its value and where the
- * value came from — the date it was typed, or the spot price and its age — and, for an asset that
- * secures a debt, its equity. **Every figure is the server's.** A `VIEWER` sees every figure and no
- * control.
+ * What it is all worth today (the server's net worth `assets`), then a group for each kind held:
+ * a card per asset with what it is, its value, where the value came from in words and, for one
+ * that secures a debt, what is still owed and what is yours outright. **Every figure is the
+ * server's.** A `VIEWER` sees every figure and no control.
  */
 @Component({
   selector: 'app-assets-page',
@@ -151,7 +112,9 @@ interface KindGroup {
     AssetDialogComponent,
     HoldingDialogComponent,
     MetalHistoryComponent,
-    ValueHistoryComponent,
+    ChipComponent,
+    IconComponent,
+    OwlNoteComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './assets.page.html',
@@ -162,10 +125,6 @@ export class AssetsPage {
   private readonly debtsService = inject(DebtsService);
   private readonly accountsService = inject(AccountsService);
   private readonly historyService = inject(MetalHistoryService);
-  private readonly valueService = inject(ValueHistoryService);
-  private readonly router = inject(Router);
-  private readonly route = inject(ActivatedRoute);
-  private readonly remembered = inject(AssetsTabService);
   private readonly auth = inject(AuthService);
   private readonly i18n = inject(I18nService);
 
@@ -173,9 +132,11 @@ export class AssetsPage {
   protected readonly loadError = signal<ApiError | null>(null);
   protected readonly noHousehold = signal(false);
 
-  /** Active assets only: every total and chart is of these (the server values a sold asset at 0). */
+  /** Active assets only (the server values a sold asset at 0). */
   private readonly assets = signal<readonly Asset[]>([]);
   private readonly soldAssets = signal<readonly Asset[]>([]);
+  /** What it is all worth, for the header; null while unread or when the read failed. */
+  protected readonly worth = signal<NetWorth | null>(null);
   /** Every account, read when a dialog that needs one first opens. */
   protected readonly accounts = signal<readonly Account[]>([]);
   private accountsRead = false;
@@ -187,7 +148,7 @@ export class AssetsPage {
 
   /** `undefined` while closed; `null` to add; an asset to edit it. */
   protected readonly editing = signal<Asset | null | undefined>(undefined);
-  /** The home form opens with Follow house prices ticked: its row's prompt was chosen (#173). */
+  /** The home form opens with Follow house prices ticked: its card's action was chosen (#173). */
   protected readonly startFollowing = signal(false);
   protected readonly dialogBusy = signal(false);
   protected readonly dialogError = signal<ApiError | null>(null);
@@ -223,141 +184,28 @@ export class AssetsPage {
       .map((asset) => asset.debtId as string);
   });
 
-  /** Precious metals are split per metal, only the metals held; every other kind is one run. */
-  protected readonly groups = computed<readonly KindGroup[]>(() => {
+  /** A group for each kind held, in the fixed order; the server's order within each. */
+  protected readonly groups = computed<readonly Group[]>(() => {
     const now = new Date();
-    const rowsOf = (kind: AssetKind) =>
-      this.assets()
-        .filter((asset) => asset.kind === kind)
-        .map((asset) => this.row(asset, now));
-    return ASSET_KINDS.map((kind) => ({
-      kind,
-      heading: KIND_KEY[kind],
-      total: this.kindTotal(rowsOf(kind)),
-      active: rowsOf(kind).length,
-      sections:
-        kind === 'PRECIOUS_METAL'
-          ? METALS.map((metal) => this.section(rowsOf(kind), metal)).filter(
-              (section) => section.rows.length > 0,
-            )
-          : [
-              {
-                metal: null,
-                metalId: null,
-                color: null,
-                count: 0,
-                total: null,
-                rows: rowsOf(kind),
-              },
-            ],
-      sold: this.soldAssets()
-        .filter((asset) => asset.kind === kind)
-        .map((asset) => this.soldRow(asset)),
-    })).filter(
-      (group) => group.sold.length > 0 || group.sections.some((section) => section.rows.length > 0),
-    );
+    return GROUPS.map((group) => ({
+      heading: group.heading,
+      metals: group.kinds.includes('PRECIOUS_METAL'),
+      cards: this.assets()
+        .filter((asset) => group.kinds.includes(asset.kind))
+        .map((asset) => this.card(asset, now)),
+    })).filter((group) => group.cards.length > 0);
   });
 
-  /** The `tab` query parameter as written in the URL: possibly absent, possibly nonsense. */
-  private readonly tabParam = toSignal(
-    this.route.queryParamMap.pipe(map((params) => params.get('tab'))),
-    { initialValue: null },
+  /** Everything sold, in the server's order (newest sale first). Not in any figure. */
+  protected readonly sold = computed<readonly SoldRow[]>(() =>
+    this.soldAssets().map((asset) => this.soldRow(asset)),
   );
-
-  /** One tab per kind the household holds, in the fixed order. None at all when only one is held. */
-  private readonly heldTabs = computed<readonly AssetsTab[]>(() =>
-    ASSETS_TABS.filter((id) => this.groups().some((group) => group.kind === TAB_KIND[id])),
-  );
-
-  protected readonly tabs = computed<readonly { id: AssetsTab; label: MessageKey }[]>(() =>
-    this.heldTabs().map((id) => ({ id, label: `assets.tabs.${id}` as MessageKey })),
-  );
-
-  protected readonly showTabs = computed(() => this.heldTabs().length > 1);
-
-  /** URL first, then the tab last chosen this session, else the first held; an unheld one too. */
-  protected readonly tab = computed<AssetsTab | null>(() => {
-    const held = this.heldTabs();
-    const param = this.tabParam();
-    const wanted = isAssetsTab(param) ? param : this.remembered.last();
-    return wanted !== null && held.includes(wanted) ? wanted : (held[0] ?? null);
-  });
-
-  /** The kind the open tab shows; with one kind held, that kind. */
-  protected readonly shown = computed<KindGroup | null>(() => {
-    const tab = this.tab();
-    return tab === null ? null : (this.groups().find((g) => g.kind === TAB_KIND[tab]) ?? null);
-  });
-
-  protected async selectTab(tab: AssetsTab): Promise<void> {
-    this.remembered.last.set(tab);
-    await this.router.navigate([], {
-      queryParams: { tab },
-      queryParamsHandling: 'merge',
-      replaceUrl: true,
-    });
-    // The shell moves focus to <main> after every navigation. A tab change is not a new page:
-    // put focus back where the person is working.
-    document.getElementById(`assets-tab-${tab}`)?.focus({ preventScroll: true });
-  }
-
-  /** WAI-ARIA tabs: arrows wrap, Home/End jump, and moving focus activates. */
-  protected onTabKey(event: KeyboardEvent): void {
-    const ids = this.heldTabs();
-    const current = this.tab();
-    const at = current === null ? 0 : ids.indexOf(current);
-    let to: number;
-    switch (event.key) {
-      case 'ArrowRight':
-        to = (at + 1) % ids.length;
-        break;
-      case 'ArrowLeft':
-        to = (at - 1 + ids.length) % ids.length;
-        break;
-      case 'Home':
-        to = 0;
-        break;
-      case 'End':
-        to = ids.length - 1;
-        break;
-      default:
-        return;
-    }
-    event.preventDefault();
-    void this.selectTab(ids[to]);
-  }
-
-  /** Only the Metals tab has the metals history to show. */
-  private readonly holdsMetal = computed(() => this.tab() === 'metals');
-
-  /** Which metals are unfolded; folded by default, and remembered on this device. */
-  protected readonly openMetals = signal<ReadonlySet<Metal>>(readOpenMetals());
-
-  protected isOpen(metal: Metal | null): boolean {
-    return metal !== null && this.openMetals().has(metal);
-  }
-
-  protected toggleMetal(metal: Metal): void {
-    const next = new Set(this.openMetals());
-    const open = !next.has(metal);
-    if (open) {
-      next.add(metal);
-    } else {
-      next.delete(metal);
-    }
-    this.openMetals.set(next);
-    try {
-      localStorage.setItem(METAL_OPEN_PREFIX + metal, open ? '1' : '0');
-    } catch {
-      // Storage is blocked or full: the fold still works, it is just not remembered.
-    }
-  }
-
-  protected holdingsKey(count: number): MessageKey {
-    return count === 1 ? 'assets.metals.holdingOne' : 'assets.metals.holdings';
-  }
 
   protected readonly historyRange = signal<MetalRange>('1m');
+
+  private readonly holdsMetal = computed(() =>
+    this.assets().some((asset) => asset.kind === 'PRECIOUS_METAL'),
+  );
 
   protected readonly history = rxResource({
     params: () => (this.holdsMetal() && !this.loading() ? this.historyRange() : undefined),
@@ -375,36 +223,6 @@ export class AssetsPage {
     this.history.status() === 'error' ? asApiError(this.history.error()) : null,
   );
 
-  protected readonly valueRange = signal<ValueRange>('1m');
-
-  /** The open tab's kind when it is not metals: its Value over time. */
-  private readonly valueKind = computed<ValueKind | null>(() => {
-    const tab = this.tab();
-    return tab === null || tab === 'metals' ? null : (TAB_KIND[tab] as ValueKind);
-  });
-
-  protected readonly valueHistory = rxResource({
-    params: () => {
-      const kind = this.valueKind();
-      return kind !== null && !this.loading() ? { kind, range: this.valueRange() } : undefined;
-    },
-    stream: ({ params }) => this.valueService.kindHistory(params.kind, params.range),
-  });
-
-  /** A 404 is a server a release behind: no chart, and no error. */
-  protected readonly valueHistoryShown = computed(
-    () =>
-      this.valueKind() !== null &&
-      !(
-        this.valueHistory.status() === 'error' &&
-        asApiError(this.valueHistory.error()).status === 404
-      ),
-  );
-
-  protected readonly valueFailure = computed(() =>
-    this.valueHistory.status() === 'error' ? asApiError(this.valueHistory.error()) : null,
-  );
-
   protected readonly deleteText = computed(() => {
     const asset = this.deleting();
     return {
@@ -413,14 +231,6 @@ export class AssetsPage {
       action: this.i18n.t('assets.delete.confirm'),
     };
   });
-
-  private readonly formatters: Formatters & Pick<CheckFormatters, 'time'> = {
-    money: (amount, currency) => this.i18n.formatMoney(amount, currency),
-    month: (period) => this.i18n.formatMonth(period),
-    date: (iso) => this.i18n.formatDate(iso),
-    time: (iso) => this.i18n.formatTime(iso),
-    duration: (seconds) => this.i18n.duration(seconds),
-  };
 
   constructor() {
     void this.load();
@@ -456,9 +266,19 @@ export class AssetsPage {
     this.soldAssets.set(sold.content.filter((asset) => asset.sold === true));
     this.debts.set(debts.debts);
     this.livePrices.set(prices.enabled);
-    // A home's row offers house prices only once the index is on and downloaded (#173).
+    void this.readWorth();
+    // A home's card offers house prices only once the index is on and downloaded (#173).
     if (this.canWrite() && this.assets().some((asset) => asset.kind === 'PROPERTY')) {
       void this.ensureHouseIndex();
+    }
+  }
+
+  /** The header's figure. Its failure costs only the sentence; the cards say every value. */
+  private async readWorth(): Promise<void> {
+    try {
+      this.worth.set(await firstValueFrom(this.assetsService.netWorth()));
+    } catch {
+      this.worth.set(null);
     }
   }
 
@@ -589,6 +409,7 @@ export class AssetsPage {
     return { heading, message, action };
   });
 
+  /** **Update the value**: the asset's form, its value and date first among its fields. */
   protected openEdit(asset: Asset): void {
     this.dialogError.set(null);
     this.startFollowing.set(false);
@@ -614,7 +435,7 @@ export class AssetsPage {
     }
   }
 
-  /** A home's prompt: its form, with Follow house prices in your area already ticked (#173). */
+  /** **Follow house prices**: the home's form, with Follow house prices already ticked (#173). */
   protected openFollow(asset: Asset): void {
     this.openEdit(asset);
     this.startFollowing.set(true);
@@ -644,8 +465,6 @@ export class AssetsPage {
       }
       this.closeDialog();
       await this.read();
-      // A new value, or a home that now follows house prices, changes the chart too.
-      this.valueHistory.reload();
     } catch (thrown) {
       this.dialogError.set(asApiError(thrown));
     } finally {
@@ -679,26 +498,17 @@ export class AssetsPage {
     }
   }
 
-  private kindTotal(rows: readonly AssetRow[]): string | null {
-    const values = rows
-      .filter((row) => !row.otherCurrency && row.asset.value !== null)
-      .map((row) => row.asset.value as string);
-    return values.length === 0 ? null : addAmounts(values);
-  }
-
-  private section(rows: readonly AssetRow[], metal: Metal): Section {
-    const held = rows.filter((row) => row.asset.metal === metal);
-    const values = held
-      .filter((row) => !row.otherCurrency && row.asset.value !== null)
-      .map((row) => row.asset.value as string);
-    return {
-      metal: METAL_KEY[metal],
-      metalId: metal,
-      color: METAL_COLOR[metal],
-      count: held.length,
-      total: values.length === 0 ? null : addAmounts(values),
-      rows: held,
-    };
+  /** "Aug 15" this year, "Aug 15, 2025" in another; a calendar day read in UTC, an instant locally. */
+  private day(iso: string): string {
+    const calendar = /^\d{4}-\d{2}-\d{2}$/.test(iso);
+    const date = new Date(iso);
+    const year = calendar ? date.getUTCFullYear() : date.getFullYear();
+    return new Intl.DateTimeFormat(this.i18n.locale(), {
+      month: 'short',
+      day: 'numeric',
+      ...(year === new Date().getFullYear() ? {} : { year: 'numeric' }),
+      ...(calendar ? { timeZone: 'UTC' } : {}),
+    }).format(date);
   }
 
   private soldRow(asset: Asset): SoldRow {
@@ -719,37 +529,43 @@ export class AssetsPage {
     return { asset, summary, canUndo: asset.kind !== 'PRECIOUS_METAL' };
   }
 
-  /**
-   * The estimate a row offers (#173): a car with its details but no estimate, and a home not
-   * following house prices while the index is on and downloaded. A sold asset is not listed here.
-   */
-  private prompt(asset: Asset): 'car' | 'home' | null {
-    if (!this.canWrite()) {
-      return null;
-    }
-    if (asset.kind === 'VEHICLE') {
-      return asset.vehicle && asset.estimate !== 'DEPRECIATION' ? 'car' : null;
-    }
+  /** A home not following house prices while the index is on and downloaded (#173). */
+  private canFollow(asset: Asset): boolean {
     const index = this.houseIndex();
     const downloaded = index !== null && index.states.length + index.metros.length > 0;
-    return asset.kind === 'PROPERTY' &&
+    return (
+      asset.kind === 'PROPERTY' &&
       asset.estimate !== 'HOUSE_PRICE_INDEX' &&
       index?.enabled === true &&
       downloaded
-      ? 'home'
-      : null;
+    );
   }
 
-  private row(asset: Asset, now: Date): AssetRow {
+  private card(asset: Asset, now: Date): AssetCard {
+    const writer = this.canWrite();
     return {
       asset,
-      source: sourceLines(asset, this.formatters, now),
-      prompt: this.prompt(asset),
-      holding: holdingSaid(asset),
-      metal: asset.metal === null ? null : METAL_KEY[asset.metal],
-      equity: equitySaid(asset, this.formatters),
-      index: homeIndexSaid(asset),
+      icon: ICON[asset.kind],
+      meta: metaLine(asset, (key, params) => this.i18n.t(key, params)),
+      source: sourceLine(
+        asset,
+        { day: (iso) => this.day(iso), time: (iso) => this.i18n.formatTime(iso) },
+        now,
+      ),
+      notes: sourceNotes(asset, { date: (iso) => this.i18n.formatDate(iso) }),
+      debt: debtLines(asset),
+      page: [
+        '/assets',
+        asset.id,
+        asset.kind === 'PRECIOUS_METAL'
+          ? 'entries'
+          : asset.kind === 'INVESTMENT'
+            ? 'holdings'
+            : 'values',
+      ],
       otherCurrency: asset.currency !== this.baseCurrency(),
+      estimate: writer && asset.kind === 'VEHICLE' && !!asset.vehicle,
+      follow: writer && this.canFollow(asset),
     };
   }
 }

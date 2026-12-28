@@ -8,7 +8,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../support/fixture_server.dart';
 import '../../support/harness.dart';
-import '../../support/metal_fold_steps.dart';
 import '../../support/metal_history_shape.dart';
 
 /// Metals over time (#80): the models at the boundary, and the card on the Assets screen through the
@@ -263,8 +262,8 @@ void main() {
       await open(tester, history: metalHistoryShape(silver: false));
 
       await revealIn(tester, find.text('Now'));
-      // Only the tab's own Total, no table row for it.
-      expect(find.text('Total', skipOffstage: false), findsOneWidget);
+      // No table row for a total of one metal.
+      expect(find.text('Total', skipOffstage: false), findsNothing);
       expect(find.byType(MonthsLineChart, skipOffstage: false), findsOneWidget);
     });
 
@@ -299,7 +298,7 @@ void main() {
     testWidgets('has no card, and no error, on a server a release behind', (tester) async {
       final server = await open(tester);
 
-      expect(metalRow('GOLD'), findsOneWidget);
+      expect(find.text('Gold sovereigns', skipOffstage: false), findsOneWidget);
       expect(find.text('Metals over time', skipOffstage: false), findsNothing);
       expect(
         find.descendant(
@@ -334,13 +333,13 @@ void main() {
       await revealIn(tester, find.text('Try again'));
       expect(find.text('Try again'), findsOneWidget);
       // The rest of the screen is untouched by it.
-      expect(metalRow('GOLD'), findsOneWidget);
+      expect(find.text('Gold sovereigns', skipOffstage: false), findsOneWidget);
 
       server.metalHistory = metalHistoryShape();
       await tapVisible(tester, find.text('Try again'));
       expect(find.text('Try again'), findsNothing);
       await revealIn(tester, find.text('Total').last);
-      expect(find.text('Total', skipOffstage: false), findsNWidgets(2));
+      expect(find.text('Total', skipOffstage: false), findsOneWidget);
     });
 
     testWidgets('is the same for a VIEWER, who only reads', (tester) async {

@@ -47,13 +47,16 @@ const dialog = (page: Page) => page.getByRole('dialog');
 async function reachCardQuestion(page: Page): Promise<void> {
   const phone = (page.viewportSize()?.width ?? 1280) < 640;
   if (phone) {
-    const bar = page.getByRole('progressbar');
-    for (const reached of ['2', '3']) {
+    // The stepper replaced the progress bar (#180): the current step's pill names where we are.
+    const current = page
+      .getByRole('navigation', { name: 'Steps' })
+      .locator('[aria-current="step"]');
+    for (const reached of ['Categorize', 'Bills']) {
       await page
         .getByRole('button', { name: /^Next:/ })
         .first()
         .click();
-      await expect(bar).toHaveAttribute('aria-valuenow', reached);
+      await expect(current).toContainText(reached);
     }
   }
   await expect(page.getByText('Did you pay Travel Card?')).toBeVisible();

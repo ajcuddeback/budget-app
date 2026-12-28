@@ -20,6 +20,7 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 - **Transactions read like a timeline.** Each day is one card, each row says the one thing that matters, and a tap opens everything you can do with it. (#180)
 - **Budget shows what's still free this month,** your envelopes as jars that empty as you spend, and a one-tap fix when one goes over. (#180)
 - **Plans, simpler to read.** Goals, the Debt plan and What if… show your debt-free date, each goal's progress and a scenario's difference at a glance. (#180)
+- **Net worth, the things you own, Insights, the weekly check-in and Banks are redone** in the new look, simpler to read, with each check-in answer saying what money it moves. (#180)
 
 ## [0.8.1] - 2026-12-26
 

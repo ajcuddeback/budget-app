@@ -34,15 +34,23 @@ final List<Scenario> scenarios = [
 
   Scenario('insights-where', bothThemes, (tester, v) async {
     final phone = await _insights(tester, v);
-    await revealIn(tester, find.textContaining('WENT'));
-    await _down(tester, find.textContaining('WENT'), 120);
+    await revealIn(tester, find.text('Where August went'));
+    await _down(tester, find.text('Where August went'), 120);
+    return phone;
+  }),
+
+  // The last complete month against the one before, in amounts.
+  Scenario('insights-compared', bothThemes, (tester, v) async {
+    final phone = await _insights(tester, v);
+    await revealIn(tester, find.text('Compared with June'));
+    await _down(tester, find.text('Compared with June'), 200);
     return phone;
   }),
 
   Scenario('insights-figures', bothThemes, (tester, v) async {
     final phone = await _insights(tester, v);
-    await tapVisible(tester, find.text('Show the figures'));
-    await _down(tester, find.text('Show the figures'), 300);
+    await tapVisible(tester, find.text('Show as a table'));
+    await _down(tester, find.text('Show as a table'), 300);
     return phone;
   }),
 

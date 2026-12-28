@@ -1441,7 +1441,7 @@
   "@admin_vinLookup_savedOff": {
     "description": "Web en.json \"admin.vinLookup.savedOff\"."
   },
-  "admin_vinLookup_savedOn": "VIN lookup is on. Members see Look up in a car’s details.",
+  "admin_vinLookup_savedOn": "VIN lookup is on. Members see Fill in from the VIN in a car’s details.",
   "@admin_vinLookup_savedOn": {
     "description": "Web en.json \"admin.vinLookup.savedOn\"."
   },
@@ -1458,7 +1458,7 @@
   "@admin_vinLookup_sent_only": {
     "description": "Web en.json \"admin.vinLookup.sent.only\"."
   },
-  "admin_vinLookup_sent_when": "Only when a member taps Look up, your server sends the VIN to {host}.",
+  "admin_vinLookup_sent_when": "Only when a member taps Fill in from the VIN, your server sends the VIN to {host}.",
   "@admin_vinLookup_sent_when": {
     "description": "Web en.json \"admin.vinLookup.sent.when\".",
     "placeholders": {
@@ -1730,9 +1730,29 @@
   "@app_skipToContent": {
     "description": "Web en.json \"app.skipToContent\"."
   },
+  "assets_action_estimate": "Estimate the value",
+  "@assets_action_estimate": {
+    "description": "Web en.json \"assets.action.estimate\"."
+  },
+  "assets_action_follow": "Follow house prices",
+  "@assets_action_follow": {
+    "description": "Web en.json \"assets.action.follow\"."
+  },
+  "assets_action_sold": "I sold it",
+  "@assets_action_sold": {
+    "description": "Web en.json \"assets.action.sold\"."
+  },
+  "assets_action_update": "Update the value",
+  "@assets_action_update": {
+    "description": "Web en.json \"assets.action.update\"."
+  },
   "assets_add": "Add an asset",
   "@assets_add": {
     "description": "Web en.json \"assets.add\"."
+  },
+  "assets_addSomething": "Add something",
+  "@assets_addSomething": {
+    "description": "Web en.json \"assets.addSomething\"."
   },
   "assets_buy_action": "Add more",
   "@assets_buy_action": {
@@ -1816,11 +1836,36 @@
   "@assets_buy_willTake": {
     "description": "Web en.json \"assets.buy.willTake\"."
   },
+  "assets_chip_estimate": "Estimate",
+  "@assets_chip_estimate": {
+    "description": "Web en.json \"assets.chip.estimate\"."
+  },
   "assets_created": "{name} added.",
   "@assets_created": {
     "description": "Web en.json \"assets.created\".",
     "placeholders": {
       "name": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_debt_noValue": "What's yours outright shows once this has a value.",
+  "@assets_debt_noValue": {
+    "description": "Web en.json \"assets.debt.noValue\"."
+  },
+  "assets_debt_otherCurrency": "The loan is in another currency, so what's yours isn't worked out.",
+  "@assets_debt_otherCurrency": {
+    "description": "Web en.json \"assets.debt.otherCurrency\"."
+  },
+  "assets_debt_outright": "Yours outright",
+  "@assets_debt_outright": {
+    "description": "Web en.json \"assets.debt.outright\"."
+  },
+  "assets_debt_owed": "{debt} still owed",
+  "@assets_debt_owed": {
+    "description": "Web en.json \"assets.debt.owed\".",
+    "placeholders": {
+      "debt": {
         "type": "String"
       }
     }
@@ -1859,11 +1904,11 @@
   "@assets_dialog_editTitle": {
     "description": "Web en.json \"assets.dialog.editTitle\"."
   },
-  "assets_empty_body": "Add your home or car at a value you choose, or a metal holding by its weight and purity. Link a home to its mortgage to see your equity.",
+  "assets_empty_body": "A home, a car, gold or anything you'd sell.",
   "@assets_empty_body": {
     "description": "Web en.json \"assets.empty.body\"."
   },
-  "assets_empty_heading": "No assets yet",
+  "assets_empty_heading": "Nothing here yet",
   "@assets_empty_heading": {
     "description": "Web en.json \"assets.empty.heading\"."
   },
@@ -1950,19 +1995,6 @@
   "@assets_entries_limit": {
     "description": "Web en.json \"assets.entries.limit\"."
   },
-  "assets_entries_link": "Bought and sold",
-  "@assets_entries_link": {
-    "description": "Web en.json \"assets.entries.link\"."
-  },
-  "assets_entries_linkFor": "Bought and sold, {name}",
-  "@assets_entries_linkFor": {
-    "description": "Mobile only (l10n/mobile.en.json \"assets.entries.linkFor\").",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "assets_entries_list": "Entries",
   "@assets_entries_list": {
     "description": "Web en.json \"assets.entries.list\"."
@@ -2013,45 +2045,6 @@
   "assets_entries_title": "Bought and sold",
   "@assets_entries_title": {
     "description": "Web en.json \"assets.entries.title\"."
-  },
-  "assets_equity": "Equity {equity} · owes {owed} on {debt}",
-  "@assets_equity": {
-    "description": "Web en.json \"assets.equity\".",
-    "placeholders": {
-      "equity": {
-        "type": "String"
-      },
-      "owed": {
-        "type": "String"
-      },
-      "debt": {
-        "type": "String"
-      }
-    }
-  },
-  "assets_equityCurrency": "Owes {owed} on {debt}, in another currency, so no equity is worked out.",
-  "@assets_equityCurrency": {
-    "description": "Web en.json \"assets.equityCurrency\".",
-    "placeholders": {
-      "owed": {
-        "type": "String"
-      },
-      "debt": {
-        "type": "String"
-      }
-    }
-  },
-  "assets_equityNoValue": "Owes {owed} on {debt}. Equity appears once this has a value.",
-  "@assets_equityNoValue": {
-    "description": "Web en.json \"assets.equityNoValue\".",
-    "placeholders": {
-      "owed": {
-        "type": "String"
-      },
-      "debt": {
-        "type": "String"
-      }
-    }
   },
   "assets_estimated_purchase": "Estimated: bought for {price} in {month}, about {rate}% a year",
   "@assets_estimated_purchase": {
@@ -2167,6 +2160,22 @@
   "assets_field_valueAsOf": "Value as of",
   "@assets_field_valueAsOf": {
     "description": "Web en.json \"assets.field.valueAsOf\"."
+  },
+  "assets_group_homeAndVehicles": "Home and vehicles",
+  "@assets_group_homeAndVehicles": {
+    "description": "Web en.json \"assets.group.homeAndVehicles\"."
+  },
+  "assets_group_investments": "Investments",
+  "@assets_group_investments": {
+    "description": "Web en.json \"assets.group.investments\"."
+  },
+  "assets_group_metals": "Precious metals",
+  "@assets_group_metals": {
+    "description": "Web en.json \"assets.group.metals\"."
+  },
+  "assets_group_other": "Everything else",
+  "@assets_group_other": {
+    "description": "Web en.json \"assets.group.other\"."
   },
   "assets_history_change": "Over this range",
   "@assets_history_change": {
@@ -2471,30 +2480,6 @@
       }
     }
   },
-  "assets_holdingGrams": "{quantity} g, purity {purity}",
-  "@assets_holdingGrams": {
-    "description": "Web en.json \"assets.holdingGrams\".",
-    "placeholders": {
-      "quantity": {
-        "type": "String"
-      },
-      "purity": {
-        "type": "String"
-      }
-    }
-  },
-  "assets_holdingOunces": "{quantity} troy oz, purity {purity}",
-  "@assets_holdingOunces": {
-    "description": "Web en.json \"assets.holdingOunces\".",
-    "placeholders": {
-      "quantity": {
-        "type": "String"
-      },
-      "purity": {
-        "type": "String"
-      }
-    }
-  },
   "assets_index_area": "Area",
   "@assets_index_area": {
     "description": "Web en.json \"assets.index.area\"."
@@ -2510,27 +2495,6 @@
   "assets_index_choosePlace": "Choose one",
   "@assets_index_choosePlace": {
     "description": "Web en.json \"assets.index.choosePlace\"."
-  },
-  "assets_index_estimated": "Estimated from the FHFA house price index for {place}, through {period}",
-  "@assets_index_estimated": {
-    "description": "Web en.json \"assets.index.estimated\".",
-    "placeholders": {
-      "place": {
-        "type": "String"
-      },
-      "period": {
-        "type": "String"
-      }
-    }
-  },
-  "assets_index_estimatedOn": "Estimated from the house price index, {date}",
-  "@assets_index_estimatedOn": {
-    "description": "Web en.json \"assets.index.estimatedOn\".",
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
   },
   "assets_index_follow": "Follow house prices in your area",
   "@assets_index_follow": {
@@ -2548,10 +2512,6 @@
   "@assets_index_legend": {
     "description": "Web en.json \"assets.index.legend\"."
   },
-  "assets_index_noAddress": "Uses your state or city’s prices. Your address isn’t needed or sent.",
-  "@assets_index_noAddress": {
-    "description": "Web en.json \"assets.index.noAddress\"."
-  },
   "assets_index_notYet": "Your server hasn’t downloaded the index yet. Try again in a few minutes.",
   "@assets_index_notYet": {
     "description": "Web en.json \"assets.index.notYet\"."
@@ -2559,6 +2519,10 @@
   "assets_index_place": "Place",
   "@assets_index_place": {
     "description": "Web en.json \"assets.index.place\"."
+  },
+  "assets_index_sends": "Downloads a public price index. Sends nothing about your home.",
+  "@assets_index_sends": {
+    "description": "Web en.json \"assets.index.sends\"."
   },
   "assets_index_typedStops": "Typing a new value later stops this. Tick it again to follow from the new value.",
   "@assets_index_typedStops": {
@@ -2832,10 +2796,6 @@
   "@assets_invest_kind_takenOut": {
     "description": "Web en.json \"assets.invest.kind.takenOut\"."
   },
-  "assets_invest_link": "Holdings",
-  "@assets_invest_link": {
-    "description": "Web en.json \"assets.invest.link\"."
-  },
   "assets_invest_manualNote": "You type this value. Add a holding to work it out from what it holds.",
   "@assets_invest_manualNote": {
     "description": "Web en.json \"assets.invest.manualNote\"."
@@ -3045,9 +3005,41 @@
   "@assets_kind_VEHICLE": {
     "description": "Web en.json \"assets.kind.VEHICLE\"."
   },
-  "assets_lede": "What you own that isn't in an account: a home, a car, gold and silver. Linked to the loan it secures, an asset shows your equity.",
-  "@assets_lede": {
-    "description": "Web en.json \"assets.lede\"."
+  "assets_meta_grams": "{quantity} g of {metal}",
+  "@assets_meta_grams": {
+    "description": "Web en.json \"assets.meta.grams\".",
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      },
+      "metal": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_meta_ounces": "{quantity} oz of {metal}",
+  "@assets_meta_ounces": {
+    "description": "Web en.json \"assets.meta.ounces\".",
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      },
+      "metal": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_meta_tied": "{kind} · tied to the {debt}",
+  "@assets_meta_tied": {
+    "description": "Web en.json \"assets.meta.tied\".",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "debt": {
+        "type": "String"
+      }
+    }
   },
   "assets_metal_GOLD": "Gold",
   "@assets_metal_GOLD": {
@@ -3065,36 +3057,21 @@
   "@assets_metal_SILVER": {
     "description": "Web en.json \"assets.metal.SILVER\"."
   },
-  "assets_metals_hide": "Hide {metal}",
-  "@assets_metals_hide": {
-    "description": "Mobile only (l10n/mobile.en.json \"assets.metals.hide\").",
-    "placeholders": {
-      "metal": {
-        "type": "String"
-      }
-    }
+  "assets_metalName_GOLD": "gold",
+  "@assets_metalName_GOLD": {
+    "description": "Web en.json \"assets.metalName.GOLD\"."
   },
-  "assets_metals_holdingOne": "1 holding",
-  "@assets_metals_holdingOne": {
-    "description": "Web en.json \"assets.metals.holdingOne\"."
+  "assets_metalName_PALLADIUM": "palladium",
+  "@assets_metalName_PALLADIUM": {
+    "description": "Web en.json \"assets.metalName.PALLADIUM\"."
   },
-  "assets_metals_holdings": "{count} holdings",
-  "@assets_metals_holdings": {
-    "description": "Web en.json \"assets.metals.holdings\".",
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
+  "assets_metalName_PLATINUM": "platinum",
+  "@assets_metalName_PLATINUM": {
+    "description": "Web en.json \"assets.metalName.PLATINUM\"."
   },
-  "assets_metals_show": "Show {metal}",
-  "@assets_metals_show": {
-    "description": "Mobile only (l10n/mobile.en.json \"assets.metals.show\").",
-    "placeholders": {
-      "metal": {
-        "type": "String"
-      }
-    }
+  "assets_metalName_SILVER": "silver",
+  "@assets_metalName_SILVER": {
+    "description": "Web en.json \"assets.metalName.SILVER\"."
   },
   "assets_noPriceYet": "No spot price yet. It appears within a few minutes of live prices being turned on.",
   "@assets_noPriceYet": {
@@ -3117,22 +3094,25 @@
       }
     }
   },
-  "assets_notSpendable": "Assets count towards net worth. They are never part of what's left to spend.",
-  "@assets_notSpendable": {
-    "description": "Web en.json \"assets.notSpendable\"."
+  "assets_noun_INVESTMENT": "Investment",
+  "@assets_noun_INVESTMENT": {
+    "description": "Web en.json \"assets.noun.INVESTMENT\"."
+  },
+  "assets_noun_OTHER": "Other",
+  "@assets_noun_OTHER": {
+    "description": "Web en.json \"assets.noun.OTHER\"."
+  },
+  "assets_noun_PROPERTY": "Home",
+  "@assets_noun_PROPERTY": {
+    "description": "Web en.json \"assets.noun.PROPERTY\"."
+  },
+  "assets_noun_VEHICLE": "Vehicle",
+  "@assets_noun_VEHICLE": {
+    "description": "Web en.json \"assets.noun.VEHICLE\"."
   },
   "assets_phone_holdingFor": "Buy and sell, {name}",
   "@assets_phone_holdingFor": {
     "description": "Mobile only (l10n/mobile.en.json \"assets.phone.holdingFor\").",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "assets_phone_holdingsFor": "Holdings, {name}",
-  "@assets_phone_holdingsFor": {
-    "description": "Mobile only (l10n/mobile.en.json \"assets.phone.holdingsFor\").",
     "placeholders": {
       "name": {
         "type": "String"
@@ -3200,10 +3180,6 @@
         "type": "String"
       }
     }
-  },
-  "assets_seeNetWorth": "Net worth",
-  "@assets_seeNetWorth": {
-    "description": "Web en.json \"assets.seeNetWorth\"."
   },
   "assets_sell_action": "Sell",
   "@assets_sell_action": {
@@ -3391,71 +3367,43 @@
   "@assets_sell_willAdd": {
     "description": "Web en.json \"assets.sell.willAdd\"."
   },
-  "assets_spotAgo": "Spot {price}/oz, {age} ago",
-  "@assets_spotAgo": {
-    "description": "Web en.json \"assets.spotAgo\".",
+  "assets_source_bank": "From your bank · {date}",
+  "@assets_source_bank": {
+    "description": "Web en.json \"assets.source.bank\".",
     "placeholders": {
-      "price": {
-        "type": "String"
-      },
-      "age": {
-        "type": "String"
-      }
-    }
-  },
-  "assets_spotOn": "Spot {price}/oz on {date}",
-  "@assets_spotOn": {
-    "description": "Web en.json \"assets.spotOn\".",
-    "placeholders": {
-      "price": {
-        "type": "String"
-      },
       "date": {
         "type": "String"
       }
     }
   },
-  "assets_tabs_investments": "Investments",
-  "@assets_tabs_investments": {
-    "description": "Web en.json \"assets.tabs.investments\"."
-  },
-  "assets_tabs_label": "Kinds of asset",
-  "@assets_tabs_label": {
-    "description": "Web en.json \"assets.tabs.label\"."
-  },
-  "assets_tabs_metals": "Metals",
-  "@assets_tabs_metals": {
-    "description": "Web en.json \"assets.tabs.metals\"."
-  },
-  "assets_tabs_other": "Other",
-  "@assets_tabs_other": {
-    "description": "Web en.json \"assets.tabs.other\"."
-  },
-  "assets_tabs_property": "Property",
-  "@assets_tabs_property": {
-    "description": "Web en.json \"assets.tabs.property\"."
-  },
-  "assets_tabs_total": "Total",
-  "@assets_tabs_total": {
-    "description": "Web en.json \"assets.tabs.total\"."
-  },
-  "assets_tabs_totalSaid": "{kind} total, {amount}",
-  "@assets_tabs_totalSaid": {
-    "description": "Mobile only (l10n/mobile.en.json \"assets.tabs.totalSaid\").",
+  "assets_source_estimate": "Estimate · {date}",
+  "@assets_source_estimate": {
+    "description": "Web en.json \"assets.source.estimate\".",
     "placeholders": {
-      "kind": {
-        "type": "String"
-      },
-      "amount": {
+      "date": {
         "type": "String"
       }
     }
   },
-  "assets_tabs_vehicles": "Vehicles",
-  "@assets_tabs_vehicles": {
-    "description": "Web en.json \"assets.tabs.vehicles\"."
+  "assets_source_live": "Live price · {whenValue}",
+  "@assets_source_live": {
+    "description": "Web en.json \"assets.source.live\".",
+    "placeholders": {
+      "whenValue": {
+        "type": "String"
+      }
+    }
   },
-  "assets_title": "Assets",
+  "assets_source_yours": "Your value · {date}",
+  "@assets_source_yours": {
+    "description": "Web en.json \"assets.source.yours\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_title": "Things you own",
   "@assets_title": {
     "description": "Web en.json \"assets.title\"."
   },
@@ -3581,18 +3529,6 @@
   "assets_values_list": "Values",
   "@assets_values_list": {
     "description": "Web en.json \"assets.values.list\"."
-  },
-  "assets_values_notDrawn": "{name} is in {currency}, so it has no line here.",
-  "@assets_values_notDrawn": {
-    "description": "Mobile only (l10n/mobile.en.json \"assets.values.notDrawn\").",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "currency": {
-        "type": "String"
-      }
-    }
   },
   "assets_values_notFound": "That asset isn't here, or it has no value history.",
   "@assets_values_notFound": {
@@ -3804,18 +3740,9 @@
   "@assets_vehicle_lookedUp": {
     "description": "Web en.json \"assets.vehicle.lookedUp\"."
   },
-  "assets_vehicle_lookup": "Look up",
+  "assets_vehicle_lookup": "Fill in from the VIN",
   "@assets_vehicle_lookup": {
     "description": "Web en.json \"assets.vehicle.lookup\"."
-  },
-  "assets_vehicle_lookupNote": "Look up sends only the VIN to {host}, the US government’s vehicle decoder.",
-  "@assets_vehicle_lookupNote": {
-    "description": "Web en.json \"assets.vehicle.lookupNote\".",
-    "placeholders": {
-      "host": {
-        "type": "String"
-      }
-    }
   },
   "assets_vehicle_none": "No details yet.",
   "@assets_vehicle_none": {
@@ -3825,10 +3752,6 @@
   "@assets_vehicle_notEstimated": {
     "description": "Web en.json \"assets.vehicle.notEstimated\"."
   },
-  "assets_vehicle_prompt": "Estimate its value from what you paid",
-  "@assets_vehicle_prompt": {
-    "description": "Web en.json \"assets.vehicle.prompt\"."
-  },
   "assets_vehicle_save": "Save details",
   "@assets_vehicle_save": {
     "description": "Web en.json \"assets.vehicle.save\"."
@@ -3836,6 +3759,10 @@
   "assets_vehicle_saved": "Details saved.",
   "@assets_vehicle_saved": {
     "description": "Web en.json \"assets.vehicle.saved\"."
+  },
+  "assets_vehicle_sends": "Sends only the VIN, to the US government's free decoder.",
+  "@assets_vehicle_sends": {
+    "description": "Web en.json \"assets.vehicle.sends\"."
   },
   "assets_vehicle_showsFrom": "Showing the value you entered until the estimate takes over on {date}.",
   "@assets_vehicle_showsFrom": {
@@ -3871,9 +3798,14 @@
       }
     }
   },
-  "bank_addConnection": "Add another connection",
-  "@bank_addConnection": {
-    "description": "Web en.json \"bank.addConnection\"."
+  "assets_worth": "Worth {amount} today. It counts toward your net worth.",
+  "@assets_worth": {
+    "description": "Web en.json \"assets.worth\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
   },
   "bank_answer_NEW": "New one",
   "@bank_answer_NEW": {
@@ -3940,6 +3872,31 @@
   "@bank_byHand": {
     "description": "Web en.json \"bank.byHand\"."
   },
+  "bank_byHand_heading": "Kept by hand",
+  "@bank_byHand_heading": {
+    "description": "Web en.json \"bank.byHand.heading\"."
+  },
+  "bank_byHand_import": "Import",
+  "@bank_byHand_import": {
+    "description": "Web en.json \"bank.byHand.import\"."
+  },
+  "bank_byHand_lede": "Not every bank can link. Add spending or import a statement for these.",
+  "@bank_byHand_lede": {
+    "description": "Web en.json \"bank.byHand.lede\"."
+  },
+  "bank_byHand_update": "Update the balance",
+  "@bank_byHand_update": {
+    "description": "Web en.json \"bank.byHand.update\"."
+  },
+  "bank_byHand_updated": "Last updated {date}",
+  "@bank_byHand_updated": {
+    "description": "Web en.json \"bank.byHand.updated\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "bank_check_failing": "Couldn't reach your bank since {date}. See Bank connections.",
   "@bank_check_failing": {
     "description": "Web en.json \"bank.check.failing\".",
@@ -3986,6 +3943,26 @@
         "type": "String"
       }
     }
+  },
+  "bank_checkNow": "Check now",
+  "@bank_checkNow": {
+    "description": "Web en.json \"bank.checkNow\"."
+  },
+  "bank_checking": "Checking…",
+  "@bank_checking": {
+    "description": "Web en.json \"bank.checking\"."
+  },
+  "bank_chip_failing": "Can't reach the bank",
+  "@bank_chip_failing": {
+    "description": "Web en.json \"bank.chip.failing\"."
+  },
+  "bank_chip_paused": "Paused",
+  "@bank_chip_paused": {
+    "description": "Web en.json \"bank.chip.paused\"."
+  },
+  "bank_chip_working": "Working",
+  "@bank_chip_working": {
+    "description": "Web en.json \"bank.chip.working\"."
   },
   "bank_connect": "Connect",
   "@bank_connect": {
@@ -4054,10 +4031,6 @@
   "bank_disconnected": "Disconnected.",
   "@bank_disconnected": {
     "description": "Web en.json \"bank.disconnected\"."
-  },
-  "bank_empty": "No bank is connected yet.",
-  "@bank_empty": {
-    "description": "Web en.json \"bank.empty\"."
   },
   "bank_error_account_already_linked": "That account is already linked.",
   "@bank_error_account_already_linked": {
@@ -4165,6 +4138,81 @@
   "@bank_error_sync_in_progress": {
     "description": "Web en.json \"bank.error.sync-in-progress\"."
   },
+  "bank_fact_around": "Around {time}",
+  "@bank_fact_around": {
+    "description": "Web en.json \"bank.fact.around\".",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "bank_fact_aroundOn": "{date}, around {time}",
+  "@bank_fact_aroundOn": {
+    "description": "Web en.json \"bank.fact.aroundOn\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "bank_fact_asOf": "As of {date}",
+  "@bank_fact_asOf": {
+    "description": "Web en.json \"bank.fact.asOf\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bank_fact_bankData": "Your bank's own data",
+  "@bank_fact_bankData": {
+    "description": "Web en.json \"bank.fact.bankData\"."
+  },
+  "bank_fact_every": "About every 6 hours",
+  "@bank_fact_every": {
+    "description": "Web en.json \"bank.fact.every\"."
+  },
+  "bank_fact_lag": "Banks often lag a day.",
+  "@bank_fact_lag": {
+    "description": "Web en.json \"bank.fact.lag\"."
+  },
+  "bank_fact_lastChecked": "Last checked",
+  "@bank_fact_lastChecked": {
+    "description": "Web en.json \"bank.fact.lastChecked\"."
+  },
+  "bank_fact_never": "Not yet",
+  "@bank_fact_never": {
+    "description": "Web en.json \"bank.fact.never\"."
+  },
+  "bank_fact_nextCheck": "Next check",
+  "@bank_fact_nextCheck": {
+    "description": "Web en.json \"bank.fact.nextCheck\"."
+  },
+  "bank_fact_on": "{date}, {time}",
+  "@bank_fact_on": {
+    "description": "Web en.json \"bank.fact.on\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "bank_fact_today": "Today, {time}",
+  "@bank_fact_today": {
+    "description": "Web en.json \"bank.fact.today\".",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "bank_flag_CURRENCY_MISMATCH": "The currency changed, so nothing from it was added.",
   "@bank_flag_CURRENCY_MISMATCH": {
     "description": "Web en.json \"bank.flag.CURRENCY_MISMATCH\"."
@@ -4176,6 +4224,10 @@
   "bank_flag_TOO_MANY_ROWS": "Too many rows at once, so none were added.",
   "@bank_flag_TOO_MANY_ROWS": {
     "description": "Web en.json \"bank.flag.TOO_MANY_ROWS\"."
+  },
+  "bank_fromThisBank": "Accounts from this bank",
+  "@bank_fromThisBank": {
+    "description": "Web en.json \"bank.fromThisBank\"."
   },
   "bank_gap_later": "Entered after {date}",
   "@bank_gap_later": {
@@ -4290,10 +4342,6 @@
   "@bank_investment_flag_NOT_RECORDED": {
     "description": "Web en.json \"bank.investment.flag.NOT_RECORDED\"."
   },
-  "bank_investment_note": "A brokerage’s balance is what it’s worth. Recording it moves no money.",
-  "@bank_investment_note": {
-    "description": "Web en.json \"bank.investment.note\"."
-  },
   "bank_investment_skipped": "{count} of the bank’s holdings couldn’t be read.",
   "@bank_investment_skipped": {
     "description": "Web en.json \"bank.investment.skipped\".",
@@ -4306,14 +4354,6 @@
   "bank_investment_untrack": "Stop tracking",
   "@bank_investment_untrack": {
     "description": "Web en.json \"bank.investment.untrack\"."
-  },
-  "bank_investment_valued": "Value from the bank. No transactions sync.",
-  "@bank_investment_valued": {
-    "description": "Web en.json \"bank.investment.valued\"."
-  },
-  "bank_investments": "Tracked as investments",
-  "@bank_investments": {
-    "description": "Web en.json \"bank.investments\"."
   },
   "bank_keyWarning_FILE_UNUSED": "The key in the settings file is used, so the server’s own key file isn’t.",
   "@bank_keyWarning_FILE_UNUSED": {
@@ -4360,7 +4400,7 @@
   "@bank_lastFailure_unknown": {
     "description": "Web en.json \"bank.lastFailure.unknown\"."
   },
-  "bank_lede": "Bring in bank transactions automatically. Read-only.",
+  "bank_lede": "Bank links are optional. Everything works by hand too.",
   "@bank_lede": {
     "description": "Web en.json \"bank.lede\"."
   },
@@ -4596,9 +4636,29 @@
   "@bank_linkAccounts": {
     "description": "Web en.json \"bank.linkAccounts\"."
   },
-  "bank_linkedAccounts": "Linked accounts",
-  "@bank_linkedAccounts": {
-    "description": "Web en.json \"bank.linkedAccounts\"."
+  "bank_linkAnother": "Link another bank",
+  "@bank_linkAnother": {
+    "description": "Web en.json \"bank.linkAnother\"."
+  },
+  "bank_linkMore": "Link more accounts",
+  "@bank_linkMore": {
+    "description": "Web en.json \"bank.linkMore\"."
+  },
+  "bank_linked_balance": "Linked · balance only",
+  "@bank_linked_balance": {
+    "description": "Web en.json \"bank.linked.balance\"."
+  },
+  "bank_linked_chip": "Linked",
+  "@bank_linked_chip": {
+    "description": "Web en.json \"bank.linked.chip\"."
+  },
+  "bank_linked_transactions": "Linked · new transactions come in",
+  "@bank_linked_transactions": {
+    "description": "Web en.json \"bank.linked.transactions\"."
+  },
+  "bank_linked_value": "Linked · value only",
+  "@bank_linked_value": {
+    "description": "Web en.json \"bank.linked.value\"."
   },
   "bank_loan_flag_CURRENCY_MISMATCH": "The bank now reports this loan in another currency.",
   "@bank_loan_flag_CURRENCY_MISMATCH": {
@@ -4611,10 +4671,6 @@
   "bank_loan_flag_NOT_RECORDED": "This sync couldn’t update the debt. The next one tries again.",
   "@bank_loan_flag_NOT_RECORDED": {
     "description": "Web en.json \"bank.loan.flag.NOT_RECORDED\"."
-  },
-  "bank_loans": "Tracked as loans",
-  "@bank_loans": {
-    "description": "Web en.json \"bank.loans\"."
   },
   "bank_match_removeBody": "The bank's row is deleted, with any category you gave it.",
   "@bank_match_removeBody": {
@@ -4670,10 +4726,6 @@
         "type": "String"
       }
     }
-  },
-  "bank_neverSynced": "Not synced yet",
-  "@bank_neverSynced": {
-    "description": "Web en.json \"bank.neverSynced\"."
   },
   "bank_next_on": "Next check about {date} at {time}",
   "@bank_next_on": {
@@ -4803,15 +4855,6 @@
   "bank_openPage": "Open Bank connections",
   "@bank_openPage": {
     "description": "Web en.json \"bank.openPage\"."
-  },
-  "bank_owedAtBank": "owed at the bank, {date}",
-  "@bank_owedAtBank": {
-    "description": "Web en.json \"bank.owedAtBank\".",
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
   },
   "bank_pairs_answered_NONE": "Got it. We won't ask about that one again.",
   "@bank_pairs_answered_NONE": {
@@ -4958,6 +5001,14 @@
         "type": "String"
       }
     }
+  },
+  "bank_provider": "SimpleFIN Bridge",
+  "@bank_provider": {
+    "description": "Web en.json \"bank.provider\"."
+  },
+  "bank_providerNote": "Your own SimpleFIN account · read-only",
+  "@bank_providerNote": {
+    "description": "Web en.json \"bank.providerNote\"."
   },
   "bank_question_afterFromFile": "Yours came from a bank or file, so it can't take these details.",
   "@bank_question_afterFromFile": {
@@ -5146,51 +5197,19 @@
   "@bank_saved": {
     "description": "Web en.json \"bank.saved\"."
   },
-  "bank_state_KEY_UNAVAILABLE": "Key missing",
-  "@bank_state_KEY_UNAVAILABLE": {
-    "description": "Web en.json \"bank.state.KEY_UNAVAILABLE\"."
-  },
-  "bank_state_NEEDS_RECONNECT": "Needs reconnect",
-  "@bank_state_NEEDS_RECONNECT": {
-    "description": "Web en.json \"bank.state.NEEDS_RECONNECT\"."
-  },
-  "bank_state_OK": "Connected",
-  "@bank_state_OK": {
-    "description": "Web en.json \"bank.state.OK\"."
-  },
-  "bank_state_PARTIAL": "Some problems",
-  "@bank_state_PARTIAL": {
-    "description": "Web en.json \"bank.state.PARTIAL\"."
-  },
-  "bank_state_PROVIDER_DOWN": "Bank service down",
-  "@bank_state_PROVIDER_DOWN": {
-    "description": "Web en.json \"bank.state.PROVIDER_DOWN\"."
-  },
-  "bank_state_RATE_LIMITED": "Too many requests",
-  "@bank_state_RATE_LIMITED": {
-    "description": "Web en.json \"bank.state.RATE_LIMITED\"."
-  },
-  "bank_state_SUSPENDED": "Paused",
-  "@bank_state_SUSPENDED": {
-    "description": "Web en.json \"bank.state.SUSPENDED\"."
-  },
-  "bank_state_unknown": "Unknown state",
-  "@bank_state_unknown": {
-    "description": "Web en.json \"bank.state.unknown\"."
-  },
-  "bank_syncBlocked_inProgress": "A sync is running now.",
+  "bank_syncBlocked_inProgress": "A check is running now.",
   "@bank_syncBlocked_inProgress": {
     "description": "Web en.json \"bank.syncBlocked.inProgress\"."
   },
-  "bank_syncBlocked_key": "Sync now is off until the key is restored.",
+  "bank_syncBlocked_key": "Check now is off until the key is restored.",
   "@bank_syncBlocked_key": {
     "description": "Web en.json \"bank.syncBlocked.key\"."
   },
-  "bank_syncBlocked_limited": "Sync now is off while SimpleFIN is limiting requests.",
+  "bank_syncBlocked_limited": "Check now is off while SimpleFIN is limiting requests.",
   "@bank_syncBlocked_limited": {
     "description": "Web en.json \"bank.syncBlocked.limited\"."
   },
-  "bank_syncBlocked_noLinks": "Link an account to sync.",
+  "bank_syncBlocked_noLinks": "Link an account to check it.",
   "@bank_syncBlocked_noLinks": {
     "description": "Web en.json \"bank.syncBlocked.noLinks\"."
   },
@@ -5198,15 +5217,15 @@
   "@bank_syncBlocked_off": {
     "description": "Web en.json \"bank.syncBlocked.off\"."
   },
-  "bank_syncBlocked_reconnect": "Sync now is off until you reconnect.",
+  "bank_syncBlocked_reconnect": "Check now is off until you reconnect.",
   "@bank_syncBlocked_reconnect": {
     "description": "Web en.json \"bank.syncBlocked.reconnect\"."
   },
-  "bank_syncBlocked_suspended": "Sync now is off while the connection is paused.",
+  "bank_syncBlocked_suspended": "Check now is off while the connection is paused.",
   "@bank_syncBlocked_suspended": {
     "description": "Web en.json \"bank.syncBlocked.suspended\"."
   },
-  "bank_syncBlocked_until": "Sync now works up to 4 times a day, 15 minutes apart. Next: {whenValue}.",
+  "bank_syncBlocked_until": "Check now works up to 4 times a day, 15 minutes apart. Next: {whenValue}.",
   "@bank_syncBlocked_until": {
     "description": "Web en.json \"bank.syncBlocked.until\".",
     "placeholders": {
@@ -5215,14 +5234,6 @@
       }
     }
   },
-  "bank_syncNow": "Sync now",
-  "@bank_syncNow": {
-    "description": "Web en.json \"bank.syncNow\"."
-  },
-  "bank_syncNow_limit": "At most once every 15 minutes, 4 times a day.",
-  "@bank_syncNow_limit": {
-    "description": "Web en.json \"bank.syncNow.limit\"."
-  },
   "bank_synced": "Synced",
   "@bank_synced": {
     "description": "Web en.json \"bank.synced\"."
@@ -5230,19 +5241,6 @@
   "bank_synced_done": "Synced.",
   "@bank_synced_done": {
     "description": "Web en.json \"bank.synced.done\"."
-  },
-  "bank_syncing": "Syncing…",
-  "@bank_syncing": {
-    "description": "Web en.json \"bank.syncing\"."
-  },
-  "bank_syncsFrom": "Syncs from {date}",
-  "@bank_syncsFrom": {
-    "description": "Web en.json \"bank.syncsFrom\".",
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
   },
   "bank_takeoverHeading": "Replace their connection?",
   "@bank_takeoverHeading": {
@@ -5267,10 +5265,6 @@
   "bank_undoKeepsBankRows": "Rows that came from the bank stay, as ordinary rows.",
   "@bank_undoKeepsBankRows": {
     "description": "Web en.json \"bank.undoKeepsBankRows\"."
-  },
-  "bank_unnamed": "SimpleFIN connection",
-  "@bank_unnamed": {
-    "description": "Web en.json \"bank.unnamed\"."
   },
   "bank_unreadable": "{count} bank rows couldn't be read. Type them by hand.",
   "@bank_unreadable": {
@@ -9437,14 +9431,6 @@
   "@checkIn_backToCurrent": {
     "description": "Mobile only (l10n/mobile.en.json \"checkIn.backToCurrent\")."
   },
-  "checkIn_bills_amount": "Amount",
-  "@checkIn_bills_amount": {
-    "description": "Web en.json \"checkIn.bills.amount\"."
-  },
-  "checkIn_bills_bill": "Bill",
-  "@checkIn_bills_bill": {
-    "description": "Web en.json \"checkIn.bills.bill\"."
-  },
   "checkIn_bills_cardMinimum": "The minimum is {minimum}.",
   "@checkIn_bills_cardMinimum": {
     "description": "Web en.json \"checkIn.bills.cardMinimum\".",
@@ -9465,10 +9451,6 @@
         "type": "String"
       }
     }
-  },
-  "checkIn_bills_date": "Date",
-  "@checkIn_bills_date": {
-    "description": "Web en.json \"checkIn.bills.date\"."
   },
   "checkIn_bills_didYouPay": "Did you pay {name}?",
   "@checkIn_bills_didYouPay": {
@@ -9496,6 +9478,10 @@
   "@checkIn_bills_mapHeading": {
     "description": "Web en.json \"checkIn.bills.mapHeading\"."
   },
+  "checkIn_bills_matchedHeading": "Matched for you",
+  "@checkIn_bills_matchedHeading": {
+    "description": "Web en.json \"checkIn.bills.matchedHeading\"."
+  },
   "checkIn_bills_notYet": "Not yet",
   "@checkIn_bills_notYet": {
     "description": "Web en.json \"checkIn.bills.notYet\"."
@@ -9516,17 +9502,14 @@
   "@checkIn_bills_skipped": {
     "description": "Web en.json \"checkIn.bills.skipped\"."
   },
-  "checkIn_bills_status": "Status",
-  "@checkIn_bills_status": {
-    "description": "Web en.json \"checkIn.bills.status\"."
-  },
-  "checkIn_bills_stillToPay": "Still to leave this month",
-  "@checkIn_bills_stillToPay": {
-    "description": "Web en.json \"checkIn.bills.stillToPay\"."
-  },
-  "checkIn_categorize_always": "Always file this payee here",
-  "@checkIn_categorize_always": {
-    "description": "Web en.json \"checkIn.categorize.always\"."
+  "checkIn_bills_stillToPayLine": "{amount} still to pay this month.",
+  "@checkIn_bills_stillToPayLine": {
+    "description": "Web en.json \"checkIn.bills.stillToPayLine\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
   },
   "checkIn_categorize_category": "Category",
   "@checkIn_categorize_category": {
@@ -9565,6 +9548,10 @@
   "@checkIn_categorize_headingPlaced": {
     "description": "Web en.json \"checkIn.categorize.headingPlaced\"."
   },
+  "checkIn_categorize_lede": "Pick one. Budget Owl can remember the shop.",
+  "@checkIn_categorize_lede": {
+    "description": "Web en.json \"checkIn.categorize.lede\"."
+  },
   "checkIn_categorize_more": "And {count} more in the ledger.",
   "@checkIn_categorize_more": {
     "description": "Web en.json \"checkIn.categorize.more\".",
@@ -9578,17 +9565,13 @@
   "@checkIn_categorize_moreLink": {
     "description": "Web en.json \"checkIn.categorize.moreLink\"."
   },
-  "checkIn_categorize_placed": "{placed} of {total} placed",
-  "@checkIn_categorize_placed": {
-    "description": "Web en.json \"checkIn.categorize.placed\".",
-    "placeholders": {
-      "placed": {
-        "type": "String"
-      },
-      "total": {
-        "type": "String"
-      }
-    }
+  "checkIn_categorize_other": "Other…",
+  "@checkIn_categorize_other": {
+    "description": "Web en.json \"checkIn.categorize.other\"."
+  },
+  "checkIn_categorize_rememberShops": "Remember these shops next time",
+  "@checkIn_categorize_rememberShops": {
+    "description": "Web en.json \"checkIn.categorize.rememberShops\"."
   },
   "checkIn_categorize_replacesRule": "Replaces your rule filing it under {category}.",
   "@checkIn_categorize_replacesRule": {
@@ -9623,7 +9606,7 @@
   "@checkIn_charge_differentBill": {
     "description": "Web en.json \"checkIn.charge.differentBill\"."
   },
-  "checkIn_charge_mapIt": "Yes, map it",
+  "checkIn_charge_mapIt": "Yes, add it",
   "@checkIn_charge_mapIt": {
     "description": "Web en.json \"checkIn.charge.mapIt\"."
   },
@@ -9701,27 +9684,6 @@
   "checkIn_charge_whichDate": "Which due date",
   "@checkIn_charge_whichDate": {
     "description": "Web en.json \"checkIn.charge.whichDate\"."
-  },
-  "checkIn_chipDone": "{number} · done",
-  "@checkIn_chipDone": {
-    "description": "Web en.json \"checkIn.chipDone\".",
-    "placeholders": {
-      "number": {
-        "type": "String"
-      }
-    }
-  },
-  "checkIn_chipName": "{number} · {name}",
-  "@checkIn_chipName": {
-    "description": "Web en.json \"checkIn.chipName\".",
-    "placeholders": {
-      "number": {
-        "type": "String"
-      },
-      "name": {
-        "type": "String"
-      }
-    }
   },
   "checkIn_choice_debt": "Pay down {debt}",
   "@checkIn_choice_debt": {
@@ -9876,6 +9838,10 @@
       }
     }
   },
+  "checkIn_choice_noMoneyMoves": "No money moves.",
+  "@checkIn_choice_noMoneyMoves": {
+    "description": "Web en.json \"checkIn.choice.noMoneyMoves\"."
+  },
   "checkIn_choice_rollOver": "Weekly target becomes {amount}.",
   "@checkIn_choice_rollOver": {
     "description": "Web en.json \"checkIn.choice.rollOver\".",
@@ -9929,22 +9895,9 @@
   "@checkIn_choiceName_SKIP": {
     "description": "Web en.json \"checkIn.choiceName.SKIP\"."
   },
-  "checkIn_chosen": "Chosen: {choice}",
-  "@checkIn_chosen": {
-    "description": "Web en.json \"checkIn.chosen\".",
-    "placeholders": {
-      "choice": {
-        "type": "String"
-      }
-    }
-  },
   "checkIn_clear": "Clear answer",
   "@checkIn_clear": {
     "description": "Web en.json \"checkIn.clear\"."
-  },
-  "checkIn_completed": "Check-in done",
-  "@checkIn_completed": {
-    "description": "Web en.json \"checkIn.completed\"."
   },
   "checkIn_completedBy": "Finished by {name} on {date}",
   "@checkIn_completedBy": {
@@ -9978,6 +9931,15 @@
   "@checkIn_discarded": {
     "description": "Web en.json \"checkIn.discarded\"."
   },
+  "checkIn_doneForWeek": "Done for week {week}.",
+  "@checkIn_doneForWeek": {
+    "description": "Web en.json \"checkIn.doneForWeek\".",
+    "placeholders": {
+      "week": {
+        "type": "String"
+      }
+    }
+  },
   "checkIn_draftOpen": "A check-in for {week} is unfinished. Finish or discard it first.",
   "@checkIn_draftOpen": {
     "description": "Web en.json \"checkIn.draftOpen\".",
@@ -10007,22 +9969,9 @@
       }
     }
   },
-  "checkIn_eyebrowShort": "Sunday check-in · week {week}",
-  "@checkIn_eyebrowShort": {
-    "description": "Web en.json \"checkIn.eyebrowShort\".",
-    "placeholders": {
-      "week": {
-        "type": "String"
-      }
-    }
-  },
   "checkIn_finish": "Finish check-in",
   "@checkIn_finish": {
     "description": "Web en.json \"checkIn.finish\"."
-  },
-  "checkIn_finishMobile": "Done for the week",
-  "@checkIn_finishMobile": {
-    "description": "Web en.json \"checkIn.finishMobile\"."
   },
   "checkIn_finishing": "Finishing…",
   "@checkIn_finishing": {
@@ -10089,10 +10038,6 @@
       }
     }
   },
-  "checkIn_keptAsYouGo": "Answers are kept as you go, on any device. Nothing changes until you finish.",
-  "@checkIn_keptAsYouGo": {
-    "description": "Web en.json \"checkIn.keptAsYouGo\"."
-  },
   "checkIn_leaveIt": "Leave it",
   "@checkIn_leaveIt": {
     "description": "Web en.json \"checkIn.leaveIt\"."
@@ -10122,23 +10067,23 @@
       }
     }
   },
-  "checkIn_next_dueNextWeek": "That's after {bills}, which it already counts.",
+  "checkIn_next_dueNextWeek": "{count} bills due next week: {bills}.",
   "@checkIn_next_dueNextWeek": {
     "description": "Web en.json \"checkIn.next.dueNextWeek\".",
     "placeholders": {
+      "count": {
+        "type": "String"
+      },
       "bills": {
         "type": "String"
       }
     }
   },
-  "checkIn_next_dueOn": "{bill} on {date}",
-  "@checkIn_next_dueOn": {
-    "description": "Web en.json \"checkIn.next.dueOn\".",
+  "checkIn_next_dueNextWeekOne": "1 bill due next week: {bills}.",
+  "@checkIn_next_dueNextWeekOne": {
+    "description": "Web en.json \"checkIn.next.dueNextWeekOne\".",
     "placeholders": {
-      "bill": {
-        "type": "String"
-      },
-      "date": {
+      "bills": {
         "type": "String"
       }
     }
@@ -10173,22 +10118,9 @@
   "@checkIn_next_negative": {
     "description": "Web en.json \"checkIn.next.negative\"."
   },
-  "checkIn_next_noTarget": "This is your first check-in, so there was no target to measure against.",
-  "@checkIn_next_noTarget": {
-    "description": "Web en.json \"checkIn.next.noTarget\"."
-  },
-  "checkIn_next_perDay": "≈ {amount}/day",
+  "checkIn_next_perDay": "About {amount} a day",
   "@checkIn_next_perDay": {
     "description": "Web en.json \"checkIn.next.perDay\".",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "checkIn_next_perDayPhone": "About {amount} a day",
-  "@checkIn_next_perDayPhone": {
-    "description": "Mobile only (l10n/mobile.en.json \"checkIn.next.perDayPhone\").",
     "placeholders": {
       "amount": {
         "type": "String"
@@ -10199,7 +10131,7 @@
   "@checkIn_next_short": {
     "description": "Web en.json \"checkIn.next.short\"."
   },
-  "checkIn_next_streak": "{count} weeks under target in a row.",
+  "checkIn_next_streak": "{count} weeks in a row.",
   "@checkIn_next_streak": {
     "description": "Web en.json \"checkIn.next.streak\".",
     "placeholders": {
@@ -10219,18 +10151,6 @@
         "type": "String"
       },
       "to": {
-        "type": "String"
-      }
-    }
-  },
-  "checkIn_next_target": "This week's target was {target}, and {spent} of unplanned spending went out.",
-  "@checkIn_next_target": {
-    "description": "Web en.json \"checkIn.next.target\".",
-    "placeholders": {
-      "target": {
-        "type": "String"
-      },
-      "spent": {
         "type": "String"
       }
     }
@@ -10270,6 +10190,23 @@
   "checkIn_notStartedReadOnly": "No check-in started yet. Only an owner or member can answer it.",
   "@checkIn_notStartedReadOnly": {
     "description": "Web en.json \"checkIn.notStartedReadOnly\"."
+  },
+  "checkIn_note_attach": "Marks {bill} paid with this charge. No new money is recorded.",
+  "@checkIn_note_attach": {
+    "description": "Web en.json \"checkIn.note.attach\".",
+    "placeholders": {
+      "bill": {
+        "type": "String"
+      }
+    }
+  },
+  "checkIn_note_markPaid": "You'll choose the account it came from.",
+  "@checkIn_note_markPaid": {
+    "description": "Web en.json \"checkIn.note.markPaid\"."
+  },
+  "checkIn_nothingNew": "Nothing new this week.",
+  "@checkIn_nothingNew": {
+    "description": "Web en.json \"checkIn.nothingNew\"."
   },
   "checkIn_odd_heading": "Bigger than usual",
   "@checkIn_odd_heading": {
@@ -10380,6 +10317,18 @@
   "@checkIn_overdue_usesTransaction": {
     "description": "Web en.json \"checkIn.overdue.usesTransaction\"."
   },
+  "checkIn_phone_listAnd": "{rest} and {last}",
+  "@checkIn_phone_listAnd": {
+    "description": "Mobile only (l10n/mobile.en.json \"checkIn.phone.listAnd\").",
+    "placeholders": {
+      "rest": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
   "checkIn_phone_paidFrom": "Finish records it from {account}.",
   "@checkIn_phone_paidFrom": {
     "description": "Mobile only (l10n/mobile.en.json \"checkIn.phone.paidFrom\").",
@@ -10405,18 +10354,6 @@
         "type": "String"
       },
       "shown": {
-        "type": "String"
-      }
-    }
-  },
-  "checkIn_progressBar": "Step {current} of {total}",
-  "@checkIn_progressBar": {
-    "description": "Web en.json \"checkIn.progressBar\".",
-    "placeholders": {
-      "current": {
-        "type": "String"
-      },
-      "total": {
         "type": "String"
       }
     }
@@ -10509,7 +10446,7 @@
       }
     }
   },
-  "checkIn_rules_payeeBody": "Tick \"Always file this payee here\" to remember it; the next check-in pre-answers it.",
+  "checkIn_rules_payeeBody": "Turn on \"Remember these shops next time\" to remember it; the next check-in pre-answers it.",
   "@checkIn_rules_payeeBody": {
     "description": "Web en.json \"checkIn.rules.payeeBody\"."
   },
@@ -10538,11 +10475,15 @@
       }
     }
   },
+  "checkIn_savedAsYouGo": "Saved as you go. Stop any time.",
+  "@checkIn_savedAsYouGo": {
+    "description": "Web en.json \"checkIn.savedAsYouGo\"."
+  },
   "checkIn_saving": "Saving…",
   "@checkIn_saving": {
     "description": "Web en.json \"checkIn.saving\"."
   },
-  "checkIn_spent": "Spent {amount} this week",
+  "checkIn_spent": "You spent {amount} this week.",
   "@checkIn_spent": {
     "description": "Web en.json \"checkIn.spent\".",
     "placeholders": {
@@ -10551,7 +10492,7 @@
       }
     }
   },
-  "checkIn_spentSoFar": "Spent {amount} so far this week",
+  "checkIn_spentSoFar": "You spent {amount} so far this week.",
   "@checkIn_spentSoFar": {
     "description": "Web en.json \"checkIn.spentSoFar\".",
     "placeholders": {
@@ -10654,18 +10595,6 @@
   "@checkIn_status_waitingOne": {
     "description": "Web en.json \"checkIn.status.waitingOne\"."
   },
-  "checkIn_statusChip_COMPLETED": "Done",
-  "@checkIn_statusChip_COMPLETED": {
-    "description": "Web en.json \"checkIn.statusChip.COMPLETED\"."
-  },
-  "checkIn_statusChip_DRAFT": "In progress",
-  "@checkIn_statusChip_DRAFT": {
-    "description": "Web en.json \"checkIn.statusChip.DRAFT\"."
-  },
-  "checkIn_statusChip_NOT_STARTED": "Not started",
-  "@checkIn_statusChip_NOT_STARTED": {
-    "description": "Web en.json \"checkIn.statusChip.NOT_STARTED\"."
-  },
   "checkIn_step_BILLS": "Bills",
   "@checkIn_step_BILLS": {
     "description": "Web en.json \"checkIn.step.BILLS\"."
@@ -10682,14 +10611,24 @@
   "@checkIn_step_WHATS_NEW": {
     "description": "Web en.json \"checkIn.step.WHATS_NEW\"."
   },
-  "checkIn_stepNumbered": "{number} · {name}",
-  "@checkIn_stepNumbered": {
-    "description": "Web en.json \"checkIn.stepNumbered\".",
+  "checkIn_stepDone": "done",
+  "@checkIn_stepDone": {
+    "description": "Web en.json \"checkIn.stepDone\"."
+  },
+  "checkIn_stepper": "Step {current} of {total} · {name} · {done} done",
+  "@checkIn_stepper": {
+    "description": "Web en.json \"checkIn.stepper\".",
     "placeholders": {
-      "number": {
+      "current": {
+        "type": "String"
+      },
+      "total": {
         "type": "String"
       },
       "name": {
+        "type": "String"
+      },
+      "done": {
         "type": "String"
       }
     }
@@ -10828,18 +10767,31 @@
   "@checkIn_surplus_fromNone": {
     "description": "Web en.json \"checkIn.surplus.fromNone\"."
   },
-  "checkIn_title": "Check-in for week {week}",
-  "@checkIn_title": {
-    "description": "Web en.json \"checkIn.title\".",
+  "checkIn_surplus_onTarget": "Right on your weekly figure.",
+  "@checkIn_surplus_onTarget": {
+    "description": "Web en.json \"checkIn.surplus.onTarget\"."
+  },
+  "checkIn_surplus_over": "{amount} over your weekly figure.",
+  "@checkIn_surplus_over": {
+    "description": "Web en.json \"checkIn.surplus.over\".",
     "placeholders": {
-      "week": {
+      "amount": {
         "type": "String"
       }
     }
   },
-  "checkIn_weekInOneLine": "Week in one line",
-  "@checkIn_weekInOneLine": {
-    "description": "Web en.json \"checkIn.weekInOneLine\"."
+  "checkIn_surplus_under": "{amount} under your weekly figure.",
+  "@checkIn_surplus_under": {
+    "description": "Web en.json \"checkIn.surplus.under\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "checkIn_title": "Four small steps, then you're done",
+  "@checkIn_title": {
+    "description": "Web en.json \"checkIn.title\"."
   },
   "checkIn_whatsNew_forYourInfo": "For your information",
   "@checkIn_whatsNew_forYourInfo": {
@@ -10862,6 +10814,10 @@
   "@checkIn_whatsNew_headingQuiet": {
     "description": "Web en.json \"checkIn.whatsNew.headingQuiet\"."
   },
+  "checkIn_whatsNew_justSoYouKnow": "Just so you know. Nothing to answer.",
+  "@checkIn_whatsNew_justSoYouKnow": {
+    "description": "Web en.json \"checkIn.whatsNew.justSoYouKnow\"."
+  },
   "checkIn_whatsNew_needsYou": "Needs you",
   "@checkIn_whatsNew_needsYou": {
     "description": "Web en.json \"checkIn.whatsNew.needsYou\"."
@@ -10869,6 +10825,15 @@
   "checkIn_whatsNew_quiet": "Quiet week otherwise. Nothing else looks out of the ordinary.",
   "@checkIn_whatsNew_quiet": {
     "description": "Web en.json \"checkIn.whatsNew.quiet\"."
+  },
+  "checkIn_youSaid": "You said: {choice}",
+  "@checkIn_youSaid": {
+    "description": "Web en.json \"checkIn.youSaid\".",
+    "placeholders": {
+      "choice": {
+        "type": "String"
+      }
+    }
   },
   "checkIn_yourRule": "Your rule",
   "@checkIn_yourRule": {
@@ -19108,51 +19073,64 @@
   "@insights_cashBack_lede": {
     "description": "Web en.json \"insights.cashBack.lede\"."
   },
-  "insights_change_down": "down {percent}",
-  "@insights_change_down": {
-    "description": "Web en.json \"insights.change.down\".",
-    "placeholders": {
-      "percent": {
-        "type": "String"
-      }
-    }
-  },
-  "insights_change_downSmall": "down less than 1%",
-  "@insights_change_downSmall": {
-    "description": "Web en.json \"insights.change.downSmall\"."
-  },
-  "insights_change_flat": "flat",
-  "@insights_change_flat": {
-    "description": "Web en.json \"insights.change.flat\"."
-  },
-  "insights_change_new": "new",
-  "@insights_change_new": {
-    "description": "Web en.json \"insights.change.new\"."
-  },
-  "insights_change_up": "up {percent}",
-  "@insights_change_up": {
-    "description": "Web en.json \"insights.change.up\".",
-    "placeholders": {
-      "percent": {
-        "type": "String"
-      }
-    }
-  },
-  "insights_change_upSmall": "up less than 1%",
-  "@insights_change_upSmall": {
-    "description": "Web en.json \"insights.change.upSmall\"."
-  },
-  "insights_chart_label": "Income and spending by month",
-  "@insights_chart_label": {
-    "description": "Web en.json \"insights.chart.label\"."
+  "insights_chart_heading": "Coming in and going out",
+  "@insights_chart_heading": {
+    "description": "Web en.json \"insights.chart.heading\"."
   },
   "insights_chart_negative": "Months where refunds beat spending are drawn at zero. The table has the real figure.",
   "@insights_chart_negative": {
     "description": "Web en.json \"insights.chart.negative\"."
   },
-  "insights_coincident": "Income and spending were the same every month, so they are drawn as one line.",
-  "@insights_coincident": {
-    "description": "Web en.json \"insights.coincident\"."
+  "insights_chart_unfinished": "{month} isn't finished yet.",
+  "@insights_chart_unfinished": {
+    "description": "Web en.json \"insights.chart.unfinished\".",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "insights_compared_heading": "Compared with {month}",
+  "@insights_compared_heading": {
+    "description": "Web en.json \"insights.compared.heading\".",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "insights_compared_less": "{amount} less than {month}",
+  "@insights_compared_less": {
+    "description": "Web en.json \"insights.compared.less\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "insights_compared_more": "{amount} more than {month}",
+  "@insights_compared_more": {
+    "description": "Web en.json \"insights.compared.more\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "insights_compared_same": "Same as {month}",
+  "@insights_compared_same": {
+    "description": "Web en.json \"insights.compared.same\".",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
   },
   "insights_currency_label": "Currency",
   "@insights_currency_label": {
@@ -19183,25 +19161,9 @@
   "@insights_downloading": {
     "description": "Web en.json \"insights.downloading\"."
   },
-  "insights_empty": "Nothing recorded between {from} and {to} yet.",
+  "insights_empty": "Nothing to show yet. Insights fill in after a month.",
   "@insights_empty": {
-    "description": "Web en.json \"insights.empty\".",
-    "placeholders": {
-      "from": {
-        "type": "String"
-      },
-      "to": {
-        "type": "String"
-      }
-    }
-  },
-  "insights_empty_link": "Record a transaction",
-  "@insights_empty_link": {
-    "description": "Web en.json \"insights.empty.link\"."
-  },
-  "insights_envelopes": "Counts ledger transactions. Amounts logged straight into an envelope aren't included.",
-  "@insights_envelopes": {
-    "description": "Web en.json \"insights.envelopes\"."
+    "description": "Web en.json \"insights.empty\"."
   },
   "insights_figures_caption": "Income and spending by month, {range}, in {currency}.",
   "@insights_figures_caption": {
@@ -19227,7 +19189,7 @@
   "@insights_figures_month": {
     "description": "Web en.json \"insights.figures.month\"."
   },
-  "insights_figures_show": "Show the figures",
+  "insights_figures_show": "Show as a table",
   "@insights_figures_show": {
     "description": "Web en.json \"insights.figures.show\"."
   },
@@ -19243,73 +19205,15 @@
   "@insights_figures_uncategorisedOut": {
     "description": "Web en.json \"insights.figures.uncategorisedOut\"."
   },
-  "insights_income_heading": "Income vs spending",
-  "@insights_income_heading": {
-    "description": "Web en.json \"insights.income.heading\"."
-  },
-  "insights_keptLong": "Kept an average of {amount} a month. Best month was {month}, at {best}.",
-  "@insights_keptLong": {
-    "description": "Web en.json \"insights.keptLong\".",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "month": {
-        "type": "String"
-      },
-      "best": {
-        "type": "String"
-      }
-    }
-  },
-  "insights_keptLongPartial": "Kept {amount} a month on average over {count} complete months. Best: {month}, {best}.",
-  "@insights_keptLongPartial": {
-    "description": "Web en.json \"insights.keptLongPartial\".",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "count": {
-        "type": "String"
-      },
-      "month": {
-        "type": "String"
-      },
-      "best": {
-        "type": "String"
-      }
-    }
-  },
-  "insights_keptLongPartialOne": "Kept {amount} in the one complete month so far, {month}.",
-  "@insights_keptLongPartialOne": {
-    "description": "Web en.json \"insights.keptLongPartialOne\".",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "month": {
-        "type": "String"
-      }
-    }
-  },
-  "insights_keptShort": "Avg kept {amount}/mo",
-  "@insights_keptShort": {
-    "description": "Web en.json \"insights.keptShort\".",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "insights_lede": "What happened in your ledger, month by month. Added up from your transactions each time.",
+  "insights_lede": "How your money moved over time.",
   "@insights_lede": {
     "description": "Web en.json \"insights.lede\"."
   },
-  "insights_legend_income": "Income",
+  "insights_legend_income": "Coming in",
   "@insights_legend_income": {
     "description": "Web en.json \"insights.legend.income\"."
   },
-  "insights_legend_spending": "Spending",
+  "insights_legend_spending": "Going out",
   "@insights_legend_spending": {
     "description": "Web en.json \"insights.legend.spending\"."
   },
@@ -19325,69 +19229,17 @@
       }
     }
   },
-  "insights_range_12": "12 mo",
+  "insights_range_12": "12 months",
   "@insights_range_12": {
     "description": "Web en.json \"insights.range.12\"."
   },
-  "insights_range_12_name": "Last 12 months",
-  "@insights_range_12_name": {
-    "description": "Web en.json \"insights.range.12.name\"."
-  },
-  "insights_range_3": "3 mo",
-  "@insights_range_3": {
-    "description": "Web en.json \"insights.range.3\"."
-  },
-  "insights_range_3_name": "Last 3 months",
-  "@insights_range_3_name": {
-    "description": "Web en.json \"insights.range.3.name\"."
-  },
-  "insights_range_6": "6 mo",
+  "insights_range_6": "6 months",
   "@insights_range_6": {
     "description": "Web en.json \"insights.range.6\"."
-  },
-  "insights_range_6_name": "Last 6 months",
-  "@insights_range_6_name": {
-    "description": "Web en.json \"insights.range.6.name\"."
   },
   "insights_range_label": "Range",
   "@insights_range_label": {
     "description": "Web en.json \"insights.range.label\"."
-  },
-  "insights_said_income": "Income: {first} in {firstMonth}, to {last} in {lastMonth}.",
-  "@insights_said_income": {
-    "description": "Web en.json \"insights.said.income\".",
-    "placeholders": {
-      "first": {
-        "type": "String"
-      },
-      "firstMonth": {
-        "type": "String"
-      },
-      "last": {
-        "type": "String"
-      },
-      "lastMonth": {
-        "type": "String"
-      }
-    }
-  },
-  "insights_said_spending": "Spending: {first} in {firstMonth}, to {last} in {lastMonth}.",
-  "@insights_said_spending": {
-    "description": "Web en.json \"insights.said.spending\".",
-    "placeholders": {
-      "first": {
-        "type": "String"
-      },
-      "firstMonth": {
-        "type": "String"
-      },
-      "last": {
-        "type": "String"
-      },
-      "lastMonth": {
-        "type": "String"
-      }
-    }
   },
   "insights_shareFailed": "The share sheet could not open, so nothing was shared. Try again.",
   "@insights_shareFailed": {
@@ -19405,15 +19257,6 @@
   "insights_status_allTags": "Showing all transactions.",
   "@insights_status_allTags": {
     "description": "Web en.json \"insights.status.allTags\"."
-  },
-  "insights_status_month": "Showing where {month} went.",
-  "@insights_status_month": {
-    "description": "Web en.json \"insights.status.month\".",
-    "placeholders": {
-      "month": {
-        "type": "String"
-      }
-    }
   },
   "insights_status_range": "Showing {range}.",
   "@insights_status_range": {
@@ -19450,61 +19293,59 @@
       }
     }
   },
+  "insights_tile_income": "Average coming in",
+  "@insights_tile_income": {
+    "description": "Web en.json \"insights.tile.income\"."
+  },
+  "insights_tile_kept": "Kept a month, on average",
+  "@insights_tile_kept": {
+    "description": "Web en.json \"insights.tile.kept\"."
+  },
+  "insights_tile_over": "Over {count} full months",
+  "@insights_tile_over": {
+    "description": "Web en.json \"insights.tile.over\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "insights_tile_overOne": "Over 1 full month",
+  "@insights_tile_overOne": {
+    "description": "Web en.json \"insights.tile.overOne\"."
+  },
+  "insights_tile_soFar": "{month} so far",
+  "@insights_tile_soFar": {
+    "description": "Web en.json \"insights.tile.soFar\".",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "insights_tile_soFarBefore": "{month}: {amount} in all",
+  "@insights_tile_soFarBefore": {
+    "description": "Web en.json \"insights.tile.soFarBefore\".",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "insights_tile_spent": "Average spent a month",
+  "@insights_tile_spent": {
+    "description": "Web en.json \"insights.tile.spent\"."
+  },
+  "insights_tiles": "Figures for this range",
+  "@insights_tiles": {
+    "description": "Web en.json \"insights.tiles\"."
+  },
   "insights_title": "Insights",
   "@insights_title": {
     "description": "Web en.json \"insights.title\"."
-  },
-  "insights_uncategorised_link": "Give them a category",
-  "@insights_uncategorised_link": {
-    "description": "Web en.json \"insights.uncategorised.link\"."
-  },
-  "insights_uncategorised_many_both": "{count} transactions need a category; {out} out and {inValue} in aren't counted.",
-  "@insights_uncategorised_many_both": {
-    "description": "Web en.json \"insights.uncategorised.many.both\".",
-    "placeholders": {
-      "count": {
-        "type": "String"
-      },
-      "out": {
-        "type": "String"
-      },
-      "inValue": {
-        "type": "String"
-      }
-    }
-  },
-  "insights_uncategorised_many_single": "{count} transactions need a category, so {amount} isn't counted as income or spending.",
-  "@insights_uncategorised_many_single": {
-    "description": "Web en.json \"insights.uncategorised.many.single\".",
-    "placeholders": {
-      "count": {
-        "type": "String"
-      },
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "insights_uncategorised_one_both": "1 transaction needs a category; {out} out and {inValue} in aren't counted.",
-  "@insights_uncategorised_one_both": {
-    "description": "Web en.json \"insights.uncategorised.one.both\".",
-    "placeholders": {
-      "out": {
-        "type": "String"
-      },
-      "inValue": {
-        "type": "String"
-      }
-    }
-  },
-  "insights_uncategorised_one_single": "1 transaction needs a category, so {amount} isn't counted as income or spending.",
-  "@insights_uncategorised_one_single": {
-    "description": "Web en.json \"insights.uncategorised.one.single\".",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
   },
   "insights_where_archived": "Archived",
   "@insights_where_archived": {
@@ -19513,15 +19354,6 @@
   "insights_where_heading": "Where {month} went",
   "@insights_where_heading": {
     "description": "Web en.json \"insights.where.heading\".",
-    "placeholders": {
-      "month": {
-        "type": "String"
-      }
-    }
-  },
-  "insights_where_headingSoFar": "Where {month} has gone so far",
-  "@insights_where_headingSoFar": {
-    "description": "Web en.json \"insights.where.headingSoFar\".",
     "placeholders": {
       "month": {
         "type": "String"
@@ -19537,23 +19369,6 @@
       }
     }
   },
-  "insights_where_list": "Spending by category in {month}",
-  "@insights_where_list": {
-    "description": "Web en.json \"insights.where.list\".",
-    "placeholders": {
-      "month": {
-        "type": "String"
-      }
-    }
-  },
-  "insights_where_navigation": "Choose a month",
-  "@insights_where_navigation": {
-    "description": "Web en.json \"insights.where.navigation\"."
-  },
-  "insights_where_next": "Next month",
-  "@insights_where_next": {
-    "description": "Web en.json \"insights.where.next\"."
-  },
   "insights_where_nothing": "Nothing was spent in {month}.",
   "@insights_where_nothing": {
     "description": "Web en.json \"insights.where.nothing\".",
@@ -19562,10 +19377,6 @@
         "type": "String"
       }
     }
-  },
-  "insights_where_previous": "Previous month",
-  "@insights_where_previous": {
-    "description": "Web en.json \"insights.where.previous\"."
   },
   "insights_where_showAll": "Show all {count} categories",
   "@insights_where_showAll": {
@@ -19589,36 +19400,9 @@
   "@insights_where_showFewer": {
     "description": "Web en.json \"insights.where.showFewer\"."
   },
-  "insights_where_total": "{amount} spent, against {compared} in {comparedMonth}.",
-  "@insights_where_total": {
-    "description": "Web en.json \"insights.where.total\".",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "compared": {
-        "type": "String"
-      },
-      "comparedMonth": {
-        "type": "String"
-      }
-    }
-  },
-  "insights_where_uncategorised_many": "Needs a category: {amount} across {count} transactions, not in the list above.",
-  "@insights_where_uncategorised_many": {
-    "description": "Web en.json \"insights.where.uncategorised.many\".",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "insights_where_uncategorised_one": "Needs a category: {amount} across 1 transaction, not in the list above.",
-  "@insights_where_uncategorised_one": {
-    "description": "Web en.json \"insights.where.uncategorised.one\".",
+  "insights_where_uncategorised": "{amount} needs a category",
+  "@insights_where_uncategorised": {
+    "description": "Web en.json \"insights.where.uncategorised\".",
     "placeholders": {
       "amount": {
         "type": "String"
@@ -20833,35 +20617,23 @@
   "@needsYou_undone": {
     "description": "Web en.json \"needsYou.undone\"."
   },
-  "netWorth_accounts": "Accounts",
-  "@netWorth_accounts": {
-    "description": "Web en.json \"netWorth.accounts\"."
+  "netWorth_downSince": "Down {amount} since {month}",
+  "@netWorth_downSince": {
+    "description": "Web en.json \"netWorth.downSince\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
   },
-  "netWorth_assets": "Assets",
-  "@netWorth_assets": {
-    "description": "Web en.json \"netWorth.assets\"."
+  "netWorth_hideTable": "Hide the table",
+  "@netWorth_hideTable": {
+    "description": "Web en.json \"netWorth.hideTable\"."
   },
-  "netWorth_byKind": "Assets by kind",
-  "@netWorth_byKind": {
-    "description": "Web en.json \"netWorth.byKind\"."
-  },
-  "netWorth_countedOnce": "Accounts include cards. Debts are the debt plan's, except cards already counted.",
-  "@netWorth_countedOnce": {
-    "description": "Web en.json \"netWorth.countedOnce\"."
-  },
-  "netWorth_debts": "Debts",
-  "@netWorth_debts": {
-    "description": "Web en.json \"netWorth.debts\"."
-  },
-  "netWorth_headlineLabel": "Net worth today",
-  "@netWorth_headlineLabel": {
-    "description": "Web en.json \"netWorth.headlineLabel\"."
-  },
-  "netWorth_history_body": "Each day's closing figure, rebuilt from your accounts, debts and assets as they stand now.",
-  "@netWorth_history_body": {
-    "description": "Web en.json \"netWorth.history.body\"."
-  },
-  "netWorth_history_empty": "Your net worth history starts today. Check back tomorrow.",
+  "netWorth_history_empty": "The line starts tomorrow.",
   "@netWorth_history_empty": {
     "description": "Web en.json \"netWorth.history.empty\"."
   },
@@ -20885,7 +20657,7 @@
   "@netWorth_history_range_label": {
     "description": "Web en.json \"netWorth.history.range.label\"."
   },
-  "netWorth_history_range_oneYear": "1 year",
+  "netWorth_history_range_oneYear": "Year",
   "@netWorth_history_range_oneYear": {
     "description": "Web en.json \"netWorth.history.range.oneYear\"."
   },
@@ -20911,112 +20683,189 @@
       }
     }
   },
-  "netWorth_history_startsBalance": "History starts {month}, when {name}'s balance was first recorded.",
-  "@netWorth_history_startsBalance": {
-    "description": "Web en.json \"netWorth.history.startsBalance\".",
-    "placeholders": {
-      "month": {
-        "type": "String"
-      },
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "netWorth_history_startsValue": "History starts {month}, when {name}'s value was first recorded.",
-  "@netWorth_history_startsValue": {
-    "description": "Web en.json \"netWorth.history.startsValue\".",
-    "placeholders": {
-      "month": {
-        "type": "String"
-      },
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "netWorth_history_value": "Net worth",
   "@netWorth_history_value": {
     "description": "Web en.json \"netWorth.history.value\"."
   },
-  "netWorth_lede": "What you own minus what you owe, with each thing counted once.",
+  "netWorth_inAccounts": "In your accounts",
+  "@netWorth_inAccounts": {
+    "description": "Web en.json \"netWorth.inAccounts\"."
+  },
+  "netWorth_kindCount_INVESTMENT_one": "{count} investment",
+  "@netWorth_kindCount_INVESTMENT_one": {
+    "description": "Web en.json \"netWorth.kindCount.INVESTMENT.one\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "netWorth_kindCount_INVESTMENT_other": "{count} investments",
+  "@netWorth_kindCount_INVESTMENT_other": {
+    "description": "Web en.json \"netWorth.kindCount.INVESTMENT.other\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "netWorth_kindCount_OTHER_one": "{count} other",
+  "@netWorth_kindCount_OTHER_one": {
+    "description": "Web en.json \"netWorth.kindCount.OTHER.one\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "netWorth_kindCount_OTHER_other": "{count} others",
+  "@netWorth_kindCount_OTHER_other": {
+    "description": "Web en.json \"netWorth.kindCount.OTHER.other\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "netWorth_kindCount_PRECIOUS_METAL_one": "{count} metal",
+  "@netWorth_kindCount_PRECIOUS_METAL_one": {
+    "description": "Web en.json \"netWorth.kindCount.PRECIOUS_METAL.one\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "netWorth_kindCount_PRECIOUS_METAL_other": "{count} metals",
+  "@netWorth_kindCount_PRECIOUS_METAL_other": {
+    "description": "Web en.json \"netWorth.kindCount.PRECIOUS_METAL.other\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "netWorth_kindCount_PROPERTY_one": "{count} home",
+  "@netWorth_kindCount_PROPERTY_one": {
+    "description": "Web en.json \"netWorth.kindCount.PROPERTY.one\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "netWorth_kindCount_PROPERTY_other": "{count} homes",
+  "@netWorth_kindCount_PROPERTY_other": {
+    "description": "Web en.json \"netWorth.kindCount.PROPERTY.other\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "netWorth_kindCount_VEHICLE_one": "{count} vehicle",
+  "@netWorth_kindCount_VEHICLE_one": {
+    "description": "Web en.json \"netWorth.kindCount.VEHICLE.one\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "netWorth_kindCount_VEHICLE_other": "{count} vehicles",
+  "@netWorth_kindCount_VEHICLE_other": {
+    "description": "Web en.json \"netWorth.kindCount.VEHICLE.other\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "netWorth_lede": "What you have, minus what you owe.",
   "@netWorth_lede": {
     "description": "Web en.json \"netWorth.lede\"."
   },
-  "netWorth_notInTotal": "Not in this total",
-  "@netWorth_notInTotal": {
-    "description": "Web en.json \"netWorth.notInTotal\"."
+  "netWorth_list": "{list} and {last}",
+  "@netWorth_list": {
+    "description": "Web en.json \"netWorth.list\".",
+    "placeholders": {
+      "list": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
   },
-  "netWorth_notInTotalBody": "In another currency, so shown separately and not added to your {currency} total.",
-  "@netWorth_notInTotalBody": {
-    "description": "Web en.json \"netWorth.notInTotalBody\".",
+  "netWorth_notIn": "{name} isn't in this total.",
+  "@netWorth_notIn": {
+    "description": "Web en.json \"netWorth.notIn\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "netWorth_notInWhy": "It's {amount} in {currency}. Budget Owl never mixes currencies.",
+  "@netWorth_notInWhy": {
+    "description": "Web en.json \"netWorth.notInWhy\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "netWorth_showTable": "Show as a table",
+  "@netWorth_showTable": {
+    "description": "Web en.json \"netWorth.showTable\"."
+  },
+  "netWorth_thingsYouOwn": "Things you own",
+  "@netWorth_thingsYouOwn": {
+    "description": "Web en.json \"netWorth.thingsYouOwn\"."
+  },
+  "netWorth_title": "Net worth",
+  "@netWorth_title": {
+    "description": "Web en.json \"netWorth.title\"."
+  },
+  "netWorth_today": "Today, in {currency}",
+  "@netWorth_today": {
+    "description": "Web en.json \"netWorth.today\".",
     "placeholders": {
       "currency": {
         "type": "String"
       }
     }
   },
-  "netWorth_part_ACCOUNT": "Account",
-  "@netWorth_part_ACCOUNT": {
-    "description": "Web en.json \"netWorth.part.ACCOUNT\"."
-  },
-  "netWorth_part_ASSET": "Asset",
-  "@netWorth_part_ASSET": {
-    "description": "Web en.json \"netWorth.part.ASSET\"."
-  },
-  "netWorth_part_DEBT": "Debt",
-  "@netWorth_part_DEBT": {
-    "description": "Web en.json \"netWorth.part.DEBT\"."
-  },
-  "netWorth_seeAssets": "Assets",
-  "@netWorth_seeAssets": {
-    "description": "Web en.json \"netWorth.seeAssets\"."
-  },
-  "netWorth_title": "Net worth",
-  "@netWorth_title": {
-    "description": "Web en.json \"netWorth.title\"."
-  },
-  "netWorth_trend_body": "Month-end values from what you recorded and stored spot prices. Assets only.",
-  "@netWorth_trend_body": {
-    "description": "Web en.json \"netWorth.trend.body\"."
-  },
-  "netWorth_trend_heading": "What your assets were worth",
-  "@netWorth_trend_heading": {
-    "description": "Web en.json \"netWorth.trend.heading\"."
-  },
-  "netWorth_trend_line": "Assets",
-  "@netWorth_trend_line": {
-    "description": "Web en.json \"netWorth.trend.line\"."
-  },
-  "netWorth_trend_month": "Month",
-  "@netWorth_trend_month": {
-    "description": "Web en.json \"netWorth.trend.month\"."
-  },
-  "netWorth_trend_notYet": "A line appears once your assets have values in two different months.",
-  "@netWorth_trend_notYet": {
-    "description": "Web en.json \"netWorth.trend.notYet\"."
-  },
-  "netWorth_trend_said": "Assets: {from} in {fromMonth} to {to} in {toMonth}",
-  "@netWorth_trend_said": {
-    "description": "Web en.json \"netWorth.trend.said\".",
+  "netWorth_upSince": "Up {amount} since {month}",
+  "@netWorth_upSince": {
+    "description": "Web en.json \"netWorth.upSince\".",
     "placeholders": {
-      "from": {
+      "amount": {
         "type": "String"
       },
-      "fromMonth": {
-        "type": "String"
-      },
-      "to": {
-        "type": "String"
-      },
-      "toMonth": {
+      "month": {
         "type": "String"
       }
     }
   },
-  "netWorth_trend_value": "Assets",
-  "@netWorth_trend_value": {
-    "description": "Web en.json \"netWorth.trend.value\"."
+  "netWorth_wasOn": "On {date} it was {amount}.",
+  "@netWorth_wasOn": {
+    "description": "Web en.json \"netWorth.wasOn\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "netWorth_whatYouOwe": "What you owe",
+  "@netWorth_whatYouOwe": {
+    "description": "Web en.json \"netWorth.whatYouOwe\"."
   },
   "noHousehold_body": "Not in a household yet. Ask whoever runs this instance for an invitation link.",
   "@noHousehold_body": {

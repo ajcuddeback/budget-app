@@ -341,6 +341,23 @@ final class Item {
   }
 
   bool get byRule => answer?.byRule ?? preAnswer != null;
+
+  /// Up to two one-tap categories: the one chosen, then the rule's. Anything else is *Other…*;
+  /// nothing is guessed, so a row with neither offers only the picker.
+  List<({String id, String name})> get categoryChips {
+    final chips = <({String id, String name})>[];
+    void add(String? id, String? name) {
+      if (id == null || name == null || chips.length == 2 || chips.any((c) => c.id == id)) return;
+      chips.add((id: id, name: name));
+    }
+
+    final given = answer;
+    if (given?.choice == AnswerChoice.category) add(given?.categoryId, given?.categoryName);
+    final rule = preAnswer;
+    if (rule?.choice == AnswerChoice.category) add(rule?.categoryId, rule?.categoryName);
+    add(ruleCategoryId, ruleCategoryName);
+    return chips;
+  }
 }
 
 /// Step 1's income line: information, never a question. [received] is the paycheck's receipt

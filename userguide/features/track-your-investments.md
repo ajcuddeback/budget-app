@@ -14,7 +14,9 @@ see every investment and its holdings, but can't change them.
 
 ## Add an investment
 
-1. Select **Accounts** in the menu on the left, then **Things you own**, then **Add an asset**.
+1. Select **Accounts** in the menu on the left, then **Things you own**, then **Add something**.
+
+   The **Add an asset** window opens.
 
 2. In **What it is**, choose **Investments**, and type a **Name**, like **Retirement brokerage**.
 
@@ -25,14 +27,14 @@ see every investment and its holdings, but can't change them.
 
 3. Select **Add an asset**.
 
-   The **Assets** page shows an **Investments** tab, with your investment in it and a
-   **Holdings** button beside it.
+   You'll see _"Retirement brokerage added."_ On **Things you own**, your investment has its own
+   card under **Investments**.
 
-   ![The Investments tab on the Assets page: the total, Value over time, and Retirement brokerage with a Holdings link.](../images/track-your-investments--tab.png)
+   ![The Investments group on Things you own: the Retirement brokerage card, its name to select, its value and where the value came from.](../images/track-your-investments--tab.png)
 
 ## Add what it holds
 
-1. Select **Holdings** beside the investment.
+1. Select the investment's name on its card.
 
    The **Holdings** page opens. It shows the investment's value and where it came from.
 
@@ -103,8 +105,8 @@ recorded for it, select **Delete holding**.
 
 ## On the phone
 
-Open **More**, then **Assets**, choose the **Investments** tab, and tap **Holdings**. Tap a
-holding to open it. **Add a holding** is at the bottom.
+Open **More**, then **Things you own**, and tap the investment's name under **Investments**. The
+**Holdings** screen opens. Tap a holding to open it. **Add a holding** is at the bottom.
 
 ![What it holds in the app: AAPL, BND and VTI with their shares, price and change, then the cash line, and Add a holding.](../images/track-your-investments--phone.png)
 

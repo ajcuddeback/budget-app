@@ -21,9 +21,9 @@ test.beforeEach(async ({ page }) => {
 test.describe('ways in to an estimate', () => {
   test('a car offers its estimate and opens the form with it ticked', async ({ page, ui }) => {
     await mockApi(page, { session: 'owner' });
-    await page.goto('/assets?tab=vehicles');
+    await page.goto('/assets');
 
-    const prompt = page.getByRole('link', { name: /Estimate its value from what you paid/ });
+    const prompt = page.getByRole('link', { name: /^Estimate the value\s+Subaru Outback/ });
     await expect(prompt).toBeVisible();
     await ui.shot('clarity-car-prompt');
     expect(await ui.a11y('car prompt')).toBe(0);
@@ -37,16 +37,19 @@ test.describe('ways in to an estimate', () => {
 
   test('a home offers house prices and its form says no address is sent', async ({ page, ui }) => {
     await mockApi(page, { session: 'owner', withHome: true, homeIndex: 'on' });
-    await page.goto('/assets?tab=property');
+    await page.goto('/assets');
 
-    const prompt = page.getByRole('button', { name: /Follow house prices in your area/ });
+    const prompt = page.getByRole('button', { name: /^Follow house prices\s+Maple Street house/ });
     await expect(prompt).toBeVisible();
     await ui.shot('clarity-home-prompt');
 
     await prompt.click();
     const dialog = page.getByRole('dialog', { name: 'Edit asset' });
     await expect(dialog.getByLabel('Follow house prices in your area')).toBeChecked();
-    await expect(dialog).toContainText('Your address isn’t needed or sent.');
+    // Word for word, on both clients.
+    await expect(dialog.getByTestId('index-sends')).toHaveText(
+      'Downloads a public price index. Sends nothing about your home.',
+    );
     await ui.shot('clarity-home-form');
     expect(await ui.a11y('home form')).toBe(0);
     ui.noErrors();
@@ -54,12 +57,11 @@ test.describe('ways in to an estimate', () => {
 
   test('a viewer is offered neither', async ({ page }) => {
     await mockApi(page, { session: 'viewer', withHome: true, homeIndex: 'on' });
-    await page.goto('/assets?tab=vehicles');
+    await page.goto('/assets');
     await expect(page.getByText('Subaru Outback').first()).toBeVisible();
-    await expect(page.getByText('Estimate its value from what you paid')).toHaveCount(0);
-    await page.goto('/assets?tab=property');
     await expect(page.getByText('Maple Street house').first()).toBeVisible();
-    await expect(page.getByText('Follow house prices in your area')).toHaveCount(0);
+    await expect(page.getByText('Estimate the value')).toHaveCount(0);
+    await expect(page.getByText('Follow house prices')).toHaveCount(0);
   });
 });
 
@@ -86,7 +88,8 @@ test.describe('figures from the bank', () => {
     await mockApi(page, { session: 'owner', balanceCorrection: 'demo' });
     await mockBank(page, {});
     await page.goto('/bank-connections');
-    await expect(page.getByTestId('bank-next-check')).toContainText('Next check about');
+    await expect(page.getByTestId('bank-next-check')).toContainText('Next check');
+    await expect(page.getByRole('heading', { name: 'Kept by hand' })).toBeVisible();
     await ui.shot('clarity-banks');
 
     await page.goto('/accounts');
@@ -110,9 +113,9 @@ test.describe('in the dark theme', () => {
   test('the car prompt and the bank lines', async ({ page, ui }) => {
     await page.addInitScript(() => localStorage.setItem('budget-owl.theme', 'dark'));
     await mockApi(page, { session: 'owner' });
-    await page.goto('/assets?tab=vehicles');
+    await page.goto('/assets');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-    await expect(page.getByRole('link', { name: /Estimate its value/ })).toBeVisible();
+    await expect(page.getByRole('link', { name: /^Estimate the value/ })).toBeVisible();
     await ui.shot('clarity-car-prompt-dark');
     expect(await ui.a11y('car prompt, dark')).toBe(0);
 

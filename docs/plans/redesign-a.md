@@ -6,7 +6,8 @@
 - **What each screen looks like, in words:** the *Redesign (A), 0.9.0* section of each feature doc
   (table below). **The intended result, as pictures:** `redesign-a/` next to this file.
 - **Status:** spec written 2026-12-26. Phase 0 built 2026-12-26 (branch `claude/redesign-a-phase0`).
-  Phase 1 built 2026-12-27 (branch `claude/redesign-a-p1`). What is done and deferred:
+  Phase 1 built 2026-12-27 (branch `claude/redesign-a-p1`). Phase 6 built 2026-12-27 (branch
+  `claude/redesign-a-p6`). What is done and deferred:
   `redesign-a-progress.md`.
 
 This plan is for the agents building it. It says what ships in which order, what each phase touches
@@ -354,6 +355,24 @@ Every string the mockups used that a section changed, so nobody copies it back f
     ownership is added. Decided by the lead on the owner's instruction, 2026-12-27, because the
     plan's phase mapping already answers it and it keeps one card with one set of answers in
     both places, clear by default, on web and phone alike.
+
+### Phase 6 decisions (decided by the lead on the owner's instruction, 2026-12-27)
+
+The owner told the lead to "just do the redesign yourself"; each open choice took the simplest,
+calmest option that fits this plan.
+
+10. **Insights tiles on the phone:** side by side when two fit at the current width and text scale,
+    stacked on narrow screens or at large text sizes. One rule on both clients: a tile needs at
+    least 10 rem (`reporting.md`, *The page*, item 2), so the web's minimum drops from 14 rem to
+    10 rem to match.
+11. **Banks keeps its own heading, *Bank connections*,** under the Settings place's *Banks* tab, as
+    Insights and Net worth keep theirs under their tabs. The feature, the admin switch and a dozen
+    guides use that name; renaming the page would change all of them for no gain in clarity.
+12. **Banks leaves room for 0.8.2, without building it:** each linked account's one sub line is
+    where the 0.8.2 status line (`app-bank-status` / `BankStatusLine`) goes, with the stale-bank
+    notice as its expanded line, not a stack of notes; a muted *Pending at the bank* group goes
+    under the accounts and above **Link more accounts**. Both spots are marked in
+    `connection-card.component.html` and `bank_screen.dart`. 0.8.2 itself is merged at integration.
 
 ## 0.8.2 additions the redesign must carry
 

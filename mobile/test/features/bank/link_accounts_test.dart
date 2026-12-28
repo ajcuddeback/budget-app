@@ -11,7 +11,7 @@ void main() {
     final shape = given ?? BankShape(connections: [connection(links: [])]);
     await bankPhone(tester, shape);
     await openBank(tester);
-    await tapVisible(tester, find.text('Link accounts'));
+    await tapVisible(tester, find.text('Link more accounts'));
     return shape;
   }
 
@@ -188,7 +188,7 @@ void main() {
     final shape = BankShape(connections: [connection(links: [])]);
     final (_, server) = await bankPhone(tester, shape);
     await openBank(tester);
-    await tapVisible(tester, find.text('Link accounts'));
+    await tapVisible(tester, find.text('Link more accounts'));
     await useAs(tester, 'An existing account', card: find.byKey(const ValueKey(checkingKey)));
     server.noAnswer = true;
     await tapVisible(tester, find.text('Save links'));

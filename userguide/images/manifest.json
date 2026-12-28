@@ -1842,7 +1842,7 @@
     "name": "estimate-your-cars-value--admin",
     "file": "userguide/images/estimate-your-cars-value--admin.png",
     "guide": "estimate-your-cars-value",
-    "caption": "The VIN lookup part of Admin, switched off: it sends the VIN to vpic.nhtsa.dot.gov only when a member taps Look up, and nothing else.",
+    "caption": "The VIN lookup part of Admin, switched off: it sends the VIN to vpic.nhtsa.dot.gov only when a member taps Fill in from the VIN, and nothing else.",
     "capturedAt": "2026-12-26",
     "commit": "84ae9df9",
     "viewport": "1280x900"
@@ -1869,7 +1869,7 @@
     "name": "estimate-your-cars-value--lookup",
     "file": "userguide/images/estimate-your-cars-value--lookup.png",
     "guide": "estimate-your-cars-value",
-    "caption": "The details form after Look up: the VIN typed in, the note that only the VIN is sent to vpic.nhtsa.dot.gov, and the year, make and model filled in.",
+    "caption": "The details form after Fill in from the VIN: the VIN typed in, the note that only the VIN is sent to vpic.nhtsa.dot.gov, and the year, make and model filled in.",
     "capturedAt": "2026-12-26",
     "commit": "99a32150",
     "viewport": "1280x900"

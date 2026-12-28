@@ -87,16 +87,14 @@ test.describe('investment holdings', () => {
     await check(ui, 'investment-holdings-viewer');
   });
 
-  test('the investments tab links to the holdings', async ({ page, ui }) => {
+  test('the investment’s card, under Investments, opens its holdings', async ({ page, ui }) => {
     await page.clock.setFixedTime(new Date('2026-08-20T12:00:00Z'));
     await mockApi(page, { session: 'owner', investments: true });
-    await page.goto('/assets?tab=investments');
+    await page.goto('/assets');
+    await expect(page.getByRole('heading', { name: 'Investments' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Retirement brokerage' })).toBeVisible();
     await check(ui, 'investments-tab');
-    await page
-      .getByRole('link', { name: /Holdings/ })
-      .first()
-      .click();
+    await page.getByRole('link', { name: 'Retirement brokerage', exact: true }).click();
     await expect(page).toHaveURL(/\/assets\/ast-0010\/holdings/);
   });
 });
@@ -136,9 +134,13 @@ test.describe('a brokerage tracked from the bank', () => {
   test('is listed on its connection, valued and not synced', async ({ page, ui }) => {
     await start(page);
     await page.goto('/bank-connections');
-    const tracked = page.getByRole('list', { name: 'Tracked as investments' });
+    // One list of the bank's accounts (#180); the brokerage is the row that says value only.
+    const tracked = page
+      .getByRole('list', { name: 'Accounts from this bank' })
+      .getByRole('listitem')
+      .filter({ hasText: 'Retirement brokerage' });
     await expect(tracked.getByText('Retirement brokerage').first()).toBeVisible();
-    await expect(tracked.getByText('Value from the bank. No transactions sync.')).toBeVisible();
+    await expect(tracked.getByText('Linked · value only')).toBeVisible();
     await expect(tracked.getByText('1 of the bank’s holdings couldn’t be read.')).toBeVisible();
     await check(ui, 'bank-connection-investment');
   });
@@ -177,7 +179,12 @@ test.describe('investments, in the dark theme', () => {
     await mockApi(page, { session: 'owner', balanceCorrection: 'demo', investments: 'bank' });
     await mockBank(page, { investments: true });
     await page.goto('/bank-connections');
-    await expect(page.getByRole('list', { name: 'Tracked as investments' })).toBeVisible();
+    await expect(
+      page
+        .getByRole('list', { name: 'Accounts from this bank' })
+        .getByRole('listitem')
+        .filter({ hasText: 'Retirement brokerage' }),
+    ).toBeVisible();
     await check(ui, 'bank-connection-investment-dark');
   });
 });

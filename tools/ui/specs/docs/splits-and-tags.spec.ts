@@ -196,7 +196,7 @@ test('@doc the Tag choice on Insights', async ({ page, doc }) => {
 
   await doc.capture(
     'tag',
-    'The Tag list above the two Insights cards, set to All transactions.',
+    'The Tag list above the Insights cards, set to All transactions.',
     { highlight: page.getByLabel('Tag', { exact: true }), step: 1 },
   );
 });

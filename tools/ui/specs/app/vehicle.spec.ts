@@ -42,15 +42,15 @@ test.describe('a car with its details filled in, as an owner', () => {
     ui.noErrors();
   });
 
-  test('the assets list says the estimate in place of when it was updated', async ({
+  test('the list says the value is an estimate, in words and with its chip', async ({
     page,
     ui,
   }) => {
-    await page.goto('/assets?tab=vehicles');
+    await page.goto('/assets');
 
-    await expect(
-      page.getByText('Estimated: bought for $32,000.00 in March 2023, about 15% a year'),
-    ).toBeVisible();
+    const source = page.getByTestId('asset-ast-0001').getByTestId('source');
+    await expect(source).toContainText('Estimate · Aug 15');
+    await expect(source.locator('app-chip')).toHaveText('Estimate');
 
     await ui.shot('vehicle-in-list');
     ui.noErrors();
@@ -128,8 +128,9 @@ test.describe('the VIN lookup', () => {
     await page.goto('/assets/ast-0001/values');
     await page.getByRole('button', { name: 'Edit details' }).click();
 
+    // Word for word, on both clients.
     await expect(page.getByTestId('vin-lookup-note')).toHaveText(
-      'Look up sends only the VIN to vpic.nhtsa.dot.gov, the US government’s vehicle decoder.',
+      "Sends only the VIN, to the US government's free decoder.",
     );
     await page.getByRole('textbox', { name: 'VIN' }).fill('4s4bsanc5m3000000');
     const asked = page.waitForRequest(
@@ -153,7 +154,8 @@ test.describe('the VIN lookup', () => {
 
     await expect(page.getByRole('heading', { name: 'VIN lookup' })).toBeVisible();
     await expect(page.getByTestId('vin-lookup-sent')).toContainText(
-      'Only when a member taps Look up, your server sends the VIN to vpic.nhtsa.dot.gov.',
+      // The button is Fill in from the VIN since #180; the disclosure names it (98f35ed8).
+      'Only when a member taps Fill in from the VIN, your server sends the VIN to vpic.nhtsa.dot.gov.',
     );
     await page.getByRole('heading', { name: 'VIN lookup' }).scrollIntoViewIfNeeded();
     await ui.shot('admin-vin-lookup');
