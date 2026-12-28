@@ -180,11 +180,37 @@ export function buildAttach(
       billId: bill.billId,
       dueDate: bill.dueDate,
       ...(rememberRule ? { rememberRule: true } : {}),
-      ...(recordDebtPayment && bill.debtPrompt ? { recordDebtPayment: true } : {}),
+      // Said either way when the box is offered (0.8.2): absent now means "pay the loan down when
+      // that is certain", so an unticked box sends false rather than nothing.
+      ...(bill.debtPrompt ? { recordDebtPayment } : {}),
     };
   }
   const income = candidates.income.find((one) => incomeChoiceKey(one) === key);
   return income ? { incomeSourceId: income.incomeSourceId, payDate: income.payDate } : null;
+}
+
+/**
+ * The date each bill is offered on first (0.8.2): the server lists the dates nearest the
+ * transaction first, so a bill's first candidate is the open date nearest the payment (the earlier
+ * of two as near, so an overdue date before it wins over one two weeks ahead). The rest are
+ * {@link otherBillDates}, behind "Another date". The Tesla loan's $886.79 on Dec 25 was linked to
+ * Jan 7 from a list that offered Dec 24, Jan 7 and Jan 21 as equals.
+ */
+export function nearestBillDates(bills: readonly BillCandidate[]): BillCandidate[] {
+  const seen = new Set<string>();
+  return bills.filter((bill) => {
+    if (seen.has(bill.billId)) {
+      return false;
+    }
+    seen.add(bill.billId);
+    return true;
+  });
+}
+
+/** Every bill date {@link nearestBillDates} leaves out, in the server's order. */
+export function otherBillDates(bills: readonly BillCandidate[]): BillCandidate[] {
+  const first = new Set(nearestBillDates(bills));
+  return bills.filter((bill) => !first.has(bill));
 }
 
 /** What the entry form asks `GET /api/plan-candidates` about a transaction not yet saved (#115). */

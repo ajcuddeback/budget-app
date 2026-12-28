@@ -217,7 +217,7 @@ final class BillsWriter {
     String billId,
     CalendarDate dueDate,
     String transactionId, {
-    bool recordDebtPayment = false,
+    bool? recordDebtPayment,
   }) => record(billId, dueDate, linkPaidBody(transactionId, recordDebtPayment: recordDebtPayment));
 
   /// Marks [occurrence] paid by [transactionId], a transaction already recorded, and says whether a
@@ -227,19 +227,41 @@ final class BillsWriter {
     Bill bill,
     BillOccurrence occurrence,
     String transactionId, {
-    required bool recordDebt,
+    // The debt box as shown, or null when none was (0.8.2: sent then as absent).
+    required bool? recordDebt,
   }) async {
     if (occurrence.status == OccurrenceStatus.due) {
       await linkPaid(bill.id, occurrence.dueDate, transactionId, recordDebtPayment: recordDebt);
-      return recordDebt;
+      return recordDebt ?? false;
     }
     final linked = await _ref.read(planLinkApiProvider).attach(transactionId, {
       'billId': bill.id,
       'dueDate': occurrence.dueDate.iso,
-      if (recordDebt) 'recordDebtPayment': true,
+      'recordDebtPayment': ?recordDebt,
     });
     return linked.debtPaymentRecorded;
   }
+
+  /// **Move it** (0.8.2): the bank row linked to [dueDate] goes to [to], another open date of the
+  /// same bill, and the loan behind the bill follows it once.
+  Future<void> movePayment(String billId, CalendarDate dueDate, CalendarDate to) async {
+    await _write('POST', '${_occurrence(billId, dueDate)}/move', {'to': to.iso}, true);
+    _invalidateDebts();
+  }
+
+  /// **Record it on {debt}** (0.8.2): the loan payment a paid date's bank row never made.
+  Future<void> recordDebtPayment(String billId, CalendarDate dueDate) async {
+    await _write('POST', '${_occurrence(billId, dueDate)}/debt-payment', const {}, true);
+    _invalidateDebts();
+  }
+
+  void _invalidateDebts() => _ref
+    ..invalidate(debtsProvider)
+    ..invalidate(debtPlanProvider)
+    ..invalidate(debtDetailProvider)
+    ..invalidate(debtPaymentsProvider)
+    ..invalidate(debtScheduleProvider)
+    ..invalidate(planHistoryProvider);
 
   /// Forgets what was recorded, so the date reads as its projection again. **Not** marking it due.
   Future<void> forget(String billId, CalendarDate dueDate) =>

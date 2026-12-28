@@ -95,6 +95,25 @@ export class BillsService {
   }
 
   /**
+   * **Move it** (0.8.2): the bank row linked to `dueDate` is linked to `to`, another open date of
+   * the same bill, and the loan behind the bill follows it once.
+   */
+  movePayment(id: string, dueDate: string, to: string): Observable<BillOccurrence> {
+    return this.writes.post<BillOccurrence>(
+      `${BASE}/${encodeURIComponent(id)}/occurrences/${encodeURIComponent(dueDate)}/move`,
+      { to },
+    );
+  }
+
+  /** **Record it on {debt}** (0.8.2): the loan payment a paid date's bank row never made. */
+  recordDebtPayment(id: string, dueDate: string): Observable<{ paymentId: string }> {
+    return this.writes.post<{ paymentId: string }>(
+      `${BASE}/${encodeURIComponent(id)}/occurrences/${encodeURIComponent(dueDate)}/debt-payment`,
+      {},
+    );
+  }
+
+  /**
    * Forgets what was recorded, so the date reads as its projection again.
    *
    * **Not the same as recording `DUE`**: that is an assertion, and this is the absence of one.

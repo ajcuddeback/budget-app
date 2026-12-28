@@ -423,6 +423,77 @@ public final class MoneyMovements {
                 .expect(Consumer.ENVELOPE, unchanged());
     }
 
+    /**
+     * A typed row linked to the mortgage bill by the hand attach, with the debt box as {@code
+     * debtBox} sends it: absent pays the loan down because the mortgage pays down by itself (an
+     * installment debt kept by hand), {@code false} leaves the loan and the bill says so.
+     */
+    private static MoneyAction linkedFromTransactions(
+            String name, String debtBox, boolean paysDown) {
+        Row row =
+                paysTheMortgageBill(
+                        row(name)
+                                .perform(
+                                        world -> {
+                                            UUID typed =
+                                                    world.typed("Checking", "-1800.00", "Halifax");
+                                            world.ok(
+                                                    world.owner()
+                                                            .post(
+                                                                    "/api/transactions/"
+                                                                            + typed
+                                                                            + "/plan-link",
+                                                                    "{\"billId\":\"%s\",\"dueDate\":\"%s\"%s}"
+                                                                            .formatted(
+                                                                                    world.id(
+                                                                                            "Mortgage bill"),
+                                                                                    world.due(),
+                                                                                    debtBox)));
+                                            return undo -> {
+                                                undo.ok(
+                                                        undo.owner()
+                                                                .delete(
+                                                                        "/api/transactions/"
+                                                                                + typed
+                                                                                + "/plan-link"),
+                                                        204);
+                                                deleteRow(undo, typed);
+                                            };
+                                        }));
+        row.expect(Consumer.ACCOUNT, moves(delta(CHECKING, "-1800")))
+                .expect(Consumer.BILL, moves(becomes(MORTGAGE_BILL, "PAID 1800.0000 linked")))
+                .expect(Consumer.BUDGET_LEFT, moves(delta("billsOutstanding", "-1800")))
+                .expect(Consumer.DEBT_PLAN_HISTORY, unchanged())
+                .expect(Consumer.REPORTS, moves(delta("uncategorisedOut", "1800")))
+                .expect(Consumer.CHECK_IN, moves(becomes("row.Halifax", "CATEGORIZE")))
+                .expect(Consumer.NEEDS_YOU, unchanged());
+        if (paysDown) {
+            row.expect(Consumer.DEBT, moves(lower(MORTGAGE), delta(MORTGAGE_PAYMENTS, "1")))
+                    .expect(Consumer.PLANNER, moves(lower("owed")))
+                    .expect(
+                            Consumer.NET_WORTH,
+                            moves(changes("netWorth"), lower("debts"), changes("history")));
+        } else {
+            row.expect(Consumer.DEBT, unchanged())
+                    .expect(Consumer.PLANNER, unchanged())
+                    .expect(Consumer.NET_WORTH, moves(changes("netWorth"), changes("history")));
+        }
+        return row.build();
+    }
+
+    /**
+     * The rows after which one bill date paid by a row has, by the person's own choice, nothing on
+     * its loan: the Bills screen then offers <i>Record it on {debt}</i>. Every other row leaves
+     * none (MoneyMovementMatrixIT#loansFollowTheirBills).
+     */
+    public static final Set<String> LEAVES_THE_LOAN =
+            Set.of(
+                    "a typed row linked to the mortgage bill from Transactions, the debt box said"
+                            + " no",
+                    // A fill is only filled (ADR-0086): the hand tick had no payment on the loan,
+                    // and the row that fills it records none, so the date now offers it.
+                    "a typed row fills a bill already ticked paid by hand");
+
     /** The rows. Built once; a row that leaves a consumer unstated fails here, at class load. */
     public static final List<MoneyAction> ACTIONS =
             List.of(
@@ -876,6 +947,18 @@ public final class MoneyMovements {
                             .expect(Consumer.CHECK_IN, moves(becomes("row.Halifax", "CATEGORIZE")))
                             .expect(Consumer.NEEDS_YOU, unchanged())
                             .build(),
+                    // 0.8.2, the Tesla loan: the phone's Transactions link sent no debt box at all,
+                    // and the loan never moved. The rows above only ever ticked it.
+                    linkedFromTransactions(
+                            "a typed row linked to the mortgage bill from Transactions, the debt"
+                                    + " box left out as the phone sent it",
+                            "",
+                            true),
+                    linkedFromTransactions(
+                            "a typed row linked to the mortgage bill from Transactions, the debt"
+                                    + " box said no",
+                            ",\"recordDebtPayment\":false",
+                            false),
                     paysTheMortgageBill(
                                     row("Log a payment on the mortgage, taken out of checking")
                                             .gap("G8")
@@ -1659,6 +1742,14 @@ public final class MoneyMovements {
         its.put(
                 "PlanLinkService#attachToBillPayingWhenCertain",
                 "PaidDownOnceIT, BillStatementNameIT");
+        // 0.8.2, the Tesla loan: the link as a client sends it (an absent debt box pays the loan
+        // down when certain), moving a payment to the date it belongs on, and recording the loan
+        // payment a paid date never made.
+        its.put(
+                "PlanLinkService#attachToBill(UUID, UUID, UUID, LocalDate, boolean, Boolean)",
+                "BankRowPaysItsLoanIT");
+        its.put("PlanLinkService#movePayment", "BankRowPaysItsLoanIT");
+        its.put("PlanLinkService#recordMissingDebtPayment", "BankRowPaysItsLoanIT");
         its.put("PlanLinkService#attachToIncome", "PlanLinkIT, IncomeDepositIT");
         its.put("PlanLinkService#detach", "PlanLinkIT, AutomaticBillPaymentIT");
         // #176, the review of 84ae9df9 (M2): taking back a claim the bank's row was held back for
@@ -1674,7 +1765,7 @@ public final class MoneyMovements {
                 "PlanLinkService#markBillPaidWithTransaction(UUID, UUID, LocalDate, UUID)",
                 "BillPaidFromIT");
         its.put(
-                "PlanLinkService#markBillPaidWithTransaction(UUID, UUID, LocalDate, UUID, boolean)",
+                "PlanLinkService#markBillPaidWithTransaction(UUID, UUID, LocalDate, UUID, Boolean)",
                 "BillPaidDebtPaymentIT");
         its.put("PlanLinkService#recordOccurrence", "BillPaidDebtPaymentIT, BillPaidFromIT");
         its.put("PlanLinkedTransactions#create", "PlanLinkAtSaveIT");

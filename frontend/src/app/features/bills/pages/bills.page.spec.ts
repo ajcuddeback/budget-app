@@ -279,6 +279,8 @@ describe('BillsPage', () => {
     dismissSuggestion: vi.fn(),
     undismissSuggestion: vi.fn(),
     linkSuggestion: vi.fn(),
+    movePayment: vi.fn(),
+    recordDebtPayment: vi.fn(),
   };
   const income = {
     list: vi.fn(),
@@ -509,6 +511,95 @@ describe('BillsPage', () => {
     expect(headline?.textContent).toContain('£420.00');
     expect(headline?.textContent).toContain('left');
     expect(headline?.classList.contains('is-short')).toBe(false);
+  });
+
+  describe('the Tesla loan (0.8.2)', () => {
+    const LOAN: Bill = {
+      ...RENT,
+      id: 'tesla',
+      name: 'Tesla Loan',
+      expectedAmount: '441.9000',
+      debtId: 'd1',
+      debtName: 'Tesla Loan',
+      startDate: '2026-12-24',
+    };
+    const paidJan7 = due({
+      billId: 'tesla',
+      dueDate: '2027-01-07',
+      expectedAmount: '441.9000',
+      status: 'PAID',
+      actualAmount: '886.7900',
+      paidDate: '2026-12-25',
+      transactionId: 'tx1',
+      recorded: true,
+      version: 0,
+      belongsOn: '2026-12-24',
+    });
+
+    it('says a payment looks like the date before it, and moves it there with one tap', async () => {
+      const fixture = await render({
+        bills: [{ ...LOAN, occurrences: [paidJan7] }],
+        paidOpen: true,
+      });
+      bills.movePayment.mockReturnValue(of(paidJan7));
+
+      expect(text(fixture)).toContain(
+        'Paid 25 Dec 2026, which looks like the 24 Dec 2026 payment.',
+      );
+      buttonNamed(root(fixture), /Move it to 24 Dec 2026/).click();
+      await settle(fixture);
+
+      expect(bills.movePayment).toHaveBeenCalledWith('tesla', '2027-01-07', '2026-12-24');
+      expect(text(fixture)).toContain('Moved. The payment is on the date it pays.');
+    });
+
+    it('offers to record the loan payment a paid date never made', async () => {
+      const fixture = await render({
+        bills: [
+          {
+            ...LOAN,
+            occurrences: [
+              { ...paidJan7, dueDate: '2026-12-24', belongsOn: null, debtNotPaidDown: true },
+            ],
+          },
+        ],
+        paidOpen: true,
+      });
+      bills.recordDebtPayment.mockReturnValue(of({ paymentId: 'p1' }));
+
+      expect(text(fixture)).toContain("Tesla Loan wasn't paid down for this payment.");
+      buttonNamed(root(fixture), /Record it on Tesla Loan/).click();
+      await settle(fixture);
+
+      expect(bills.recordDebtPayment).toHaveBeenCalledWith('tesla', '2026-12-24');
+    });
+
+    it('says a date skipped before the bill started in one plain chip', async () => {
+      const fixture = await render({
+        bills: [
+          {
+            ...LOAN,
+            occurrences: [
+              due({
+                billId: 'tesla',
+                dueDate: '2026-12-10',
+                expectedAmount: '441.9000',
+                status: 'SKIPPED',
+                recorded: true,
+                version: 0,
+                beforeStart: true,
+              }),
+              due({ billId: 'tesla', dueDate: '2026-12-24', expectedAmount: '441.9000' }),
+            ],
+          },
+        ],
+        paidOpen: true,
+      });
+
+      expect(text(fixture)).toContain('Before this bill started · not counted');
+      expect(text(fixture)).not.toContain('Recorded before it starts');
+      expect(text(fixture)).not.toContain('not counted this month');
+    });
   });
 
   describe('the note under a short month (#108)', () => {
@@ -2885,7 +2976,8 @@ describe('BillsPage', () => {
       await settle(fixture);
 
       const sent = bills.record.mock.calls[0][2];
-      expect(sent.recordDebtPayment).toBeUndefined();
+      // Said out loud (0.8.2): an absent box now pays the loan down when that is certain.
+      expect(sent.recordDebtPayment).toBe(false);
     });
 
     it('says why when the transaction was taken meanwhile', async () => {

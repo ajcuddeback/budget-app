@@ -89,7 +89,9 @@ public final class BillResponses {
             Long version,
             OccurrenceView.PaidByCardPayment paidByCardPayment,
             boolean paidWithoutTransaction,
-            boolean afterEnd) {
+            boolean afterEnd,
+            LocalDate belongsOn,
+            boolean debtNotPaidDown) {
 
         /** Redacted: a generated one would put what somebody pays for their home into a log. */
         @Override
@@ -98,6 +100,14 @@ public final class BillResponses {
         }
 
         static OccurrenceResponse of(OccurrenceView view) {
+            return of(view, DateHint.NONE);
+        }
+
+        /**
+         * @param hint what the list noticed about this date (0.8.2); {@link DateHint#NONE} on every
+         *     write's answer
+         */
+        static OccurrenceResponse of(OccurrenceView view, DateHint hint) {
             return new OccurrenceResponse(
                     view.billId(),
                     view.dueDate(),
@@ -117,8 +127,23 @@ public final class BillResponses {
                     view.version(),
                     view.paidByCardPayment(),
                     view.paidWithoutTransaction(),
-                    view.afterEnd());
+                    view.afterEnd(),
+                    hint.belongsOn(),
+                    hint.debtNotPaidDown());
         }
+    }
+
+    /**
+     * What the Bills list noticed about a paid date (0.8.2, the Tesla loan).
+     *
+     * @param belongsOn the open date of the same bill the linked bank row is near, when this paid
+     *     date is not: the screen offers <i>Move it</i>. Null otherwise
+     * @param debtNotPaidDown the row never reached the loan behind the bill: the screen offers
+     *     <i>Record it on {debt}</i>
+     */
+    public record DateHint(LocalDate belongsOn, boolean debtNotPaidDown) {
+
+        public static final DateHint NONE = new DateHint(null, false);
     }
 
     /**
@@ -189,6 +214,14 @@ public final class BillResponses {
          *     answers with none, as it answers with no occurrences
          */
         static BillResponse of(BillView view, List<MappingResponse> mappings) {
+            return of(view, mappings, Map.of());
+        }
+
+        /**
+         * @param hints what the list noticed, by due date; most dates have none
+         */
+        static BillResponse of(
+                BillView view, List<MappingResponse> mappings, Map<LocalDate, DateHint> hints) {
             LinkedDebt debt = view.debt();
             return new BillResponse(
                     view.id(),
@@ -212,7 +245,14 @@ public final class BillResponses {
                     view.payUrl(),
                     view.payAtUrl(),
                     PayUrls.host(view.payAtUrl()),
-                    view.occurrences().stream().map(OccurrenceResponse::of).toList(),
+                    view.occurrences().stream()
+                            .map(
+                                    occurrence ->
+                                            OccurrenceResponse.of(
+                                                    occurrence,
+                                                    hints.getOrDefault(
+                                                            occurrence.dueDate(), DateHint.NONE)))
+                            .toList(),
                     List.copyOf(mappings),
                     view.createdAt(),
                     view.updatedAt(),
@@ -279,13 +319,24 @@ public final class BillResponses {
         }
 
         static BillsResponse of(BillsForPeriod found, Map<UUID, List<MappingResponse>> mappings) {
+            return of(found, mappings, Map.of());
+        }
+
+        /**
+         * @param hints per bill, what the list noticed about each date (0.8.2)
+         */
+        static BillsResponse of(
+                BillsForPeriod found,
+                Map<UUID, List<MappingResponse>> mappings,
+                Map<UUID, Map<LocalDate, DateHint>> hints) {
             return new BillsResponse(
                     found.bills().stream()
                             .map(
                                     bill ->
                                             BillResponse.of(
                                                     bill,
-                                                    mappings.getOrDefault(bill.id(), List.of())))
+                                                    mappings.getOrDefault(bill.id(), List.of()),
+                                                    hints.getOrDefault(bill.id(), Map.of())))
                             .toList(),
                     found.total().amount(),
                     found.outstanding().amount(),

@@ -3855,7 +3855,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String bills_beforeStart(String date) {
-    return 'Recorded before it starts on $date · kept';
+    return 'From before this bill started on $date · still counted';
+  }
+
+  @override
+  String get bills_beforeStartSkipped => 'Before this bill started · not counted';
+
+  @override
+  String bills_belongsOn(String paid, String date) {
+    return 'Paid $paid, which looks like the $date payment.';
   }
 
   @override
@@ -4041,6 +4049,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bills_debt_which => 'Which debt';
+
+  @override
+  String bills_debtNotPaidDown(String debt) {
+    return '$debt wasn\'t paid down for this payment.';
+  }
+
+  @override
+  String get bills_debtRecorded => 'Recorded on the debt.';
 
   @override
   String bills_deleteHeading(String name) {
@@ -4498,6 +4514,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_moreActions => 'Correct this';
 
   @override
+  String bills_moveTo(String date) {
+    return 'Move it to $date';
+  }
+
+  @override
+  String get bills_moved => 'Moved. The payment is on the date it pays.';
+
+  @override
   String get bills_name => 'Name';
 
   @override
@@ -4703,6 +4727,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bills_recordIt => 'Record it';
+
+  @override
+  String bills_recordOnDebt(String debt) {
+    return 'Record it on $debt';
+  }
 
   @override
   String get bills_recordPayment => 'Record a payment';
@@ -5968,7 +5997,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get checkIn_charge_remember => 'Remember: this payee in this account pays this bill';
+  String get checkIn_charge_remember =>
+      'Remember: this payee\'s charges of this amount, in this account, pay this bill';
 
   @override
   String get checkIn_charge_whichBill => 'Which bill';
@@ -8105,7 +8135,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get debt_payment_paidFromHint =>
-      'Which account the money left. Nothing is recorded there; used to match a charge later.';
+      'Only notes where the money left. Nothing new is recorded in that account.';
 
   @override
   String debt_payment_preview(String interest, String principal, String balance) {
@@ -8131,6 +8161,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String debt_payment_takeFrom(String account) {
     return 'Take it out of $account';
+  }
+
+  @override
+  String debt_payment_takeFromHint(String account) {
+    return 'Records this payment leaving $account. Untick it if your bank already shows it.';
   }
 
   @override
@@ -13143,6 +13178,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planLink_amountDiffers => 'Amount differs';
 
   @override
+  String planLink_amountNote(String paid, String budgeted) {
+    return 'This records $paid paid, not the $budgeted budgeted. The bill stays as it is.';
+  }
+
+  @override
   String planLink_billLede(String amount, String payee, String date) {
     return '$amount to $payee, $date. Pick the bill it paid. No second payment is recorded.';
   }
@@ -13176,6 +13216,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String planLink_expectedOn(String date, String amount) {
     return '$date, $amount planned';
   }
+
+  @override
+  String get planLink_fewerDates => 'Only the nearest dates';
 
   @override
   String planLink_incomeLede(String amount, String payee, String date) {
@@ -13235,6 +13278,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get planLink_otherDates => 'Another date';
+
+  @override
   String get planLink_overdue => 'Overdue';
 
   @override
@@ -13262,8 +13308,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String planLink_rememberAmount(String payee, String amount, String account) {
+    return 'Remember: $payee charges of about $amount to $account pay this bill';
+  }
+
+  @override
   String planLink_rememberHint(String payee) {
-    return 'Next time $payee is charged to this account, this bill is marked paid on its own.';
+    return 'Another amount from $payee is asked about in Needs you, never marked paid.';
   }
 
   @override

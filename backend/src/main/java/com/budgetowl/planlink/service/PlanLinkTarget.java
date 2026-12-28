@@ -12,13 +12,15 @@ import java.util.UUID;
  * so a service caller cannot build an ambiguous one.
  *
  * @param rememberRule a bill only: also write the charge rule for the payee and account
- * @param recordDebtPayment a bill only: also record a payment on the debt it pays off
+ * @param recordDebtPayment a bill only: also record a payment on the debt it pays off ({@code
+ *     true}), never ({@code false}), or, when null (a client that does not say), exactly when an
+ *     automatic mark would (ADR-0086: a bill marked paid pays its loan down when that is certain)
  */
 public record PlanLinkTarget(
         UUID billId,
         LocalDate dueDate,
         boolean rememberRule,
-        boolean recordDebtPayment,
+        Boolean recordDebtPayment,
         UUID incomeSourceId,
         LocalDate payDate) {
 
@@ -28,7 +30,9 @@ public record PlanLinkTarget(
         boolean stray =
                 (billId != null) != (dueDate != null)
                         || (incomeSourceId != null) != (payDate != null);
-        if (stray || bill == paycheck || (paycheck && (rememberRule || recordDebtPayment))) {
+        if (stray
+                || bill == paycheck
+                || (paycheck && (rememberRule || Boolean.TRUE.equals(recordDebtPayment)))) {
             throw new InvalidRequestException(
                     ErrorCode.VALIDATION_FAILED,
                     "name either a bill with its due date, or an income source with its pay date",

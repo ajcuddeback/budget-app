@@ -47,7 +47,8 @@ export class UseTransactionComponent {
   readonly busy = input(false);
   readonly error = input<ApiError | null>(null);
 
-  readonly chosen = output<{ transaction: TransactionCandidate; recordDebt: boolean }>();
+  /** `recordDebt` is undefined when no debt box was shown (0.8.2: absent pays when certain). */
+  readonly chosen = output<{ transaction: TransactionCandidate; recordDebt?: boolean }>();
   readonly accountChanged = output<string>();
   readonly closed = output<void>();
 
@@ -63,7 +64,10 @@ export class UseTransactionComponent {
   protected readonly recordDebt = linkedSignal(() => this.existingPayment() === null);
 
   protected choose(transaction: TransactionCandidate): void {
-    this.chosen.emit({ transaction, recordDebt: this.debtName() !== null && this.recordDebt() });
+    this.chosen.emit({
+      transaction,
+      ...(this.debtName() !== null ? { recordDebt: this.recordDebt() } : {}),
+    });
   }
 
   protected pickAccount(event: Event): void {

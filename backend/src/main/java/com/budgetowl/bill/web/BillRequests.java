@@ -405,4 +405,11 @@ public final class BillRequests {
             return "RecordStatusRequest[status=" + status + "]";
         }
     }
+
+    /**
+     * <i>Move this payment to {date}</i> (0.8.2): {@code to} is another date of the same bill.
+     * {@code recordDebtPayment} is the debt box: absent pays the loan down when that is certain,
+     * {@code false} leaves it.
+     */
+    public record MovePaymentRequest(@NotNull LocalDate to, Boolean recordDebtPayment) {}
 }

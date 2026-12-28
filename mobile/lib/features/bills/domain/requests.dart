@@ -402,11 +402,14 @@ Map<String, Object?> markPaidBody(
 
 /// "Use a transaction already recorded": the transaction alone. Its amount and date are the
 /// payment's, so nothing else is sent (the server refuses more with a `400`).
-Map<String, Object?> linkPaidBody(String transactionId, {bool recordDebtPayment = false}) => {
+///
+/// [recordDebtPayment] is the debt box when it was shown, sent either way (0.8.2): an absent one
+/// now pays the loan down when that is certain. Null when no box was shown.
+Map<String, Object?> linkPaidBody(String transactionId, {bool? recordDebtPayment}) => {
   'status': OccurrenceStatus.paid.wire,
   'transactionId': transactionId,
   'requireTransaction': true,
-  if (recordDebtPayment) 'recordDebtPayment': true,
+  'recordDebtPayment': ?recordDebtPayment,
 };
 
 /// A payment that was not simply "what was budgeted, today". Both figures are left out when empty.

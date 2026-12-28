@@ -208,6 +208,28 @@ final class PlanCandidates {
     return null;
   }
 
+  /// Each bill on the date it is offered on first (0.8.2): the server lists the dates nearest the
+  /// transaction first, so a bill's first candidate is the open date nearest the payment (the
+  /// earlier of two as near, so an overdue date before it wins over one two weeks ahead). The
+  /// Tesla loan's $886.79 on Dec 25 was linked to Jan 7 from a list that offered Dec 24, Jan 7 and
+  /// Jan 21 as equals.
+  List<BillCandidate> get nearestBills {
+    final seen = <String>{};
+    return [
+      for (final bill in bills)
+        if (seen.add(bill.billId)) bill,
+    ];
+  }
+
+  /// Every bill date [nearestBills] leaves out, in the server's order: behind "Another date".
+  List<BillCandidate> get otherBills {
+    final first = nearestBills.toSet();
+    return [
+      for (final bill in bills)
+        if (!first.contains(bill)) bill,
+    ];
+  }
+
   /// Whether [key] is one of the listed candidates.
   bool offers(String? key) =>
       bills.any((bill) => bill.key == key) || income.any((paycheck) => paycheck.key == key);
@@ -231,7 +253,9 @@ final class PlanCandidates {
         'billId': bill.billId,
         'dueDate': bill.dueDate.iso,
         if (rememberRule) 'rememberRule': true,
-        if (recordDebt && bill.debtPrompt) 'recordDebtPayment': true,
+        // Said either way when the box is offered (0.8.2): absent now means "pay the loan down
+        // when that is certain", so an unticked box sends false rather than nothing.
+        if (bill.debtPrompt) 'recordDebtPayment': recordDebt,
       };
     }
     for (final paycheck in income) {

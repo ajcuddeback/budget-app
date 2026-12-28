@@ -49,7 +49,7 @@ public final class PlanLinkRequests {
         /** The service-level target; only valid once {@link #isExactlyOneTarget} has passed. */
         public PlanLinkTarget toTarget() {
             return new PlanLinkTarget(
-                    billId, dueDate, remembers(), recordsDebtPayment(), incomeSourceId, payDate);
+                    billId, dueDate, remembers(), recordDebtPayment, incomeSourceId, payDate);
         }
 
         boolean recordsDebtPayment() {

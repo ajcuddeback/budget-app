@@ -517,6 +517,9 @@ class _LogPaymentSheetState extends ConsumerState<LogPaymentSheet> {
             contentPadding: EdgeInsetsDirectional.zero,
             controlAffinity: ListTileControlAffinity.leading,
             title: Text(l.debt_payment_takeFrom(account.name)),
+            // Said plainly (0.8.2): ticked, a new payment leaves the account, so one the bank
+            // already shows would leave it twice.
+            subtitle: Text(l.debt_payment_takeFromHint(account.name)),
             onChanged: _busy ? null : (on) => setState(() => _takeOut = on ?? false),
           ),
         if (_billDates case [final only])

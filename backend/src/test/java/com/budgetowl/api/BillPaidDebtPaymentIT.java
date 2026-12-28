@@ -40,7 +40,7 @@ import tools.jackson.databind.json.JsonMapper;
         value = {
             "PlanLinkService#attachToBill(UUID, UUID, UUID, LocalDate, boolean, boolean)",
             "PlanLinkService#forgetOccurrence",
-            "PlanLinkService#markBillPaidWithTransaction(UUID, UUID, LocalDate, UUID, boolean)",
+            "PlanLinkService#markBillPaidWithTransaction(UUID, UUID, LocalDate, UUID, Boolean)",
             "PlanLinkService#recordOccurrence"
         },
         writers = {com.budgetowl.planlink.service.PlanLinkService.class})

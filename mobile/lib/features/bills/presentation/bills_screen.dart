@@ -453,6 +453,19 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
                   onLinkTransaction: ref.watch(planLinkSupportProvider).billPicker
                       ? _linkTransaction
                       : null,
+                  onMove: (bill, o) => _run(
+                    _rowId(o),
+                    bill.name,
+                    () =>
+                        ref.read(billsWriterProvider).movePayment(bill.id, o.dueDate, o.belongsOn!),
+                    l.bills_moved,
+                  ),
+                  onRecordDebt: (bill, o) => _run(
+                    _rowId(o),
+                    bill.name,
+                    () => ref.read(billsWriterProvider).recordDebtPayment(bill.id, o.dueDate),
+                    l.bills_debtRecorded,
+                  ),
                   onUnmap: (bill, mapping) => _run(
                     mapping.ruleId,
                     bill.name,
@@ -1040,6 +1053,8 @@ class _BillsCard extends StatelessWidget {
     required this.accountFilter,
     required this.onFilter,
     this.onLinkTransaction,
+    this.onMove,
+    this.onRecordDebt,
   });
 
   final BillsPage page;
@@ -1054,6 +1069,10 @@ class _BillsCard extends StatelessWidget {
   final void Function(Bill bill, BillOccurrence occurrence) onMarkPaid;
   final void Function(Bill bill, BillOccurrence occurrence) onCorrect;
   final void Function(Bill bill, BillOccurrence occurrence)? onLinkTransaction;
+
+  /// **Move it** and **Record it on {debt}** (0.8.2).
+  final void Function(Bill bill, BillOccurrence occurrence)? onMove;
+  final void Function(Bill bill, BillOccurrence occurrence)? onRecordDebt;
   final void Function(Bill bill, BillMapping mapping) onUnmap;
   final void Function(Bill bill) onRestore;
   final void Function(Bill bill) onDelete;
@@ -1089,6 +1108,8 @@ class _BillsCard extends StatelessWidget {
       onMarkPaid: (o) => onMarkPaid(bill, o),
       onCorrect: (o) => onCorrect(bill, o),
       onLinkTransaction: onLinkTransaction == null ? null : (o) => onLinkTransaction!(bill, o),
+      onMove: onMove == null ? null : (o) => onMove!(bill, o),
+      onRecordDebt: onRecordDebt == null ? null : (o) => onRecordDebt!(bill, o),
       onUnmap: (m) => onUnmap(bill, m),
     );
     return PlanCard(
@@ -1300,6 +1321,8 @@ class _BillBlock extends StatelessWidget {
     required this.onCorrect,
     required this.onUnmap,
     this.onLinkTransaction,
+    this.onMove,
+    this.onRecordDebt,
   });
 
   final Bill bill;
@@ -1311,6 +1334,8 @@ class _BillBlock extends StatelessWidget {
   final void Function(BillOccurrence occurrence) onMarkPaid;
   final void Function(BillOccurrence occurrence) onCorrect;
   final void Function(BillOccurrence occurrence)? onLinkTransaction;
+  final void Function(BillOccurrence occurrence)? onMove;
+  final void Function(BillOccurrence occurrence)? onRecordDebt;
   final void Function(BillMapping mapping) onUnmap;
 
   @override
@@ -1399,6 +1424,8 @@ class _BillBlock extends StatelessWidget {
                 onMarkPaid: () => onMarkPaid(o),
                 onCorrect: () => onCorrect(o),
                 onLinkTransaction: onLinkTransaction == null ? null : () => onLinkTransaction!(o),
+                onMove: onMove == null ? null : () => onMove!(o),
+                onRecordDebt: onRecordDebt == null ? null : () => onRecordDebt!(o),
               ),
         ],
       ),
@@ -1473,6 +1500,8 @@ class _OccurrenceRow extends StatelessWidget {
     required this.onMarkPaid,
     required this.onCorrect,
     this.onLinkTransaction,
+    this.onMove,
+    this.onRecordDebt,
   });
 
   final Bill bill;
@@ -1482,6 +1511,12 @@ class _OccurrenceRow extends StatelessWidget {
   final VoidCallback onMarkPaid;
   final VoidCallback onCorrect;
   final VoidCallback? onLinkTransaction;
+
+  /// **Move it to {date}** (0.8.2), for a payment linked to a date its bank row is not near.
+  final VoidCallback? onMove;
+
+  /// **Record it on {debt}** (0.8.2), for a paid date whose bank row never reached the loan.
+  final VoidCallback? onRecordDebt;
 
   @override
   Widget build(BuildContext context) {
@@ -1530,20 +1565,26 @@ class _OccurrenceRow extends StatelessWidget {
             spacing: SpaceTokens.s2,
             runSpacing: SpaceTokens.s1,
             children: [
-              Tag(context.message(o.status.messageKey)),
+              // One plain chip for a date skipped before the bill started (0.8.2): "Skipped",
+              // "Recorded before it starts · kept", "You recorded this" and "not counted this
+              // month" said the same thing four ways.
+              if (o.skippedBeforeStart)
+                Tag(l.bills_beforeStartSkipped)
+              else
+                Tag(context.message(o.status.messageKey)),
               if (o.overdue) Tag(l.bills_overdue, strong: true),
               if (o.surprising) Tag(l.bills_surprising, strong: true),
               // A start date never removes a record; it says so instead.
-              if (o.beforeStart && bill.startDate != null)
+              if (o.beforeStart && bill.startDate != null && !o.skippedBeforeStart)
                 Tag(l.bills_beforeStart(context.date(bill.startDate!))),
               // An end date never removes a record either (#85).
               if (o.afterEnd && bill.endDate != null)
                 Tag(l.bills_afterEnd(context.date(bill.endDate!))),
               // A figure somebody asserted is never shown as one the app inferred.
-              if (o.recorded) Tag(context.message(o.sourceKey)),
+              if (o.recorded && !o.skippedBeforeStart) Tag(context.message(o.sourceKey)),
               // Paid and nothing records it (#115): said plainly, with a way to link one.
               if (o.paidWithoutTransaction) Tag(l.bills_paidNoTransaction, strong: true),
-              if (skipped)
+              if (skipped && !o.skippedBeforeStart)
                 Text(l.bills_notCounted, style: text.bodySmall?.copyWith(color: c.muted)),
             ],
           ),
@@ -1567,6 +1608,21 @@ class _OccurrenceRow extends StatelessWidget {
             ),
           if (o.transactionId != null && o.paidFromAccountName != null)
             PaidFromLink(account: o.paidFromAccountName!, transactionId: o.transactionId!),
+          // 0.8.2: a bank row linked to a date it is not near, with a nearer one open; or a paid
+          // date whose row never reached the loan. Said plainly, changed only by a tap.
+          if (o.belongsOn case final to? when o.paidDate != null)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s1),
+              child: Text(
+                l.bills_belongsOn(context.date(o.paidDate!), context.date(to)),
+                style: text.bodySmall,
+              ),
+            )
+          else if (o.debtNotPaidDown && bill.debtName != null)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s1),
+              child: Text(l.bills_debtNotPaidDown(bill.debtName!), style: text.bodySmall),
+            ),
           if (canWrite)
             Padding(
               padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),
@@ -1574,6 +1630,16 @@ class _OccurrenceRow extends StatelessWidget {
                 spacing: SpaceTokens.s2,
                 runSpacing: SpaceTokens.s1,
                 children: [
+                  if (o.belongsOn case final to? when onMove != null)
+                    FilledButton(
+                      onPressed: busy ? null : onMove,
+                      child: Text(l.bills_moveTo(context.date(to))),
+                    )
+                  else if (o.debtNotPaidDown && bill.debtName != null && onRecordDebt != null)
+                    FilledButton(
+                      onPressed: busy ? null : onRecordDebt,
+                      child: Text(l.bills_recordOnDebt(bill.debtName!)),
+                    ),
                   // DUE only: on a skipped row a prominent Mark paid contradicted the tag beside it.
                   if (o.status == OccurrenceStatus.due)
                     FilledButton(

@@ -3,7 +3,6 @@ package com.budgetowl.billmatch.service;
 import com.budgetowl.bill.domain.Bill;
 import com.budgetowl.bill.persistence.BillRepository;
 import com.budgetowl.bill.service.BillService;
-import com.budgetowl.billmatch.domain.AskReason;
 import com.budgetowl.billmatch.domain.BillMatchOutcome;
 import com.budgetowl.billmatch.domain.BillStatementName;
 import com.budgetowl.billmatch.domain.StatementMatch;
@@ -32,9 +31,11 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -170,20 +171,35 @@ public class BillMatchDecider {
         if (eligible.isEmpty()) {
             return Result.NONE;
         }
+        Decision decision;
         if (eligible.size() > 1) {
-            return ask(
-                    householdId,
-                    row,
-                    new Decision.Ask(AskReason.SEVERAL_BILLS, eligible.getFirst(), null),
-                    decidedBy);
+            // Several bills by name: the account, then the amount and the date (0.8.2).
+            Set<UUID> tied = new HashSet<>(known.billsNamedIn(payee, row.accountId()));
+            for (MatchedBill bill : matched) {
+                if (row.accountId().equals(bill.paidFromAccountId())) {
+                    tied.add(bill.billId());
+                }
+            }
+            List<Open> every = openBills.around(actorId, householdId, row.date(), 1);
+            Map<UUID, List<OpenDate>> openOf = new HashMap<>();
+            for (UUID each : eligible) {
+                openOf.put(each, datesOf(every, each));
+            }
+            decision = StatementMatch.decideAmong(eligible, tied, openOf, row.date(), row.amount());
+        } else {
+            UUID only = eligible.getFirst();
+            decision =
+                    StatementMatch.decide(
+                            only,
+                            openDates(actorId, householdId, row.date(), only),
+                            row.date(),
+                            row.amount());
         }
-        UUID billId = eligible.getFirst();
-        List<OpenDate> open = openDates(actorId, householdId, row.date(), billId);
-        Decision decision = StatementMatch.decide(billId, open, row.date(), row.amount());
         if (decision instanceof Decision.Ask asked) {
             return ask(householdId, row, asked, decidedBy);
         }
         Decision.Mark mark = (Decision.Mark) decision;
+        UUID billId = mark.billId();
         BigDecimal charge = row.amount().negate();
         // What it did is read under the bill's lock: a person marking the bill paid between the
         // read above and this is what the undo must put back, not what was read before.

@@ -355,8 +355,12 @@ before it (`404`, as for any date the bill cannot fall on).
   phone the first payment also sets the weekday.
 - **A recorded occurrence is never removed by a start date.** One dated before it (paid,
   skipped, or linked to a transaction) is still listed, counted as before, and marked
-  `beforeStart` — *"Recorded before this bill starts on 24 Dec · kept"*. It never takes the place
-  of an occurrence on or after the start date.
+  `beforeStart` — *"From before this bill started on 24 Dec · still counted"*. A skipped one says
+  it in one chip, *"Before this bill started · not counted"*, in place of its status, source and
+  "not counted this month" (0.8.2: the Tesla loan's 10 December read *Skipped*, *Recorded before
+  it starts on Dec 24, 2026 · kept*, *You recorded this* and *not counted this month* at once).
+  It never takes the place of an occurrence on or after the start date, and a link never lands on
+  one: the candidates leave it out, and a settled date refuses an attach (`409`).
 - **Upgrading** (`V30`) gives existing bills no start date, except a fortnightly bill whose
   anchor is still in the future, which takes the anchor: that is the only case whose occurrences
   change, and they are the ones the bill was never due on.
@@ -464,6 +468,16 @@ that, all linking and none writing a second transaction or moving a balance (ADR
   `maxAmount` for ranged pay) contains the deposit, and a paycheck is suggested only by a source
   whose name is the payee's (`NAME_MATCH`). An occurrence that is `PAID` with no transaction
   (`paidWithoutTransaction`, #115) is a candidate too.
+- **Which date, and which bill first (0.8.2, the Tesla loan).** The owner's $886.79 paid on 25
+  December was linked to 7 January from a phone list that offered 24 December (overdue, one day
+  before), 7 and 21 January as equals and chose none. Now both clients offer **each bill once, on
+  its date nearest the payment** (the server's order: nearest first, the earlier of two as near,
+  so an overdue date before the payment wins over one two weeks after it), with the bill's other
+  dates behind **Another date**. A bill **paid from another account than the row's** is listed
+  after every other (two Visible lines at one price on two cards). Never a date before the start
+  date or after the end date, and never a settled one. A bill whose amount differs says plainly
+  what is recorded: *"This records $886.79 paid, not the $441.90 budgeted. The bill stays as it
+  is."* A first or set-up payment often differs, so nothing suggests changing the bill.
 - **Attach by hand.** `POST /api/transactions/{id}/plan-link` with `{billId, dueDate}` or
   `{incomeSourceId, payDate}`, and optionally `rememberRule` (a bill only, and the transaction needs
   a payee), which writes the charge rule as the check-in does. A bill occurrence becomes `PAID`,
@@ -514,6 +528,16 @@ that, all linking and none writing a second transaction or moving a balance (ADR
   (never later than today), for the charge's amount less escrow, insurance and fees (ADR-0047). No
   transaction is written (the charge is already in the ledger), so no account balance moves. On a bill
   that pays no debt it is `400 validation-failed` naming `recordDebtPayment`, and nothing is attached.
+  **Absent pays the loan down when that is certain (0.8.2, ADR-0086's amendment).** Before 0.8.2 an
+  absent `recordDebtPayment` meant never, and both clients' Transactions link (the row's card and
+  the form's *Pays a bill*) started the debt box unticked, so the Tesla loan's bank row marked its
+  bill and never reached the loan. Now `true` records, `false` (the person unticked the box) never
+  does, and absent records exactly when an automatic mark would (`PlanLinkDebts.paidAutomatically`,
+  decided again under the debt's lock): an installment debt kept by hand, and no payment typed on the
+  debt's page that claims the date (`BillClaims`), which is then held as an automatic mark holds it.
+  So a phone a release behind, which sends nothing when its box is unticked, pays the loan down
+  once. The same holds for the occurrence `PUT` with `transactionId`. Both clients now start the
+  box with `debtBoxTicked` on every Transactions link too and always send it when they show it.
   `debtPaymentRecorded` in the answer says whether a payment was written. Detaching takes that payment
   back (the debt locked first, re-settled as deleting a payment does), so the debt balance returns to
   what it was and the attach can be redone. Auto-attach never records
@@ -549,6 +573,49 @@ that, all linking and none writing a second transaction or moving a balance (ADR
   (`debt_payments.plan_link_transaction_id`, V62); the bill stays paid. `404` when no bill or paycheck is attached. A transaction a payment
   *recorded* ("Paid from", "Record the deposit") is that item's own, so detaching it is `409
   transaction-recorded-by-bill` / `transaction-recorded-by-income`: un-pay or undo the item instead.
+
+### A payment on the wrong date, or one that never reached its loan (0.8.2)
+
+What an existing install sees after upgrading, and what anyone sees after a slip, with nothing
+rewritten behind their back: the Bills list says what it noticed on the date and offers one tap.
+
+- **`belongsOn`** on a paid occurrence: its bank row (linked, not recorded by the bill) is dated
+  outside the matcher's window around the due date (ten days before to five after,
+  `StatementMatch.inWindow`), and the same bill has an open date inside it, nearest the row (the
+  earlier of two as near). The row says *"Paid Dec 25, 2026, which looks like the Dec 24, 2026
+  payment."* with **Move it to Dec 24, 2026**: `POST /api/bills/{id}/occurrences/{dueDate}/move`
+  `{to, recordDebtPayment?}` detaches the row from this date (back to due, and whatever it logged on
+  the debt with it) and attaches it to `to` under every rule of the hand attach, in one save
+  (`PlanLinkService.movePayment`). The loan follows by the attach's rule (absent: when certain),
+  so it is paid down once, and never when a payment typed on the debt's page claims the date.
+  The amount and date stay the row's. A payment the bill recorded itself ("Paid from") is `409
+  transaction-recorded-by-bill`; the same date is `400`; `to` settled is `409 conflict`; a date
+  before the start is `404`.
+- **`debtNotPaidDown`** on a paid occurrence: paid by a row, on a bill that pays its loan down by
+  itself (`PlanLinkDebts.paidByItsBill`: an installment debt kept by hand, in the plan), paid after
+  the debt's balance was last set (a payment before that is already in the balance), with no debt
+  payment answering the date and none typed on the debt that claims it or may (`BillClaims.loggedFor`).
+  The row says *"Tesla Loan wasn't paid down for this payment."* with **Record it on Tesla Loan**:
+  `POST .../{dueDate}/debt-payment` logs the payment the attach would have (the row's amount, dated
+  on the row, linked to the date and naming the row, no transaction), the rule read again under
+  the row's and the debt's locks; `409 conflict` once it no longer applies, so it is never twice.
+  It shows after the person unticked the box, and on a hand tick a row later filled (a fill is
+  only filled, ADR-0086): the loan really did not move. Only one offer at a time: a date that can
+  be moved offers the move, which records the payment.
+- **The owner's live state** (7 January paid by the $886.79 row, 24 December with no row, no
+  payment on the loan) reads: 7 January *"Paid Dec 25, 2026, which looks like the Dec 24, 2026
+  payment."* with **Move it**; one tap leaves 24 December paid at $886.79 by the AutoPayPlus row,
+  the loan paid down $886.79 once, and 7 January an ordinary open date. After the owner's own SQL
+  fix and a payment typed on the loan's page, nothing is offered and nothing is recorded twice
+  (`BankRowPaysItsLoanIT`).
+- **Not built:** one charge covering several dates. The owner's $886.79 was one first payment, so
+  the default is always one payment on one date at the amount paid; a "This covered more than one
+  payment" correction is a follow-up, and debt payments have no fee part to split off.
+- **Viewer:** sees the sentences and no buttons; both routes are `403`. Any member may read.
+- **As built.** Server: `MisplacedPayments` (`belongsOn`, `loanNotPaidDown`), `PlanLinkService
+  .movePayment`/`.recordMissingDebtPayment`, `BillResponses.DateHint`. Web: `bills.page`
+  (`movePayment`, `recordDebtPayment`). Phone: `bills_screen.dart` `_OccurrenceRow` (`onMove`,
+  `onRecordDebt`), `BillsWriter.movePayment`/`.recordDebtPayment`.
 
 ### Mark paid records the debt payment too (#127)
 
@@ -922,7 +989,8 @@ household has at most 1,000.
 1. The row is money out with a payee, in the household's currency, not a transfer leg or balance
    correction, owned by nothing (rule 30's *unattached*: no bill, debt payment, goal, envelope,
    paycheck, card payment or cash back), and not dated after today.
-2. Its statement names point at **exactly one active bill**. Two bills: asked (*Several bills*).
+2. Its statement names point at **exactly one active bill**, or one bill wins the ranking below.
+   Otherwise asked (*Several bills*).
 3. The bill names no *Paid from* account, or the row is in it. A row in another account is not this
    bill's, and nothing is said.
 4. The bill has **exactly one unpaid date** with a due date from **10 days before the row's date to
@@ -936,6 +1004,35 @@ household has at most 1,000.
    expected amount for a fixed bill, or within its *give or take* (`tolerance`) when the amount
    varies (no tolerance: exact). No new column: expected ± tolerance is the range. Outside it:
    asked (*Out of range*), with the range in the question.
+
+**Several bills by name, ranked (0.8.2).** One payee can bill several things: Tesla Motors
+charges one card for a subscription and for Full Self-Driving, and two Visible lines at the same
+price go on two cards on different days. `StatementMatch.decideAmong` ranks them, and never guesses:
+
+1. **The account.** The bills tied to the row's account (paid from it, or named for it: a
+   remembered mapping's name is kept to its account) are the only ones considered, when there
+   are any. A charge on one card never pays the other card's line.
+2. One left: decided as a single bill is (rules 4 and 5).
+3. Still several: **the amount and the date.** The one bill with exactly one unpaid date near the
+   row and the amount in its range is marked. A bill whose near date is already paid has none
+   there, so its open twin wins.
+4. None or more than one: asked, *Several bills*, nothing marked.
+
+**A remembered mapping is a name, an account and an amount.** *Remember* writes a charge rule for
+the payee and account and its *is exactly* name kept to that account (ADR-0083); the name decides
+which bill and the amount still decides whether to mark: a fixed bill exactly, one that varies
+within its give or take. There is no wider allowance for a fixed bill: a charge a cent off is
+asked about once, and a bill that really varies says so with *Amount varies* (owner's request for
+"about ±2% or $1" considered and not taken, so a fixed bill is never marked at an amount it is
+not). So a $99.00 service visit from the same payee is asked about (*Out of range*) and never
+marks the $11.31 subscription. A charge rule holds one bill per payee and account, so remembering
+the payee for a **second** bill on the same card used to move the first bill's name silently;
+since 0.8.2 the first bill keeps the same name as a plain one (`StatementNameService.copyChargeRule`),
+and the amount tells them apart. Remembering it back gives each bill one name again: the copy
+replaces the plain twin it finds. The check-in's and the charge rules' own auto-attach already
+required the amount (`ChargeDetection.withinTolerance`). The clients say what it will do: *"Remember:
+Tesla Motors charges of about $11.31 to AMEX GREEN pay this bill"*, *"Another amount from Tesla Motors is asked about in
+Needs you, never marked paid."*
 
 Then the row is **linked** as that date's payment through the hand attach (`attachToBill`): linked,
 not recorded (ADR-0045), so no second row is written and no balance moves; the occurrence is `PAID`

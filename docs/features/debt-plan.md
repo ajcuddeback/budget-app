@@ -2158,6 +2158,30 @@ historical has to be collected from the first payment onwards or not at all. **W
 account's balance after logging a payment from it is still its opening balance, and the ledger has
 no rows. That is the older request shape, and it is unchanged.
 
+### A bill marked paid pays its loan down, by one of a few doors (0.8.2)
+
+The Tesla loan's bank row was linked to its bill from Transactions and the loan never moved: that
+link sent no debt box, and an absent one meant never. ADR-0086's amendment closes the class:
+
+- **Absent pays when certain.** Every hand attach (the row's link, the form's *Pays a bill*, the
+  occurrence `PUT` with a `transactionId`, *Move it*) reads an absent `recordDebtPayment` as
+  `PlanLinkDebts.paidAutomatically`, decided under the debt's lock; `false` is the person's no.
+- **The doors are fixed.** Only `BillService` sets a bill date paid, and only `PlanLinkService`,
+  `AutomaticBillPayment`, `PossibleClaimQuestions` and `CheckInCompletion` log the debt payment a
+  bill date makes (`DebtPaymentService.logForPlanLink`). `BillPaysItsLoanArchitectureTest` fails the
+  build for any other caller, so a new way of marking a bill paid is added there on purpose, with a
+  row in `MoneyMovementMatrixIT`.
+- **The invariant is checked after every movement.** `MoneyMovementMatrixIT.loansFollowTheirBills`
+  asserts, after each of its rows, that no bill date paid by a row on a self-paying loan has
+  nothing on the loan (the Bills list's `debtNotPaidDown`) unless the row is one where the person
+  declined, and that no bill date is paid down twice. The matrix gained the two rows that would
+  have caught this: the Transactions link with the box left out (pays down) and with the box said
+  no (does not, and the date offers *Record it*).
+- **Not built:** a count on Admin → System health. That page is about the instance, not a
+  household's money; reading every household's bill dates for it would put the administrator in
+  front of financial data the security model keeps per household. The Bills screen's own offer is
+  where a household sees it.
+
 ### Recording the payment (#88, 0.6.0)
 
 ADR-0045: every real movement of money is a transaction in the account it touched, and the plan
@@ -2388,6 +2412,14 @@ item links to it. Bills, envelopes and paychecks did this first; manual debt pay
 
 **As built (phone, #88)**
 
+- **Said plainly on both clients (0.8.2).** Under the box: *"Records this payment leaving
+  {account}. Untick it if your bank already shows it."*; with it unticked (or the bank's row used),
+  *Paid from*'s hint is *"Only notes where the money left. Nothing new is recorded in that
+  account."* (it read *"Which account the money left. Nothing is recorded there; used to match a
+  charge later."*, which a person read as true with the box ticked too, and nearly logged the Tesla
+  loan's $886.79 out of SoFi a second time). A synced row the bank already shows and nothing owns
+  is still offered in the box's place (rule 30's bank-row offer); one a bill already owns is not,
+  and the right repair for it is the Bills screen's *Record it on {debt}* (bills-and-income.md).
 - *Log a payment* and *Pay extra* (one sheet) show a **Take it out of {account}** box under *Paid from*,
   ticked by default and **only once an account is chosen**. Ticked, the body carries
   `recordTransaction: true`; unticked, or with no account, the key is absent and the body is exactly what an

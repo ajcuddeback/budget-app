@@ -104,3 +104,43 @@ its consumers written down.
 **Bad / costs:** the matrix builds a household per row (about three minutes for the table). A month
 whose only payment is an extra still counts as paid in the estimate. Card paths (#176 phase 2,
 #172) are stated as they behave today and still have gaps.
+
+## Amendment (0.8.2): the Transactions link, and the doors
+
+**What happened.** The owner's Tesla loan bank row ($886.79 on 25 December) was linked to its bill
+from the phone's Transactions tab. It landed on 7 January, two weeks ahead, not the overdue 24
+December a day before, and the loan never moved. Decision 5 said one default per choice, per
+client; the Transactions link (the row's card and the form's *Pays a bill*, on both clients) was a
+place a bill is marked paid that did not use it and started the box unticked, and an absent
+`recordDebtPayment` meant "never". The matrix only had a row with the box ticked, so nothing
+noticed. The phone listed every open date of the bill in its three months as equals and chose none.
+
+**Decided.**
+
+10. **Absent pays the loan down when that is certain.** On every hand attach (the plan-link, the
+    form's `planLink`, the occurrence `PUT` with `transactionId`, and *Move it*), `recordDebtPayment`
+    `true` records, `false` is the person's no, and absent is `PlanLinkDebts.paidAutomatically`
+    under the debt's lock, as an automatic mark. CLAUDE.md rule 11 says a field's absence keeps the
+    old behaviour; here the old behaviour broke rule 13 for the very phones a release behind, so the
+    absence now means what decision 2 already promised. Clients send the box either way when they
+    show it.
+11. **A link offers each bill on its nearest open date first**, the earlier of two as near, others
+    behind *Another date*, and never a date before the start or a settled one.
+12. **The doors are fixed and tested.** Only `BillService` sets a bill date paid, and only
+    `PlanLinkService`, `AutomaticBillPayment`, `PossibleClaimQuestions` and `CheckInCompletion` log a
+    bill date's debt payment (`BillPaysItsLoanArchitectureTest`). After every row of the matrix, no
+    bill date paid by a row on a self-paying loan is left with nothing on it (unless the row says the
+    person declined), and none is paid down twice (`loansFollowTheirBills`).
+13. **What is already wrong is offered, never rewritten.** The Bills list marks a paid date whose
+    row belongs on a nearer open date (`belongsOn`, *Move it*) and one whose row never reached the
+    loan (`debtNotPaidDown`, *Record it on {debt}*). Neither reads a payment typed on the debt that
+    claims the date as missing, so nothing is paid twice.
+
+**Considered and not taken.** One service method every PAID write goes through, recording the debt
+payment itself: the writers differ in what they hold (a check-in's draft, a card payment's
+allocation, a fill that must not pay down), and folding them would have been a rewrite of the
+money paths in a point release. The fixed doors, the arch rule and the invariant after every
+matrix row give the same guarantee: a new door fails the build. A System health count: the
+admin page is about the instance and reading households' bill dates for it would cross the per
+household boundary. "This covers two payments": the owner's payment was one first payment; the
+default stays one payment on one date at the amount paid.

@@ -622,6 +622,7 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
                   outgoing: _outgoing,
                   accountId: _accountId,
                   currency: account?.currency,
+                  accountName: account?.name,
                   amount: () => _amount.text,
                   payeeName: _payee.text,
                   prefill: _editing == null && !_envelopeChosen,

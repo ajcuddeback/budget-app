@@ -103,6 +103,16 @@ export interface BillOccurrence {
    * Shown as "Paid, no transaction" with a way to link one. An older server omits it: absent is false.
    */
   paidWithoutTransaction?: boolean;
+  /**
+   * The open date of this bill the linked bank row is near, when this paid date is not (0.8.2):
+   * "This payment looks like the Dec 24 one" with **Move it**. Absent from an older server.
+   */
+  belongsOn?: string | null;
+  /**
+   * The linked bank row never reached the loan behind this bill (0.8.2): **Record it on {debt}**.
+   * Absent from an older server: read as false.
+   */
+  debtNotPaidDown?: boolean;
   /** `null` for a projected occurrence, which has no row to be stale against. */
   version: number | null;
 }

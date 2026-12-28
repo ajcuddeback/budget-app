@@ -1006,7 +1006,7 @@ export class BillsPage {
   /** "Already recorded?" answered with the offered row: linked, exactly as the picker links. */
   protected async useRecordedFromMarkPaid(pick: {
     transactionId: string;
-    recordDebtPayment: boolean;
+    recordDebtPayment?: boolean;
   }): Promise<void> {
     const target = this.markPaidDialog();
     if (target) {
@@ -1172,6 +1172,37 @@ export class BillsPage {
     );
   }
 
+  /** A date skipped before the bill started: one plain chip says all of it (0.8.2). */
+  protected skippedBeforeStart(occurrence: BillOccurrence): boolean {
+    return occurrence.status === 'SKIPPED' && occurrence.beforeStart === true;
+  }
+
+  /** **Move it** (0.8.2): the payment goes to the date its bank row is near. */
+  protected async movePayment(bill: Bill, occurrence: BillOccurrence): Promise<void> {
+    const to = occurrence.belongsOn;
+    if (!to) {
+      return;
+    }
+    await this.run(
+      occurrenceId(occurrence),
+      bill.name,
+      () => this.bills.movePayment(bill.id, occurrence.dueDate, to),
+      'bills.moved',
+    );
+    await this.refreshDebts(true);
+  }
+
+  /** **Record it on {debt}** (0.8.2): the loan payment this paid date never made. */
+  protected async recordDebtPayment(bill: Bill, occurrence: BillOccurrence): Promise<void> {
+    await this.run(
+      occurrenceId(occurrence),
+      bill.name,
+      () => this.bills.recordDebtPayment(bill.id, occurrence.dueDate),
+      'bills.debtRecorded',
+    );
+    await this.refreshDebts(true);
+  }
+
   /** An assertion that it is due — which is not the same as forgetting what was recorded. */
   protected async markDue(bill: Bill, occurrence: BillOccurrence): Promise<void> {
     await this.run(
@@ -1285,7 +1316,7 @@ export class BillsPage {
   /** Links the chosen transaction. The server marks the occurrence paid from it as it stands. */
   protected async useTransaction(pick: {
     transaction: TransactionCandidate;
-    recordDebt: boolean;
+    recordDebt?: boolean;
   }): Promise<void> {
     const target = this.useDialog();
     if (target) {
@@ -1298,7 +1329,8 @@ export class BillsPage {
   private async linkTransaction(
     target: UseTarget,
     transactionId: string,
-    recordDebt: boolean,
+    /** The debt box as shown, or undefined when none was (sent then as absent). */
+    recordDebt: boolean | undefined,
     close: () => void,
   ): Promise<void> {
     this.dialogBusy.set(true);
@@ -1308,6 +1340,8 @@ export class BillsPage {
       // Recording a payment on its debt, or filling an occurrence already paid with no transaction,
       // is the hand attach's: the same server code, with the options the `PUT` does not carry.
       const viaMarkPaid = target.occurrence.status === 'DUE';
+      // The debt box, when the sheet showed it, is sent either way (0.8.2).
+      const offered = recordDebt !== undefined;
       let debtRecorded = false;
       if (viaMarkPaid) {
         await firstValueFrom(
@@ -1317,13 +1351,13 @@ export class BillsPage {
             buildLinkRecord(transactionId, new Date(), recordDebt),
           ),
         );
-        debtRecorded = recordDebt;
+        debtRecorded = recordDebt === true;
       } else {
         const linked = await firstValueFrom(
           this.planLinks.attach(transactionId, {
             billId: target.bill.id,
             dueDate: target.occurrence.dueDate,
-            ...(recordDebt ? { recordDebtPayment: true } : {}),
+            ...(offered ? { recordDebtPayment: recordDebt } : {}),
           }),
         );
         debtRecorded = linked.debtPaymentRecorded;

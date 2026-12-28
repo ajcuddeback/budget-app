@@ -91,6 +91,7 @@ class MoneyMovementMatrixIT extends ApiTestBase {
             }
         }
         assertThat(failures).as("what each consumer saw after: " + action).isEmpty();
+        loansFollowTheirBills(action);
 
         undo.run(world);
         Map<Consumer, Map<String, String>> undone = snapshot();
@@ -119,6 +120,32 @@ class MoneyMovementMatrixIT extends ApiTestBase {
             }
         }
         assertThat(replaced).as("what undo replaced: " + action).isEmpty();
+    }
+
+    /**
+     * The invariant behind the Tesla loan (0.8.2, ADR-0086's amendment), after every row: a bill
+     * date paid with a row, on a bill that pays its loan down by itself, has <b>exactly one</b>
+     * payment on the loan for it, or one typed on the loan's page that claims it. Never none
+     * ({@code debtNotPaidDown} on the Bills list, which System health also counts) unless the row
+     * says the person declined, and never two.
+     */
+    private void loansFollowTheirBills(MoneyAction action) {
+        ApiResponse listed = world.owner().get("/api/bills?period=" + MONTH);
+        assertThat(listed.status()).as(listed.body()).isEqualTo(200);
+        long unpaid = listed.body().split("\"debtNotPaidDown\":true", -1).length - 1L;
+        assertThat(unpaid)
+                .as("bill dates whose row never reached the loan, after: " + action)
+                .isEqualTo(MoneyMovements.LEAVES_THE_LOAN.contains(action.name()) ? 1L : 0L);
+        assertThat(
+                        jdbc.queryForList(
+                                """
+                                SELECT bill_occurrence_id FROM debt_payments
+                                 WHERE household_id = ? AND bill_occurrence_id IS NOT NULL
+                                 GROUP BY bill_occurrence_id HAVING count(*) > 1
+                                """,
+                                world.householdId()))
+                .as("a bill date paid down twice, after: " + action)
+                .isEmpty();
     }
 
     /**

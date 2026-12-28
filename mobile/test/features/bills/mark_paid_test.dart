@@ -626,7 +626,8 @@ void main() {
       expect(find.textContaining(r'$445.00 is already logged for this debt on'), findsOneWidget);
       expect(tester.widget<CheckboxListTile>(find.byType(CheckboxListTile)).value, isFalse);
       await tapVisible(tester, find.text(l.bills_useTransactionUse));
-      expect(s.bodies.single, isNot(contains('recordDebtPayment')));
+      // Said out loud (0.8.2): an absent box now pays the loan down when certain.
+      expect(s.bodies.single, containsPair('recordDebtPayment', false));
     });
 
     testWidgets('an older server is never asked about a paid occurrence', (tester) async {

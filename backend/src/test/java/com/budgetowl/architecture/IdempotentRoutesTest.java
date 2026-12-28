@@ -39,6 +39,8 @@ class IdempotentRoutesTest {
                     "POST /api/goals/{id}/contributions",
                     "PUT /api/income/{id}/paychecks/{payDate}",
                     "PUT /api/bills/{id}/occurrences/{dueDate}",
+                    "POST /api/bills/{id}/occurrences/{dueDate}/move",
+                    "POST /api/bills/{id}/occurrences/{dueDate}/debt-payment",
                     "POST /api/debts/{id}/payments",
                     "POST /api/accounts/{id}/card-payments",
                     "POST /api/card-payments",

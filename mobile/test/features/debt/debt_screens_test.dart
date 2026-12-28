@@ -400,12 +400,12 @@ void main() {
         expect(sent.single.containsKey('recordTransaction'), isFalse);
       });
 
-      testWidgets('the "nothing is recorded there" hint is hidden while the box is ticked', (
+      testWidgets('the "nothing new is recorded" hint is hidden while the box is ticked', (
         tester,
       ) async {
         final p = await detail(tester);
         answerPayment(p);
-        final hint = find.textContaining('Nothing is recorded there');
+        final hint = find.textContaining('Nothing new is recorded in that account');
 
         await p.tap('Log a payment');
         await settlePreview(tester);

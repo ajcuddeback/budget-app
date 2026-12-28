@@ -89,7 +89,7 @@ class _UseTransactionSheetState extends ConsumerState<UseTransactionSheet> with 
 
   Future<void> _use(TransactionCandidate pick) {
     final l = context.l10n;
-    final debt = _asksDebt && _recordDebt;
+    final debt = _asksDebt ? _recordDebt : null;
     return write(() async {
       final recorded = await ref
           .read(billsWriterProvider)

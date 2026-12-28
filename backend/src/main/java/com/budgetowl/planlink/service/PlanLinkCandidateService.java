@@ -516,6 +516,20 @@ public class PlanLinkCandidateService {
             suggested = named == null ? null : nearestOfBill.get(named.id());
             by = suggested == null ? null : SuggestedBy.NAME_MATCH;
         }
+        // The account ranks first (0.8.2, two Visible lines on two cards): a bill paid from
+        // another account than the row's comes after every other, nearest first within each.
+        if (accountId != null) {
+            Map<UUID, UUID> paidFrom = new HashMap<>();
+            for (Bill bill : bills.findAllForHousehold(household.id(), false)) {
+                bill.paidFromAccountId().ifPresent(account -> paidFrom.put(bill.id(), account));
+            }
+            all.sort(
+                    Comparator.comparingInt(
+                            (BillCandidate each) -> {
+                                UUID account = paidFrom.get(each.billId());
+                                return account == null || account.equals(accountId) ? 0 : 1;
+                            }));
+        }
         List<BillCandidate> listed =
                 ordered(
                         all,

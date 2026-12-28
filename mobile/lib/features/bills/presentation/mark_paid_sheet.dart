@@ -183,7 +183,7 @@ class _MarkPaidSheetState extends ConsumerState<MarkPaidSheet> with SheetWrite {
 
   Future<void> _link(TransactionCandidate row) {
     final l = context.l10n;
-    final debt = _linkAsksDebt && _recordDebt;
+    final debt = _linkAsksDebt ? _recordDebt : null;
     return write(() async {
       final recorded = await ref
           .read(billsWriterProvider)

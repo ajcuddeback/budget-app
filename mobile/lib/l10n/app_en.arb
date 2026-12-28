@@ -5819,10 +5819,26 @@
   "@bills_anchorDateHint": {
     "description": "Web en.json \"bills.anchorDateHint\"."
   },
-  "bills_beforeStart": "Recorded before it starts on {date} · kept",
+  "bills_beforeStart": "From before this bill started on {date} · still counted",
   "@bills_beforeStart": {
     "description": "Web en.json \"bills.beforeStart\".",
     "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_beforeStartSkipped": "Before this bill started · not counted",
+  "@bills_beforeStartSkipped": {
+    "description": "Web en.json \"bills.beforeStartSkipped\"."
+  },
+  "bills_belongsOn": "Paid {paid}, which looks like the {date} payment.",
+  "@bills_belongsOn": {
+    "description": "Web en.json \"bills.belongsOn\".",
+    "placeholders": {
+      "paid": {
+        "type": "String"
+      },
       "date": {
         "type": "String"
       }
@@ -6114,6 +6130,19 @@
   "bills_debt_which": "Which debt",
   "@bills_debt_which": {
     "description": "Web en.json \"bills.debt.which\"."
+  },
+  "bills_debtNotPaidDown": "{debt} wasn't paid down for this payment.",
+  "@bills_debtNotPaidDown": {
+    "description": "Web en.json \"bills.debtNotPaidDown\".",
+    "placeholders": {
+      "debt": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_debtRecorded": "Recorded on the debt.",
+  "@bills_debtRecorded": {
+    "description": "Web en.json \"bills.debtRecorded\"."
   },
   "bills_deleteHeading": "Delete {name}?",
   "@bills_deleteHeading": {
@@ -6782,6 +6811,19 @@
   "@bills_moreActions": {
     "description": "Web en.json \"bills.moreActions\"."
   },
+  "bills_moveTo": "Move it to {date}",
+  "@bills_moveTo": {
+    "description": "Web en.json \"bills.moveTo\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_moved": "Moved. The payment is on the date it pays.",
+  "@bills_moved": {
+    "description": "Web en.json \"bills.moved\"."
+  },
   "bills_name": "Name",
   "@bills_name": {
     "description": "Web en.json \"bills.name\"."
@@ -7090,6 +7132,15 @@
   "bills_recordIt": "Record it",
   "@bills_recordIt": {
     "description": "Web en.json \"bills.recordIt\"."
+  },
+  "bills_recordOnDebt": "Record it on {debt}",
+  "@bills_recordOnDebt": {
+    "description": "Web en.json \"bills.recordOnDebt\".",
+    "placeholders": {
+      "debt": {
+        "type": "String"
+      }
+    }
   },
   "bills_recordPayment": "Record a payment",
   "@bills_recordPayment": {
@@ -9028,7 +9079,7 @@
       }
     }
   },
-  "checkIn_charge_remember": "Remember: this payee in this account pays this bill",
+  "checkIn_charge_remember": "Remember: this payee's charges of this amount, in this account, pay this bill",
   "@checkIn_charge_remember": {
     "description": "Web en.json \"checkIn.charge.remember\"."
   },
@@ -12558,7 +12609,7 @@
   "@debt_payment_paidFrom": {
     "description": "Web en.json \"debt.payment.paidFrom\"."
   },
-  "debt_payment_paidFromHint": "Which account the money left. Nothing is recorded there; used to match a charge later.",
+  "debt_payment_paidFromHint": "Only notes where the money left. Nothing new is recorded in that account.",
   "@debt_payment_paidFromHint": {
     "description": "Web en.json \"debt.payment.paidFromHint\"."
   },
@@ -12607,6 +12658,15 @@
   "debt_payment_takeFrom": "Take it out of {account}",
   "@debt_payment_takeFrom": {
     "description": "Web en.json \"debt.payment.takeFrom\".",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_payment_takeFromHint": "Records this payment leaving {account}. Untick it if your bank already shows it.",
+  "@debt_payment_takeFromHint": {
+    "description": "Web en.json \"debt.payment.takeFromHint\".",
     "placeholders": {
       "account": {
         "type": "String"
@@ -20025,6 +20085,18 @@
   "@planLink_amountDiffers": {
     "description": "Web en.json \"planLink.amountDiffers\"."
   },
+  "planLink_amountNote": "This records {paid} paid, not the {budgeted} budgeted. The bill stays as it is.",
+  "@planLink_amountNote": {
+    "description": "Web en.json \"planLink.amountNote\".",
+    "placeholders": {
+      "paid": {
+        "type": "String"
+      },
+      "budgeted": {
+        "type": "String"
+      }
+    }
+  },
   "planLink_billLede": "{amount} to {payee}, {date}. Pick the bill it paid. No second payment is recorded.",
   "@planLink_billLede": {
     "description": "Web en.json \"planLink.billLede\".",
@@ -20087,6 +20159,10 @@
         "type": "String"
       }
     }
+  },
+  "planLink_fewerDates": "Only the nearest dates",
+  "@planLink_fewerDates": {
+    "description": "Web en.json \"planLink.fewerDates\"."
   },
   "planLink_incomeLede": "{amount} from {payee}, {date}. Pick the paycheck it was. Nothing new is recorded.",
   "@planLink_incomeLede": {
@@ -20187,6 +20263,10 @@
       }
     }
   },
+  "planLink_otherDates": "Another date",
+  "@planLink_otherDates": {
+    "description": "Web en.json \"planLink.otherDates\"."
+  },
   "planLink_overdue": "Overdue",
   "@planLink_overdue": {
     "description": "Web en.json \"planLink.overdue\"."
@@ -20225,7 +20305,22 @@
       }
     }
   },
-  "planLink_rememberHint": "Next time {payee} is charged to this account, this bill is marked paid on its own.",
+  "planLink_rememberAmount": "Remember: {payee} charges of about {amount} to {account} pay this bill",
+  "@planLink_rememberAmount": {
+    "description": "Web en.json \"planLink.rememberAmount\".",
+    "placeholders": {
+      "payee": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "planLink_rememberHint": "Another amount from {payee} is asked about in Needs you, never marked paid.",
   "@planLink_rememberHint": {
     "description": "Web en.json \"planLink.rememberHint\".",
     "placeholders": {

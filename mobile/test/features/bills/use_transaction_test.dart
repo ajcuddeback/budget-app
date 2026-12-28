@@ -151,7 +151,7 @@ void main() {
     expect(find.text(l.planLink_doneBillDebt), findsOneWidget);
   });
 
-  testWidgets('unticking the debt box sends the transaction alone', (tester) async {
+  testWidgets('unticking the debt box says no out loud (0.8.2)', (tester) async {
     final shape = shapeWith(debt: true);
     final p = await bills(tester, shape, nextMonth: true);
     await correct(tester, 'Car payment');
@@ -160,7 +160,7 @@ void main() {
     await p.tap(l.bills_markPaid_recordDebt('Car loan'));
     await p.tap(l.bills_useTransactionUse);
 
-    expect(shape.puts.single.containsKey('recordDebtPayment'), isFalse);
+    expect(shape.puts.single['recordDebtPayment'], isFalse);
   });
 
   testWidgets('also offered beside Paid from, on the different-amount form', (tester) async {

@@ -302,4 +302,77 @@ class StatementMatchTest {
             assertThat(StatementMatch.choiceFor(List.of(), DUE)).isEmpty();
         }
     }
+
+    /** Several bills by name (0.8.2): the account, then the amount and the date; never a guess. */
+    @Nested
+    class SeveralBills {
+
+        private final UUID mine = TECO;
+        private final UUID moms = GAS;
+
+        @Test
+        void the_one_tied_to_the_rows_account_is_decided_alone() {
+            Decision decision =
+                    StatementMatch.decideAmong(
+                            List.of(mine, moms),
+                            java.util.Set.of(moms),
+                            Map.of(
+                                    mine, List.of(fixed(DUE, "25.00")),
+                                    moms, List.of(fixed(DUE.plusDays(15), "25.00"))),
+                            DUE,
+                            new BigDecimal("-25.00"));
+            // Tied to the row's account, the other line is never marked, even with its date near.
+            assertThat(decision).isEqualTo(new Decision.Ask(AskReason.NO_DATE, moms, null));
+        }
+
+        @Test
+        void the_amount_picks_the_one_bill_it_fits() {
+            Decision decision =
+                    StatementMatch.decideAmong(
+                            List.of(mine, moms),
+                            java.util.Set.of(),
+                            Map.of(
+                                    mine, List.of(fixed(DUE, "11.31")),
+                                    moms, List.of(fixed(DUE, "105.93"))),
+                            DUE,
+                            new BigDecimal("-105.93"));
+            assertThat(decision).isEqualTo(new Decision.Mark(moms, fixed(DUE, "105.93")));
+        }
+
+        @Test
+        void a_bill_already_paid_near_the_row_leaves_it_to_its_open_twin() {
+            Decision decision =
+                    StatementMatch.decideAmong(
+                            List.of(mine, moms),
+                            java.util.Set.of(),
+                            Map.of(mine, List.of(), moms, List.of(fixed(DUE, "25.00"))),
+                            DUE,
+                            new BigDecimal("-25.00"));
+            assertThat(decision).isEqualTo(new Decision.Mark(moms, fixed(DUE, "25.00")));
+        }
+
+        @Test
+        void two_alike_in_everything_or_neither_fitting_are_asked() {
+            Map<UUID, List<OpenDate>> both =
+                    Map.of(
+                            mine, List.of(fixed(DUE, "25.00")),
+                            moms, List.of(fixed(DUE.plusDays(2), "25.00")));
+            assertThat(
+                            StatementMatch.decideAmong(
+                                    List.of(mine, moms),
+                                    java.util.Set.of(),
+                                    both,
+                                    DUE,
+                                    new BigDecimal("-25.00")))
+                    .isEqualTo(new Decision.Ask(AskReason.SEVERAL_BILLS, mine, null));
+            assertThat(
+                            StatementMatch.decideAmong(
+                                    List.of(mine, moms),
+                                    java.util.Set.of(),
+                                    both,
+                                    DUE,
+                                    new BigDecimal("-99.00")))
+                    .isEqualTo(new Decision.Ask(AskReason.SEVERAL_BILLS, mine, null));
+        }
+    }
 }
