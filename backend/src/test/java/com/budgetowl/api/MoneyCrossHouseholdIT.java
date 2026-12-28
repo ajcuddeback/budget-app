@@ -184,6 +184,17 @@ class MoneyCrossHouseholdIT extends ApiTestBase {
     }
 
     @Test
+    void doesNotOfferAnotherHouseholdsPayeeChoices() {
+        Household household = seedHousehold();
+        seedASecondHousehold();
+
+        // The jump bar's choices carry each payee's id, which then opens the ledger on it: a
+        // leak here would hand this household an id from the other one.
+        assertThat(household.owner().get("/api/transactions/payee-choices?typed=Grace").body())
+                .isEqualTo("[]");
+    }
+
+    @Test
     void doesNotCountAnotherHouseholdsTransactionsInAnAccountsBalance() {
         Household household = seedHousehold();
         seedASecondHousehold();
