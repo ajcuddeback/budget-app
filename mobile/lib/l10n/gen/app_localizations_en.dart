@@ -14755,6 +14755,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get transactions_dayTotal => 'Total for the day';
+
+  @override
   String get transactions_deleteHeading => 'Delete this transaction?';
 
   @override
@@ -14830,6 +14833,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get transactions_filter_anyTime => 'Any time';
+
+  @override
+  String get transactions_filter_byHand => 'Typed by hand';
+
+  @override
+  String get transactions_filter_fromBank => 'From your bank';
 
   @override
   String get transactions_filter_month => 'Month';

@@ -24331,6 +24331,12 @@ abstract class AppLocalizations {
   /// **'{word} · {date}'**
   String transactions_dayHeading(String word, String date);
 
+  /// Web en.json "transactions.dayTotal".
+  ///
+  /// In en, this message translates to:
+  /// **'Total for the day'**
+  String get transactions_dayTotal;
+
   /// Web en.json "transactions.deleteHeading".
   ///
   /// In en, this message translates to:
@@ -24462,6 +24468,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Any time'**
   String get transactions_filter_anyTime;
+
+  /// Web en.json "transactions.filter.byHand".
+  ///
+  /// In en, this message translates to:
+  /// **'Typed by hand'**
+  String get transactions_filter_byHand;
+
+  /// Web en.json "transactions.filter.fromBank".
+  ///
+  /// In en, this message translates to:
+  /// **'From your bank'**
+  String get transactions_filter_fromBank;
 
   /// Web en.json "transactions.filter.month".
   ///

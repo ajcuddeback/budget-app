@@ -11954,7 +11954,16 @@
       "totalElements" : 2,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-18",
+        "total" : "-23.8000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-15",
+        "total" : "-54.2000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "money-flow",
@@ -12003,7 +12012,125 @@
       "totalElements" : 1,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-18",
+        "total" : "-23.8000",
+        "currency" : "USD"
+      } ]
+    }
+  }, {
+    "state" : "money-flow",
+    "method" : "GET",
+    "path" : "/api/transactions?payeeId=payee-corner-kitchen&size=20",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "id" : "txn-2026-08-18-everyday-checking-23-8000",
+        "accountId" : "acc-everyday-checking",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-08-18",
+        "amount" : "-23.8000",
+        "currency" : "USD",
+        "payeeId" : "payee-corner-kitchen",
+        "payeeName" : "Corner Kitchen",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      } ],
+      "pageTotal" : "-23.8000",
+      "pageTotalCurrency" : "USD",
+      "page" : 0,
+      "size" : 20,
+      "totalElements" : 1,
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-18",
+        "total" : "-23.8000",
+        "currency" : "USD"
+      } ]
+    }
+  }, {
+    "state" : "money-flow",
+    "method" : "GET",
+    "path" : "/api/transactions?payeeId=payee-corner-grocer&size=20",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "id" : "txn-2026-08-15-everyday-checking-54-2000",
+        "accountId" : "acc-everyday-checking",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-08-15",
+        "amount" : "-54.2000",
+        "currency" : "USD",
+        "payeeId" : "payee-corner-grocer",
+        "payeeName" : "Corner Grocer",
+        "categoryId" : "cat-groceries",
+        "categoryName" : "Groceries",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : {
+          "envelopeId" : "env-2026-08-01-groceries",
+          "entryId" : "ent-2026-08-15-54-2000",
+          "name" : "Groceries",
+          "period" : "2026-08"
+        },
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      } ],
+      "pageTotal" : "-54.2000",
+      "pageTotalCurrency" : "USD",
+      "page" : 0,
+      "size" : 20,
+      "totalElements" : 1,
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-15",
+        "total" : "-54.2000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "money-flow",
@@ -13249,7 +13376,20 @@
       "totalElements" : 3,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-20",
+        "total" : "-12.5000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-18",
+        "total" : "-23.8000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-15",
+        "total" : "-54.2000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "paid-with",
@@ -13298,7 +13438,125 @@
       "totalElements" : 1,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-18",
+        "total" : "-23.8000",
+        "currency" : "USD"
+      } ]
+    }
+  }, {
+    "state" : "paid-with",
+    "method" : "GET",
+    "path" : "/api/transactions?payeeId=payee-corner-kitchen&size=20",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "id" : "txn-2026-08-18-everyday-checking-23-8000",
+        "accountId" : "acc-everyday-checking",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-08-18",
+        "amount" : "-23.8000",
+        "currency" : "USD",
+        "payeeId" : "payee-corner-kitchen",
+        "payeeName" : "Corner Kitchen",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      } ],
+      "pageTotal" : "-23.8000",
+      "pageTotalCurrency" : "USD",
+      "page" : 0,
+      "size" : 20,
+      "totalElements" : 1,
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-18",
+        "total" : "-23.8000",
+        "currency" : "USD"
+      } ]
+    }
+  }, {
+    "state" : "paid-with",
+    "method" : "GET",
+    "path" : "/api/transactions?payeeId=payee-corner-grocer&size=20",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "id" : "txn-2026-08-15-everyday-checking-54-2000",
+        "accountId" : "acc-everyday-checking",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-08-15",
+        "amount" : "-54.2000",
+        "currency" : "USD",
+        "payeeId" : "payee-corner-grocer",
+        "payeeName" : "Corner Grocer",
+        "categoryId" : "cat-groceries",
+        "categoryName" : "Groceries",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : {
+          "envelopeId" : "env-2026-08-01-groceries",
+          "entryId" : "ent-2026-08-15-54-2000",
+          "name" : "Groceries",
+          "period" : "2026-08"
+        },
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      } ],
+      "pageTotal" : "-54.2000",
+      "pageTotalCurrency" : "USD",
+      "page" : 0,
+      "size" : 20,
+      "totalElements" : 1,
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-15",
+        "total" : "-54.2000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "paid-with",
@@ -14666,7 +14924,20 @@
       "totalElements" : 3,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-20",
+        "total" : "-12.5000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-18",
+        "total" : "-23.8000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-15",
+        "total" : "-54.2000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "put-in",
@@ -14720,7 +14991,130 @@
       "totalElements" : 1,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-18",
+        "total" : "-23.8000",
+        "currency" : "USD"
+      } ]
+    }
+  }, {
+    "state" : "put-in",
+    "method" : "GET",
+    "path" : "/api/transactions?payeeId=payee-corner-kitchen&size=20",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "id" : "txn-2026-08-18-everyday-checking-23-8000",
+        "accountId" : "acc-everyday-checking",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-08-18",
+        "amount" : "-23.8000",
+        "currency" : "USD",
+        "payeeId" : "payee-corner-kitchen",
+        "payeeName" : "Corner Kitchen",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : {
+          "envelopeId" : "env-2026-08-01-eating-out",
+          "entryId" : "ent-2026-08-18-23-8000",
+          "name" : "Eating Out",
+          "period" : "2026-08"
+        },
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      } ],
+      "pageTotal" : "-23.8000",
+      "pageTotalCurrency" : "USD",
+      "page" : 0,
+      "size" : 20,
+      "totalElements" : 1,
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-18",
+        "total" : "-23.8000",
+        "currency" : "USD"
+      } ]
+    }
+  }, {
+    "state" : "put-in",
+    "method" : "GET",
+    "path" : "/api/transactions?payeeId=payee-corner-grocer&size=20",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "id" : "txn-2026-08-15-everyday-checking-54-2000",
+        "accountId" : "acc-everyday-checking",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-08-15",
+        "amount" : "-54.2000",
+        "currency" : "USD",
+        "payeeId" : "payee-corner-grocer",
+        "payeeName" : "Corner Grocer",
+        "categoryId" : "cat-groceries",
+        "categoryName" : "Groceries",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : {
+          "envelopeId" : "env-2026-08-01-groceries",
+          "entryId" : "ent-2026-08-15-54-2000",
+          "name" : "Groceries",
+          "period" : "2026-08"
+        },
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      } ],
+      "pageTotal" : "-54.2000",
+      "pageTotalCurrency" : "USD",
+      "page" : 0,
+      "size" : 20,
+      "totalElements" : 1,
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-15",
+        "total" : "-54.2000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "put-in",
@@ -16150,7 +16544,20 @@
       "totalElements" : 4,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-20",
+        "total" : "-22.2500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-18",
+        "total" : "-23.8000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-15",
+        "total" : "-54.2000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "recorded-in-envelope",
@@ -16240,7 +16647,134 @@
       "totalElements" : 2,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-20",
+        "total" : "-9.7500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-18",
+        "total" : "-23.8000",
+        "currency" : "USD"
+      } ]
+    }
+  }, {
+    "state" : "recorded-in-envelope",
+    "method" : "GET",
+    "path" : "/api/transactions?payeeId=payee-corner-kitchen&size=20",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "id" : "txn-2026-08-18-everyday-checking-23-8000",
+        "accountId" : "acc-everyday-checking",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-08-18",
+        "amount" : "-23.8000",
+        "currency" : "USD",
+        "payeeId" : "payee-corner-kitchen",
+        "payeeName" : "Corner Kitchen",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : {
+          "envelopeId" : "env-2026-08-01-eating-out",
+          "entryId" : "ent-2026-08-18-23-8000",
+          "name" : "Eating Out",
+          "period" : "2026-08"
+        },
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      } ],
+      "pageTotal" : "-23.8000",
+      "pageTotalCurrency" : "USD",
+      "page" : 0,
+      "size" : 20,
+      "totalElements" : 1,
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-18",
+        "total" : "-23.8000",
+        "currency" : "USD"
+      } ]
+    }
+  }, {
+    "state" : "recorded-in-envelope",
+    "method" : "GET",
+    "path" : "/api/transactions?payeeId=payee-corner-grocer&size=20",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "id" : "txn-2026-08-15-everyday-checking-54-2000",
+        "accountId" : "acc-everyday-checking",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-08-15",
+        "amount" : "-54.2000",
+        "currency" : "USD",
+        "payeeId" : "payee-corner-grocer",
+        "payeeName" : "Corner Grocer",
+        "categoryId" : "cat-groceries",
+        "categoryName" : "Groceries",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : {
+          "envelopeId" : "env-2026-08-01-groceries",
+          "entryId" : "ent-2026-08-15-54-2000",
+          "name" : "Groceries",
+          "period" : "2026-08"
+        },
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      } ],
+      "pageTotal" : "-54.2000",
+      "pageTotalCurrency" : "USD",
+      "page" : 0,
+      "size" : 20,
+      "totalElements" : 1,
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-15",
+        "total" : "-54.2000",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "repeating",

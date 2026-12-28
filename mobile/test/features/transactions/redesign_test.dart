@@ -236,7 +236,11 @@ void main() {
       );
       expect(find.text(l.transactions_movedTo('Emergency Fund')), findsNothing);
       expect(find.text(l.transactions_transferOut), findsOneWidget);
-      expect(find.text(r'−⁠$500.00'), findsOneWidget);
+      // On the leg's row: the day's header carries the same figure as its total.
+      expect(
+        find.descendant(of: find.byType(LedgerRow), matching: find.text(r'−⁠$500.00')),
+        findsOneWidget,
+      );
       // The account is the filter, so the rows stop saying it.
       expect(find.textContaining('Everyday Checking ·'), findsNothing);
       expect(find.text(l.transactions_balanceOf('Everyday Checking •4417')), findsOneWidget);

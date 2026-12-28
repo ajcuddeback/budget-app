@@ -22531,6 +22531,10 @@
       }
     }
   },
+  "transactions_dayTotal": "Total for the day",
+  "@transactions_dayTotal": {
+    "description": "Web en.json \"transactions.dayTotal\"."
+  },
   "transactions_deleteHeading": "Delete this transaction?",
   "@transactions_deleteHeading": {
     "description": "Web en.json \"transactions.deleteHeading\"."
@@ -22642,6 +22646,14 @@
   "transactions_filter_anyTime": "Any time",
   "@transactions_filter_anyTime": {
     "description": "Web en.json \"transactions.filter.anyTime\"."
+  },
+  "transactions_filter_byHand": "Typed by hand",
+  "@transactions_filter_byHand": {
+    "description": "Web en.json \"transactions.filter.byHand\"."
+  },
+  "transactions_filter_fromBank": "From your bank",
+  "@transactions_filter_fromBank": {
+    "description": "Web en.json \"transactions.filter.fromBank\"."
   },
   "transactions_filter_month": "Month",
   "@transactions_filter_month": {

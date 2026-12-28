@@ -180,7 +180,7 @@ void main() {
     expect(find.byType(Badge).evaluate().where((e) => (e.widget as Badge).isLabelVisible), isEmpty);
   });
 
-  testWidgets('the + button is on Home, Transactions and Budget, and opens Record a transaction', (
+  testWidgets('the + button is on Home, Transactions and Budget, and opens Add spending', (
     tester,
   ) async {
     await signIn(tester);
@@ -197,7 +197,8 @@ void main() {
     await openTab(tester, 'Home');
     await tester.tap(plus);
     await settle(tester);
-    expect(find.text('Record a transaction'), findsWidgets);
+    // The redesigned ledger's entry sheet (transactions.md, Redesign (A)).
+    expect(find.widgetWithText(AppBar, 'Add spending'), findsOneWidget);
   });
 
   testWidgets('a viewer gets no + button', (tester) async {

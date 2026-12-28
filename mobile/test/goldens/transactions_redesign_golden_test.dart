@@ -50,6 +50,22 @@ final List<Scenario> scenarios = [
     return phone;
   }),
 
+  // Each day's header ends in the server's total for the day (0.9.0), and large type wraps it under
+  // the heading rather than clipping either. The list's own goldens are screens_golden's.
+  Scenario('transactions-day-total', [light, dark, large], (tester, v) async {
+    final phone = await ledgerPhone(tester, v);
+    await revealIn(tester, find.text('Metro Power'));
+    return phone;
+  }),
+
+  // What was it? at large type: the payee's earlier category as a chip, then Other….
+  Scenario('transaction-detail-payee', [large], (tester, v) async {
+    final phone = await _demo(tester, v);
+    await openRow(tester, 'Greenfield Market');
+    await revealIn(tester, inDetail(find.widgetWithText(ActionChip, 'Groceries')));
+    return phone;
+  }),
+
   // A transfer is one row, and its sheet says both sides.
   Scenario('transaction-detail-transfer', bothThemes, (tester, v) async {
     final phone = await ledgerPhone(tester, v);

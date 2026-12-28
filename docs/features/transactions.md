@@ -736,9 +736,11 @@ before the redesign; nothing on the server changed.
   | Transfer leg: Edit, Split, Delete | the panel's transfer box; a correction's Edit and Delete in its box |
 
   Moved to an investment / *Not a move* stay as panel rows on the phone, as before.
-- **API gaps 4 to 6 are built on the web** (0.9.0, "Source, payee and day totals" above): the day
-  total on each day header, the *From your bank* / *Typed by hand* chips, and *What was it?*'s two
-  category chips. Only **Always file {payee} here** is deferred: Edit keeps its *Create a rule from
+- **API gaps 4 to 6 are built on the web and the phone** (0.9.0, "Source, payee and day totals"
+  above): the day total on each day header, the *From your bank* / *Typed by hand* chips, and *What
+  was it?*'s two category chips. On the phone a chip's pick goes through the edit form's own
+  `TransactionsWriter.update`, so its patch is the form's; the phone has no `?source=` address to
+  open on. Only **Always file {payee} here** is deferred: Edit keeps its *Create a rule from
   this row* link, which does the same through `POST /api/rules`.
 - **Match's *Or a debt payment* group is not built yet.** Edit's existing *Match to a bill or debt*
   (MatchToBill) still records a debt payment against a row.

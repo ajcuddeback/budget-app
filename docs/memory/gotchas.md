@@ -1845,3 +1845,10 @@ to see that the output is stable. Also:
 a recorder that reads "today" must use `DEMO_TODAY`, never `clock.instant()`. Some fixture ITs
 follow real time, so their month comes out as the month the run happened in. Testcontainers needs a
 running Docker daemon; in a cloud session, start `dockerd` first. *Added 2026-12-27.*
+A merge of two branches that both regenerated the fixtures can auto-merge without a conflict and
+still be wrong: the same request ends up recorded twice with two answers (one with a field the other
+branch's server had not added yet), and `FixtureServer` refuses the file (`answers ... two different
+ways`), failing hundreds of phone tests at once. Regenerate after the merge; never pick sides by hand.
+Only the mobile methods need `-Dfixtures.write=true`
+(`-Dit.test='com.budgetowl.api.DemoFixtureIT#the_committed_mobile*,com.budgetowl.api.Mobile*FixtureIT'`),
+which leaves the web's `tools/ui/fixtures` alone. *Added 2026-12-27.*

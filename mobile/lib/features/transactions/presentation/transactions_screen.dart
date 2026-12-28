@@ -268,7 +268,11 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
       planLinks: ref.read(planLinkSupportProvider).candidates,
     );
     if (choice == null || !mounted) return;
-    switch (choice) {
+    switch (choice.action) {
+      case RowAction.fileUnder:
+        final categoryId = choice.categoryId;
+        if (categoryId == null) return;
+        await _run(() => writer.fileUnder(row, categoryId), l.transactions_updated);
       case RowAction.edit || RowAction.categorise:
         _said(
           await showTransactionSheet(
@@ -489,6 +493,22 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                     onSelected: _toggleUncategorised,
                   ),
                 ),
+                // Drawn only where the ledger answers with day totals: a server older than 0.9.0
+                // would ignore `source` and show every row under a chip that says otherwise.
+                if (first.data?.dayTotals != null)
+                  for (final (source, label) in [
+                    (LedgerSource.bank, l.transactions_filter_fromBank),
+                    (LedgerSource.hand, l.transactions_filter_byHand),
+                  ])
+                    _Gap(
+                      FilterChip(
+                        label: Text(label),
+                        selected: _query.source == source,
+                        // One or the other: choosing one turns the other off.
+                        onSelected: (on) =>
+                            _filter(_query.copyWith(source: () => on ? source : null)),
+                      ),
+                    ),
                 _Gap(
                   _MenuChip(
                     label: selected?.label ?? l.transactions_allAccounts,
@@ -590,6 +610,11 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                 filtered: !isDefault,
                 canWrite: canWrite && open.isNotEmpty,
                 usesBanks: bank != null && bank.configured && bank.enabled,
+                dayTotals: {
+                  // A day split across two pages has the same whole-day figure on both.
+                  ...?page.dayTotals,
+                  for (final more in later) ...?more.data?.dayTotals,
+                },
                 tagTotal: _query.tagId == null
                     ? null
                     : (page.tagTotal, ref.watch(tagsProvider).data?.byId(_query.tagId)?.name),
@@ -712,6 +737,7 @@ class _Timeline extends StatelessWidget {
     required this.canWrite,
     required this.usesBanks,
     required this.tagTotal,
+    required this.dayTotals,
     required this.hasMore,
     required this.loadingMore,
     required this.endMonth,
@@ -736,6 +762,9 @@ class _Timeline extends StatelessWidget {
 
   /// The tag's total across every page (rule 22) and its name, when a tag is filtered.
   final (Money?, String?)? tagTotal;
+
+  /// The server's total for each day, from every page read; empty on a server that sends none.
+  final Map<CalendarDate, DayTotal> dayTotals;
   final bool hasMore;
   final bool loadingMore;
   final CalendarDate? endMonth;
@@ -798,7 +827,10 @@ class _Timeline extends StatelessWidget {
       children: [
         if (stale != null) Gutter(child: stale!),
         for (final day in days) ...[
-          Overline(dayHeading(context, day.date, today)),
+          _DayHeader(
+            heading: dayHeading(context, day.date, today),
+            total: dayTotals[day.date]?.total,
+          ),
           Padding(
             padding: const EdgeInsetsDirectional.symmetric(horizontal: SpaceTokens.s4),
             child: DecoratedBox(
@@ -852,9 +884,75 @@ class _Timeline extends StatelessWidget {
           )
         else if (endMonth != null && onEarlier != null)
           _EndLine(month: endMonth!, onEarlier: onEarlier!),
-        // Room for the FAB over the last row.
+        // Room for the shell's + over the last row.
         const SizedBox(height: SpaceTokens.s14 + SpaceTokens.s8),
       ],
+    );
+  }
+}
+
+/// A day's heading, and the server's total for it at the end of the line when there is one. No
+/// total for a day in two currencies, or from a server that sends none: never one added up here.
+class _DayHeader extends StatelessWidget {
+  const _DayHeader({required this.heading, required this.total});
+
+  final String heading;
+  final Money? total;
+
+  @override
+  Widget build(BuildContext context) {
+    final total = this.total;
+    if (total == null) return Overline(heading);
+    final l = context.l10n;
+    final text = Theme.of(context).textTheme;
+    final money = context.money(total.abs());
+    final sign = total.amount.sign;
+    final shown = sign < 0
+        ? context.money(total)
+        : sign > 0
+        ? '+$money'
+        : money;
+    final said = sign < 0
+        ? l.transactions_minus(money)
+        : sign > 0
+        ? l.transactions_plus(money)
+        : money;
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        SpaceTokens.s4,
+        SpaceTokens.s4,
+        SpaceTokens.s4,
+        SpaceTokens.s2,
+      ),
+      // Large type wraps the total under the heading rather than clipping either.
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: SpaceTokens.s2,
+        children: [
+          Semantics(
+            header: true,
+            child: Text(
+              heading.toUpperCase(),
+              style: text.labelSmall?.copyWith(color: context.colors.muted),
+            ),
+          ),
+          // Its own node, read after the heading rather than run into it.
+          Semantics(
+            container: true,
+            label: '${l.transactions_dayTotal}, $said',
+            excludeSemantics: true,
+            child: Text(
+              shown,
+              textDirection: context.amountDirection,
+              style: text.labelMedium?.copyWith(
+                color: context.colors.ink2,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

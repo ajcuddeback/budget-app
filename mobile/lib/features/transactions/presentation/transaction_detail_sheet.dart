@@ -2,13 +2,17 @@ import 'package:budget_owl/core/l10n/l10n.dart';
 import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/accounts/data/accounts.dart';
+import 'package:budget_owl/features/categories/data/categories.dart';
 import 'package:budget_owl/features/envelopes/data/envelopes.dart';
 import 'package:budget_owl/features/envelopes/domain/envelope.dart';
 import 'package:budget_owl/features/transactions/data/plan_link_repository.dart';
+import 'package:budget_owl/features/transactions/data/transactions_repository.dart';
+import 'package:budget_owl/features/transactions/domain/payee_history.dart';
 import 'package:budget_owl/features/transactions/domain/plan_link.dart';
 import 'package:budget_owl/features/transactions/domain/transaction.dart';
 import 'package:budget_owl/features/transactions/presentation/ledger_row.dart';
-import 'package:budget_owl/shared/widgets/bo_icons.g.dart';
+import 'package:budget_owl/l10n/gen/app_localizations.dart';
+import 'package:budget_owl/shared/widgets/bo_icon.dart';
 import 'package:budget_owl/shared/widgets/payee_avatar.dart';
 import 'package:budget_owl/shared/widgets/sheet.dart';
 import 'package:budget_owl/shared/widgets/status.dart' show OfflineNote;
@@ -32,11 +36,25 @@ enum RowAction {
   split,
   deleteTransfer,
   editNote,
+
+  /// One of *What was it?*'s payee chips: file the row under [DetailChoice.categoryId].
+  fileUnder,
+}
+
+/// What the sheet was asked for, and the category of a payee chip.
+@immutable
+final class DetailChoice {
+  const DetailChoice(this.action, {this.categoryId});
+
+  final RowAction action;
+
+  /// Set for [RowAction.fileUnder] only.
+  final String? categoryId;
 }
 
 /// Opens the detail sheet on [row]: the web's detail panel, as a sheet (transactions.md, *Redesign
 /// (A)*). A `VIEWER` ([canWrite] false) sees the facts and no control.
-Future<RowAction?> showTransactionDetail(
+Future<DetailChoice?> showTransactionDetail(
   BuildContext context, {
   required Transaction row,
   required Transaction? partner,
@@ -45,7 +63,7 @@ Future<RowAction?> showTransactionDetail(
   required bool online,
   required String baseCurrency,
   required bool planLinks,
-}) => showBoSheet<RowAction>(
+}) => showBoSheet<DetailChoice>(
   // Over the bottom navigation, as every sheet from the ledger is.
   Navigator.of(context, rootNavigator: true).context,
   label: row.payeeName ?? row.accountName,
@@ -111,7 +129,27 @@ class _TransactionDetailSheetState extends ConsumerState<TransactionDetailSheet>
     }
   }
 
-  void _pick(RowAction action) => Navigator.of(context).pop(action);
+  void _pick(RowAction action) => Navigator.of(context).pop(DetailChoice(action));
+
+  bool get _asksWhatItWas => _ordinary && !_row.isSplit && _row.investment == null;
+
+  /// *What was it?*'s chips: the categories this payee was filed under before. A writer's only,
+  /// and only for a row with a payee; read from the server's history of that payee, never
+  /// guessed from the rows on screen. A failed read offers **Other…** alone.
+  List<Transaction> _payeeChips() {
+    final payeeId = _row.payeeId;
+    if (!widget.canWrite || payeeId == null || !_asksWhatItWas) return const [];
+    final history = ref
+        .watch(ledgerProvider(LedgerQuery(payeeId: payeeId, size: payeeHistorySize)))
+        .data
+        ?.content;
+    if (history == null) return const [];
+    final archived = {
+      for (final c in ref.watch(categoriesProvider).data ?? const <Category>[])
+        if (c.archived) c.id,
+    };
+    return payeeCategories(_row, history, archived: archived);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -257,12 +295,45 @@ class _TransactionDetailSheetState extends ConsumerState<TransactionDetailSheet>
             const SizedBox(height: SpaceTokens.s4),
             _Rows(
               children: [
-                if (!row.isSplit && row.investment == null)
-                  _PanelRow(
-                    label: l.transactions_panel_whatWasIt,
-                    value: categoryText(l, row) ?? l.transactions_needsCategory,
-                    action: l.transactions_panel_other,
-                    onTap: write && online ? () => _pick(RowAction.categorise) : null,
+                if (_asksWhatItWas)
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _PanelRow(
+                        label: l.transactions_panel_whatWasIt,
+                        value: categoryText(l, row) ?? l.transactions_needsCategory,
+                        action: l.transactions_panel_other,
+                        onTap: write && online ? () => _pick(RowAction.categorise) : null,
+                      ),
+                      if (_payeeChips() case final chips when chips.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsetsDirectional.fromSTEB(
+                            SpaceTokens.s4,
+                            0,
+                            SpaceTokens.s4,
+                            SpaceTokens.s3,
+                          ),
+                          child: Wrap(
+                            spacing: SpaceTokens.s2,
+                            runSpacing: SpaceTokens.s2,
+                            children: [
+                              for (final before in chips)
+                                ActionChip(
+                                  avatar: const BoIcon(BoIcons.tag, size: SizeTokens.chipIcon),
+                                  label: Text(_chipName(l, before)),
+                                  onPressed: online
+                                      ? () => Navigator.of(context).pop(
+                                          DetailChoice(
+                                            RowAction.fileUnder,
+                                            categoryId: before.categoryId,
+                                          ),
+                                        )
+                                      : null,
+                                ),
+                            ],
+                          ),
+                        ),
+                    ],
                   ),
                 if (write && row.canMoveToInvestment)
                   _PanelRow(
@@ -323,6 +394,17 @@ class _TransactionDetailSheetState extends ConsumerState<TransactionDetailSheet>
         ],
       ),
     );
+  }
+
+  /// A chip's words: the category as the list names it now (renamed since, it says the new
+  /// name), else as the history row named it.
+  String _chipName(AppLocalizations l, Transaction before) {
+    for (final c in ref.watch(categoriesProvider).data ?? const <Category>[]) {
+      if (c.id != before.categoryId) continue;
+      final parent = c.parentName;
+      return parent == null ? c.name : l.transactions_categoryTrail(parent, c.name);
+    }
+    return categoryText(l, before) ?? '';
   }
 
   String _envelopeLine(BuildContext context) {

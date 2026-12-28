@@ -1843,8 +1843,39 @@ class DemoFixtureIT extends ApiTestBase {
      * counts on its own. Recorded in every state the phone opens the ledger in.
      */
     static void readTheRedesignedLedger(MobileRecorder record, Caller who) {
-        record.send(who, "GET", LEDGER + LEDGER_MONTH, null);
-        record.send(who, "GET", LEDGER + "&uncategorised=true", null);
+        ApiResponse month = record.send(who, "GET", LEDGER + LEDGER_MONTH, null);
+        ApiResponse unfiled = record.send(who, "GET", LEDGER + "&uncategorised=true", null);
+        // A viewer's sheet offers no category chips, so it never asks for a payee's history.
+        if (!"viewer".equals(who.name())) {
+            readPayeeHistories(record, who, List.of(month, unfiled));
+        }
+    }
+
+    /** What the phone's detail sheet asks for a payee's category chips (transactions.md, 0.9.0). */
+    static String payeeHistory(String payeeId) {
+        return "/api/transactions?payeeId=" + payeeId + "&size=20";
+    }
+
+    /**
+     * The history of every payee on {@code pages}, in order of first appearance: the read the
+     * detail sheet's <i>What was it?</i> makes for the row it opens on, whichever row that is.
+     */
+    static void readPayeeHistories(MobileRecorder record, Caller who, List<ApiResponse> pages) {
+        java.util.Set<String> payees = new java.util.LinkedHashSet<>();
+        for (ApiResponse page : pages) {
+            if (page.status() != 200) {
+                continue;
+            }
+            for (JsonNode row : MobileRecorder.JSON.readTree(page.body()).path("content")) {
+                JsonNode payee = row.get("payeeId");
+                if (payee != null && payee.isString()) {
+                    payees.add(payee.asString());
+                }
+            }
+        }
+        for (String payee : payees) {
+            record.send(who, "GET", payeeHistory(payee), null);
+        }
     }
 
     static final String ACCOUNTS = "/api/accounts?includeArchived=true&page=0&size=200";
@@ -2074,7 +2105,10 @@ class DemoFixtureIT extends ApiTestBase {
                         "&from=2026-08-01&to=2026-08-31",
                         // Show July, under August: the month before is added to the one in view.
                         "&from=2026-07-01&to=2026-08-31",
-                        "&search=market")) {
+                        "&search=market",
+                        // The From your bank and Typed by hand chips, on the month in view.
+                        LEDGER_MONTH + "&source=BANK",
+                        LEDGER_MONTH + "&source=HAND")) {
             record.send(owner, "GET", LEDGER + filter, null);
         }
         for (String typed : List.of("Co", "Gr", "Corner%20Kitchen")) {

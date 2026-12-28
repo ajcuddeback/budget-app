@@ -50,6 +50,7 @@ final class Transaction {
     required this.transfer,
     required this.version,
     this.payeeName,
+    this.payeeId,
     this.categoryId,
     this.categoryName,
     this.categoryParentName,
@@ -77,6 +78,7 @@ final class Transaction {
       amount: Money.fromWire(wire, json.string('currency')),
       wireAmount: wire,
       payeeName: json.stringOrNull('payeeName'),
+      payeeId: json.stringOrNull('payeeId'),
       categoryId: json.stringOrNull('categoryId'),
       categoryName: json.stringOrNull('categoryName'),
       categoryParentName: json.stringOrNull('categoryParentName'),
@@ -130,6 +132,9 @@ final class Transaction {
   /// The amount exactly as sent, for comparing an edit against without a `double`.
   final String wireAmount;
   final String? payeeName;
+
+  /// The payee table's id: what the payee history is asked by. Null for no payee.
+  final String? payeeId;
   final String? categoryId;
   final String? categoryName;
   final String? categoryParentName;
@@ -424,6 +429,7 @@ final class Ledger {
     required this.totalPages,
     this.pageTotal,
     this.tagTotal,
+    this.dayTotals,
   });
 
   factory Ledger.fromJson(JsonMap json) {
@@ -440,11 +446,23 @@ final class Ledger {
       page: json.integer('page'),
       totalElements: json.integer('totalElements'),
       totalPages: json.integer('totalPages'),
+      // Absent on a server older than 0.9.0: null, and the day headers carry no total.
+      dayTotals: json['dayTotals'] == null
+          ? null
+          : {
+              for (final day in json.objects('dayTotals'))
+                CalendarDate.parse(day.string('date')): DayTotal.fromJson(day),
+            },
     );
   }
 
   final List<Transaction> content;
   final Money? pageTotal;
+
+  /// Each day on the page, by date: the server's total of **every** row the filters match that
+  /// day, on this page or another (transactions.md, 0.9.0). Null on a server that sends none,
+  /// which is also how the client knows the `source` filter is not understood there.
+  final Map<CalendarDate, DayTotal>? dayTotals;
 
   /// With a `tagId` filter: every matching row summed across **all** pages, by the server. Null
   /// when they mix currencies (or there was no tag filter) — never a converted figure.
@@ -452,6 +470,30 @@ final class Ledger {
   final int page;
   final int totalElements;
   final int totalPages;
+}
+
+/// One `dayTotals` entry. [total] is null when the day's rows are in more than one currency —
+/// never a converted figure (ADR-0022), and never summed on this side from the rows.
+final class DayTotal {
+  const DayTotal(this.total);
+
+  factory DayTotal.fromJson(JsonMap json) {
+    final total = json.stringOrNull('total');
+    final currency = json.stringOrNull('currency');
+    return DayTotal(total == null || currency == null ? null : Money.fromWire(total, currency));
+  }
+
+  final Money? total;
+}
+
+/// `source=` on the ledger: the rows a bank sync wrote or adopted, or every other row.
+enum LedgerSource {
+  bank('BANK'),
+  hand('HAND');
+
+  LedgerSource(this.wire);
+
+  final String wire;
 }
 
 /// The ledger's filters, as the web's `LedgerQuery`. Every field optional; none set is
@@ -466,6 +508,9 @@ final class LedgerQuery {
     this.to,
     this.search,
     this.tagId,
+    this.source,
+    this.payeeId,
+    this.size = pageSize,
     this.page = 0,
   });
 
@@ -484,6 +529,15 @@ final class LedgerQuery {
 
   /// Only rows carrying this tag; the page then adds the tag's total (rule 22).
   final String? tagId;
+
+  /// *From your bank* or *Typed by hand*; null is both.
+  final LedgerSource? source;
+
+  /// Only this payee's rows: the detail sheet's history read, never a chip of the ledger.
+  final String? payeeId;
+
+  /// [pageSize] for the ledger; the payee history asks for fewer.
+  final int size;
   final int page;
 
   bool get filtered =>
@@ -493,6 +547,8 @@ final class LedgerQuery {
       from != null ||
       to != null ||
       tagId != null ||
+      source != null ||
+      payeeId != null ||
       (search?.trim().isNotEmpty ?? false);
 
   /// Only the first page of a query with no free-text search is cached: a search's every variant
@@ -502,8 +558,9 @@ final class LedgerQuery {
   /// Query parameters, set **only when set** — an empty string would be a filter that matches
   /// nothing rather than no filter.
   Map<String, String> toQuery() => {
-    'page': '$page',
-    'size': '$pageSize',
+    // The payee history is the server's first page, asked as the web asks it: `page` omitted.
+    if (payeeId == null) 'page': '$page',
+    'size': '$size',
     'accountId': ?accountId,
     'categoryId': ?categoryId,
     if (uncategorised) 'uncategorised': 'true',
@@ -511,6 +568,8 @@ final class LedgerQuery {
     if (to != null) 'to': to!.iso,
     if (search != null && search!.trim().isNotEmpty) 'search': search!.trim(),
     'tagId': ?tagId,
+    if (source != null) 'source': source!.wire,
+    'payeeId': ?payeeId,
   };
 
   LedgerQuery copyWith({
@@ -521,6 +580,7 @@ final class LedgerQuery {
     CalendarDate? Function()? to,
     String? Function()? search,
     String? Function()? tagId,
+    LedgerSource? Function()? source,
     int? page,
   }) => LedgerQuery(
     accountId: accountId == null ? this.accountId : accountId(),
@@ -530,6 +590,9 @@ final class LedgerQuery {
     to: to == null ? this.to : to(),
     search: search == null ? this.search : search(),
     tagId: tagId == null ? this.tagId : tagId(),
+    source: source == null ? this.source : source(),
+    payeeId: payeeId,
+    size: size,
     // Any change to the filters goes back to page 0: page 3 of a different query is no page.
     page: page ?? 0,
   );
@@ -544,11 +607,25 @@ final class LedgerQuery {
       other.to == to &&
       other.search == search &&
       other.tagId == tagId &&
+      other.source == source &&
+      other.payeeId == payeeId &&
+      other.size == size &&
       other.page == page;
 
   @override
-  int get hashCode =>
-      Object.hash(accountId, categoryId, uncategorised, from, to, search, tagId, page);
+  int get hashCode => Object.hash(
+    accountId,
+    categoryId,
+    uncategorised,
+    from,
+    to,
+    search,
+    tagId,
+    source,
+    payeeId,
+    size,
+    page,
+  );
 }
 
 /// One transfer, as `TransferResponse` sends it: the **pair**, addressed by its group id.
