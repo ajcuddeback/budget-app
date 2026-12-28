@@ -277,3 +277,18 @@ a migration, so the Flyway set is `main`'s. The #189 checklist:
 Merging 0.8.2's phone message lookup made a switch of about 4,500 cases that crashed the Dart
 compiler in the golden runs; the generator now splits it by key prefix.
 
+**Phase 8 (clean-up), done at integration:** the 0.8.0 token names are gone from both clients
+(`tools/token-roles-check.sh` refuses them on the web; on the phone they no longer compile),
+Caprasimo and Figtree are deleted, `design/canvas/sync-state.md` says it is history, 73 strings no
+screen reads are removed, the unused web `PlaceTabs` and `InboxLine` are deleted, phase 1's
+placeholder TODOs are resolved (the phone's tabs and icons), and the quick *Add envelope to this
+month* is removed (*Integration decisions*, 9 to 11).
+
+**User guide:** all 264 web captures re-taken and the 89 phone images copied from the rebaselined
+goldens; 56 capture specs and the guides behind them rewritten for the redesigned screens, the Debt
+plan's guide above all. Two bugs the captures found are fixed: What if… lost its tabs with a
+scenario open, and under *My order* a debt's buttons crushed its name on the web.
+
+**Still for a person:** a first-time reader trying Budget's jars (phase 4's mitigation), and the
+release PR.
+

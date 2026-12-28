@@ -1384,13 +1384,15 @@ More's groups; goldens of the shell on Home, light and dark, and More. User guid
   category) join the count when phase 2 puts them on the page, so the badge never promises a card
   the page does not have. On the web the page's stores report what they read, so an answer moves the
   badge without a read of its own; the shell reads again when another place opens.
-- **The + button** opens *Record a transaction* on Transactions (`?do=add`) on both clients until
-  phase 3 builds *Add spending* as a sheet over the current page. The phone's old extended button on
-  Transactions is gone; the web keeps its header button.
-- **The member's avatar** is their initials on `--accent-soft`; the shared monogram, the icon set,
-  the logo mark on the phone and the tab strip come from the components branch, and each place they
-  slot in carries a `TODO` naming the component. Until then the web sidebar has no icons and the
-  phone keeps Material icons.
+- **The + button** opens *Add spending* on Transactions (`?do=add`) on both clients, from Home,
+  Transactions and Budget.
+- **The member's mark** is their initials on a circle in `--accent-soft`, on both clients, not the
+  shared monogram avatar: that one reads a name as a payee, and would give a member called *Gas* a
+  fuel pump. The phone's places use the design's icon set (`BoIcon`); its place tabs are the shared
+  `PlaceTabs` pill track, the web's `.place-tabs` nav. The phone's app bar has no logo mark: the
+  place names the screen, and the launcher icon is the mark. The web sidebar has no place icons.
+- **What if… keeps its tabs** with a scenario open (`/planner/:id`), since its list stays beside
+  the scenario; a goal or a debt is a page of its own and has none.
 - **The phone's bar** keeps the current item's label at `--weight-medium`, in `--brand` over the
   `--brand-soft` pill: at `--weight-bold` *"Transactions"* wraps in a fifth of a 390-wide phone.
 - **Labels:** one name per place on both clients — *Check-in* (not *Weekly check-in*), *What if…*

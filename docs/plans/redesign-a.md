@@ -412,6 +412,12 @@ and safer option, on both clients.
    clients.
 8. **Build tools send no usage data.** Every script that runs `flutter` or `dart` turns analytics
    off, as `angular.json` already does, and `tools/verify.sh` checks both.
+9. **Adding an envelope is Budget's alone.** The quick *Add envelope to this month* (amount first,
+   repeating) is removed on both clients; Home's first-run step opens Budget, whose **New envelope**
+   is the one way to add. An old `?add=this-month` link opens Budget and nothing more.
+10. **The member's mark stays initials on a circle**, on both clients: the shared monogram avatar
+    reads a name as a payee. The phone's app bar has no logo mark; the launcher icon is the mark.
+11. **What if… keeps the Plans tabs with a scenario open**, because its list stays beside it.
 
 ## 0.8.2 additions the redesign must carry
 
