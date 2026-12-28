@@ -144,8 +144,9 @@ void main() {
       );
 
       // 1 bill question, a card's extra, a claim, a held payment, a card payment, Same one, a pair
-      // question and its ask, four kept by hand and one suggestion.
-      expect(find.text('13 questions'), findsOneWidget);
+      // question and its ask, four kept by hand, one suggestion and the demo's one charge that
+      // needs a category.
+      expect(find.text('14 questions'), findsOneWidget);
       double y(Finder f) => tester.getTopLeft(f.first).dy;
       final order = [
         find.textContaining('Metro Power'),
@@ -678,7 +679,8 @@ void main() {
 
       expect(c.read(needsYouSummaryProvider).error?.status, 404);
       expect(c.read(needsYouCountProvider), c.read(needsYouProvider).count);
-      expect(c.read(needsYouCountProvider), 4);
+      // The demo's one charge that needs a category is counted with the rest.
+      expect(c.read(needsYouCountProvider), 5);
     });
   });
 

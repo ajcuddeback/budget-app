@@ -333,7 +333,14 @@ ThemeData buildTheme(Brightness brightness) {
     chipTheme: ChipThemeData(
       backgroundColor: c.bg,
       selectedColor: c.text,
-      labelStyle: text.labelLarge?.copyWith(color: c.text),
+      // A selected FilterChip is filled with c.text, so its label turns c.bg the way a selected
+      // ChoiceChip's does through secondaryLabelStyle. A FilterChip only reads labelStyle, and a
+      // constant c.text there left the label of an active filter invisible on its own fill.
+      labelStyle: text.labelLarge?.copyWith(
+        color: WidgetStateColor.resolveWith(
+          (states) => states.contains(WidgetState.selected) ? c.bg : c.text,
+        ),
+      ),
       secondaryLabelStyle: text.labelLarge?.copyWith(color: c.bg),
       side: BorderSide(color: c.fieldBorder),
       shape: pill,

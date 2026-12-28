@@ -5,6 +5,7 @@ import '../support/bank_row_shape.dart';
 import '../support/bank_shape.dart';
 import '../support/fixture_server.dart';
 import '../support/harness.dart';
+import '../support/ledger.dart';
 import '../support/plan_link_shape.dart';
 import 'golden_harness.dart';
 import 'plans_golden_helpers.dart' show below, settlePreview;
@@ -282,7 +283,7 @@ final List<Scenario> scenarios = [
     BankRowServer().on(server);
     final phone = await pumpPhone(tester, v, TestPhone(server: server)..signedIn('owner'));
     await tapText(tester, 'Transactions');
-    await tapText(tester, 'Pay a card');
+    await moreAction(tester, 'Pay a card');
     await tapText(tester, 'Choose an account');
     await tapText(tester, 'Everyday Checking •4417');
     await tester.drag(

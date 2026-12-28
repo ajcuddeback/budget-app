@@ -15042,7 +15042,58 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transactions_add => 'Record a transaction';
 
   @override
+  String get transactions_add_change => 'Change';
+
+  @override
+  String transactions_add_envelopeLeft(String name, String amount) {
+    return '$name · $amount left';
+  }
+
+  @override
+  String get transactions_add_from => 'From?';
+
+  @override
+  String get transactions_add_howMuch => 'How much?';
+
+  @override
+  String get transactions_add_into => 'Into';
+
+  @override
+  String get transactions_add_lastUsed => 'Last one you used';
+
+  @override
+  String get transactions_add_more => 'Category, note, tags or split';
+
+  @override
+  String get transactions_add_none => 'None';
+
+  @override
+  String get transactions_add_paidWith => 'Paid with';
+
+  @override
+  String transactions_add_suggestedBill(String name) {
+    return 'Pays the $name bill · Suggested';
+  }
+
+  @override
+  String transactions_add_suggestedIncome(String name) {
+    return '$name paycheck · Suggested';
+  }
+
+  @override
+  String get transactions_add_when => 'When';
+
+  @override
+  String get transactions_add_where => 'Where?';
+
+  @override
+  String get transactions_add_whichEnvelope => 'Which envelope?';
+
+  @override
   String get transactions_addFirst => 'Record your first transaction';
+
+  @override
+  String get transactions_addSpending => 'Add spending';
 
   @override
   String get transactions_addTitle => 'Record a transaction';
@@ -15101,6 +15152,55 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get transactions_chip_alreadyTyped => 'Already typed this?';
+
+  @override
+  String transactions_chip_envelope(String name) {
+    return '$name envelope';
+  }
+
+  @override
+  String transactions_chip_isItBill(String name) {
+    return 'Is it the $name bill?';
+  }
+
+  @override
+  String transactions_chip_paidBill(String name) {
+    return 'Paid $name bill';
+  }
+
+  @override
+  String transactions_chip_paidDebt(String name) {
+    return 'Paid $name';
+  }
+
+  @override
+  String transactions_chip_received(String name) {
+    return '$name received';
+  }
+
+  @override
+  String transactions_chip_setAside(String name) {
+    return 'Set aside for $name';
+  }
+
+  @override
+  String transactions_chip_split(String names) {
+    return 'Split: $names';
+  }
+
+  @override
+  String transactions_chip_splitMore(String names, String count) {
+    return 'Split: $names +$count';
+  }
+
+  @override
+  String get transactions_chip_whichAccount => 'Which account paid this?';
+
+  @override
+  String get transactions_chip_whichBill => 'Which bill is it?';
+
+  @override
   String get transactions_chooseCategory => 'Choose a category';
 
   @override
@@ -15117,6 +15217,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get transactions_date => 'Date';
+
+  @override
+  String transactions_dayHeading(String word, String date) {
+    return '$word · $date';
+  }
+
+  @override
+  String get transactions_dayTotal => 'Total for the day';
 
   @override
   String get transactions_deleteHeading => 'Delete this transaction?';
@@ -15152,6 +15260,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transactions_duplicateTitle => 'Already recorded?';
 
   @override
+  String get transactions_edit_changeAnyway => 'Change it anyway';
+
+  @override
+  String transactions_edit_locked(String label, String value) {
+    return '$label: $value';
+  }
+
+  @override
+  String get transactions_edit_syncedNote => 'The amount, date and account come from your bank.';
+
+  @override
   String get transactions_editTitle => 'Edit transaction';
 
   @override
@@ -15159,8 +15278,20 @@ class AppLocalizationsEn extends AppLocalizations {
       'Nothing recorded yet. Add what you\'ve spent to make balances meaningful.';
 
   @override
+  String get transactions_emptyLede =>
+      'Add what you spend as it happens, or let your bank fill it in.';
+
+  @override
   String get transactions_emptyReadOnly =>
       'Ask an owner or member of your household to record some.';
+
+  @override
+  String get transactions_emptyTitle => 'Nothing here yet';
+
+  @override
+  String transactions_endSince(String date) {
+    return 'That\'s everything since $date.';
+  }
 
   @override
   String get transactions_envelope => 'Envelope';
@@ -15168,6 +15299,26 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get transactions_envelopeHint =>
       'Counts this spending against one of that month\'s envelopes.';
+
+  @override
+  String get transactions_filter_anyTime => 'Any time';
+
+  @override
+  String get transactions_filter_byHand => 'Typed by hand';
+
+  @override
+  String get transactions_filter_fromBank => 'From your bank';
+
+  @override
+  String get transactions_filter_month => 'Month';
+
+  @override
+  String get transactions_filter_more => 'More';
+
+  @override
+  String transactions_filter_needsCategory(String count) {
+    return 'Needs a category · $count';
+  }
 
   @override
   String get transactions_filterButton => 'Filter';
@@ -15205,11 +15356,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transactions_heading => 'Your transactions';
 
   @override
+  String get transactions_importFile => 'Import a file';
+
+  @override
   String get transactions_importStatement => 'Import a statement';
 
   @override
-  String get transactions_lede =>
-      'What happened in your accounts. Put one in an envelope to count it in your plan.';
+  String get transactions_lede => 'Everything that moved in your accounts, newest first.';
+
+  @override
+  String get transactions_linkBank => 'Link a bank';
+
+  @override
+  String get transactions_loadFailed => 'Couldn\'t load your transactions.';
 
   @override
   String get transactions_markCleared => 'Mark cleared';
@@ -15223,7 +15382,31 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get transactions_matchedByOwl => 'Matched by Budget Owl';
+
+  @override
+  String transactions_minus(String amount) {
+    return 'minus $amount';
+  }
+
+  @override
   String get transactions_mixedCurrencies => 'No total — this page mixes currencies.';
+
+  @override
+  String get transactions_moreActions => 'More actions';
+
+  @override
+  String get transactions_moved => 'moved';
+
+  @override
+  String transactions_movedFrom(String name) {
+    return 'Moved from $name';
+  }
+
+  @override
+  String transactions_movedTo(String name) {
+    return 'Moved to $name';
+  }
 
   @override
   String get transactions_needsCategory => 'Needs a category';
@@ -15252,6 +15435,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transactions_noteHint => 'Optional.';
 
   @override
+  String get transactions_nothingMatches => 'Nothing matches these filters.';
+
+  @override
+  String get transactions_owl_body => 'Pick one. Budget Owl can remember the shop for next time.';
+
+  @override
+  String get transactions_owl_show => 'Show them';
+
+  @override
+  String transactions_owl_title(String count) {
+    return '$count transactions need a category';
+  }
+
+  @override
+  String get transactions_owl_titleOne => '1 transaction needs a category';
+
+  @override
   String transactions_pageOf(String page, String pages) {
     return 'Page $page of $pages';
   }
@@ -15264,6 +15464,85 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get transactions_pair => 'This is a transfer…';
+
+  @override
+  String get transactions_panel_back => 'Back';
+
+  @override
+  String get transactions_panel_byHand => 'Typed by hand.';
+
+  @override
+  String transactions_panel_checkedAt(String whenValue) {
+    return 'Checked $whenValue.';
+  }
+
+  @override
+  String get transactions_panel_chooseEnvelope => 'Choose an envelope';
+
+  @override
+  String get transactions_panel_close => 'Close details';
+
+  @override
+  String transactions_panel_envelopeLeft(String name, String amount) {
+    return '$name has $amount left';
+  }
+
+  @override
+  String get transactions_panel_extras => 'Split, tags or a note';
+
+  @override
+  String get transactions_panel_fromBank => 'From your bank.';
+
+  @override
+  String get transactions_panel_fromBankPending => 'From your bank, still pending.';
+
+  @override
+  String get transactions_panel_label => 'Transaction details';
+
+  @override
+  String transactions_panel_looksLike(String name, String date) {
+    return 'Looks like $name, due $date';
+  }
+
+  @override
+  String get transactions_panel_match => 'Match to a bill or debt';
+
+  @override
+  String get transactions_panel_mayChange => 'The amount may change when it clears.';
+
+  @override
+  String get transactions_panel_more => 'More for this row';
+
+  @override
+  String get transactions_panel_nothingDue => 'Nothing due near this date';
+
+  @override
+  String get transactions_panel_optional => 'Optional';
+
+  @override
+  String get transactions_panel_other => 'Other…';
+
+  @override
+  String transactions_panel_parts(String count) {
+    return '$count parts';
+  }
+
+  @override
+  String get transactions_panel_putInEnvelope => 'Put in an envelope';
+
+  @override
+  String transactions_panel_tags(String count) {
+    return '$count tags';
+  }
+
+  @override
+  String get transactions_panel_tagsOne => '1 tag';
+
+  @override
+  String get transactions_panel_transferBox => 'Money moved between your own accounts.';
+
+  @override
+  String get transactions_panel_whatWasIt => 'What was it?';
 
   @override
   String get transactions_paycheck => 'Paycheck';
@@ -15320,6 +15599,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transactions_planNoneNearIncome => 'No paychecks expected within a week of this date';
 
   @override
+  String transactions_plus(String amount) {
+    return 'plus $amount';
+  }
+
+  @override
   String get transactions_putInEnvelope => 'Put in envelope';
 
   @override
@@ -15339,6 +15623,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your role in this household can read transactions but not change them.';
 
   @override
+  String transactions_rowSaid(String payee, String amount, String chip, String date) {
+    return '$payee, $amount, $chip, $date';
+  }
+
+  @override
+  String transactions_rowSaidPlain(String payee, String amount, String date) {
+    return '$payee, $amount, $date';
+  }
+
+  @override
   String get transactions_search => 'Search';
 
   @override
@@ -15346,6 +15640,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get transactions_searchPlaceholder => 'Search payees and notes';
+
+  @override
+  String transactions_showMonth(String month) {
+    return 'Show $month';
+  }
+
+  @override
+  String get transactions_showMore => 'Show more';
 
   @override
   String transactions_showing(String shown, String total) {
@@ -15481,6 +15783,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transactions_to => 'To';
 
   @override
+  String get transactions_today => 'Today';
+
+  @override
   String get transactions_transfer => 'Transfer';
 
   @override
@@ -15494,10 +15799,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'Both halves of a transfer change together, so this row can\'t be edited on its own.';
 
   @override
+  String transactions_transferPath(String from, String to) {
+    return '$from → $to';
+  }
+
+  @override
   String get transactions_updated => 'Transaction saved.';
 
   @override
   String get transactions_updatedLinked => 'Transaction saved and linked.';
+
+  @override
+  String get transactions_yesterday => 'Yesterday';
 
   @override
   String transfers_accountsFixed(String from, String to) {

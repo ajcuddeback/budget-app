@@ -16,6 +16,9 @@ const BASE = '/api/transactions';
 /** A ledger page. Large enough to feel like a list, small enough to stay quick. */
 export const LEDGER_PAGE_SIZE = 50;
 
+/** How many of a payee's rows are read for the categories it was filed under before. */
+export const PAYEE_HISTORY_SIZE = 20;
+
 /**
  * The household's transactions.
  *
@@ -59,7 +62,25 @@ export class TransactionsService {
     if (query.tagId) {
       params = params.set('tagId', query.tagId);
     }
+    if (query.source) {
+      params = params.set('source', query.source);
+    }
+    if (query.payeeId) {
+      params = params.set('payeeId', query.payeeId);
+    }
 
+    return this.http.get<Ledger>(BASE, { params });
+  }
+
+  /**
+   * A payee's latest rows, newest first, for the categories it was filed under before (the panel's
+   * *What was it?* chips). The same ledger read, narrowed by `payeeId`.
+   */
+  payeeHistory(payeeId: string): Observable<Ledger> {
+    const params = new HttpParams()
+      .set('page', '0')
+      .set('size', String(PAYEE_HISTORY_SIZE))
+      .set('payeeId', payeeId);
     return this.http.get<Ledger>(BASE, { params });
   }
 

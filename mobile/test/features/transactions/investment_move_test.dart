@@ -7,9 +7,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../support/fixture_server.dart';
 import '../../support/harness.dart';
 import '../../support/investment_shape.dart';
+import '../../support/ledger.dart';
 
-/// A ledger row filed as money moved to or from an investment (#161), from the row's actions. The
-/// ledger is the demo's recording with one row put first by hand.
+/// A ledger row filed as money moved to or from an investment (#161), from the row's detail sheet.
+/// The ledger is the plans recording with one row put first by hand.
 void main() {
   final l = AppLocalizationsEn();
   const rowId = 'row-sofi-1';
@@ -75,11 +76,12 @@ void main() {
   Future<List<(String, Object?)>> open(
     WidgetTester tester, {
     Map<String, Object?>? investment,
+    String who = 'owner',
   }) async {
     final writes = <(String, Object?)>[];
     final fake = InvestmentFake();
     final assets = fake.assets();
-    final server = FixtureServer.load('assets', state: 'plans')
+    final server = FixtureServer.load('assets', state: who == 'viewer' ? 'viewer' : 'plans')
       ..transform = ((path, body) {
         if (path == '/api/transactions' && body is Map) {
           final page = body as JsonMap;
@@ -97,7 +99,7 @@ void main() {
             ? (status: 204, body: null)
             : (status: 200, body: <String, Object?>{'id': 'mov-new'});
       });
-    await pumpApp(tester, TestPhone(server: server)..signedIn('owner'));
+    await pumpApp(tester, TestPhone(server: server)..signedIn(who));
     await openTab(tester, 'Transactions');
     return writes;
   }
@@ -105,8 +107,8 @@ void main() {
   testWidgets('money out offers Moved to an investment, and saving files the row', (tester) async {
     final writes = await open(tester);
 
-    await tapVisible(tester, find.text('SOFI INVEST'));
-    await tapVisible(tester, find.text(l.moves_field_movedTo));
+    await openRow(tester, 'SOFI INVEST');
+    await inSheet(tester, l.moves_field_movedTo);
     await tapVisible(tester, find.text(l.moves_sheet_chooseInvestment));
     await tapVisible(tester, find.text('Retirement brokerage').last);
     await tapVisible(tester, find.widgetWithText(FilledButton, l.common_save));
@@ -119,11 +121,13 @@ void main() {
   testWidgets('a filed row says where it went and offers Not an investment move', (tester) async {
     final writes = await open(tester, investment: filed);
 
-    expect(find.textContaining(l.moves_row_movedTo('Retirement brokerage')), findsOneWidget);
-    await tapVisible(tester, find.text('SOFI INVEST'));
-    expect(find.text(l.moves_field_movedTo), findsNothing);
-    expect(find.text(l.transactions_categorise), findsNothing);
-    await tapVisible(tester, find.text(l.moves_notAMove));
+    // The row's one chip.
+    expect(find.text(l.moves_row_movedTo('Retirement brokerage')), findsOneWidget);
+    await openRow(tester, 'SOFI INVEST');
+    expect(inDetail(find.text(l.moves_field_movedTo)), findsNothing);
+    // Money moved needs no category: no What was it?.
+    expect(inDetail(find.text(l.transactions_panel_whatWasIt)), findsNothing);
+    await inSheet(tester, l.moves_notAMove);
 
     expect(writes.single.$1, 'DELETE /api/transactions/$rowId/investment-move');
   });
@@ -131,7 +135,25 @@ void main() {
   testWidgets('a row Add money wrote is undone from the investment, not here', (tester) async {
     await open(tester, investment: {...filed, 'recordedTransaction': true});
 
-    await tapVisible(tester, find.text('SOFI INVEST'));
-    expect(find.text(l.moves_notAMove), findsNothing);
+    await openRow(tester, 'SOFI INVEST');
+    expect(inDetail(find.text(l.moves_row_movedTo('Retirement brokerage'))), findsOneWidget);
+    expect(inDetail(find.text(l.moves_notAMove)), findsNothing);
+    expect(inDetail(find.text(l.moves_field_recorded)), findsOneWidget);
+    // Said, not offered: nothing there to press.
+    expect(
+      find.ancestor(
+        of: inDetail(find.text(l.moves_field_recorded)),
+        matching: find.byType(InkWell),
+      ),
+      findsNothing,
+    );
+  });
+
+  testWidgets('a VIEWER sees where it went and is offered no way out', (tester) async {
+    await open(tester, investment: filed, who: 'viewer');
+
+    await openRow(tester, 'SOFI INVEST');
+    expect(inDetail(find.text(l.moves_row_movedTo('Retirement brokerage'))), findsOneWidget);
+    expect(inDetail(find.text(l.moves_notAMove)), findsNothing);
   });
 }

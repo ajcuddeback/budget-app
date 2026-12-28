@@ -7,6 +7,7 @@ import '../../support/bank_row_shape.dart';
 import '../../support/bank_shape.dart' show problem;
 import '../../support/fixture_server.dart';
 import '../../support/harness.dart';
+import '../../support/ledger.dart';
 import '../plans_harness.dart';
 
 /// **Use the bank's row** (rule 30), on every sheet that records money the bank may already have
@@ -205,7 +206,7 @@ void main() {
     bank.on(server);
     await pumpApp(tester, TestPhone(server: server)..signedIn('owner'));
     await openTab(tester, 'Transactions');
-    await tapVisible(tester, find.text('Pay a card'));
+    await moreAction(tester, 'Pay a card');
     await tapVisible(tester, find.text('Choose an account'));
     await tapVisible(tester, find.text('Everyday Checking •4417').last);
     await revealIn(tester, find.text('Record a new one').first);
@@ -308,7 +309,7 @@ void main() {
     bank.on(server);
     await pumpApp(tester, TestPhone(server: server)..signedIn('owner'));
     await openTab(tester, 'Transactions');
-    await tapVisible(tester, find.text('Pay a card'));
+    await moreAction(tester, 'Pay a card');
     await tapVisible(tester, find.text('Choose an account'));
     await tapVisible(tester, find.text('Everyday Checking •4417').last);
     await submit(tester, 'Record payment');

@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../support/fixture_server.dart';
 import '../../support/harness.dart';
+import '../../support/ledger.dart';
 
 /// A refused write on the ledger says **why** writes are off — offline, or the server's version not
 /// confirmed yet this launch — through `writesOffText`, never a bare "offline" (core 5e0fd95).
@@ -33,21 +34,20 @@ void main() {
     ),
     ('offline', (ReachabilityNotifier r) => r.record(Reachability.offline), l.offline_write),
   ]) {
-    testWidgets('$name: the record button and Move money say so, and nothing is sent', (
-      tester,
-    ) async {
+    testWidgets('$name: Add spending and Move money say so, and nothing is sent', (tester) async {
       final server = FixtureServer.load('demo', state: 'demo');
       final container = await pumpApp(tester, TestPhone(server: server)..signedIn('owner'));
       await openTab(tester, 'Transactions');
       cut(container.read(reachabilityProvider.notifier));
       await tester.pump();
 
-      await tapVisible(tester, find.byTooltip('Add spending'));
+      await addSpending(tester);
       expect(find.text(sentence), findsOneWidget);
-      expect(find.widgetWithText(AppBar, l.transactions_addTitle), findsNothing);
+      expect(find.widgetWithText(AppBar, l.transactions_addSpending), findsNothing);
 
-      await tapVisible(tester, find.text('Move money'));
+      await moreAction(tester, l.transfers_move);
       expect(find.text(sentence), findsOneWidget);
+      expect(find.widgetWithText(AppBar, l.transfers_addTitle), findsNothing);
 
       expect(
         await attempt(tester, () => container.read(transactionsWriterProvider).create(coffee)),
@@ -62,7 +62,7 @@ void main() {
     final server = FixtureServer.load('demo', state: 'demo');
     final container = await pumpApp(tester, TestPhone(server: server)..signedIn('owner'));
     await openTab(tester, 'Transactions');
-    await tapVisible(tester, find.byTooltip('Add spending'));
+    await addSpending(tester);
 
     container.read(reachabilityProvider.notifier).unconfirmVersion();
     await tester.pump();

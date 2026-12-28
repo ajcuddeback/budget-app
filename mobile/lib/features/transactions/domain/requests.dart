@@ -48,6 +48,23 @@ final class TransactionForm {
     tags: [for (final tag in t.tags) tag.name],
   );
 
+  /// The same form under another category: *What was it?*'s payee chips, whose save is the edit
+  /// form's own (a patch of what changed, so only `categoryId` and the version).
+  TransactionForm withCategory(String? categoryId) => TransactionForm(
+    accountId: accountId,
+    date: date,
+    direction: direction,
+    amount: amount,
+    payeeName: payeeName,
+    categoryId: categoryId,
+    note: note,
+    status: status,
+    envelopeId: envelopeId,
+    planLink: planLink,
+    splits: splits,
+    tags: tags,
+  );
+
   final String accountId;
   final CalendarDate date;
   final Direction direction;

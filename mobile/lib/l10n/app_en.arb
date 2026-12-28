@@ -23035,9 +23035,87 @@
   "@transactions_add": {
     "description": "Web en.json \"transactions.add\"."
   },
+  "transactions_add_change": "Change",
+  "@transactions_add_change": {
+    "description": "Web en.json \"transactions.add.change\"."
+  },
+  "transactions_add_envelopeLeft": "{name} · {amount} left",
+  "@transactions_add_envelopeLeft": {
+    "description": "Web en.json \"transactions.add.envelopeLeft\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "transactions_add_from": "From?",
+  "@transactions_add_from": {
+    "description": "Web en.json \"transactions.add.from\"."
+  },
+  "transactions_add_howMuch": "How much?",
+  "@transactions_add_howMuch": {
+    "description": "Web en.json \"transactions.add.howMuch\"."
+  },
+  "transactions_add_into": "Into",
+  "@transactions_add_into": {
+    "description": "Web en.json \"transactions.add.into\"."
+  },
+  "transactions_add_lastUsed": "Last one you used",
+  "@transactions_add_lastUsed": {
+    "description": "Web en.json \"transactions.add.lastUsed\"."
+  },
+  "transactions_add_more": "Category, note, tags or split",
+  "@transactions_add_more": {
+    "description": "Web en.json \"transactions.add.more\"."
+  },
+  "transactions_add_none": "None",
+  "@transactions_add_none": {
+    "description": "Web en.json \"transactions.add.none\"."
+  },
+  "transactions_add_paidWith": "Paid with",
+  "@transactions_add_paidWith": {
+    "description": "Web en.json \"transactions.add.paidWith\"."
+  },
+  "transactions_add_suggestedBill": "Pays the {name} bill · Suggested",
+  "@transactions_add_suggestedBill": {
+    "description": "Web en.json \"transactions.add.suggestedBill\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "transactions_add_suggestedIncome": "{name} paycheck · Suggested",
+  "@transactions_add_suggestedIncome": {
+    "description": "Web en.json \"transactions.add.suggestedIncome\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "transactions_add_when": "When",
+  "@transactions_add_when": {
+    "description": "Web en.json \"transactions.add.when\"."
+  },
+  "transactions_add_where": "Where?",
+  "@transactions_add_where": {
+    "description": "Web en.json \"transactions.add.where\"."
+  },
+  "transactions_add_whichEnvelope": "Which envelope?",
+  "@transactions_add_whichEnvelope": {
+    "description": "Web en.json \"transactions.add.whichEnvelope\"."
+  },
   "transactions_addFirst": "Record your first transaction",
   "@transactions_addFirst": {
     "description": "Web en.json \"transactions.addFirst\"."
+  },
+  "transactions_addSpending": "Add spending",
+  "@transactions_addSpending": {
+    "description": "Web en.json \"transactions.addSpending\"."
   },
   "transactions_addTitle": "Record a transaction",
   "@transactions_addTitle": {
@@ -23130,6 +23208,93 @@
       }
     }
   },
+  "transactions_chip_alreadyTyped": "Already typed this?",
+  "@transactions_chip_alreadyTyped": {
+    "description": "Web en.json \"transactions.chip.alreadyTyped\"."
+  },
+  "transactions_chip_envelope": "{name} envelope",
+  "@transactions_chip_envelope": {
+    "description": "Web en.json \"transactions.chip.envelope\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "transactions_chip_isItBill": "Is it the {name} bill?",
+  "@transactions_chip_isItBill": {
+    "description": "Web en.json \"transactions.chip.isItBill\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "transactions_chip_paidBill": "Paid {name} bill",
+  "@transactions_chip_paidBill": {
+    "description": "Web en.json \"transactions.chip.paidBill\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "transactions_chip_paidDebt": "Paid {name}",
+  "@transactions_chip_paidDebt": {
+    "description": "Web en.json \"transactions.chip.paidDebt\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "transactions_chip_received": "{name} received",
+  "@transactions_chip_received": {
+    "description": "Web en.json \"transactions.chip.received\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "transactions_chip_setAside": "Set aside for {name}",
+  "@transactions_chip_setAside": {
+    "description": "Web en.json \"transactions.chip.setAside\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "transactions_chip_split": "Split: {names}",
+  "@transactions_chip_split": {
+    "description": "Web en.json \"transactions.chip.split\".",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "transactions_chip_splitMore": "Split: {names} +{count}",
+  "@transactions_chip_splitMore": {
+    "description": "Web en.json \"transactions.chip.splitMore\".",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "transactions_chip_whichAccount": "Which account paid this?",
+  "@transactions_chip_whichAccount": {
+    "description": "Web en.json \"transactions.chip.whichAccount\"."
+  },
+  "transactions_chip_whichBill": "Which bill is it?",
+  "@transactions_chip_whichBill": {
+    "description": "Web en.json \"transactions.chip.whichBill\"."
+  },
   "transactions_chooseCategory": "Choose a category",
   "@transactions_chooseCategory": {
     "description": "Mobile only (l10n/mobile.en.json \"transactions.chooseCategory\")."
@@ -23153,6 +23318,22 @@
   "transactions_date": "Date",
   "@transactions_date": {
     "description": "Web en.json \"transactions.date\"."
+  },
+  "transactions_dayHeading": "{word} · {date}",
+  "@transactions_dayHeading": {
+    "description": "Web en.json \"transactions.dayHeading\".",
+    "placeholders": {
+      "word": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "transactions_dayTotal": "Total for the day",
+  "@transactions_dayTotal": {
+    "description": "Web en.json \"transactions.dayTotal\"."
   },
   "transactions_deleteHeading": "Delete this transaction?",
   "@transactions_deleteHeading": {
@@ -23205,6 +23386,26 @@
   "@transactions_duplicateTitle": {
     "description": "Web en.json \"transactions.duplicateTitle\"."
   },
+  "transactions_edit_changeAnyway": "Change it anyway",
+  "@transactions_edit_changeAnyway": {
+    "description": "Web en.json \"transactions.edit.changeAnyway\"."
+  },
+  "transactions_edit_locked": "{label}: {value}",
+  "@transactions_edit_locked": {
+    "description": "Web en.json \"transactions.edit.locked\".",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "transactions_edit_syncedNote": "The amount, date and account come from your bank.",
+  "@transactions_edit_syncedNote": {
+    "description": "Web en.json \"transactions.edit.syncedNote\"."
+  },
   "transactions_editTitle": "Edit transaction",
   "@transactions_editTitle": {
     "description": "Web en.json \"transactions.editTitle\"."
@@ -23213,9 +23414,26 @@
   "@transactions_emptyBody": {
     "description": "Web en.json \"transactions.emptyBody\"."
   },
+  "transactions_emptyLede": "Add what you spend as it happens, or let your bank fill it in.",
+  "@transactions_emptyLede": {
+    "description": "Web en.json \"transactions.emptyLede\"."
+  },
   "transactions_emptyReadOnly": "Ask an owner or member of your household to record some.",
   "@transactions_emptyReadOnly": {
     "description": "Web en.json \"transactions.emptyReadOnly\"."
+  },
+  "transactions_emptyTitle": "Nothing here yet",
+  "@transactions_emptyTitle": {
+    "description": "Web en.json \"transactions.emptyTitle\"."
+  },
+  "transactions_endSince": "That's everything since {date}.",
+  "@transactions_endSince": {
+    "description": "Web en.json \"transactions.endSince\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
   },
   "transactions_envelope": "Envelope",
   "@transactions_envelope": {
@@ -23224,6 +23442,35 @@
   "transactions_envelopeHint": "Counts this spending against one of that month's envelopes.",
   "@transactions_envelopeHint": {
     "description": "Web en.json \"transactions.envelopeHint\"."
+  },
+  "transactions_filter_anyTime": "Any time",
+  "@transactions_filter_anyTime": {
+    "description": "Web en.json \"transactions.filter.anyTime\"."
+  },
+  "transactions_filter_byHand": "Typed by hand",
+  "@transactions_filter_byHand": {
+    "description": "Web en.json \"transactions.filter.byHand\"."
+  },
+  "transactions_filter_fromBank": "From your bank",
+  "@transactions_filter_fromBank": {
+    "description": "Web en.json \"transactions.filter.fromBank\"."
+  },
+  "transactions_filter_month": "Month",
+  "@transactions_filter_month": {
+    "description": "Web en.json \"transactions.filter.month\"."
+  },
+  "transactions_filter_more": "More",
+  "@transactions_filter_more": {
+    "description": "Web en.json \"transactions.filter.more\"."
+  },
+  "transactions_filter_needsCategory": "Needs a category · {count}",
+  "@transactions_filter_needsCategory": {
+    "description": "Web en.json \"transactions.filter.needsCategory\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
   },
   "transactions_filterButton": "Filter",
   "@transactions_filterButton": {
@@ -23281,13 +23528,25 @@
   "@transactions_heading": {
     "description": "Web en.json \"transactions.heading\"."
   },
+  "transactions_importFile": "Import a file",
+  "@transactions_importFile": {
+    "description": "Web en.json \"transactions.importFile\"."
+  },
   "transactions_importStatement": "Import a statement",
   "@transactions_importStatement": {
     "description": "Web en.json \"transactions.importStatement\"."
   },
-  "transactions_lede": "What happened in your accounts. Put one in an envelope to count it in your plan.",
+  "transactions_lede": "Everything that moved in your accounts, newest first.",
   "@transactions_lede": {
     "description": "Web en.json \"transactions.lede\"."
+  },
+  "transactions_linkBank": "Link a bank",
+  "@transactions_linkBank": {
+    "description": "Web en.json \"transactions.linkBank\"."
+  },
+  "transactions_loadFailed": "Couldn't load your transactions.",
+  "@transactions_loadFailed": {
+    "description": "Web en.json \"transactions.loadFailed\"."
   },
   "transactions_markCleared": "Mark cleared",
   "@transactions_markCleared": {
@@ -23306,9 +23565,48 @@
       }
     }
   },
+  "transactions_matchedByOwl": "Matched by Budget Owl",
+  "@transactions_matchedByOwl": {
+    "description": "Web en.json \"transactions.matchedByOwl\"."
+  },
+  "transactions_minus": "minus {amount}",
+  "@transactions_minus": {
+    "description": "Web en.json \"transactions.minus\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "transactions_mixedCurrencies": "No total — this page mixes currencies.",
   "@transactions_mixedCurrencies": {
     "description": "Web en.json \"transactions.mixedCurrencies\"."
+  },
+  "transactions_moreActions": "More actions",
+  "@transactions_moreActions": {
+    "description": "Web en.json \"transactions.moreActions\"."
+  },
+  "transactions_moved": "moved",
+  "@transactions_moved": {
+    "description": "Web en.json \"transactions.moved\"."
+  },
+  "transactions_movedFrom": "Moved from {name}",
+  "@transactions_movedFrom": {
+    "description": "Web en.json \"transactions.movedFrom\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "transactions_movedTo": "Moved to {name}",
+  "@transactions_movedTo": {
+    "description": "Web en.json \"transactions.movedTo\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "transactions_needsCategory": "Needs a category",
   "@transactions_needsCategory": {
@@ -23342,6 +23640,31 @@
   "@transactions_noteHint": {
     "description": "Mobile only (l10n/mobile.en.json \"transactions.noteHint\")."
   },
+  "transactions_nothingMatches": "Nothing matches these filters.",
+  "@transactions_nothingMatches": {
+    "description": "Web en.json \"transactions.nothingMatches\"."
+  },
+  "transactions_owl_body": "Pick one. Budget Owl can remember the shop for next time.",
+  "@transactions_owl_body": {
+    "description": "Web en.json \"transactions.owl.body\"."
+  },
+  "transactions_owl_show": "Show them",
+  "@transactions_owl_show": {
+    "description": "Web en.json \"transactions.owl.show\"."
+  },
+  "transactions_owl_title": "{count} transactions need a category",
+  "@transactions_owl_title": {
+    "description": "Web en.json \"transactions.owl.title\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "transactions_owl_titleOne": "1 transaction needs a category",
+  "@transactions_owl_titleOne": {
+    "description": "Web en.json \"transactions.owl.titleOne\"."
+  },
   "transactions_pageOf": "Page {page} of {pages}",
   "@transactions_pageOf": {
     "description": "Web en.json \"transactions.pageOf\".",
@@ -23365,6 +23688,129 @@
   "transactions_pair": "This is a transfer…",
   "@transactions_pair": {
     "description": "Web en.json \"transactions.pair\"."
+  },
+  "transactions_panel_back": "Back",
+  "@transactions_panel_back": {
+    "description": "Web en.json \"transactions.panel.back\"."
+  },
+  "transactions_panel_byHand": "Typed by hand.",
+  "@transactions_panel_byHand": {
+    "description": "Web en.json \"transactions.panel.byHand\"."
+  },
+  "transactions_panel_checkedAt": "Checked {whenValue}.",
+  "@transactions_panel_checkedAt": {
+    "description": "Web en.json \"transactions.panel.checkedAt\".",
+    "placeholders": {
+      "whenValue": {
+        "type": "String"
+      }
+    }
+  },
+  "transactions_panel_chooseEnvelope": "Choose an envelope",
+  "@transactions_panel_chooseEnvelope": {
+    "description": "Web en.json \"transactions.panel.chooseEnvelope\"."
+  },
+  "transactions_panel_close": "Close details",
+  "@transactions_panel_close": {
+    "description": "Web en.json \"transactions.panel.close\"."
+  },
+  "transactions_panel_envelopeLeft": "{name} has {amount} left",
+  "@transactions_panel_envelopeLeft": {
+    "description": "Web en.json \"transactions.panel.envelopeLeft\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "transactions_panel_extras": "Split, tags or a note",
+  "@transactions_panel_extras": {
+    "description": "Web en.json \"transactions.panel.extras\"."
+  },
+  "transactions_panel_fromBank": "From your bank.",
+  "@transactions_panel_fromBank": {
+    "description": "Web en.json \"transactions.panel.fromBank\"."
+  },
+  "transactions_panel_fromBankPending": "From your bank, still pending.",
+  "@transactions_panel_fromBankPending": {
+    "description": "Web en.json \"transactions.panel.fromBankPending\"."
+  },
+  "transactions_panel_label": "Transaction details",
+  "@transactions_panel_label": {
+    "description": "Web en.json \"transactions.panel.label\"."
+  },
+  "transactions_panel_looksLike": "Looks like {name}, due {date}",
+  "@transactions_panel_looksLike": {
+    "description": "Web en.json \"transactions.panel.looksLike\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "transactions_panel_match": "Match to a bill or debt",
+  "@transactions_panel_match": {
+    "description": "Web en.json \"transactions.panel.match\"."
+  },
+  "transactions_panel_mayChange": "The amount may change when it clears.",
+  "@transactions_panel_mayChange": {
+    "description": "Web en.json \"transactions.panel.mayChange\"."
+  },
+  "transactions_panel_more": "More for this row",
+  "@transactions_panel_more": {
+    "description": "Web en.json \"transactions.panel.more\"."
+  },
+  "transactions_panel_nothingDue": "Nothing due near this date",
+  "@transactions_panel_nothingDue": {
+    "description": "Web en.json \"transactions.panel.nothingDue\"."
+  },
+  "transactions_panel_optional": "Optional",
+  "@transactions_panel_optional": {
+    "description": "Web en.json \"transactions.panel.optional\"."
+  },
+  "transactions_panel_other": "Other…",
+  "@transactions_panel_other": {
+    "description": "Web en.json \"transactions.panel.other\"."
+  },
+  "transactions_panel_parts": "{count} parts",
+  "@transactions_panel_parts": {
+    "description": "Web en.json \"transactions.panel.parts\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "transactions_panel_putInEnvelope": "Put in an envelope",
+  "@transactions_panel_putInEnvelope": {
+    "description": "Web en.json \"transactions.panel.putInEnvelope\"."
+  },
+  "transactions_panel_tags": "{count} tags",
+  "@transactions_panel_tags": {
+    "description": "Web en.json \"transactions.panel.tags\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "transactions_panel_tagsOne": "1 tag",
+  "@transactions_panel_tagsOne": {
+    "description": "Web en.json \"transactions.panel.tagsOne\"."
+  },
+  "transactions_panel_transferBox": "Money moved between your own accounts.",
+  "@transactions_panel_transferBox": {
+    "description": "Web en.json \"transactions.panel.transferBox\"."
+  },
+  "transactions_panel_whatWasIt": "What was it?",
+  "@transactions_panel_whatWasIt": {
+    "description": "Web en.json \"transactions.panel.whatWasIt\"."
   },
   "transactions_paycheck": "Paycheck",
   "@transactions_paycheck": {
@@ -23464,6 +23910,15 @@
   "@transactions_planNoneNearIncome": {
     "description": "Web en.json \"transactions.planNoneNearIncome\"."
   },
+  "transactions_plus": "plus {amount}",
+  "@transactions_plus": {
+    "description": "Web en.json \"transactions.plus\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "transactions_putInEnvelope": "Put in envelope",
   "@transactions_putInEnvelope": {
     "description": "Web en.json \"transactions.putInEnvelope\"."
@@ -23492,6 +23947,39 @@
   "@transactions_readOnlyRow": {
     "description": "Mobile only (l10n/mobile.en.json \"transactions.readOnlyRow\")."
   },
+  "transactions_rowSaid": "{payee}, {amount}, {chip}, {date}",
+  "@transactions_rowSaid": {
+    "description": "Web en.json \"transactions.rowSaid\".",
+    "placeholders": {
+      "payee": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "chip": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "transactions_rowSaidPlain": "{payee}, {amount}, {date}",
+  "@transactions_rowSaidPlain": {
+    "description": "Web en.json \"transactions.rowSaidPlain\".",
+    "placeholders": {
+      "payee": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "transactions_search": "Search",
   "@transactions_search": {
     "description": "Web en.json \"transactions.search\"."
@@ -23502,7 +23990,20 @@
   },
   "transactions_searchPlaceholder": "Search payees and notes",
   "@transactions_searchPlaceholder": {
-    "description": "Mobile only (l10n/mobile.en.json \"transactions.searchPlaceholder\")."
+    "description": "Web en.json \"transactions.searchPlaceholder\"."
+  },
+  "transactions_showMonth": "Show {month}",
+  "@transactions_showMonth": {
+    "description": "Web en.json \"transactions.showMonth\".",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "transactions_showMore": "Show more",
+  "@transactions_showMore": {
+    "description": "Web en.json \"transactions.showMore\"."
   },
   "transactions_showing": "Showing {shown} of {total}",
   "@transactions_showing": {
@@ -23714,6 +24215,10 @@
   "@transactions_to": {
     "description": "Web en.json \"transactions.to\"."
   },
+  "transactions_today": "Today",
+  "@transactions_today": {
+    "description": "Web en.json \"transactions.today\"."
+  },
   "transactions_transfer": "Transfer",
   "@transactions_transfer": {
     "description": "Web en.json \"transactions.transfer\"."
@@ -23730,6 +24235,18 @@
   "@transactions_transferPairOnly": {
     "description": "Web en.json \"transactions.transferPairOnly\"."
   },
+  "transactions_transferPath": "{from} → {to}",
+  "@transactions_transferPath": {
+    "description": "Web en.json \"transactions.transferPath\".",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
   "transactions_updated": "Transaction saved.",
   "@transactions_updated": {
     "description": "Web en.json \"transactions.updated\"."
@@ -23737,6 +24254,10 @@
   "transactions_updatedLinked": "Transaction saved and linked.",
   "@transactions_updatedLinked": {
     "description": "Web en.json \"transactions.updatedLinked\"."
+  },
+  "transactions_yesterday": "Yesterday",
+  "@transactions_yesterday": {
+    "description": "Web en.json \"transactions.yesterday\"."
   },
   "transfers_accountsFixed": "{from} → {to}",
   "@transfers_accountsFixed": {

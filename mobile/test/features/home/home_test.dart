@@ -147,7 +147,8 @@ void main() {
       final container = await openHome(tester);
       await reveal(tester, find.text('See all'));
 
-      expect(find.bySemanticsLabel(RegExp(r'\b4 open')), findsOneWidget);
+      // The demo's one charge that needs a category is counted with the rest.
+      expect(find.bySemanticsLabel(RegExp(r'\b5 open')), findsOneWidget);
       expect(find.text("It's paid"), findsNWidgets(3));
       expect(find.text('Everything else is handled.'), findsOneWidget);
       await tester.tap(find.text('See all'));

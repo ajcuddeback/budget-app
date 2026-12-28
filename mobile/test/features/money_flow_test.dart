@@ -12,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import '../goldens/plans_golden_helpers.dart' show below;
 import '../support/fixture_server.dart';
 import '../support/harness.dart';
+import '../support/ledger.dart';
 
 /// Money flow, step 1 (money-flow.md): a payment recorded once, from the plan or from the ledger,
 /// against the exchanges `MobileAccountsFixtureIT` (envelopes) and `MobilePlansFixtureIT` (bills)
@@ -108,7 +109,8 @@ void main() {
         ]),
       );
       expect(find.text(l.transactions_balanceOf(everyday)), findsOneWidget);
-      expect(find.text(l.transactions_fulfilsEnvelope('Groceries')), findsOneWidget);
+      // The row's one chip: filed under Groceries, so what it fulfils.
+      expect(find.text(l.transactions_chip_envelope('Groceries')), findsOneWidget);
       expect(writes(server), isEmpty);
     });
 
@@ -148,7 +150,7 @@ void main() {
 
       expect(find.text(l.transactions_lede), findsOneWidget);
       // The entry Paid with recorded, and the purchase put in an envelope before it.
-      expect(find.text(l.transactions_fulfilsEnvelope('Groceries')), findsNWidgets(2));
+      expect(find.text(l.transactions_chip_envelope('Groceries')), findsNWidgets(2));
     });
 
     testWidgets('Put in envelope: the person chooses, and the row then says where it went', (
@@ -156,8 +158,9 @@ void main() {
     ) async {
       final (server, _, _) = await open(tester, 'envelopes', 'paid-with');
 
-      await tap(tester, 'Corner Kitchen');
-      await tap(tester, l.transactions_putInEnvelope);
+      await openRow(tester, 'Corner Kitchen');
+      expect(inDetail(find.text(l.transactions_panel_chooseEnvelope)), findsOneWidget);
+      await inSheet(tester, l.transactions_panel_putInEnvelope);
       expect(
         find.text(l.transactions_putInEnvelopeLede(r'$23.80', 'Corner Kitchen')),
         findsOneWidget,
@@ -173,15 +176,16 @@ void main() {
       expect(writes(server), ['POST /api/envelopes/env-2026-08-01-eating-out/entries']);
       expect(server.state, 'put-in');
       expect(find.text(l.transactions_putInEnvelopeDone), findsOneWidget);
-      expect(find.text(l.transactions_fulfilsEnvelope('Eating Out')), findsOneWidget);
+      // Still with no category, which is its chip; the sheet says where it went.
+      await openRow(tester, 'Corner Kitchen');
+      expect(inDetail(find.text(l.transactions_chip_envelope('Eating Out'))), findsOneWidget);
     });
 
     testWidgets('a purchase in an envelope cannot move to a month the envelope has no copy in, '
         'and the sheet says so', (tester) async {
       final (server, _, _) = await open(tester, 'envelopes', 'put-in');
 
-      await tap(tester, 'Corner Kitchen');
-      await tap(tester, 'Edit');
+      await editRow(tester, 'Corner Kitchen');
       await tapVisible(tester, find.byIcon(Icons.calendar_today_outlined));
       await tester.tap(find.byIcon(Icons.edit_outlined));
       await tester.pumpAndSettle();
@@ -203,24 +207,30 @@ void main() {
     testWidgets('a row already in an envelope is not offered Put in envelope', (tester) async {
       await open(tester, 'envelopes', 'paid-with');
 
-      await tap(tester, 'Corner Grocer');
+      await openRow(tester, 'Corner Grocer');
 
-      expect(find.text(l.common_edit), findsOneWidget, reason: 'the actions are open');
-      expect(find.text(l.transactions_putInEnvelope), findsNothing);
+      // The row says where it is, and offers nothing there to press.
+      final inEnvelope = inDetail(find.text(l.transactions_chip_envelope('Groceries')));
+      expect(inEnvelope, findsOneWidget);
+      expect(find.ancestor(of: inEnvelope, matching: find.byType(InkWell)), findsNothing);
+      expect(inDetail(find.text(l.transactions_panel_extras)), findsOneWidget);
     });
 
     testWidgets('"Envelope" on a new transaction files spending in the same save, and only '
         'money leaving is offered it', (tester) async {
       final (server, phone, _) = await open(tester, 'envelopes', 'put-in');
 
-      await tapVisible(tester, find.byTooltip(l.shell_addSpending));
-      expect(find.text(l.transactions_envelope), findsOneWidget);
+      await addSpending(tester);
+      expect(find.text(l.transactions_add_whichEnvelope), findsOneWidget);
       await tap(tester, l.transactions_directionIn);
-      expect(find.text(l.transactions_envelope), findsNothing);
+      expect(find.text(l.transactions_add_whichEnvelope), findsNothing);
       await tap(tester, l.transactions_directionOut);
 
-      await tester.enterText(find.widgetWithText(TextFormField, l.transactions_amount), '9.75');
-      await pick(tester, l.transactions_noEnvelope, 'Eating Out');
+      await tester.enterText(
+        find.widgetWithText(TextFormField, l.transactions_add_howMuch),
+        '9.75',
+      );
+      await tapVisible(tester, find.textContaining('Eating Out ·'));
       await tapVisible(tester, find.widgetWithText(FilledButton, l.common_save));
 
       expect(writes(server), ['POST /api/transactions']);
@@ -300,7 +310,7 @@ void main() {
       expect(writes(server), isEmpty);
     });
 
-    testWidgets('"Paid from" opens the transaction, whose row says which bill it paid', (
+    testWidgets('"Paid from" opens the transaction, whose detail says which bill it paid', (
       tester,
     ) async {
       final (server, _, _) = await open(tester, 'bills', 'paid-from');
@@ -316,7 +326,10 @@ void main() {
           'GET /api/transactions?page=0&size=50&accountId=acc-0001&from=2026-08-20&to=2026-08-20',
         ),
       );
-      expect(find.text(l.transactions_fulfilsBill('Phone')), findsOneWidget);
+      // No category yet, which is the row's one chip; its sheet's Match row names the bill.
+      expect(find.text(l.transactions_needsCategory), findsOneWidget);
+      await openRow(tester, 'Phone');
+      expect(inDetail(find.text(l.transactions_chip_paidBill('Phone'))), findsOneWidget);
       expect(writes(server), isEmpty);
     });
 

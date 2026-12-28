@@ -24757,11 +24757,101 @@ abstract class AppLocalizations {
   /// **'Record a transaction'**
   String get transactions_add;
 
+  /// Web en.json "transactions.add.change".
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get transactions_add_change;
+
+  /// Web en.json "transactions.add.envelopeLeft".
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · {amount} left'**
+  String transactions_add_envelopeLeft(String name, String amount);
+
+  /// Web en.json "transactions.add.from".
+  ///
+  /// In en, this message translates to:
+  /// **'From?'**
+  String get transactions_add_from;
+
+  /// Web en.json "transactions.add.howMuch".
+  ///
+  /// In en, this message translates to:
+  /// **'How much?'**
+  String get transactions_add_howMuch;
+
+  /// Web en.json "transactions.add.into".
+  ///
+  /// In en, this message translates to:
+  /// **'Into'**
+  String get transactions_add_into;
+
+  /// Web en.json "transactions.add.lastUsed".
+  ///
+  /// In en, this message translates to:
+  /// **'Last one you used'**
+  String get transactions_add_lastUsed;
+
+  /// Web en.json "transactions.add.more".
+  ///
+  /// In en, this message translates to:
+  /// **'Category, note, tags or split'**
+  String get transactions_add_more;
+
+  /// Web en.json "transactions.add.none".
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get transactions_add_none;
+
+  /// Web en.json "transactions.add.paidWith".
+  ///
+  /// In en, this message translates to:
+  /// **'Paid with'**
+  String get transactions_add_paidWith;
+
+  /// Web en.json "transactions.add.suggestedBill".
+  ///
+  /// In en, this message translates to:
+  /// **'Pays the {name} bill · Suggested'**
+  String transactions_add_suggestedBill(String name);
+
+  /// Web en.json "transactions.add.suggestedIncome".
+  ///
+  /// In en, this message translates to:
+  /// **'{name} paycheck · Suggested'**
+  String transactions_add_suggestedIncome(String name);
+
+  /// Web en.json "transactions.add.when".
+  ///
+  /// In en, this message translates to:
+  /// **'When'**
+  String get transactions_add_when;
+
+  /// Web en.json "transactions.add.where".
+  ///
+  /// In en, this message translates to:
+  /// **'Where?'**
+  String get transactions_add_where;
+
+  /// Web en.json "transactions.add.whichEnvelope".
+  ///
+  /// In en, this message translates to:
+  /// **'Which envelope?'**
+  String get transactions_add_whichEnvelope;
+
   /// Web en.json "transactions.addFirst".
   ///
   /// In en, this message translates to:
   /// **'Record your first transaction'**
   String get transactions_addFirst;
+
+  /// Web en.json "transactions.addSpending".
+  ///
+  /// In en, this message translates to:
+  /// **'Add spending'**
+  String get transactions_addSpending;
 
   /// Web en.json "transactions.addTitle".
   ///
@@ -24853,6 +24943,72 @@ abstract class AppLocalizations {
   /// **'{parent} › {name}'**
   String transactions_categoryTrail(String parent, String name);
 
+  /// Web en.json "transactions.chip.alreadyTyped".
+  ///
+  /// In en, this message translates to:
+  /// **'Already typed this?'**
+  String get transactions_chip_alreadyTyped;
+
+  /// Web en.json "transactions.chip.envelope".
+  ///
+  /// In en, this message translates to:
+  /// **'{name} envelope'**
+  String transactions_chip_envelope(String name);
+
+  /// Web en.json "transactions.chip.isItBill".
+  ///
+  /// In en, this message translates to:
+  /// **'Is it the {name} bill?'**
+  String transactions_chip_isItBill(String name);
+
+  /// Web en.json "transactions.chip.paidBill".
+  ///
+  /// In en, this message translates to:
+  /// **'Paid {name} bill'**
+  String transactions_chip_paidBill(String name);
+
+  /// Web en.json "transactions.chip.paidDebt".
+  ///
+  /// In en, this message translates to:
+  /// **'Paid {name}'**
+  String transactions_chip_paidDebt(String name);
+
+  /// Web en.json "transactions.chip.received".
+  ///
+  /// In en, this message translates to:
+  /// **'{name} received'**
+  String transactions_chip_received(String name);
+
+  /// Web en.json "transactions.chip.setAside".
+  ///
+  /// In en, this message translates to:
+  /// **'Set aside for {name}'**
+  String transactions_chip_setAside(String name);
+
+  /// Web en.json "transactions.chip.split".
+  ///
+  /// In en, this message translates to:
+  /// **'Split: {names}'**
+  String transactions_chip_split(String names);
+
+  /// Web en.json "transactions.chip.splitMore".
+  ///
+  /// In en, this message translates to:
+  /// **'Split: {names} +{count}'**
+  String transactions_chip_splitMore(String names, String count);
+
+  /// Web en.json "transactions.chip.whichAccount".
+  ///
+  /// In en, this message translates to:
+  /// **'Which account paid this?'**
+  String get transactions_chip_whichAccount;
+
+  /// Web en.json "transactions.chip.whichBill".
+  ///
+  /// In en, this message translates to:
+  /// **'Which bill is it?'**
+  String get transactions_chip_whichBill;
+
   /// Mobile only (l10n/mobile.en.json "transactions.chooseCategory").
   ///
   /// In en, this message translates to:
@@ -24888,6 +25044,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Date'**
   String get transactions_date;
+
+  /// Web en.json "transactions.dayHeading".
+  ///
+  /// In en, this message translates to:
+  /// **'{word} · {date}'**
+  String transactions_dayHeading(String word, String date);
+
+  /// Web en.json "transactions.dayTotal".
+  ///
+  /// In en, this message translates to:
+  /// **'Total for the day'**
+  String get transactions_dayTotal;
 
   /// Web en.json "transactions.deleteHeading".
   ///
@@ -24949,6 +25117,24 @@ abstract class AppLocalizations {
   /// **'Already recorded?'**
   String get transactions_duplicateTitle;
 
+  /// Web en.json "transactions.edit.changeAnyway".
+  ///
+  /// In en, this message translates to:
+  /// **'Change it anyway'**
+  String get transactions_edit_changeAnyway;
+
+  /// Web en.json "transactions.edit.locked".
+  ///
+  /// In en, this message translates to:
+  /// **'{label}: {value}'**
+  String transactions_edit_locked(String label, String value);
+
+  /// Web en.json "transactions.edit.syncedNote".
+  ///
+  /// In en, this message translates to:
+  /// **'The amount, date and account come from your bank.'**
+  String get transactions_edit_syncedNote;
+
   /// Web en.json "transactions.editTitle".
   ///
   /// In en, this message translates to:
@@ -24961,11 +25147,29 @@ abstract class AppLocalizations {
   /// **'Nothing recorded yet. Add what you\'ve spent to make balances meaningful.'**
   String get transactions_emptyBody;
 
+  /// Web en.json "transactions.emptyLede".
+  ///
+  /// In en, this message translates to:
+  /// **'Add what you spend as it happens, or let your bank fill it in.'**
+  String get transactions_emptyLede;
+
   /// Web en.json "transactions.emptyReadOnly".
   ///
   /// In en, this message translates to:
   /// **'Ask an owner or member of your household to record some.'**
   String get transactions_emptyReadOnly;
+
+  /// Web en.json "transactions.emptyTitle".
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here yet'**
+  String get transactions_emptyTitle;
+
+  /// Web en.json "transactions.endSince".
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s everything since {date}.'**
+  String transactions_endSince(String date);
 
   /// Web en.json "transactions.envelope".
   ///
@@ -24978,6 +25182,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Counts this spending against one of that month\'s envelopes.'**
   String get transactions_envelopeHint;
+
+  /// Web en.json "transactions.filter.anyTime".
+  ///
+  /// In en, this message translates to:
+  /// **'Any time'**
+  String get transactions_filter_anyTime;
+
+  /// Web en.json "transactions.filter.byHand".
+  ///
+  /// In en, this message translates to:
+  /// **'Typed by hand'**
+  String get transactions_filter_byHand;
+
+  /// Web en.json "transactions.filter.fromBank".
+  ///
+  /// In en, this message translates to:
+  /// **'From your bank'**
+  String get transactions_filter_fromBank;
+
+  /// Web en.json "transactions.filter.month".
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get transactions_filter_month;
+
+  /// Web en.json "transactions.filter.more".
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get transactions_filter_more;
+
+  /// Web en.json "transactions.filter.needsCategory".
+  ///
+  /// In en, this message translates to:
+  /// **'Needs a category · {count}'**
+  String transactions_filter_needsCategory(String count);
 
   /// Mobile only (l10n/mobile.en.json "transactions.filterButton").
   ///
@@ -25033,6 +25273,12 @@ abstract class AppLocalizations {
   /// **'Your transactions'**
   String get transactions_heading;
 
+  /// Web en.json "transactions.importFile".
+  ///
+  /// In en, this message translates to:
+  /// **'Import a file'**
+  String get transactions_importFile;
+
   /// Web en.json "transactions.importStatement".
   ///
   /// In en, this message translates to:
@@ -25042,8 +25288,20 @@ abstract class AppLocalizations {
   /// Web en.json "transactions.lede".
   ///
   /// In en, this message translates to:
-  /// **'What happened in your accounts. Put one in an envelope to count it in your plan.'**
+  /// **'Everything that moved in your accounts, newest first.'**
   String get transactions_lede;
+
+  /// Web en.json "transactions.linkBank".
+  ///
+  /// In en, this message translates to:
+  /// **'Link a bank'**
+  String get transactions_linkBank;
+
+  /// Web en.json "transactions.loadFailed".
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your transactions.'**
+  String get transactions_loadFailed;
 
   /// Web en.json "transactions.markCleared".
   ///
@@ -25063,11 +25321,47 @@ abstract class AppLocalizations {
   /// **'Mark {payee} cleared'**
   String transactions_markClearedFor(String payee);
 
+  /// Web en.json "transactions.matchedByOwl".
+  ///
+  /// In en, this message translates to:
+  /// **'Matched by Budget Owl'**
+  String get transactions_matchedByOwl;
+
+  /// Web en.json "transactions.minus".
+  ///
+  /// In en, this message translates to:
+  /// **'minus {amount}'**
+  String transactions_minus(String amount);
+
   /// Web en.json "transactions.mixedCurrencies".
   ///
   /// In en, this message translates to:
   /// **'No total — this page mixes currencies.'**
   String get transactions_mixedCurrencies;
+
+  /// Web en.json "transactions.moreActions".
+  ///
+  /// In en, this message translates to:
+  /// **'More actions'**
+  String get transactions_moreActions;
+
+  /// Web en.json "transactions.moved".
+  ///
+  /// In en, this message translates to:
+  /// **'moved'**
+  String get transactions_moved;
+
+  /// Web en.json "transactions.movedFrom".
+  ///
+  /// In en, this message translates to:
+  /// **'Moved from {name}'**
+  String transactions_movedFrom(String name);
+
+  /// Web en.json "transactions.movedTo".
+  ///
+  /// In en, this message translates to:
+  /// **'Moved to {name}'**
+  String transactions_movedTo(String name);
 
   /// Web en.json "transactions.needsCategory".
   ///
@@ -25117,6 +25411,36 @@ abstract class AppLocalizations {
   /// **'Optional.'**
   String get transactions_noteHint;
 
+  /// Web en.json "transactions.nothingMatches".
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing matches these filters.'**
+  String get transactions_nothingMatches;
+
+  /// Web en.json "transactions.owl.body".
+  ///
+  /// In en, this message translates to:
+  /// **'Pick one. Budget Owl can remember the shop for next time.'**
+  String get transactions_owl_body;
+
+  /// Web en.json "transactions.owl.show".
+  ///
+  /// In en, this message translates to:
+  /// **'Show them'**
+  String get transactions_owl_show;
+
+  /// Web en.json "transactions.owl.title".
+  ///
+  /// In en, this message translates to:
+  /// **'{count} transactions need a category'**
+  String transactions_owl_title(String count);
+
+  /// Web en.json "transactions.owl.titleOne".
+  ///
+  /// In en, this message translates to:
+  /// **'1 transaction needs a category'**
+  String get transactions_owl_titleOne;
+
   /// Web en.json "transactions.pageOf".
   ///
   /// In en, this message translates to:
@@ -25140,6 +25464,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This is a transfer…'**
   String get transactions_pair;
+
+  /// Web en.json "transactions.panel.back".
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get transactions_panel_back;
+
+  /// Web en.json "transactions.panel.byHand".
+  ///
+  /// In en, this message translates to:
+  /// **'Typed by hand.'**
+  String get transactions_panel_byHand;
+
+  /// Web en.json "transactions.panel.checkedAt".
+  ///
+  /// In en, this message translates to:
+  /// **'Checked {whenValue}.'**
+  String transactions_panel_checkedAt(String whenValue);
+
+  /// Web en.json "transactions.panel.chooseEnvelope".
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an envelope'**
+  String get transactions_panel_chooseEnvelope;
+
+  /// Web en.json "transactions.panel.close".
+  ///
+  /// In en, this message translates to:
+  /// **'Close details'**
+  String get transactions_panel_close;
+
+  /// Web en.json "transactions.panel.envelopeLeft".
+  ///
+  /// In en, this message translates to:
+  /// **'{name} has {amount} left'**
+  String transactions_panel_envelopeLeft(String name, String amount);
+
+  /// Web en.json "transactions.panel.extras".
+  ///
+  /// In en, this message translates to:
+  /// **'Split, tags or a note'**
+  String get transactions_panel_extras;
+
+  /// Web en.json "transactions.panel.fromBank".
+  ///
+  /// In en, this message translates to:
+  /// **'From your bank.'**
+  String get transactions_panel_fromBank;
+
+  /// Web en.json "transactions.panel.fromBankPending".
+  ///
+  /// In en, this message translates to:
+  /// **'From your bank, still pending.'**
+  String get transactions_panel_fromBankPending;
+
+  /// Web en.json "transactions.panel.label".
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction details'**
+  String get transactions_panel_label;
+
+  /// Web en.json "transactions.panel.looksLike".
+  ///
+  /// In en, this message translates to:
+  /// **'Looks like {name}, due {date}'**
+  String transactions_panel_looksLike(String name, String date);
+
+  /// Web en.json "transactions.panel.match".
+  ///
+  /// In en, this message translates to:
+  /// **'Match to a bill or debt'**
+  String get transactions_panel_match;
+
+  /// Web en.json "transactions.panel.mayChange".
+  ///
+  /// In en, this message translates to:
+  /// **'The amount may change when it clears.'**
+  String get transactions_panel_mayChange;
+
+  /// Web en.json "transactions.panel.more".
+  ///
+  /// In en, this message translates to:
+  /// **'More for this row'**
+  String get transactions_panel_more;
+
+  /// Web en.json "transactions.panel.nothingDue".
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing due near this date'**
+  String get transactions_panel_nothingDue;
+
+  /// Web en.json "transactions.panel.optional".
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get transactions_panel_optional;
+
+  /// Web en.json "transactions.panel.other".
+  ///
+  /// In en, this message translates to:
+  /// **'Other…'**
+  String get transactions_panel_other;
+
+  /// Web en.json "transactions.panel.parts".
+  ///
+  /// In en, this message translates to:
+  /// **'{count} parts'**
+  String transactions_panel_parts(String count);
+
+  /// Web en.json "transactions.panel.putInEnvelope".
+  ///
+  /// In en, this message translates to:
+  /// **'Put in an envelope'**
+  String get transactions_panel_putInEnvelope;
+
+  /// Web en.json "transactions.panel.tags".
+  ///
+  /// In en, this message translates to:
+  /// **'{count} tags'**
+  String transactions_panel_tags(String count);
+
+  /// Web en.json "transactions.panel.tagsOne".
+  ///
+  /// In en, this message translates to:
+  /// **'1 tag'**
+  String get transactions_panel_tagsOne;
+
+  /// Web en.json "transactions.panel.transferBox".
+  ///
+  /// In en, this message translates to:
+  /// **'Money moved between your own accounts.'**
+  String get transactions_panel_transferBox;
+
+  /// Web en.json "transactions.panel.whatWasIt".
+  ///
+  /// In en, this message translates to:
+  /// **'What was it?'**
+  String get transactions_panel_whatWasIt;
 
   /// Web en.json "transactions.paycheck".
   ///
@@ -25231,6 +25693,12 @@ abstract class AppLocalizations {
   /// **'No paychecks expected within a week of this date'**
   String get transactions_planNoneNearIncome;
 
+  /// Web en.json "transactions.plus".
+  ///
+  /// In en, this message translates to:
+  /// **'plus {amount}'**
+  String transactions_plus(String amount);
+
   /// Web en.json "transactions.putInEnvelope".
   ///
   /// In en, this message translates to:
@@ -25261,6 +25729,18 @@ abstract class AppLocalizations {
   /// **'Your role in this household can read transactions but not change them.'**
   String get transactions_readOnlyRow;
 
+  /// Web en.json "transactions.rowSaid".
+  ///
+  /// In en, this message translates to:
+  /// **'{payee}, {amount}, {chip}, {date}'**
+  String transactions_rowSaid(String payee, String amount, String chip, String date);
+
+  /// Web en.json "transactions.rowSaidPlain".
+  ///
+  /// In en, this message translates to:
+  /// **'{payee}, {amount}, {date}'**
+  String transactions_rowSaidPlain(String payee, String amount, String date);
+
   /// Web en.json "transactions.search".
   ///
   /// In en, this message translates to:
@@ -25273,11 +25753,23 @@ abstract class AppLocalizations {
   /// **'Looks in notes and payee names.'**
   String get transactions_searchHint;
 
-  /// Mobile only (l10n/mobile.en.json "transactions.searchPlaceholder").
+  /// Web en.json "transactions.searchPlaceholder".
   ///
   /// In en, this message translates to:
   /// **'Search payees and notes'**
   String get transactions_searchPlaceholder;
+
+  /// Web en.json "transactions.showMonth".
+  ///
+  /// In en, this message translates to:
+  /// **'Show {month}'**
+  String transactions_showMonth(String month);
+
+  /// Web en.json "transactions.showMore".
+  ///
+  /// In en, this message translates to:
+  /// **'Show more'**
+  String get transactions_showMore;
 
   /// Web en.json "transactions.showing".
   ///
@@ -25495,6 +25987,12 @@ abstract class AppLocalizations {
   /// **'To'**
   String get transactions_to;
 
+  /// Web en.json "transactions.today".
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get transactions_today;
+
   /// Web en.json "transactions.transfer".
   ///
   /// In en, this message translates to:
@@ -25519,6 +26017,12 @@ abstract class AppLocalizations {
   /// **'Both halves of a transfer change together, so this row can\'t be edited on its own.'**
   String get transactions_transferPairOnly;
 
+  /// Web en.json "transactions.transferPath".
+  ///
+  /// In en, this message translates to:
+  /// **'{from} → {to}'**
+  String transactions_transferPath(String from, String to);
+
   /// Web en.json "transactions.updated".
   ///
   /// In en, this message translates to:
@@ -25530,6 +26034,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Transaction saved and linked.'**
   String get transactions_updatedLinked;
+
+  /// Web en.json "transactions.yesterday".
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get transactions_yesterday;
 
   /// Web en.json "transfers.accountsFixed".
   ///

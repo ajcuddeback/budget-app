@@ -129,7 +129,7 @@ test.describe('app shell, signed in', () => {
       await expect(page).toHaveURL(new RegExp(`${path}$`));
       await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
       const bar = isPhone(page)
-        ? page.locator('header').getByText(name, { exact: true })
+        ? page.getByRole('banner').getByText(name, { exact: true })
         : main(page).getByRole('link', { name, exact: true });
       if (isPhone(page)) {
         await expect(bar).toBeVisible();
@@ -323,7 +323,7 @@ test.describe('app shell, signed in', () => {
     ui.noErrors();
   });
 
-  test('the + button opens Record a transaction from Home, Transactions and Budget', async ({
+  test('the + button opens Add spending from Home, Transactions and Budget', async ({
     page,
     ui,
   }) => {
@@ -340,7 +340,7 @@ test.describe('app shell, signed in', () => {
     await ui.shot('shell-phone-home');
     await page.getByRole('link', { name: 'Add spending' }).click();
     await expect(page).toHaveURL(/\/transactions$/);
-    await expect(page.getByRole('dialog', { name: 'Record a transaction' })).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Add spending' })).toBeVisible();
     ui.noErrors();
   });
 

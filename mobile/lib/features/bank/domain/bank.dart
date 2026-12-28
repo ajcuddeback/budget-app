@@ -602,8 +602,11 @@ final class MatchCandidate {
     this.payeeName,
     this.adoptsAmount = false,
     this.amountHeldBy,
+    this.transactionId,
   });
 
+  /// The recorded row the bank's might be the same as.
+  final String? transactionId;
   final CalendarDate date;
   final Money amount;
   final String? payeeName;
@@ -652,6 +655,7 @@ final class BankQuestion {
       match: match == null
           ? null
           : MatchCandidate(
+              transactionId: match.stringOrNull('transactionId'),
               date: CalendarDate.parse(match.string('date')),
               amount: Money.fromWire(match.string('amount'), currency),
               payeeName: match.stringOrNull('payeeName'),

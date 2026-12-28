@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import { openRow } from '../../helpers/ledger.js';
 import { mockApi, type MockSession } from '../../helpers/mock-api.js';
 import { DEBT_API } from '../../fixtures/debt-api.generated.js';
 import { mockBank, type BankOptions } from '../../helpers/mock-bank.js';
@@ -119,7 +120,10 @@ async function difference(page: Page, ui: Ui, tag: string) {
   await expect(page.getByText(/Bank says/)).toHaveCount(0);
 
   await page.goto('/transactions');
-  await expect(page.locator('.ledger').getByText('Synced').first()).toBeVisible();
+  // A synced row says where it came from in its detail panel (the row's badge is drawn, not said).
+  const panel = await openRow(page, 'Greenfield Market, minus $92.15');
+  await expect(panel.getByText('From your bank.')).toBeVisible();
+  await expect(panel.getByText(/^Checked /)).toBeVisible();
   await check(ui, `bank-ledger-${tag}`);
 }
 

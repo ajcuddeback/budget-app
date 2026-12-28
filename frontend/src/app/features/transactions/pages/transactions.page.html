@@ -1,20 +1,50 @@
 <div class="stack">
-  <div>
-    <h1 class="page-title">{{ 'transactions.title' | t }}</h1>
-    <p class="page-lede">{{ 'transactions.lede' | t }}</p>
-  </div>
+  <header class="page-head">
+    <div>
+      <h1 class="page-title">{{ 'transactions.title' | t }}</h1>
+      <p class="page-lede">{{ 'transactions.lede' | t }}</p>
+    </div>
+    @if (canWrite() && openAccounts().length > 0) {
+      <div class="cluster head-actions">
+        @if (canTransfer()) {
+          <!-- Moving money between your own accounts is neither income nor spending. -->
+          <button type="button" class="btn btn-secondary pill" (click)="openTransfer()">
+            {{ 'transfers.move' | t }}
+          </button>
+        }
+        @if (hasOpenCard()) {
+          <button type="button" class="btn btn-secondary pill" (click)="openPayCards()">
+            {{ 'cardPay.action' | t }}
+          </button>
+        }
+        <a class="btn btn-secondary pill" routerLink="/import">{{
+          'transactions.importFile' | t
+        }}</a>
+        <button type="button" class="btn btn-primary pill" (click)="openAdd()">
+          {{ 'transactions.addSpending' | t }}
+        </button>
+      </div>
+    }
+  </header>
 
   @if (loading()) {
-    <p role="status">{{ 'common.loading' | t }}</p>
+    <div class="skeleton" role="status" [attr.aria-label]="'common.loading' | t">
+      @for (group of [1, 2, 3]; track group) {
+        <div class="skeleton-day"></div>
+      }
+    </div>
   } @else if (noHousehold()) {
     <app-no-household />
   } @else if (loadError(); as failure) {
-    <app-error-alert [error]="failure" />
-    <div>
-      <button type="button" class="btn btn-secondary" (click)="load()">
-        {{ 'common.retry' | t }}
-      </button>
-    </div>
+    <section class="card stack-tight">
+      <p>{{ 'transactions.loadFailed' | t }}</p>
+      <app-error-alert [error]="failure" />
+      <div>
+        <button type="button" class="btn btn-secondary" (click)="load()">
+          {{ 'common.retry' | t }}
+        </button>
+      </div>
+    </section>
   } @else if (openAccounts().length === 0 && accounts().length === 0) {
     <!-- A transaction has to go somewhere. Saying so beats an entry form with an empty picker. -->
     <section class="card">
@@ -23,262 +53,312 @@
         <a class="btn btn-primary" routerLink="/accounts">{{ 'transactions.goToAccounts' | t }}</a>
       </div>
     </section>
+  } @else if (neverRecorded()) {
+    <section class="card empty">
+      <h2 class="card-title">{{ 'transactions.emptyTitle' | t }}</h2>
+      <p>{{ 'transactions.emptyLede' | t }}</p>
+      @if (canWrite() && openAccounts().length > 0) {
+        <div class="cluster head-actions">
+          <button type="button" class="btn btn-primary pill" (click)="openAdd()">
+            {{ 'transactions.addSpending' | t }}
+          </button>
+          @if (usesBanks()) {
+            <a class="btn btn-secondary pill" routerLink="/bank-connections">{{
+              'transactions.linkBank' | t
+            }}</a>
+          }
+          <a class="btn btn-secondary pill" routerLink="/import">{{
+            'transactions.importFile' | t
+          }}</a>
+        </div>
+      }
+    </section>
   } @else {
-    <section class="card" aria-labelledby="ledger-heading">
-      <div class="cluster section-head">
-        <h2 class="card-title" id="ledger-heading">{{ 'transactions.heading' | t }}</h2>
-        @if (canWrite() && openAccounts().length > 0) {
-          <div class="cluster head-actions">
-            <button type="button" class="btn btn-primary" (click)="openAdd()">
-              {{ 'transactions.add' | t }}
-            </button>
-            @if (canTransfer()) {
-              <!-- Moving money between your own accounts is neither income nor spending, so it is
-                   its own action rather than a transaction with a strange category. -->
-              <button type="button" class="btn btn-secondary" (click)="openTransfer()">
-                {{ 'transfers.move' | t }}
-              </button>
-            }
-            @if (hasOpenCard()) {
-              <!-- One account's money into one to five cards: still a transfer, never spending. -->
-              <button type="button" class="btn btn-secondary" (click)="openPayCards()">
-                {{ 'cardPay.action' | t }}
-              </button>
-            }
-            <a class="btn btn-secondary" routerLink="/import">
-              {{ 'transactions.importStatement' | t }}
-            </a>
-          </div>
-        }
+    <app-error-alert [error]="actionError()" [subject]="actionErrorSubject()" />
+    <app-card-payment-notice [lines]="cardNotice()" />
+    @if (notice(); as said) {
+      <div class="alert alert-success" role="status">
+        <p>{{ said | t }}</p>
       </div>
+    }
 
-      <div class="stack">
-        <app-error-alert [error]="actionError()" [subject]="actionErrorSubject()" />
-        <app-card-payment-notice [lines]="cardNotice()" />
-        @if (notice(); as said) {
-          <div class="alert alert-success" role="status">
-            <p>{{ said | t }}</p>
-          </div>
+    <form
+      class="filters"
+      [attr.aria-label]="'transactions.filtersLabel' | t"
+      (submit)="$event.preventDefault()"
+    >
+      <label class="visually-hidden" for="filter-search">{{ 'transactions.search' | t }}</label>
+      <input
+        id="filter-search"
+        class="input filter-search"
+        type="search"
+        [placeholder]="'transactions.searchPlaceholder' | t"
+        [value]="filterSearch()"
+        (change)="setSearch($any($event.target).value)"
+      />
+      <div class="filter-chips">
+        <!-- The work queue, a chip of its own: "any category" and "no category" differ. -->
+        <button
+          type="button"
+          class="filter-chip"
+          [attr.aria-pressed]="filterUncategorised()"
+          (click)="toggleUncategorised()"
+        >
+          @if (filterUncategorised()) {
+            <span aria-hidden="true">✓</span>
+          }
+          {{
+            uncategorisedCount() > 0
+              ? ('transactions.filter.needsCategory' | t: { count: uncategorisedCount() })
+              : ('transactions.needsCategoryFilter' | t)
+          }}
+        </button>
+        @if (sourceAvailable()) {
+          <!-- Where the row came from, the line the row's own badge draws. One at a time. -->
+          <button
+            type="button"
+            class="filter-chip"
+            [attr.aria-pressed]="filterSource() === 'BANK'"
+            (click)="toggleSource('BANK')"
+          >
+            @if (filterSource() === 'BANK') {
+              <span aria-hidden="true">✓</span>
+            }
+            {{ 'transactions.filter.fromBank' | t }}
+          </button>
+          <button
+            type="button"
+            class="filter-chip"
+            [attr.aria-pressed]="filterSource() === 'HAND'"
+            (click)="toggleSource('HAND')"
+          >
+            @if (filterSource() === 'HAND') {
+              <span aria-hidden="true">✓</span>
+            }
+            {{ 'transactions.filter.byHand' | t }}
+          </button>
         }
-        @if (planTarget(); as row) {
-          <!-- A follow-up question about a transaction already saved: inline, ignorable, and
-               never in the way of recording the next one (#112). -->
-          <app-plan-link-panel
-            [transaction]="row"
-            [candidates]="planCandidates()"
-            [loading]="planLoading()"
-            [busy]="planBusy()"
-            [error]="planError()"
-            (attached)="attachPlan($event)"
-            (unlinked)="detachPlan()"
-            (dismissed)="closePlanLink()"
-          />
-        }
-
-        <form class="filters" [attr.aria-label]="'transactions.filtersLabel' | t">
-          <div class="field">
-            <label for="filter-account">{{ 'transactions.account' | t }}</label>
-            <select
-              id="filter-account"
-              class="input"
-              [value]="filterAccountId()"
-              (change)="setAccountFilter($any($event.target).value)"
-            >
-              <option value="">{{ 'transactions.allAccounts' | t }}</option>
-              @for (account of accounts(); track account.id) {
-                <option [value]="account.id">{{ account.name }}</option>
-              }
-            </select>
-          </div>
-
-          <div class="field">
-            <label for="filter-category">{{ 'transactions.category' | t }}</label>
-            <select
-              id="filter-category"
-              class="input"
-              [value]="filterCategoryId()"
-              (change)="setCategoryFilter($any($event.target).value)"
-            >
-              <option value="">{{ 'transactions.allCategories' | t }}</option>
-              @for (category of pickableCategories(); track category.id) {
-                <option [value]="category.id">
-                  @if (category.parentName) {
-                    {{
-                      'transactions.categoryPath'
-                        | t: { parent: category.parentName, name: category.name }
-                    }}
-                  } @else {
-                    {{ category.name }}
-                  }
-                </option>
-              }
-            </select>
-          </div>
-
-          <div class="field">
-            <label for="filter-from">{{ 'transactions.from' | t }}</label>
-            <input
-              id="filter-from"
-              class="input"
-              type="date"
-              [value]="filterFrom()"
-              (change)="setFrom($any($event.target).value)"
-            />
-          </div>
-
-          <div class="field">
-            <label for="filter-to">{{ 'transactions.to' | t }}</label>
-            <input
-              id="filter-to"
-              class="input"
-              type="date"
-              [value]="filterTo()"
-              (change)="setTo($any($event.target).value)"
-            />
-          </div>
-
-          @if (tags().length > 0 || filterTagId() !== '') {
+        <label class="visually-hidden" for="filter-account">{{ 'transactions.account' | t }}</label>
+        <select
+          id="filter-account"
+          class="filter-chip"
+          [class.is-on]="filterAccountId() !== ''"
+          [value]="filterAccountId()"
+          (change)="setAccountFilter($any($event.target).value)"
+        >
+          <option value="">{{ 'transactions.allAccounts' | t }}</option>
+          @for (account of accounts(); track account.id) {
+            <option [value]="account.id" [selected]="account.id === filterAccountId()">
+              {{ account.name }}
+            </option>
+          }
+        </select>
+        <label class="visually-hidden" for="filter-month">{{
+          'transactions.filter.month' | t
+        }}</label>
+        <input
+          id="filter-month"
+          class="filter-chip"
+          type="month"
+          [value]="filterMonth()"
+          (change)="setMonth($any($event.target).value)"
+        />
+        <details class="filter-more">
+          <summary
+            class="filter-chip"
+            [class.is-on]="filterCategoryId() !== '' || filterTagId() !== '' || customDates()"
+          >
+            {{ 'transactions.filter.more' | t }}
+          </summary>
+          <div class="filter-more-body">
             <div class="field">
-              <label for="filter-tag">{{ 'transactions.tagFilter' | t }}</label>
+              <label for="filter-category">{{ 'transactions.category' | t }}</label>
               <select
-                id="filter-tag"
+                id="filter-category"
                 class="input"
-                [value]="filterTagId()"
-                (change)="setTagFilter($any($event.target).value)"
+                [value]="filterCategoryId()"
+                (change)="setCategoryFilter($any($event.target).value)"
               >
-                <option value="">{{ 'transactions.allTags' | t }}</option>
-                @for (tag of tags(); track tag.id) {
-                  <!-- [selected] as well: the tags can arrive after the select first renders. -->
-                  <option [value]="tag.id" [selected]="tag.id === filterTagId()">
-                    {{ tag.name }}
+                <option value="">{{ 'transactions.allCategories' | t }}</option>
+                @for (category of pickableCategories(); track category.id) {
+                  <option [value]="category.id">
+                    @if (category.parentName) {
+                      {{
+                        'transactions.categoryPath'
+                          | t: { parent: category.parentName, name: category.name }
+                      }}
+                    } @else {
+                      {{ category.name }}
+                    }
                   </option>
                 }
               </select>
             </div>
-          }
-
-          <div class="field filter-search">
-            <label for="filter-search">{{ 'transactions.search' | t }}</label>
-            <input
-              id="filter-search"
-              class="input"
-              type="search"
-              [value]="filterSearch()"
-              (change)="setSearch($any($event.target).value)"
-            />
-            <p class="field-hint">{{ 'transactions.searchHint' | t }}</p>
+            @if (tags().length > 0 || filterTagId() !== '') {
+              <div class="field">
+                <label for="filter-tag">{{ 'transactions.tagFilter' | t }}</label>
+                <select
+                  id="filter-tag"
+                  class="input"
+                  [value]="filterTagId()"
+                  (change)="setTagFilter($any($event.target).value)"
+                >
+                  <option value="">{{ 'transactions.allTags' | t }}</option>
+                  @for (tag of tags(); track tag.id) {
+                    <!-- [selected] as well: the tags can arrive after the select first renders. -->
+                    <option [value]="tag.id" [selected]="tag.id === filterTagId()">
+                      {{ tag.name }}
+                    </option>
+                  }
+                </select>
+              </div>
+            }
+            <div class="field">
+              <label for="filter-from">{{ 'transactions.from' | t }}</label>
+              <input
+                id="filter-from"
+                class="input"
+                type="date"
+                [value]="filterFrom()"
+                (change)="setFrom($any($event.target).value)"
+              />
+            </div>
+            <div class="field">
+              <label for="filter-to">{{ 'transactions.to' | t }}</label>
+              <input
+                id="filter-to"
+                class="input"
+                type="date"
+                [value]="filterTo()"
+                (change)="setTo($any($event.target).value)"
+              />
+            </div>
           </div>
+        </details>
+        @if (filtered()) {
+          <button type="button" class="btn btn-ghost btn-small" (click)="clearFilters()">
+            {{ 'transactions.clearFilters' | t }}
+          </button>
+        }
+      </div>
+    </form>
 
-          <div class="cluster filter-actions">
-            <!-- The work queue, given a button of its own rather than buried in the category
-                 list: "any category" and "no category" are different questions. -->
-            <button
-              type="button"
-              class="btn btn-secondary btn-small"
-              [attr.aria-pressed]="filterUncategorised()"
-              (click)="toggleUncategorised()"
-            >
-              {{ 'transactions.needsCategoryFilter' | t }}
-            </button>
-            @if (filtered()) {
+    @if (canWrite() && uncategorisedCount() > 0 && !filterUncategorised()) {
+      <app-owl-note
+        tone="brand"
+        [title]="
+          uncategorisedCount() === 1
+            ? ('transactions.owl.titleOne' | t)
+            : ('transactions.owl.title' | t: { count: uncategorisedCount() })
+        "
+        [text]="'transactions.owl.body' | t"
+      >
+        <button
+          type="button"
+          class="btn btn-secondary btn-small owl-note"
+          (click)="toggleUncategorised()"
+        >
+          {{ 'transactions.owl.show' | t }}
+        </button>
+      </app-owl-note>
+    }
+
+    <div class="ledger-layout" [class.has-panel]="selected() !== null">
+      <div class="ledger">
+        @if (transactions().length === 0 && filtered()) {
+          <section class="card stack-tight">
+            <p>{{ 'transactions.nothingMatches' | t }}</p>
+            <div>
               <button type="button" class="btn btn-secondary btn-small" (click)="clearFilters()">
                 {{ 'transactions.clearFilters' | t }}
               </button>
-            }
-          </div>
-        </form>
-
-        @if (transactions().length === 0) {
-          @if (filtered()) {
-            <p class="card-note">{{ 'transactions.noMatches' | t }}</p>
-          } @else {
-            <p class="card-note">{{ 'transactions.emptyBody' | t }}</p>
-            @if (canWrite() && openAccounts().length > 0) {
-              <div>
-                <button type="button" class="btn btn-primary" (click)="openAdd()">
-                  {{ 'transactions.addFirst' | t }}
-                </button>
-              </div>
-            } @else if (!canWrite()) {
-              <p class="field-hint">{{ 'transactions.emptyReadOnly' | t }}</p>
-            }
-          }
+            </div>
+          </section>
         } @else {
           <app-transaction-list
             [transactions]="transactions()"
-            [canWrite]="canWrite()"
-            [busyId]="busyId()"
+            [signals]="signals()"
             [showAccount]="showAccountColumn()"
-            [envelopeCurrency]="baseCurrency()"
-            [waitingIds]="waitingIds()"
-            (editRequested)="openEdit($event)"
-            (categoriseRequested)="openEdit($event)"
-            (markClearedRequested)="markCleared($event)"
-            (deleteRequested)="askToDelete($event)"
-            (transferEditRequested)="openTransferEdit($event)"
-            (transferDeleteRequested)="askToDeleteTransfer($event)"
-            (pairRequested)="openPair($event)"
-            (splitRequested)="askToSplit($event)"
-            (planLinkRequested)="openPlanLink($event)"
-            (putInEnvelopeRequested)="openPutInEnvelope($event)"
+            [selectedId]="selected()?.id ?? null"
+            [dayTotals]="dayTotals()"
+            (opened)="select($event)"
           />
+        }
 
-          <div class="cluster ledger-foot">
-            <p class="ledger-count">
-              {{
-                'transactions.showing' | t: { shown: transactions().length, total: totalElements() }
-              }}
-            </p>
-            @if (pageTotal(); as total) {
-              <p class="ledger-total">
-                {{ 'transactions.pageTotal' | t }}
-                <span class="total-amount">{{ total | money: pageTotalCurrency() }}</span>
+        <div class="ledger-foot">
+          @if (showsTagTotal()) {
+            <!-- Every matching row across all pages, summed by the server (rule 22). -->
+            @if (tagTotal(); as total) {
+              <p class="tag-total">
+                {{ 'transactions.tagTotal' | t: { name: filterTagName() } }}
+                <span class="total-amount">{{ total | money: tagTotalCurrency() }}</span>
               </p>
             } @else {
-              <!-- Mixed currencies. Never a converted figure (ADR-0022). -->
-              <p class="ledger-total field-hint">{{ 'transactions.mixedCurrencies' | t }}</p>
+              <p class="tag-total field-hint">{{ 'transactions.tagMixedCurrencies' | t }}</p>
             }
-            @if (showsTagTotal()) {
-              <!-- Every matching row across all pages, summed by the server (rule 22). -->
-              @if (tagTotal(); as total) {
-                <p class="ledger-total tag-total">
-                  {{ 'transactions.tagTotal' | t: { name: filterTagName() } }}
-                  <span class="total-amount">{{ total | money: tagTotalCurrency() }}</span>
-                </p>
-              } @else {
-                <p class="ledger-total tag-total field-hint">
-                  {{ 'transactions.tagMixedCurrencies' | t }}
-                </p>
-              }
-            }
-          </div>
-
-          @if (totalPages() > 1) {
-            <nav class="cluster pager" [attr.aria-label]="'transactions.pagerLabel' | t">
-              <button
-                type="button"
-                class="btn btn-secondary btn-small"
-                [disabled]="page() === 0"
-                (click)="goToPage(page() - 1)"
-              >
-                {{ 'common.previous' | t }}
-              </button>
-              <span class="pager-position" role="status">
-                {{ 'transactions.pageOf' | t: { page: page() + 1, pages: totalPages() } }}
-              </span>
-              <button
-                type="button"
-                class="btn btn-secondary btn-small"
-                [disabled]="page() + 1 >= totalPages()"
-                (click)="goToPage(page() + 1)"
-              >
-                {{ 'common.next' | t }}
-              </button>
-            </nav>
           }
-        }
+          @if (hasMore()) {
+            <button
+              type="button"
+              class="btn btn-secondary pill"
+              [disabled]="loadingMore()"
+              (click)="showMore()"
+            >
+              {{ 'transactions.showMore' | t }}
+            </button>
+          } @else if (wholeMonths()) {
+            <p class="ledger-end">
+              {{ 'transactions.endSince' | t: { date: (filterFrom() | dateOnly) } }}
+            </p>
+            <button type="button" class="btn btn-secondary pill" (click)="showEarlierMonth()">
+              {{ 'transactions.showMonth' | t: { month: earlierMonthName() } }}
+            </button>
+          }
+        </div>
       </div>
-    </section>
+
+      @if (selected(); as row) {
+        <app-sheet [label]="panelLabel(row)" (closed)="closePanel()">
+          <app-detail-panel
+            [transaction]="row"
+            [partner]="selectedPartner()"
+            [account]="selectedAccount()"
+            [canWrite]="canWrite()"
+            [envelopes]="selectedEnvelopes()"
+            [envelopeCurrency]="baseCurrency()"
+            [candidates]="planCandidates()"
+            [busy]="busyId() === row.id"
+            [matching]="planTarget() !== null"
+            [payeeCategories]="payeeCategories()"
+            (back)="backFromMatch()"
+            (editRequested)="openEdit($event)"
+            (categoriseRequested)="openEdit($event)"
+            (categoryPicked)="pickCategory($event)"
+            (markClearedRequested)="markCleared($event)"
+            (putInEnvelopeRequested)="openPutInEnvelope($event)"
+            (matchRequested)="openMatch()"
+            (pairRequested)="openPair($event)"
+            (deleteRequested)="askToDelete($event)"
+            (transferEditRequested)="openTransferEdit($event)"
+            (splitRequested)="askToSplit($event)"
+            (transferDeleteRequested)="askToDeleteTransfer($event)"
+          >
+            @if (planTarget(); as target) {
+              <app-plan-link-panel
+                [transaction]="target"
+                [candidates]="planCandidates()"
+                [loading]="planLoading()"
+                [busy]="planBusy()"
+                [error]="planError()"
+                (attached)="attachPlan($event)"
+                (unlinked)="detachPlan()"
+                (dismissed)="closePlanLink()"
+              />
+            }
+          </app-detail-panel>
+        </app-sheet>
+      }
+    </div>
   }
 </div>
 
@@ -291,6 +371,7 @@
     [today]="today()"
     [payeeSuggestions]="payeeSuggestions()"
     [tagSuggestions]="tagNames()"
+    [recentPayees]="recentPayees()"
     [envelopes]="dialogEnvelopes()"
     [investments]="investments()"
     [planCandidates]="formCandidates()"
@@ -304,6 +385,7 @@
     (periodChosen)="chooseDialogPeriod($event)"
     (ruleRequested)="createRuleFrom(target.transaction)"
     (billMatched)="reloadAfterBillMatch()"
+    (deleteRequested)="deleteFromEdit($event)"
     (closed)="closeDialog()"
   />
 }

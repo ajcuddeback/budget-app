@@ -22,6 +22,7 @@ import { TransactionsService } from '../data/transactions.service';
 import { Transfer } from '../data/transfer.models';
 import { TransfersService } from '../data/transfers.service';
 import { TransactionsPage } from './transactions.page';
+import { stubDialogs } from '../../../testing/dialog-stub';
 
 const CURRENT: Account = {
   id: 'a1',
@@ -128,6 +129,8 @@ const ledger = (transactions: readonly Transaction[]): Ledger => ({
 });
 
 describe('TransactionsPage — pairing two rows into a transfer', () => {
+  stubDialogs();
+
   const service = {
     list: vi.fn(),
     get: vi.fn(),
@@ -194,14 +197,24 @@ describe('TransactionsPage — pairing two rows into a transfer', () => {
 
   const root = (fixture: ComponentFixture<TransactionsPage>): HTMLElement => fixture.nativeElement;
 
-  function rowOf(fixture: ComponentFixture<TransactionsPage>, payee: string): HTMLElement {
-    const row = Array.from(root(fixture).querySelectorAll<HTMLElement>('.ledger-row')).find(
-      (candidate) => candidate.textContent?.includes(payee),
-    );
+  /** Opens the detail panel on the row named by its payee (or "Transfer in", for the leg). */
+  async function openRow(
+    fixture: ComponentFixture<TransactionsPage>,
+    payee: string,
+  ): Promise<HTMLElement> {
+    const row = Array.from(
+      root(fixture).querySelectorAll<HTMLButtonElement>('app-transaction-list button'),
+    ).find((button) => button.getAttribute('aria-label')?.startsWith(`${payee},`));
     if (!row) {
       throw new Error(`no row for ${payee}`);
     }
-    return row;
+    row.click();
+    await settle(fixture);
+    const panel = root(fixture).querySelector<HTMLElement>('app-detail-panel');
+    if (!panel) {
+      throw new Error(`the panel did not open on ${payee}`);
+    }
+    return panel;
   }
 
   const buttons = (host: HTMLElement, name: RegExp): HTMLButtonElement[] =>
@@ -210,7 +223,7 @@ describe('TransactionsPage — pairing two rows into a transfer', () => {
     );
 
   async function openSheet(fixture: ComponentFixture<TransactionsPage>): Promise<HTMLElement> {
-    buttonNamed(rowOf(fixture, 'TFR TO SAVINGS'), /This is a transfer/).click();
+    buttonNamed(await openRow(fixture, 'TFR TO SAVINGS'), /This is a transfer/).click();
     await settle(fixture);
     const dialog = root(fixture).querySelector<HTMLElement>('app-pair-dialog');
     if (!dialog) {
@@ -224,11 +237,11 @@ describe('TransactionsPage — pairing two rows into a transfer', () => {
   it('offers "This is a transfer…" on an ordinary row and "Split into two rows" on a leg', async () => {
     const fixture = await render();
 
-    expect(buttons(rowOf(fixture, 'TFR TO SAVINGS'), /This is a transfer/)).toHaveLength(1);
-    expect(buttons(rowOf(fixture, 'TFR TO SAVINGS'), /Split into two rows/)).toHaveLength(0);
-    const leg = Array.from(root(fixture).querySelectorAll<HTMLElement>('.ledger-row')).find((row) =>
-      row.textContent?.includes('Transfer'),
-    )!;
+    const ordinary = await openRow(fixture, 'TFR TO SAVINGS');
+    expect(buttons(ordinary, /This is a transfer/)).toHaveLength(1);
+    expect(buttons(ordinary, /Split into two rows/)).toHaveLength(0);
+    // The leg's partner is not on the page, so it is a row of its own.
+    const leg = await openRow(fixture, 'Transfer in');
     expect(buttons(leg, /Split into two rows/)).toHaveLength(1);
     expect(buttons(leg, /This is a transfer/)).toHaveLength(0);
   });
@@ -236,8 +249,8 @@ describe('TransactionsPage — pairing two rows into a transfer', () => {
   it('offers a viewer neither pairing nor splitting', async () => {
     const fixture = await render('VIEWER');
 
-    expect(buttons(root(fixture), /This is a transfer/)).toHaveLength(0);
-    expect(buttons(root(fixture), /Split into two rows/)).toHaveLength(0);
+    expect(buttons(await openRow(fixture, 'TFR TO SAVINGS'), /This is a transfer/)).toHaveLength(0);
+    expect(buttons(await openRow(fixture, 'Transfer in'), /Split into two rows/)).toHaveLength(0);
   });
 
   // ------------------------------------------------------------------------------ the sheet
@@ -343,9 +356,7 @@ describe('TransactionsPage — pairing two rows into a transfer', () => {
     const fixture = await render();
     transfers.get.mockReturnValue(of(PAIRED));
     transfers.update.mockReturnValue(of(PAIRED));
-    const leg = Array.from(root(fixture).querySelectorAll<HTMLElement>('.ledger-row')).find((row) =>
-      row.textContent?.includes('Transfer'),
-    )!;
+    const leg = await openRow(fixture, 'Transfer in');
 
     buttonNamed(leg, /^\s*Edit\s*$/).click();
     await settle(fixture);
@@ -362,9 +373,7 @@ describe('TransactionsPage — pairing two rows into a transfer', () => {
     const fixture = await render();
     transfers.get.mockReturnValue(of(PAIRED));
     transfers.split.mockReturnValue(of({ transactions: [OUT, IN] }));
-    const leg = Array.from(root(fixture).querySelectorAll<HTMLElement>('.ledger-row')).find((row) =>
-      row.textContent?.includes('Transfer'),
-    )!;
+    const leg = await openRow(fixture, 'Transfer in');
 
     buttonNamed(leg, /Split into two rows/).click();
     await settle(fixture);

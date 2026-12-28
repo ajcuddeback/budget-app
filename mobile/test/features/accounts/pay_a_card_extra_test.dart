@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../support/fixture_server.dart';
 import '../../support/harness.dart';
+import '../../support/ledger.dart';
 import '../../support/pay_a_card_shape.dart';
 import '../../support/planned_extras_shape.dart';
 
@@ -60,7 +61,7 @@ void main() {
   testWidgets('offers the planned extra unticked, and says it was left off', (tester) async {
     await open(tester);
 
-    await tap(tester, 'Pay a card');
+    await moreAction(tester, 'Pay a card');
     await tester.pumpAndSettle();
     expect(find.text("Counts toward August 2026's planned extra"), findsOneWidget);
     expect(tester.widget<CheckboxListTile>(find.byType(CheckboxListTile)).value, isFalse);
@@ -93,7 +94,7 @@ void main() {
           : null,
     );
 
-    await tap(tester, 'Pay a card');
+    await moreAction(tester, 'Pay a card');
     await tester.pumpAndSettle();
     await tapVisible(tester, find.byType(CheckboxListTile));
     expect(find.widgetWithText(TextFormField, '200'), findsOneWidget);

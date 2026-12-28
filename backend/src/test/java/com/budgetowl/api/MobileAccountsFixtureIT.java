@@ -232,9 +232,11 @@ class MobileAccountsFixtureIT extends ApiTestBase {
 
         record.in("card");
         readCard(record, you, card);
+        DemoFixtureIT.readTheRedesignedLedger(record, you);
 
         record.in("card-viewer");
         readCard(record, viewer, card);
+        DemoFixtureIT.readTheRedesignedLedger(record, viewer);
         // Preferences, where the Card reminders switch is (#23): its calendar link reads this.
         record.send(viewer, "GET", CALENDAR_FEEDS, null);
         record.send(viewer, "POST", "/api/accounts/" + travel + "/card-payments", payment);
@@ -481,6 +483,7 @@ class MobileAccountsFixtureIT extends ApiTestBase {
 
         record.in("categories");
         readCategories(record, you);
+        DemoFixtureIT.readTheRedesignedLedger(record, you);
         // The rule sheet offers the household's investments to file money moved to (#161).
         record.send(you, "GET", "/api/assets?page=0&size=200", null);
         // Names are unique per level, whatever the case.
@@ -489,6 +492,7 @@ class MobileAccountsFixtureIT extends ApiTestBase {
 
         record.in("categories-viewer");
         readCategories(record, viewer);
+        DemoFixtureIT.readTheRedesignedLedger(record, viewer);
         record.send(viewer, "POST", "/api/categories", "{\"name\":\"Pets\",\"kind\":\"EXPENSE\"}");
         record.send(viewer, "DELETE", "/api/payee-rules/" + ruleOf("SQ *BLUE BOTTLE"), null);
 
@@ -704,6 +708,7 @@ class MobileAccountsFixtureIT extends ApiTestBase {
         List<UUID> open = logs.subList(0, 2);
         record.in("money-flow");
         readEnvelopes(record, you, open);
+        DemoFixtureIT.readTheRedesignedLedger(record, you);
 
         ApiResponse paidWith =
                 record.sendThen(
@@ -716,6 +721,7 @@ class MobileAccountsFixtureIT extends ApiTestBase {
         name(stable);
         record.in("paid-with");
         readEnvelopes(record, you, open);
+        DemoFixtureIT.readTheRedesignedLedger(record, you);
         record.send(you, "GET", "/api/transactions/" + paidWith.stringField("transactionId"), null);
         record.send(
                 you,
@@ -731,6 +737,7 @@ class MobileAccountsFixtureIT extends ApiTestBase {
                 "{\"transactionId\":\"%s\"}".formatted(kitchen));
         record.in("put-in");
         readEnvelopes(record, you, open);
+        DemoFixtureIT.readTheRedesignedLedger(record, you);
         // A month with no Eating Out envelope: the date change is refused and nothing moves.
         record.send(
                 you,
@@ -750,6 +757,7 @@ class MobileAccountsFixtureIT extends ApiTestBase {
         name(stable);
         record.in("recorded-in-envelope");
         readEnvelopes(record, you, open);
+        DemoFixtureIT.readTheRedesignedLedger(record, you);
 
         // Repeats every month (ADR-0051): "Add envelope to this month" saved with the switch on,
         // September with its copy, and stopping it from September. On the demo day, because which

@@ -143,12 +143,21 @@ export class I18nService {
 
   /** "Thursday, August 20": a calendar date with its weekday and no year, in the locale's order. */
   formatWeekdayDate(iso: string | null | undefined): string {
+    return this.formatWithWeekday(iso, 'long');
+  }
+
+  /** "Thursday, Aug 20" — a calendar date as a ledger's day heading, with no year. */
+  formatDayHeading(iso: string | null | undefined): string {
+    return this.formatWithWeekday(iso, 'short');
+  }
+
+  private formatWithWeekday(iso: string | null | undefined, month: 'long' | 'short'): string {
     if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) {
       return '';
     }
     return new Intl.DateTimeFormat(this.locale(), {
       weekday: 'long',
-      month: 'long',
+      month,
       day: 'numeric',
       timeZone: 'UTC',
     }).format(new Date(iso));

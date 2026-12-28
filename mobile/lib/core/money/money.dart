@@ -27,6 +27,9 @@ final class Money {
 
   bool get isNegative => amount.sign < 0;
 
+  /// The same amount without its sign: a transfer drawn as moved, or a figure said in words.
+  Money abs() => Money(amount.abs(), currency);
+
   @override
   bool operator ==(Object other) =>
       other is Money && other.amount == amount && other.currency == currency;

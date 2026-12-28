@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../support/fixture_server.dart';
 import '../support/harness.dart';
+import '../support/ledger.dart';
 import '../support/splits_shape.dart';
 import 'golden_harness.dart';
 
@@ -57,9 +58,10 @@ Future<void> _scrollSheetTo(WidgetTester tester, Finder finder) async {
 final List<Scenario> scenarios = [
   Scenario('transaction-split', _sheet, (tester, v) async {
     final phone = await _ledger(tester, v);
-    await tapVisible(tester, find.byTooltip(_l.shell_addSpending));
-    final amount = find.widgetWithText(TextFormField, _l.transactions_amount);
+    await addSpending(tester);
+    final amount = find.widgetWithText(TextFormField, _l.transactions_add_howMuch);
     await tester.enterText(amount, '100');
+    await openAddMore(tester);
     await tapVisible(tester, find.widgetWithText(OutlinedButton, _l.transactions_splitStart));
     await tester.enterText(
       find.widgetWithText(TextFormField, _l.transactions_splitAmount('1')),
@@ -76,8 +78,7 @@ final List<Scenario> scenarios = [
 
   Scenario('transaction-split-adds-up', bothThemes, (tester, v) async {
     final phone = await _ledger(tester, v, rows: [splitRow()]);
-    await tapText(tester, 'Harbour Hardware');
-    await tapText(tester, _l.common_edit);
+    await editRow(tester, 'Harbour Hardware');
     await _scrollSheetTo(tester, find.text(_l.transactions_tagsHint('10')));
     return phone;
   }),
@@ -129,8 +130,7 @@ final List<Scenario> scenarios = [
             )
           : null,
     );
-    await tester.tap(find.byTooltip(_l.transactions_filterButton));
-    await settle(tester);
+    await tapVisible(tester, find.widgetWithText(ActionChip, _l.transactions_filter_more));
     await tapVisible(
       tester,
       find.widgetWithText(DropdownButtonFormField<String?>, _l.transactions_tagFilter),

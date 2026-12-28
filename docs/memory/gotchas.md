@@ -1830,3 +1830,25 @@ loading spinner started there kept its ticker running: `pumpAndSettle` timed out
 tests, and on a phone it would have been a frame scheduled forever. Each tab's route now draws its
 own strip (`TabbedPage` in `lib/core/routing/shell.dart`), so the shell's body is the same height on
 every page. Anything else the shell adds above or below the branches has to keep that true.
+
+## Regenerating phone fixtures reshuffles rows that share a date
+
+(2026-12-27, phase 3 of the warm redesign.) `-Dfixtures.write=true` rewrites every exchange, and the
+ledger's order for rows on the same `date` is not stable between runs, so a regeneration that only
+adds two reads shows tens of thousands of changed lines and reorders rows other tests may expect.
+Do **not** append by hand to keep the diff small: the fixture checks compare the whole file as a
+string, so appended exchanges (out of the recorder's order) fail `the_committed_*_fixtures_are_what
+_the_application_returns` in CI. Regenerate every fixture IT with `-Dfixtures.write=true`, then
+prove the churn is order only: key each exchange by state, method, path, auth and request, and
+compare the old and new responses with lists sorted. Then run the ITs once more without the flag
+to see that the output is stable. Also:
+a recorder that reads "today" must use `DEMO_TODAY`, never `clock.instant()`. Some fixture ITs
+follow real time, so their month comes out as the month the run happened in. Testcontainers needs a
+running Docker daemon; in a cloud session, start `dockerd` first. *Added 2026-12-27.*
+A merge of two branches that both regenerated the fixtures can auto-merge without a conflict and
+still be wrong: the same request ends up recorded twice with two answers (one with a field the other
+branch's server had not added yet), and `FixtureServer` refuses the file (`answers ... two different
+ways`), failing hundreds of phone tests at once. Regenerate after the merge; never pick sides by hand.
+Only the mobile methods need `-Dfixtures.write=true`
+(`-Dit.test='com.budgetowl.api.DemoFixtureIT#the_committed_mobile*,com.budgetowl.api.Mobile*FixtureIT'`),
+which leaves the web's `tools/ui/fixtures` alone. *Added 2026-12-27.*
