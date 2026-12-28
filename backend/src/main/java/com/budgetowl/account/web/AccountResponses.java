@@ -35,6 +35,9 @@ public final class AccountResponses {
      * @param creditLimit and the three after it: a card's optional terms, null when not set and
      *     always null on another type. The limit is an amount string; {@code apr} a percentage
      * @param version what to send back on a {@code PATCH}
+     * @param lastActivityOn the date of the newest transaction, a balance correction included; null
+     *     while there is none. Added for the redesign's *"By hand · Aug 9"* (API gap 3); a client a
+     *     release behind ignores it
      * @param bank present only when the account is linked to a bank account (bank-connections.md
      *     rule 32)
      */
@@ -55,6 +58,7 @@ public final class AccountResponses {
             Instant createdAt,
             Instant updatedAt,
             long version,
+            LocalDate lastActivityOn,
             @JsonInclude(JsonInclude.Include.NON_NULL) BankResponse bank) {
 
         /**

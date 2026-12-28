@@ -1,6 +1,7 @@
 package com.budgetowl.account.service;
 
 import com.budgetowl.common.Money;
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.Map;
 import java.util.Set;
@@ -69,6 +70,14 @@ public interface AccountTransactions {
      *     about
      */
     Set<UUID> withHistory(UUID householdId, Collection<UUID> accountIds);
+
+    /**
+     * The date of each account's newest transaction, a balance correction included (redesign API
+     * gap 3). An account with no transactions is absent. Batched, like {@link #totalsByAccount}.
+     *
+     * @param accountIds the accounts to ask about; all of them must belong to {@code householdId}
+     */
+    Map<UUID, LocalDate> lastActivityByAccount(UUID householdId, Collection<UUID> accountIds);
 
     /**
      * Whether this card has cash back recorded (#148). A card that has some stays a card: its cash
