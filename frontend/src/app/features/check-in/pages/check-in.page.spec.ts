@@ -1379,7 +1379,11 @@ describe('CheckInPage', () => {
         categoryId: 'c8',
         remember: false,
       });
-      expect(root(fixture).querySelector('input[role="switch"]')).not.toBeNull();
+      const toggle = root(fixture).querySelector('input[role="switch"]');
+      expect(toggle).not.toBeNull();
+      // It says what it reaches: this check-in's shops, and only their rows to come.
+      const hint = root(fixture).querySelector(`#${toggle!.getAttribute('aria-describedby')}`);
+      expect(hint?.textContent).toContain('Only the shops filed in this check-in.');
     });
 
     it('says when there is nothing new, and still offers Finish', async () => {

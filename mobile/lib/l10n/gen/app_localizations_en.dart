@@ -6470,6 +6470,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkIn_categorize_rememberShops => 'Remember these shops next time';
 
   @override
+  String get checkIn_categorize_rememberShopsHint =>
+      'Only the shops filed in this check-in. Their next rows are filed the same way.';
+
+  @override
   String checkIn_categorize_replacesRule(String category) {
     return 'Replaces your rule filing it under $category.';
   }

@@ -10832,6 +10832,12 @@ abstract class AppLocalizations {
   /// **'Remember these shops next time'**
   String get checkIn_categorize_rememberShops;
 
+  /// Web en.json "checkIn.categorize.rememberShopsHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Only the shops filed in this check-in. Their next rows are filed the same way.'**
+  String get checkIn_categorize_rememberShopsHint;
+
   /// Web en.json "checkIn.categorize.replacesRule".
   ///
   /// In en, this message translates to:

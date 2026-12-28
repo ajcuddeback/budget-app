@@ -484,12 +484,18 @@
                   <input
                     type="checkbox"
                     role="switch"
+                    aria-describedby="remember-shops-hint"
                     [checked]="rememberShops()"
                     [disabled]="busy() !== null"
                     (change)="setRememberShops($any($event.target).checked)"
                   />
                   {{ 'checkIn.categorize.rememberShops' | t }}
                 </label>
+                <!-- What it reaches (redesign-a.md, owner decisions): this check-in's shops, and
+                     only the rows that come in after. -->
+                <p class="field-hint" id="remember-shops-hint">
+                  {{ 'checkIn.categorize.rememberShopsHint' | t }}
+                </p>
               }
               @if ((step.more ?? 0) > 0) {
                 <p class="card-note">

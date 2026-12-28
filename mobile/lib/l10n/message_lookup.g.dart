@@ -1971,6 +1971,7 @@ String? _group13(AppLocalizations l, String key, Map<String, String> args) {
     'checkIn.categorize.moreLink' => l.checkIn_categorize_moreLink,
     'checkIn.categorize.other' => l.checkIn_categorize_other,
     'checkIn.categorize.rememberShops' => l.checkIn_categorize_rememberShops,
+    'checkIn.categorize.rememberShopsHint' => l.checkIn_categorize_rememberShopsHint,
     'checkIn.categorize.replacesRule' => l.checkIn_categorize_replacesRule(a('category')),
     'checkIn.charge.attach' => l.checkIn_charge_attach,
     'checkIn.charge.attachChosen' => l.checkIn_charge_attachChosen,

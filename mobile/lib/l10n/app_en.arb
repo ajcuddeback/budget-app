@@ -9864,6 +9864,10 @@
   "@checkIn_categorize_rememberShops": {
     "description": "Web en.json \"checkIn.categorize.rememberShops\"."
   },
+  "checkIn_categorize_rememberShopsHint": "Only the shops filed in this check-in. Their next rows are filed the same way.",
+  "@checkIn_categorize_rememberShopsHint": {
+    "description": "Web en.json \"checkIn.categorize.rememberShopsHint\"."
+  },
   "checkIn_categorize_replacesRule": "Replaces your rule filing it under {category}.",
   "@checkIn_categorize_replacesRule": {
     "description": "Web en.json \"checkIn.categorize.replacesRule\".",
