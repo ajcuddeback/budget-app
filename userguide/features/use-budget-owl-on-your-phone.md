@@ -410,7 +410,7 @@ check-in is waiting, select **Start now** or **Continue** to do it. See
   and [Record a transaction](record-a-transaction.md)). The account each one remembers is kept on
   this phone for you, and forgotten when you sign out.
 
-![Transactions, with Envelope: Groceries under two rows and Corner Kitchen still needing a category.](../images/use-budget-owl-on-your-phone--envelope-labels.png)
+![Transactions, with a row marked Groceries envelope and Corner Kitchen marked Needs a category.](../images/use-budget-owl-on-your-phone--envelope-labels.png)
 
 - **Screens under More have no back arrow.** Select **More** again, or use your phone's back gesture.
   A screen with tabs, such as **Goals**, shows its place's other tabs under the top bar.

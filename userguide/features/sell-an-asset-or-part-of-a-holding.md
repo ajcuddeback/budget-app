@@ -27,7 +27,7 @@ These steps are for the web app. The app on your phone has the same screens, [be
 
 2. Select **I sold it** under the holding you sold, or select its name.
 
-   ![The gold sovereigns' card under Precious metals, with I sold it under it.](../images/see-your-metals-over-time--unfolded.png)
+   ![The Precious metals group on Things you own: a card for the gold sovereigns and one for the silver bars, each with its weight, Live price and value, and I sold it among its buttons.](../images/see-your-metals-over-time--tab.png)
 
    The **Buy and sell** page opens. It shows how much you hold, a **Sell** button, an **Add more**
    button and a **History** of everything you have bought and sold, newest first.
