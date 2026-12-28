@@ -357,7 +357,7 @@ async function status184(page: Page, ui: Ui, tag: string) {
   await expect(page.getByText('And 2 more.')).toBeVisible();
   await check(ui, `bank-184-accounts-${tag}`);
 
-  await page.getByRole('button', { name: /Bank says \$2,485\.40/ }).click();
+  await page.getByRole('button', { name: /bank says \$2,485\.40/ }).click();
   await expect(page.getByText('Pending charges explain -$24.75.')).toBeVisible();
   await expect(page.getByText('Together, these are the whole difference.')).toBeVisible();
   await check(ui, `bank-184-gap-${tag}`);
@@ -392,11 +392,13 @@ async function card184(page: Page, ui: Ui, tag: string) {
 async function new184(page: Page, ui: Ui, tag: string) {
   const calls = await start(page, { bankStatus184: true });
   await page.goto('/transactions?accountId=acc-0001&newFromBank=1');
-  const chip = page.getByRole('button', { name: /New from your bank/ });
+  const chip = page.getByTestId('new-from-bank-filter');
   await expect(chip).toBeVisible();
   await expect(chip).toHaveAttribute('aria-pressed', 'true');
+  // Each new row says New beside its payee, and its name says so to a screen reader.
+  await expect(page.getByTestId('new-from-bank')).toHaveCount(2);
   await expect(
-    page.locator('li.ledger-row').getByText('New from your bank', { exact: true }),
+    page.locator('.ledger').getByRole('button', { name: /, New from your bank$/ }),
   ).toHaveCount(2);
   await expect
     .poll(() => calls.filter((call) => call.path === '/api/bank-rows/seen').length)
@@ -506,7 +508,7 @@ test.describe('bank connections, other people and other servers', () => {
       page.getByRole('link', { name: '2 new transactions from your bank' }),
     ).toBeVisible();
     await expect(page.getByText('Not in your balance until they post.').first()).toBeVisible();
-    await page.getByRole('button', { name: /Bank says \$2,485\.40/ }).click();
+    await page.getByRole('button', { name: /bank says \$2,485\.40/ }).click();
     await expect(page.getByText('Together, these are the whole difference.')).toBeVisible();
     await expect(page.getByRole('button', { name: /^Use the bank's balance/ })).toHaveCount(0);
     await check(ui, 'bank-184-viewer');

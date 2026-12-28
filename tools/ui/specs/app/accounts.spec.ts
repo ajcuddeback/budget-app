@@ -171,16 +171,16 @@ test.describe('accounts, as an owner', () => {
     ui.noErrors();
   });
 
-  test('Add spending opens Record a transaction on that account', async ({ page, ui }) => {
+  test('Add spending opens Add spending on that account', async ({ page, ui }) => {
     await page.goto('/accounts');
     await page
       .getByRole('region', { name: 'Kept by hand' })
       .getByRole('link', { name: /^Add spending\s+Emergency Fund/ })
       .click();
 
-    const dialog = page.getByRole('dialog', { name: 'Record a transaction' });
+    const dialog = page.getByRole('dialog', { name: 'Add spending' });
     await expect(dialog).toBeVisible();
-    await expect(dialog.getByLabel('Account')).toHaveValue('acc-0002');
+    await expect(dialog.getByLabel('Paid with')).toHaveValue('acc-0002');
     // ?do=add is dropped at once, so Back or a reload never opens the form again.
     await expect(page).not.toHaveURL(/do=add/);
     ui.noErrors();
