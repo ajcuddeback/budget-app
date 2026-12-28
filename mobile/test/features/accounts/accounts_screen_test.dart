@@ -240,7 +240,7 @@ void main() {
     expect(find.text(l.accounts_hand_update), findsNWidgets(2));
   });
 
-  testWidgets('Add spending opens Record a transaction on that account', (tester) async {
+  testWidgets('Add spending opens the Add spending sheet on that account', (tester) async {
     await open(
       tester,
       // The ledger opens filtered to the account, behind the form.
@@ -261,7 +261,7 @@ void main() {
     // Rows keep the server's order: Berlin Savings, then Emergency Fund.
     await tapVisible(tester, find.text(l.accounts_hand_add).at(1));
 
-    expect(find.text(l.transactions_addTitle), findsOneWidget);
+    expect(find.widgetWithText(AppBar, l.transactions_addSpending), findsOneWidget);
     // The account field starts on the row's account.
     expect(find.text('Emergency Fund (USD)'), findsOneWidget);
   });
