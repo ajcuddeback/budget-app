@@ -20,9 +20,10 @@ import java.util.stream.Stream;
  * <p>The tests that read these lists were one class until #171 split them, so that CI's shards run
  * them side by side: {@code AuthorizationIT} proves the lists are complete and that every mapped
  * route answers {@code 401}, {@code AuthorizationBrowserSweepIT} and {@code
- * AuthorizationBearerSweepIT} sweep the protected list on each credential transport, and {@code
- * AuthorizationRoleSweepIT} sweeps the role refusals. The lists stay here, once, so a route missing
- * from them is missing from every sweep, and {@code AuthorizationIT} fails naming it.
+ * AuthorizationBearerSweepIT} sweep the protected list on each credential transport ({@code
+ * AuthorizationBrowserSweepIT} also sweeps {@link #protectedWrites()} for the CSRF refusal), and
+ * {@code AuthorizationRoleSweepIT} sweeps the role refusals. The lists stay here, once, so a route
+ * missing from them is missing from every sweep, and {@code AuthorizationIT} fails naming it.
  */
 final class AuthorizationEndpoints {
 
@@ -94,7 +95,9 @@ final class AuthorizationEndpoints {
                                 InvestmentMoveIT.everyRoute(),
                                 // Statement names and the bill-match inbox (#163).
                                 BillStatementNameIT.everyRoute(),
-                                // Admin -> Logs (ADR-0090): the administrator's only.
+                                // Admin -> Logs (ADR-0090): the administrator's only. Its
+                                // download is a POST (it writes the audit trail and takes the
+                                // one pass), so the CSRF sweep covers it.
                                 LogsIT.everyRoute())
                         .flatMap(List::stream)
                         .map(endpoint -> endpoint.withEveryPlaceholderAs(any));
@@ -103,6 +106,16 @@ final class AuthorizationEndpoints {
         Stream.concat(fixedEndpoints(any).stream(), features)
                 .forEach(endpoint -> byRoute.putIfAbsent(endpoint.toString(), endpoint));
         return List.copyOf(byRoute.values());
+    }
+
+    /**
+     * Every protected endpoint that is not a {@code GET}: what a session without a CSRF token is
+     * refused. A request that changes anything, an audit row or a lock included, is one of these
+     * and never a {@code GET} (api-style.md), so this list is the whole of what a hostile page
+     * riding the session cookie could try.
+     */
+    static List<Endpoint> protectedWrites() {
+        return protectedEndpoints().stream().filter(Endpoint::writes).toList();
     }
 
     private static List<Endpoint> fixedEndpoints(UUID any) {

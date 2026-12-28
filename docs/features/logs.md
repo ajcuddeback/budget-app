@@ -279,17 +279,18 @@ only:
 ## API
 
 All under `/api/admin/logs`, all the administrator's (rule 1), CSRF on the writes, both transports.
+The download is one of the writes: it records itself and takes the one pass, so it is a `POST`.
 
 | Method | Path | Purpose |
 | --- | --- | --- |
 | `GET` | `/api/admin/logs` | The page of entries |
 | `GET` | `/api/admin/logs/{id}` | One entry in full |
-| `GET` | `/api/admin/logs/export` | The filtered set as a file |
+| `POST` | `/api/admin/logs/export` | The filtered set as a file. No body; the filters are query parameters |
 | `GET` | `/api/admin/logs/settings` | Levels, retention and storage |
 | `PATCH` | `/api/admin/logs/settings` | Retention |
 | `PUT` | `/api/admin/logs/levels/{area}` | One level |
 
-**Filters** (`GET /api/admin/logs` and `/export`), every one optional:
+**Filters** (`GET /api/admin/logs` and `POST /api/admin/logs/export`), every one optional:
 
 | Param | Rule |
 | --- | --- |
@@ -314,12 +315,17 @@ All under `/api/admin/logs`, all the administrator's (rule 1), CSRF on the write
 `GET /api/admin/logs/{id}` → the same fields plus `exception` (text or null) and `householdId`
 (uuid or null). An unknown id is `404`.
 
-`GET /api/admin/logs/export?format=TEXT|JSON` (default `TEXT`) → `text/plain` or
+`POST /api/admin/logs/export?format=TEXT|JSON` (default `TEXT`), with no body → `text/plain` or
 `application/json`, `Content-Disposition: attachment`, newest first, at most 5,000 entries;
 `X-Log-Export-Truncated: true` when there were more. JSON is the `content` array's shape with
 `exception` added. **Streamed**: written as the database returns the rows. **One at a time per
 instance**: a second while one runs is `409 log-export-busy`. Recorded before the first byte
-(rule 10). In the text file, every field has its line breaks, tabs and backslashes escaped
+(rule 10). **A `POST`, though it reads**, because it writes the audit row and takes the pass: as a
+`GET`, the `SameSite=Lax` session cookie rode a cross-site navigation, and a hostile page could
+make an administrator's browser record downloads, save a file and hold the pass so their own
+download was `409`. A session without the CSRF token is now `403 csrf-token-required` before
+either happens; the bearer transport is exempt as on every write. A `GET` of the path is no
+download. In the text file, every field has its line breaks, tabs and backslashes escaped
 (`\n`, `\t`, `\\`), so each entry is exactly one line; its exception follows, one line per cause
 or frame, each starting with a tab and `| `, which no escaped field can contain — a message cannot
 forge an entry.
@@ -404,8 +410,9 @@ last.
   its own append-only table, so the person it records can neither silence nor erase it.
 - **Redaction at write time** (rule 6), off the request thread and in linear time, so a secret that
   reaches a log statement is not stored and a hostile line cannot hold the writer.
-- **The download**: streamed, one at a time per instance, escaped so no line can be forged. A
-  phone's streamed download is authenticated on every dispatch, its `ASYNC` continuation included.
+- **The download**: a `POST` so that CSRF covers its audit row and its pass, streamed, one at a
+  time per instance, escaped so no line can be forged. A phone's streamed download is authenticated
+  on every dispatch, its `ASYNC` continuation included.
 - **The page shows only what the log holds.** It has no figure of money, by construction: none is
   logged.
 
@@ -466,7 +473,8 @@ API integration tests (`com.budgetowl.api`):
   sign-in, download, level-change and expiry lines are all still stored, and a failed sign-in is
   on the audit trail.
 - `LogsIT` — the authorisation matrix (unauthenticated, `VIEWER`, `MEMBER`, a second `OWNER`, CSRF,
-  bearer), validation, `WARN`/`ERROR` refused naming `level`, paging, filters, `q` with `%` and
+  bearer; a download from a session without the token or with the wrong one records nothing and
+  takes no pass, and a `GET` is no download), validation, `WARN`/`ERROR` refused naming `level`, paging, filters, `q` with `%` and
   `_`, export (streamed, whole, by a phone; one at a time; no forged line), the level and
   retention writes and their `admin_audit_events` rows and Changes to logging, the audit lines, a
   captured line that is stored redacted, and root at `TRACE` storing no SQL and no bound value.

@@ -403,6 +403,7 @@ describe('LogsPage', () => {
 
       buttonNamed(root(fixture), 'Text file').click();
       const request = http.expectOne((r) => r.url === '/api/admin/logs/export');
+      expect(request.request.method).toBe('POST');
       expect(request.request.params.get('format')).toBe('TEXT');
       expect(request.request.params.get('from')).toBe('2026-12-13T09:00:00.000Z');
       expect(request.request.responseType).toBe('blob');

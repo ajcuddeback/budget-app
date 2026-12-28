@@ -169,9 +169,13 @@ final logsWriterProvider = Provider<LogsWriter>(LogsWriter.new);
 /// What a download did: the share sheet's outcome, and whether the server left entries out.
 typedef LogExportResult = ({ShareOutcome outcome, bool truncated});
 
-/// Download (logs.md, UI): `GET /api/admin/logs/export` with the filters the list shows, handed to
-/// the system share sheet — the same path Insights' CSV takes ([fileSharerProvider]).
+/// Download (logs.md, UI): `POST /api/admin/logs/export` with the filters the list shows, handed
+/// to the system share sheet — the same path Insights' CSV takes ([fileSharerProvider]).
 ///
+/// - **A `POST` with no body**, because the server records the download and holds its one pass
+///   while it runs (ADR-0090): a state change, which the browser's CSRF check has to cover. The
+///   bearer transport carries no ambient credential and is exempt, so nothing CSRF-shaped is sent
+///   here. Like every write, the API client refuses it until the version check has passed.
 /// - **Through the app's API client**, so the bearer token goes in its header and nowhere else;
 ///   the URL carries the documented filters and `format` only.
 /// - **The file is written to the temporary directory, shared, and deleted** after a share, a
@@ -190,7 +194,7 @@ final class LogExporter {
     final api = _ref.read(apiClientProvider);
     if (api == null) throw const AppError.unexpected();
     final response = await api.exchange(
-      'GET',
+      'POST',
       '/api/admin/logs/export',
       query: {...query.filterQuery(), 'format': format.wire},
       // The file's own type, and the problem type an error answers with.

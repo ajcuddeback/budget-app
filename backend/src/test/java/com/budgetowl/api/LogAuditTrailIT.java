@@ -68,7 +68,7 @@ class LogAuditTrailIT extends ApiTestBase {
                                 .status())
                 .isEqualTo(200);
         assertThat(AuditLog.LOG.isDebugEnabled()).as("the audit trail is not raised").isFalse();
-        assertThat(admin.get("/api/admin/logs/export").status()).isEqualTo(200);
+        assertThat(admin.post("/api/admin/logs/export", null).status()).isEqualTo(200);
         jdbc.update("UPDATE log_levels SET expires_at = now() - interval '1 second'");
         live.reconcile();
         assertThat(LoggerFactory.getLogger("com.budgetowl.bank.service.X").isDebugEnabled())

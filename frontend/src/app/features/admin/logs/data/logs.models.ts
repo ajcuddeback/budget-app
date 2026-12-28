@@ -172,8 +172,8 @@ export function presetRange(preset: TimePreset, now: Date): { from: string; to: 
 }
 
 /**
- * The documented query parameters for `GET /api/admin/logs` and `/export`, and nothing else. An
- * empty search and a correlation id the API would refuse are left out rather than sent.
+ * The documented query parameters for `GET /api/admin/logs` and `POST /export`, and nothing else.
+ * An empty search and a correlation id the API would refuse are left out rather than sent.
  */
 export function logQueryParams(
   filters: LogFilters,

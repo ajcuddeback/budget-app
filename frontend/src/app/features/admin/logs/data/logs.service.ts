@@ -26,7 +26,9 @@ export interface LogExport {
  *
  * The cookie and the CSRF header come from the interceptors, as for every other call — the export
  * is fetched through `HttpClient` as a blob for exactly that reason, never by pointing the browser
- * at the URL. Only the documented query parameters are ever put in a URL.
+ * at the URL. It is a `POST` with no body (it writes the audit trail and takes the server's one
+ * download pass, so CSRF has to cover it), and Angular's XSRF interceptor adds `X-XSRF-TOKEN` to a
+ * relative `POST` on its own. Only the documented query parameters are ever put in a URL.
  */
 @Injectable({ providedIn: 'root' })
 export class LogsService {
@@ -44,7 +46,7 @@ export class LogsService {
 
   export(params: Record<string, string>, format: 'TEXT' | 'JSON'): Observable<LogExport> {
     return this.http
-      .get(`${BASE}/export`, {
+      .post(`${BASE}/export`, null, {
         params: { ...params, format },
         responseType: 'blob',
         observe: 'response',

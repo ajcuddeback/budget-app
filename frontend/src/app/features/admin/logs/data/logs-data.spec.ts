@@ -128,12 +128,28 @@ describe('LogsService', () => {
   it('fetches the export as a blob and reads the truncated header', async () => {
     const answer = firstValueFrom(service.export(RANGE, 'JSON'));
     const request = http.expectOne((r) => r.url === '/api/admin/logs/export');
+    // A POST with no body: it writes the audit trail, so it must be one CSRF covers.
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toBeNull();
     expect(request.request.params.get('format')).toBe('JSON');
+    expect(request.request.params.get('from')).toBe(RANGE.from);
     expect(request.request.responseType).toBe('blob');
     request.flush(new Blob(['[]']), { headers: { 'X-Log-Export-Truncated': 'true' } });
     const result = await answer;
     expect(result.truncated).toBe(true);
     expect(result.file).toBeInstanceOf(Blob);
+  });
+
+  it('sends the CSRF token with the export, as the XSRF interceptor does for any write', () => {
+    document.cookie = 'XSRF-TOKEN=fixture-token; path=/';
+    try {
+      void firstValueFrom(service.export(RANGE, 'TEXT'));
+      const request = http.expectOne((r) => r.url === '/api/admin/logs/export');
+      expect(request.request.headers.get('X-XSRF-TOKEN')).toBe('fixture-token');
+      request.flush(new Blob(['line']));
+    } finally {
+      document.cookie = 'XSRF-TOKEN=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';
+    }
   });
 
   it('says an export without the header is whole', async () => {

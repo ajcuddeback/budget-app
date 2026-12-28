@@ -257,6 +257,8 @@ void main() {
     expect(find.text('Downloads what the filters show, up to 5,000 entries.'), findsOneWidget);
     await download(tester, 'Text file');
 
+    // A POST (ADR-0090): it records the download. The bearer carries it; CSRF is the browser's.
+    expect(logs.exportMethods, ['POST']);
     final q = logs.exportQueries.single.queryParameters;
     expect(q.keys.toSet(), {'from', 'to', 'format'});
     expect(q['format'], 'TEXT');
@@ -281,6 +283,7 @@ void main() {
     await tapVisible(tester, find.widgetWithText(TextButton, 'Download'));
     await download(tester, 'JSON file');
 
+    expect(logs.exportMethods, ['POST']);
     expect(logs.exportQueries.single.queryParameters['format'], 'JSON');
     expect(sharer.shared.single.mimeType, 'application/json');
     expect(sharer.shared.single.name, endsWith('.json'));

@@ -207,6 +207,10 @@ cannot live only there. So:
 
 ### Downloads
 
+- **A `POST`** (`POST /api/admin/logs/export`, the filters as query parameters, no body). It reads,
+  but it writes the audit row and takes the pass, so it is a state change and the session
+  transport's CSRF check must cover it; as a `GET` a cross-site navigation carried the
+  `SameSite=Lax` cookie (CodeQL, before 0.8.2 shipped).
 - **Streamed** (`StreamingResponseBody`): rows are written as the database returns them, through a
   cursor, never held whole. The count (for `X-Log-Export-Truncated`) and the audit row come first,
   in one transaction; the rows follow in another.

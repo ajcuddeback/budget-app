@@ -162,6 +162,10 @@ class IdempotentRoutesTest {
                     // 0.8.2 (ADR-0090): a log level is a setting, not money; a repeat sets the
                     // same level again (its expiry restarts from the repeat).
                     "PUT /api/admin/logs/levels/{area}",
+                    // 0.8.2 (ADR-0090): the log download is a read sent as a POST so that CSRF
+                    // covers its audit row and its one-at-a-time pass. No money; a repeat is
+                    // another download, recorded again, as it should be.
+                    "POST /api/admin/logs/export",
                     // 0.8.0. Bills found in bank rows (ADR-0083): a statement name is a
                     // definition, a preview is a read, and marking paid links the bank's own row
                     // to the bill, which a repeat links again to the same state.

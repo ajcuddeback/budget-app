@@ -119,9 +119,14 @@ for (const theme of THEMES) {
 
     test('lists the changes to logging, and offers nothing quieter than Info', async ({
       page,
+      context,
       ui,
     }) => {
-      await mockApi(page, { session: 'owner' });
+      const calls = await mockApi(page, { session: 'owner' });
+      // What Spring's CookieCsrfTokenRepository issues on the first safe request.
+      await context.addCookies([
+        { name: 'XSRF-TOKEN', value: 'fixture-csrf-value', url: 'http://localhost:4200' },
+      ]);
       await openLogs(page);
 
       const card = page.getByRole('region', { name: 'Log settings' });
@@ -147,6 +152,10 @@ for (const theme of THEMES) {
       await expect(changes.getByRole('listitem').first()).toContainText(
         'Downloaded as a JSON file',
       );
+      // The download records itself, so it is a POST carrying the CSRF token (ADR-0090).
+      const exported = calls.filter((c) => c.path === '/api/admin/logs/export');
+      expect(exported.map((c) => c.method)).toEqual(['POST']);
+      expect(exported[0]?.headers?.['x-xsrf-token']).toBe('fixture-csrf-value');
       ui.noErrors();
     });
 

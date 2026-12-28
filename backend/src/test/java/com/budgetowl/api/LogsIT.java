@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
+import com.budgetowl.common.AuditLog;
 import com.budgetowl.common.web.CorrelationIdFilter;
 import com.budgetowl.logs.service.LogExportGate;
 import com.budgetowl.logs.service.capture.LogCaptureInstaller;
@@ -31,6 +32,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
 class LogsIT extends ApiTestBase {
 
+    private static final String SESSION_COOKIE = "BUDGETOWL_SESSION";
+
     @Autowired private LogCaptureInstaller capture;
     @Autowired private LogExportGate exports;
 
@@ -55,7 +58,7 @@ class LogsIT extends ApiTestBase {
         return List.of(
                 new Endpoint("GET", "/api/admin/logs", null),
                 new Endpoint("GET", "/api/admin/logs/" + UUID.randomUUID(), null),
-                new Endpoint("GET", "/api/admin/logs/export", null),
+                new Endpoint("POST", "/api/admin/logs/export", null),
                 new Endpoint("GET", "/api/admin/logs/settings", null),
                 new Endpoint(
                         "PATCH",
@@ -134,6 +137,76 @@ class LogsIT extends ApiTestBase {
                 .isEqualTo(403);
         assertThat(jdbc.queryForObject("SELECT retention_days FROM log_settings", Integer.class))
                 .isEqualTo(14);
+    }
+
+    /**
+     * The download is a {@code POST} because it writes the audit trail and takes the one pass: a
+     * hostile page riding the administrator's session cookie, with no token or the wrong one, is
+     * refused before either happens (CodeQL, 0.8.2).
+     */
+    @Test
+    void a_download_from_a_session_without_the_csrf_token_records_nothing_and_takes_no_pass() {
+        Household household = seedHousehold();
+        row(now.minusSeconds(5), "INFO", "OTHER", "worth stealing", null);
+        String session = household.owner().cookie(SESSION_COOKIE).orElseThrow();
+        ApiClient noToken = anonymous().withCookie(SESSION_COOKIE, session).withoutCsrfToken();
+        ApiClient wrongToken =
+                anonymous()
+                        .withCookie(SESSION_COOKIE, session)
+                        .withCsrfToken("a-token-from-somewhere-else");
+        ch.qos.logback.classic.Logger audit =
+                (ch.qos.logback.classic.Logger) LoggerFactory.getLogger(AuditLog.NAME);
+        ListAppender<ILoggingEvent> audited = new ListAppender<>();
+        audited.list = new java.util.concurrent.CopyOnWriteArrayList<>();
+        audited.start();
+        audit.addAppender(audited);
+        List<ApiResponse> refused;
+        try {
+            refused =
+                    List.of(
+                            noToken.post("/api/admin/logs/export", null),
+                            noToken.post("/api/admin/logs/export?format=JSON", null),
+                            wrongToken.post("/api/admin/logs/export", null));
+        } finally {
+            audit.detachAppender(audited);
+        }
+
+        assertThat(refused)
+                .allSatisfy(
+                        response -> {
+                            assertThat(response.status()).isEqualTo(403);
+                            assertThat(response.stringField("code"))
+                                    .isEqualTo("csrf-token-required");
+                            assertThat(response.body()).doesNotContain("worth stealing");
+                            assertThat(response.header("Content-Disposition")).isEmpty();
+                        });
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM admin_audit_events", Long.class))
+                .isZero();
+        assertThat(audited.list)
+                .extracting(ILoggingEvent::getFormattedMessage)
+                .noneMatch(message -> message.contains("logs downloaded"));
+        // Had a refused request taken the pass, this would be 409.
+        ApiResponse withToken = household.owner().post("/api/admin/logs/export", null);
+        assertThat(withToken.status()).isEqualTo(200);
+        assertThat(withToken.body()).contains("worth stealing");
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM admin_audit_events", Long.class))
+                .isOne();
+    }
+
+    /** The cross-site navigation itself: a {@code GET} is no longer a download of any kind. */
+    @Test
+    void a_get_of_the_download_is_not_a_download() {
+        Household household = seedHousehold();
+        row(now.minusSeconds(5), "INFO", "OTHER", "worth stealing", null);
+
+        ApiResponse navigated = household.owner().get("/api/admin/logs/export");
+
+        assertThat(navigated.status()).isNotEqualTo(200);
+        assertThat(navigated.header("Content-Disposition")).isEmpty();
+        assertThat(navigated.body()).doesNotContain("worth stealing");
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM admin_audit_events", Long.class))
+                .isZero();
+        assertThat(household.owner().post("/api/admin/logs/export", null).status()).isEqualTo(200);
     }
 
     // ---------------------------------------------------------------------------- reading
@@ -298,8 +371,9 @@ class LogsIT extends ApiTestBase {
         row(now.minusSeconds(20), "WARN", "BANK_SYNC", "download me", "abc-123");
         row(now.minusSeconds(10), "INFO", "BANK_SYNC", "leave me out", null);
 
-        ApiResponse text = household.owner().get("/api/admin/logs/export?level=WARN");
-        ApiResponse json = household.owner().get("/api/admin/logs/export?level=WARN&format=JSON");
+        ApiResponse text = household.owner().post("/api/admin/logs/export?level=WARN", null);
+        ApiResponse json =
+                household.owner().post("/api/admin/logs/export?level=WARN&format=JSON", null);
 
         assertThat(text.status()).isEqualTo(200);
         assertThat(text.header("Content-Type").orElseThrow()).startsWith("text/plain");
@@ -326,7 +400,7 @@ class LogsIT extends ApiTestBase {
                 """,
                 Timestamp.from(now));
 
-        ApiResponse text = household.owner().get("/api/admin/logs/export?q=bulk");
+        ApiResponse text = household.owner().post("/api/admin/logs/export?q=bulk", null);
 
         assertThat(text.header("X-Log-Export-Truncated")).contains("true");
         assertThat(text.body().lines().count()).isEqualTo(5_000);
@@ -615,7 +689,7 @@ class LogsIT extends ApiTestBase {
                         "/api/admin/logs/levels/BANK_SYNC",
                         "{\"level\":\"DEBUG\",\"durationHours\":1}");
         household.owner().patch("/api/admin/logs/settings", "{\"retentionDays\":30,\"version\":0}");
-        household.owner().get("/api/admin/logs/export?format=JSON&q=nothing-matches-this");
+        household.owner().post("/api/admin/logs/export?format=JSON&q=nothing-matches-this", null);
 
         List<java.util.Map<String, Object>> rows =
                 jdbc.queryForList(
@@ -654,7 +728,7 @@ class LogsIT extends ApiTestBase {
         Household household = seedHousehold();
         row(now.minusSeconds(5), "INFO", "OTHER", "something to download", null);
 
-        household.owner().get("/api/admin/logs/export?q=something");
+        household.owner().post("/api/admin/logs/export?q=something", null);
 
         ApiResponse line = awaitLine(household.owner(), "logs%20downloaded");
         assertThat(line.body())
@@ -668,11 +742,11 @@ class LogsIT extends ApiTestBase {
         LogExportGate.Pass running = exports.tryEnter().orElseThrow();
         ApiResponse refused;
         try {
-            refused = household.owner().get("/api/admin/logs/export");
+            refused = household.owner().post("/api/admin/logs/export", null);
         } finally {
             running.close();
         }
-        ApiResponse after = household.owner().get("/api/admin/logs/export");
+        ApiResponse after = household.owner().post("/api/admin/logs/export", null);
 
         assertThat(refused.status()).isEqualTo(409);
         assertThat(refused.stringField("code")).isEqualTo("log-export-busy");
@@ -689,8 +763,8 @@ class LogsIT extends ApiTestBase {
         ApiResponse member;
         ApiResponse viewer;
         try {
-            member = household.member().get("/api/admin/logs/export");
-            viewer = household.viewer().get("/api/admin/logs/export");
+            member = household.member().post("/api/admin/logs/export", null);
+            viewer = household.viewer().post("/api/admin/logs/export", null);
         } finally {
             running.close();
         }
@@ -704,10 +778,10 @@ class LogsIT extends ApiTestBase {
     void anybody_but_the_administrator_never_takes_the_pass() {
         Household household = seedHousehold();
 
-        assertThat(household.member().get("/api/admin/logs/export").status()).isEqualTo(403);
+        assertThat(household.member().post("/api/admin/logs/export", null).status()).isEqualTo(403);
 
         // Had the refused request taken the pass, the administrator's would now be 409.
-        assertThat(household.owner().get("/api/admin/logs/export").status()).isEqualTo(200);
+        assertThat(household.owner().post("/api/admin/logs/export", null).status()).isEqualTo(200);
     }
 
     @Test
@@ -718,8 +792,8 @@ class LogsIT extends ApiTestBase {
             row(now.minusSeconds(400 - i), "INFO", "OTHER", "streamed line " + i, null);
         }
 
-        ApiResponse text = adminPhone.get("/api/admin/logs/export?q=streamed");
-        ApiResponse json = adminPhone.get("/api/admin/logs/export?q=streamed&format=JSON");
+        ApiResponse text = adminPhone.post("/api/admin/logs/export?q=streamed", null);
+        ApiResponse json = adminPhone.post("/api/admin/logs/export?q=streamed&format=JSON", null);
 
         assertThat(text.status()).isEqualTo(200);
         assertThat(text.body().lines()).hasSize(300);
@@ -746,7 +820,7 @@ class LogsIT extends ApiTestBase {
                 "java.lang.IllegalStateException: bad\n2026-12-27T09:00:00Z WARN  [AUTH] x - forged",
                 id);
 
-        ApiResponse text = household.owner().get("/api/admin/logs/export?q=fine");
+        ApiResponse text = household.owner().post("/api/admin/logs/export?q=fine", null);
 
         List<String> lines = text.body().lines().toList();
         assertThat(lines).hasSize(3);

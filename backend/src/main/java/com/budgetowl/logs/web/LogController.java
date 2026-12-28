@@ -42,6 +42,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -114,8 +115,15 @@ public class LogController {
      * rows, <b>streamed</b>: written as the database returns the rows, never held whole. One at a
      * time per instance; a second is {@code 409 log-export-busy}. Recorded before the first byte
      * (who, the format and the size; never the filters).
+     *
+     * <p><b>A {@code POST}, though it reads</b>: it writes an audit row and takes the one-at-a-time
+     * pass, so it is a state change, and the session transport's CSRF check has to cover it. As a
+     * {@code GET}, the {@code SameSite=Lax} session cookie rode a cross-site navigation, and a
+     * hostile page could make an administrator's browser record downloads, drop a file in their
+     * Downloads and hold the pass so their own download was {@code 409}. The filters stay typed
+     * query parameters, the same ones the list takes; there is no body.
      */
-    @GetMapping("/export")
+    @PostMapping("/export")
     ResponseEntity<StreamingResponseBody> export(
             TransportAuthentication caller,
             @RequestParam(required = false) Instant from,

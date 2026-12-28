@@ -901,7 +901,9 @@ function answerLogs(
       to: url.searchParams.get('to') ?? '2026-08-20T12:00:00Z',
     });
   }
-  if (method === 'GET' && path === '/api/admin/logs/export') {
+  // A POST (ADR-0090, 0.8.2): it records a download, so CSRF has to cover it. A GET of it is not
+  // a route, as on the server, and falls through to the unknown-entry answer below.
+  if (method === 'POST' && path === '/api/admin/logs/export') {
     const matching = filteredLogs(state.entries, url);
     const asJson = url.searchParams.get('format') === 'JSON';
     recordChange(state, { action: 'LOGS_DOWNLOADED', format: asJson ? 'JSON' : 'TEXT' });

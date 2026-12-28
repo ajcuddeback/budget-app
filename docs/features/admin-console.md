@@ -132,7 +132,8 @@ If this slice needs a column it does not have, that is a migration and an append
 | `GET`   | `/api/admin/users`    | Accounts that can sign in. No financial data                |
 | `GET`   | `/api/admin/time-zones` | The zone names `timeZone` accepts, sorted: `{content}`    |
 | `GET`   | `/api/admin/health`   | System health, read-only — [system-health.md](system-health.md) |
-| `GET`   | `/api/admin/logs`, `/api/admin/logs/{id}`, `/api/admin/logs/export` | The stored log, one entry, a download — [logs.md](logs.md#api) |
+| `GET`   | `/api/admin/logs`, `/api/admin/logs/{id}` | The stored log, one entry — [logs.md](logs.md#api) |
+| `POST`  | `/api/admin/logs/export` | A download; a `POST` because it records itself — [logs.md](logs.md#api) |
 | `GET` `PATCH` | `/api/admin/logs/settings` | Levels, retention and storage; retention is the write — [logs.md](logs.md#api) |
 | `PUT`   | `/api/admin/logs/levels/{area}` | One area's level — [logs.md](logs.md#api) |
 

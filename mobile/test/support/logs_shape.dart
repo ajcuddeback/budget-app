@@ -26,6 +26,9 @@ final class LogsShape {
 
   final List<Uri> listQueries = [];
   final List<Uri> exportQueries = [];
+
+  /// Every method the download was asked with, a refused one included.
+  final List<String> exportMethods = [];
   final List<({String method, String path, Object? body})> writes = [];
 
   late Map<String, Object?> settings = sampleSettings();
@@ -33,7 +36,16 @@ final class LogsShape {
   void install(FixtureServer server) {
     server
       ..interceptText = (method, uri) {
-        if (method != 'GET' || uri.path != '/api/admin/logs/export') return null;
+        if (uri.path != '/api/admin/logs/export') return null;
+        exportMethods.add(method);
+        // A POST (ADR-0090, 0.8.2): a GET of it is no route, as on the server.
+        if (method != 'POST') {
+          return (
+            status: 400,
+            body: '{"code":"validation-failed"}',
+            headers: {'content-type': 'application/problem+json'},
+          );
+        }
         exportQueries.add(uri);
         if (exportBusy) {
           return (
