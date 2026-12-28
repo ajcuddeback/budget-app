@@ -1837,7 +1837,7 @@ public final class MoneyMovements {
                 "PlanLinkService#markBillPaidWithTransaction(UUID, UUID, LocalDate, UUID)",
                 "BillPaidFromIT");
         its.put(
-                "PlanLinkService#markBillPaidWithTransaction(UUID, UUID, LocalDate, UUID, Boolean)",
+                "PlanLinkService#markBillPaidWithTransaction(UUID, UUID, LocalDate, UUID, boolean)",
                 "BillPaidDebtPaymentIT");
         its.put("PlanLinkService#recordOccurrence", "BillPaidDebtPaymentIT, BillPaidFromIT");
         its.put("PlanLinkedTransactions#create", "PlanLinkAtSaveIT");

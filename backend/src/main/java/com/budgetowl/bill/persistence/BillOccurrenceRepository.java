@@ -258,6 +258,6 @@ public interface BillOccurrenceRepository extends Repository<BillOccurrence, UUI
     List<BillOccurrence> findForBillBetween(
             @Param("householdId") UUID householdId,
             @Param("billId") UUID billId,
-            @Param("from") java.time.LocalDate from,
-            @Param("to") java.time.LocalDate to);
+            @Param("from") LocalDate from,
+            @Param("to") LocalDate to);
 }
