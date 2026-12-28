@@ -1855,6 +1855,10 @@ ways`), failing hundreds of phone tests at once. Regenerate after the merge; nev
 Only the mobile methods need `-Dfixtures.write=true`
 (`-Dit.test='com.budgetowl.api.DemoFixtureIT#the_committed_mobile*,com.budgetowl.api.Mobile*FixtureIT'`),
 which leaves the web's `tools/ui/fixtures` alone. *Added 2026-12-27.*
+A recorder that walks a ledger page must not record in the page's order either: same-date rows are
+ordered by their random ids, so "every payee in order of first appearance" changed between runs and
+failed the committed-file check about one run in two. `readPayeeHistories` sorts by payee name.
+*Added 2026-12-28.*
 
 ## A bare Logback `LoggerContext` in a test has no MDC adapter
 
