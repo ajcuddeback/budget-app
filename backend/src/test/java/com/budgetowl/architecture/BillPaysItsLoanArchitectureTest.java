@@ -32,6 +32,13 @@ import java.util.Set;
  *       in {@code MoneyMovementMatrixIT}, whose {@code loansFollowTheirBills} then holds it to
  *       exactly one payment per paid date.
  * </ul>
+ *
+ * <p><b>Which requests pay the loan when they do not say.</b> An absent {@code recordDebtPayment}
+ * pays the loan down when that is certain only on the Transactions link (the plan-link {@code
+ * POST}, the form's {@code planLink}) and <i>Move it</i>, and only for a row near its date. The
+ * occurrence {@code PUT}, with a {@code transactionId} or a {@code bankMatchToken}, keeps absent =
+ * never <b>on purpose</b>: it is the Bills sheet, which phones a release behind start ticked and
+ * send nothing for when the person unticks it (the security review of e4fd48dc, M2).
  */
 @AnalyzeClasses(packages = "com.budgetowl", importOptions = ImportOption.DoNotIncludeTests.class)
 class BillPaysItsLoanArchitectureTest {

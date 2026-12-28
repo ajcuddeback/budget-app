@@ -2163,9 +2163,12 @@ no rows. That is the older request shape, and it is unchanged.
 The Tesla loan's bank row was linked to its bill from Transactions and the loan never moved: that
 link sent no debt box, and an absent one meant never. ADR-0086's amendment closes the class:
 
-- **Absent pays when certain.** Every hand attach (the row's link, the form's *Pays a bill*, the
-  occurrence `PUT` with a `transactionId`, *Move it*) reads an absent `recordDebtPayment` as
-  `PlanLinkDebts.paidAutomatically`, decided under the debt's lock; `false` is the person's no.
+- **Absent pays when certain, on the Transactions link only.** The plan-link `POST`, the form's
+  *Pays a bill* and *Move it* read an absent `recordDebtPayment` as `PlanLinkDebts.paidAutomatically`,
+  decided under the debt's lock, and only for a row near the date it is linked to, a date that is
+  not a fill, and a payment nothing already pays (`alreadyPaidNear`); `false` is the person's no.
+  The occurrence `PUT` (with a `transactionId` or a `bankMatchToken`) keeps absent = never on
+  purpose: it is the Bills sheet, which older phones start ticked, so their absence is a no.
 - **The doors are fixed.** Only `BillService` sets a bill date paid, and only `PlanLinkService`,
   `AutomaticBillPayment`, `PossibleClaimQuestions` and `CheckInCompletion` log the debt payment a
   bill date makes (`DebtPaymentService.logForPlanLink`). `BillPaysItsLoanArchitectureTest` fails the
@@ -2174,7 +2177,9 @@ link sent no debt box, and an absent one meant never. ADR-0086's amendment close
 - **The invariant is checked after every movement.** `MoneyMovementMatrixIT.loansFollowTheirBills`
   asserts, after each of its rows, that no bill date paid by a row on a self-paying loan has
   nothing on the loan (the Bills list's `debtNotPaidDown`) unless the row is one where the person
-  declined, and that no bill date is paid down twice. The matrix gained the two rows that would
+  declined, that no bill date is paid down twice, that no bank row pays down two dates, and that a
+  payment typed on the loan and one a row's link logged never claim the same date (one real
+  payment twice; the review's M1 row fails it on e4fd48dc). The matrix gained the two rows that would
   have caught this: the Transactions link with the box left out (pays down) and with the box said
   no (does not, and the date offers *Record it*).
 - **Not built:** a count on Admin → System health. That page is about the instance, not a
