@@ -110,9 +110,9 @@ final class AuthorizationEndpoints {
 
     /**
      * Every protected endpoint that is not a {@code GET}: what a session without a CSRF token is
-     * refused. A request that changes anything, an audit row or a lock included, is one of these
-     * and never a {@code GET} (api-style.md), so this list is the whole of what a hostile page
-     * riding the session cookie could try.
+     * refused. It says nothing about the {@code GET}s: that none of them changes anything, an audit
+     * row or a lock included (api-style.md, security-model.md), is held by review, not by this
+     * list.
      */
     static List<Endpoint> protectedWrites() {
         return protectedEndpoints().stream().filter(Endpoint::writes).toList();

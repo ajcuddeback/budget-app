@@ -33,6 +33,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 class LogsIT extends ApiTestBase {
 
     private static final String SESSION_COOKIE = "BUDGETOWL_SESSION";
+    private static final String CSRF_COOKIE = "XSRF-TOKEN";
 
     @Autowired private LogCaptureInstaller capture;
     @Autowired private LogExportGate exports;
@@ -141,8 +142,8 @@ class LogsIT extends ApiTestBase {
 
     /**
      * The download is a {@code POST} because it writes the audit trail and takes the one pass: a
-     * hostile page riding the administrator's session cookie, with no token or the wrong one, is
-     * refused before either happens (CodeQL, 0.8.2).
+     * hostile page riding the administrator's session cookie, with no token, the wrong one, or a
+     * made-up bearer header beside the cookie, is refused before either happens (CodeQL, 0.8.2).
      */
     @Test
     void a_download_from_a_session_without_the_csrf_token_records_nothing_and_takes_no_pass() {
@@ -150,10 +151,16 @@ class LogsIT extends ApiTestBase {
         row(now.minusSeconds(5), "INFO", "OTHER", "worth stealing", null);
         String session = household.owner().cookie(SESSION_COOKIE).orElseThrow();
         ApiClient noToken = anonymous().withCookie(SESSION_COOKIE, session).withoutCsrfToken();
-        ApiClient wrongToken =
+        // The real XSRF-TOKEN cookie is sent, and the header does not match it.
+        ApiClient wrongToken = household.owner().withCsrfToken("a-token-from-somewhere-else");
+        assertThat(wrongToken.cookie(CSRF_COOKIE)).isPresent();
+        // A bearer header is a value the caller chooses: beside the session cookie it exempts
+        // nothing (SecurityConfig.csrfExempt).
+        ApiClient cookieAndJunkBearer =
                 anonymous()
                         .withCookie(SESSION_COOKIE, session)
-                        .withCsrfToken("a-token-from-somewhere-else");
+                        .withBearerTokenKeepingCookies("junk")
+                        .withoutCsrfToken();
         ch.qos.logback.classic.Logger audit =
                 (ch.qos.logback.classic.Logger) LoggerFactory.getLogger(AuditLog.NAME);
         ListAppender<ILoggingEvent> audited = new ListAppender<>();
@@ -166,7 +173,8 @@ class LogsIT extends ApiTestBase {
                     List.of(
                             noToken.post("/api/admin/logs/export", null),
                             noToken.post("/api/admin/logs/export?format=JSON", null),
-                            wrongToken.post("/api/admin/logs/export", null));
+                            wrongToken.post("/api/admin/logs/export", null),
+                            cookieAndJunkBearer.post("/api/admin/logs/export", null));
         } finally {
             audit.detachAppender(audited);
         }
@@ -185,8 +193,10 @@ class LogsIT extends ApiTestBase {
         assertThat(audited.list)
                 .extracting(ILoggingEvent::getFormattedMessage)
                 .noneMatch(message -> message.contains("logs downloaded"));
-        // Had a refused request taken the pass, this would be 409.
-        ApiResponse withToken = household.owner().post("/api/admin/logs/export", null);
+        // Had a refused request taken the pass, this would be 409. A fresh sign-in, because the
+        // owner's client now sends the wrong token.
+        ApiResponse withToken =
+                signIn(OWNER_EMAIL, OWNER_SECRET).post("/api/admin/logs/export", null);
         assertThat(withToken.status()).isEqualTo(200);
         assertThat(withToken.body()).contains("worth stealing");
         assertThat(jdbc.queryForObject("SELECT count(*) FROM admin_audit_events", Long.class))
@@ -201,7 +211,9 @@ class LogsIT extends ApiTestBase {
 
         ApiResponse navigated = household.owner().get("/api/admin/logs/export");
 
-        assertThat(navigated.status()).isNotEqualTo(200);
+        // It falls to GET /{id}, and "export" is not an id.
+        assertThat(navigated.status()).isEqualTo(400);
+        assertThat(navigated.stringField("code")).isEqualTo("validation-failed");
         assertThat(navigated.header("Content-Disposition")).isEmpty();
         assertThat(navigated.body()).doesNotContain("worth stealing");
         assertThat(jdbc.queryForObject("SELECT count(*) FROM admin_audit_events", Long.class))

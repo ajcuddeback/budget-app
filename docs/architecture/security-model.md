@@ -139,11 +139,12 @@ Because we authenticate with cookies, CSRF protection is **mandatory** and must 
   echoed in the `X-XSRF-TOKEN` header). Angular's `HttpClient` does this automatically when the
   cookie is named `XSRF-TOKEN`.
 - `SameSite=Lax` on the session cookie is defense in depth, **not** a replacement for tokens.
-- **A `GET` changes nothing, not even an audit row or a lock.** CSRF covers only the unsafe methods,
-  and a `Lax` cookie rides a cross-site top-level navigation, so a read with a side effect is sent
-  as a `POST`. The log download is one: it records the download and takes the one-at-a-time pass
-  (ADR-0090). `AuthorizationBrowserSweepIT` sends every protected write with a live session and no
-  token, and every one must be `403 csrf-token-required`.
+- **A `GET` must change nothing, not even an audit row or a lock.** CSRF covers only the unsafe
+  methods, and a `Lax` cookie rides a cross-site top-level navigation, so a read with a side effect
+  is sent as a `POST`. The log download is one: it records the download and takes the one-at-a-time
+  pass (ADR-0090). No test proves this rule for every `GET`; review holds it. What
+  `AuthorizationBrowserSweepIT` proves is the other half: every protected route that is **not** a
+  `GET`, sent with a live session and no token, is `403 csrf-token-required`.
 - If you find yourself writing `.csrf(csrf -> csrf.disable())`, stop. That line does not belong
   in this codebase. If a specific endpoint genuinely needs an exemption (a webhook with its own
   signature verification), exempt that one path and document why in the feature doc.

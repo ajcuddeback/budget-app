@@ -324,7 +324,8 @@ instance**: a second while one runs is `409 log-export-busy`. Recorded before th
 `GET`, the `SameSite=Lax` session cookie rode a cross-site navigation, and a hostile page could
 make an administrator's browser record downloads, save a file and hold the pass so their own
 download was `409`. A session without the CSRF token is now `403 csrf-token-required` before
-either happens; the bearer transport is exempt as on every write. A `GET` of the path is no
+either happens (`LogsIT`, and `AuthorizationBrowserSweepIT`'s sweep of every non-`GET` route); the
+bearer transport is exempt as on every write. A `GET` of the path is no
 download. In the text file, every field has its line breaks, tabs and backslashes escaped
 (`\n`, `\t`, `\\`), so each entry is exactly one line; its exception follows, one line per cause
 or frame, each starting with a tab and `| `, which no escaped field can contain — a message cannot
@@ -473,8 +474,9 @@ API integration tests (`com.budgetowl.api`):
   sign-in, download, level-change and expiry lines are all still stored, and a failed sign-in is
   on the audit trail.
 - `LogsIT` — the authorisation matrix (unauthenticated, `VIEWER`, `MEMBER`, a second `OWNER`, CSRF,
-  bearer; a download from a session without the token or with the wrong one records nothing and
-  takes no pass, and a `GET` is no download), validation, `WARN`/`ERROR` refused naming `level`, paging, filters, `q` with `%` and
+  bearer; a download from a session without the token, with the wrong one, or with a made-up
+  bearer header beside the cookie records nothing and takes no pass, and a `GET` is `400`, no
+  download), validation, `WARN`/`ERROR` refused naming `level`, paging, filters, `q` with `%` and
   `_`, export (streamed, whole, by a phone; one at a time; no forged line), the level and
   retention writes and their `admin_audit_events` rows and Changes to logging, the audit lines, a
   captured line that is stored redacted, and root at `TRACE` storing no SQL and no bound value.
