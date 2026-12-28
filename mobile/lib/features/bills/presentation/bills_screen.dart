@@ -715,7 +715,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
           // card and answers as Needs you. The rest stay on Needs you.
           if (due.isNotEmpty)
             Padding(
-              padding: const EdgeInsets.only(top: SpaceTokens.s2),
+              padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),
               child: BillQuestionsSection(
                 gutter: false,
                 about: {for (final row in due) dueKey(row.bill.id, row.occurrence.dueDate)},
