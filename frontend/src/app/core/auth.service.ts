@@ -59,8 +59,14 @@ export class AuthService {
       // 401 is the ordinary "nobody is signed in". Before the first answer, any other failure
       // (server down) also leaves us signed out: a guard must decide, and "assume signed in" is
       // the unsafe default. After it, a transient failure must not sign a user out of the UI.
-      if ((isApiError(thrown) && thrown.status === 401) || !this.loadedState()) {
+      const gone = isApiError(thrown) && thrown.status === 401;
+      if (gone || !this.loadedState()) {
         this.current.set(null);
+      }
+      // A session found dead on reload ended without sessionEnded() or logout() running here, so
+      // what its person said on this browser is forgotten now.
+      if (gone) {
+        forgetDeviceAnswers();
       }
     } finally {
       this.loadedState.set(true);
@@ -115,6 +121,7 @@ export class AuthService {
    */
   async passwordChanged(): Promise<void> {
     this.current.set(null);
+    forgetDeviceAnswers();
     await this.i18n.use(null);
     await this.router.navigate(['/login'], { queryParams: { reason: 'password-changed' } });
   }
@@ -126,15 +133,28 @@ export class AuthService {
   }
 }
 
+/** Where `LastAccountService` keeps each person's last account, under their user id. */
+export const LAST_ACCOUNT_PREFIX = 'budget-owl.last-account';
+
 /**
  * What one person said on this browser that no server holds: *Needs you*'s "Not yet" (bill ids
- * and due dates, no amounts) and Budget's "Leave it" (envelope ids). Forgotten when a session ends
- * or another begins, as the phone does, so the next person on a shared computer is asked afresh.
+ * and due dates, no amounts), Budget's "Leave it" (envelope ids) and the account they paid with
+ * last for each kind of action (account ids). Forgotten when a session ends or another begins, as
+ * the phone's wipe does, so the next person on a shared computer is asked afresh and offered none
+ * of it.
  */
 function forgetDeviceAnswers(): void {
   try {
     localStorage.removeItem(NOT_YET_KEY);
     localStorage.removeItem(FIX_LEFT_KEY);
+    const lastAccounts: string[] = [];
+    for (let index = 0; index < localStorage.length; index++) {
+      const key = localStorage.key(index);
+      if (key?.startsWith(`${LAST_ACCOUNT_PREFIX}.`)) {
+        lastAccounts.push(key);
+      }
+    }
+    lastAccounts.forEach((key) => localStorage.removeItem(key));
   } catch {
     // Storage that cannot be reached holds nothing to forget.
   }

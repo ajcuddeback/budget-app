@@ -167,48 +167,95 @@ describe('AuthService', () => {
     });
   });
 
-  describe("forgets Needs you's Not yet and Budget's Leave it, which only one person said", () => {
+  describe('forgets what only one person said on this browser: Not yet, Leave it and the last account', () => {
     const KEY = 'budgetowl.needsYou.notYet';
     const LEFT = 'budget-owl.budget.fix-left';
+    const LAST = 'budget-owl.last-account.usr-1.envelope-entry';
+    const SOMEONE_ELSES = 'budget-owl.last-account.usr-2.bill-payment';
+    const THEME = 'budget-owl.theme';
     const said = JSON.stringify({ 'rent:2026-08-18': '2026-08-20' });
 
     beforeEach(() => {
       localStorage.setItem(KEY, said);
       localStorage.setItem(LEFT, JSON.stringify(['env-1']));
+      localStorage.setItem(LAST, 'acc-1');
+      localStorage.setItem(SOMEONE_ELSES, 'acc-2');
+      localStorage.setItem(THEME, 'dark');
     });
+
+    function expectForgotten(): void {
+      expect(localStorage.getItem(KEY)).toBeNull();
+      expect(localStorage.getItem(LEFT)).toBeNull();
+      expect(localStorage.getItem(LAST)).toBeNull();
+      expect(localStorage.getItem(SOMEONE_ELSES)).toBeNull();
+      // The browser's own look is not a person's answer, and stays.
+      expect(localStorage.getItem(THEME)).toBe('dark');
+    }
+
+    function expectKept(): void {
+      expect(localStorage.getItem(KEY)).toBe(said);
+      expect(localStorage.getItem(LEFT)).not.toBeNull();
+      expect(localStorage.getItem(LAST)).toBe('acc-1');
+      expect(localStorage.getItem(SOMEONE_ELSES)).toBe('acc-2');
+    }
+
+    async function signedIn(): Promise<void> {
+      const loading = auth.refresh();
+      http.expectOne('/api/auth/me').flush(OWNER);
+      await loading;
+    }
 
     it('on signing out', async () => {
       const out = auth.logout({ redirect: false });
       http.expectOne('/api/auth/logout').flush(null, { status: 204, statusText: 'No Content' });
       await out;
 
-      expect(localStorage.getItem(KEY)).toBeNull();
-      expect(localStorage.getItem(LEFT)).toBeNull();
+      expectForgotten();
     });
 
     it('when the session ends', async () => {
-      const loading = auth.refresh();
-      http.expectOne('/api/auth/me').flush(OWNER);
-      await loading;
+      await signedIn();
       await auth.sessionEnded();
 
-      expect(localStorage.getItem(KEY)).toBeNull();
-      expect(localStorage.getItem(LEFT)).toBeNull();
+      expectForgotten();
+    });
+
+    it('after a password change', async () => {
+      await signedIn();
+      await auth.passwordChanged();
+
+      expectForgotten();
+    });
+
+    it('when a reload finds the session already gone', async () => {
+      const loading = auth.refresh();
+      http
+        .expectOne('/api/auth/me')
+        .flush({ code: 'not-authenticated' }, { status: 401, statusText: 'x' });
+      await loading;
+
+      expectForgotten();
+    });
+
+    it('but not when a reload cannot reach the server, which says nothing about the session', async () => {
+      await signedIn();
+      const again = auth.refresh();
+      http.expectOne('/api/auth/me').flush(null, { status: 503, statusText: 'x' });
+      await again;
+
+      expect(auth.isAuthenticated()).toBe(true);
+      expectKept();
     });
 
     it('when someone signs in, but not when a signed-in page reloads', async () => {
-      const loading = auth.refresh();
-      http.expectOne('/api/auth/me').flush(OWNER);
-      await loading;
-      expect(localStorage.getItem(KEY)).toBe(said);
-      expect(localStorage.getItem(LEFT)).not.toBeNull();
+      await signedIn();
+      expectKept();
 
       const login = auth.login({ email: 'sam@example.test', password: PASSPHRASE });
       http.expectOne('/api/auth/login').flush(OWNER);
       await login;
 
-      expect(localStorage.getItem(KEY)).toBeNull();
-      expect(localStorage.getItem(LEFT)).toBeNull();
+      expectForgotten();
     });
   });
 
