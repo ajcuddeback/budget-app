@@ -352,6 +352,16 @@ class _BankScreenState extends ConsumerState<BankScreen> {
                 context.date(CalendarDate.of((link.balanceAsOf ?? DateTime.now()).toLocal())),
               ),
             ),
+          // The bank has gone quiet (rule 33f): the account's own words, per link. Not a failure.
+          if (link.quietSince case final since?) ...[
+            CardNote(
+              l.bank_status_quiet(switch (link.bankName?.trim()) {
+                final String name when name.isNotEmpty => name,
+                _ => l.bank_status_yourBank,
+              }, context.date(CalendarDate.of(since.toLocal()))),
+            ),
+            CardNote(l.bank_status_quietSignIn),
+          ],
           if (link.flag case final flag?)
             Padding(
               padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),

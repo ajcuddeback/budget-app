@@ -560,8 +560,8 @@
     "file": "userguide/images/add-your-bills-to-your-calendar--admin-off.png",
     "guide": "add-your-bills-to-your-calendar",
     "caption": "The Calendar links part of Admin, switched off, saying what a link lets anyone who has it read.",
-    "capturedAt": "2026-12-26",
-    "commit": "84ae9df9",
+    "capturedAt": "2026-12-27",
+    "commit": "89acf8ef",
     "viewport": "1440x900"
   },
   {
@@ -1062,8 +1062,8 @@
     "file": "userguide/images/choose-how-people-sign-in--conflict.png",
     "guide": "choose-how-people-sign-in",
     "caption": "The notice saying somebody else saved first, naming which setting changed, with Take the latest and Save my changes anyway.",
-    "capturedAt": "2026-12-26",
-    "commit": "84ae9df9",
+    "capturedAt": "2026-12-27",
+    "commit": "89acf8ef",
     "viewport": "1280x720"
   },
   {
@@ -1071,8 +1071,8 @@
     "file": "userguide/images/choose-how-people-sign-in--nothing-changed.png",
     "guide": "choose-how-people-sign-in",
     "caption": "The message shown when Save is selected and none of the settings differ from what is stored.",
-    "capturedAt": "2026-12-26",
-    "commit": "84ae9df9",
+    "capturedAt": "2026-12-27",
+    "commit": "89acf8ef",
     "viewport": "1280x720"
   },
   {
@@ -1080,8 +1080,8 @@
     "file": "userguide/images/choose-how-people-sign-in--password-locked.png",
     "guide": "choose-how-people-sign-in",
     "caption": "The Email and password group with no switch, explaining that an owner has to sign in through the provider first.",
-    "capturedAt": "2026-12-26",
-    "commit": "84ae9df9",
+    "capturedAt": "2026-12-27",
+    "commit": "89acf8ef",
     "viewport": "1280x720"
   },
   {
@@ -1089,8 +1089,8 @@
     "file": "userguide/images/choose-how-people-sign-in--password-off-recovery.png",
     "guide": "choose-how-people-sign-in",
     "caption": "The Email and password group after unticking the switch, naming the command that switches it back on from the server.",
-    "capturedAt": "2026-12-26",
-    "commit": "84ae9df9",
+    "capturedAt": "2026-12-27",
+    "commit": "89acf8ef",
     "viewport": "1280x720"
   },
   {
@@ -1098,8 +1098,8 @@
     "file": "userguide/images/choose-how-people-sign-in--password-switch.png",
     "guide": "choose-how-people-sign-in",
     "caption": "The Email and password switch, now offered and ticked, on a server whose provider has been proved.",
-    "capturedAt": "2026-12-26",
-    "commit": "84ae9df9",
+    "capturedAt": "2026-12-27",
+    "commit": "89acf8ef",
     "viewport": "1280x720"
   },
   {
@@ -1107,8 +1107,8 @@
     "file": "userguide/images/choose-how-people-sign-in--provider-proven.png",
     "guide": "choose-how-people-sign-in",
     "caption": "The Single sign-on group on a server whose owner has signed in through the provider.",
-    "capturedAt": "2026-12-26",
-    "commit": "84ae9df9",
+    "capturedAt": "2026-12-27",
+    "commit": "89acf8ef",
     "viewport": "1280x720"
   },
   {
@@ -1116,8 +1116,8 @@
     "file": "userguide/images/choose-how-people-sign-in--registration-off.png",
     "guide": "choose-how-people-sign-in",
     "caption": "The Registration box on the Signing in block, unticked, with the consequence of ticking it stated beneath.",
-    "capturedAt": "2026-12-26",
-    "commit": "84ae9df9",
+    "capturedAt": "2026-12-27",
+    "commit": "89acf8ef",
     "viewport": "1280x720"
   },
   {
@@ -1125,8 +1125,8 @@
     "file": "userguide/images/choose-how-people-sign-in--registration-opening.png",
     "guide": "choose-how-people-sign-in",
     "caption": "The Registration group with the box ticked, warning that saving now will open registration.",
-    "capturedAt": "2026-12-26",
-    "commit": "84ae9df9",
+    "capturedAt": "2026-12-27",
+    "commit": "89acf8ef",
     "viewport": "1280x720"
   },
   {
@@ -1134,8 +1134,8 @@
     "file": "userguide/images/choose-how-people-sign-in--saved.png",
     "guide": "choose-how-people-sign-in",
     "caption": "The Signing in block confirming \"Saved.\" above the settings.",
-    "capturedAt": "2026-12-26",
-    "commit": "84ae9df9",
+    "capturedAt": "2026-12-27",
+    "commit": "89acf8ef",
     "viewport": "1280x720"
   },
   {
@@ -1143,8 +1143,8 @@
     "file": "userguide/images/choose-how-people-sign-in--secret-field.png",
     "guide": "choose-how-people-sign-in",
     "caption": "The Client secret box: empty, with \"A secret is set.\" and the note that a stored secret is never shown back.",
-    "capturedAt": "2026-12-26",
-    "commit": "84ae9df9",
+    "capturedAt": "2026-12-27",
+    "commit": "89acf8ef",
     "viewport": "1280x720"
   },
   {
@@ -1152,8 +1152,8 @@
     "file": "userguide/images/choose-how-people-sign-in--secret-rotated.png",
     "guide": "choose-how-people-sign-in",
     "caption": "After replacing the client secret: email and password sign-in is on again and cannot be turned off until an owner signs in through the provider.",
-    "capturedAt": "2026-12-26",
-    "commit": "84ae9df9",
+    "capturedAt": "2026-12-27",
+    "commit": "89acf8ef",
     "viewport": "1280x720"
   },
   {
@@ -1161,8 +1161,8 @@
     "file": "userguide/images/choose-how-people-sign-in--signing-in.png",
     "guide": "choose-how-people-sign-in",
     "caption": "The Signing in block on a server with no provider: Registration, Email and password, Single sign-on.",
-    "capturedAt": "2026-12-26",
-    "commit": "84ae9df9",
+    "capturedAt": "2026-12-27",
+    "commit": "89acf8ef",
     "viewport": "1280x720"
   },
   {
@@ -1170,8 +1170,8 @@
     "file": "userguide/images/choose-how-people-sign-in--sso-fields.png",
     "guide": "choose-how-people-sign-in",
     "caption": "The Single sign-on fields: Issuer URL, Client ID, Client secret saying \"No secret set.\", and the account-creation box.",
-    "capturedAt": "2026-12-26",
-    "commit": "84ae9df9",
+    "capturedAt": "2026-12-27",
+    "commit": "89acf8ef",
     "viewport": "1280x720"
   },
   {
@@ -1179,8 +1179,8 @@
     "file": "userguide/images/choose-how-people-sign-in--sso-filled.png",
     "guide": "choose-how-people-sign-in",
     "caption": "The Single sign-on fields filled in, with the client secret hidden as dots.",
-    "capturedAt": "2026-12-26",
-    "commit": "84ae9df9",
+    "capturedAt": "2026-12-27",
+    "commit": "89acf8ef",
     "viewport": "1280x720"
   },
   {
@@ -1188,8 +1188,8 @@
     "file": "userguide/images/choose-how-people-sign-in--sso-off.png",
     "guide": "choose-how-people-sign-in",
     "caption": "The Single sign-on box on the Signing in block, unticked, with no provider fields showing.",
-    "capturedAt": "2026-12-26",
-    "commit": "84ae9df9",
+    "capturedAt": "2026-12-27",
+    "commit": "89acf8ef",
     "viewport": "1280x720"
   },
   {
@@ -1197,8 +1197,8 @@
     "file": "userguide/images/choose-how-people-sign-in--sso-off-cancelled.png",
     "guide": "choose-how-people-sign-in",
     "caption": "The Single sign-on group after cancelling: the box is ticked again and the provider's details are back.",
-    "capturedAt": "2026-12-26",
-    "commit": "84ae9df9",
+    "capturedAt": "2026-12-27",
+    "commit": "89acf8ef",
     "viewport": "1280x720"
   },
   {
@@ -1206,8 +1206,8 @@
     "file": "userguide/images/choose-how-people-sign-in--sso-off-confirm.png",
     "guide": "choose-how-people-sign-in",
     "caption": "The window asking you to confirm turning single sign-on off.",
-    "capturedAt": "2026-12-26",
-    "commit": "84ae9df9",
+    "capturedAt": "2026-12-27",
+    "commit": "89acf8ef",
     "viewport": "1280x720"
   },
   {
@@ -1215,8 +1215,8 @@
     "file": "userguide/images/choose-how-people-sign-in--sso-saved.png",
     "guide": "choose-how-people-sign-in",
     "caption": "The saved Single sign-on settings: the client secret box empty again, with \"A secret is set.\" beneath it.",
-    "capturedAt": "2026-12-26",
-    "commit": "84ae9df9",
+    "capturedAt": "2026-12-27",
+    "commit": "89acf8ef",
     "viewport": "1280x720"
   },
   {
@@ -1224,8 +1224,8 @@
     "file": "userguide/images/choose-how-people-sign-in--sso-turning-off.png",
     "guide": "choose-how-people-sign-in",
     "caption": "The Single sign-on group after unticking the box, warning that email and password sign-in comes back on.",
-    "capturedAt": "2026-12-26",
-    "commit": "84ae9df9",
+    "capturedAt": "2026-12-27",
+    "commit": "89acf8ef",
     "viewport": "1280x720"
   },
   {
@@ -2046,8 +2046,8 @@
     "file": "userguide/images/get-reminders-on-your-phone--admin.png",
     "guide": "get-reminders-on-your-phone",
     "caption": "Notifications under This instance on the Admin screen: off, what is sent and to whom, a Turn on notifications button, and the list of servers on your own network, with ntfy.lan on it.",
-    "capturedAt": "2026-12-26",
-    "commit": "84ae9df9",
+    "capturedAt": "2026-12-27",
+    "commit": "89acf8ef",
     "viewport": "1280x720"
   },
   {
@@ -4404,6 +4404,98 @@
     "viewport": "1280x720"
   },
   {
+    "name": "read-your-servers-logs--admin-card",
+    "file": "userguide/images/read-your-servers-logs--admin-card.png",
+    "guide": "read-your-servers-logs",
+    "caption": "The Logs card on the Admin screen, with an Open Logs button.",
+    "capturedAt": "2026-12-27",
+    "commit": "89acf8ef",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "read-your-servers-logs--detail",
+    "file": "userguide/images/read-your-servers-logs--detail.png",
+    "guide": "read-your-servers-logs",
+    "caption": "The Detail block: Bank sync at Debug until a time, then back to normal, and Imports with Debug chosen, 24 hours and an Apply button.",
+    "capturedAt": "2026-12-27",
+    "commit": "89acf8ef",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "read-your-servers-logs--download",
+    "file": "userguide/images/read-your-servers-logs--download.png",
+    "guide": "read-your-servers-logs",
+    "caption": "The Download card: Downloads what the filters show, up to 5,000 entries, with Text file and JSON file buttons.",
+    "capturedAt": "2026-12-27",
+    "commit": "89acf8ef",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "read-your-servers-logs--entry",
+    "file": "userguide/images/read-your-servers-logs--entry.png",
+    "guide": "read-your-servers-logs",
+    "caption": "One log entry: the message, Error details, then Time, Level, Area, Logger, Thread and Request id, with Show everything from this request and Close.",
+    "capturedAt": "2026-12-27",
+    "commit": "89acf8ef",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "read-your-servers-logs--filtered",
+    "file": "userguide/images/read-your-servers-logs--filtered.png",
+    "guide": "read-your-servers-logs",
+    "caption": "Filters set to Last 14 days, Warnings and errors, and Bank sync, leaving one warning in the list.",
+    "capturedAt": "2026-12-27",
+    "commit": "89acf8ef",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "read-your-servers-logs--keep-and-storage",
+    "file": "userguide/images/read-your-servers-logs--keep-and-storage.png",
+    "guide": "read-your-servers-logs",
+    "caption": "Keep logs for 30 days, saved, then Storage: entries stored, the oldest entry, the space used and the most entries kept.",
+    "capturedAt": "2026-12-27",
+    "commit": "89acf8ef",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "read-your-servers-logs--one-request",
+    "file": "userguide/images/read-your-servers-logs--one-request.png",
+    "guide": "read-your-servers-logs",
+    "caption": "Showing one request, with a Clear button: the three lines of one bank sync run, and the filters back to Everything and All areas.",
+    "capturedAt": "2026-12-27",
+    "commit": "89acf8ef",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "read-your-servers-logs--page",
+    "file": "userguide/images/read-your-servers-logs--page.png",
+    "guide": "read-your-servers-logs",
+    "caption": "The whole Logs page: Filters, the list of entries newest first, Download, and Log settings.",
+    "capturedAt": "2026-12-27",
+    "commit": "89acf8ef",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "read-your-servers-logs--phone-entry",
+    "file": "userguide/images/read-your-servers-logs--phone-entry.png",
+    "guide": "read-your-servers-logs",
+    "caption": "A log entry in the app: Message, Error details, Time, Level, Area, Logger, Thread and Request id, then Show everything from this request.",
+    "capturedAt": "2026-12-27",
+    "commit": "b2d8d9ba",
+    "viewport": "390x844",
+    "source": "mobile/test/goldens/png/logs-entry__light.png"
+  },
+  {
+    "name": "read-your-servers-logs--phone-logs",
+    "file": "userguide/images/read-your-servers-logs--phone-logs.png",
+    "guide": "read-your-servers-logs",
+    "caption": "The Logs screen in the app: the filter button, Download and Log settings along the top, Last 14 days, and three entries.",
+    "capturedAt": "2026-12-27",
+    "commit": "b2d8d9ba",
+    "viewport": "390x844",
+    "source": "mobile/test/goldens/png/logs__light.png"
+  },
+  {
     "name": "record-a-transaction--chips",
     "file": "userguide/images/record-a-transaction--chips.png",
     "guide": "record-a-transaction",
@@ -5005,8 +5097,8 @@
     "file": "userguide/images/see-who-can-sign-in--accounts.png",
     "guide": "see-who-can-sign-in",
     "caption": "The Accounts block listing four people, one tagged Administrator, one tagged Disabled.",
-    "capturedAt": "2026-12-26",
-    "commit": "84ae9df9",
+    "capturedAt": "2026-12-27",
+    "commit": "89acf8ef",
     "viewport": "1280x720"
   },
   {
@@ -5014,8 +5106,8 @@
     "file": "userguide/images/see-who-can-sign-in--admin-link.png",
     "guide": "see-who-can-sign-in",
     "caption": "The Admin link near the end of the More menu.",
-    "capturedAt": "2026-12-26",
-    "commit": "84ae9df9",
+    "capturedAt": "2026-12-27",
+    "commit": "89acf8ef",
     "viewport": "1280x720"
   },
   {
@@ -5023,8 +5115,8 @@
     "file": "userguide/images/see-who-can-sign-in--admin-page.png",
     "guide": "see-who-can-sign-in",
     "caption": "The whole Administration screen: This instance with Live metal prices, System health, Signing in, and Accounts.",
-    "capturedAt": "2026-12-26",
-    "commit": "84ae9df9",
+    "capturedAt": "2026-12-27",
+    "commit": "89acf8ef",
     "viewport": "1280x720"
   },
   {
@@ -5032,8 +5124,8 @@
     "file": "userguide/images/see-who-can-sign-in--instance.png",
     "guide": "see-who-can-sign-in",
     "caption": "The This instance block: version, when the server was set up, who administers it, how many accounts exist, then the Time zone, Live metal prices and Investment prices sections, both price lookups off.",
-    "capturedAt": "2026-12-26",
-    "commit": "84ae9df9",
+    "capturedAt": "2026-12-27",
+    "commit": "89acf8ef",
     "viewport": "1280x720"
   },
   {
@@ -5041,8 +5133,8 @@
     "file": "userguide/images/see-who-can-sign-in--no-admin-link.png",
     "guide": "see-who-can-sign-in",
     "caption": "The More menu as somebody who is not the administrator: no Admin link.",
-    "capturedAt": "2026-12-26",
-    "commit": "84ae9df9",
+    "capturedAt": "2026-12-27",
+    "commit": "89acf8ef",
     "viewport": "1280x720"
   },
   {
@@ -5050,8 +5142,8 @@
     "file": "userguide/images/see-who-can-sign-in--time-zone.png",
     "guide": "see-who-can-sign-in",
     "caption": "The Time zone part of Admin, a list showing America/New_York (UTC−05:00) and a Set time zone button.",
-    "capturedAt": "2026-12-26",
-    "commit": "84ae9df9",
+    "capturedAt": "2026-12-27",
+    "commit": "89acf8ef",
     "viewport": "1280x720"
   },
   {
@@ -5614,8 +5706,8 @@
     "file": "userguide/images/sync-your-bank-and-check-balances--card.png",
     "guide": "sync-your-bank-and-check-balances",
     "caption": "A connection showing Connected, when it last synced, the linked accounts and Sync now.",
-    "capturedAt": "2026-12-26",
-    "commit": "99a32150",
+    "capturedAt": "2026-12-27",
+    "commit": "c5365e5d",
     "viewport": "1280x720"
   },
   {
@@ -5623,8 +5715,8 @@
     "file": "userguide/images/sync-your-bank-and-check-balances--correct.png",
     "guide": "sync-your-bank-and-check-balances",
     "caption": "The Correct the balance window, filled in with the bank's balance and date.",
-    "capturedAt": "2026-12-26",
-    "commit": "99a32150",
+    "capturedAt": "2026-12-27",
+    "commit": "c5365e5d",
     "viewport": "1280x720"
   },
   {
@@ -5632,8 +5724,8 @@
     "file": "userguide/images/sync-your-bank-and-check-balances--difference.png",
     "guide": "sync-your-bank-and-check-balances",
     "caption": "Accounts, with one line giving the bank's balance and Budget Owl's.",
-    "capturedAt": "2026-12-26",
-    "commit": "99a32150",
+    "capturedAt": "2026-12-27",
+    "commit": "c5365e5d",
     "viewport": "1280x720"
   },
   {
@@ -5641,8 +5733,17 @@
     "file": "userguide/images/sync-your-bank-and-check-balances--gap.png",
     "guide": "sync-your-bank-and-check-balances",
     "caption": "The line opened: two entries not at the bank yet, the whole difference, and Use the bank's balance.",
-    "capturedAt": "2026-12-26",
-    "commit": "99a32150",
+    "capturedAt": "2026-12-27",
+    "commit": "c5365e5d",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "sync-your-bank-and-check-balances--gap-pending",
+    "file": "userguide/images/sync-your-bank-and-check-balances--gap-pending.png",
+    "guide": "sync-your-bank-and-check-balances",
+    "caption": "The difference opened: entries not at the bank yet, and pending charges that explain the rest.",
+    "capturedAt": "2026-12-27",
+    "commit": "c5365e5d",
     "viewport": "1280x720"
   },
   {
@@ -5650,8 +5751,8 @@
     "file": "userguide/images/sync-your-bank-and-check-balances--held.png",
     "guide": "sync-your-bank-and-check-balances",
     "caption": "Sync now greyed out, with the limit and the time it can run next.",
-    "capturedAt": "2026-12-26",
-    "commit": "99a32150",
+    "capturedAt": "2026-12-27",
+    "commit": "c5365e5d",
     "viewport": "1280x720"
   },
   {
@@ -5659,8 +5760,8 @@
     "file": "userguide/images/sync-your-bank-and-check-balances--last-failure.png",
     "guide": "sync-your-bank-and-check-balances",
     "caption": "A connection saying Last attempt failed: SimpleFIN says your subscription needs attention.",
-    "capturedAt": "2026-12-26",
-    "commit": "99a32150",
+    "capturedAt": "2026-12-27",
+    "commit": "c5365e5d",
     "viewport": "1280x720"
   },
   {
@@ -5668,8 +5769,44 @@
     "file": "userguide/images/sync-your-bank-and-check-balances--ledger.png",
     "guide": "sync-your-bank-and-check-balances",
     "caption": "Transactions, with Synced beside the rows that came from the bank.",
-    "capturedAt": "2026-12-26",
-    "commit": "84ae9df9",
+    "capturedAt": "2026-12-27",
+    "commit": "c5365e5d",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "sync-your-bank-and-check-balances--left-out",
+    "file": "userguide/images/sync-your-bank-and-check-balances--left-out.png",
+    "guide": "sync-your-bank-and-check-balances",
+    "caption": "Travel Card saying 4 bank rows were left out, with Change Sync from, and charges pending at the bank.",
+    "capturedAt": "2026-12-27",
+    "commit": "c5365e5d",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "sync-your-bank-and-check-balances--new",
+    "file": "userguide/images/sync-your-bank-and-check-balances--new.png",
+    "guide": "sync-your-bank-and-check-balances",
+    "caption": "Transactions filtered to New from your bank, with the two new rows marked New.",
+    "capturedAt": "2026-12-27",
+    "commit": "c5365e5d",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "sync-your-bank-and-check-balances--pending",
+    "file": "userguide/images/sync-your-bank-and-check-balances--pending.png",
+    "guide": "sync-your-bank-and-check-balances",
+    "caption": "Everyday Checking with 2 new transactions from your bank and its charges pending at the bank.",
+    "capturedAt": "2026-12-27",
+    "commit": "c5365e5d",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "sync-your-bank-and-check-balances--pending-warning",
+    "file": "userguide/images/sync-your-bank-and-check-balances--pending-warning.png",
+    "guide": "sync-your-bank-and-check-balances",
+    "caption": "The warning before Use the bank's balance: 3 charges are still pending, and Correct anyway.",
+    "capturedAt": "2026-12-27",
+    "commit": "c5365e5d",
     "viewport": "1280x720"
   },
   {
@@ -5677,8 +5814,8 @@
     "file": "userguide/images/sync-your-bank-and-check-balances--phone.png",
     "guide": "sync-your-bank-and-check-balances",
     "caption": "The app's Accounts tab, with Bank says $3,650.00 · Budget Owl says $3,603.40 under Everyday Checking.",
-    "capturedAt": "2026-12-26",
-    "commit": "87988282",
+    "capturedAt": "2026-12-27",
+    "commit": "c5365e5d",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/bank-account-difference__light.png"
   },
@@ -5687,18 +5824,47 @@
     "file": "userguide/images/sync-your-bank-and-check-balances--phone-gap.png",
     "guide": "sync-your-bank-and-check-balances",
     "caption": "The line opened in the app: Corner Diner not at the bank yet, $4.00 they don't explain, Use the bank's balance, and a row entered after the bank's date.",
-    "capturedAt": "2026-12-26",
-    "commit": "87988282",
+    "capturedAt": "2026-12-27",
+    "commit": "c5365e5d",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/bank-account-gap__light.png"
+  },
+  {
+    "name": "sync-your-bank-and-check-balances--phone-new",
+    "file": "userguide/images/sync-your-bank-and-check-balances--phone-new.png",
+    "guide": "sync-your-bank-and-check-balances",
+    "caption": "The app's Transactions tab with a New from your bank filter, and New beside Greenfield Market and a Transfer in.",
+    "capturedAt": "2026-12-27",
+    "commit": "c5365e5d",
+    "viewport": "390x844",
+    "source": "mobile/test/goldens/png/bank-ledger-new__light.png"
+  },
+  {
+    "name": "sync-your-bank-and-check-balances--phone-pending-warning",
+    "file": "userguide/images/sync-your-bank-and-check-balances--phone-pending-warning.png",
+    "guide": "sync-your-bank-and-check-balances",
+    "caption": "The opened line in the app: two charges under Pending at the bank, Pending charges explain $4.00, and the warning 3 charges are still pending at the bank with Cancel and Correct anyway.",
+    "capturedAt": "2026-12-27",
+    "commit": "c5365e5d",
+    "viewport": "390x844",
+    "source": "mobile/test/goldens/png/bank-pending-warning__light.png"
   },
   {
     "name": "sync-your-bank-and-check-balances--problems",
     "file": "userguide/images/sync-your-bank-and-check-balances--problems.png",
     "guide": "sync-your-bank-and-check-balances",
     "caption": "A connection showing Some problems, a message from SimpleFIN and a row that could not be read.",
-    "capturedAt": "2026-12-26",
-    "commit": "99a32150",
+    "capturedAt": "2026-12-27",
+    "commit": "c5365e5d",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "sync-your-bank-and-check-balances--status",
+    "file": "userguide/images/sync-your-bank-and-check-balances--status.png",
+    "guide": "sync-your-bank-and-check-balances",
+    "caption": "Accounts, with one line from the bank under each linked account.",
+    "capturedAt": "2026-12-27",
+    "commit": "c5365e5d",
     "viewport": "1280x720"
   },
   {
@@ -5706,8 +5872,8 @@
     "file": "userguide/images/sync-your-bank-and-check-balances--viewer.png",
     "guide": "sync-your-bank-and-check-balances",
     "caption": "Bank connections as a Viewer sees it, with no buttons.",
-    "capturedAt": "2026-12-26",
-    "commit": "99a32150",
+    "capturedAt": "2026-12-27",
+    "commit": "c5365e5d",
     "viewport": "1280x720"
   },
   {
@@ -6223,8 +6389,8 @@
     "file": "userguide/images/turn-on-investment-prices--off.png",
     "guide": "turn-on-investment-prices",
     "caption": "The Investment prices part of Admin, switched off, saying exactly what the server would send and to which address.",
-    "capturedAt": "2026-12-26",
-    "commit": "84ae9df9",
+    "capturedAt": "2026-12-27",
+    "commit": "89acf8ef",
     "viewport": "1280x900"
   },
   {
@@ -6232,8 +6398,8 @@
     "file": "userguide/images/turn-on-investment-prices--on.png",
     "guide": "turn-on-investment-prices",
     "caption": "Investment prices switched on, with the confirmation and a button to turn them off again.",
-    "capturedAt": "2026-12-26",
-    "commit": "84ae9df9",
+    "capturedAt": "2026-12-27",
+    "commit": "89acf8ef",
     "viewport": "1280x900"
   },
   {
@@ -6241,8 +6407,8 @@
     "file": "userguide/images/turn-on-live-metal-prices--off.png",
     "guide": "turn-on-live-metal-prices",
     "caption": "The Live metal prices part of Admin, switched off, saying exactly what the server would send and to which address.",
-    "capturedAt": "2026-12-26",
-    "commit": "84ae9df9",
+    "capturedAt": "2026-12-27",
+    "commit": "89acf8ef",
     "viewport": "1280x720"
   },
   {
@@ -6250,8 +6416,8 @@
     "file": "userguide/images/turn-on-live-metal-prices--on.png",
     "guide": "turn-on-live-metal-prices",
     "caption": "Live metal prices switched on, with the confirmation and a button to turn them off again.",
-    "capturedAt": "2026-12-26",
-    "commit": "84ae9df9",
+    "capturedAt": "2026-12-27",
+    "commit": "89acf8ef",
     "viewport": "1280x720"
   },
   {

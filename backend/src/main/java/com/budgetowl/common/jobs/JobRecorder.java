@@ -1,10 +1,12 @@
 package com.budgetowl.common.jobs;
 
+import com.budgetowl.logs.domain.CorrelationIds;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import org.slf4j.MDC;
 
 /**
  * One registered job's record of its runs. Obtained from {@link BackgroundJobs#register}.
@@ -35,6 +37,12 @@ public final class JobRecorder {
     public <T> T run(Supplier<T> work, Function<? super T, JobResult> judge) {
         state.updateAndGet(current -> current.started(clock.instant()));
         JobResult result = JobResult.FAILED;
+        // Every line one run logs carries one id, so Admin → Logs can show the run as one story
+        // (docs/features/logs.md rule 7). A run started inside a request keeps the request's.
+        boolean ownId = MDC.get(CorrelationIds.MDC_KEY) == null;
+        if (ownId) {
+            MDC.put(CorrelationIds.MDC_KEY, CorrelationIds.fresh());
+        }
         try {
             T value = work.get();
             result = judge.apply(value);
@@ -42,6 +50,10 @@ public final class JobRecorder {
         } finally {
             JobResult ended = result == null ? JobResult.FAILED : result;
             state.updateAndGet(current -> current.finished(clock.instant(), ended));
+            if (ownId) {
+                MDC.remove(CorrelationIds.MDC_KEY);
+                MDC.remove(CorrelationIds.HOUSEHOLD_MDC_KEY);
+            }
         }
     }
 

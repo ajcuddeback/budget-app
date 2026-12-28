@@ -6,7 +6,8 @@ import { I18nService } from '../../../core/i18n/i18n.service';
 import { MessageKey } from '../../../core/i18n/messages';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
-import { CheckFormatters, checkedSaid, nextCheckSaid } from '../data/bank-check';
+import { CheckFormatters, CheckSaid, checkedSaid, nextCheckSaid } from '../data/bank-check';
+import { quietLines } from '../data/bank-status';
 import { BankConnection, BankLink, InvestmentLink } from '../data/bank.models';
 import {
   FLAG_KEY,
@@ -92,6 +93,22 @@ export class BankConnectionCardComponent {
     nextCheckSaid(this.connection().nextCheckAt, this.formats, new Date()),
   );
 
+  /** "Chase hasn't sent anything new since Dec 25." and what to do (rule 33f), per quiet link. */
+  protected readonly quiet = computed(() => {
+    const said = new Map<string, readonly CheckSaid[]>();
+    for (const link of this.connection().links) {
+      if (link.quietSince) {
+        said.set(
+          link.id,
+          quietLines(link.bankName, link.quietSince, {
+            date: (iso) => this.i18n.formatDate(iso),
+            yourBank: this.i18n.t('bank.status.yourBank'),
+          }),
+        );
+      }
+    }
+    return said;
+  });
   protected readonly detail = computed(() => statusDetail(this.connection()));
   protected readonly lastFailure = computed(() => lastFailureText(this.connection()));
   protected readonly blocked = computed(() => syncBlockedBy(this.connection()));

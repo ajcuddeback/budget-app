@@ -61,6 +61,8 @@ final class Transaction {
     this.goalName,
     this.balanceCorrection = false,
     this.synced = false,
+    this.newFromBank = false,
+    this.createdAt,
     this.splits = const [],
     this.tags = const [],
     this.investment,
@@ -105,6 +107,10 @@ final class Transaction {
       balanceCorrection: json.booleanOr('balanceCorrection', fallback: false),
       // Sent only when true: a row the bank sync wrote, or one "Same one" adopted.
       synced: json.booleanOr('synced', fallback: false),
+      // Sent only when true (#184, rule 33d): a row a sync wrote since this member last looked.
+      // The server's call, never worked out here: a row "Same one" adopted is synced, but typed.
+      newFromBank: json.booleanOr('newFromBank', fallback: false),
+      createdAt: json.stringOrNull('createdAt'),
       // Absent from a server older than #96: not split, and no tags.
       splits: [for (final line in json.objectsOrEmpty('splits')) SplitLine.fromJson(line)],
       tags: [for (final tag in json.objectsOrEmpty('tags')) TagChip.fromJson(tag)],
@@ -160,6 +166,13 @@ final class Transaction {
 
   /// The row carries the bank's identity (bank-connections.md rule 19).
   final bool synced;
+
+  /// New to this member from the bank (#184, rule 33d): marked *New* in the ledger.
+  final bool newFromBank;
+
+  /// When the row was recorded, exactly as the server sent it (an ISO instant), for moving the New
+  /// mark forward; null from a server that sent none.
+  final String? createdAt;
 
   /// The lines of a split, in the order they were entered; empty when the row is not split
   /// (transactions.md rules 12–19). A split row's own [categoryId] is null: the lines say where the
@@ -466,6 +479,7 @@ final class LedgerQuery {
     this.to,
     this.search,
     this.tagId,
+    this.newFromBank = false,
     this.page = 0,
   });
 
@@ -484,6 +498,9 @@ final class LedgerQuery {
 
   /// Only rows carrying this tag; the page then adds the tag's total (rule 22).
   final String? tagId;
+
+  /// Only the rows New to this member from the bank (#184, rule 33d).
+  final bool newFromBank;
   final int page;
 
   bool get filtered =>
@@ -493,6 +510,7 @@ final class LedgerQuery {
       from != null ||
       to != null ||
       tagId != null ||
+      newFromBank ||
       (search?.trim().isNotEmpty ?? false);
 
   /// Only the first page of a query with no free-text search is cached: a search's every variant
@@ -511,6 +529,7 @@ final class LedgerQuery {
     if (to != null) 'to': to!.iso,
     if (search != null && search!.trim().isNotEmpty) 'search': search!.trim(),
     'tagId': ?tagId,
+    if (newFromBank) 'newFromBank': 'true',
   };
 
   LedgerQuery copyWith({
@@ -521,6 +540,7 @@ final class LedgerQuery {
     CalendarDate? Function()? to,
     String? Function()? search,
     String? Function()? tagId,
+    bool? newFromBank,
     int? page,
   }) => LedgerQuery(
     accountId: accountId == null ? this.accountId : accountId(),
@@ -530,6 +550,7 @@ final class LedgerQuery {
     to: to == null ? this.to : to(),
     search: search == null ? this.search : search(),
     tagId: tagId == null ? this.tagId : tagId(),
+    newFromBank: newFromBank ?? this.newFromBank,
     // Any change to the filters goes back to page 0: page 3 of a different query is no page.
     page: page ?? 0,
   );
@@ -544,11 +565,12 @@ final class LedgerQuery {
       other.to == to &&
       other.search == search &&
       other.tagId == tagId &&
+      other.newFromBank == newFromBank &&
       other.page == page;
 
   @override
   int get hashCode =>
-      Object.hash(accountId, categoryId, uncategorised, from, to, search, tagId, page);
+      Object.hash(accountId, categoryId, uncategorised, from, to, search, tagId, newFromBank, page);
 }
 
 /// One transfer, as `TransferResponse` sends it: the **pair**, addressed by its group id.

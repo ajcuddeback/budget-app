@@ -1,11 +1,12 @@
 package com.budgetowl.common.web;
 
 import com.budgetowl.common.ErrorCode;
+import com.budgetowl.logs.domain.CorrelationIds;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
+import org.slf4j.MDC;
 
 /**
  * Builds the one error shape this API returns: RFC 7807 {@code application/problem+json}.
@@ -77,8 +78,14 @@ public final class ApiProblem {
         return redacted.toString();
     }
 
+    /**
+     * The request's own correlation id when it has one ({@code CorrelationIdFilter} puts it in MDC
+     * for every request), so the id an error shows finds every log line of that request in Admin →
+     * Logs; a fresh one otherwise.
+     */
     public static String newCorrelationId() {
-        return UUID.randomUUID().toString().replace("-", "");
+        String current = MDC.get(CorrelationIds.MDC_KEY);
+        return CorrelationIds.isValid(current) ? current : CorrelationIds.fresh();
     }
 
     public static Map<String, Object> of(

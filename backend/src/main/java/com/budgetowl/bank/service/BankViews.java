@@ -193,7 +193,10 @@ public final class BankViews {
             Money bankBalance,
             Instant balanceAsOf,
             int unreadableRows,
-            int openQuestions) {
+            int openQuestions,
+            int leftOutRows,
+            int pendingRows,
+            Instant quietSince) {
 
         @Override
         public String toString() {

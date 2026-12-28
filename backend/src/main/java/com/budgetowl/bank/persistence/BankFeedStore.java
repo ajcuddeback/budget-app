@@ -293,6 +293,71 @@ public class BankFeedStore {
                 accountId);
     }
 
+    // ------------------------------------------------------------------ new rows (rule 33d)
+
+    /**
+     * Rows a sync wrote into one account after a member last looked: how many, the dates they were
+     * filed under, and whether any is dated before a row that was already there, where a person
+     * would not look for it.
+     */
+    public record NewRows(int count, LocalDate earliest, LocalDate latest, boolean buried) {
+
+        @Override
+        public String toString() {
+            return "NewRows[" + count + "]";
+        }
+    }
+
+    /**
+     * A new row is one a sync wrote (rule 21's {@code written}) after {@code since}; a row adopted
+     * by Same one was typed by a person, so it is never new. Accounts with none are absent.
+     */
+    public Map<UUID, NewRows> newRows(
+            UUID householdId, Collection<UUID> accountIds, Instant since) {
+        Map<UUID, NewRows> found = new HashMap<>();
+        if (accountIds.isEmpty()) {
+            return found;
+        }
+        jdbc.query(
+                """
+                SELECT account_id,
+                       count(*) FILTER (WHERE fresh) AS rows,
+                       min(date) FILTER (WHERE fresh) AS earliest,
+                       max(date) FILTER (WHERE fresh) AS latest,
+                       max(date) FILTER (WHERE NOT fresh) AS prior
+                  FROM (SELECT t.account_id, t.date,
+                               EXISTS (SELECT 1 FROM bank_seen_transactions s
+                                        WHERE s.household_id = t.household_id
+                                          AND s.transaction_id = t.id
+                                          AND s.written AND s.created_at > ?) AS fresh
+                          FROM transactions t
+                         WHERE t.household_id = ? AND t.account_id = ANY (?)) t
+                 GROUP BY account_id
+                HAVING count(*) FILTER (WHERE fresh) > 0
+                """,
+                statement -> {
+                    statement.setTimestamp(1, Timestamp.from(since));
+                    statement.setObject(2, householdId);
+                    statement.setArray(
+                            3,
+                            statement
+                                    .getConnection()
+                                    .createArrayOf("uuid", accountIds.toArray(UUID[]::new)));
+                },
+                row -> {
+                    LocalDate earliest = row.getDate("earliest").toLocalDate();
+                    java.sql.Date prior = row.getDate("prior");
+                    found.put(
+                            row.getObject("account_id", UUID.class),
+                            new NewRows(
+                                    row.getInt("rows"),
+                                    earliest,
+                                    row.getDate("latest").toLocalDate(),
+                                    prior != null && earliest.isBefore(prior.toLocalDate())));
+                });
+        return found;
+    }
+
     // --------------------------------------------------------------------- rejected rows
 
     public void reject(UUID householdId, UUID linkId, String transactionHash, String reason) {

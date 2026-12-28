@@ -45,6 +45,28 @@ final ledgerTagFocusProvider = NotifierProvider<LedgerTagFocusNotifier, String?>
   LedgerTagFocusNotifier.new,
 );
 
+/// An account whose new bank rows another screen asked the ledger to show: the account's status
+/// line, *"2 new transactions from your bank"* (#184, rule 33g), as the web's
+/// `/transactions?accountId=…&newFromBank=true`. The Transactions tab takes it, opens filtered to
+/// that account and its New rows, and clears it.
+final class LedgerNewRowsFocusNotifier extends Notifier<String?> {
+  @override
+  String? build() {
+    // A focus belongs to the session it was asked in.
+    ref.watch(signedInProvider.select((session) => session?.user.id));
+    return null;
+  }
+
+  /// The account to show, or null once the ledger has taken it.
+  String? get accountId => state;
+
+  set accountId(String? accountId) => state = accountId;
+}
+
+final ledgerNewRowsFocusProvider = NotifierProvider<LedgerNewRowsFocusNotifier, String?>(
+  LedgerNewRowsFocusNotifier.new,
+);
+
 /// "Paid from Everyday Checking", on an envelope entry or a paid bill: opens the transaction that
 /// paid it, in the ledger. Offered to a `VIEWER` too — it only reads.
 class PaidFromLink extends ConsumerWidget {

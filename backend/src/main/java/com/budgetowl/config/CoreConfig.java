@@ -1,13 +1,16 @@
 package com.budgetowl.config;
 
+import com.budgetowl.common.web.CorrelationIdFilter;
 import com.budgetowl.common.web.MoneyJsonModule;
 import com.budgetowl.debt.service.DebtTermsSolver;
 import com.budgetowl.debt.service.PayoffLadder;
 import com.budgetowl.instance.service.InstanceTimeZone;
 import java.time.Clock;
 import org.springframework.boot.jackson.autoconfigure.JsonMapperBuilderCustomizer;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.Ordered;
 import tools.jackson.databind.cfg.CoercionAction;
 import tools.jackson.databind.cfg.CoercionInputShape;
 import tools.jackson.databind.type.LogicalType;
@@ -101,5 +104,18 @@ public class CoreConfig {
     @Bean
     PayoffLadder payoffLadder(DebtTermsSolver solver) {
         return new PayoffLadder(solver);
+    }
+
+    /**
+     * Every request's correlation id (docs/features/logs.md rule 7), first in the chain — ahead of
+     * Spring Security — so a refused request's lines and its {@code 401} or {@code 403} carry it
+     * too.
+     */
+    @Bean
+    FilterRegistrationBean<CorrelationIdFilter> correlationIdFilter() {
+        FilterRegistrationBean<CorrelationIdFilter> registration =
+                new FilterRegistrationBean<>(new CorrelationIdFilter());
+        registration.setOrder(Ordered.HIGHEST_PRECEDENCE);
+        return registration;
     }
 }

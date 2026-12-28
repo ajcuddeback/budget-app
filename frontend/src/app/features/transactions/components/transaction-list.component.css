@@ -156,3 +156,9 @@
   white-space: normal;
   overflow-wrap: anywhere;
 }
+
+/* New from the bank (rule 33d): the accent outline of a tag, beside the payee. */
+.row-new {
+  margin-inline-start: var(--space-2);
+  vertical-align: middle;
+}

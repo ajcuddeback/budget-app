@@ -332,6 +332,73 @@ function keptByTheBank(): unknown {
   return detail;
 }
 
+/** #184, rule 33g: one status line per account, pending at the bank, and the 32c warning. */
+async function status184(page: Page, ui: Ui, tag: string) {
+  const calls = await start(page, { bankStatus184: true });
+  await page.goto('/accounts');
+  await expect(page.getByRole('link', { name: '2 new transactions from your bank' })).toBeVisible();
+  await expect(
+    page.getByText('Filed under Aug 14, 2026 to Aug 16, 2026, the dates the bank gave them.'),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Harbor Credit Union hasn't sent anything new since Aug 18, 2026."),
+  ).toBeVisible();
+  await expect(page.getByText('And 2 more.')).toBeVisible();
+  await check(ui, `bank-184-accounts-${tag}`);
+
+  await page.getByRole('button', { name: /Bank says \$2,485\.40/ }).click();
+  await expect(page.getByText('Pending charges explain -$24.75.')).toBeVisible();
+  await expect(page.getByText('Together, these are the whole difference.')).toBeVisible();
+  await check(ui, `bank-184-gap-${tag}`);
+
+  await page.getByRole('button', { name: /^Use the bank's balance/ }).click();
+  await expect(page.getByText('3 charges are still pending at the bank.')).toBeVisible();
+  await check(ui, `bank-184-warning-${tag}`);
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  await expect(page.getByText('3 charges are still pending at the bank.')).toHaveCount(0);
+
+  await page.goto('/bank-connections');
+  await expect(
+    page.getByText("Harbor Credit Union hasn't sent anything new since Aug 18, 2026."),
+  ).toBeVisible();
+  await check(ui, `bank-184-connections-${tag}`);
+  expect(calls.some((call) => call.path === '/api/bank-pending')).toBe(true);
+}
+
+async function card184(page: Page, ui: Ui, tag: string) {
+  await start(page, { bankStatus184: true });
+  await page.goto('/accounts/acc-0003/card');
+  await expect(
+    page.getByText(
+      "4 bank rows from before Aug 1, 2026 were left out because you'd recorded up to then.",
+    ),
+  ).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Change Sync from' })).toBeVisible();
+  await expect(page.getByText('Not in your balance until they post.')).toBeVisible();
+  await check(ui, `bank-184-card-${tag}`);
+}
+
+async function new184(page: Page, ui: Ui, tag: string) {
+  const calls = await start(page, { bankStatus184: true });
+  await page.goto('/transactions?accountId=acc-0001&newFromBank=1');
+  const chip = page.getByRole('button', { name: /New from your bank/ });
+  await expect(chip).toBeVisible();
+  await expect(chip).toHaveAttribute('aria-pressed', 'true');
+  await expect(
+    page.locator('li.ledger-row').getByText('New from your bank', { exact: true }),
+  ).toHaveCount(2);
+  await expect
+    .poll(() => calls.filter((call) => call.path === '/api/bank-rows/seen').length)
+    .toBe(1);
+  expect(calls.find((call) => call.path === '/api/bank-rows/seen')?.body).toEqual({
+    through: '2026-08-20T06:01:00Z',
+  });
+  await check(ui, `bank-184-transactions-${tag}`);
+  // A toggle, as on the phone: off shows the whole ledger, and it stays to turn back on.
+  await chip.click();
+  await expect(chip).toHaveAttribute('aria-pressed', 'false');
+}
+
 for (const theme of ['light', 'dark'] as const) {
   test.describe(`bank connections, ${theme}`, () => {
     test.beforeEach(async ({ page }) => {
@@ -380,6 +447,18 @@ for (const theme of ['light', 'dark'] as const) {
     test('the Banks page lists a loan from the bank', async ({ page, ui }) => {
       await loanListed(page, ui, theme);
     });
+    test('an account says what its bank has pending, new and quiet (#184)', async ({
+      page,
+      ui,
+    }) => {
+      await status184(page, ui, theme);
+    });
+    test('a card page lists what its bank has pending (#184)', async ({ page, ui }) => {
+      await card184(page, ui, theme);
+    });
+    test('new rows from the bank are marked in Transactions (#184)', async ({ page, ui }) => {
+      await new184(page, ui, theme);
+    });
     test('the Banks page says why the last attempt failed', async ({ page, ui }) => {
       await lastFailure(page, ui, theme);
     });
@@ -399,6 +478,19 @@ test.describe('bank connections, other people and other servers', () => {
     await expect(page.getByText('An owner or member answers these.')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Skip' })).toHaveCount(0);
     await check(ui, 'bank-viewer-questions');
+  });
+
+  test('a viewer reads every #184 line and is offered no correction', async ({ page, ui }) => {
+    await start(page, { bankStatus184: true }, 'viewer');
+    await page.goto('/accounts');
+    await expect(
+      page.getByRole('link', { name: '2 new transactions from your bank' }),
+    ).toBeVisible();
+    await expect(page.getByText('Not in your balance until they post.').first()).toBeVisible();
+    await page.getByRole('button', { name: /Bank says \$2,485\.40/ }).click();
+    await expect(page.getByText('Together, these are the whole difference.')).toBeVisible();
+    await expect(page.getByRole('button', { name: /^Use the bank's balance/ })).toHaveCount(0);
+    await check(ui, 'bank-184-viewer');
   });
 
   test('a viewer opens the balance gap and is offered no correction', async ({ page, ui }) => {
@@ -513,11 +605,7 @@ test.describe('bank connections, other people and other servers', () => {
   test('rows a move left behind are listed with why', async ({ page, ui }) => {
     await start(page, { leftBehind: true });
     await page.goto('/bank-connections/bcn-1/accounts');
-    await page
-      .locator('app-bank-link-card')
-      .nth(0)
-      .getByLabel('Use it as')
-      .selectOption('LINK');
+    await page.locator('app-bank-link-card').nth(0).getByLabel('Use it as').selectOption('LINK');
     await page.getByRole('button', { name: 'Save links' }).click();
     await expect(
       page.getByRole('heading', { name: 'Some rows stayed where they were' }),

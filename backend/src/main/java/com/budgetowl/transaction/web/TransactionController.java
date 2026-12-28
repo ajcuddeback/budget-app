@@ -87,6 +87,8 @@ public class TransactionController {
      * @param search matched case-insensitively against the note and the payee's name
      * @param tagId only the rows carrying this tag, and then the envelope carries their total
      *     ({@code tagTotal}) across every page; another household's tag is {@code 404}
+     * @param newFromBank only the rows a bank sync wrote since the caller last looked (#184); each
+     *     such row carries {@code newFromBank}, for the New marker
      */
     @GetMapping
     LedgerResponse list(
@@ -100,6 +102,7 @@ public class TransactionController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
                     LocalDate to,
             @RequestParam(required = false) String search,
+            @RequestParam(defaultValue = "false") boolean newFromBank,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "50") int size) {
 
@@ -107,12 +110,25 @@ public class TransactionController {
                 transactions.list(
                         caller.userId(),
                         new LedgerFilter(
-                                accountId, categoryId, uncategorised, tagId, from, to, search),
+                                accountId,
+                                categoryId,
+                                uncategorised,
+                                tagId,
+                                from,
+                                to,
+                                search,
+                                newFromBank),
                         page,
                         size);
 
         return new LedgerResponse(
-                found.transactions().stream().map(TransactionController::response).toList(),
+                found.transactions().stream()
+                        .map(
+                                row ->
+                                        found.newFromBank().contains(row.id())
+                                                ? response(row).asNewFromBank()
+                                                : response(row))
+                        .toList(),
                 found.pageTotal() == null ? null : found.pageTotal().amount(),
                 found.pageTotal() == null ? null : found.pageTotal().currency().getCurrencyCode(),
                 found.page(),

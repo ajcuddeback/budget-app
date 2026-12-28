@@ -73,6 +73,14 @@
               @if (link.flag; as flag) {
                 <span class="row-sub flag">{{ flagKey[flag] | t }}</span>
               }
+              @if (quiet().get(link.id); as lines) {
+                <!-- Rule 33f: SimpleFIN is reached, but has nothing newer from this bank. -->
+                <span class="row-sub" data-testid="bank-quiet">
+                  @for (line of lines; track line.key) {
+                    {{ line.key | t: line.params }}
+                  }
+                </span>
+              }
               @if (link.unreadableRows > 0) {
                 <span class="row-sub flag">
                   {{

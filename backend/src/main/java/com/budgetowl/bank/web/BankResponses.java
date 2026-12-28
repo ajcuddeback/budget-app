@@ -36,7 +36,10 @@ public final class BankResponses {
             String currency,
             Instant balanceAsOf,
             int unreadableRows,
-            int openQuestions) {
+            int openQuestions,
+            int leftOutRows,
+            int pendingRows,
+            Instant quietSince) {
 
         static LinkResponse of(BankViews.Link link) {
             Money balance = link.bankBalance();
@@ -53,7 +56,10 @@ public final class BankResponses {
                     balance == null ? null : balance.currency().getCurrencyCode(),
                     link.balanceAsOf(),
                     link.unreadableRows(),
-                    link.openQuestions());
+                    link.openQuestions(),
+                    link.leftOutRows(),
+                    link.pendingRows(),
+                    link.quietSince());
         }
 
         @Override

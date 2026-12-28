@@ -618,6 +618,240 @@ export const DEMO_SYSTEM_HEALTH_NO_BACKUP = {
 };
 
 /**
+ * Admin → Logs: `GET /api/admin/logs`, `/{id}` and `/settings` (docs/features/logs.md, ADR-0090).
+ *
+ * **Counts, ids and reason codes only** — the log never holds a name, an email, an amount, a payee
+ * or an account name (the spec's rule 2), so neither does this. Newest first, on the demo's
+ * 2026-08-20. Two lines share one bank sync run's correlation id, so "Show everything from this
+ * request" has a story to show; one warning carries an exception summary; one message is a long
+ * unbroken run, to prove the list clips it and the entry wraps it.
+ */
+const LOG_RUN = 'job-5d1e7a20-b3c4';
+const LOG_REQUEST = 'req-9a4f2c61-0e7b';
+
+export const DEMO_LOG_ENTRIES = [
+  {
+    id: 'log-0001',
+    loggedAt: '2026-08-20T11:58:04Z',
+    level: 'INFO',
+    area: 'BANK_SYNC',
+    logger: 'com.budgetowl.bank.service.BankSyncService',
+    thread: 'bank-sync-1',
+    message:
+      'bank sync link done runId=5d1e7a20 connectionId=c-0001 linkId=l-0002 fetched=42 pending=3 leftOut=0 written=39 skipped=0 held=0 rejected=0 watermark=2026-08-20',
+    hasException: false,
+    correlationId: LOG_RUN,
+    exception: null,
+    householdId: null,
+  },
+  {
+    id: 'log-0002',
+    loggedAt: '2026-08-20T11:58:02Z',
+    level: 'WARN',
+    area: 'BANK_SYNC',
+    logger: 'com.budgetowl.bank.simplefin.SimpleFinClient',
+    thread: 'bank-sync-1',
+    message: 'bank sync link failed linkId=l-0003 reason=TIMEOUT attempt=2 nextTryInMinutes=15',
+    hasException: true,
+    correlationId: LOG_RUN,
+    exception:
+      'java.net.http.HttpTimeoutException: request timed out\n' +
+      '\tat com.budgetowl.bank.simplefin.SimpleFinClient.fetch(SimpleFinClient.java:142)\n' +
+      '\tat com.budgetowl.bank.service.BankSyncService.syncLink(BankSyncService.java:211)\n' +
+      '\tat com.budgetowl.bank.service.BankSyncService.run(BankSyncService.java:97)\n' +
+      'Caused by: java.io.IOException: connection to [redacted]@bridge.example.org timed out\n' +
+      '\tat com.budgetowl.bank.simplefin.SimpleFinClient.send(SimpleFinClient.java:188)',
+    householdId: null,
+  },
+  {
+    id: 'log-0003',
+    loggedAt: '2026-08-20T11:58:00Z',
+    level: 'INFO',
+    area: 'BANK_SYNC',
+    logger: 'com.budgetowl.bank.service.BankSyncService',
+    thread: 'bank-sync-1',
+    message: 'bank sync run started runId=5d1e7a20 connections=1 links=3',
+    hasException: false,
+    correlationId: LOG_RUN,
+    exception: null,
+    householdId: null,
+  },
+  {
+    id: 'log-0004',
+    loggedAt: '2026-08-20T11:41:17Z',
+    level: 'WARN',
+    area: 'IMPORTS',
+    logger: 'com.budgetowl.imports.ImportService',
+    thread: 'http-nio-8080-exec-4',
+    message:
+      'import refused rows=3 of 118 reasons=' +
+      Array.from({ length: 40 }, (_, row) => `row${row + 7}:DATE_OUT_OF_RANGE`).join(','),
+    hasException: false,
+    correlationId: LOG_REQUEST,
+    exception: null,
+    householdId: null,
+  },
+  {
+    id: 'log-0005',
+    loggedAt: '2026-08-20T11:41:16Z',
+    level: 'DEBUG',
+    area: 'WEB_REQUESTS',
+    logger: 'com.budgetowl.common.web.RequestLogFilter',
+    thread: 'http-nio-8080-exec-4',
+    message: 'request POST /api/households/{householdId}/imports status=422 durationMs=184',
+    hasException: false,
+    correlationId: LOG_REQUEST,
+    exception: null,
+    householdId: null,
+  },
+  {
+    id: 'log-0006',
+    loggedAt: '2026-08-20T11:30:00Z',
+    level: 'INFO',
+    area: 'OTHER',
+    logger: 'com.budgetowl.audit',
+    thread: 'http-nio-8080-exec-2',
+    message:
+      'log level changed byUserId=u-0001 area=BANK_SYNC level=DEBUG expiresAt=2026-08-20T15:30:00Z',
+    hasException: false,
+    correlationId: 'req-1c7d0b55-62aa',
+    exception: null,
+    householdId: null,
+  },
+  {
+    id: 'log-0007',
+    loggedAt: '2026-08-20T10:05:00Z',
+    level: 'ERROR',
+    area: 'OTHER',
+    logger: 'com.budgetowl.common.jobs.JobRecorder',
+    thread: 'scheduling-1',
+    message: 'job run failed job=NET_WORTH_HISTORY reason=DATABASE_UNAVAILABLE',
+    hasException: true,
+    correlationId: 'job-77b0e912-4d1f',
+    exception:
+      'org.springframework.dao.DataAccessResourceFailureException: could not obtain a connection\n' +
+      '\tat com.budgetowl.networth.NetWorthHistoryJob.run(NetWorthHistoryJob.java:58)',
+    householdId: null,
+  },
+  {
+    id: 'log-0008',
+    loggedAt: '2026-08-20T09:00:12Z',
+    level: 'INFO',
+    area: 'FRAMEWORK',
+    logger: 'org.springframework.boot.StartupInfoLogger',
+    thread: 'main',
+    message: 'Started BudgetOwlApplication in 7.412 seconds (process running for 8.03)',
+    hasException: false,
+    correlationId: null,
+    exception: null,
+    householdId: null,
+  },
+  {
+    id: 'log-0009',
+    loggedAt: '2026-08-20T08:55:00Z',
+    level: 'INFO',
+    area: 'OTHER',
+    logger: 'com.budgetowl.logs.LogPurgeJob',
+    thread: 'scheduling-1',
+    message: 'log purge done olderThanDays=14 deleted=212 overCap=0',
+    hasException: false,
+    correlationId: 'job-0c19aa3e-8b52',
+    exception: null,
+    householdId: null,
+  },
+];
+
+/** One row of `levels`, as `LogsController` answers it. */
+interface DemoLogLevel {
+  area: string;
+  level: string;
+  defaultLevel: string;
+  expiresAt: string | null;
+  changedAt: string | null;
+}
+
+/** One change to logging, as `LogResponses.LogChangeResponse` answers it. */
+export interface DemoLogChange {
+  occurredAt: string;
+  action: string;
+  actorName: string | null;
+  byYou: boolean;
+  area: string | null;
+  level: string | null;
+  expiresAt: string | null;
+  retentionDays: number | null;
+  format: string | null;
+}
+
+/** Who changed logging, newest first: the level below, a download, and the retention long ago. */
+const DEMO_LOG_CHANGES: DemoLogChange[] = [
+  {
+    occurredAt: '2026-08-20T11:30:00Z',
+    action: 'LOG_LEVEL_CHANGED',
+    actorName: 'Alex Rivera',
+    byYou: true,
+    area: 'BANK_SYNC',
+    level: 'DEBUG',
+    expiresAt: '2026-08-20T15:30:00Z',
+    retentionDays: null,
+    format: null,
+  },
+  {
+    occurredAt: '2026-08-19T16:40:00Z',
+    action: 'LOGS_DOWNLOADED',
+    actorName: 'Alex Rivera',
+    byYou: true,
+    area: null,
+    level: null,
+    expiresAt: null,
+    retentionDays: null,
+    format: 'TEXT',
+  },
+  {
+    occurredAt: '2026-07-02T09:10:00Z',
+    action: 'LOG_RETENTION_CHANGED',
+    actorName: 'Alex Rivera',
+    byYou: true,
+    area: null,
+    level: null,
+    expiresAt: null,
+    retentionDays: 14,
+    format: null,
+  },
+];
+
+/** The settings: Bank sync turned up to Debug until 15:30 the same day, everything else as shipped. */
+export const DEMO_LOG_SETTINGS = {
+  retentionDays: 14,
+  minRetentionDays: 1,
+  maxRetentionDays: 90,
+  levels: ['APP', 'BANK_SYNC', 'IMPORTS', 'AUTH', 'DEBT', 'PLANNER', 'WEB_REQUESTS'].map(
+    (area): DemoLogLevel =>
+      area === 'BANK_SYNC'
+        ? {
+            area,
+            level: 'DEBUG',
+            defaultLevel: 'INFO',
+            expiresAt: '2026-08-20T15:30:00Z',
+            changedAt: '2026-08-20T11:30:00Z',
+          }
+        : { area, level: 'INFO', defaultLevel: 'INFO', expiresAt: null, changedAt: null },
+  ),
+  debugDurationsHours: [1, 4, 24],
+  defaultDebugDurationHours: 24,
+  maxDebugDurationHours: 72,
+  storage: {
+    rows: 18_442,
+    oldestAt: '2026-08-06T12:00:03Z' as string | null,
+    bytes: 7_340_032,
+    maxRows: 200_000,
+    droppedSinceStart: 0,
+  },
+  version: 2,
+  changes: DEMO_LOG_CHANGES,
+};
+
+/**
  * Who can sign in to this instance: `GET /api/admin/users`.
  *
  * Operator data, not household data — no balance, no household role, and no password hash to have

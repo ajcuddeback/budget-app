@@ -9,10 +9,12 @@ import com.budgetowl.bankpair.service.BankPairService;
 import com.budgetowl.billmatch.service.BillAutoMark;
 import com.budgetowl.common.DomainException;
 import com.budgetowl.household.service.MembershipService;
+import com.budgetowl.logs.domain.CorrelationIds;
 import java.util.List;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.slf4j.MDC;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -122,6 +124,8 @@ public class BankSyncService {
             return null;
         }
         boolean finished = false;
+        // Every line of this sync names its household in Admin → Logs (docs/features/logs.md).
+        MDC.put(CorrelationIds.HOUSEHOLD_MDC_KEY, householdId.toString());
         try {
             ProviderAccounts answer = provider.fetchAccounts(plan.credential(), plan.window());
             List<UUID> written = writer.write(plan, answer);
@@ -153,6 +157,7 @@ public class BankSyncService {
                 // Ours, not the provider's: give the lease back and leave the state as it was.
                 lease.fail(plan, null, null);
             }
+            MDC.remove(CorrelationIds.HOUSEHOLD_MDC_KEY);
         }
     }
 

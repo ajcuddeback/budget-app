@@ -18,6 +18,16 @@
             } @else {
               <span class="unnamed">{{ 'transactions.noPayee' | t }}</span>
             }
+            @if (transaction.newFromBank) {
+              <!-- Rule 33d: the bank brought it in since this person last looked, perhaps under
+                   an earlier date than rows they have seen. -->
+              <span class="tag row-new" data-testid="new-from-bank"
+                ><span aria-hidden="true">{{ 'transactions.newFromBank.chip' | t }}</span
+                ><span class="visually-hidden">{{
+                  'transactions.newFromBank.said' | t
+                }}</span></span
+              >
+            }
             @if (tagsOf(transaction).length > 0) {
               <!-- After the payee, small: a label a person chose, rendered as text. -->
               <span class="row-tags">

@@ -51,6 +51,12 @@ export interface BankLink {
   balanceAsOf: string | null;
   unreadableRows: number;
   openQuestions: number;
+  /** #184: rows left out by sync-from (rule 33e). Absent from a server a release behind. */
+  leftOutRows?: number;
+  /** #184: how many charges the bank holds as pending (rule 18d). */
+  pendingRows?: number;
+  /** #184: since when the bank has sent nothing new (rule 33f); `null` unless quiet. */
+  quietSince?: string | null;
 }
 
 export interface BankConnection {
@@ -294,6 +300,46 @@ export interface BankGap {
   notAtBank: BankGapGroup;
   later: BankGapGroup;
   unexplained: string;
+  /**
+   * #184: charges pending at the bank, in its figure and not in ours. Absent from a server a
+   * release behind, and then the gap reads exactly as before.
+   */
+  pendingAtBank?: BankPendingGroup;
+  /** #184: what neither group accounts for (`unexplained` less the pending total). */
+  unexplainedAfterPending?: string;
+}
+
+/** A charge the bank still holds as pending, as the gap lists it (rule 32b). No row to open. */
+export interface BankPendingGapEntry {
+  date: string;
+  amount: string;
+  payeeName: string | null;
+}
+
+export interface BankPendingGroup {
+  count: number;
+  total: string;
+  entries: BankPendingGapEntry[];
+}
+
+/** One pending row at the bank (rule 18d): shown, never counted. */
+export interface BankPendingEntry {
+  id: string;
+  accountId: string;
+  accountName: string;
+  date: string;
+  amount: string;
+  currency: string;
+  payeeName: string | null;
+  description: string | null;
+}
+
+/** `GET /api/bank-pending?accountId=`: newest first, at most 50 entries; `count` is all of them. */
+export interface BankPending {
+  count: number;
+  total: string | null;
+  currency: string | null;
+  entries: BankPendingEntry[];
 }
 
 export interface BankQuestion {

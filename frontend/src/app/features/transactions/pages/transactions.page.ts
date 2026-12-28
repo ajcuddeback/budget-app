@@ -1,9 +1,12 @@
 import { toSignal } from '@angular/core/rxjs-interop';
 import { BankPairsService } from '../../bank/data/bank-pairs.service';
+import { BankService } from '../../bank/data/bank.service';
 import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  Injector,
+  afterNextRender,
   computed,
   inject,
   signal,
@@ -157,6 +160,8 @@ export class TransactionsPage {
   private readonly auth = inject(AuthService);
   private readonly i18n = inject(I18nService);
   private readonly bankPairs = inject(BankPairsService);
+  private readonly bankService = inject(BankService);
+  private readonly injector = inject(Injector);
 
   /**
    * Card payments still waiting for the bank's side (ADR-0082): their rows say so instead of
@@ -183,6 +188,8 @@ export class TransactionsPage {
 
   private readonly ledger = signal<Ledger | null>(null);
   protected readonly accounts = signal<readonly Account[]>([]);
+  /** Whether any account is linked to a bank, so the New from your bank filter means something. */
+  protected readonly anyLinked = computed(() => this.accounts().some((account) => !!account.bank));
   protected readonly categories = signal<readonly Category[]>([]);
 
   /** The live filter. Every change re-queries from page 0: a filtered page 3 is meaningless. */
@@ -201,6 +208,18 @@ export class TransactionsPage {
   protected readonly filterSearch = signal('');
   /** Only rows with this tag; the ledger then also says the tag's total across every page. */
   protected readonly filterTagId = signal('');
+  /**
+   * Only the rows New from the bank (#184, rule 33d): `?newFromBank=1`, from an account's
+   * *"2 new transactions from your bank"*. Sent to the server as `newFromBank=true`.
+   */
+  protected readonly filterNewFromBank = signal(false);
+  /**
+   * Rows shown as New during this visit. Telling the server they were seen moves the caller's mark,
+   * so a re-read would no longer flag them; they keep their marker until the page is left.
+   */
+  private readonly shownNew = new Set<string>();
+  /** The newest `createdAt` already sent as seen, so each load sends it at most once. */
+  private seenThrough: number | null = null;
   protected readonly page = signal(0);
 
   /** The household's tags, for the filter and the form's suggestions. Empty on an older server. */
@@ -242,7 +261,8 @@ export class TransactionsPage {
       this.filterFrom() !== '' ||
       this.filterTo() !== '' ||
       this.filterSearch().trim() !== '' ||
-      this.filterTagId() !== '',
+      this.filterTagId() !== '' ||
+      this.filterNewFromBank(),
   );
 
   /** With the ledger filtered to one account, the per-row account column is noise. */
@@ -380,6 +400,10 @@ export class TransactionsPage {
     if (tagged) {
       this.filterTagId.set(tagged);
     }
+    const fresh = query.get('newFromBank');
+    if (fresh === '1' || fresh === 'true') {
+      this.filterNewFromBank.set(true);
+    }
     void this.load(query.get('transaction'));
   }
 
@@ -412,7 +436,7 @@ export class TransactionsPage {
         firstValueFrom(this.accountsService.list()),
         firstValueFrom(this.categoriesService.list()),
       ]);
-      this.ledger.set(ledger);
+      this.showLedger(ledger);
       this.accounts.set(accounts.content);
       this.categories.set(categories.content);
       this.noHousehold.set(false);
@@ -439,10 +463,44 @@ export class TransactionsPage {
   /** Re-queries the ledger alone, leaving the accounts and categories already in hand. */
   private async reloadLedger(): Promise<void> {
     try {
-      this.ledger.set(await firstValueFrom(this.service.list(this.query())));
+      this.showLedger(await firstValueFrom(this.service.list(this.query())));
     } catch (thrown) {
       this.loadError.set(asApiError(thrown));
     }
+  }
+
+  /**
+   * Shows a ledger page, keeping the New marker on rows already shown as New this visit, and once
+   * it has rendered tells the server they were seen (rule 33d).
+   */
+  private showLedger(ledger: Ledger): void {
+    const content = ledger.content.map((row) => {
+      if (row.newFromBank) {
+        this.shownNew.add(row.id);
+        return row;
+      }
+      return this.shownNew.has(row.id) ? { ...row, newFromBank: true } : row;
+    });
+    this.ledger.set({ ...ledger, content });
+    const through = newestNew(ledger.content);
+    if (through !== null && (this.seenThrough === null || Date.parse(through) > this.seenThrough)) {
+      this.seenThrough = Date.parse(through);
+      afterNextRender(() => void this.markSeen(through), { injector: this.injector });
+    }
+  }
+
+  /** Moves the caller's own New mark forward. Advisory: a failure only means New shows again. */
+  private async markSeen(through: string): Promise<void> {
+    try {
+      await firstValueFrom(this.bankService.markRowsSeen(through));
+    } catch {
+      // Nothing to tell anyone: the rows stay New for next time.
+    }
+  }
+
+  protected async toggleNewFromBank(): Promise<void> {
+    this.filterNewFromBank.set(!this.filterNewFromBank());
+    await this.refilter();
   }
 
   private query(): LedgerQuery {
@@ -454,6 +512,7 @@ export class TransactionsPage {
       to: this.filterTo() || undefined,
       search: this.filterSearch() || undefined,
       tagId: this.filterTagId() || undefined,
+      newFromBank: this.filterNewFromBank() || undefined,
       page: this.page(),
     };
   }
@@ -512,6 +571,7 @@ export class TransactionsPage {
     this.filterTo.set('');
     this.filterSearch.set('');
     this.filterTagId.set('');
+    this.filterNewFromBank.set(false);
     await this.refilter();
   }
 
@@ -1304,4 +1364,15 @@ export class TransactionsPage {
     this.actionError.set(null);
     this.actionErrorSubject.set(null);
   }
+}
+
+/** The newest `createdAt` among the rows the server flags New (rule 33d), as it sent it. */
+export function newestNew(rows: readonly Transaction[]): string | null {
+  let newest: string | null = null;
+  for (const row of rows) {
+    if (row.newFromBank && (newest === null || Date.parse(row.createdAt) > Date.parse(newest))) {
+      newest = row.createdAt;
+    }
+  }
+  return newest;
 }

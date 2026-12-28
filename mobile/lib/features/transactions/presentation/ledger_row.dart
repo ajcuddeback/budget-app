@@ -62,10 +62,14 @@ class LedgerRow extends StatelessWidget {
     this.first = false,
     this.last = false,
     this.waiting = false,
+    this.isNew = false,
     super.key,
   });
 
   final Transaction transaction;
+
+  /// New to this member from the bank (#184, rule 33d): a small *New* marker by the payee.
+  final bool isNew;
 
   /// A card payment waiting for the bank's side: said instead of "Needs a category".
   final bool waiting;
@@ -90,6 +94,7 @@ class LedgerRow extends StatelessWidget {
     final secondary = [category, if (showAccount) t.accountName].join(' · ');
     final amount = context.money(t.amount);
     final badges = [
+      if (isNew) l.transactions_newFromBank_said,
       if (t.status != TransactionStatus.cleared) context.message(t.status.messageKey),
       if (t.transfer) l.transactions_transfer,
       if (t.synced) l.bank_synced,
@@ -171,7 +176,18 @@ class LedgerRow extends StatelessWidget {
                       details: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(rowTitle(context, t), style: text.titleMedium),
+                          if (isNew)
+                            Wrap(
+                              spacing: SpaceTokens.s2,
+                              runSpacing: SpaceTokens.s1,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                Text(rowTitle(context, t), style: text.titleMedium),
+                                Tag(l.transactions_newFromBank_chip, strong: true),
+                              ],
+                            )
+                          else
+                            Text(rowTitle(context, t), style: text.titleMedium),
                           // Typed by a person: drawn as text, never interpreted.
                           if (t.tags.isNotEmpty)
                             Padding(
@@ -215,7 +231,7 @@ class LedgerRow extends StatelessWidget {
                               fontFeatures: const [FontFeature.tabularFigures()],
                             ),
                           ),
-                          for (final badge in badges)
+                          for (final badge in isNew ? badges.skip(1) : badges)
                             Text(badge, style: text.labelSmall?.copyWith(color: c.accentText)),
                         ],
                       ),

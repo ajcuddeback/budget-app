@@ -176,13 +176,23 @@ final class ApiClient {
     }
   }
 
-  /// A raw exchange, for the few callers that need a response header (the CSRF cookie).
+  /// A raw exchange, for the few callers that need a response header (the CSRF cookie, a log
+  /// export's truncation flag). [headers] and [receiveTimeout] are as for [getText] and [write].
   Future<Response<String>> exchange(
     String method,
     String path, {
     Map<String, String> query = const {},
+    Map<String, String> headers = const {},
     bool public = false,
-  }) => _send(method, path, query: query, public: public);
+    Duration? receiveTimeout,
+  }) => _send(
+    method,
+    path,
+    query: query,
+    headers: headers,
+    public: public,
+    receiveTimeout: receiveTimeout,
+  );
 
   Future<Response<String>> _send(
     String method,

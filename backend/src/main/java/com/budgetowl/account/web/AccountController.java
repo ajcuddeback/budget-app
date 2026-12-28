@@ -187,7 +187,20 @@ public class AccountController {
                 amount(bank.difference()),
                 bank.openQuestions(),
                 bank.lastSyncedAt(),
-                bank.checkFailing());
+                bank.checkFailing(),
+                bank.pendingCount(),
+                amount(bank.pendingTotal()),
+                bank.newRows() == null
+                        ? null
+                        : new AccountResponses.NewRowsResponse(
+                                bank.newRows().count(),
+                                bank.newRows().earliest(),
+                                bank.newRows().latest(),
+                                bank.newRows().buried()),
+                bank.leftOutRows(),
+                bank.syncFrom(),
+                bank.bankName(),
+                bank.quietSince());
     }
 
     private static BigDecimal amount(Money money) {

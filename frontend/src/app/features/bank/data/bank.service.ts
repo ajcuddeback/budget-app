@@ -9,6 +9,7 @@ import {
   BankConnection,
   BankGap,
   BankLeg,
+  BankPending,
   BankRowOffers,
   BankQuestion,
   BankStatus,
@@ -117,6 +118,19 @@ export class BankService {
   /** Why a linked account differs from the bank (rule 32b). Reads only; any member. */
   gap(accountId: string): Observable<BankGap> {
     return this.http.get<BankGap>(`/api/accounts/${encodeURIComponent(accountId)}/bank-gap`);
+  }
+
+  /** Charges the account's bank holds as pending (rule 18d). Reads only; any member. */
+  pending(accountId: string): Observable<BankPending> {
+    return this.http.get<BankPending>('/api/bank-pending', { params: { accountId } });
+  }
+
+  /**
+   * Moves the caller's own New mark forward to `through` (rule 33d). Any member, a viewer
+   * included: it is their own place, not household data. The server never moves it back.
+   */
+  markRowsSeen(through: string): Observable<void> {
+    return this.http.put<void>('/api/bank-rows/seen', { through });
   }
 
   questions(): Observable<Page<BankQuestion>> {

@@ -11,6 +11,8 @@ import java.util.UUID;
  *     a person actually acts on — the work queue that turns a pile of transactions into a budget
  * @param tagId only the rows carrying this tag (#96)
  * @param search matched case-insensitively against the note and the payee's name
+ * @param newFromBankOnly only the rows a bank sync wrote since the caller last looked (#184,
+ *     bank-connections.md rule 33d)
  */
 public record LedgerFilter(
         UUID accountId,
@@ -19,7 +21,19 @@ public record LedgerFilter(
         UUID tagId,
         LocalDate from,
         LocalDate to,
-        String search) {
+        String search,
+        boolean newFromBankOnly) {
+
+    public LedgerFilter(
+            UUID accountId,
+            UUID categoryId,
+            boolean uncategorisedOnly,
+            UUID tagId,
+            LocalDate from,
+            LocalDate to,
+            String search) {
+        this(accountId, categoryId, uncategorisedOnly, tagId, from, to, search, false);
+    }
 
     /**
      * The open lower and upper bounds, used when the caller named no date range.

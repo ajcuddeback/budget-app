@@ -17,6 +17,7 @@ import 'package:budget_owl/features/accounts/domain/card_payment.dart' show isOp
 import 'package:budget_owl/features/accounts/presentation/pay_a_card_sheet.dart';
 import 'package:budget_owl/features/assets/data/moves_repository.dart';
 import 'package:budget_owl/features/bank/data/bank_pairs_repository.dart';
+import 'package:budget_owl/features/bank/data/bank_repository.dart';
 import 'package:budget_owl/features/categories/data/categories.dart';
 import 'package:budget_owl/features/tags/data/tags.dart';
 import 'package:budget_owl/features/transactions/data/plan_link_repository.dart';
@@ -68,17 +69,71 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
   String? _notice;
   String? _actionError;
 
+  /// Rows this view has shown as New (#184, rule 33d). They stay marked here after the mark has
+  /// moved past them, so a refresh does not take the marker away from under the reader.
+  final Set<String> _shownNew = {};
+
+  /// The newest `createdAt` the New mark was moved to, or is being moved to, from this view.
+  String? _seenThrough;
+
   @override
   void initState() {
     super.initState();
     // Opened from a tag's count: start on that tag, rather than reading the whole ledger first.
     final tagId = ref.read(ledgerTagFocusProvider);
     if (tagId != null) _query = LedgerQuery(tagId: tagId);
+    // Opened from an account's "2 new transactions from your bank": that account's New rows.
+    final newOn = ref.read(ledgerNewRowsFocusProvider);
+    if (newOn != null) _query = LedgerQuery(accountId: newOn, newFromBank: true);
     // Asked for before this screen was first built: shown once it is.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) unawaited(_focus(ref.read(ledgerFocusProvider)));
       if (mounted) _focusTag(ref.read(ledgerTagFocusProvider));
+      if (mounted) _focusNewRows(ref.read(ledgerNewRowsFocusProvider));
     });
+  }
+
+  /// Opens the ledger on [accountId]'s New rows, as the web's
+  /// `/transactions?accountId=…&newFromBank=true` does.
+  void _focusNewRows(String? accountId) {
+    if (accountId == null) return;
+    ref.read(ledgerNewRowsFocusProvider.notifier).accountId = null;
+    _search.clear();
+    _filter(LedgerQuery(accountId: accountId, newFromBank: true));
+  }
+
+  /// Notes the page's New rows and, once per load that shows newer ones, moves this member's mark
+  /// to the newest one's `createdAt` (rule 33d). Never blocks the list, and a failure is ignored:
+  /// the next load tries again.
+  void _noteNew(Ledger page) {
+    String? newest;
+    DateTime? newestAt;
+    for (final row in page.content) {
+      if (!row.newFromBank) continue;
+      _shownNew.add(row.id);
+      final at = row.createdAt == null ? null : DateTime.tryParse(row.createdAt!);
+      if (at != null && (newestAt == null || at.isAfter(newestAt))) {
+        newest = row.createdAt;
+        newestAt = at;
+      }
+    }
+    if (newest == null || newestAt == null) return;
+    final sent = _seenThrough == null ? null : DateTime.tryParse(_seenThrough!);
+    if (sent != null && !newestAt.isAfter(sent)) return;
+    final before = _seenThrough;
+    _seenThrough = newest;
+    final through = newest;
+    WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(_markSeen(through, before)));
+  }
+
+  Future<void> _markSeen(String through, String? before) async {
+    try {
+      await ref.read(bankWriterProvider).markSeen(through);
+      // The accounts' status lines no longer count these as new.
+      if (mounted) unawaited(ref.read(accountsProvider.notifier).refresh());
+    } on Object {
+      if (mounted && _seenThrough == through) _seenThrough = before;
+    }
   }
 
   @override
@@ -260,6 +315,11 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
     final open = accounts.where((a) => !a.archived).toList();
     ref.listen<String?>(ledgerFocusProvider, (_, next) => unawaited(_focus(next)));
     ref.listen<String?>(ledgerTagFocusProvider, (_, next) => _focusTag(next));
+    ref.listen<String?>(ledgerNewRowsFocusProvider, (_, next) => _focusNewRows(next));
+    // Only a fresh answer: a cached copy's flags are from when it was cached.
+    if (ledger.data case final Ledger page when !ledger.loading && ledger.error == null) {
+      _noteNew(page);
+    }
     // A new transaction opens on the filtered account, else the one this person recorded
     // against last on this phone.
     ref.watch(lastAccountProvider);
@@ -392,6 +452,18 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                     deleteButtonTooltipMessage: l.transactions_allTags,
                     onDeleted: () => _filter(_query.copyWith(tagId: () => null)),
                   ),
+                // New from your bank (#184): offered once an account is linked; removable once on.
+                if (_query.newFromBank)
+                  InputChip(
+                    label: Text(l.transactions_newFromBank_filter),
+                    deleteButtonTooltipMessage: l.transactions_newFromBank_remove,
+                    onDeleted: () => _filter(_query.copyWith(newFromBank: false)),
+                  )
+                else if (accounts.any((a) => a.bank != null))
+                  FilterChip(
+                    label: Text(l.transactions_newFromBank_filter),
+                    onSelected: (_) => _filter(_query.copyWith(newFromBank: true)),
+                  ),
                 if (_query.filtered)
                   ActionChip(
                     label: Text(l.transactions_clearFilters),
@@ -413,6 +485,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
             onRetry: () => ref.read(ledgerProvider(_query).notifier).refresh(),
             builder: (context, page, stale) => _LedgerBody(
               waitingIds: ref.watch(bankPairsProvider).data?.waitingIds ?? const {},
+              newIds: _shownNew,
               page: page,
               stale: stale,
               query: _query,
@@ -515,10 +588,14 @@ class _LedgerBody extends StatelessWidget {
     required this.onMarkCleared,
     required this.onPage,
     this.waitingIds = const {},
+    this.newIds = const {},
   });
 
   /// Card payments waiting for the bank's side (ADR-0082).
   final Set<String> waitingIds;
+
+  /// Rows this view has shown as New from the bank (rule 33d), kept after the mark moves on.
+  final Set<String> newIds;
 
   final Ledger page;
   final Widget? stale;
@@ -564,6 +641,7 @@ class _LedgerBody extends StatelessWidget {
             LedgerRow(
               transaction: day.value[i],
               waiting: waitingIds.contains(day.value[i].id),
+              isNew: day.value[i].newFromBank || newIds.contains(day.value[i].id),
               showAccount: query.accountId == null,
               first: i == 0,
               last: i == day.value.length - 1,

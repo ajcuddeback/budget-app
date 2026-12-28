@@ -96,7 +96,7 @@ public class AccountService {
                         : accounts.findUnarchivedByHouseholdId(householdId, pageable);
 
         return new AccountPage(
-                views(householdId, found.getContent()),
+                views(householdId, actorId, found.getContent()),
                 found.getNumber(),
                 found.getSize(),
                 found.getTotalElements(),
@@ -107,7 +107,7 @@ public class AccountService {
     public AccountView get(UUID actorId, UUID accountId) {
         HouseholdMember membership = memberships.requireMembership(actorId);
         UUID householdId = membership.household().id();
-        return view(householdId, require(accountId, householdId));
+        return view(householdId, actorId, require(accountId, householdId));
     }
 
     /**
@@ -142,7 +142,7 @@ public class AccountService {
                 saved.id(),
                 actorId,
                 saved.type());
-        return view(householdId, saved);
+        return view(householdId, actorId, saved);
     }
 
     /**
@@ -219,7 +219,7 @@ public class AccountService {
                 householdId,
                 accountId,
                 actorId);
-        return view(householdId, saved);
+        return view(householdId, actorId, saved);
     }
 
     /** Idempotent: archiving an archived account is the state the caller asked for. */
@@ -292,7 +292,7 @@ public class AccountService {
                 householdId,
                 accountId,
                 actorId);
-        return view(householdId, saved);
+        return view(householdId, actorId, saved);
     }
 
     /**
@@ -372,11 +372,11 @@ public class AccountService {
         }
     }
 
-    private List<AccountView> views(UUID householdId, List<Account> found) {
+    private List<AccountView> views(UUID householdId, UUID viewerId, List<Account> found) {
         List<UUID> ids = found.stream().map(Account::id).toList();
         Map<UUID, Money> totals = transactions.totalsByAccount(householdId, ids);
         Set<UUID> withHistory = transactions.withHistory(householdId, ids);
-        Map<UUID, AccountBank> banks = bankFeed.linked(householdId, found);
+        Map<UUID, AccountBank> banks = bankFeed.linked(householdId, viewerId, found);
         List<AccountView> views = new ArrayList<>(found.size());
         for (Account account : found) {
             views.add(view(account, totals, withHistory, banks.get(account.id())));
@@ -384,13 +384,13 @@ public class AccountService {
         return views;
     }
 
-    private AccountView view(UUID householdId, Account account) {
+    private AccountView view(UUID householdId, UUID viewerId, Account account) {
         List<UUID> id = List.of(account.id());
         return view(
                 account,
                 transactions.totalsByAccount(householdId, id),
                 transactions.withHistory(householdId, id),
-                bankFeed.linked(householdId, List.of(account)).get(account.id()));
+                bankFeed.linked(householdId, viewerId, List.of(account)).get(account.id()));
     }
 
     /**

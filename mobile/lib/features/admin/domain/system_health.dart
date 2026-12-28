@@ -222,6 +222,7 @@ String jobName(AppLocalizations l, String key) => switch (key) {
   'HOUSE_PRICE_INDEX' => l.health_job_HOUSE_PRICE_INDEX,
   'VEHICLE_ESTIMATES' => l.health_job_VEHICLE_ESTIMATES,
   'NOTIFICATIONS' => l.health_job_NOTIFICATIONS,
+  'LOG_PURGE' => l.health_job_LOG_PURGE,
   _ => l.health_job_unknown,
 };
 

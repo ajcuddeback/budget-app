@@ -55,6 +55,7 @@ import { AdviceService } from '../../advice/data/advice.service';
 import { MoneyAdvice, Tip, overByLineFor, tipsForCard } from '../../advice/data/advice.models';
 import { CardAdviceComponent } from '../../advice/components/card-advice.component';
 import { NoticeTools, payFromNotice } from '../data/card-payment.models';
+import { BankBalanceNoteComponent } from '../../bank/components/balance-note.component';
 
 interface Said {
   readonly key: MessageKey;
@@ -87,6 +88,7 @@ interface Said {
     CreditUsageComponent,
     UsageThresholdsComponent,
     CardAdviceComponent,
+    BankBalanceNoteComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './card.page.html',
@@ -466,6 +468,11 @@ export class CardPage {
       this.pageError.set(refused);
     }
   }
+
+  /** What the bank says about this card's account, when it is linked (rule 33g). */
+  protected readonly bank = computed(
+    () => this.accounts().find((account) => account.id === this.card()?.accountId)?.bank ?? null,
+  );
 
   /** Whether this card is linked to the bank, so its side of a payment may already be in. */
   protected readonly cardLinked = computed(() =>

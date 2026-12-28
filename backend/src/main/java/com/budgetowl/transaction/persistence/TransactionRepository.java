@@ -4,6 +4,7 @@ import com.budgetowl.investmove.persistence.MovedRows;
 import com.budgetowl.tag.persistence.TransactionTagRepository;
 import com.budgetowl.transaction.domain.Transaction;
 import jakarta.persistence.LockModeType;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
@@ -188,6 +189,10 @@ public interface TransactionRepository extends Repository<Transaction, UUID> {
                     + """
               and t.date >= :from
               and t.date <= :to
+              and (:newFromBankOnly = false
+                   or exists (select 1 from SyncedRowMark s
+                              where s.householdId = :householdId and s.transactionId = t.id
+                                and s.written = true and s.createdAt > :newSince))
               and (lower(coalesce(t.note, '')) like :search escape '\\'
                    or t.payeeId in (
                        select p.id from Payee p
@@ -234,6 +239,8 @@ public interface TransactionRepository extends Repository<Transaction, UUID> {
             @Param("from") LocalDate from,
             @Param("to") LocalDate to,
             @Param("search") String search,
+            @Param("newFromBankOnly") boolean newFromBankOnly,
+            @Param("newSince") Instant newSince,
             Pageable pageable);
 
     /**
@@ -254,7 +261,9 @@ public interface TransactionRepository extends Repository<Transaction, UUID> {
             @Param("tagId") UUID tagId,
             @Param("from") LocalDate from,
             @Param("to") LocalDate to,
-            @Param("search") String search);
+            @Param("search") String search,
+            @Param("newFromBankOnly") boolean newFromBankOnly,
+            @Param("newSince") Instant newSince);
 
     /**
      * The posted total per account, with each account's currency alongside it.

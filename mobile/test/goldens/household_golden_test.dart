@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../support/fixture_server.dart';
 import '../support/harness.dart';
+import '../support/logs_shape.dart';
 import 'golden_harness.dart';
 
 /// Household, Preferences and Admin (slice 15, phase 2), drawn at 390×844 from the fixtures
@@ -269,6 +270,52 @@ final List<Scenario> scenarios = [
     return phone;
   }),
 
+  // ---- Admin → Logs (ADR-0090), against the hand-written shapes in logs_shape.dart
+  const Scenario('logs', everyWay, _openLogs),
+
+  Scenario('logs-filters', bothThemes, (tester, v) async {
+    final phone = await _openLogs(tester, v);
+    await tester.tap(find.byTooltip('Filters'));
+    await settle(tester);
+    return phone;
+  }),
+
+  Scenario('logs-one-request', bothThemes, (tester, v) async {
+    final phone = await _openLogs(tester, v, shape: LogsShape(totalPages: 3, page0Total: 130));
+    await tapText(tester, 'bank sync link refused reason=rate-limited');
+    await tapText(tester, 'Show everything from this request');
+    return phone;
+  }),
+
+  Scenario('logs-entry', everyWay, (tester, v) async {
+    final phone = await _openLogs(tester, v);
+    await tapText(tester, 'bank sync link refused reason=rate-limited');
+    return phone;
+  }),
+
+  Scenario('logs-download', bothThemes, (tester, v) async {
+    final phone = await _openLogs(tester, v);
+    await tapVisible(tester, find.widgetWithText(TextButton, 'Download'));
+    return phone;
+  }),
+
+  Scenario('logs-older-server', bothThemes, (tester, v) {
+    return _openLogs(tester, v, shape: LogsShape()..listStatus = 404);
+  }),
+
+  Scenario('log-settings', everyWay, (tester, v) async {
+    final phone = await _openLogs(tester, v);
+    await tapVisible(tester, find.widgetWithText(TextButton, 'Log settings'));
+    return phone;
+  }),
+
+  Scenario('log-settings-storage', bothThemes, (tester, v) async {
+    final phone = await _openLogs(tester, v);
+    await tapVisible(tester, find.widgetWithText(TextButton, 'Log settings'));
+    await scrollTo(tester, 'Most entries kept');
+    return phone;
+  }),
+
   // ---- Admin → Notifications (ADR-0074): the switch and the home-network list
   Scenario('admin-notifications', bothThemes, (tester, v) async {
     final phone = await openFromMore(tester, v, 'Admin');
@@ -406,3 +453,11 @@ final List<Scenario> scenarios = [
 
 /// Preferences for the owner of the card story (`cards.generated.json`), which records the
 /// reminders read that a phone with reminders on makes.
+
+/// Admin, then Logs, with the logs routes answered by [shape].
+Future<TestPhone> _openLogs(WidgetTester tester, Variant v, {LogsShape? shape}) async {
+  final phone = await openFromMore(tester, v, 'Admin');
+  (shape ?? LogsShape()).install(phone.server as FixtureServer);
+  await tapText(tester, 'Open Logs');
+  return phone;
+}

@@ -131,7 +131,7 @@ class SimpleFinProviderTest {
                                                     + WINDOW.start().getEpochSecond()
                                                     + "&end-date="
                                                     + NOW.getEpochSecond()
-                                                    + "&pending=0&version=2");
+                                                    + "&pending=1&version=2");
                             assertThat(seen.authorization()).isEqualTo(BASIC);
                             assertThat(seen.sni()).isEqualTo(FakeSimpleFin.HOST);
                             assertThat(seen.headers())

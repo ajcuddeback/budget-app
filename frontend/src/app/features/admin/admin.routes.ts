@@ -11,4 +11,9 @@ export const ADMIN_ROUTES: Routes = [
     title: 'title.systemHealth',
     loadComponent: () => import('./pages/system-health.page').then((m) => m.SystemHealthPage),
   },
+  {
+    // Logs (docs/features/logs.md, ADR-0090). Its own folder, so it moves as one piece.
+    path: 'logs',
+    loadChildren: () => import('./logs/logs.routes').then((m) => m.LOGS_ROUTES),
+  },
 ];

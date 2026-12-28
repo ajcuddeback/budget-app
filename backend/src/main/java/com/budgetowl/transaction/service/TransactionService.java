@@ -56,6 +56,7 @@ import com.budgetowl.transaction.service.TransactionView.GoalLink;
 import com.budgetowl.transaction.service.TransactionView.IncomeLink;
 import com.budgetowl.transaction.service.TransactionView.InvestmentLink;
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
@@ -138,6 +139,7 @@ public class TransactionService {
     private final TagService tags;
     private final InvestmentMoveRepository investmentMoves;
     private final DebtPaymentRepository debtPayments;
+    private final com.budgetowl.household.persistence.MemberBankRowsSeen bankRowsSeen;
 
     public TransactionService(
             TransactionRepository transactions,
@@ -161,7 +163,9 @@ public class TransactionService {
             TransactionSplits splits,
             TagService tags,
             InvestmentMoveRepository investmentMoves,
-            DebtPaymentRepository debtPayments) {
+            DebtPaymentRepository debtPayments,
+            com.budgetowl.household.persistence.MemberBankRowsSeen bankRowsSeen) {
+        this.bankRowsSeen = bankRowsSeen;
         this.debtPayments = debtPayments;
         this.cashBacks = cashBacks;
         this.splits = splits;
@@ -197,6 +201,8 @@ public class TransactionService {
         // search the caller had also set — a data bug on a financial screen, found in review.
         UUID tagId = filter.tagId();
         tags.requireTagIfAny(householdId, tagId);
+        // The caller's own mark (#184, rule 33d): rows a sync wrote after it are New to them.
+        Instant newSince = bankRowsSeen.seenAt(householdId, actorId);
         Page<Transaction> found =
                 transactions.findLedger(
                         householdId,
@@ -207,6 +213,8 @@ public class TransactionService {
                         filter.fromOrEarliest(),
                         filter.toOrLatest(),
                         likePattern(filter.search()),
+                        filter.newFromBankOnly(),
+                        newSince,
                         pageable);
 
         List<TransactionView> views = views(householdId, found.getContent());
@@ -217,7 +225,11 @@ public class TransactionService {
                 found.getSize(),
                 found.getTotalElements(),
                 found.getTotalPages(),
-                tagId == null ? null : tagTotal(householdId, filter, tagId));
+                tagId == null ? null : tagTotal(householdId, filter, tagId, newSince),
+                bankRowsSeen.newAmong(
+                        householdId,
+                        newSince,
+                        found.getContent().stream().map(Transaction::id).toList()));
     }
 
     @Transactional(readOnly = true)
@@ -1392,7 +1404,7 @@ public class TransactionService {
             TransactionView.DebtLink debt) {}
 
     /** Every row the filter matches, on any page, when they are all in one currency. */
-    private Money tagTotal(UUID householdId, LedgerFilter filter, UUID tagId) {
+    private Money tagTotal(UUID householdId, LedgerFilter filter, UUID tagId, Instant newSince) {
         List<CurrencyTotal> totals =
                 transactions.ledgerTotals(
                         householdId,
@@ -1402,7 +1414,9 @@ public class TransactionService {
                         tagId,
                         filter.fromOrEarliest(),
                         filter.toOrLatest(),
-                        likePattern(filter.search()));
+                        likePattern(filter.search()),
+                        filter.newFromBankOnly(),
+                        newSince);
         if (totals.size() != 1) {
             return null;
         }

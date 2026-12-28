@@ -24,6 +24,13 @@
   font-weight: 600;
 }
 
+/* A filter set from a link (rule 33d): it reads as on, and the ✕ says it comes off. */
+.filter-chip {
+  border-color: var(--color-primary);
+  font-weight: 600;
+  gap: var(--space-1);
+}
+
 .ledger-foot {
   justify-content: space-between;
   gap: var(--space-3);

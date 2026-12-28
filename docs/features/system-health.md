@@ -2,7 +2,7 @@
 
 - **Status:** Shipped — API, web, phone, deploy script and user guide (#70, 0.7.0)
 - **Owner:** Repository owner
-- **Last updated:** 2026-12-25 (where the connections key comes from, ADR-0077)
+- **Last updated:** 2026-12-27 (the `LOG_PURGE` job, ADR-0090)
 - **Related:** ADR-0070 (this page), ADR-0029 (one administrator), ADR-0030 (the runtime cannot
   change the schema), ADR-0016 (no service we operate), [admin-console.md](admin-console.md),
   [deployment.md](deployment.md)
@@ -70,7 +70,9 @@ read-only, for the administrator only.
    hours), `NET_WORTH_HISTORY` (3 minutes), `IDEMPOTENCY_PURGE` (1 hour), `BANK_SYNC` (looks every
    10 minutes; each connection is due every six hours), `INVESTMENT_PRICES` (every 15 minutes;
    each ticker is asked at most every 12 hours, ADR-0071), `HOUSE_PRICE_INDEX` (looks every 10
-   minutes; the file is downloaded monthly, ADR-0072). Each reports `lastStartedAt`,
+   minutes; the file is downloaded monthly, ADR-0072), `LOG_PURGE` ("Log clean-up", every 5
+   minutes; deletes stored log rows past the retention days and the row cap, [logs.md](logs.md)
+   rule 9). Each reports `lastStartedAt`,
    `lastFinishedAt`, `lastResult`, `lastSucceededAt`, `consecutiveFailures`, `running`,
    `everySeconds`. The record is **in memory**: after a restart a job reads "Not run
    yet", and the page says the list starts with the server.

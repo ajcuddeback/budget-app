@@ -52,4 +52,38 @@ class BankCheckTest {
         assertThat(BankCheck.of("PROVIDER_DOWN", hoursAgo(1), null, NOW))
                 .isEqualTo(new BankCheck(null, true));
     }
+
+    // ------------------------------------------------------------- quiet banks, #184 rule 33f
+
+    @Test
+    void aBankFigureOlderThanADayAndAHalfBeforeASucceedingCheckIsQuiet() {
+        // The owner's Chase links: stuck at Dec 25 02:18 while every check succeeds.
+        Instant figure = Instant.parse("2026-12-25T02:18:00Z");
+        Instant checked = Instant.parse("2026-12-27T02:56:00Z");
+        BankCheck check = BankCheck.of("OK", checked, checked, checked.plusSeconds(60));
+
+        assertThat(check.failing()).isFalse();
+        assertThat(check.quietSince(figure)).contains(figure);
+    }
+
+    @Test
+    void quietStartsJustPastThirtySixHours() {
+        BankCheck check = BankCheck.of("OK", NOW, NOW, NOW);
+
+        assertThat(check.quietSince(NOW.minus(BankCheck.QUIET_AFTER))).isEmpty();
+        assertThat(check.quietSince(NOW.minus(BankCheck.QUIET_AFTER).minusSeconds(1)))
+                .contains(NOW.minus(BankCheck.QUIET_AFTER).minusSeconds(1));
+        assertThat(check.quietSince(hoursAgo(1))).isEmpty();
+    }
+
+    @Test
+    void aFailingCheckIsNeverAlsoQuietAndNoFigureIsNeverQuiet() {
+        // A failing check says so already; quiet is only for checks that succeed.
+        assertThat(
+                        BankCheck.of("PROVIDER_DOWN", hoursAgo(1), hoursAgo(7), NOW)
+                                .quietSince(hoursAgo(72)))
+                .isEmpty();
+        assertThat(BankCheck.of("OK", hoursAgo(1), hoursAgo(1), NOW).quietSince(null)).isEmpty();
+        assertThat(BankCheck.of("OK", null, null, NOW).quietSince(hoursAgo(72))).isEmpty();
+    }
 }

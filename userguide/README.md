@@ -26,6 +26,7 @@ account to seeing your first month's budget.
 | [See who can sign in to your server](features/see-who-can-sign-in.md)           | The Admin screen: what this server is running, who looks after it, and who has an account                        |
 | [Choose how people sign in](features/choose-how-people-sign-in.md)              | Open registration, email and password sign-in, and using your own sign-in provider                               |
 | [Check your server's health](features/check-your-servers-health.md)            | For the administrator: last backup, disk space, database size and background jobs, read-only                      |
+| [Read your server's logs](features/read-your-servers-logs.md)                  | For the administrator: what the server did, finding a problem, downloading the log to share, and more detail for a while |
 | [Get reminders on your phone](features/get-reminders-on-your-phone.md)          | Bills and debt payments due, bank sync trouble, through your own ntfy server or a webhook                         |
 | [Give your server an HTTPS address](give-your-server-an-https-address.md)       | For whoever runs the server: what the phone app needs before it will connect, three ways to provide it           |
 | [Use Budget Owl on your phone](features/use-budget-owl-on-your-phone.md)        | Get the app on Android or iPhone, connect to your server, use it without a signal, and sign out a lost phone     |
@@ -64,7 +65,7 @@ account to seeing your first month's budget.
 | [Link your bank accounts](features/link-your-bank-accounts.md) | Match each bank account to yours, or make a new one; the Sync from date; savings vaults |
 | [Track a loan from your bank](features/track-a-loan-from-your-bank.md) | Link a loan at your bank to its debt, so the balance follows the bank |
 | [Keep a loan your bank can't sync](features/keep-a-loan-your-bank-cant-sync.md) | Accounts your bank can't sync: keep a mortgage or loan by hand, pay it from checking so both balances move, and never record it twice |
-| [Sync your bank and check balances](features/sync-your-bank-and-check-balances.md) | Sync now and its limits, what comes in, and when your balance differs from the bank's |
+| [Sync your bank and check balances](features/sync-your-bank-and-check-balances.md) | Sync now and its limits, what comes in, what's new or pending at the bank, and when your balance differs from the bank's |
 | [Record a payment your bank has already brought in](features/use-the-banks-row.md) | Use the bank's row when you mark a bill or paycheck, pay a debt or card, or move goal money |
 | [Answer "Same one?" questions from your bank](features/answer-bank-questions.md) | What to do when the bank sends something that looks like what you already entered, or you record something the bank already brought in |
 | [Pause, reconnect or disconnect your bank](features/pause-reconnect-or-disconnect-your-bank.md) | Resume after a restore, swap the setup token, remove the bank, delete a linked account |

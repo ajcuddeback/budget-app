@@ -46,8 +46,8 @@ needs reconnecting, is missing its key, has no linked accounts, or is already sy
 
 ## What comes in
 
-- Only transactions your bank has finished processing. **Pending ones aren't brought in.** They
-  arrive at a later sync, once the bank posts them.
+- Only transactions your bank has finished processing come in as transactions. Charges still
+  pending are shown, but not added. See [Pending at the bank](#pending-at-the-bank).
 - Each one changes the account's balance, like an entry you typed.
 - They have no category. [Give them one](give-a-transaction-a-category.md) as usual.
 - Money moved between two linked accounts arrives as two rows.
@@ -61,6 +61,64 @@ Go to **Transactions** to see them. Each one from the bank is marked **Synced**.
 **Recording a payment the bank already brought in?** Budget Owl offers the bank's transaction, so
 you don't count it twice. See
 [Record a payment your bank has already brought in](use-the-banks-row.md).
+
+### See only what's new
+
+Rows a bank sync has newly brought in are marked **New**.
+
+1. Go to **Accounts**.
+
+2. Under the account, select **2 new transactions from your bank** (the number is yours).
+
+   **Transactions** opens with the filter **New from your bank** on. You see only the new rows,
+   each marked **New**.
+
+   ![Transactions with the New from your bank filter ringed, and two rows marked New: Greenfield Market and Transfer in.](../images/sync-your-bank-and-check-balances--new.png)
+
+3. Select **New from your bank** again to turn the filter off.
+
+   The whole list comes back.
+
+Once an account is linked, **New from your bank** is also among the filters on **Transactions**.
+
+## Pending at the bank
+
+Charges your bank hasn't finished yet are listed under the account, under **Pending at the
+bank**. They're greyed out.
+
+- They never count in any balance. The list ends **Not in your balance until they post.**
+- When the bank posts one, it leaves the list and comes in as a transaction.
+- On a card, they're also on the card's page.
+- A long list shows the first 10, then **And** how many more.
+
+![Everyday Checking with three charges under Pending at the bank: MAPLE GROCER -$12.00, No payee -$8.25 and RIVERSIDE DELI -$4.50, ending Not in your balance until they post.](../images/sync-your-bank-and-check-balances--pending.png)
+
+## The line from your bank
+
+Each linked account on **Accounts** has one line about its bank, under
+_"Checked with your bank today at"_. It's the first of these that applies:
+
+| It says | What to do |
+|---|---|
+| _"Harbor Credit Union hasn't sent anything new since Aug 18, 2026. You may need to sign in again at SimpleFIN Bridge."_ | Sign in again on SimpleFIN Bridge's website. |
+| **2 new transactions from your bank** | Select it to see them. [See only what's new](#see-only-whats-new). |
+| _"4 bank rows from before Aug 1, 2026 were left out because you'd recorded up to then."_ | Nothing, unless you want those rows. Then select **Change Sync from**. |
+| _"3 charges pending at the bank. They'll show up here once they post."_ | Nothing. |
+
+The bank's name, the numbers and the dates are yours.
+
+![Accounts with a line under each linked account: 2 new transactions from your bank under Everyday Checking, Harbor Credit Union hasn't sent anything new since Aug 18, 2026 under Emergency Fund, and 4 bank rows left out with Change Sync from under Travel Card.](../images/sync-your-bank-and-check-balances--status.png)
+
+**"Filed under" a date.** Under the new transactions you may see, for example,
+_"Filed under Aug 14, 2026 to Aug 16, 2026, the dates the bank gave them."_ The bank dated them
+earlier than today, so in **Transactions** they sit on those days, below newer rows.
+
+**Change Sync from** opens **Banks**. Select **Link accounts** to pick an earlier date. See
+[Link your bank accounts](link-your-bank-accounts.md).
+
+![The Travel Card page: 4 bank rows from before Aug 1, 2026 were left out, Change Sync from, and its charges under Pending at the bank.](../images/sync-your-bank-and-check-balances--left-out.png)
+
+The line about the bank going quiet is also under the account on **Banks**.
 
 ## Compare with the bank's balance
 
@@ -81,6 +139,13 @@ you don't count it twice. See
 
    The list says why the two differ. Read
    [When your bank and Budget Owl disagree](#when-your-bank-and-budget-owl-disagree).
+
+   If charges are still pending at the bank, a warning comes first:
+   _"3 charges are still pending at the bank. They'll arrive on their own once they post.
+   Correcting now would count them twice."_ Select **Cancel** to wait for them, or
+   **Correct anyway** to go on.
+
+   ![The warning under the opened line: 3 charges are still pending at the bank, They'll arrive on their own once they post, Correcting now would count them twice, with Cancel and Correct anyway.](../images/sync-your-bank-and-check-balances--pending-warning.png)
 
 3. Check the figures in the window that opens.
 
@@ -115,13 +180,23 @@ until a charge posts, it's in your balance but not in the bank's.
 
    ![The line opened under Everyday Checking: Lantern Cafe -$18.50 and Fuel Stop -$11.50 under Not at the bank yet, often still pending, the words That's the whole difference, and Use the bank's balance.](../images/sync-your-bank-and-check-balances--gap.png)
 
+   If the bank has charges pending, they're listed next, under **Pending at the bank**. A line
+   says how much they explain, like **Pending charges explain -$24.75.** Then you see either
+   **Together, these are the whole difference.** or how much is still unexplained.
+
+   ![The line opened under Everyday Checking: Lantern Cafe and Fuel Stop not at the bank yet, three charges under Pending at the bank, Pending charges explain -$24.75, and Together, these are the whole difference.](../images/sync-your-bank-and-check-balances--gap-pending.png)
+
    Entries dated after the bank's balance date are listed under **Entered after** and that date.
    They aren't in either figure yet.
 
 3. Select an entry to open it in **Transactions**, where you can edit or delete it as usual.
 
+   Pending charges don't open. They aren't in Budget Owl yet.
+
 What to do next:
 
+- **The bank's pending charges explain it.** Nothing. They come in once the bank posts them.
+  Correcting now would count them twice.
 - **The whole difference is still pending.** Nothing. When the bank posts each one, Budget Owl
   asks whether it's [the same one](answer-bank-questions.md), even if the amount changed, like a
   tip, and the difference goes away.
@@ -139,9 +214,17 @@ The same figures are under each linked account on **Accounts**, and on a card's 
 **Transactions**. **Use the bank's balance**, under the list, opens **Correct balance** filled in. **Sync now** is
 under **More**, then **Bank connections**, with its limit written below the buttons.
 
+**Pending at the bank**, the line from your bank, and the warning before **Use the bank's
+balance** are the same in the app. On **Transactions**, **New from your bank** is among the
+filters at the top.
+
 ![The app's Accounts tab with Bank says $3,650.00 · Budget Owl says $3,603.40 under Everyday Checking.](../images/sync-your-bank-and-check-balances--phone.png)
 
 ![The line opened in the app: Corner Diner not at the bank yet, These don't explain $4.00 of it, and one entry under Entered after Aug 20, 2026.](../images/sync-your-bank-and-check-balances--phone-gap.png)
+
+![The opened line in the app: two charges under Pending at the bank, Pending charges explain $4.00, and the warning 3 charges are still pending at the bank, with Cancel and Correct anyway.](../images/sync-your-bank-and-check-balances--phone-pending-warning.png)
+
+![The app's Transactions tab with a New from your bank filter, and New beside Greenfield Market and a Transfer in.](../images/sync-your-bank-and-check-balances--phone-new.png)
 
 ## What the connection tells you
 
@@ -182,6 +265,11 @@ are no buttons to sync or change anything. On **Accounts** you can open
 Budget Owl hasn't heard from your bank since then. Go to **Banks**: the connection says what went
 wrong, such as needing to reconnect, and you can try **Sync now**. Figures from the bank stay as
 they were until it's reached again.
+
+**"Harbor Credit Union hasn't sent anything new since" a date.**
+Budget Owl still checks, but nothing new has come from your bank through SimpleFIN since then.
+Sign in at SimpleFIN Bridge, where your bank may ask you to sign in again. Then select
+**Sync now**.
 
 **No "Next check about" line on Banks.**
 The connection won't sync on its own right now: it has no linked accounts, it's paused, it needs

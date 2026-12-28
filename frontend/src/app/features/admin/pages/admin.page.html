@@ -159,6 +159,15 @@
       </div>
     </section>
 
+    <!-- Logs (docs/features/logs.md): its own page, beside System health. -->
+    <section class="card" aria-labelledby="admin-logs-heading">
+      <h2 class="card-title" id="admin-logs-heading">{{ 'admin.logs.heading' | t }}</h2>
+      <p class="card-note">{{ 'admin.logs.lede' | t }}</p>
+      <div>
+        <a class="btn btn-secondary" routerLink="logs">{{ 'admin.logs.open' | t }}</a>
+      </div>
+    </section>
+
     @if (settings(); as current) {
       <section class="card" aria-labelledby="admin-signing-in-heading">
         <h2 class="card-title" id="admin-signing-in-heading">

@@ -52,6 +52,8 @@ connect-your-bank phone-token bank-setup-token The app's Connect your bank scree
 link-your-bank-accounts phone bank-link-choices Link accounts in the app: Use it as set to An existing account, Everyday Checking with a Sync from date, and another set to A new account.
 sync-your-bank-and-check-balances phone bank-account-difference The app's Accounts tab, with Bank says $3,650.00 · Budget Owl says $3,603.40 under Everyday Checking.
 sync-your-bank-and-check-balances phone-gap bank-account-gap The line opened in the app: Corner Diner not at the bank yet, $4.00 they don't explain, Use the bank's balance, and a row entered after the bank's date.
+sync-your-bank-and-check-balances phone-pending-warning bank-pending-warning The opened line in the app: two charges under Pending at the bank, Pending charges explain $4.00, and the warning 3 charges are still pending at the bank with Cancel and Correct anyway.
+sync-your-bank-and-check-balances phone-new bank-ledger-new The app's Transactions tab with a New from your bank filter, and New beside Greenfield Market and a Transfer in.
 answer-bank-questions phone bank-same-one A Same one? question in the app, with Same one, New one and Skip, and a line saying Same one takes the bank's date.
 answer-bank-questions phone-after bank-same-one-after A question in the app saying You recorded this after the bank brought it in, with Keep yours, with the bank's details, Keep both and Remove the bank's copy.
 answer-bank-questions phone-changed bank-same-one-changed Two questions in the app showing Your $36.00 → bank's $42.50. The second says It paid a bill, so its amount stays, with only New one and Skip.
@@ -90,3 +92,5 @@ match-bills-to-your-bank-statement phone-needs-you check-in-bill-question A bill
 how-card-payments-and-transfers-are-matched phone bank-pairs-needs-you Banks in the app, with Matched from your bank and Undo above Needs you.
 how-card-payments-and-transfers-are-matched phone-home bank-pairs-home Home in the app, with the line Budget Owl matched 1 thing from your bank.
 pay-a-card phone-planned-extra pay-a-card-planned-extra The Pay a card screen in the app for the Travel Card, with Counts toward August 2026's planned extra ticked, a note that $200.00 of the $200.00 planned is unpaid, and How much of this payment counts toward it set to 200.
+read-your-servers-logs phone-logs logs The Logs screen in the app: the filter button, Download and Log settings along the top, Last 14 days, and three entries.
+read-your-servers-logs phone-entry logs-entry A log entry in the app: Message, Error details, Time, Level, Area, Logger, Thread and Request id, then Show everything from this request.
