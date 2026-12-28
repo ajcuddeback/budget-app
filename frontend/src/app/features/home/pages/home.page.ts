@@ -244,9 +244,7 @@ export class HomePage {
     if (!steps.accounts || done === 3 || !this.canWrite()) {
       return null;
     }
-    return steps.plan
-      ? { done, to: '/budget', query: { add: 'this-month' } }
-      : { done, to: '/bills', query: null };
+    return steps.plan ? { done, to: '/budget' } : { done, to: '/bills' };
   });
 
   protected readonly needsYouShown = computed(

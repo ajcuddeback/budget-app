@@ -15410,18 +15410,6 @@ abstract class AppLocalizations {
   /// **'Add an envelope'**
   String get envelopes_addTitle;
 
-  /// Web en.json "envelopes.addToMonthTitle".
-  ///
-  /// In en, this message translates to:
-  /// **'Add an envelope to {month}'**
-  String envelopes_addToMonthTitle(String month);
-
-  /// Web en.json "envelopes.addToThisMonth".
-  ///
-  /// In en, this message translates to:
-  /// **'Add envelope to this month'**
-  String get envelopes_addToThisMonth;
-
   /// Web en.json "envelopes.amount".
   ///
   /// In en, this message translates to:

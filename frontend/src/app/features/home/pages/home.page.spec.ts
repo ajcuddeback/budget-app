@@ -382,9 +382,7 @@ describe('HomePage', () => {
       const { root } = await render('OWNER', homeRoutes({ '/api/envelopes': envelopePage([]) }));
 
       expect(named(root.querySelector('.setup-line'))).toBe('Set-up: 2 of 3 done Continue');
-      expect(root.querySelector('.setup-line a')?.getAttribute('href')).toBe(
-        '/budget?add=this-month',
-      );
+      expect(root.querySelector('.setup-line a')?.getAttribute('href')).toBe('/budget');
     });
 
     it('sends set-up to Bills & income while nothing is planned', async () => {

@@ -21,7 +21,7 @@ interface Step {
   done: boolean;
   title: MessageKey;
   detail: MessageKey;
-  links: readonly { label: MessageKey; to: string; query?: Record<string, string> }[];
+  links: readonly { label: MessageKey; to: string }[];
   note?: MessageKey;
 }
 
@@ -70,7 +70,6 @@ interface Step {
                       [class.btn-primary]="first"
                       [class.btn-secondary]="!first"
                       [routerLink]="link.to"
-                      [queryParams]="link.query ?? null"
                     >
                       {{ link.label | t }}
                     </a>
@@ -201,7 +200,7 @@ export class HomeWelcomeComponent {
         done: steps.envelopes,
         title: 'home.welcome.envelopeTitle',
         detail: 'home.welcome.envelopeDetail',
-        links: [{ label: 'home.welcome.addEnvelope', to: '/budget', query: { add: 'this-month' } }],
+        links: [{ label: 'home.welcome.addEnvelope', to: '/budget' }],
       },
     ];
   });

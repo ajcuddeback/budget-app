@@ -505,39 +505,12 @@ describe('EnvelopesPage', () => {
     expect(rows.textContent).toContain('From a transaction');
   });
 
-  it("opens Add envelope to this month from Home's quick action, amount first and repeating", async () => {
+  it('opens on the page, with no form, from an old Add envelope to this month link', async () => {
+    // 0.8's Home linked to `?add=this-month`; a bookmark of it opens Budget, nothing more.
     const fixture = await render({ envelopes: [GROCERIES], url: '/budget?add=this-month' });
-    service.create.mockReturnValue(of(GROCERIES));
 
-    const dialog = root(fixture).querySelector('dialog')!;
-    const fields = Array.from(dialog.querySelectorAll('input, select')).map((field) => field.id);
-    expect(fields.slice(0, 4)).toEqual([
-      'envelope-amount',
-      'envelope-name',
-      'envelope-category',
-      'envelope-repeats',
-    ]);
-    expect(dialog.querySelector<HTMLInputElement>('#envelope-repeats')!.checked).toBe(true);
-    expect(dialog.querySelector('#envelope-period')).toBeNull();
-
-    for (const [id, value] of [
-      ['#envelope-amount', '2000'],
-      ['#envelope-name', 'Groceries'],
-    ]) {
-      const input = dialog.querySelector<HTMLInputElement>(id)!;
-      input.value = value;
-      input.dispatchEvent(new Event('input'));
-    }
-    await settle(fixture);
-    buttonNamed(dialog, 'Save').click();
-    await settle(fixture);
-
-    expect(service.create).toHaveBeenCalledWith({
-      name: 'Groceries',
-      period: currentPeriod(),
-      amount: '2000',
-      repeats: true,
-    });
+    expect(root(fixture).querySelector('dialog')).toBeNull();
+    expect(root(fixture).textContent).toContain('Groceries');
   });
 
   it('opens New envelope from the header', async () => {

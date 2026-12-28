@@ -591,7 +591,7 @@ describe('HomeWelcomeComponent', () => {
       '2 Tell it what comes in and goes out Your paycheck and regular bills. Add a paycheck Add a bill',
       '3 Fill your first envelope Money for things that change week to week. Add an envelope',
     ]);
-    expect(links(fixture)).toEqual(['/accounts', '/bills', '/bills', '/budget?add=this-month']);
+    expect(links(fixture)).toEqual(['/accounts', '/bills', '/bills', '/budget']);
   });
 
   it('ticks a step whose read is not empty, and offers nothing more for it', async () => {
@@ -601,7 +601,7 @@ describe('HomeWelcomeComponent', () => {
     expect(steps(fixture)[1]).toBe(
       'Tell it what comes in and goes out Your paycheck and regular bills. Done',
     );
-    expect(links(fixture)).toEqual(['/accounts', '/budget?add=this-month']);
+    expect(links(fixture)).toEqual(['/accounts', '/budget']);
   });
 
   it('offers Link a bank only where bank connections are in use', async () => {

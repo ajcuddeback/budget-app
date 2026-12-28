@@ -314,8 +314,7 @@
   <app-envelope-dialog
     [envelope]="target.envelope"
     [categories]="categories()"
-    [period]="target.quick ? thisMonth : period()"
-    [quick]="target.quick"
+    [period]="period()"
     [currency]="currency()"
     [busy]="dialogBusy()"
     [error]="dialogError()"

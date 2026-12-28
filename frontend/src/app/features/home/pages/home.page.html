@@ -30,7 +30,7 @@
     @if (setup(); as set) {
       <p class="setup-line">
         <span>{{ 'home.setup.line' | t: { done: set.done } }}</span>
-        <a class="link" [routerLink]="set.to" [queryParams]="set.query">
+        <a class="link" [routerLink]="set.to">
           {{ 'home.setup.continue' | t }}
         </a>
       </p>

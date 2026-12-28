@@ -386,7 +386,7 @@ and *see-whats-left-this-month* are recaptured.
   of **Accounts**, shown once the household records an asset; the chart stays on `/net-worth`. The
   *Goals* and *Debt* cards became one **Goals and debt** card. Home's bank lines became the
   **matched line** (Review opens `/needs-you`). The envelopes card's *Add to this month* is gone:
-  that is the Budget page's job, and first run's step 3 links to `/budget?add=this-month`.
+  that is the Budget page's job, and first run's step 3 links to `/budget`.
 - **Needs you on Home** is the same component and store as the page (`features/needs-you/`), cut to
   three with `limit`, so an answer on Home calls the same endpoint with the same body. After any
   answer lands, the hero and Coming up read again.

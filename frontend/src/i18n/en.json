@@ -731,8 +731,6 @@
   "envelopes.hideArchived": "Hide {count} archived",
   "envelopes.showLogOne": "Show 1 entry",
   "envelopes.thisMonth": "This month",
-  "envelopes.addToThisMonth": "Add envelope to this month",
-  "envelopes.addToMonthTitle": "Add an envelope to {month}",
   "envelopes.repeats": "Repeats every month",
   "envelopes.repeatsHint": "Each month gets a copy with the same name, category and amount.",
   "envelopes.repeatsUntil": "Repeats until {month}",

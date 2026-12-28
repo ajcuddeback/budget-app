@@ -9371,14 +9371,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get envelopes_addTitle => 'Add an envelope';
 
   @override
-  String envelopes_addToMonthTitle(String month) {
-    return 'Add an envelope to $month';
-  }
-
-  @override
-  String get envelopes_addToThisMonth => 'Add envelope to this month';
-
-  @override
   String get envelopes_amount => 'Amount';
 
   @override

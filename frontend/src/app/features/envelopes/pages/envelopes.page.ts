@@ -60,8 +60,6 @@ import { EnvelopesService } from '../data/envelopes.service';
 
 interface EnvelopeDialogTarget {
   envelope: Envelope | null;
-  /** "Add envelope to this month": the current month, amount first, repeating. */
-  quick: boolean;
 }
 
 interface EntryDialogTarget {
@@ -140,8 +138,6 @@ export class EnvelopesPage {
   private readonly query = inject(ActivatedRoute).snapshot.queryParamMap;
   /** `?period=2026-08`, from a transaction's chip or Bills & income: the month to open on. */
   private readonly askedPeriod = this.query.get('period');
-  /** `?add=this-month`, from Home's quick action: open "Add envelope to this month". */
-  private readonly askedToAdd = this.query.get('add') === 'this-month';
 
   protected readonly loading = signal(true);
   protected readonly loadError = signal<ApiError | null>(null);
@@ -315,7 +311,7 @@ export class EnvelopesPage {
       const periods = await firstValueFrom(this.service.periods());
       if (this.askedPeriod && isPeriod(this.askedPeriod)) {
         this.period.set(this.askedPeriod);
-      } else if (!this.askedToAdd && periods.length > 0 && !periods.includes(this.period())) {
+      } else if (periods.length > 0 && !periods.includes(this.period())) {
         // The server copies this month's repeats in before it answers, so a month listed here is
         // one with envelopes in it.
         this.period.set(periods[0]);
@@ -331,9 +327,6 @@ export class EnvelopesPage {
       this.categories.set(categories.content);
       this.accounts.set(accounts.content);
       this.noHousehold.set(false);
-      if (this.askedToAdd && this.canWrite()) {
-        this.openAddToThisMonth();
-      }
     } catch (thrown) {
       const error = asApiError(thrown);
       if (error.status === 403) {
@@ -541,18 +534,12 @@ export class EnvelopesPage {
 
   protected openAdd(): void {
     this.resetDialogState();
-    this.envelopeDialog.set({ envelope: null, quick: false });
-  }
-
-  /** "Add envelope to this month": always the current month, whichever one is on screen. */
-  protected openAddToThisMonth(): void {
-    this.resetDialogState();
-    this.envelopeDialog.set({ envelope: null, quick: true });
+    this.envelopeDialog.set({ envelope: null });
   }
 
   protected openEdit(envelope: Envelope): void {
     this.resetDialogState();
-    this.envelopeDialog.set({ envelope, quick: false });
+    this.envelopeDialog.set({ envelope });
   }
 
   /** "Repeat this every month?" on last month's envelope. */

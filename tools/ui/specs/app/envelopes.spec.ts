@@ -202,20 +202,19 @@ test.describe('Budget, envelopes that repeat every month', () => {
     ui.noErrors();
   });
 
-  test('adds an envelope to this month, amount first and repeating', async ({ page, ui }) => {
-    await page.goto('/budget?add=this-month');
+  test('New envelope adds to the month on screen, and can repeat', async ({ page, ui }) => {
+    await page.goto('/budget');
+    await page.getByRole('button', { name: 'New envelope' }).click();
 
     const dialog = page.getByRole('dialog');
-    await expect(
-      dialog.getByRole('heading', { name: 'Add an envelope to August 2026' }),
-    ).toBeVisible();
-    await expect(dialog.getByLabel('Repeats every month')).toBeChecked();
-    await expect(dialog.getByLabel('Month', { exact: true })).toHaveCount(0);
-    await dialog.getByLabel('Amount').fill('2000');
+    await expect(dialog.getByRole('heading', { name: 'Add an envelope' })).toBeVisible();
+    await expect(dialog.getByLabel('Month', { exact: true })).toHaveValue('2026-08');
     await dialog.getByLabel('Name').fill('Groceries');
+    await dialog.getByLabel('Amount').fill('2000');
+    await dialog.getByLabel('Repeats every month').check();
 
-    await ui.shot('budget-add-to-this-month');
-    expect(await ui.a11y('add envelope to this month')).toBe(0);
+    await ui.shot('budget-new-envelope');
+    expect(await ui.a11y('new envelope')).toBe(0);
     await ui.noOverflow();
     ui.noErrors();
   });

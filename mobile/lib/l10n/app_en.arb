@@ -14696,19 +14696,6 @@
   "@envelopes_addTitle": {
     "description": "Web en.json \"envelopes.addTitle\"."
   },
-  "envelopes_addToMonthTitle": "Add an envelope to {month}",
-  "@envelopes_addToMonthTitle": {
-    "description": "Web en.json \"envelopes.addToMonthTitle\".",
-    "placeholders": {
-      "month": {
-        "type": "String"
-      }
-    }
-  },
-  "envelopes_addToThisMonth": "Add envelope to this month",
-  "@envelopes_addToThisMonth": {
-    "description": "Web en.json \"envelopes.addToThisMonth\"."
-  },
   "envelopes_amount": "Amount",
   "@envelopes_amount": {
     "description": "Web en.json \"envelopes.amount\"."

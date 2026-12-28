@@ -182,7 +182,7 @@ void main() {
     // Budget's New envelope adds to the month on screen. Home leaves adding to Budget, as on the
     // web (redesign-a.md, Owner decisions, 12).
     await openTab(tester, 'Home');
-    expect(find.text(l.envelopes_addToThisMonth), findsNothing);
+    expect(find.text(l.budget_newEnvelope), findsNothing);
     await openTab(tester, 'Budget');
 
     await tap(tester, l.budget_newEnvelope);
@@ -479,7 +479,6 @@ void main() {
       await open(tester, state: 'envelopes-viewer', who: 'viewer');
 
       expect(find.text(l.budget_newEnvelope), findsNothing);
-      expect(find.text(l.envelopes_addToThisMonth), findsNothing);
       expect(find.text(l.envelopes_add), findsNothing, reason: 'no Add an envelope card');
       // The owl's two lines, and no buttons.
       expect(find.text(l.budget_fix_over('Eating Out', r'$11.20')), findsOneWidget);

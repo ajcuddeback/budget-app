@@ -192,9 +192,9 @@ below. Four surfaces, each at both viewports (non-negotiable #10):
    (`bills-and-income.md`), which opens to that month's envelopes and links to `/budget?period=`
    that month. At $0 with envelopes in other months it says why: *"No envelopes for December.
    Groceries repeats from January"*, or *"No envelopes for December — add one"*.
-4. **Add envelope to this month** — a quick action on Home and on the phone (`/budget?add=this-month`).
-   It opens on the current month; the fields are the amount, then the name and category, then
-   **Repeats every month**, switched on. One save. Budget's own header offers **New envelope**.
+4. **New envelope** — Budget's header button, for the month on screen: name, month, amount,
+   category and **Repeats every month**. One save. (0.8's *Add envelope to this month* quick action
+   is gone since 0.9.0; an old `/budget?add=this-month` link opens Budget and nothing more.)
 
 The screen opens on the month in `?period=`, else the current month, or — when that month has no
 envelopes and an earlier one does — the most recent month that has any. The month switcher names
@@ -270,9 +270,8 @@ changes**: remaining is still computed by the server, an envelope is still a mon
 (`--surface` pill, `chev-l` / `chev-r` buttons, the month in `--font-display`; `aria-label`s
 *"Previous month"* / *"Next month"*) and **New envelope** (primary; not for a `VIEWER`).
 **New envelope** adds to the month on screen; it is the page's only add button besides the *Add an
-envelope* card, on both clients. *Add envelope to this month* (always the current month, the quick
-sheet) is Home's quick action and is not repeated here (`../plans/redesign-a.md`, *Owner
-decisions*, 11).
+envelope* card, on both clients; Home has none (`../plans/redesign-a.md`, *Owner decisions*,
+12).
 
 ### Still free
 
