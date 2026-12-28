@@ -423,7 +423,7 @@ final List<Scenario> scenarios = [
       // Charges: the entries and their total are negative, as the server sends them.
       gap: gapWithPending(pendingTotal: '-4.0000', unexplainedAfterPending: '1.0000'),
     );
-    await tester.tap(find.textContaining('Bank says'));
+    await tester.tap(find.textContaining('Your bank says'));
     await settle(tester);
     await revealIn(tester, find.text('Gas station hold'));
     return phone;
@@ -438,7 +438,7 @@ final List<Scenario> scenarios = [
       pending: pendingBody(),
       gap: gapWithPending(),
     );
-    await tester.tap(find.textContaining('Bank says'));
+    await tester.tap(find.textContaining('Your bank says'));
     await settle(tester);
     await tapVisible(tester, find.widgetWithText(TextButton, "Use the bank's balance"));
     return phone;
@@ -467,7 +467,8 @@ final List<Scenario> scenarios = [
         ],
       ),
     );
-    await revealIn(tester, find.text('You may need to sign in again at SimpleFIN Bridge.'));
+    // The link's one line: the bank gone quiet, and what to do.
+    await revealIn(tester, find.textContaining('You may need to sign in again at SimpleFIN Bridge.'));
     return phone;
   }),
 ];
@@ -495,6 +496,6 @@ Future<TestPhone> _linked184(
     },
   );
   await tapText(tester, 'Accounts');
-  await revealIn(tester, find.textContaining('Bank says'));
+  await revealIn(tester, find.textContaining('Your bank says'));
   return phone;
 }
