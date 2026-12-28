@@ -220,11 +220,20 @@ export class DebtDetailPage {
     { initialValue: null },
   );
 
-  /** Whether the URL carries `payExtra`: the plan page's *Pay extra* link (#68). */
+  /**
+   * `payExtra` as the URL carries it: the plan page's *Pay extra* link (#68, `1`), or a row's *I've
+   * paid it* (#186, the planned extra's id); null when absent.
+   */
   private readonly payExtraAsked = toSignal(
-    this.route.queryParamMap.pipe(map((params) => params.has('payExtra'))),
-    { initialValue: false },
+    this.route.queryParamMap.pipe(map((params) => params.get('payExtra'))),
+    { initialValue: null },
   );
+
+  /**
+   * The planned extra a row's *I've paid it* names (`?payExtra=<id>`, #186), so the payment counts
+   * toward that row and not the month's first. `?payExtra=1` names none.
+   */
+  protected readonly pickedExtraId = signal<string | null>(null);
 
   protected readonly loading = signal(true);
   protected readonly loadError = signal<ApiError | null>(null);
@@ -1240,11 +1249,12 @@ export class DebtDetailPage {
    * is read. The parameter is dropped so a reload does not open it again.
    */
   private openPayExtraFromLink(): void {
-    if (!this.payExtraAsked()) {
+    const asked = this.payExtraAsked();
+    if (asked === null) {
       return;
     }
     if (this.canPayExtra()) {
-      this.openPayExtra();
+      this.openPayExtra(asked === '1' ? null : asked);
     }
     void this.router.navigate([], {
       relativeTo: this.route,
@@ -1263,43 +1273,34 @@ export class DebtDetailPage {
       firstValueFrom(this.billsService.list(currentPeriod(), false)),
     ]);
     this.detail.set(detail);
-    // Its own request, and never a reason to fail the page: a server that predates it has none.
-    this.schedule.set(
-      await firstValueFrom(this.debtsService.schedule(id)).catch((): Schedule | null => null),
-    );
-    // The asset this debt secures, for the equity line. Its own request, and never a reason to fail
-    // the page: a server a release behind has no assets.
-    this.securedAsset.set(
-      await firstValueFrom(this.assetsService.securing(id))
+    // The optional reads, side by side rather than one after another: each is its own request and
+    // never a reason to fail the page, since a server a release behind has none of them (404).
+    // Read in turn, they kept the Payments tab's planned extras waiting behind four round trips,
+    // long enough under load for a check of its rows to give up (planned-extras.spec.ts).
+    const month = this.currentMonth();
+    const [schedule, securedAsset, kept, termsRows, extrasOwn, extrasOpen] = await Promise.all([
+      firstValueFrom(this.debtsService.schedule(id)).catch((): Schedule | null => null),
+      // The asset this debt secures, for the equity line.
+      firstValueFrom(this.assetsService.securing(id))
         .then((page) => page.content[0] ?? null)
         .catch((): Asset | null => null),
-    );
-    // Its own request, and never a reason to fail the page: a server a release behind has none.
-    this.kept.set(
-      await firstValueFrom(this.debtsService.keptBalances(id)).catch(
-        (): KeptBalancePage | null => null,
-      ),
-    );
-    // Its own request, and never a reason to fail the page: a server a release behind answers 404.
-    this.termsRows.set(
-      await firstValueFrom(this.debtsService.termsHistory(id)).catch(
-        (): DebtTermsRow[] | null => null,
-      ),
-    );
-    // Its own requests, and never a reason to fail the page: a server a release behind answers 404.
-    const month = this.currentMonth();
-    this.extrasOwn.set(
-      await firstValueFrom(this.plannedExtrasService.list({ debtId: id })).then(
+      firstValueFrom(this.debtsService.keptBalances(id)).catch((): KeptBalancePage | null => null),
+      firstValueFrom(this.debtsService.termsHistory(id)).catch((): DebtTermsRow[] | null => null),
+      firstValueFrom(this.plannedExtrasService.list({ debtId: id })).then(
         (page) => page.content,
         (): PlannedExtra[] | null => null,
       ),
-    );
-    this.extrasOpen.set(
-      await firstValueFrom(this.plannedExtrasService.list({ from: month })).then(
+      firstValueFrom(this.plannedExtrasService.list({ from: month })).then(
         (page) => page.content,
         (): PlannedExtra[] => [],
       ),
-    );
+    ]);
+    this.schedule.set(schedule);
+    this.securedAsset.set(securedAsset);
+    this.kept.set(kept);
+    this.termsRows.set(termsRows);
+    this.extrasOwn.set(extrasOwn);
+    this.extrasOpen.set(extrasOpen);
     this.payments.set(payments.content);
     this.paymentTotal.set(payments.totalElements);
     this.siblings.set(debts.debts);
@@ -1332,8 +1333,10 @@ export class DebtDetailPage {
    * reads from its account it is *Pay a card* for that card, with the month's planned extra counted
    * (#172): the card's money is a transfer into it, never a debt payment.
    */
-  protected openPayExtra(): void {
+  /** @param picked the planned extra a plan row's *I've paid it* named; the page's own names none */
+  protected openPayExtra(picked: string | null = null): void {
     this.resetDialogs();
+    this.pickedExtraId.set(picked);
     const card = this.fromCard();
     if (card !== null) {
       this.payingCard.set(card);

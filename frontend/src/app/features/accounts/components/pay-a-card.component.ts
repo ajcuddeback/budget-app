@@ -21,7 +21,7 @@ import { ApiError } from '../../../core/api-error';
 import { MoneyPipe, PeriodPipe } from '../../../core/i18n/format.pipes';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { compareAmounts, trimAmount } from '../../../core/money';
-import { defaultExtraPart, openExtrasFor } from '../../debt/data/planned-extra';
+import { chosenExtra, defaultExtraPart } from '../../debt/data/planned-extra';
 import { PlannedExtra } from '../../debt/data/planned-extra.models';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
 import { FieldErrorComponent } from '../../../shared/components/field-error.component';
@@ -134,6 +134,8 @@ export class PayACardComponent {
   readonly plannedExtras = input<Readonly<Record<string, readonly PlannedExtra[]>>>({});
   /** Opened from *Pay extra*: the initial card's planned extra starts counted. */
   readonly countExtra = input(false);
+  /** The planned extra whose *I've paid it* opened this, for the first card (#186). */
+  readonly pickedExtraId = input<string | null>(null);
 
   readonly submitted = output<CardPaymentsRequest>();
   readonly closed = output<void>();
@@ -340,7 +342,8 @@ export class PayACardComponent {
     month: string,
   ): PlannedExtra | null {
     const debtId = this.paysDebts()[cardId];
-    return debtId ? (openExtrasFor(extras, debtId, month)[0] ?? null) : null;
+    const picked = cardId === this.initialCardId() ? this.pickedExtraId() : null;
+    return debtId ? chosenExtra(extras, debtId, month, picked) : null;
   }
 
   private offerExtras(views: readonly RowView[]): void {

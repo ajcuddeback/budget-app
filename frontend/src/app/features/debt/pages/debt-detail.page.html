@@ -704,6 +704,7 @@
     [debt]="one"
     [mode]="payingExtra() ? 'extra' : 'log'"
     [plannedExtras]="extrasOpen()"
+    [pickedExtraId]="payingExtra() ? pickedExtraId() : null"
     [accounts]="accounts()"
     [today]="today()"
     [busy]="dialogBusy()"
@@ -721,6 +722,7 @@
   <app-pay-a-card-sheet
     [cardId]="card"
     [countExtra]="true"
+    [pickedExtraId]="pickedExtraId()"
     (paid)="cardPaid($event)"
     (closed)="closeDialogs()"
   />

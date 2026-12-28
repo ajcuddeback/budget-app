@@ -25,7 +25,7 @@ import {
   settle,
   type,
 } from '../../../testing/helpers';
-import { Comparison, RealItem } from '../data/planner.models';
+import { Comparison, ComparisonLine, RealItem } from '../data/planner.models';
 import { PlannerService } from '../data/planner.service';
 import { HouseholdService } from '../../household/data/household.service';
 import { PlannerListStore } from '../data/planner-list.store';
@@ -188,6 +188,31 @@ describe('ScenarioPage', () => {
     await fixture.componentInstance['undo'](change());
     await settle(fixture);
     expect(service.run).toHaveBeenCalledTimes(2);
+  });
+
+  it('writes both halves of a one-tap removal to the scenario it started on (#186)', async () => {
+    const ids = new BehaviorSubject(convertToParamMap({ id: 's1' }));
+    const fixture = await render({ ids });
+    const removed = new Subject<void>();
+    service.removeChange.mockReturnValue(removed);
+    service.addChange.mockReturnValue(of(change()));
+
+    const removing = fixture.componentInstance['remove'](
+      'BILL',
+      { id: 'b1', name: 'Rent' } as ComparisonLine,
+      change(),
+    );
+    // Another scenario opens between the two writes.
+    ids.next(convertToParamMap({ id: 's2' }));
+    removed.next();
+    removed.complete();
+    await removing;
+
+    expect(service.removeChange).toHaveBeenCalledWith('s1', expect.anything());
+    expect(service.addChange).toHaveBeenCalledWith(
+      's1',
+      expect.objectContaining({ kind: 'REMOVE' }),
+    );
   });
 
   it('keeps the last 12 months and offers a retry when a re-read fails', async () => {

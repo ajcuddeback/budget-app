@@ -414,10 +414,11 @@
                     @if (canWrite()) {
                       <div class="cluster extra-actions">
                         @if (extra.payDebtId; as debtId) {
+                          <!-- The row's own id: the payment counts toward this row (#186). -->
                           <a
                             class="btn btn-primary btn-small"
                             [routerLink]="['/debt-plan', debtId]"
-                            [queryParams]="{ payExtra: 1 }"
+                            [queryParams]="{ payExtra: extra.id }"
                             [attr.aria-label]="
                               'debt.extras.paidItNamed'
                                 | t

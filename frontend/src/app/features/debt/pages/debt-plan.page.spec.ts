@@ -1925,7 +1925,7 @@ describe('DebtPlanPage', () => {
       it('offers I’ve paid it on this month’s unpaid extra, opening the debt’s Pay extra', async () => {
         const fixture = await render({ plan: planOf({ plannedExtras: [planned()] }) });
 
-        expect(paidIt(fixture)?.getAttribute('href')).toBe('/debt-plan/d1?payExtra=1');
+        expect(paidIt(fixture)?.getAttribute('href')).toBe('/debt-plan/d1?payExtra=pe-1');
         expect(paidIt(fixture)?.getAttribute('aria-label')).toBe("I've paid it: £2,000.00 to Visa");
       });
 
@@ -1937,7 +1937,7 @@ describe('DebtPlanPage', () => {
         });
         const fixture = await render({ plan: planOf({ plannedExtras: [decide] }) });
 
-        expect(paidIt(fixture)?.getAttribute('href')).toBe('/debt-plan/d2?payExtra=1');
+        expect(paidIt(fixture)?.getAttribute('href')).toBe('/debt-plan/d2?payExtra=pe-1');
       });
 
       it.each([

@@ -28,7 +28,7 @@ import {
 import { Account } from '../../accounts/data/account.models';
 import { Debt, PaymentPreview, PreviewPaymentRequest } from '../data/debt.models';
 import { PaymentFormValue } from '../data/debt-patch';
-import { defaultExtraPart, openExtrasFor } from '../data/planned-extra';
+import { chosenExtra, defaultExtraPart } from '../data/planned-extra';
 import { PlannedExtra } from '../data/planned-extra.models';
 import { BankRowOfferComponent } from '../../bank/pages/bank-row-offer.component';
 import { leg, legsOf } from '../../bank/data/bank-legs';
@@ -122,6 +122,8 @@ export class LogPaymentComponent {
   /** Today, `YYYY-MM-DD`, in the viewer's own calendar — a date is a calendar question. */
   readonly today = input.required<string>();
   readonly busy = input(false);
+  /** The planned extra whose *I've paid it* opened this (#186); the month's first when null. */
+  readonly pickedExtraId = input<string | null>(null);
   readonly error = input<ApiError | null>(null);
 
   /**
@@ -170,10 +172,14 @@ export class LogPaymentComponent {
   private readonly paidDate = signal('');
   private readonly amountTyped = signal('');
 
-  /** The unpaid planned extra in the payment's month, or `null`. */
-  protected readonly extra = computed<PlannedExtra | null>(
-    () =>
-      openExtrasFor(this.plannedExtras(), this.debt().id, this.paidDate().slice(0, 7))[0] ?? null,
+  /** The unpaid planned extra in the payment's month, or `null`: the picked one when open. */
+  protected readonly extra = computed<PlannedExtra | null>(() =>
+    chosenExtra(
+      this.plannedExtras(),
+      this.debt().id,
+      this.paidDate().slice(0, 7),
+      this.pickedExtraId(),
+    ),
   );
 
   protected readonly linked = signal(false);

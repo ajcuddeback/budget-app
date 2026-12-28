@@ -555,13 +555,15 @@ export class ScenarioPage {
       }
       return;
     }
+    // Read once: a route switch between the two writes must not land the second elsewhere (#186).
+    const scenarioId = this.id;
     await this.write(async () => {
       if (existing) {
         // One change per item: taking the earlier one out first lets the removal stand alone.
-        await firstValueFrom(this.service.removeChange(this.id, existing.id));
+        await firstValueFrom(this.service.removeChange(scenarioId, existing.id));
       }
       await firstValueFrom(
-        this.service.addChange(this.id, {
+        this.service.addChange(scenarioId, {
           kind: 'REMOVE',
           targetType: type,
           targetId: line.id,
@@ -592,19 +594,25 @@ export class ScenarioPage {
     this.nothingChanged.set(false);
     this.changeBusy.set(true);
     this.changeError.set(null);
+    // Read once: a route switch between the two writes must not land the second elsewhere (#186).
+    const scenarioId = this.id;
     try {
       const { existing } = target;
       if (existing && target.kind !== 'REMOVE') {
         // A date the change had and the form now leaves empty is cleared out loud (#85).
         await firstValueFrom(
-          this.service.replaceChange(this.id, existing.id, clearingDates(payload, existing, form)),
+          this.service.replaceChange(
+            scenarioId,
+            existing.id,
+            clearingDates(payload, existing, form),
+          ),
         );
       } else {
         if (existing) {
-          await firstValueFrom(this.service.removeChange(this.id, existing.id));
+          await firstValueFrom(this.service.removeChange(scenarioId, existing.id));
         }
         await firstValueFrom(
-          this.service.addChange(this.id, {
+          this.service.addChange(scenarioId, {
             kind: target.kind,
             targetType: target.targetType,
             ...(target.targetType !== 'DEBT_PLAN' && target.targetId !== null
