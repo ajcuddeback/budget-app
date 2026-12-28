@@ -1,6 +1,7 @@
 import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/features/goals/data/goals_repository.dart';
 import 'package:budget_owl/features/goals/domain/requests.dart';
+import 'package:budget_owl/features/goals/presentation/goals_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -105,7 +106,15 @@ void main() {
       );
       // New laptop: reached.
       expect(find.text('You made it.', skipOffstage: false), findsOneWidget);
-      expect(find.text('Reached', skipOffstage: false), findsOneWidget);
+      // Home, kept alive behind this tab, says Reached on its own Goals and debt card.
+      expect(
+        find.descendant(
+          of: find.byType(GoalsScreen),
+          matching: find.text('Reached', skipOffstage: false),
+          skipOffstage: false,
+        ),
+        findsOneWidget,
+      );
       expect(find.text('Mark as done', skipOffstage: false), findsOneWidget);
       expect(find.text('Setting money aside moves it.', skipOffstage: false), findsOneWidget);
     });
