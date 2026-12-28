@@ -7490,9 +7490,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String debt_chart_coincide(String lines) {
-    return 'One line stands for $lines: too close to draw apart. Cards below show each.';
-  }
+  String get debt_chart_colMonth => 'Month';
 
   @override
   String debt_chart_detailAssumes(String amount) {
@@ -7504,6 +7502,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'The comparison line assumes the minimum never changes. A card\'s real minimum falls as the balance falls, which stretches it out further, so the comparison is kinder to the minimum than reality is.';
 
   @override
+  String get debt_chart_hideTable => 'Hide the table';
+
+  @override
   String get debt_chart_inYourPlan => 'In your plan, with planned extras';
 
   @override
@@ -7512,12 +7513,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get debt_chart_legend_minimums => 'Minimums only';
+
+  @override
+  String get debt_chart_legend_plan => 'Your plan';
+
+  @override
   String debt_chart_marker(String month) {
     return 'Debt-free $month';
   }
-
-  @override
-  String get debt_chart_minimumsOnly => 'No extra (freed minimums still roll)';
 
   @override
   String debt_chart_noLine(String reason) {
@@ -7546,7 +7550,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get debt_chart_snowballSame => 'Snowball gives the same date.';
+  String get debt_chart_showTable => 'Show as a table';
+
+  @override
+  String get debt_chart_snowballSame => 'Smallest first gives the same date.';
 
   @override
   String debt_chart_stride(String months) {
@@ -7554,12 +7561,21 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String debt_chart_withExtra(String name) {
-    return '$name with your extra';
-  }
+  String get debt_chart_tableCaption => 'What is still owed at the start of each month';
 
   @override
   String get debt_chartHeading => 'Balance to zero';
+
+  @override
+  String get debt_chip_bank => 'Bank';
+
+  @override
+  String debt_chip_byHand(String date) {
+    return 'By hand · $date';
+  }
+
+  @override
+  String get debt_chip_estimate => 'Estimate';
 
   @override
   String debt_clears_atPayment(String month, String amount) {
@@ -7579,7 +7595,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String debt_clears_on(String month) {
-    return 'Clears $month';
+    return 'Gone $month';
   }
 
   @override
@@ -7591,31 +7607,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get debt_clears_unknown => 'No date yet';
 
   @override
-  String get debt_col_actions => 'Actions';
-
-  @override
-  String get debt_col_balance => 'Balance';
-
-  @override
-  String get debt_col_clears => 'Clears';
-
-  @override
-  String get debt_col_debt => 'Debt';
-
-  @override
-  String get debt_col_paying => 'Paying';
-
-  @override
-  String get debt_col_progress => 'Progress';
-
-  @override
-  String get debt_col_rate => 'Rate';
-
-  @override
   String get debt_col_rung => 'Rung';
 
   @override
-  String get debt_compareHeading => 'Avalanche or snowball';
+  String get debt_compareHeading => 'Highest rate first or smallest first';
 
   @override
   String debt_comparison_both(String cheaper, String sooner, String months) {
@@ -7727,7 +7722,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'If a minimum is already a bill, pick the bill so it\'s counted once.';
 
   @override
-  String get debt_empty_heading => 'Nothing owed here yet';
+  String get debt_empty_heading => 'No debts. Nothing to plan.';
 
   @override
   String get debt_emptyReadOnly =>
@@ -7816,6 +7811,67 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String debt_extraSaves_sameMonth(String interest) {
     return '$interest less interest than with no extra; debt-free the same month.';
+  }
+
+  @override
+  String get debt_extras_change => 'Change';
+
+  @override
+  String debt_extras_changeNamed(String month) {
+    return 'Change the planned extra for $month';
+  }
+
+  @override
+  String get debt_extras_heading => 'Planned extras';
+
+  @override
+  String debt_extras_monthly(String amount) {
+    return '$amount every month';
+  }
+
+  @override
+  String get debt_extras_monthlyNote => 'Goes to the debt at the top of the order.';
+
+  @override
+  String get debt_extras_noMonthly => 'No extra every month yet';
+
+  @override
+  String debt_extras_note(String amount, String name) {
+    return 'When a $amount payment reaches $name, Budget Owl asks if it\'s this one.';
+  }
+
+  @override
+  String debt_extras_paid(String month) {
+    return 'Planned for $month · paid';
+  }
+
+  @override
+  String get debt_extras_paidIt => 'I\'ve paid it';
+
+  @override
+  String debt_extras_paidItNamed(String amount, String name) {
+    return 'I\'ve paid it: $amount to $name';
+  }
+
+  @override
+  String debt_extras_partly(String month, String paid, String amount) {
+    return 'Planned for $month · $paid of $amount paid';
+  }
+
+  @override
+  String get debt_extras_planOne => 'Plan one';
+
+  @override
+  String get debt_extras_planOneLabel => 'Plan one extra payment';
+
+  @override
+  String debt_extras_to(String amount, String name) {
+    return '$amount to $name';
+  }
+
+  @override
+  String debt_extras_waiting(String month) {
+    return 'Planned for $month · waiting for the payment';
   }
 
   @override
@@ -8214,17 +8270,26 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get debt_lede => 'Minimums come from your bills; the extra from what\'s left after goals.';
+  String get debt_interest_baseline => 'Minimums only';
 
   @override
-  String get debt_listHeading => 'Your debts';
+  String get debt_interest_heading => 'Interest';
+
+  @override
+  String get debt_interest_plan => 'Your plan';
+
+  @override
+  String get debt_interest_saved => 'You save';
+
+  @override
+  String get debt_lede => 'Every debt, the order to clear them, and when you\'ll be free.';
 
   @override
   String get debt_mixedCurrency =>
       'Debts in several currencies are worked out per currency, never converted.';
 
   @override
-  String get debt_monthlyAmount => 'Towards debt each month';
+  String get debt_more_heading => 'More about this plan';
 
   @override
   String get debt_moveDown => 'Move down';
@@ -8300,12 +8365,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get debt_open => 'Open';
 
   @override
-  String get debt_openAny => 'Open any debt for its terms and payments.';
-
-  @override
   String debt_order(String strategy) {
     return '$strategy order.';
   }
+
+  @override
+  String get debt_order_heading => 'Your debts, in order';
 
   @override
   String get debt_orderCustom => 'In the order you chose.';
@@ -8353,27 +8418,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String debt_paying_clearsIt(String amount) {
-    return '$amount — all that is left to clear it';
+    return '$amount, all that\'s left to clear it';
   }
 
   @override
   String debt_paying_minimumOnly(String amount) {
-    return '$amount minimum';
+    return '$amount a month';
   }
 
   @override
   String debt_paying_minimumPlusExtra(String minimum, String extra) {
-    return '$minimum minimum + $extra extra';
+    return '$minimum + $extra extra a month';
   }
 
   @override
   String debt_paying_minimumUntil(String amount) {
-    return 'Minimum $amount a month until the rung above clears';
+    return '$amount a month until the one above is gone';
   }
 
   @override
   String debt_paying_none(String amount) {
-    return '$amount minimum';
+    return '$amount a month';
   }
 
   @override
@@ -8519,6 +8584,62 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get debt_plan_belowMinimums => 'Below the minimums. This plan doesn\'t clear your debts.';
+
+  @override
+  String get debt_plan_changePlan => 'Change the plan';
+
+  @override
+  String debt_plan_debtFree(String month) {
+    return 'Debt-free by $month.';
+  }
+
+  @override
+  String get debt_plan_eachMonth => 'Each month';
+
+  @override
+  String get debt_plan_help =>
+      'Interest saved compares your plan with paying each debt only its own minimum. It is an estimate, not your lender\'s figure: interest is worked out as balance × rate ÷ 12, charged monthly, and a lender may round or charge differently.';
+
+  @override
+  String get debt_plan_interestSaved => 'Interest saved';
+
+  @override
+  String get debt_plan_minimums => 'Minimums';
+
+  @override
+  String get debt_plan_onThisPlan => 'On this plan';
+
+  @override
+  String debt_plan_otherCurrencyMany(String count) {
+    return 'And debts in $count other currencies, planned on their own.';
+  }
+
+  @override
+  String get debt_plan_otherCurrencyOne => 'And debts in 1 other currency, planned on their own.';
+
+  @override
+  String debt_plan_soonerMany(String count) {
+    return 'That\'s $count months sooner than minimums only.';
+  }
+
+  @override
+  String get debt_plan_soonerOne => 'That\'s 1 month sooner than minimums only.';
+
+  @override
+  String debt_plan_toGoMany(String owed, String count) {
+    return '$owed to go across $count debts.';
+  }
+
+  @override
+  String debt_plan_toGoOne(String owed) {
+    return '$owed to go on 1 debt.';
+  }
+
+  @override
+  String get debt_plan_yourExtra => 'Your extra';
+
+  @override
   String debt_progress(String paid, String percent, String original) {
     return '$paid paid off · $percent% of $original';
   }
@@ -8574,8 +8695,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String debt_rollOver_from(String month, String after, String amount, String own, String rolled) {
-    return 'From $month ($after cleared): $amount a month = $own own + $rolled freed + extra.';
+  String debt_rollOver_once(String amount, String after) {
+    return '$amount once $after is gone';
   }
 
   @override
@@ -8585,6 +8706,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String debt_rung(String rung) {
     return 'Rung $rung';
+  }
+
+  @override
+  String debt_rung_line(String progress, String clears) {
+    return '$progress · $clears';
+  }
+
+  @override
+  String debt_rung_meta(String rate, String paying) {
+    return '$rate · $paying';
   }
 
   @override
@@ -8798,13 +8929,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get debt_split_save => 'Save what the bill pays';
 
   @override
-  String get debt_strategy_AVALANCHE => 'Avalanche';
+  String get debt_strategy_AVALANCHE => 'Highest rate first';
 
   @override
-  String get debt_strategy_CUSTOM => 'Your own order';
+  String get debt_strategy_CUSTOM => 'My order';
 
   @override
-  String get debt_strategy_SNOWBALL => 'Snowball';
+  String get debt_strategy_SNOWBALL => 'Smallest first';
 
   @override
   String get debt_strategy_unknown => 'Your plan';
@@ -8816,10 +8947,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String debt_strategyIs(String name) {
     return 'Your plan uses $name.';
   }
-
-  @override
-  String get debt_strategyNote =>
-      'Changing this changes every date here. Both orders are shown either way.';
 
   @override
   String get debt_strategySaved => 'Order of attack saved.';
@@ -8922,7 +9049,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get debt_updated => 'Terms saved.';
 
   @override
-  String get debt_useAvalanche => 'Use avalanche';
+  String get debt_useAvalanche => 'Use highest rate first';
 
   @override
   String debt_whatIf_months(String step, String month, String months) {
@@ -8941,12 +9068,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String debt_yourOrder(String month, String amount) {
-    return 'Your own order: debt-free $month, with $amount of interest along the way.';
+    return 'My order: debt-free $month, with $amount of interest along the way.';
   }
 
   @override
   String debt_yourOrder_noDate(String reason) {
-    return 'Your own order has no debt-free date, because $reason.';
+    return 'My order has no debt-free date, because $reason.';
   }
 
   @override
@@ -10179,13 +10306,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'Archived goals keep their history but no longer come off what\'s left to spend.';
 
   @override
-  String get goals_archived_heading => 'Archived goals';
+  String get goals_archived_heading => 'Finished goals';
 
   @override
-  String get goals_archived_hide => 'Hide archived goals';
+  String get goals_archived_hide => 'Hide finished goals';
 
   @override
-  String get goals_archived_show => 'Show archived goals';
+  String goals_archived_show(String count) {
+    return 'Show $count finished goals';
+  }
+
+  @override
+  String get goals_archived_showOne => 'Show 1 finished goal';
 
   @override
   String get goals_archivedTag => 'Archived';
@@ -10195,6 +10327,66 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get goals_backToAll => 'Back to all goals';
+
+  @override
+  String goals_card_about(String amount, String month) {
+    return 'At $amount a month, about $month.';
+  }
+
+  @override
+  String get goals_card_madeIt => 'You made it.';
+
+  @override
+  String goals_card_metaKept(String month, String account) {
+    return 'Target $month · kept in $account';
+  }
+
+  @override
+  String get goals_card_metaNoDate => 'No date';
+
+  @override
+  String goals_card_metaNoDateKept(String account) {
+    return 'No date · kept in $account';
+  }
+
+  @override
+  String get goals_card_metaNoDateNotKept => 'No date · not kept in an account';
+
+  @override
+  String goals_card_metaNotKept(String month) {
+    return 'Target $month · not kept in an account';
+  }
+
+  @override
+  String goals_card_metaTarget(String month) {
+    return 'Target $month';
+  }
+
+  @override
+  String goals_card_of(String amount) {
+    return 'of $amount';
+  }
+
+  @override
+  String goals_card_required(String amount) {
+    return '$amount a month gets you there.';
+  }
+
+  @override
+  String goals_card_settingAside(String amount) {
+    return 'You\'re setting aside $amount.';
+  }
+
+  @override
+  String goals_chip_behind(String count) {
+    return 'Behind by $count months';
+  }
+
+  @override
+  String get goals_chip_behindOne => 'Behind by 1 month';
+
+  @override
+  String get goals_chip_onTrack => 'On track';
 
   @override
   String get goals_contribute_amount => 'Amount';
@@ -10378,11 +10570,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get goals_dialog_editTitle => 'Edit goal';
 
   @override
-  String get goals_empty_body =>
-      'Money set aside for something: a trip, a deposit. Name it, set a target, watch it fill.';
+  String get goals_done_action => 'Mark as done';
 
   @override
-  String get goals_empty_heading => 'Nothing you are saving for yet';
+  String get goals_done_done => 'Marked as done. It\'s with your finished goals.';
+
+  @override
+  String goals_done_heading(String name) {
+    return 'Mark $name as done?';
+  }
+
+  @override
+  String get goals_empty_body => 'A trip, a laptop, a rainy-day fund.';
+
+  @override
+  String get goals_empty_heading => 'Nothing saved up for yet';
 
   @override
   String get goals_emptyReadOnly =>
@@ -10438,17 +10640,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get goals_field_target => 'How much it needs';
 
   @override
-  String get goals_lede =>
-      'Money you\'re setting aside. The monthly amount comes off what\'s left to spend.';
+  String get goals_lede => 'Things you\'re saving up for, together.';
 
   @override
   String get goals_listLabel => 'Your goals';
 
   @override
-  String get goals_noInterest => 'This assumes no interest or growth: a goal is what you put in.';
+  String get goals_moves_body =>
+      'It records a transfer into the goal\'s account. Undo removes only that.';
 
   @override
-  String get goals_open => 'Open →';
+  String get goals_moves_heading => 'Setting money aside moves it.';
+
+  @override
+  String get goals_new => 'New goal';
+
+  @override
+  String get goals_noInterest => 'This assumes no interest or growth: a goal is what you put in.';
 
   @override
   String goals_openNamed(String name) {
@@ -10637,7 +10845,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get goals_setAside => 'Set money aside';
 
   @override
-  String get goals_takeOut => 'Take money out';
+  String get goals_takeOut => 'Take some out';
 
   @override
   String get goals_title => 'Goals';
@@ -14036,7 +14244,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get plannedExtra_unpaid => 'Not paid yet';
 
   @override
-  String get plannedExtra_upcoming_heading => 'Upcoming planned extras';
+  String planner_all(String month) {
+    return 'Every figure for $month';
+  }
 
   @override
   String get planner_apply_already => 'That change was already applied or removed.';
@@ -14180,6 +14390,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planner_bills_heading => 'Bills';
 
   @override
+  String get planner_change_add => 'Add a change';
+
+  @override
   String get planner_change_apply => 'Apply to my budget…';
 
   @override
@@ -14193,13 +14406,46 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String planner_change_fromDate(String date) {
-    return 'From $date';
+  String planner_change_line_amount(String amount) {
+    return '$amount';
   }
 
   @override
-  String planner_change_fromMonth(String month) {
-    return 'From $month';
+  String planner_change_line_amountFrom(String amount, String whenValue) {
+    return '$amount from $whenValue';
+  }
+
+  @override
+  String planner_change_line_amountIn(String amount, String whenValue) {
+    return '$amount once, in $whenValue';
+  }
+
+  @override
+  String planner_change_line_fromTo(String from, String to) {
+    return '$from → $to';
+  }
+
+  @override
+  String planner_change_line_fromToFrom(String from, String to, String whenValue) {
+    return '$from → $to from $whenValue';
+  }
+
+  @override
+  String planner_change_line_fromToIn(String from, String to, String whenValue) {
+    return '$from → $to in $whenValue';
+  }
+
+  @override
+  String planner_change_line_lastPay(String date) {
+    return 'Last pay $date';
+  }
+
+  @override
+  String get planner_change_line_leftOut => 'Left out of this scenario';
+
+  @override
+  String planner_change_line_pause(String whenValue) {
+    return 'Nothing set aside from $whenValue';
   }
 
   @override
@@ -14349,7 +14595,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planner_duplicate_title => 'Duplicate scenario';
 
   @override
-  String get planner_empty => 'No scenarios yet. A new one starts as your real plan.';
+  String get planner_empty_body => 'Try a cheaper flat, a new job or an extra debt payment.';
+
+  @override
+  String get planner_empty_heading => 'Nothing to compare yet';
 
   @override
   String get planner_envelopes_add => 'Add an envelope';
@@ -14480,7 +14729,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planner_kind_debtPlan => 'debt plan';
 
   @override
-  String get planner_lede => 'Try changes without touching your real budget.';
+  String get planner_lede => 'Try changes to your plan without touching your real budget.';
 
   @override
   String planner_limit(String count) {
@@ -14547,6 +14796,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get planner_listNote => 'Scenarios never change your real budget.';
+
+  @override
   String get planner_mark_ADDED => 'Added';
 
   @override
@@ -14557,9 +14809,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planner_mark_STALE => 'Needs a look';
-
-  @override
-  String get planner_month_heading => 'One month';
 
   @override
   String get planner_month_hint => 'This month to 24 months ahead.';
@@ -14596,9 +14845,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planner_rename_title => 'Rename scenario';
 
   @override
-  String planner_row_changes(String count) {
-    return 'Changes: $count';
+  String planner_row_by(String name, String count) {
+    return '$name · $count changes';
   }
+
+  @override
+  String planner_row_byOne(String name) {
+    return '$name · 1 change';
+  }
+
+  @override
+  String planner_row_changesMany(String count) {
+    return '$count changes';
+  }
+
+  @override
+  String get planner_row_changesOne => '1 change';
 
   @override
   String planner_row_deleteNamed(String name) {
@@ -14614,9 +14876,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String planner_row_needsLook(String count) {
-    return 'Needs a look: $count';
+  String planner_row_needsLookChip(String count) {
+    return '$count need a look';
   }
+
+  @override
+  String get planner_row_needsLookChipOne => '1 needs a look';
 
   @override
   String get planner_row_rename => 'Rename';
@@ -14659,7 +14924,43 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get planner_scenarioLede => 'Your real plan, plus the changes below.';
+  String get planner_run_showTable => 'Show as a table';
+
+  @override
+  String get planner_side_difference => 'Difference';
+
+  @override
+  String planner_side_differenceLess(String amount) {
+    return '−$amount';
+  }
+
+  @override
+  String planner_side_differenceMore(String amount) {
+    return '+$amount';
+  }
+
+  @override
+  String planner_side_differenceSame(String amount) {
+    return '$amount';
+  }
+
+  @override
+  String get planner_side_lessFree => 'less still free';
+
+  @override
+  String get planner_side_moreFree => 'more still free';
+
+  @override
+  String get planner_side_real => 'Real budget';
+
+  @override
+  String get planner_side_sameFree => 'No change';
+
+  @override
+  String get planner_side_scenario => 'This scenario';
+
+  @override
+  String get planner_side_stillFree => 'still free';
 
   @override
   String planner_status_TARGET_CHANGED(String name) {
@@ -14675,7 +14976,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planner_status_UNREADABLE => 'Made by a newer version of Budget Owl.';
 
   @override
-  String get planner_title => 'Planner';
+  String get planner_title => 'What if…';
 
   @override
   String get planner_viewer => 'You can look, not change.';
@@ -15460,7 +15761,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get title_netWorth => 'Net worth';
 
   @override
-  String get title_planner => 'Planner';
+  String get title_planner => 'What if…';
 
   @override
   String get title_preferences => 'Preferences';

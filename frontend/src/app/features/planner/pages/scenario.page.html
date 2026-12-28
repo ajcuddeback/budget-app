@@ -1,16 +1,5 @@
 <div class="stack">
-  <div>
-    <a class="link back" routerLink="/planner">{{ 'planner.back' | t }}</a>
-    <div class="cluster scenario-head">
-      <h1 class="page-title">{{ scenario()?.name ?? ('planner.title' | t) }}</h1>
-      @if (scenario() && canWrite()) {
-        <button type="button" class="btn btn-secondary btn-small" (click)="openRename()">
-          {{ 'planner.row.rename' | t }}
-        </button>
-      }
-    </div>
-    <p class="page-lede">{{ 'planner.scenarioLede' | t }}</p>
-  </div>
+  <a class="link back" routerLink="/planner">{{ 'planner.back' | t }}</a>
 
   @if (loading()) {
     <p role="status">{{ 'common.loading' | t }}</p>
@@ -19,9 +8,6 @@
   } @else if (notFound()) {
     <section class="card">
       <p>{{ 'planner.notFound' | t }}</p>
-      <p>
-        <a class="link" routerLink="/planner">{{ 'planner.back' | t }}</a>
-      </p>
     </section>
   } @else if (loadError(); as failure) {
     <app-error-alert [error]="failure" />
@@ -31,6 +17,7 @@
       </button>
     </div>
   } @else {
+    <p class="banner" role="note">{{ 'planner.banner' | t }}</p>
     @if (!canWrite()) {
       <p class="card-note" role="note">{{ 'planner.viewer' | t }}</p>
     }
@@ -42,11 +29,46 @@
       </div>
     }
 
+    <div class="cluster section-head scenario-head">
+      <h2 class="page-title scenario-name">{{ scenario()?.name }}</h2>
+      @if (scenario(); as open) {
+        @if (canWrite()) {
+          <div class="cluster head-actions">
+            <button
+              type="button"
+              class="btn btn-ghost btn-small"
+              [attr.aria-label]="'planner.row.renameNamed' | t: { name: open.name }"
+              (click)="openRename()"
+            >
+              {{ 'planner.row.rename' | t }}
+            </button>
+            <button
+              type="button"
+              class="btn btn-ghost btn-small"
+              [attr.aria-label]="'planner.row.duplicateNamed' | t: { name: open.name }"
+              [disabled]="atLimit()"
+              (click)="openDuplicate()"
+            >
+              {{ 'planner.row.duplicate' | t }}
+            </button>
+            <button
+              type="button"
+              class="btn btn-ghost btn-small"
+              [attr.aria-label]="'planner.row.deleteNamed' | t: { name: open.name }"
+              (click)="deleting.set(true)"
+            >
+              {{ 'common.delete' | t }}
+            </button>
+          </div>
+        }
+      }
+    </div>
+
     <!-- The month first, so its figures are on the first screen (#91). -->
     <section class="card" aria-labelledby="month-heading">
       <div class="stack">
         <div class="cluster section-head">
-          <h2 class="card-title" id="month-heading">{{ 'planner.month.heading' | t }}</h2>
+          <h2 class="card-title" id="month-heading">{{ monthName() }}</h2>
           <div class="month-field">
             <label for="planner-month">{{ 'planner.month.label' | t }}</label>
             <select
@@ -77,60 +99,67 @@
 
         @if (comparison(); as figures) {
           <div class="stack" [attr.aria-busy]="refreshing()">
-            <app-comparison-figures [comparison]="figures" [monthName]="monthName()" />
+            <app-side-by-side [comparison]="figures" />
             @if (noteText(); as note) {
               <p class="card-note" role="note">{{ note }}</p>
             }
 
-            <app-comparison-lines
-              [heading]="'planner.bills.heading' | t"
-              [lines]="figures.bills"
-              [currency]="figures.currency"
-              [canWrite]="canWrite()"
-              [full]="full()"
-              [addLabel]="'planner.bills.add' | t"
-              (added)="openAdd('BILL')"
-              (acted)="onLine('BILL', $event)"
-            />
-            <app-comparison-lines
-              [heading]="'planner.income.heading' | t"
-              [lines]="figures.income"
-              [currency]="figures.currency"
-              [canWrite]="canWrite()"
-              [full]="full()"
-              [addLabel]="'planner.income.add' | t"
-              (added)="openAdd('INCOME')"
-              (acted)="onLine('INCOME', $event)"
-            />
-            <app-comparison-lines
-              [heading]="'planner.envelopes.heading' | t: { month: monthName() }"
-              [lines]="figures.envelopes"
-              [currency]="figures.currency"
-              [canWrite]="canWrite()"
-              [full]="full()"
-              [addLabel]="'planner.envelopes.add' | t"
-              (added)="openAdd('ENVELOPE')"
-              (acted)="onLine('ENVELOPE', $event)"
-            />
-            <app-comparison-lines
-              [heading]="'planner.goals.heading' | t"
-              [hint]="'planner.goals.hint' | t"
-              [lines]="goalLines()"
-              [currency]="figures.currency"
-              [canWrite]="canWrite()"
-              [full]="full()"
-              [removable]="false"
-              (acted)="onLine('GOAL', $event)"
-            />
-            <app-comparison-lines
-              [heading]="'planner.debt.heading' | t"
-              [lines]="debtLines()"
-              [currency]="figures.currency"
-              [canWrite]="canWrite()"
-              [full]="full()"
-              [removable]="false"
-              (acted)="onLine('DEBT_PLAN', $event)"
-            />
+            <!-- Every figure and every item of the month, and where each is changed. -->
+            <details class="all" [open]="allOpen()" (toggle)="allToggled($event)">
+              <summary id="all-figures">{{ 'planner.all' | t: { month: monthName() } }}</summary>
+              <div class="stack">
+                <app-comparison-figures [comparison]="figures" [monthName]="monthName()" />
+                <app-comparison-lines
+                  [heading]="'planner.bills.heading' | t"
+                  [lines]="figures.bills"
+                  [currency]="figures.currency"
+                  [canWrite]="canWrite()"
+                  [full]="full()"
+                  [addLabel]="'planner.bills.add' | t"
+                  (added)="openAdd('BILL')"
+                  (acted)="onLine('BILL', $event)"
+                />
+                <app-comparison-lines
+                  [heading]="'planner.income.heading' | t"
+                  [lines]="figures.income"
+                  [currency]="figures.currency"
+                  [canWrite]="canWrite()"
+                  [full]="full()"
+                  [addLabel]="'planner.income.add' | t"
+                  (added)="openAdd('INCOME')"
+                  (acted)="onLine('INCOME', $event)"
+                />
+                <app-comparison-lines
+                  [heading]="'planner.envelopes.heading' | t: { month: monthName() }"
+                  [lines]="figures.envelopes"
+                  [currency]="figures.currency"
+                  [canWrite]="canWrite()"
+                  [full]="full()"
+                  [addLabel]="'planner.envelopes.add' | t"
+                  (added)="openAdd('ENVELOPE')"
+                  (acted)="onLine('ENVELOPE', $event)"
+                />
+                <app-comparison-lines
+                  [heading]="'planner.goals.heading' | t"
+                  [hint]="'planner.goals.hint' | t"
+                  [lines]="goalLines()"
+                  [currency]="figures.currency"
+                  [canWrite]="canWrite()"
+                  [full]="full()"
+                  [removable]="false"
+                  (acted)="onLine('GOAL', $event)"
+                />
+                <app-comparison-lines
+                  [heading]="'planner.debt.heading' | t"
+                  [lines]="debtLines()"
+                  [currency]="figures.currency"
+                  [canWrite]="canWrite()"
+                  [full]="full()"
+                  [removable]="false"
+                  (acted)="onLine('DEBT_PLAN', $event)"
+                />
+              </div>
+            </details>
           </div>
         }
       </div>
@@ -156,20 +185,22 @@
     }
 
     <section class="card" aria-labelledby="changes-heading">
-      <div class="stack">
-        <div class="cluster section-head">
-          <h2 class="card-title" id="changes-heading">{{ 'planner.changes.heading' | t }}</h2>
-        </div>
-        @if (full()) {
-          <p class="card-note">{{ 'planner.changes.full' | t: { count: maxChanges } }}</p>
-        }
-        <app-change-list
-          [changes]="changes()"
-          [currency]="currency()"
-          [canWrite]="canWrite()"
-          (acted)="onChange($event)"
-        />
-      </div>
+      <h2 class="card-title" id="changes-heading">{{ 'planner.changes.heading' | t }}</h2>
+      @if (full()) {
+        <p class="card-note">{{ 'planner.changes.full' | t: { count: maxChanges } }}</p>
+      }
+      <app-change-list
+        [changes]="changes()"
+        [currency]="currency()"
+        [comparison]="comparison()"
+        [canWrite]="canWrite()"
+        (acted)="onChange($event)"
+      />
+      @if (canWrite() && !full()) {
+        <button type="button" class="btn btn-ghost add-change" (click)="showAll()">
+          {{ 'planner.change.add' | t }}
+        </button>
+      }
     </section>
   }
 </div>
@@ -191,14 +222,26 @@
   />
 }
 
-@if (renaming()) {
+@if (naming(); as mode) {
   <app-scenario-name-dialog
-    titleKey="planner.rename.title"
-    [name]="scenario()?.name ?? ''"
+    [titleKey]="mode === 'rename' ? 'planner.rename.title' : 'planner.duplicate.title'"
+    [name]="namingStart()"
     [busy]="changeBusy()"
     [error]="changeError()"
-    (submitted)="rename($event)"
-    (closed)="renaming.set(false)"
+    (submitted)="submitName($event)"
+    (closed)="naming.set(null)"
+  />
+}
+
+@if (deleting() && scenario(); as open) {
+  <app-confirm-dialog
+    [heading]="'planner.delete.heading' | t: { name: open.name }"
+    [message]="'planner.delete.message' | t"
+    [confirmLabel]="'common.delete' | t"
+    tone="destructive"
+    [busy]="changeBusy()"
+    (confirmed)="confirmDelete()"
+    (cancelled)="deleting.set(false)"
   />
 }
 

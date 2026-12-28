@@ -532,9 +532,8 @@ occurrences, not debt payments. See [Accepted risks](#accepted-risks).
 
 ## UI
 
-Two routes, both in the main nav as **Goals**, in the canvas's position between *Debt plan* and
-*Insights*. At the narrow viewport the web app's nav carries Goals the same way it carries Debt plan
-(decision 8). The Flutter tab bar is slice 15's call. Both ship at 390 and desktop width, light and dark (non-negotiable #10,
+Two routes. Since 0.9.0 the nav carries **Plans**, and the shell's Plans tabs carry **Goals** first,
+then *Debt plan* and *What if…* (ADR-0085). Before that, Goals sat in the main nav (decision 8). Both ship at 390 and desktop width, light and dark (non-negotiable #10,
 `design/README.md`'s two rules). Every string comes from `en.json`, and every amount and month
 goes through the i18n formatters.
 
@@ -563,22 +562,17 @@ goes through the i18n formatters.
 
 ### `/goals`, the list
 
-Goals are grouped by currency only when there is more than one currency, the accounts rule, and
-are never totalled across goals. There is no "total saved" figure (see
-[Out of scope](#out-of-scope)). Each row shows the goal row above, plus a line from its projection
-in words:
+Since 0.9.0 the list is the card grid in [Redesign (A)](#redesign-a-090). Goals are still grouped by
+currency only when there is more than one currency (*Goals in USD* above each grid), the accounts
+rule, and are never totalled across goals. There is no "total saved" figure (see
+[Out of scope](#out-of-scope)). The full projection sentence (*"At $110 a month you reach it in Jul
+2028 — 8 months after Nov 2027…"*) moved to the goal's page and the add and edit previews; each
+card says one fact a line. Every reason code still has its own sentence and is never shown as a
+blank. The goal's name is the link to its page; there is no **Open →**. Finished (archived) goals
+sit behind *Show N finished goals*, in a muted section headed *Finished goals*.
 
-- *"At $110 a month you reach it in Jul 2028 — 8 months after Nov 2027. $163.13 a month gets you
-  there by Nov 2027."*
-- *"No monthly amount set."*
-- *"Reached."*
-- *"Overdue since Nov 2027 — at $110 a month you reach it in Jul 2028."*
-
-Each reason code has its own sentence and is never shown as a blank. Then **Add a goal**, and
-**Open →** on each row. Archived goals sit behind a toggle, muted, in their own section, as on
-accounts.
-
-**Empty state:** one line on what a goal is for, and **Add a goal**. Never a $0 of $0 bar.
+**Empty state:** the happy owl, one line on what a goal is for, and **New goal**. Never a $0 of $0
+bar.
 
 ### `/goals/{id}`, the detail
 
@@ -1238,3 +1232,32 @@ only that."* (CLAUDE.md #13).
 laptop, a rainy-day fund."*, **New goal**. Archived goals behind *Show 2 finished goals*. Loading and
 error per card. **Phone and tests**: `goals_screen.dart` matches; tests for each status chip from
 dates, the line variants, `VIEWER`. User guide: *save-towards-a-goal*.
+
+### As built (Redesign (A))
+
+Web `features/goals/pages/goals.page.*` with the card logic in `data/goal-card.ts`; phone
+`goals_screen.dart` with the same logic in `domain/card.dart`. Both use the shared `app-avatar` /
+`PayeeAvatar`, `app-chip` / `StatusChip` and `app-icon` / `BoIcon` (the empty-state owl). The shell
+draws the Plans tabs; the page draws none.
+
+- **The chip compares months only**: `targetMonth` with `projection.projectedMonth`. Same month or
+  earlier, *On track*; one month later, *Behind by 1 month*; more, *Behind by N months*; `overdue`,
+  *Overdue*; `reached`, *Reached*. No chip when either month is missing, or for a finished goal that
+  was not reached.
+- **The meta line** names the account only when the client knows it. When the account list has not
+  loaded it says *Target {month}* or *No date*, never wrongly *not kept in an account*.
+- **Lines**: reached, *You made it.*; a required monthly and a target month give *{amount} a month
+  gets you there.*, plus *You're setting aside {amount}.* when the monthly is above zero; with no
+  target month, *At {amount} a month, about {month}.*; otherwise the projection's reason sentence.
+- **No earmark variant.** The server refuses a goal without a target amount above zero (`Goal.java`),
+  so *"An earmark only"* can never show. It is not built.
+- **Set money aside / Take some out** open the goal page's own dialog (web) or sheet (phone), and
+  send the same `POST /api/goals/{id}/contributions` body, `fromAccountId` included. The server
+  records the transfer (CLAUDE.md #13); `GoalFromAccountIT` asserts both account balances. The client
+  tests assert the body sent from the list.
+- **Mark as done** asks first, then `POST /api/goals/{id}/archive`, as the goal page's Archive does.
+- **Old to new**: per-currency groups → headings above each grid; the *counts towards what's left*
+  note → under the moves note; **Open →** → the goal's name; **Add a goal** → **New goal** (the
+  dialog's own button still says *Add a goal*); **Take money out** → **Take some out** (list and
+  goal page); *Show archived goals* → *Show N finished goals*.
+

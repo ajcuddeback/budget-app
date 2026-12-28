@@ -1,7 +1,10 @@
+import 'dart:convert';
+
 import 'package:budget_owl/core/json/json.dart';
 import 'package:budget_owl/features/debt/domain/debt.dart';
 import 'package:budget_owl/features/debt/domain/detail_view.dart';
 import 'package:budget_owl/features/debt/domain/plan_view.dart';
+import 'package:budget_owl/features/debt/domain/planned_extra.dart';
 import 'package:budget_owl/features/debt/domain/requests.dart';
 import 'package:budget_owl/shared/widgets/months_line_chart.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -72,9 +75,9 @@ void main() {
       final second = group.selected.rungs[1];
       final said = rollOverOf(second, group.currency, f)!;
 
-      expect(said.key, 'debt.rollOver.from');
+      expect(said.key, 'debt.rollOver.once');
       expect(said.params['after'], group.selected.rungs[0].name);
-      expect(said.params['month'], group.selected.rungs[0].payoffMonth);
+      expect(said.params['amount'], isNotEmpty);
       expect(rollOverOf(group.selected.rungs[0], group.currency, f), isNull);
     });
 
@@ -346,5 +349,175 @@ void main() {
         expect(DebtDetail.fromJson(json).debt.bankCheck, isNull);
       },
     );
+  });
+
+  group('redesign (A): the plan card', () {
+    JsonMap planJson() =>
+        jsonDecode(jsonEncode(recorded.answer('plans', '/api/debt-plan'))) as JsonMap;
+    JsonMap groupOf(JsonMap json) => (json['currencies']! as List<Object?>)
+        .cast<JsonMap>()
+        .firstWhere((g) => g['planCurrency'] == true);
+
+    test('says the debt-free month, what is left, and how much sooner', () {
+      final card = planCardOf(plan('plans'), f)!;
+      final group = plan('plans').planGroup!;
+
+      expect(card.debtFree!.key, 'debt.plan.debtFree');
+      expect(card.debtFree!.params['month'], group.selected.debtFreeMonth);
+      expect(card.toGo.key, 'debt.plan.toGoMany');
+      expect(card.sooner!.key, 'debt.plan.soonerMany');
+      expect(card.sooner!.params['count'], '${group.interestSaved!.monthsSooner}');
+      expect(
+        [for (final figure in card.figures) (figure.label, figure.estimate)],
+        [
+          ('debt.plan.eachMonth', false),
+          ('debt.plan.minimums', false),
+          ('debt.plan.yourExtra', false),
+          ('debt.plan.interestSaved', true),
+        ],
+      );
+    });
+
+    test('a plan that does not clear has no debt-free month', () {
+      final json = planJson();
+      (groupOf(json)['selected']! as JsonMap)['debtFreeMonth'] = null;
+
+      expect(planCardOf(Plan.fromJson(json), f)!.debtFree, isNull);
+    });
+
+    for (final months in [null, 0]) {
+      test('leaves out how much sooner when it is $months', () {
+        final json = planJson();
+        (groupOf(json)['interestSaved']! as JsonMap)['monthsSooner'] = months;
+
+        expect(planCardOf(Plan.fromJson(json), f)!.sooner, isNull);
+      });
+    }
+
+    test('one month sooner is said in the singular', () {
+      final json = planJson();
+      (groupOf(json)['interestSaved']! as JsonMap)['monthsSooner'] = 1;
+
+      expect(planCardOf(Plan.fromJson(json), f)!.sooner!.key, 'debt.plan.soonerOne');
+    });
+
+    test('with no saving to show, Interest saved is left out and the reason is said', () {
+      final json = planJson();
+      final saved = groupOf(json)['interestSaved']! as JsonMap;
+      saved['saved'] = null;
+      saved['reason'] = 'baseline-never-clears';
+      final changed = Plan.fromJson(json);
+
+      expect(
+        planCardOf(changed, f)!.figures.map((figure) => figure.label),
+        isNot(contains('debt.plan.interestSaved')),
+      );
+      final interest = interestOf(changed, f)!;
+      expect(interest.rows, isEmpty);
+      expect(interest.reasons.first.key, savedReasonKey('baseline-never-clears'));
+    });
+
+    test("the Interest card is three figures, the server's own", () {
+      final interest = interestOf(plan('plans'), f)!;
+      final saved = plan('plans').planGroup!.interestSaved!;
+
+      expect(
+        [for (final row in interest.rows) (row.label, row.amount)],
+        [
+          ('debt.interest.baseline', saved.baselineInterest),
+          ('debt.interest.plan', saved.planInterest),
+          ('debt.interest.saved', saved.saved),
+        ],
+      );
+    });
+  });
+
+  group('redesign (A): a planned extra in words', () {
+    PlannedExtra extra(Map<String, Object?> over) => PlannedExtra.fromJson({
+      'id': 'pe-1',
+      'debtId': 'deb-0001',
+      'debtName': 'Visa',
+      'month': '2026-08',
+      'currency': 'USD',
+      'amount': '500.0000',
+      'note': null,
+      'paid': '0.0000',
+      'remaining': '500.0000',
+      'counted': '500.0000',
+      'target': {'debtId': 'deb-0001', 'name': 'Visa', 'reason': null},
+      'version': 0,
+      ...over,
+    });
+
+    test("offers I've paid it on this month's unpaid extra, for its debt", () {
+      final words = extraWordsOf(extra({}), thisMonth: '2026-08', f: f);
+
+      expect(words.title.key, 'debt.extras.to');
+      expect(words.status.key, 'debt.extras.waiting');
+      expect(words.asks!.key, 'debt.extras.note');
+      expect(words.payDebtId, 'deb-0001');
+    });
+
+    test('a Let the plan decide extra pays the debt the plan gives it', () {
+      final words = extraWordsOf(
+        extra({
+          'debtId': null,
+          'debtName': null,
+          'target': {'debtId': 'deb-0002', 'name': 'Car loan', 'reason': null},
+        }),
+        thisMonth: '2026-08',
+        f: f,
+      );
+
+      expect(words.payDebtId, 'deb-0002');
+      expect(words.goesTo, 'Car loan');
+    });
+
+    test('offers none on a later month, a paid one, or one not needed', () {
+      expect(
+        extraWordsOf(extra({'month': '2026-09'}), thisMonth: '2026-08', f: f).payDebtId,
+        isNull,
+      );
+      final paid = extraWordsOf(
+        extra({'paid': '500.0000', 'remaining': '0.0000'}),
+        thisMonth: '2026-08',
+        f: f,
+      );
+      expect(paid.payDebtId, isNull);
+      expect(paid.status.key, 'debt.extras.paid');
+      expect(paid.asks, isNull);
+      expect(
+        extraWordsOf(extra({'notNeeded': true}), thisMonth: '2026-08', f: f).payDebtId,
+        isNull,
+      );
+    });
+
+    test('says the part paid', () {
+      final words = extraWordsOf(
+        extra({'paid': '200.0000', 'remaining': '300.0000'}),
+        thisMonth: '2026-08',
+        f: f,
+      );
+
+      expect(words.status.key, 'debt.extras.partly');
+      expect(words.asks!.params['amount'], 'USD 300.0000');
+    });
+  });
+
+  group('redesign (A): where a balance comes from', () {
+    test('an estimate is Estimate, a bank figure Bank, else By hand with its day', () {
+      final debts = DebtList.fromJson(
+        recorded.answer('debt-added', '/api/debts?includeArchived=false'),
+      );
+      final store = debts.debts.firstWhere((d) => d.name == 'Store card');
+      final visa = debts.debts.firstWhere((d) => d.name == 'Visa');
+
+      expect(balanceChipOf(store, f).chip, BalanceChip.estimate);
+      expect(
+        balanceChipOf(visa, f).chip,
+        visa.bankCheck == null ? BalanceChip.byHand : BalanceChip.bank,
+      );
+      expect(monthlyExtraOf(plan('plans'), f).key, 'debt.extras.monthly');
+    });
   });
 }

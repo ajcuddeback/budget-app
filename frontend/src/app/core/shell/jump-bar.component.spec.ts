@@ -38,8 +38,12 @@ describe('JumpBarComponent', () => {
     navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     // The test DOM has no media queries and no scrolling; the jump bar is a desktop one.
     Element.prototype.scrollIntoView = vi.fn();
-    window.matchMedia = ((query: string) => ({ matches: true, media: query })) as typeof matchMedia;
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: true, media: query }));
   });
+
+  // Unstubbed after each test: a desktop-wide matchMedia left behind made other files' pages
+  // (What if… opens its first scenario on a desktop) navigate under their tests.
+  afterEach(() => vi.unstubAllGlobals());
 
   async function open(role: HouseholdRole = 'OWNER', admin = false) {
     signIn(role, admin);

@@ -1,7 +1,21 @@
-<div class="stack">
-  <div>
-    <h1 class="page-title">{{ 'debt.title' | t }}</h1>
-    <p class="page-lede">{{ 'debt.lede' | t }}</p>
+<div class="stack debt-page">
+  <div class="page-head">
+    <div>
+      <h1 class="page-title">{{ 'debt.title' | t }}</h1>
+      <p class="page-lede">{{ 'debt.lede' | t }}</p>
+    </div>
+    @if (canWrite() && !loading() && !loadError() && !noHousehold()) {
+      <div class="cluster head-actions">
+        @if (hasOpenCard()) {
+          <button type="button" class="btn btn-secondary" (click)="openPayCards()">
+            {{ 'cardPay.action' | t }}
+          </button>
+        }
+        <button type="button" class="btn btn-primary" (click)="openAdd()">
+          {{ 'debt.add' | t }}
+        </button>
+      </div>
+    }
   </div>
 
   @if (loading()) {
@@ -25,13 +39,13 @@
         <p>{{ said | t }}</p>
       </div>
     }
+    <app-card-payment-notice [lines]="cardNotice()" />
 
     @if (empty()) {
-      <!-- The empty state. No $0 balance, no chart of nothing, and no debt-free date of today:
-           a household with no debt being told it is debt-free *this month* reads as a bug. -->
-      <section class="card" aria-labelledby="debt-empty-heading">
+      <!-- No $0 balance, no chart of nothing, and no debt-free date of today: a household with no
+           debt being told it is debt-free *this month* reads as a bug. -->
+      <section class="card empty" aria-labelledby="debt-empty-heading">
         <h2 class="card-title" id="debt-empty-heading">{{ 'debt.empty.heading' | t }}</h2>
-        <p class="card-note">{{ 'debt.empty.body' | t }}</p>
         <p class="card-note">{{ 'debt.empty.counted' | t }}</p>
         @if (canWrite()) {
           <div>
@@ -44,227 +58,393 @@
         }
       </section>
     } @else {
-      <!-- 1. The header strip: the monthly commitment, and how much of it is strategic. The
-              extra is editable here, because every date on this page derives from it and the
-              minimums under it, and it had nowhere else to be entered. -->
-      <div class="header-strip">
-        <div>
-          @if (header(); as said) {
-            <p class="header-figure">{{ said.key | t: said.params }}</p>
-          }
-          @if (freedLine(); as said) {
-            <p class="card-note">{{ said.key | t: said.params }}</p>
-          }
-        </div>
-        @if (canWrite()) {
-          @if (editingAmount()) {
-            <form class="cluster amount-form" [formGroup]="amountForm" (ngSubmit)="saveAmount()">
-              <div class="field">
-                <label for="extra-amount">{{ 'debt.extraAmount' | t }}</label>
-                <!-- type="text" with inputmode="decimal", never type="number" (ADR-0006). -->
-                <input
-                  id="extra-amount"
-                  class="input"
-                  type="text"
-                  inputmode="decimal"
-                  autocomplete="off"
-                  formControlName="extraAmount"
-                  aria-describedby="extra-amount-hint extra-amount-error"
-                  [attr.aria-invalid]="
-                    amountForm.controls.extraAmount.invalid &&
-                    amountForm.controls.extraAmount.touched
-                      ? 'true'
-                      : null
-                  "
-                />
-                <p class="field-hint" id="extra-amount-hint">
-                  {{ 'debt.extraAmountHint' | t }}
-                </p>
-                <app-field-error
-                  [control]="amountForm.controls.extraAmount"
-                  errorId="extra-amount-error"
-                />
-              </div>
-              <button type="submit" class="btn btn-primary btn-small" [disabled]="savingAmount()">
-                {{ (savingAmount() ? 'common.saving' : 'common.save') | t }}
-              </button>
-              <button
-                type="button"
-                class="btn btn-secondary btn-small"
-                [disabled]="savingAmount()"
-                (click)="cancelAmount()"
-              >
-                {{ 'common.cancel' | t }}
-              </button>
-            </form>
+      @if (planCard(); as card) {
+        <app-hero class="plan-card" role="region" aria-labelledby="debt-plan-heading">
+          <p class="plan-kicker">{{ 'debt.plan.onThisPlan' | t }}</p>
+          @if (card.debtFree; as said) {
+            <h2 class="plan-sentence" id="debt-plan-heading">{{ said.key | t: said.params }}</h2>
           } @else {
-            <button type="button" class="btn btn-secondary btn-small" (click)="editAmount()">
-              {{ 'debt.changeExtraAmount' | t }}
-            </button>
-          }
-        }
-      </div>
-
-      <!-- 3. The strategy. Choosing one is a WRITE, so a VIEWER is told what the plan is and
-              offered nothing — absent, not disabled-looking. -->
-      <section class="card" aria-labelledby="debt-strategy-heading">
-        <h2 class="card-title" id="debt-strategy-heading">{{ 'debt.strategyHeading' | t }}</h2>
-        @if (canWrite()) {
-          <!-- A group of pressed buttons rather than ARIA tabs: these are not tabs over panels,
-               they save a choice to the server. aria-pressed says which one is in force. -->
-          <div class="strategy" role="group" [attr.aria-label]="'debt.strategyHeading' | t">
-            @for (option of strategies(); track option.strategy) {
-              <button
-                type="button"
-                class="btn"
-                [class.btn-primary]="option.selected"
-                [class.btn-secondary]="!option.selected"
-                [attr.aria-pressed]="option.selected"
-                [disabled]="savingStrategy()"
-                (click)="choose(option.strategy)"
-              >
-                {{ option.name }}
-              </button>
+            <h2 class="plan-sentence is-below" id="debt-plan-heading">
+              {{ 'debt.plan.belowMinimums' | t }}
+            </h2>
+            @if (canWrite()) {
+              <div>
+                <button type="button" class="btn btn-secondary btn-small" (click)="editAmount()">
+                  {{ 'debt.plan.changePlan' | t }}
+                </button>
+              </div>
             }
-          </div>
-        } @else {
-          <p class="strategy-static" role="status">
-            {{ 'debt.strategyIs' | t: { name: selectedStrategyName() } }}
+          }
+          <p class="plan-togo">
+            {{ card.toGo.key | t: card.toGo.params }}
+            @if (card.sooner; as said) {
+              {{ said.key | t: said.params }}
+            }
           </p>
-        }
-        <p class="card-note">{{ 'debt.strategyNote' | t }}</p>
-      </section>
-
-      @if (mixedCurrency()) {
-        <!-- Grouped per currency with no combined total: a single debt-free date across two
-             currencies would need a rate this instance may not have (ADR-0022). -->
-        <div class="alert" role="note">
-          <p>{{ 'debt.mixedCurrency' | t }}</p>
-        </div>
-      }
-
-      <!-- By type: each kind of debt's own debt-free month, soonest first, under the plan's
-           own. A reading of the ladder; the markers on Balance to zero carry the same months. -->
-      @if (typeGroups().length > 0) {
-        <section class="card" aria-labelledby="debt-groups-heading">
-          <h2 class="card-title" id="debt-groups-heading">{{ 'debt.groups.heading' | t }}</h2>
-          <p class="card-note">{{ 'debt.groups.note' | t }}</p>
-          <ul class="type-groups">
-            @for (type of typeGroups(); track type.id) {
-              <li class="type-group">
-                <span class="row-title">{{ type.name }}</span>
-                <span class="type-when">{{ type.when.key | t: type.when.params }}</span>
-                <span class="row-sub">{{ type.owed.key | t: type.owed.params }}</span>
-                @if (type.saved; as said) {
-                  <span class="row-sub">{{ said.key | t: said.params }}</span>
-                }
-              </li>
-            }
-          </ul>
-        </section>
-      }
-
-      @for (group of groups(); track group.currency) {
-        <!-- 4. Balance to zero. -->
-        <section class="card" [attr.aria-labelledby]="'debt-chart-' + group.currency + '-heading'">
-          <h2 class="card-title" [id]="'debt-chart-' + group.currency + '-heading'">
-            {{ 'debt.chartHeading' | t }}
-          </h2>
-          @if (mixedCurrency()) {
-            <p class="card-note">{{ 'debt.inCurrency' | t: { currency: group.currency } }}</p>
+          @if (freedLine(); as said) {
+            <p class="plan-note">{{ said.key | t: said.params }}</p>
           }
+          <dl class="plan-figures">
+            @for (figure of card.figures; track figure.label) {
+              <div class="plan-figure">
+                <dt>{{ figure.label | t }}</dt>
+                <dd>
+                  <span class="figure-amount">{{ figure.amount | money: figure.currency }}</span>
+                  @if (figure.estimate) {
+                    <app-chip tone="warning">{{ 'debt.chip.estimate' | t }}</app-chip>
+                    <app-help-toggle key="debt.plan.help" />
+                  }
+                </dd>
+              </div>
+            }
+          </dl>
+          @if (card.otherCurrencies; as said) {
+            <p class="plan-note">{{ said.key | t: said.params }}</p>
+          }
+        </app-hero>
+      }
 
-          <!-- 1 year | All, once there is a line to range over (#73). -->
-          @if (group.history?.ranges) {
-            <div
-              class="cluster ranges"
-              role="group"
-              [attr.aria-label]="'debt.history.range.label' | t"
+      <div class="plan-grid">
+        <div class="stack plan-main">
+          @for (group of groups(); track group.currency) {
+            <section
+              class="card"
+              [attr.aria-labelledby]="'debt-chart-' + group.currency + '-heading'"
             >
-              @for (option of ranges; track option) {
+              <div class="section-head">
+                <h2 class="card-title" [id]="'debt-chart-' + group.currency + '-heading'">
+                  {{ 'debt.chartHeading' | t }}
+                </h2>
+                <!-- 1 year | All, once there is a line to range over (#73). -->
+                @if (group.history?.ranges) {
+                  <div
+                    class="segmented ranges"
+                    role="group"
+                    [attr.aria-label]="'debt.history.range.label' | t"
+                  >
+                    @for (option of ranges; track option) {
+                      <button
+                        type="button"
+                        class="segment"
+                        [attr.aria-pressed]="option === range()"
+                        (click)="chooseRange(option)"
+                      >
+                        {{ rangeName(option) | t }}
+                      </button>
+                    }
+                  </div>
+                }
+              </div>
+              @if (mixedCurrency()) {
+                <p class="card-note">{{ 'debt.inCurrency' | t: { currency: group.currency } }}</p>
+              }
+              <app-line-chart
+                [series]="group.series"
+                [markers]="group.markers"
+                [markersLabel]="group.markersLabel | t"
+                [assumption]="group.assumption"
+                [unavailable]="group.unavailable"
+                [label]="'debt.chartHeading' | t"
+                [chartId]="'debt-chart-' + group.currency"
+              />
+              @if (group.history?.note; as said) {
+                <p class="card-note">{{ said.key | t: said.params }}</p>
+              }
+              @if (group.table.length > 0) {
                 <button
                   type="button"
-                  class="btn btn-small"
-                  [class.btn-primary]="option === range()"
-                  [class.btn-secondary]="option !== range()"
-                  [attr.aria-pressed]="option === range()"
-                  (click)="chooseRange(option)"
+                  class="btn btn-ghost btn-small"
+                  [attr.aria-expanded]="chartTable()"
+                  [attr.aria-controls]="'debt-table-' + group.currency"
+                  (click)="toggleChartTable()"
                 >
-                  {{ rangeName(option) | t }}
+                  {{ (chartTable() ? 'debt.chart.hideTable' : 'debt.chart.showTable') | t }}
+                </button>
+                <div
+                  class="table-scroll"
+                  [id]="'debt-table-' + group.currency"
+                  [hidden]="!chartTable()"
+                >
+                  <table class="chart-table">
+                    <caption class="visually-hidden">
+                      {{
+                        'debt.chart.tableCaption' | t
+                      }}
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">{{ 'debt.chart.colMonth' | t }}</th>
+                        <th scope="col" class="numeric">{{ 'debt.chart.legend.plan' | t }}</th>
+                        @if (group.tableBaseline) {
+                          <th scope="col" class="numeric">
+                            {{ 'debt.chart.legend.minimums' | t }}
+                          </th>
+                        }
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (row of group.table; track row.month) {
+                        <tr>
+                          <th scope="row">{{ row.month | period }}</th>
+                          <td class="numeric">{{ row.plan | money: group.currency }}</td>
+                          @if (group.tableBaseline) {
+                            <td class="numeric">{{ row.baseline | money: group.currency }}</td>
+                          }
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              }
+            </section>
+
+            <section
+              class="card"
+              [attr.aria-labelledby]="'debt-list-' + group.currency + '-heading'"
+            >
+              <h2 class="card-title" [id]="'debt-list-' + group.currency + '-heading'">
+                {{ 'debt.order.heading' | t }}
+              </h2>
+              @if (group.planCurrency) {
+                @if (canWrite()) {
+                  <!-- Pressed buttons rather than ARIA tabs: they save a choice to the server, they
+                       do not switch panels. aria-pressed says which one is in force. -->
+                  <div
+                    class="segmented"
+                    role="group"
+                    [attr.aria-label]="'debt.strategyHeading' | t"
+                  >
+                    @for (option of strategies(); track option.strategy) {
+                      <button
+                        type="button"
+                        class="segment"
+                        [attr.aria-pressed]="option.selected"
+                        [disabled]="savingStrategy()"
+                        (click)="choose(option.strategy)"
+                      >
+                        {{ option.name }}
+                      </button>
+                    }
+                  </div>
+                } @else {
+                  <p class="strategy-static">
+                    {{ 'debt.strategyIs' | t: { name: selectedStrategyName() } }}
+                  </p>
+                }
+              }
+              @if (group.selected; as said) {
+                <p class="card-note">{{ said.key | t: said.params }}</p>
+              }
+              @if (group.comparison; as said) {
+                <p class="card-note">{{ said.key | t: said.params }}</p>
+              }
+              @if (arranging()) {
+                <p class="card-note">{{ 'debt.arrangeHint' | t }}</p>
+              }
+              @if (group.ownDates) {
+                <p class="card-note">
+                  {{
+                    (canWrite()
+                      ? 'debt.ownDatesNoteNothingPaid'
+                      : 'debt.ownDatesNoteNothingPaidReadOnly'
+                    ) | t
+                  }}
+                </p>
+              }
+
+              <ol class="rungs" [attr.aria-label]="tableCaption().key | t: tableCaption().params">
+                @for (row of group.rows; track row.id) {
+                  <li class="rung">
+                    <span class="rung-number">
+                      <span class="visually-hidden">{{ 'debt.col.rung' | t }}</span>
+                      {{ row.rung }}
+                    </span>
+                    <div class="rung-body">
+                      <h3 class="rung-title">
+                        <a class="rung-name" [routerLink]="['/debt-plan', row.id]">{{
+                          row.name
+                        }}</a>
+                        <app-chip [tone]="row.chip.tone">{{
+                          row.chip.said.key | t: row.chip.said.params
+                        }}</app-chip>
+                        @if (row.rateSolved) {
+                          <app-chip tone="warning">{{ 'debt.source.SOLVED' | t }}</app-chip>
+                        }
+                      </h3>
+                      <p class="rung-meta">{{ row.meta.key | t: row.meta.params }}</p>
+                      <p class="rung-meta">{{ row.line.key | t: row.line.params }}</p>
+                      @if (row.rollOver; as said) {
+                        <p class="rung-meta">{{ said.key | t: said.params }}</p>
+                      }
+                      @if (row.nextChange; as change) {
+                        <p class="rung-meta">{{ change }}</p>
+                      }
+                      @if (row.balanceEstimated) {
+                        <p class="rung-meta is-warning">
+                          {{ row.balanceNote.key | t: row.balanceNote.params }}
+                        </p>
+                      }
+                      @if (row.progress) {
+                        <span class="bar" aria-hidden="true">
+                          <span class="bar-fill" [style.inline-size.%]="row.progressFill"></span>
+                        </span>
+                      }
+                    </div>
+                    <div class="rung-end">
+                      <span class="rung-balance">{{ row.balance | money: row.currency }}</span>
+                      @if (canWrite()) {
+                        <span class="cluster rung-actions">
+                          @if (row.canPayExtra) {
+                            <a
+                              class="btn btn-secondary btn-small"
+                              [routerLink]="['/debt-plan', row.id]"
+                              [queryParams]="{ payExtra: 1 }"
+                              [attr.aria-label]="'debt.payExtra.named' | t: { name: row.name }"
+                              >{{ 'debt.payExtra.action' | t }}</a
+                            >
+                          }
+                          <button
+                            type="button"
+                            class="btn btn-ghost btn-small"
+                            (click)="openEdit(row.debt)"
+                          >
+                            {{ 'debt.editTerms' | t }}
+                          </button>
+                          <!-- Buttons, not drag and drop: a drag handle is unreachable from a keyboard
+                               by default, and the order decides every date on this page. -->
+                          @if (arranging()) {
+                            @if (row.canMoveUp) {
+                              <button
+                                type="button"
+                                class="btn btn-ghost btn-small"
+                                [disabled]="savingStrategy()"
+                                [attr.aria-label]="'debt.moveUpNamed' | t: { name: row.name }"
+                                (click)="move(group.currency, row.id, -1)"
+                              >
+                                {{ 'debt.moveUp' | t }}
+                              </button>
+                            }
+                            @if (row.canMoveDown) {
+                              <button
+                                type="button"
+                                class="btn btn-ghost btn-small"
+                                [disabled]="savingStrategy()"
+                                [attr.aria-label]="'debt.moveDownNamed' | t: { name: row.name }"
+                                (click)="move(group.currency, row.id, 1)"
+                              >
+                                {{ 'debt.moveDown' | t }}
+                              </button>
+                            }
+                          }
+                        </span>
+                      }
+                    </div>
+                  </li>
+                }
+              </ol>
+              @if (group.planCurrency && footer(); as said) {
+                <p class="card-note footer-line">{{ said.key | t: said.params }}</p>
+              }
+            </section>
+          }
+
+          <!-- Debts outside every ladder: settled, or at zero. Listed rather than dropped. -->
+          @if (unranked().length > 0) {
+            <section class="card" aria-labelledby="debt-settled-heading">
+              <h2 class="card-title" id="debt-settled-heading">{{ 'debt.settledHeading' | t }}</h2>
+              <ul class="rows">
+                @for (row of unranked(); track row.id) {
+                  <li class="row">
+                    <span class="row-main">
+                      <a class="row-title" [routerLink]="['/debt-plan', row.id]">{{ row.name }}</a>
+                      <span class="row-sub">{{ row.naming.key | t: row.naming.params }}</span>
+                    </span>
+                    <span class="figures">
+                      <span class="figure-main">{{ row.balance | money: row.currency }}</span>
+                      <span class="row-sub">{{
+                        row.balanceNote.key | t: row.balanceNote.params
+                      }}</span>
+                    </span>
+                  </li>
+                }
+              </ul>
+            </section>
+          }
+        </div>
+
+        <div class="stack plan-side">
+          <section class="card" aria-labelledby="debt-extras-heading">
+            <div class="section-head">
+              <h2 class="card-title" id="debt-extras-heading">{{ 'debt.extras.heading' | t }}</h2>
+              @if (canWrite()) {
+                <button
+                  type="button"
+                  class="btn btn-ghost btn-small"
+                  [attr.aria-label]="'debt.extras.planOneLabel' | t"
+                  (click)="openPlanOne()"
+                >
+                  {{ 'debt.extras.planOne' | t }}
                 </button>
               }
             </div>
-          }
-
-          <app-line-chart
-            [series]="group.series"
-            [markers]="group.markers"
-            [markersLabel]="group.markersLabel | t"
-            [assumption]="group.assumption"
-            [coincidentLabel]="group.coincidentLabel"
-            [unavailable]="group.unavailable"
-            [label]="'debt.chartHeading' | t"
-            [chartId]="'debt-chart-' + group.currency"
-          />
-          <p class="headline">{{ group.headline.key | t: group.headline.params }}</p>
-          @if (group.snowballSame) {
-            <p class="card-note">{{ 'debt.chart.snowballSame' | t }}</p>
-          }
-          @if (group.extraSaves; as said) {
-            <p class="card-note">{{ said.key | t: said.params }}</p>
-          }
-          @if (group.returned; as said) {
-            <p class="card-note">{{ said.key | t: said.params }}</p>
-          }
-          <!-- Planned extras (#68, ADR-0057): money known in advance for one month. The chart dips
-               in those months because the server's projection counts them. -->
-          @if (group.upcomingExtras.length > 0) {
-            <h3 class="paid-title" [id]="'debt-upcoming-' + group.currency + '-heading'">
-              {{ 'plannedExtra.upcoming.heading' | t }}
-            </h3>
-            <ul
-              class="upcoming"
-              [attr.aria-labelledby]="'debt-upcoming-' + group.currency + '-heading'"
-            >
-              @for (extra of group.upcomingExtras; track extra.id) {
-                <li class="upcoming-row">
-                  <span class="upcoming-main">
-                    <span class="row-title">{{ extra.month | period }}</span>
-                    <span class="row-sub">{{ extra.name.key | t: extra.name.params }}</span>
-                    <span class="row-sub">{{ extra.progress.key | t: extra.progress.params }}</span>
+            @if (extras().length > 0) {
+              <ul class="extras" aria-labelledby="debt-extras-heading">
+                @for (extra of extras(); track extra.id) {
+                  <li class="extra">
+                    <p class="extra-title">{{ extra.title.key | t: extra.title.params }}</p>
+                    <p class="extra-meta">{{ extra.status.key | t: extra.status.params }}</p>
+                    @if (extra.row.debtId === null) {
+                      <p class="extra-meta">{{ extra.name.key | t: extra.name.params }}</p>
+                    }
                     @if (extra.rollsOn; as said) {
-                      <span class="row-sub">{{ said.key | t: said.params }}</span>
+                      <p class="extra-meta">{{ said.key | t: said.params }}</p>
+                    }
+                    @if (extra.notNeeded) {
+                      <p class="extra-meta">
+                        <app-chip tone="info">{{ 'plannedExtra.notNeeded' | t }}</app-chip>
+                        {{ 'plannedExtra.notNeededNote' | t }}
+                      </p>
                     }
                     @if (extra.note) {
-                      <span class="row-sub">{{ extra.note }}</span>
+                      <p class="extra-meta">{{ extra.note }}</p>
                     }
-                    @if (extra.notNeeded) {
-                      <span class="row-sub">{{ 'plannedExtra.notNeededNote' | t }}</span>
-                    }
-                  </span>
-                  <span class="upcoming-figure">
-                    <span class="figure-main">{{ extra.amount | money: extra.currency }}</span>
-                    @if (extra.notNeeded) {
-                      <span class="tag tag-neutral">{{ 'plannedExtra.notNeeded' | t }}</span>
+                    @if (extra.asks; as said) {
+                      <p class="extra-asks">{{ said.key | t: said.params }}</p>
                     }
                     @if (canWrite()) {
-                      <span class="upcoming-buttons">
+                      <div class="cluster extra-actions">
+                        @if (extra.payDebtId; as debtId) {
+                          <a
+                            class="btn btn-primary btn-small"
+                            [routerLink]="['/debt-plan', debtId]"
+                            [queryParams]="{ payExtra: 1 }"
+                            [attr.aria-label]="
+                              'debt.extras.paidItNamed'
+                                | t
+                                  : {
+                                      amount: extra.amount | money: extra.currency,
+                                      name: extra.title.params?.['name'] ?? '',
+                                    }
+                            "
+                            >{{ 'debt.extras.paidIt' | t }}</a
+                          >
+                        }
                         @if (extra.editable) {
                           <button
                             type="button"
-                            class="btn btn-secondary btn-small"
+                            class="btn btn-ghost btn-small"
                             [disabled]="dialogBusy()"
                             [attr.aria-label]="
-                              'plannedExtra.editLabel' | t: { month: extra.monthLabel }
+                              'debt.extras.changeNamed' | t: { month: extra.monthLabel }
                             "
                             (click)="openEditExtra(extra.row)"
                           >
-                            {{ 'common.edit' | t }}
+                            {{ 'debt.extras.change' | t }}
                           </button>
                         }
                         <button
                           type="button"
-                          class="btn btn-secondary btn-small"
+                          class="btn btn-ghost btn-small"
                           [disabled]="dialogBusy()"
                           [attr.aria-label]="
                             'plannedExtra.deleteLabel' | t: { month: extra.monthLabel }
@@ -273,454 +453,288 @@
                         >
                           {{ 'common.delete' | t }}
                         </button>
-                      </span>
-                    }
-                  </span>
-                </li>
-              }
-            </ul>
-          }
-          @if (group.history; as past) {
-            @if (past.note; as said) {
-              <p class="card-note">{{ said.key | t: said.params }}</p>
-            }
-            <!-- What was paid in each month that has passed, most recent first. -->
-            @if (past.paidTotal > 0) {
-              <h3 class="paid-title" [id]="'debt-paid-' + group.currency + '-heading'">
-                {{ 'debt.history.paidHeading' | t }}
-              </h3>
-              <table class="paid-table">
-                <caption class="visually-hidden">
-                  {{
-                    'debt.history.paidCaption' | t
-                  }}
-                </caption>
-                <thead>
-                  <tr>
-                    <th scope="col">{{ 'debt.history.paidMonth' | t }}</th>
-                    <th scope="col" class="numeric">{{ 'debt.history.paidAmount' | t }}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  @for (row of past.paid; track row.month) {
-                    <tr>
-                      <th scope="row">{{ row.month | period }}</th>
-                      <td class="numeric">
-                        {{ row.paid | money: group.currency }}
-                        @if (row.plannedExtra; as extra) {
-                          <!-- #68: the part of that month's money that fulfilled a planned extra. -->
-                          <span class="row-sub">{{
-                            'debt.history.paidPlannedExtra'
-                              | t: { amount: extra | money: group.currency }
-                          }}</span>
-                        }
-                      </td>
-                    </tr>
-                  }
-                </tbody>
-              </table>
-              @if (past.paidCapped) {
-                <button
-                  type="button"
-                  class="btn btn-secondary btn-small paid-toggle"
-                  [attr.aria-expanded]="paidExpanded()"
-                  (click)="showAllPaid(!paidExpanded())"
-                >
-                  {{
-                    (paidExpanded() ? 'debt.history.paidShowLess' : 'debt.history.paidShowAll')
-                      | t: { count: past.paidTotal }
-                  }}
-                </button>
-              }
-            }
-          }
-        </section>
-
-        <!-- Interest saved against each debt at its own minimum, with the subtraction shown, and
-             before and after as two small charts. -->
-        @if (group.saved; as saved) {
-          <section
-            class="card"
-            [attr.aria-labelledby]="'debt-saved-' + group.currency + '-heading'"
-          >
-            <h2 class="card-title" [id]="'debt-saved-' + group.currency + '-heading'">
-              {{ 'debt.saved.heading' | t }}
-            </h2>
-            @for (said of saved.lines; track $index) {
-              <p class="card-note">{{ said.key | t: said.params }}</p>
-            }
-            @if (saved.interest.length > 0) {
-              <div class="before-after">
-                <div>
-                  <h3 class="before-after-title">{{ 'debt.saved.interestChart' | t }}</h3>
-                  <app-line-chart
-                    [series]="saved.interest"
-                    [label]="'debt.saved.interestChart' | t"
-                    [chartId]="'debt-saved-interest-' + group.currency"
-                  />
-                </div>
-                <div>
-                  <h3 class="before-after-title">{{ 'debt.saved.balanceChart' | t }}</h3>
-                  <app-line-chart
-                    [series]="saved.balance"
-                    [label]="'debt.saved.balanceChart' | t"
-                    [chartId]="'debt-saved-balance-' + group.currency"
-                  />
-                </div>
-              </div>
-            }
-          </section>
-        }
-
-        <!-- 5. The two comparison cards, side by side everywhere — the canvas settles that much.
-                Neither is pre-blessed beyond showing which one is selected. -->
-        <section
-          class="card"
-          [attr.aria-labelledby]="'debt-compare-' + group.currency + '-heading'"
-        >
-          <h2 class="card-title" [id]="'debt-compare-' + group.currency + '-heading'">
-            {{ 'debt.compareHeading' | t }}
-          </h2>
-
-          <!-- What the order in force costs, when it is not one of the two cards. Without it the
-               page shows two totals the household is not paying and never names the one they are. -->
-          @if (group.selected; as said) {
-            <p class="comparison">{{ said.key | t: said.params }}</p>
-          }
-
-          <ul class="compare">
-            @for (card of group.cards; track card.strategy) {
-              <li class="compare-card" [class.is-selected]="card.selected">
-                <h3 class="compare-name">
-                  {{ card.name }}
-                  @if (card.selected) {
-                    <span class="tag">{{ 'debt.selected' | t }}</span>
-                  }
-                </h3>
-                <p class="compare-rationale">{{ card.rationale | t }}</p>
-                <p class="compare-figure">{{ card.debtFree.key | t: card.debtFree.params }}</p>
-                @if (card.firstWin; as win) {
-                  <p class="compare-note">{{ win.key | t: win.params }}</p>
-                }
-                <p class="compare-note">
-                  @if (card.totalInterest) {
-                    {{
-                      'debt.card.totalInterest'
-                        | t: { amount: card.totalInterest | money: group.currency }
-                    }}
-                  } @else {
-                    {{ 'debt.card.noInterest' | t }}
-                  }
-                </p>
-              </li>
-            }
-          </ul>
-
-          @if (group.comparison; as said) {
-            <p class="comparison">{{ said.key | t: said.params }}</p>
-          }
-          @if (whatIfSaid(); as said) {
-            <p class="card-note">{{ said.key | t: said.params }}</p>
-          }
-          @if (offerAvalanche()) {
-            <div>
-              <button
-                type="button"
-                class="btn btn-secondary"
-                [disabled]="savingStrategy()"
-                (click)="choose('AVALANCHE')"
-              >
-                {{ 'debt.useAvalanche' | t }}
-              </button>
-            </div>
-          }
-        </section>
-
-        <!-- 6. Your debts. The same data in two structures: a table where the card is wide enough
-                for it, the ladder where it is not (decision 5). Only one is in the accessibility
-                tree at a time — the other is display:none, which screen readers skip. -->
-        <section
-          class="card debt-list"
-          [attr.aria-labelledby]="'debt-list-' + group.currency + '-heading'"
-        >
-          <div class="cluster section-head">
-            <h2 class="card-title" [id]="'debt-list-' + group.currency + '-heading'">
-              {{ 'debt.listHeading' | t }}
-            </h2>
-            @if (canWrite()) {
-              <button type="button" class="btn btn-primary btn-small" (click)="openAdd()">
-                {{ 'debt.add' | t }}
-              </button>
-            }
-          </div>
-          <p class="card-note">
-            {{ orderSaid().key | t: orderSaid().params }}
-            {{ 'debt.openAny' | t }}
-            @if (arranging()) {
-              {{ 'debt.arrangeHint' | t }}
-            }
-          </p>
-          @if (group.ownDates) {
-            <p class="card-note">
-              {{
-                (canWrite()
-                  ? 'debt.ownDatesNoteNothingPaid'
-                  : 'debt.ownDatesNoteNothingPaidReadOnly'
-                ) | t
-              }}
-            </p>
-          }
-
-          <div class="table-scroll only-wide">
-            <table class="debt-table">
-              <caption class="visually-hidden">
-                {{
-                  tableCaption().key | t: tableCaption().params
-                }}
-              </caption>
-              <thead>
-                <tr>
-                  <th scope="col">{{ 'debt.col.rung' | t }}</th>
-                  <th scope="col">{{ 'debt.col.debt' | t }}</th>
-                  <th scope="col" class="numeric">{{ 'debt.col.balance' | t }}</th>
-                  <th scope="col" class="numeric">{{ 'debt.col.rate' | t }}</th>
-                  <th scope="col">{{ 'debt.col.progress' | t }}</th>
-                  <th scope="col">{{ 'debt.col.clears' | t }}</th>
-                  <th scope="col">{{ 'debt.col.paying' | t }}</th>
-                  <th scope="col">
-                    <span class="visually-hidden">{{ 'debt.col.actions' | t }}</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (row of group.rows; track row.id) {
-                  <tr>
-                    <td class="numeric">{{ row.rung }}</td>
-                    <th scope="row" class="debt-name">
-                      <span class="row-title">{{ row.name }}</span>
-                      <span class="row-sub">{{ row.naming.key | t: row.naming.params }}</span>
-                      @if (row.nextChange; as change) {
-                        <span class="row-sub">{{ change }}</span>
-                      }
-                    </th>
-                    <td class="numeric balance">
-                      <span class="figure-main">{{ row.balance | money: row.currency }}</span>
-                      <span class="row-sub" [class.is-estimated]="row.balanceEstimated">{{
-                        row.balanceNote.key | t: row.balanceNote.params
-                      }}</span>
-                    </td>
-                    <td class="numeric">
-                      {{ row.rate.key | t: row.rate.params }}
-                      @if (row.rateSolved) {
-                        <span class="tag">{{ 'debt.source.SOLVED' | t }}</span>
-                      }
-                    </td>
-                    <td class="progress">
-                      @if (row.progress; as said) {
-                        <span class="progress-bar" aria-hidden="true">
-                          <span
-                            class="progress-fill"
-                            [style.inline-size.%]="row.progressFill"
-                          ></span>
-                        </span>
-                        {{ said.key | t: said.params }}
-                      } @else {
-                        <!-- A dash, with the words for a screen reader: the sentence held the
-                             column at its own width on every row. The detail page says it in full. -->
-                        <span class="row-sub" aria-hidden="true">—</span>
-                        <span class="visually-hidden">{{ 'debt.noProgress' | t }}</span>
-                      }
-                    </td>
-                    <td>
-                      @if (row.clearsCell; as cell) {
-                        <span class="clears-month">{{ cell.month }}</span>
-                        @if (cell.basis; as basis) {
-                          <span class="row-sub">{{ basis.key | t: basis.params }}</span>
-                        }
-                      } @else {
-                        {{ row.clears.key | t: row.clears.params }}
-                      }
-                    </td>
-                    <td class="paying">
-                      {{ row.paying.key | t: row.paying.params }}
-                      @if (row.rollOver; as said) {
-                        <span class="row-sub">{{ said.key | t: said.params }}</span>
-                      }
-                    </td>
-                    <td>
-                      <div class="row-actions">
-                        <a class="link" [routerLink]="['/debt-plan', row.id]">
-                          {{ 'debt.open' | t }}
-                        </a>
-                        @if (canWrite() && row.canPayExtra) {
-                          <a
-                            class="btn btn-secondary btn-small"
-                            [routerLink]="['/debt-plan', row.id]"
-                            [queryParams]="{ payExtra: 1 }"
-                            [attr.aria-label]="'debt.payExtra.named' | t: { name: row.name }"
-                            >{{ 'debt.payExtra.action' | t }}</a
-                          >
-                        }
-                        @if (canWrite()) {
-                          <button
-                            type="button"
-                            class="btn btn-ghost btn-small"
-                            (click)="openEdit(row.debt)"
-                          >
-                            {{ 'debt.editTerms' | t }}
-                          </button>
-                        }
-                        <!-- Buttons, not drag and drop: a drag handle is unreachable from a
-                           keyboard by default, and the order decides every date on this page.
-                           The accessible name carries the debt as well as the direction, and
-                           contains the visible label so the two agree (WCAG 2.5.3). -->
-                        @if (arranging()) {
-                          @if (row.canMoveUp) {
-                            <button
-                              type="button"
-                              class="btn btn-ghost btn-small"
-                              [disabled]="savingStrategy()"
-                              [attr.aria-label]="'debt.moveUpNamed' | t: { name: row.name }"
-                              (click)="move(group.currency, row.id, -1)"
-                            >
-                              {{ 'debt.moveUp' | t }}
-                            </button>
-                          }
-                          @if (row.canMoveDown) {
-                            <button
-                              type="button"
-                              class="btn btn-ghost btn-small"
-                              [disabled]="savingStrategy()"
-                              [attr.aria-label]="'debt.moveDownNamed' | t: { name: row.name }"
-                              (click)="move(group.currency, row.id, 1)"
-                            >
-                              {{ 'debt.moveDown' | t }}
-                            </button>
-                          }
-                        }
                       </div>
-                    </td>
-                  </tr>
+                    }
+                  </li>
                 }
-              </tbody>
-            </table>
-          </div>
-
-          <ul class="ladder only-narrow">
-            @for (row of group.rows; track row.id) {
-              <li class="rung-card">
-                @if (row.rung !== null) {
-                  <p class="rung-number">{{ 'debt.rung' | t: { rung: row.rung } }}</p>
-                }
-                <h3 class="rung-name">{{ row.name }}</h3>
-                <p class="row-sub">{{ row.naming.key | t: row.naming.params }}</p>
-                @if (row.nextChange; as change) {
-                  <p class="row-sub">{{ change }}</p>
-                }
-                <p class="rung-balance">
-                  <span class="figure-main">{{ row.balance | money: row.currency }}</span>
-                  <span class="row-sub" [class.is-estimated]="row.balanceEstimated">{{
-                    row.balanceNote.key | t: row.balanceNote.params
-                  }}</span>
-                </p>
-                <p class="row-sub">
-                  {{ row.rate.key | t: row.rate.params }}
-                  @if (row.rateSolved) {
-                    <span class="tag">{{ 'debt.source.SOLVED' | t }}</span>
-                  }
-                </p>
-                <p class="rung-paying">{{ row.paying.key | t: row.paying.params }}</p>
-                @if (row.rollOver; as said) {
-                  <p class="row-sub">{{ said.key | t: said.params }}</p>
-                }
-                <p class="row-sub">{{ row.clears.key | t: row.clears.params }}</p>
-                @if (row.progress; as said) {
-                  <p class="row-sub progress">
-                    <span class="progress-bar" aria-hidden="true">
-                      <span class="progress-fill" [style.inline-size.%]="row.progressFill"></span>
-                    </span>
-                    {{ said.key | t: said.params }}
-                  </p>
-                }
-                <p class="row-actions">
-                  <a class="link" [routerLink]="['/debt-plan', row.id]">{{ 'debt.open' | t }}</a>
-                  @if (canWrite() && row.canPayExtra) {
-                    <a
-                      class="btn btn-secondary btn-small"
-                      [routerLink]="['/debt-plan', row.id]"
-                      [queryParams]="{ payExtra: 1 }"
-                      [attr.aria-label]="'debt.payExtra.named' | t: { name: row.name }"
-                      >{{ 'debt.payExtra.action' | t }}</a
-                    >
-                  }
-                  @if (canWrite()) {
+              </ul>
+            }
+            <div class="extra extra-monthly">
+              @if (monthlyExtra(); as said) {
+                <p class="extra-title">{{ said.key | t: said.params }}</p>
+              }
+              <p class="extra-meta">{{ 'debt.extras.monthlyNote' | t }}</p>
+              @if (canWrite()) {
+                @if (editingAmount()) {
+                  <form class="amount-form" [formGroup]="amountForm" (ngSubmit)="saveAmount()">
+                    <div class="field">
+                      <label for="extra-amount">{{ 'debt.extraAmount' | t }}</label>
+                      <!-- type="text" with inputmode="decimal", never type="number" (ADR-0006). -->
+                      <input
+                        id="extra-amount"
+                        class="input"
+                        type="text"
+                        inputmode="decimal"
+                        autocomplete="off"
+                        formControlName="extraAmount"
+                        aria-describedby="extra-amount-hint extra-amount-error"
+                        [attr.aria-invalid]="
+                          amountForm.controls.extraAmount.invalid &&
+                          amountForm.controls.extraAmount.touched
+                            ? 'true'
+                            : null
+                        "
+                      />
+                      <p class="field-hint" id="extra-amount-hint">
+                        {{ 'debt.extraAmountHint' | t }}
+                      </p>
+                      <app-field-error
+                        [control]="amountForm.controls.extraAmount"
+                        errorId="extra-amount-error"
+                      />
+                    </div>
+                    <div class="cluster">
+                      <button
+                        type="submit"
+                        class="btn btn-primary btn-small"
+                        [disabled]="savingAmount()"
+                      >
+                        {{ (savingAmount() ? 'common.saving' : 'common.save') | t }}
+                      </button>
+                      <button
+                        type="button"
+                        class="btn btn-secondary btn-small"
+                        [disabled]="savingAmount()"
+                        (click)="cancelAmount()"
+                      >
+                        {{ 'common.cancel' | t }}
+                      </button>
+                    </div>
+                  </form>
+                } @else {
+                  <div class="cluster extra-actions">
                     <button
                       type="button"
                       class="btn btn-ghost btn-small"
-                      (click)="openEdit(row.debt)"
+                      [attr.aria-label]="'debt.changeExtraAmount' | t"
+                      (click)="editAmount()"
                     >
-                      {{ 'debt.editTerms' | t }}
+                      {{ 'debt.extras.change' | t }}
+                    </button>
+                  </div>
+                }
+              }
+            </div>
+          </section>
+
+          @if (interest(); as said) {
+            <section class="card" aria-labelledby="debt-interest-heading">
+              <h2 class="card-title" id="debt-interest-heading">
+                {{ 'debt.interest.heading' | t }}
+              </h2>
+              @if (said.rows.length > 0) {
+                <dl class="interest">
+                  @for (row of said.rows; track row.label) {
+                    <div class="interest-row">
+                      <dt>{{ row.label | t }}</dt>
+                      <dd>
+                        <app-chip tone="warning">{{ 'debt.chip.estimate' | t }}</app-chip>
+                        <span class="figure-main">{{ row.amount | money: said.currency }}</span>
+                      </dd>
+                    </div>
+                  }
+                </dl>
+              }
+              @for (reason of said.reasons; track $index) {
+                <p class="card-note">{{ reason.key | t: reason.params }}</p>
+              }
+              <p class="card-note">
+                {{ 'common.helpToggle' | t }} <app-help-toggle key="debt.plan.help" />
+              </p>
+            </section>
+          }
+        </div>
+      </div>
+
+      <!-- What the plan used to put on the page itself: the other orders, the types, before and
+           after, and what was paid. One disclosure, so the page stays calm and nothing is lost. -->
+      <details class="card more">
+        <summary class="more-summary">{{ 'debt.more.heading' | t }}</summary>
+        <div class="stack more-body">
+          @if (mixedCurrency()) {
+            <p class="card-note">{{ 'debt.mixedCurrency' | t }}</p>
+          }
+          @if (header(); as said) {
+            <p class="card-note">{{ said.key | t: said.params }}</p>
+          }
+          @if (typeGroups().length > 0) {
+            <section aria-labelledby="debt-groups-heading">
+              <h3 class="more-title" id="debt-groups-heading">{{ 'debt.groups.heading' | t }}</h3>
+              <p class="card-note">{{ 'debt.groups.note' | t }}</p>
+              <ul class="type-groups">
+                @for (type of typeGroups(); track type.id) {
+                  <li class="type-group">
+                    <span class="row-title">{{ type.name }}</span>
+                    <span class="type-when">{{ type.when.key | t: type.when.params }}</span>
+                    <span class="row-sub">{{ type.owed.key | t: type.owed.params }}</span>
+                    @if (type.saved; as said) {
+                      <span class="row-sub">{{ said.key | t: said.params }}</span>
+                    }
+                  </li>
+                }
+              </ul>
+            </section>
+          }
+
+          @for (group of groups(); track group.currency) {
+            <section [attr.aria-labelledby]="'debt-compare-' + group.currency + '-heading'">
+              <h3 class="more-title" [id]="'debt-compare-' + group.currency + '-heading'">
+                {{ 'debt.compareHeading' | t }}
+                @if (mixedCurrency()) {
+                  · {{ group.currency }}
+                }
+              </h3>
+              <p class="card-note">{{ group.headline.key | t: group.headline.params }}</p>
+              <ul class="compare">
+                @for (card of group.cards; track card.strategy) {
+                  <li class="compare-card" [class.is-selected]="card.selected">
+                    <h4 class="compare-name">
+                      {{ card.name }}
+                      @if (card.selected) {
+                        <app-chip tone="positive">{{ 'debt.selected' | t }}</app-chip>
+                      }
+                    </h4>
+                    <p class="compare-rationale">{{ card.rationale | t }}</p>
+                    <p class="compare-figure">{{ card.debtFree.key | t: card.debtFree.params }}</p>
+                    @if (card.firstWin; as win) {
+                      <p class="compare-note">{{ win.key | t: win.params }}</p>
+                    }
+                    <p class="compare-note">
+                      @if (card.totalInterest) {
+                        {{
+                          'debt.card.totalInterest'
+                            | t: { amount: card.totalInterest | money: group.currency }
+                        }}
+                      } @else {
+                        {{ 'debt.card.noInterest' | t }}
+                      }
+                    </p>
+                  </li>
+                }
+              </ul>
+              @if (group.snowballSame) {
+                <p class="card-note">{{ 'debt.chart.snowballSame' | t }}</p>
+              }
+              @if (group.planCurrency && whatIfSaid(); as said) {
+                <p class="card-note">{{ said.key | t: said.params }}</p>
+              }
+              @if (group.extraSaves; as said) {
+                <p class="card-note">{{ said.key | t: said.params }}</p>
+              }
+              @if (group.returned; as said) {
+                <p class="card-note">{{ said.key | t: said.params }}</p>
+              }
+              @if (group.planCurrency && offerAvalanche()) {
+                <div>
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-small"
+                    [disabled]="savingStrategy()"
+                    (click)="choose('AVALANCHE')"
+                  >
+                    {{ 'debt.useAvalanche' | t }}
+                  </button>
+                </div>
+              }
+            </section>
+
+            @if (group.saved; as saved) {
+              <section [attr.aria-labelledby]="'debt-saved-' + group.currency + '-heading'">
+                <h3 class="more-title" [id]="'debt-saved-' + group.currency + '-heading'">
+                  {{ 'debt.saved.heading' | t }}
+                </h3>
+                @for (said of saved.lines; track $index) {
+                  <p class="card-note">{{ said.key | t: said.params }}</p>
+                }
+                @if (saved.interest.length > 0) {
+                  <div class="before-after">
+                    <div>
+                      <h4 class="before-after-title">{{ 'debt.saved.interestChart' | t }}</h4>
+                      <app-line-chart
+                        [series]="saved.interest"
+                        [label]="'debt.saved.interestChart' | t"
+                        [chartId]="'debt-saved-interest-' + group.currency"
+                      />
+                    </div>
+                    <div>
+                      <h4 class="before-after-title">{{ 'debt.saved.balanceChart' | t }}</h4>
+                      <app-line-chart
+                        [series]="saved.balance"
+                        [label]="'debt.saved.balanceChart' | t"
+                        [chartId]="'debt-saved-balance-' + group.currency"
+                      />
+                    </div>
+                  </div>
+                }
+              </section>
+            }
+
+            <!-- What was paid in each month that has passed, most recent first. -->
+            @if (group.history; as past) {
+              @if (past.paidTotal > 0) {
+                <section [attr.aria-labelledby]="'debt-paid-' + group.currency + '-heading'">
+                  <h3 class="more-title" [id]="'debt-paid-' + group.currency + '-heading'">
+                    {{ 'debt.history.paidHeading' | t }}
+                  </h3>
+                  <table class="paid-table">
+                    <caption class="visually-hidden">
+                      {{
+                        'debt.history.paidCaption' | t
+                      }}
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">{{ 'debt.history.paidMonth' | t }}</th>
+                        <th scope="col" class="numeric">{{ 'debt.history.paidAmount' | t }}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (row of past.paid; track row.month) {
+                        <tr>
+                          <th scope="row">{{ row.month | period }}</th>
+                          <td class="numeric">
+                            {{ row.paid | money: group.currency }}
+                            @if (row.plannedExtra; as extra) {
+                              <!-- #68: the part of that month's money that fulfilled a planned extra. -->
+                              <span class="row-sub">{{
+                                'debt.history.paidPlannedExtra'
+                                  | t: { amount: extra | money: group.currency }
+                              }}</span>
+                            }
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                  @if (past.paidCapped) {
+                    <button
+                      type="button"
+                      class="btn btn-secondary btn-small paid-toggle"
+                      [attr.aria-expanded]="paidExpanded()"
+                      (click)="showAllPaid(!paidExpanded())"
+                    >
+                      {{
+                        (paidExpanded() ? 'debt.history.paidShowLess' : 'debt.history.paidShowAll')
+                          | t: { count: past.paidTotal }
+                      }}
                     </button>
                   }
-                  @if (arranging()) {
-                    @if (row.canMoveUp) {
-                      <button
-                        type="button"
-                        class="btn btn-secondary btn-small"
-                        [disabled]="savingStrategy()"
-                        [attr.aria-label]="'debt.moveUpNamed' | t: { name: row.name }"
-                        (click)="move(group.currency, row.id, -1)"
-                      >
-                        {{ 'debt.moveUp' | t }}
-                      </button>
-                    }
-                    @if (row.canMoveDown) {
-                      <button
-                        type="button"
-                        class="btn btn-secondary btn-small"
-                        [disabled]="savingStrategy()"
-                        [attr.aria-label]="'debt.moveDownNamed' | t: { name: row.name }"
-                        (click)="move(group.currency, row.id, 1)"
-                      >
-                        {{ 'debt.moveDown' | t }}
-                      </button>
-                    }
-                  }
-                </p>
-              </li>
+                </section>
+              }
             }
-          </ul>
-        </section>
-      }
-
-      <!-- Debts outside every ladder: settled, or at zero. Listed rather than dropped. -->
-      @if (unranked().length > 0) {
-        <section class="card" aria-labelledby="debt-settled-heading">
-          <h2 class="card-title" id="debt-settled-heading">{{ 'debt.settledHeading' | t }}</h2>
-          <ul class="rows">
-            @for (row of unranked(); track row.id) {
-              <li class="row">
-                <span class="row-main">
-                  <span class="row-title">{{ row.name }}</span>
-                  <span class="row-sub">{{ row.naming.key | t: row.naming.params }}</span>
-                </span>
-                <span class="figures">
-                  <span class="figure-main">{{ row.balance | money: row.currency }}</span>
-                  <span class="row-sub">{{ row.balanceNote.key | t: row.balanceNote.params }}</span>
-                </span>
-                <span class="row-actions">
-                  <a class="link" [routerLink]="['/debt-plan', row.id]">{{ 'debt.open' | t }}</a>
-                </span>
-              </li>
-            }
-          </ul>
-        </section>
-      }
-
-      <!-- 7. The counted-once rule, in the household's own language. -->
-      @if (footer(); as said) {
-        <p class="footer-line">{{ said.key | t: said.params }}</p>
-      }
+          }
+        </div>
+      </details>
     }
   }
 </div>
@@ -741,16 +755,16 @@
 @if (extraDialog(); as target) {
   <app-planned-extra-dialog
     [row]="target.row"
-    [debtId]="target.row.debtId ?? ''"
+    [debtId]="target.row?.debtId ?? ''"
     [choices]="debtChoices()"
     [planTarget]="planTarget()"
-    [month]="target.row.month"
+    [month]="target.row?.month ?? thisMonth"
     [minMonth]="thisMonth"
-    [currency]="target.row.currency"
+    [currency]="target.row?.currency ?? debts()?.currency ?? ''"
     [busy]="dialogBusy()"
     [error]="dialogError()"
     [limits]="limits.value()"
-    (monthChange)="limits.load($event, target.row.id)"
+    (monthChange)="limits.load($event, target.row?.id)"
     (submitted)="submitExtra($event)"
     (closed)="closeExtraDialogs()"
   />
@@ -766,4 +780,8 @@
     (confirmed)="removeExtra()"
     (cancelled)="closeExtraDialogs()"
   />
+}
+
+@if (payingCards()) {
+  <app-pay-a-card-sheet (paid)="cardsPaid($event)" (closed)="closePayCards()" />
 }

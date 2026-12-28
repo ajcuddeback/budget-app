@@ -32,10 +32,15 @@ export class ComparisonRunComponent {
     const { months, currency } = this.run();
     const first = months[0];
     const last = months[months.length - 1];
-    const line = (side: 'real' | 'scenario', role: ChartSeries['role']): ChartSeries => ({
+    const line = (
+      side: 'real' | 'scenario',
+      role: ChartSeries['role'],
+      color: string,
+    ): ChartSeries => ({
       id: side,
-      name: this.i18n.t(`planner.figures.${side}`),
+      name: this.i18n.t(`planner.side.${side}`),
       role,
+      color,
       points: months.map((month) => ({
         month: month.month,
         label: this.i18n.formatMonthShort(month.month),
@@ -48,7 +53,10 @@ export class ComparisonRunComponent {
         lastMonth: this.i18n.formatMonth(last.month),
       }),
     });
-    return [line('scenario', 'selected'), line('real', 'compared')];
+    return [
+      line('scenario', 'selected', 'var(--chart-1)'),
+      line('real', 'compared', 'var(--chart-3)'),
+    ];
   });
 
   protected readonly rows = computed(() =>

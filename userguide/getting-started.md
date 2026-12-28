@@ -366,7 +366,7 @@ Full steps: [Add a debt](features/add-a-debt.md),
 
 A trip, a new laptop, an emergency fund: a goal is money you're putting aside for something.
 
-1. Select **Plans** in the menu on the left, then **Goals**, then select **Add a goal**.
+1. Select **Plans** in the menu on the left, then **Goals**, then select **New goal**.
 
 2. Fill in **What it is for** and **How much it needs**, and a **Month you want it by** if you have
    one.
@@ -377,7 +377,7 @@ A trip, a new laptop, an emergency fund: a goal is money you're putting aside fo
 
 4. Select **Add a goal**.
 
-   ![The Goals page: New laptop, Japan and Emergency fund, each with a bar, how much is saved of the target, and a sentence saying when it gets there.](images/save-towards-a-goal--list.png)
+   ![The Goals page: New laptop, Japan and Emergency fund as cards, each with how much is saved of the target, a bar, and a line saying what it takes.](images/save-towards-a-goal--list.png)
 
 **A goal's monthly amount comes off what's left to spend**, in full, from the start of the month.
 Money you mean to save isn't money you can spend.

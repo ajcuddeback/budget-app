@@ -271,7 +271,7 @@ describe('GoalDetailPage', () => {
       expect.objectContaining({ amount: '150', fromAccountId: 'acc-1' }),
     );
 
-    buttonNamed(root(fixture), 'Take money out').click();
+    buttonNamed(root(fixture), 'Take some out').click();
     await settle(fixture);
     expect(root(fixture).querySelector('#contribution-from')).toBeNull();
   });
@@ -280,7 +280,7 @@ describe('GoalDetailPage', () => {
     const fixture = await render();
     goalsService.contribute.mockReturnValue(of(OUT));
 
-    buttonNamed(root(fixture), 'Take money out').click();
+    buttonNamed(root(fixture), 'Take some out').click();
     await settle(fixture);
     type(root(fixture), '#contribution-amount', '500');
     root(fixture).querySelector<HTMLFormElement>('dialog form')?.requestSubmit();

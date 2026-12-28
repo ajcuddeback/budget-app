@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:budget_owl/core/cache/cached_resource.dart';
 import 'package:budget_owl/core/config/environment.dart';
 import 'package:budget_owl/core/errors/app_error.dart';
+import 'package:budget_owl/core/help_toggle.dart';
 import 'package:budget_owl/core/http/reachability.dart';
 import 'package:budget_owl/core/l10n/l10n.dart';
 import 'package:budget_owl/core/money/money.dart';
@@ -10,6 +11,7 @@ import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/accounts/data/accounts.dart';
+import 'package:budget_owl/features/accounts/domain/card_payment.dart';
 import 'package:budget_owl/features/accounts/presentation/pay_a_card_sheet.dart';
 import 'package:budget_owl/features/bills/data/bills_repository.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
@@ -25,15 +27,18 @@ import 'package:budget_owl/features/debt/presentation/debt_formats.dart';
 import 'package:budget_owl/features/debt/presentation/debt_sheet.dart';
 import 'package:budget_owl/features/debt/presentation/log_payment_sheet.dart';
 import 'package:budget_owl/features/debt/presentation/planned_extra_actions.dart';
+import 'package:budget_owl/features/debt/presentation/planned_extra_sheet.dart';
 import 'package:budget_owl/features/transactions/presentation/transactions_screen.dart'
     show canWriteNowFrom;
 import 'package:budget_owl/shared/figures.dart';
 import 'package:budget_owl/shared/said.dart';
 import 'package:budget_owl/shared/snapshots.dart';
+import 'package:budget_owl/shared/widgets/hero_card.dart';
 import 'package:budget_owl/shared/widgets/months_line_chart.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
+import 'package:budget_owl/shared/widgets/status_chip.dart';
 import 'package:budget_owl/shared/year_month.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -190,7 +195,37 @@ class _DebtPlanScreenState extends ConsumerState<DebtPlanScreen> {
     if (said != null && mounted) setState(() => _notice = said);
   }
 
-  /// *Edit* on an upcoming planned extra (#124): the debt page's sheet, the debt choosable.
+  /// *Pay a card*: the same sheet Transactions opens, no card chosen (#66).
+  Future<void> _payCards() async {
+    if (_offline()) return;
+    setState(() {
+      _notice = null;
+      _actionError = null;
+    });
+    final said = await showPayACardSheet(context);
+    if (said != null && mounted) setState(() => _notice = said);
+  }
+
+  /// *Plan one*: the planned-extra sheet the debt page and the Budget open, this month, the debt
+  /// choosable with *Let the plan decide* first. The same request as ever (#68).
+  Future<void> _planOne(String currency) async {
+    if (_offline()) return;
+    setState(() {
+      _notice = null;
+      _actionError = null;
+    });
+    final said = await openSheet(
+      context,
+      PlannedExtraSheet(
+        month: currentPeriod(ref.read(clockProvider)()).wire,
+        pickDebt: true,
+        currency: currency,
+      ),
+    );
+    if (said != null && mounted) setState(() => _notice = said);
+  }
+
+  /// *Change* on a planned extra (#124): the debt page's sheet, the debt choosable.
   Future<void> _editExtra(PlannedExtra row) async {
     if (_offline()) return;
     setState(() {
@@ -291,6 +326,7 @@ class _DebtPlanScreenState extends ConsumerState<DebtPlanScreen> {
               onPaidAll: (all) => setState(() => _paidAll = all),
               stale: stale,
               canWrite: canWrite,
+              hasOpenCard: (ref.watch(accountsProvider).data ?? const <Account>[]).any(isOpenCard),
               saving: _saving,
               editingAmount: _editingAmount,
               amountForm: _amountForm,
@@ -306,6 +342,8 @@ class _DebtPlanScreenState extends ConsumerState<DebtPlanScreen> {
               onChoose: (s) => _choose(data.plan, data.debts, s),
               onMove: (currency, row, by) => _move(data.plan, data.debts, currency, row, by),
               onAdd: () => _openSheet(currency: data.debts.currency),
+              onPayCards: _payCards,
+              onPlanOne: () => _planOne(data.debts.currency),
               onEdit: (debt) => _openSheet(debt: debt, currency: debt.currency),
               onPayExtra: _payExtra,
               onEditExtra: _editExtra,
@@ -335,6 +373,7 @@ class _PlanBody extends StatelessWidget {
     required this.onPaidAll,
     required this.stale,
     required this.canWrite,
+    required this.hasOpenCard,
     required this.saving,
     required this.editingAmount,
     required this.amountForm,
@@ -345,8 +384,10 @@ class _PlanBody extends StatelessWidget {
     required this.onChoose,
     required this.onMove,
     required this.onAdd,
+    required this.onPayCards,
     required this.onEdit,
     required this.onPayExtra,
+    required this.onPlanOne,
     required this.onEditExtra,
     required this.onDeleteExtra,
   });
@@ -362,6 +403,9 @@ class _PlanBody extends StatelessWidget {
   final void Function(bool all) onPaidAll;
   final Widget? stale;
   final bool canWrite;
+
+  /// The household has an open card, so *Pay a card* has something to pay.
+  final bool hasOpenCard;
   final bool saving;
   final bool editingAmount;
   final GlobalKey<FormState> amountForm;
@@ -372,8 +416,10 @@ class _PlanBody extends StatelessWidget {
   final void Function(Strategy strategy) onChoose;
   final void Function(String currency, LadderRow row, int by) onMove;
   final VoidCallback onAdd;
+  final VoidCallback onPayCards;
   final void Function(Debt debt) onEdit;
   final void Function(Debt debt) onPayExtra;
+  final VoidCallback onPlanOne;
   final void Function(PlannedExtra row) onEditExtra;
   final void Function(PlannedExtra row) onDeleteExtra;
 
@@ -381,10 +427,22 @@ class _PlanBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final f = formatsOf(context);
-    final group = plan.planGroup;
     final custom = plan.strategy == Strategy.custom.wire;
     final arranging = canWrite && custom;
     final unranked = unrankedOf(debts, f);
+    final actions = canWrite
+        ? Gutter(
+            child: Wrap(
+              spacing: SpaceTokens.s2,
+              runSpacing: SpaceTokens.s2,
+              children: [
+                if (hasOpenCard && debts.debts.isNotEmpty)
+                  OutlinedButton(onPressed: onPayCards, child: Text(l.cardPay_action)),
+                FilledButton(onPressed: onAdd, child: Text(l.debt_add)),
+              ],
+            ),
+          )
+        : null;
 
     // The empty state: no $0, no chart of nothing, and no debt-free date of today — a household
     // with no debt told it is debt-free this month reads as a bug.
@@ -413,102 +471,24 @@ class _PlanBody extends StatelessWidget {
     }
 
     final strategyName = context.message(strategyKey(plan.strategy));
+    final card = planCardOf(plan, f);
+    final interest = interestOf(plan, f);
+    final thisMonth =
+        '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (stale != null) Gutter(child: stale!),
-        // 1. The monthly commitment and how much of it is strategic. The extra is editable beside
-        // it, because every date on the page derives from it and the minimums under it.
-        PlanCard(
-          title: l.debt_monthlyAmount,
-          children: [
-            if (group != null) Sentence(context.said(headerOf(plan, group, f))),
-            if (freedLineOf(plan, f) case final said?) CardNote(context.said(said)),
-            if (canWrite && plan.knowsExtra && !editingAmount)
-              Padding(
-                padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: OutlinedButton(
-                    onPressed: onEditAmount,
-                    child: Text(l.debt_changeExtraAmount),
-                  ),
-                ),
-              ),
-            if (canWrite && plan.knowsExtra && editingAmount)
-              Form(
-                key: amountForm,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const SizedBox(height: SpaceTokens.s2),
-                    TextFormField(
-                      controller: amount,
-                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      autocorrect: false,
-                      enableSuggestions: false,
-                      decoration: InputDecoration(
-                        labelText: l.debt_extraAmount,
-                        helperText: l.debt_extraAmountHint,
-                        helperMaxLines: 3,
-                      ),
-                      validator: (value) => amountProblem(context, value),
-                    ),
-                    const SizedBox(height: SpaceTokens.s2),
-                    Wrap(
-                      spacing: SpaceTokens.s2,
-                      children: [
-                        FilledButton(
-                          onPressed: saving ? null : onSaveAmount,
-                          child: Text(saving ? l.common_saving : l.common_save),
-                        ),
-                        OutlinedButton(
-                          onPressed: saving ? null : onCancelAmount,
-                          child: Text(l.common_cancel),
-                        ),
-                      ],
-                    ),
-                    const OfflineNote(),
-                  ],
-                ),
-              ),
-          ],
-        ),
-        // 3. The order of attack. Choosing one is a write: a VIEWER is told and offered nothing.
-        PlanCard(
-          title: l.debt_strategyHeading,
-          children: [
-            if (canWrite)
-              Wrap(
-                spacing: SpaceTokens.s2,
-                runSpacing: SpaceTokens.s2,
-                children: [
-                  for (final s in Strategy.values)
-                    _StrategyButton(
-                      label: context.message(s.messageKey),
-                      selected: plan.strategy == s.wire,
-                      onPressed: saving ? null : () => onChoose(s),
-                    ),
-                ],
-              )
-            else
-              Sentence(l.debt_strategyIs(strategyName)),
-            CardNote(l.debt_strategyNote),
-          ],
-        ),
-        if (plan.mixedCurrency)
+        ?actions,
+        if (card != null)
           Gutter(
-            child: NoticeBanner(text: l.debt_mixedCurrency, icon: Icons.info_outline),
-          ),
-        // By type: each kind of debt's own debt-free month, soonest first. A reading of the
-        // ladder, so it changes no order and no payment.
-        if (plan.groups.isNotEmpty)
-          PlanCard(
-            title: l.debt_groups_heading,
-            children: [
-              CardNote(l.debt_groups_note),
-              for (final row in groupsOf(plan, f)) _GroupRow(row: row),
-            ],
+            child: _PlanHero(
+              card: card,
+              currency: plan.currency,
+              freed: freedLineOf(plan, f),
+              canWrite: canWrite,
+              onChangePlan: onEditAmount,
+            ),
           ),
         for (final g in plan.currencies) ...[
           _ChartCard(
@@ -519,42 +499,40 @@ class _PlanBody extends StatelessWidget {
             history: history != null && history!.currency == g.currency ? history : null,
             now: now,
             range: range,
-            paidAll: paidAll,
             onRange: onRange,
-            onPaidAll: onPaidAll,
-            canWrite: canWrite,
-            onEditExtra: onEditExtra,
-            onDeleteExtra: onDeleteExtra,
           ),
-          if (savedOf(g.interestSaved, g.currency, f) case final lines when lines.isNotEmpty)
-            PlanCard(
-              title: l.debt_saved_heading,
-              children: [
-                for (final said in lines) Sentence(context.said(said)),
-                if (g.beforeAfter case final BeforeAfter lines?)
-                  ...beforeAfterCharts(context, lines, g.currency, f),
-              ],
-            ),
-          _CompareCard(
-            plan: plan,
-            group: g,
-            alternative: g.planCurrency ? alternative : null,
-            f: f,
-            offerAvalanche: canWrite && plan.strategy != Strategy.avalanche.wire,
-            saving: saving,
-            onUseAvalanche: () => onChoose(Strategy.avalanche),
-          ),
+          // Your debts, in order: the order control, then one row per debt. Choosing an order is a
+          // write, so a VIEWER is told the order and offered nothing.
           PlanCard(
-            title: l.debt_listHeading,
-            action: canWrite ? OutlinedButton(onPressed: onAdd, child: Text(l.debt_add)) : null,
+            title: l.debt_order_heading,
             children: [
-              CardNote(
-                [
-                  if (custom) l.debt_orderCustom else l.debt_order(strategyName),
-                  l.debt_openAny,
-                  if (arranging) l.debt_arrangeHint,
-                ].join(' '),
-              ),
+              if (canWrite && g.planCurrency)
+                Semantics(
+                  label: l.debt_strategyHeading,
+                  container: true,
+                  child: SegmentedButton<Strategy>(
+                    segments: [
+                      for (final s in Strategy.values)
+                        ButtonSegment(value: s, label: Text(context.message(s.messageKey))),
+                    ],
+                    selected: {
+                      Strategy.values.firstWhere(
+                        (s) => s.wire == plan.strategy,
+                        orElse: () => Strategy.avalanche,
+                      ),
+                    },
+                    showSelectedIcon: false,
+                    onSelectionChanged: saving ? null : (chosen) => onChoose(chosen.first),
+                  ),
+                )
+              else if (g.planCurrency)
+                Sentence(l.debt_strategyIs(strategyName)),
+              if (g.planCurrency) ...[
+                if (comparisonOf(g, f) case final said?) CardNote(context.said(said)),
+                if (custom)
+                  if (selectedSaid(plan, g, f) case final said?) CardNote(context.said(said)),
+                if (arranging) CardNote(l.debt_arrangeHint),
+              ],
               for (final row in ladderOf(g, debts, f))
                 _RungCard(
                   row: row,
@@ -565,6 +543,13 @@ class _PlanBody extends StatelessWidget {
                   onPayExtra: () => onPayExtra(row.debt),
                   onMove: (by) => onMove(g.currency, row, by),
                 ),
+              // The counted-once rule, in the household's own language.
+              if (g.planCurrency) ...[
+                const SizedBox(height: SpaceTokens.s3),
+                CardNote(
+                  l.debt_footer(context.money(Money.fromWire(debts.debtMinimums, debts.currency))),
+                ),
+              ],
             ],
           ),
         ],
@@ -584,14 +569,489 @@ class _PlanBody extends StatelessWidget {
                 ),
             ],
           ),
-        // 7. The counted-once rule, in the household's own language.
-        Gutter(
-          child: Sentence(
-            l.debt_footer(context.money(Money.fromWire(debts.debtMinimums, debts.currency))),
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.colors.muted),
+        _ExtrasCard(
+          plan: plan,
+          debts: debts,
+          f: f,
+          thisMonth: thisMonth,
+          canWrite: canWrite,
+          saving: saving,
+          editingAmount: editingAmount,
+          amountForm: amountForm,
+          amount: amount,
+          onEditAmount: onEditAmount,
+          onCancelAmount: onCancelAmount,
+          onSaveAmount: onSaveAmount,
+          onPayExtra: onPayExtra,
+          onPlanOne: onPlanOne,
+          onEditExtra: onEditExtra,
+          onDeleteExtra: onDeleteExtra,
+        ),
+        if (interest != null) _InterestCard(interest: interest),
+        _MoreCard(
+          plan: plan,
+          alternative: alternative,
+          history: history,
+          f: f,
+          paidAll: paidAll,
+          onPaidAll: onPaidAll,
+          offerAvalanche: canWrite && plan.strategy != Strategy.avalanche.wire,
+          saving: saving,
+          onUseAvalanche: () => onChoose(Strategy.avalanche),
+        ),
+      ],
+    );
+  }
+}
+
+/// The plan card: when the plan clears every debt, what is left and how much sooner than
+/// minimums only, then the four figures. Interest saved always carries its *Estimate* chip.
+class _PlanHero extends StatelessWidget {
+  const _PlanHero({
+    required this.card,
+    required this.currency,
+    required this.freed,
+    required this.canWrite,
+    required this.onChangePlan,
+  });
+
+  final PlanCardView card;
+  final String currency;
+  final Said? freed;
+  final bool canWrite;
+  final VoidCallback onChangePlan;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final c = context.colors;
+    final text = Theme.of(context).textTheme;
+    final muted = text.bodySmall?.copyWith(color: c.muted);
+    final debtFree = card.debtFree;
+    return HeroCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(l.debt_plan_onThisPlan, style: muted),
+          const SizedBox(height: SpaceTokens.s1),
+          Semantics(
+            header: true,
+            child: Text(
+              debtFree == null ? l.debt_plan_belowMinimums : context.said(debtFree),
+              style: text.headlineSmall,
+            ),
+          ),
+          if (debtFree == null && canWrite)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton(onPressed: onChangePlan, child: Text(l.debt_plan_changePlan)),
+            ),
+          const SizedBox(height: SpaceTokens.s2),
+          Text(
+            [
+              context.said(card.toGo),
+              if (card.sooner case final said?) context.said(said),
+            ].join(' '),
+            style: text.bodyLarge?.copyWith(color: c.muted),
+          ),
+          if (freed case final said?) CardNote(context.said(said)),
+          const SizedBox(height: SpaceTokens.s3),
+          Wrap(
+            spacing: SpaceTokens.s5,
+            runSpacing: SpaceTokens.s3,
+            children: [
+              for (final figure in card.figures)
+                Column(
+                  key: ValueKey('plan-figure-${figure.label}'),
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(context.message(figure.label), style: muted),
+                    Wrap(
+                      spacing: SpaceTokens.s2,
+                      runSpacing: SpaceTokens.s1,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        AmountText(
+                          Money.fromWire(figure.amount, currency),
+                          style: text.titleMedium,
+                        ),
+                        if (figure.estimate) ...[
+                          StatusChip(tone: ChipTone.warning, label: l.debt_chip_estimate),
+                        ],
+                      ],
+                    ),
+                  ],
+                ),
+            ],
+          ),
+          if (card.figures.any((figure) => figure.estimate))
+            HelpToggle(text: l.debt_plan_help, label: l.common_helpToggle),
+          if (card.otherCurrencies case final said?) CardNote(context.said(said)),
+        ],
+      ),
+    );
+  }
+}
+
+/// Planned extras: each one-off extra with *I've paid it*, *Change* and *Delete*, the plan's own
+/// monthly extra with its *Change*, and *Plan one*. A VIEWER reads them and is offered nothing.
+class _ExtrasCard extends StatelessWidget {
+  const _ExtrasCard({
+    required this.plan,
+    required this.debts,
+    required this.f,
+    required this.thisMonth,
+    required this.canWrite,
+    required this.saving,
+    required this.editingAmount,
+    required this.amountForm,
+    required this.amount,
+    required this.onEditAmount,
+    required this.onCancelAmount,
+    required this.onSaveAmount,
+    required this.onPayExtra,
+    required this.onPlanOne,
+    required this.onEditExtra,
+    required this.onDeleteExtra,
+  });
+
+  final Plan plan;
+  final DebtList debts;
+  final Formats f;
+  final String thisMonth;
+  final bool canWrite;
+  final bool saving;
+  final bool editingAmount;
+  final GlobalKey<FormState> amountForm;
+  final TextEditingController amount;
+  final VoidCallback onEditAmount;
+  final VoidCallback onCancelAmount;
+  final VoidCallback onSaveAmount;
+  final void Function(Debt debt) onPayExtra;
+  final VoidCallback onPlanOne;
+  final void Function(PlannedExtra row) onEditExtra;
+  final void Function(PlannedExtra row) onDeleteExtra;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final c = context.colors;
+    final text = Theme.of(context).textTheme;
+    final muted = text.bodySmall?.copyWith(color: c.muted);
+    Debt? debtOf(String? id) {
+      for (final debt in debts.debts) {
+        if (debt.id == id) return debt;
+      }
+      return null;
+    }
+
+    return PlanCard(
+      title: l.debt_extras_heading,
+      action: canWrite
+          ? Semantics(
+              label: l.debt_extras_planOneLabel,
+              button: true,
+              excludeSemantics: true,
+              child: TextButton(onPressed: onPlanOne, child: Text(l.debt_extras_planOne)),
+            )
+          : null,
+      children: [
+        for (final extra in plan.plannedExtras)
+          _extraRow(context, extra, extraWordsOf(extra, thisMonth: thisMonth, f: f), debtOf),
+        // The plan's own extra, every month: its own row, changed where it always was.
+        Container(
+          margin: const EdgeInsetsDirectional.only(top: SpaceTokens.s3),
+          padding: const EdgeInsetsDirectional.all(SpaceTokens.s3),
+          decoration: BoxDecoration(
+            color: c.surfaceSunk,
+            borderRadius: BorderRadius.circular(RadiusTokens.md),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(context.said(monthlyExtraOf(plan, f)), style: text.titleSmall),
+              Text(l.debt_extras_monthlyNote, style: muted),
+              if (canWrite && plan.knowsExtra && !editingAmount)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Semantics(
+                    label: l.debt_changeExtraAmount,
+                    button: true,
+                    excludeSemantics: true,
+                    child: TextButton(onPressed: onEditAmount, child: Text(l.debt_extras_change)),
+                  ),
+                ),
+              if (canWrite && plan.knowsExtra && editingAmount) _amountForm(context),
+            ],
           ),
         ),
       ],
+    );
+  }
+
+  Widget _extraRow(
+    BuildContext context,
+    PlannedExtra extra,
+    ExtraWords words,
+    Debt? Function(String? id) debtOf,
+  ) {
+    final l = context.l10n;
+    final c = context.colors;
+    final text = Theme.of(context).textTheme;
+    final muted = text.bodySmall?.copyWith(color: c.muted);
+    final month = monthText(extra.month, context.localeName);
+    final payTo = debtOf(words.payDebtId);
+    final past = isPastMonth(extra.month, thisMonth);
+    return Container(
+      key: ValueKey('planned-extra-${extra.id}'),
+      margin: const EdgeInsetsDirectional.only(top: SpaceTokens.s3),
+      padding: const EdgeInsetsDirectional.all(SpaceTokens.s3),
+      decoration: BoxDecoration(
+        color: c.brandSofter,
+        borderRadius: BorderRadius.circular(RadiusTokens.md),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(context.said(words.title), style: text.titleSmall),
+          Text(context.said(words.status), style: muted),
+          if (extra.debtId == null)
+            Text(
+              context.said(upcomingNameOf(extra, thisMonth: thisMonth, f: f)),
+              style: muted,
+            ),
+          if (rollsOnOf(extra) case final said?) Text(context.said(said), style: muted),
+          if (extra.notNeeded) ...[
+            const SizedBox(height: SpaceTokens.s1),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: StatusChip(tone: ChipTone.info, label: l.plannedExtra_notNeeded),
+            ),
+            Text(l.plannedExtra_notNeededNote, style: muted),
+          ],
+          if (extra.note != null && extra.note!.isNotEmpty) Text(extra.note!, style: muted),
+          if (words.asks case final said?) ...[
+            const SizedBox(height: SpaceTokens.s1),
+            Text(context.said(said), style: muted),
+          ],
+          if (canWrite)
+            Wrap(
+              spacing: SpaceTokens.s2,
+              runSpacing: SpaceTokens.s1,
+              children: [
+                if (payTo != null)
+                  Semantics(
+                    label: l.debt_extras_paidItNamed(
+                      context.money(Money.fromWire(extra.amount, extra.currency)),
+                      words.goesTo,
+                    ),
+                    button: true,
+                    excludeSemantics: true,
+                    child: FilledButton(
+                      onPressed: () => onPayExtra(payTo),
+                      child: Text(l.debt_extras_paidIt),
+                    ),
+                  ),
+                if (!past)
+                  Semantics(
+                    label: l.debt_extras_changeNamed(month),
+                    button: true,
+                    excludeSemantics: true,
+                    child: TextButton(
+                      onPressed: () => onEditExtra(extra),
+                      child: Text(l.debt_extras_change),
+                    ),
+                  ),
+                Semantics(
+                  label: l.plannedExtra_deleteLabel(month),
+                  button: true,
+                  excludeSemantics: true,
+                  child: TextButton(
+                    onPressed: () => onDeleteExtra(extra),
+                    child: Text(l.common_delete),
+                  ),
+                ),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _amountForm(BuildContext context) {
+    final l = context.l10n;
+    return Form(
+      key: amountForm,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const SizedBox(height: SpaceTokens.s2),
+          TextFormField(
+            controller: amount,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            autocorrect: false,
+            enableSuggestions: false,
+            decoration: InputDecoration(
+              labelText: l.debt_extraAmount,
+              helperText: l.debt_extraAmountHint,
+              helperMaxLines: 3,
+            ),
+            validator: (value) => amountProblem(context, value),
+          ),
+          const SizedBox(height: SpaceTokens.s2),
+          Wrap(
+            spacing: SpaceTokens.s2,
+            children: [
+              FilledButton(
+                onPressed: saving ? null : onSaveAmount,
+                child: Text(saving ? l.common_saving : l.common_save),
+              ),
+              OutlinedButton(
+                onPressed: saving ? null : onCancelAmount,
+                child: Text(l.common_cancel),
+              ),
+            ],
+          ),
+          const OfflineNote(),
+        ],
+      ),
+    );
+  }
+}
+
+/// Interest: minimums only, the plan, and what it saves — each with its *Estimate* chip — or the
+/// reason there is no saving to show.
+class _InterestCard extends StatelessWidget {
+  const _InterestCard({required this.interest});
+
+  final InterestView interest;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final text = Theme.of(context).textTheme;
+    return PlanCard(
+      title: l.debt_interest_heading,
+      children: [
+        for (final (index, row) in interest.rows.indexed)
+          Padding(
+            key: ValueKey('interest-${row.label}'),
+            padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: SpaceTokens.s2,
+              runSpacing: SpaceTokens.s1,
+              children: [
+                Text(
+                  context.message(row.label),
+                  style: index == interest.rows.length - 1 ? text.titleSmall : text.bodyMedium,
+                ),
+                Wrap(
+                  spacing: SpaceTokens.s2,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    StatusChip(tone: ChipTone.warning, label: l.debt_chip_estimate),
+                    AmountText(
+                      Money.fromWire(row.amount, interest.currency),
+                      style: index == interest.rows.length - 1 ? text.titleSmall : text.bodyMedium,
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        for (final said in interest.reasons) CardNote(context.said(said)),
+        const SizedBox(height: SpaceTokens.s2),
+        HelpToggle(text: l.debt_plan_help, label: l.common_helpToggle),
+      ],
+    );
+  }
+}
+
+/// *More about this plan*: what moved here from the old page, closed until asked for — the
+/// commitment in figures, by type, both named orders side by side with the what-if, the interest
+/// before and after, and what was paid each month.
+class _MoreCard extends StatelessWidget {
+  const _MoreCard({
+    required this.plan,
+    required this.alternative,
+    required this.history,
+    required this.f,
+    required this.paidAll,
+    required this.onPaidAll,
+    required this.offerAvalanche,
+    required this.saving,
+    required this.onUseAvalanche,
+  });
+
+  final Plan plan;
+  final Plan? alternative;
+  final PlanHistory? history;
+  final Formats f;
+  final bool paidAll;
+  final void Function(bool all) onPaidAll;
+  final bool offerAvalanche;
+  final bool saving;
+  final VoidCallback onUseAvalanche;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final c = context.colors;
+    final text = Theme.of(context).textTheme;
+    final muted = text.bodySmall?.copyWith(color: c.muted);
+    final group = plan.planGroup;
+    final live = history;
+    final past = live == null ? null : historyViewOf(live, paidAll: paidAll, f: f);
+    return Gutter(
+      child: Card(
+        margin: const EdgeInsetsDirectional.only(top: SpaceTokens.s4),
+        clipBehavior: Clip.antiAlias,
+        child: ExpansionTile(
+          title: Text(l.debt_more_heading, style: text.titleMedium),
+          childrenPadding: const EdgeInsetsDirectional.fromSTEB(
+            SpaceTokens.s4,
+            0,
+            SpaceTokens.s4,
+            SpaceTokens.s4,
+          ),
+          expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (plan.mixedCurrency) CardNote(l.debt_mixedCurrency),
+            if (group != null) Sentence(context.said(headerOf(plan, group, f))),
+            if (plan.groups.isNotEmpty) ...[
+              const SizedBox(height: SpaceTokens.s3),
+              Semantics(header: true, child: Text(l.debt_groups_heading, style: text.titleSmall)),
+              CardNote(l.debt_groups_note),
+              for (final row in groupsOf(plan, f)) _GroupRow(row: row),
+            ],
+            for (final g in plan.currencies) ...[
+              const SizedBox(height: SpaceTokens.s3),
+              _CompareCard(
+                plan: plan,
+                group: g,
+                alternative: g.planCurrency ? alternative : null,
+                f: f,
+                offerAvalanche: offerAvalanche && g.planCurrency,
+                saving: saving,
+                onUseAvalanche: onUseAvalanche,
+              ),
+              if (savedOf(g.interestSaved, g.currency, f) case final lines
+                  when lines.isNotEmpty) ...[
+                const SizedBox(height: SpaceTokens.s3),
+                Semantics(header: true, child: Text(l.debt_saved_heading, style: text.titleSmall)),
+                for (final said in lines) Sentence(context.said(said)),
+                if (g.beforeAfter case final BeforeAfter lines?)
+                  ...beforeAfterCharts(context, lines, g.currency, f),
+              ],
+            ],
+            if (past != null && past.paidTotal > 0)
+              ...paidTable(context, past, live!.currency, muted, f, paidAll, onPaidAll),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -687,28 +1147,9 @@ List<Widget> beforeAfterCharts(
   ];
 }
 
-/// A strategy button: pressed when it is the one in force. Not a tab: pressing one **saves** a
-/// choice and changes every date on the page.
-class _StrategyButton extends StatelessWidget {
-  const _StrategyButton({required this.label, required this.selected, required this.onPressed});
-
-  final String label;
-  final bool selected;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    selected: selected,
-    button: true,
-    child: selected
-        ? FilledButton(onPressed: onPressed, child: Text(label))
-        : OutlinedButton(onPressed: onPressed, child: Text(label)),
-  );
-}
-
-/// 4. Balance to zero: one line per strategy, the same order at its minimums when there is an
-/// extra, the assumption, the headline, and what the extra buys.
-class _ChartCard extends StatelessWidget {
+/// Balance to zero: the plan in force and the same order at its minimums, what actually happened
+/// before today, 1 year or All, and the same figures as a table for anybody who cannot see a line.
+class _ChartCard extends StatefulWidget {
   const _ChartCard({
     required this.plan,
     required this.group,
@@ -716,17 +1157,9 @@ class _ChartCard extends StatelessWidget {
     required this.history,
     required this.now,
     required this.range,
-    required this.paidAll,
     required this.onRange,
-    required this.onPaidAll,
-    required this.canWrite,
-    required this.onEditExtra,
-    required this.onDeleteExtra,
   });
 
-  final bool canWrite;
-  final void Function(PlannedExtra row) onEditExtra;
-  final void Function(PlannedExtra row) onDeleteExtra;
   final Plan plan;
   final CurrencyGroup group;
   final Formats f;
@@ -736,23 +1169,28 @@ class _ChartCard extends StatelessWidget {
   final PlanHistory? history;
   final DateTime now;
   final PlanHistoryRange range;
-  final bool paidAll;
   final void Function(PlanHistoryRange range) onRange;
-  final void Function(bool all) onPaidAll;
+
+  @override
+  State<_ChartCard> createState() => _ChartCardState();
+}
+
+class _ChartCardState extends State<_ChartCard> {
+  bool _table = false;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final live = history;
-    final today = todayOf(live, now);
+    final group = widget.group;
+    final f = widget.f;
+    final live = widget.history;
+    final today = todayOf(live, widget.now);
     final actual = actualSeries(live, f);
     // Once the Actual line is drawn before it, the projections start at today; without one they
     // are placed by month, as they always were.
     final projections = _linesOf(context, actual == null ? null : today);
     final lines = [?actual, ...projections];
-    final stride = group.selected.seriesMonthStride > group.avalanche.seriesMonthStride
-        ? group.selected.seriesMonthStride
-        : group.avalanche.seriesMonthStride;
+    final stride = group.selected.seriesMonthStride;
     final assumes = group.minimumsOnly == null
         ? l.debt_chart_assumes(f.money(group.monthlyAmount, group.currency))
         : l.debt_chart_assumesWithExtra(
@@ -761,22 +1199,14 @@ class _ChartCard extends StatelessWidget {
             f.money(group.surplus, group.currency),
           );
     final drawn = projections.any((line) => line.points.length >= 2);
-    // Minimums only is not an order, so it never folds in with the orders that coincide; and what
-    // actually happened is not an order at all.
-    final orders = [
-      for (final line in projections)
-        if (!line.baseline) line,
-    ];
-    final saves = extraSavesOf(group, f);
     // A mark per debt replaces the single debt-free mark: the last debt's month is that month.
-    final payoffs = payoffMarkersOf(plan, group, f);
-    final past = live == null ? null : historyViewOf(live, paidAll: paidAll, f: f);
-    final text = Theme.of(context).textTheme;
-    final muted = text.bodySmall?.copyWith(color: context.colors.muted);
+    final payoffs = payoffMarkersOf(widget.plan, group, f);
+    final past = live == null ? null : historyViewOf(live, paidAll: false, f: f);
+    final rows = _tableOf(group);
     return PlanCard(
       title: l.debt_chartHeading,
       children: [
-        if (plan.mixedCurrency) CardNote(l.debt_inCurrency(group.currency)),
+        if (widget.plan.mixedCurrency) CardNote(l.debt_inCurrency(group.currency)),
         // 1 year | All, once there is a line to range over.
         if (past != null && past.ranges) ...[
           Semantics(
@@ -790,9 +1220,9 @@ class _ChartCard extends StatelessWidget {
                 ),
                 ButtonSegment(value: PlanHistoryRange.all, label: Text(l.debt_history_range_all)),
               ],
-              selected: {range},
+              selected: {widget.range},
               showSelectedIcon: false,
-              onSelectionChanged: (chosen) => onRange(chosen.first),
+              onSelectionChanged: (chosen) => widget.onRange(chosen.first),
             ),
           ),
           const SizedBox(height: SpaceTokens.s3),
@@ -810,9 +1240,6 @@ class _ChartCard extends StatelessWidget {
           unavailable: drawn
               ? ''
               : l.debt_chart_noLine(context.message(projectionReasonKey(group.selected.reason))),
-          coincidentLabel: orders.length > 1
-              ? l.debt_chart_coincide(orders.map((s) => s.name).join(' · '))
-              : '',
           markers: [
             if (live != null) ...[
               if (actual != null) ...milestoneMarkers(live.milestones, live.currency, f),
@@ -822,203 +1249,109 @@ class _ChartCard extends StatelessWidget {
           ],
           markersLabel: live == null ? l.debt_chart_payoffMarkers : l.debt_history_markers,
         ),
-        const SizedBox(height: SpaceTokens.s2),
-        Sentence(context.said(headlineOf(group, f)), style: Theme.of(context).textTheme.titleSmall),
-        if (snowballSameOf(plan, group)) CardNote(l.debt_chart_snowballSame),
-        if (saves != null) CardNote(context.said(saves)),
-        if (returnedOf(group, f) case final said?) CardNote(context.said(said)),
-        ..._upcomingExtras(context),
-        if (past != null) ...[
-          if (past.note case final said?) CardNote(context.said(said)),
-          // What was paid in each month that has passed, most recent first.
-          if (past.paidTotal > 0) ..._paidTable(context, past, live!.currency, muted),
+        if (past?.note case final said?) CardNote(context.said(said)),
+        if (rows.isNotEmpty) ...[
+          const SizedBox(height: SpaceTokens.s2),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Semantics(
+              expanded: _table,
+              child: TextButton(
+                onPressed: () => setState(() => _table = !_table),
+                child: Text(_table ? l.debt_chart_hideTable : l.debt_chart_showTable),
+              ),
+            ),
+          ),
+          if (_table) _tableView(context, rows),
         ],
       ],
     );
   }
 
-  /// *Upcoming planned extras* (#68): this month and later, in this currency, soonest first. The
-  /// chart dips in those months because the server's projection counts them; *Not needed* says
-  /// the plan has no debt left to take one.
-  List<Widget> _upcomingExtras(BuildContext context) {
-    final rows = [
-      for (final extra in plan.plannedExtras)
-        if (extra.currency == group.currency) extra,
-    ];
-    if (rows.isEmpty) return const [];
-    final l = context.l10n;
-    final c = context.colors;
-    final text = Theme.of(context).textTheme;
-    final muted = text.bodySmall?.copyWith(color: c.muted);
-    final locale = context.localeName;
-    final thisMonth =
-        '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}';
+  /// Every month either line names, the plan's figure and minimums only's side by side.
+  List<({String month, String? plan, String? baseline})> _tableOf(CurrencyGroup group) {
+    final plan = {for (final p in group.selected.series) p.month: p.balance};
+    final baseline = {
+      for (final p in group.minimumsOnly?.series ?? const <SeriesPoint>[]) p.month: p.balance,
+    };
+    final months = {...plan.keys, ...baseline.keys}.toList()..sort();
     return [
-      const SizedBox(height: SpaceTokens.s4),
-      Semantics(header: true, child: Text(l.plannedExtra_upcoming_heading, style: text.titleSmall)),
-      const SizedBox(height: SpaceTokens.s1),
-      Semantics(
-        container: true,
-        label: l.plannedExtra_upcoming_heading,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (final extra in rows)
-              Container(
-                padding: const EdgeInsetsDirectional.symmetric(vertical: SpaceTokens.s2),
-                decoration: BoxDecoration(
-                  border: Border(bottom: BorderSide(color: c.divider)),
-                ),
-                child: Wrap(
-                  alignment: WrapAlignment.spaceBetween,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: SpaceTokens.s2,
-                  runSpacing: SpaceTokens.s1,
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(monthText(extra.month, locale), style: text.titleSmall),
-                        Text(
-                          context.said(upcomingNameOf(extra, thisMonth: thisMonth, f: f)),
-                          style: muted,
-                        ),
-                        Text(context.said(plannedExtraProgressSaid(extra, f)), style: muted),
-                        if (rollsOnOf(extra) case final said?)
-                          Text(context.said(said), style: muted),
-                        if (extra.note != null && extra.note!.isNotEmpty)
-                          Text(extra.note!, style: muted),
-                        if (extra.notNeeded) Text(l.plannedExtra_notNeededNote, style: muted),
-                      ],
-                    ),
-                    Wrap(
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: SpaceTokens.s2,
-                      runSpacing: SpaceTokens.s1,
-                      children: [
-                        AmountText(Money.fromWire(extra.amount, extra.currency)),
-                        if (extra.notNeeded) Tag(l.plannedExtra_notNeeded),
-                        PlannedExtraControls(
-                          month: extra.month,
-                          canWrite: canWrite,
-                          debtName: extra.debtName,
-                          past: isPastMonth(extra.month, thisMonth),
-                          onEdit: () => onEditExtra(extra),
-                          onDelete: () => onDeleteExtra(extra),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-          ],
-        ),
-      ),
+      for (final month in months) (month: month, plan: plan[month], baseline: baseline[month]),
     ];
   }
 
-  /// *Paid each month*: two columns, so it is the same table on a phone and a tablet. Capped at
-  /// twelve months with a show-all.
-  List<Widget> _paidTable(
+  Widget _tableView(
     BuildContext context,
-    HistoryView past,
-    String currency,
-    TextStyle? muted,
+    List<({String month, String? plan, String? baseline})> rows,
   ) {
     final l = context.l10n;
     final c = context.colors;
     final text = Theme.of(context).textTheme;
-    final locale = context.localeName;
-    return [
-      const SizedBox(height: SpaceTokens.s4),
-      Semantics(header: true, child: Text(l.debt_history_paidHeading, style: text.titleSmall)),
-      const SizedBox(height: SpaceTokens.s1),
-      Semantics(
-        container: true,
-        label: l.debt_history_paidCaption,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            ExcludeSemantics(
-              child: Padding(
-                padding: const EdgeInsetsDirectional.symmetric(vertical: SpaceTokens.s1),
-                child: Row(
-                  children: [
-                    Expanded(child: Text(l.debt_history_paidMonth, style: muted)),
-                    Text(l.debt_history_paidAmount, style: muted),
-                  ],
-                ),
-              ),
-            ),
-            for (final row in past.paid)
-              Container(
-                decoration: BoxDecoration(
-                  border: Border(bottom: BorderSide(color: c.divider)),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    FigureLine(
-                      label: monthText(row.month, locale),
-                      figure: AmountText(Money.fromWire(row.paid, currency)),
-                    ),
-                    // #68: the part of that month's money that fulfilled a planned extra.
-                    if (paidPlannedExtraSaid(row, currency, f) case final said?)
-                      Padding(
-                        padding: const EdgeInsetsDirectional.only(bottom: SpaceTokens.s1),
-                        child: Text(context.said(said), style: muted),
-                      ),
-                  ],
-                ),
-              ),
-          ],
-        ),
+    final muted = text.bodySmall?.copyWith(color: c.muted);
+    final currency = widget.group.currency;
+    final withBaseline = widget.group.minimumsOnly != null;
+    Widget cell(String? wire) => Expanded(
+      child: Align(
+        alignment: AlignmentDirectional.centerEnd,
+        child: wire == null ? const SizedBox.shrink() : AmountText(Money.fromWire(wire, currency)),
       ),
-      if (past.paidCapped) ...[
-        const SizedBox(height: SpaceTokens.s3),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: Semantics(
-            expanded: paidAll,
-            child: OutlinedButton(
-              onPressed: () => onPaidAll(!paidAll),
-              child: Text(
-                paidAll
-                    ? l.debt_history_paidShowLess
-                    : l.debt_history_paidShowAll(f.count(past.paidTotal)),
+    );
+    return Semantics(
+      container: true,
+      label: l.debt_chart_tableCaption,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(l.debt_chart_tableCaption, style: muted),
+          Row(
+            children: [
+              Expanded(child: Text(l.debt_chart_colMonth, style: muted)),
+              Expanded(
+                child: Text(l.debt_chart_legend_plan, style: muted, textAlign: TextAlign.end),
+              ),
+              if (withBaseline)
+                Expanded(
+                  child: Text(l.debt_chart_legend_minimums, style: muted, textAlign: TextAlign.end),
+                ),
+            ],
+          ),
+          for (final row in rows)
+            Container(
+              padding: const EdgeInsetsDirectional.symmetric(vertical: SpaceTokens.s1),
+              decoration: BoxDecoration(
+                border: Border(bottom: BorderSide(color: c.divider)),
+              ),
+              child: Row(
+                children: [
+                  Expanded(child: Text(widget.f.month(row.month))),
+                  cell(row.plan),
+                  if (withBaseline) cell(row.baseline),
+                ],
               ),
             ),
-          ),
-        ),
-      ],
-    ];
+        ],
+      ),
+    );
   }
 
-  /// Both named strategies always — and the household's own order as a third line when it has one,
-  /// because a `CUSTOM` plan charting only the two it did not pick would be somebody else's plan.
+  /// The plan in force, keyed *Your plan*, and the same order with no extra, keyed *Minimums only*.
+  /// Both named orders side by side live under *More about this plan*.
   ///
   /// [today] places every projection on days from today (see [projectionPoints]); null leaves them
   /// by month.
   List<ChartSeries> _linesOf(BuildContext context, String? today) {
-    ChartSeries line(
-      StrategyProjection p,
-      String strategy, {
-      required bool compared,
-      bool baseline = false,
-    }) {
-      final strategyName = context.message(strategyKey(strategy));
+    final group = widget.group;
+    final f = widget.f;
+    ChartSeries line(StrategyProjection p, {required bool baseline}) {
       final name = baseline
-          ? context.l10n.debt_chart_minimumsOnly
-          : !compared && group.minimumsOnly != null
-          ? context.l10n.debt_chart_withExtra(strategyName)
-          : strategyName;
+          ? context.l10n.debt_chart_legend_minimums
+          : context.l10n.debt_chart_legend_plan;
       final first = p.series.isEmpty ? null : p.series.first;
       final last = p.series.isEmpty ? null : p.series.last;
       return ChartSeries(
-        id: '${group.currency}-${baseline ? 'baseline' : (compared ? 'compared' : 'selected')}-$strategy',
+        id: '${group.currency}-${baseline ? 'baseline' : 'selected'}-${widget.plan.strategy}',
         name: name,
-        compared: compared,
+        compared: false,
         baseline: baseline,
         points: today == null
             ? [for (final point in p.series) ChartPoint(point.month, point.balance)]
@@ -1038,38 +1371,97 @@ class _ChartCard extends StatelessWidget {
       );
     }
 
-    // The same order with no extra, as the server projects it: what the extra is measured against.
     final minimumsOnly = group.minimumsOnly;
-    final baseline = minimumsOnly == null
-        ? null
-        : line(minimumsOnly, plan.strategy, compared: false, baseline: true);
-    if (plan.strategy == Strategy.custom.wire) {
-      return [
-        line(group.selected, Strategy.custom.wire, compared: false),
-        line(group.avalanche, Strategy.avalanche.wire, compared: true),
-        line(group.snowball, Strategy.snowball.wire, compared: true),
-        ?baseline,
-      ];
-    }
-    final snowball = plan.strategy == Strategy.snowball.wire;
     return [
-      line(
-        snowball ? group.snowball : group.avalanche,
-        snowball ? Strategy.snowball.wire : Strategy.avalanche.wire,
-        compared: false,
-      ),
-      line(
-        snowball ? group.avalanche : group.snowball,
-        snowball ? Strategy.avalanche.wire : Strategy.snowball.wire,
-        compared: true,
-      ),
-      ?baseline,
+      line(group.selected, baseline: false),
+      if (minimumsOnly != null) line(minimumsOnly, baseline: true),
     ];
   }
 }
 
-/// 5. Avalanche or snowball, side by side — neither pre-blessed beyond showing which is in use —
-/// then the sentence that compares them, the what-if, and *Use avalanche*.
+/// *Paid each month*: two columns, so it is the same table on a phone and a tablet. Capped at
+/// twelve months with a show-all.
+List<Widget> paidTable(
+  BuildContext context,
+  HistoryView past,
+  String currency,
+  TextStyle? muted,
+  Formats f,
+  bool paidAll,
+  void Function(bool all) onPaidAll,
+) {
+  final l = context.l10n;
+  final c = context.colors;
+  final text = Theme.of(context).textTheme;
+  final locale = context.localeName;
+  return [
+    const SizedBox(height: SpaceTokens.s4),
+    Semantics(header: true, child: Text(l.debt_history_paidHeading, style: text.titleSmall)),
+    const SizedBox(height: SpaceTokens.s1),
+    Semantics(
+      container: true,
+      label: l.debt_history_paidCaption,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ExcludeSemantics(
+            child: Padding(
+              padding: const EdgeInsetsDirectional.symmetric(vertical: SpaceTokens.s1),
+              child: Row(
+                children: [
+                  Expanded(child: Text(l.debt_history_paidMonth, style: muted)),
+                  Text(l.debt_history_paidAmount, style: muted),
+                ],
+              ),
+            ),
+          ),
+          for (final row in past.paid)
+            Container(
+              decoration: BoxDecoration(
+                border: Border(bottom: BorderSide(color: c.divider)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  FigureLine(
+                    label: monthText(row.month, locale),
+                    figure: AmountText(Money.fromWire(row.paid, currency)),
+                  ),
+                  // #68: the part of that month's money that fulfilled a planned extra.
+                  if (paidPlannedExtraSaid(row, currency, f) case final said?)
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(bottom: SpaceTokens.s1),
+                      child: Text(context.said(said), style: muted),
+                    ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    ),
+    if (past.paidCapped) ...[
+      const SizedBox(height: SpaceTokens.s3),
+      Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: Semantics(
+          expanded: paidAll,
+          child: OutlinedButton(
+            onPressed: () => onPaidAll(!paidAll),
+            child: Text(
+              paidAll
+                  ? l.debt_history_paidShowLess
+                  : l.debt_history_paidShowAll(f.count(past.paidTotal)),
+            ),
+          ),
+        ),
+      ),
+    ],
+  ];
+}
+
+/// Highest rate first or smallest first, side by side — neither pre-blessed beyond showing which is
+/// in use — then the sentence that compares them, the what-if, and *Use highest rate first*. Under
+/// *More about this plan*.
 class _CompareCard extends StatelessWidget {
   const _CompareCard({
     required this.plan,
@@ -1096,9 +1488,12 @@ class _CompareCard extends StatelessWidget {
     final comparison = comparisonOf(group, f);
     final whatIf = whatIfSaid(plan, alternative, f);
     final cards = cardsOf(plan, group, f);
-    return PlanCard(
-      title: l.debt_compareHeading,
+    final text = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        Semantics(header: true, child: Text(l.debt_compareHeading, style: text.titleSmall)),
+        if (snowballSameOf(plan, group)) CardNote(l.debt_chart_snowballSame),
         if (own != null) Sentence(context.said(own)),
         const SizedBox(height: SpaceTokens.s2),
         // Side by side everywhere, as the canvas settles; stacked only when text is large.
@@ -1134,6 +1529,8 @@ class _CompareCard extends StatelessWidget {
           Sentence(context.said(comparison)),
         ],
         if (whatIf != null) CardNote(context.said(whatIf)),
+        if (extraSavesOf(group, f) case final said?) CardNote(context.said(said)),
+        if (returnedOf(group, f) case final said?) CardNote(context.said(said)),
         if (offerAvalanche) ...[
           const SizedBox(height: SpaceTokens.s3),
           Align(
@@ -1227,6 +1624,7 @@ class _RungCard extends StatelessWidget {
     final debt = row.debt;
     final f = formatsOf(context);
     final muted = text.bodySmall?.copyWith(color: c.muted);
+    final chip = balanceChipOf(debt, f);
     return Container(
       margin: const EdgeInsetsDirectional.only(top: SpaceTokens.s3),
       padding: const EdgeInsetsDirectional.all(SpaceTokens.s3),
@@ -1237,44 +1635,90 @@ class _RungCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (debt.rung != null)
-            Text(
-              l.debt_rung(f.count(debt.rung!)).toUpperCase(),
-              style: text.labelSmall?.copyWith(color: c.accentText),
-            ),
-          Text(debt.name, style: text.titleMedium),
-          Text(context.said(row.naming), style: muted),
-          // A change already scheduled (ADR-0056); the rate and minimum here are today's.
-          if (debt.nextTermsChange != null)
-            Text(l.terms_debt_changesFrom(f.month(debt.nextTermsChange)), style: muted),
-          const SizedBox(height: SpaceTokens.s2),
-          AmountText(debt.money(debt.balance), style: text.titleLarge),
-          Text(
-            context.said(row.balanceNote),
-            style: muted?.copyWith(
-              fontStyle: debt.estimated ? FontStyle.italic : null,
-              color: debt.estimated ? c.warning : null,
-            ),
-          ),
-          const SizedBox(height: SpaceTokens.s1),
-          Wrap(
-            spacing: SpaceTokens.s2,
-            crossAxisAlignment: WrapCrossAlignment.center,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: SpaceTokens.s3,
             children: [
-              Text(context.said(row.rate), style: text.bodyMedium),
-              if (row.rateSolved) Tag(l.debt_source_SOLVED),
+              if (debt.rung != null)
+                Semantics(
+                  label: l.debt_rung(f.count(debt.rung!)),
+                  excludeSemantics: true,
+                  child: CircleAvatar(
+                    radius: SizeTokens.avatarSm / 2,
+                    backgroundColor: c.brandSoft,
+                    foregroundColor: c.brand,
+                    child: Text(f.count(debt.rung!), style: text.labelLarge),
+                  ),
+                ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Wrap(
+                      spacing: SpaceTokens.s2,
+                      runSpacing: SpaceTokens.s1,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Semantics(header: true, child: Text(debt.name, style: text.titleMedium)),
+                        StatusChip(
+                          tone: switch (chip.chip) {
+                            BalanceChip.estimate => ChipTone.warning,
+                            BalanceChip.bank => ChipTone.bank,
+                            BalanceChip.byHand => ChipTone.byHand,
+                          },
+                          label: context.said(chip.said),
+                        ),
+                        if (row.rateSolved)
+                          StatusChip(tone: ChipTone.warning, label: l.debt_source_SOLVED),
+                      ],
+                    ),
+                    Text(
+                      l.debt_rung_meta(context.said(row.rate), context.said(row.paying)),
+                      style: muted,
+                    ),
+                    Text(
+                      row.progress == null
+                          ? context.said(row.clears)
+                          : l.debt_rung_line(context.said(row.progress!), context.said(row.clears)),
+                      style: muted,
+                    ),
+                    if (row.rollOver case final said?) Text(context.said(said), style: muted),
+                    // A change already scheduled (ADR-0056); the rate and minimum are today's.
+                    if (debt.nextTermsChange != null)
+                      Text(l.terms_debt_changesFrom(f.month(debt.nextTermsChange)), style: muted),
+                    if (debt.estimated)
+                      Text(
+                        context.said(row.balanceNote),
+                        style: muted?.copyWith(fontStyle: FontStyle.italic, color: c.warning),
+                      ),
+                  ],
+                ),
+              ),
             ],
           ),
-          Sentence(context.said(row.paying), style: text.bodyMedium),
-          if (row.rollOver case final said?) Sentence(context.said(said), style: muted),
-          Sentence(context.said(row.clears), style: muted),
-          if (row.progress != null) Sentence(context.said(row.progress!), style: muted),
+          if (progressFraction(debt) case final double fill) ...[
+            const SizedBox(height: SpaceTokens.s2),
+            ExcludeSemantics(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(RadiusTokens.pill),
+                child: LinearProgressIndicator(
+                  value: fill,
+                  minHeight: SizeTokens.barH,
+                  backgroundColor: c.barTrack,
+                  color: c.positive,
+                ),
+              ),
+            ),
+          ],
+          const SizedBox(height: SpaceTokens.s2),
+          AmountText(debt.money(debt.balance), style: text.titleLarge),
           const SizedBox(height: SpaceTokens.s2),
           Wrap(
             spacing: SpaceTokens.s2,
             runSpacing: SpaceTokens.s1,
             children: [
               TextButton(
+                key: ValueKey('rung-open-${debt.rung ?? debt.id}'),
                 onPressed: () => context.go('/more/debt-plan/${Uri.encodeComponent(debt.id)}'),
                 child: Semantics(
                   label: '${l.debt_open} ${debt.name}',
@@ -1306,6 +1750,7 @@ class _RungCard extends StatelessWidget {
                 ),
               if (arranging && row.canMoveDown)
                 OutlinedButton(
+                  key: ValueKey('rung-down-${debt.rung ?? debt.id}'),
                   onPressed: saving ? null : () => onMove(1),
                   child: Semantics(
                     label: l.debt_moveDownNamed(debt.name),

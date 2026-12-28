@@ -225,7 +225,7 @@ void main() {
           await p.tap('Debt plan');
         },
       );
-      await tapVisible(tester, below(tester, find.text('Open'), 'RUNG 1'));
+      await tapVisible(tester, find.byKey(const ValueKey('rung-open-1')));
       await p.tap('Payments');
       return p;
     }

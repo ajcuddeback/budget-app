@@ -16,6 +16,10 @@ import { expect, test } from '../../helpers/ui-test.js';
  * - **A viewer sees every figure and no control that writes.**
  * - **A 429 keeps the figures on screen** and says when to try again.
  * - **The month first** (#91), then the next 12 months (#86), then the changes.
+ * - **Redesign (A)**: the list names who made each scenario and chips the ones that need a look;
+ *   on a desktop the open scenario sits beside it. The month's *still free*, real beside scenario
+ *   with the server's difference, leads; every figure and every item of the month sits behind
+ *   *Every figure for {month}*, opened here on arrival so the item specs below can reach them.
  *
  * Everything runs on the frozen demo day, 20 August 2026, so next month is September 2026. The
  * figures come from `fixtures/planner.ts`, a shape fixture; nothing here pins the application's
@@ -27,13 +31,21 @@ const FROZEN = new Date('2026-08-20T12:00:00Z');
 async function open(page: Page, path: string): Promise<void> {
   await page.clock.setFixedTime(FROZEN);
   await page.goto(path);
+  if (path.startsWith('/planner/')) {
+    await page.getByText(/^Every figure for /).click();
+  }
 }
 
 const region = (page: Page, name: string) => page.getByRole('region', { name, exact: true });
 const dialog = (page: Page) => page.getByRole('dialog');
 /** The one-month table; the 12-month run (#86) has a table of its own. */
 const monthTable = (page: Page) =>
-  page.getByRole('region', { name: 'One month', exact: true }).getByRole('table');
+  page.getByRole('region', { name: /^Real and scenario figures for / }).getByRole('table');
+/** The month's three tiles: Real budget, This scenario, Difference. */
+const sides = (page: Page) => page.locator('app-side-by-side');
+/** One row of the Changes list. */
+const changeRow = (page: Page, name: string) =>
+  region(page, 'Changes').getByRole('listitem').filter({ hasText: name });
 const monthPicker = (page: Page) => page.getByRole('combobox', { name: 'Month', exact: true });
 
 for (const theme of ['light', 'dark'] as const) {
@@ -48,10 +60,12 @@ for (const theme of ['light', 'dark'] as const) {
       await mockApi(page, { session: 'owner', planner: 'demo' });
       await open(page, '/planner');
 
-      await expect(page.getByRole('heading', { name: 'Planner', level: 1 })).toBeVisible();
-      await expect(page.getByRole('link', { name: 'Pay Tesla off early' })).toBeVisible();
-      const row = page.getByRole('listitem').filter({ hasText: 'New job in March' });
-      await expect(row).toContainText('Changes: 6 · Needs a look: 2');
+      await expect(page.getByRole('heading', { name: 'What if…', level: 1 })).toBeVisible();
+      await expect(page.getByRole('link', { name: /Pay Tesla off early/ })).toBeVisible();
+      const row = page.getByRole('link', { name: /New job in March/ });
+      await expect(row).toContainText('Sam Rivera · 6 changes');
+      await expect(row).toContainText('2 need a look');
+      await expect(page.getByText('Scenarios never change your real budget.')).toBeVisible();
       await expect(page.getByRole('button', { name: 'New scenario' })).toBeEnabled();
 
       await ui.shot(`planner-list-${theme}`);
@@ -64,8 +78,9 @@ for (const theme of ['light', 'dark'] as const) {
       await mockApi(page, { session: 'owner', planner: 'empty' });
       await open(page, '/planner');
 
+      await expect(page.getByRole('heading', { name: 'Nothing to compare yet' })).toBeVisible();
       await expect(
-        page.getByText('No scenarios yet. A new one starts as your real plan.'),
+        page.getByText('Try a cheaper flat, a new job or an extra debt payment.'),
       ).toBeVisible();
       await ui.shot(`planner-empty-${theme}`);
       expect(await ui.a11y(`planner empty, ${theme}`)).toBe(0);
@@ -82,13 +97,13 @@ for (const theme of ['light', 'dark'] as const) {
       await dialog(page).getByRole('button', { name: 'Save' }).click();
 
       await expect(page).toHaveURL(/\/planner\/scn-/);
-      await expect(page.getByRole('heading', { name: 'Raise in October', level: 1 })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Raise in October', level: 2 })).toBeVisible();
       expect(calls.find((c) => c.method === 'POST' && c.path === '/api/scenarios')?.body).toEqual({
         name: 'Raise in October',
       });
       // Nothing changed yet, so the scenario is the real plan.
       await expect(page.getByText('No changes yet. This matches your real plan.')).toBeVisible();
-      await expect(monthTable(page).getByText('No change').first()).toBeVisible();
+      await expect(sides(page)).toContainText('No change');
 
       await ui.shot(`planner-new-scenario-${theme}`);
       expect(await ui.a11y(`new scenario, ${theme}`)).toBe(0);
@@ -113,19 +128,20 @@ for (const theme of ['light', 'dark'] as const) {
 
     test('renames, duplicates and deletes, asking before it deletes', async ({ page, ui }) => {
       const calls = await mockApi(page, { session: 'owner', planner: 'demo' });
-      await open(page, '/planner');
+      await open(page, '/planner/scn-0001');
 
       await page.getByRole('button', { name: 'Rename Pay Tesla off early' }).click();
       await dialog(page).getByLabel('Name').fill('Tesla gone');
       await dialog(page).getByRole('button', { name: 'Save' }).click();
-      await expect(page.getByRole('link', { name: 'Tesla gone' })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Tesla gone', level: 2 })).toBeVisible();
       expect(
         calls.find((c) => c.method === 'PATCH' && c.path.startsWith('/api/scenarios/'))?.body,
       ).toEqual({ name: 'Tesla gone', version: 0 });
 
       await page.getByRole('button', { name: 'Duplicate Tesla gone' }).click();
       await dialog(page).getByRole('button', { name: 'Save' }).click();
-      await expect(page.getByRole('link', { name: 'Tesla gone copy' })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Tesla gone copy', level: 2 })).toBeVisible();
+      await expect(page).toHaveURL(/\/planner\/scn-/);
       expect(
         calls.find((c) => c.method === 'POST' && c.path === '/api/scenarios')?.body,
       ).toMatchObject({ name: 'Tesla gone copy', copyOf: 'scn-0001' });
@@ -135,7 +151,8 @@ for (const theme of ['light', 'dark'] as const) {
       await ui.shot(`planner-delete-confirm-${theme}`);
       expect(await ui.a11y(`delete confirm, ${theme}`)).toBe(0);
       await dialog(page).getByRole('button', { name: 'Delete' }).click();
-      await expect(page.getByRole('link', { name: 'Tesla gone copy' })).toHaveCount(0);
+      await expect(page.getByText('Deleted.')).toBeVisible();
+      await expect(page.getByRole('link', { name: /Tesla gone copy/ })).toHaveCount(0);
       ui.noErrors();
     });
 
@@ -146,9 +163,19 @@ for (const theme of ['light', 'dark'] as const) {
       await mockApi(page, { session: 'owner', planner: 'demo' });
       await open(page, '/planner/scn-0002');
 
-      await expect(page.getByRole('heading', { name: 'New job in March', level: 1 })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'New job in March', level: 2 })).toBeVisible();
       // Opens on next month.
       await expect(monthPicker(page)).toHaveValue('2026-09');
+      // Still free, real beside scenario, and the server's difference.
+      await expect(sides(page)).toContainText('$445.00');
+      await expect(sides(page)).toContainText('$970.00');
+      await expect(sides(page)).toContainText('+$525.00');
+      await expect(sides(page)).toContainText('more still free');
+      // Each change: its item, its kind, and one line from its fields.
+      await expect(changeRow(page, 'Consulting')).toContainText('Added');
+      await expect(changeRow(page, 'Groceries')).toContainText('Changed');
+      await expect(changeRow(page, 'Gym')).toContainText('Removed');
+      await expect(changeRow(page, 'Old streaming')).toContainText('Needs a look');
 
       const table = monthTable(page);
       const left = table.getByRole('row', { name: /What's left/ });
@@ -234,7 +261,8 @@ for (const theme of ['light', 'dark'] as const) {
       await expect(
         region(page, 'Bills').getByText('Streaming').locator('..').getByText('Added'),
       ).toBeVisible();
-      await expect(page.getByText('Add bill Streaming')).toBeVisible();
+      await expect(changeRow(page, 'Streaming')).toContainText('Added');
+      await expect(changeRow(page, 'Streaming')).toContainText('$15.99');
       ui.noErrors();
     });
 
@@ -387,7 +415,7 @@ for (const theme of ['light', 'dark'] as const) {
       const post = calls.find((c) => c.method === 'POST' && c.path.endsWith('/apply'))!;
       expect(post.body).toEqual({ targetVersion: 3, today: '2026-08-20' });
       // The change is consumed, and the real column has moved to meet the scenario's.
-      await expect(page.getByText('Change bill Rent')).toHaveCount(0);
+      await expect(changeRow(page, 'Rent')).toHaveCount(0);
       await ui.shot(`planner-applied-${theme}`);
       expect(await ui.a11y(`applied, ${theme}`)).toBe(0);
       ui.noErrors();
@@ -444,8 +472,8 @@ for (const theme of ['light', 'dark'] as const) {
       await expect(roof).toContainText('Scenario $75.00');
       await expect(roof).not.toContainText('Paused from');
       await expect(roof).toContainText('Pauses from October 2026.');
-      await expect(page.getByText("Change Japan's monthly amount")).toBeVisible();
-      await expect(page.getByText('Pause goal Roof')).toBeVisible();
+      await expect(changeRow(page, 'Japan')).toContainText('$110.00 → $60.00 from September 2026');
+      await expect(changeRow(page, 'Roof')).toContainText('Nothing set aside from October 2026');
       await ui.shot(`planner-goal-lines-${theme}`);
       expect(await ui.a11y(`goal lines, ${theme}`)).toBe(0);
       await ui.noOverflow();
@@ -476,7 +504,7 @@ for (const theme of ['light', 'dark'] as const) {
 
       const patch = calls.find((c) => c.method === 'PATCH' && c.path.includes('/changes/'))!;
       expect(patch.body).toEqual({ payload: { fromPeriod: '2026-11', monthlyAmount: '0' } });
-      await expect(page.getByText('Pause goal Japan')).toBeVisible();
+      await expect(changeRow(page, 'Japan')).toContainText('Nothing set aside from November 2026');
       ui.noErrors();
     });
 
@@ -574,11 +602,17 @@ for (const theme of ['light', 'dark'] as const) {
       await open(page, '/planner/scn-0002');
 
       const headings = page.getByRole('heading', { level: 2 });
-      await expect(headings).toHaveText(['One month', 'Next 12 months', 'Changes']);
+      await expect(headings).toHaveText([
+        'New job in March',
+        'September 2026',
+        'Next 12 months',
+        'Changes',
+      ]);
       // At 1280 by 720 the month's figures are what is on screen first.
-      await expect(monthTable(page)).toBeInViewport();
+      await expect(sides(page)).toBeInViewport();
 
       const run = region(page, 'Next 12 months');
+      await run.getByText('Show as a table').click();
       await expect(run.getByRole('row')).toHaveCount(13);
       await expect(run.getByRole('row').nth(1)).toContainText('September 2026');
       await expect(run.getByRole('row').nth(12)).toContainText('August 2027');
@@ -612,7 +646,7 @@ for (const theme of ['light', 'dark'] as const) {
       );
       await monthPicker(page).selectOption('2026-10');
 
-      await expect(region(page, 'One month').getByRole('alert')).toContainText(
+      await expect(region(page, 'October 2026').getByRole('alert')).toContainText(
         'Too many attempts. Wait',
       );
       // The last good figures stay on screen, and there is a way to try again.
@@ -635,8 +669,8 @@ for (const theme of ['light', 'dark'] as const) {
     test('reads the list with no control that writes', async ({ page, ui }) => {
       await open(page, '/planner');
 
-      await expect(page.getByRole('link', { name: 'New job in March' })).toBeVisible();
-      for (const name of ['New scenario', /Rename/, /Duplicate/, /Delete/]) {
+      await expect(page.getByRole('link', { name: /New job in March/ })).toBeVisible();
+      for (const name of ['New scenario', /Rename/, /Duplicate/, /Delete/, /Add a change/]) {
         await expect(page.getByRole('button', { name })).toHaveCount(0);
       }
       await ui.shot(`planner-viewer-list-${theme}`);
@@ -664,8 +698,18 @@ for (const theme of ['light', 'dark'] as const) {
 
       await expect(monthTable(page)).toContainText('+$525.00 more left');
       await expect(page.getByText('You can look, not change.')).toBeVisible();
-      await expect(page.getByText('Change bill Rent')).toBeVisible();
-      for (const name of [/^Add/, /^Edit/, /^Remove/, /^Undo/, /^Apply/, /^Rename/, /^Put back/]) {
+      await expect(changeRow(page, 'Rent')).toBeVisible();
+      for (const name of [
+        /^Add/,
+        /^Edit/,
+        /^Remove/,
+        /^Undo/,
+        /^Apply/,
+        /^Rename/,
+        /^Duplicate/,
+        /^Delete/,
+        /^Put back/,
+      ]) {
         await expect(page.getByRole('button', { name })).toHaveCount(0);
       }
       await ui.shot(`planner-viewer-scenario-${theme}`);

@@ -10,7 +10,6 @@ import '../support/ledger.dart';
 import '../support/pay_a_card_shape.dart';
 import '../support/planned_extras_shape.dart';
 import 'golden_harness.dart';
-import 'plans_golden_helpers.dart' show below;
 
 /// **Pay a card** (#66, docs/features/money-flow.md): the sheet with one card and with a lump sum,
 /// what Transactions says after it, the card's page with its new figures, the check-in's *"Did you
@@ -282,7 +281,7 @@ final List<Scenario> scenarios = [
     await pumpPhone(tester, v, phone);
     await tapText(tester, 'More');
     await tapText(tester, 'Debt plan');
-    await tapVisible(tester, below(tester, find.text('Open'), 'RUNG 1'));
+    await tapVisible(tester, find.byKey(const ValueKey('rung-open-1')));
     await tapText(tester, 'Payments');
     await revealIn(tester, find.textContaining('From a card payment'));
     // In the middle of the screen, not on its top edge.

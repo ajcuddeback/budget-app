@@ -22,9 +22,9 @@ Everyone in your household can read this page. Changing the order or the extra n
 
    ![The Order of attack card with Avalanche, Snowball and Your own order as three buttons, Avalanche in use, circled.](../images/choose-how-to-clear-your-debts--strategy.png)
 
-   - **Avalanche** — highest rate first, so the money goes where it's costing you most.
-   - **Snowball** — smallest balance first, so the first debt is gone soonest.
-   - **Your own order** — you rank the debts yourself. See
+   - **Highest rate first** — highest rate first, so the money goes where it's costing you most.
+   - **Smallest first** — smallest balance first, so the first debt is gone soonest.
+   - **My order** — you rank the debts yourself. See
      [Set your own order](#set-your-own-order) below.
 
    The choice saves as you make it, and every date on the page is worked out again. You'll see
@@ -35,22 +35,22 @@ Everyone in your household can read this page. Changing the order or the extra n
 Use this when you have a reason the two usual orders don't know about — a loan you want gone before
 a move, or a card you'd rather close first.
 
-1. Under **Order of attack**, select **Your own order**.
+1. Under **Order of attack**, select **My order**.
 
    ![The Order of attack card with Your own order circled, beside Avalanche and Snowball.](../images/choose-how-to-clear-your-debts--own-order-button.png)
 
-   You'll see **Order of attack saved.**, and **Your own order** is now the filled-in button.
+   You'll see **Order of attack saved.**, and **My order** is now the filled-in button.
 
    ![The top of the page after choosing: the message Order of attack saved., and Your own order filled in under Order of attack.](../images/choose-how-to-clear-your-debts--own-order-chosen.png)
 
-   **Nothing else moves yet.** Your own order starts from the order already on screen, so the plan
+   **Nothing else moves yet.** My order starts from the order already on screen, so the plan
    is the same one you were looking at. Here that's the avalanche order, and the line at the top of
-   **Avalanche or snowball** says so: _"Your own order: debt-free April 2029, with $2,880.41 of
-   interest along the way"_ — the same as the **Avalanche** card.
+   **Highest rate first or smallest first** (under **More about this plan**) says so: _"My order: debt-free April 2029, with $2,880.41 of
+   interest along the way"_ — the same as the **Highest rate first** card.
 
    ![The Avalanche or snowball card under Your own order: the line Your own order: debt-free April 2029, with $2,880.41 of interest along the way, above the Avalanche card at $2,880.41 and the Snowball card at $2,923.93, and a Use avalanche button at the foot.](../images/choose-how-to-clear-your-debts--own-order-compare.png)
 
-   The chart draws one line and labels it **Your own order with your extra · Avalanche · Snowball**,
+   The chart draws one line and labels it **My order with your extra · Avalanche · Snowball**,
    because all three are the same line until you move something. The dotted **No extra (freed
    minimums still roll)** line keeps its own label.
 
@@ -77,8 +77,8 @@ a move, or a card you'd rather close first.
 
 ![The Avalanche or snowball card after the move: the line Your own order: debt-free May 2029, with $3,811.53 of interest along the way, above the two cards, which still read $2,880.41 and $2,923.93, and below them Adding $50.00 a month would make you debt-free March 2029 — 2 months sooner.](../images/choose-how-to-clear-your-debts--own-order-moved-compare.png)
 
-The line above the two cards is the one to read. After that one move it says _"Your own order:
-debt-free May 2029, with $3,811.53 of interest along the way."_ The **Avalanche** and **Snowball**
+The line above the two cards is the one to read. After that one move it says _"My order:
+debt-free May 2029, with $3,811.53 of interest along the way."_ The **Highest rate first** and **Smallest first**
 cards don't change. They always show those two orders, so you can see what yours costs next to
 them. For this household, paying the car loan first costs $931.12 more in interest than avalanche
 does, and finishes a month later.
@@ -88,7 +88,7 @@ is worth it.
 
 ![The Balance to zero card after the move: a solid line for Your own order with your extra, dashed lines for Avalanche and Snowball close together, a dotted No extra line, markers labelled Car loan · March 2028 and Student loan · May 2029, the list 1. Car loan · March 2028, 2. Visa · September 2028, 3. Student loan · May 2029, and the headline $26,480.00 to clear · debt-free May 2029 on this plan.](../images/choose-how-to-clear-your-debts--own-order-moved-chart.png)
 
-The chart now draws your order as a solid line, with **Avalanche** and **Snowball** dashed beside it.
+The chart now draws your order as a solid line, with **Highest rate first** and **Smallest first** dashed beside it.
 The markers and the list under the chart follow your order too: the car loan is now first, in
 **March 2028**. The headline under the chart follows your order: **$26,480.00 to clear · debt-free
 May 2029 on this plan**.
@@ -103,7 +103,7 @@ of minimums and **$260.00** of it **strategic**. That $260.00 goes at whichever 
 
 To change it:
 
-1. Select **Change the extra**.
+1. Under **Planned extras**, on the **every month** row, select **Change**.
 
 2. Enter the new figure in **Extra towards debt each month**.
 
@@ -132,7 +132,7 @@ archive or delete a debt instead, its minimum leaves the plan and the total drop
 ![The Avalanche or snowball card: Avalanche, in use, debt-free April 2029, first one gone January 2028, $2,880.41 of interest; Snowball, debt-free April 2029, first one gone January 2028, $2,923.93 of interest; the sentence saying either is a good answer, and the line about adding $50.00 a month.](../images/choose-how-to-clear-your-debts--compare.png)
 
 Budget Owl works out **both** orders every time, whichever one you've chosen, so the card is a
-comparison and not a view of your choice. (Under **Your own order**, a line above the two cards gives
+comparison and not a view of your choice. (Under **My order**, a line above the two cards gives
 your order's figures — see [What your order costs](#what-your-order-costs).) Each side gives you three figures:
 
 - **Debt-free** — the month the last debt goes.
@@ -254,8 +254,8 @@ each cleared minimum on to the next debt; this one doesn't, so the saving here i
 
 ![The Your debts table in avalanche order: Visa, Car loan and Student loan, each with its balance, rate, progress, when it clears and what it is paying, and Open and Edit terms on each row.](../images/choose-how-to-clear-your-debts--debts.png)
 
-One row per debt, in the order you chose. The line above the table names it — **Avalanche order.**
-here, or **In the order you chose.** under **Your own order**. **Paying** is where the plan shows
+One row per debt, in the order you chose. The line above the table names it — **Highest rate first order.**
+here, or **In the order you chose.** under **My order**. **Paying** is where the plan shows
 itself:
 
 - Rung 1 reads **$185.00 minimum + $260.00 extra** — its minimum, plus all the spare money.
@@ -290,7 +290,7 @@ looks doubled, that link is what's missing: [Add a debt](add-a-debt.md), step 9.
 ![The Debt plan page as a viewer: every figure and every date, the order reported as the sentence Your plan uses Avalanche., and no buttons except Open on each debt.](../images/choose-how-to-clear-your-debts--viewer.png)
 
 A **Viewer** sees the whole plan — both orders, every balance, every date — and has nothing to
-click. The order of attack is reported as a sentence instead: **Your plan uses Avalanche.** There's
+click. The order of attack is reported as a sentence instead: **Your plan uses Highest rate first.** There's
 no **Add a debt**, no **Edit terms** and no way to change the extra. **Open** still works.
 
 When the household uses its own order, a viewer sees the debts in that order, with no **Move up** or
@@ -321,13 +321,13 @@ Select **Edit terms** and enter the rate from the statement.
 For some sets of debts they nearly are. Read the interest figure on each card — that's where the
 difference lives.
 
-**"I chose Your own order and nothing changed."**
+**"I chose My order and nothing changed."**
 That's expected. It starts from the order already on screen. Select **Move up** or **Move down** on a
 debt to change it.
 
 **"There's no Move up or Move down."**
-They only appear while **Your own order** is chosen, and only for an **Owner** or **Member**. Under
-**Avalanche** or **Snowball** the order is set by the rule, so there's nothing to move.
+They only appear while **My order** is chosen, and only for an **Owner** or **Member**. Under
+**Highest rate first** or **Smallest first** the order is set by the rule, so there's nothing to move.
 
 ## Related
 

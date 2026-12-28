@@ -34,7 +34,7 @@ Future<TestPhone> goalPhone(
   return phone;
 }
 
-/// The list's *Open ›* for the goal called [name]: its accessible name carries the goal's.
+/// The goal's name on its card, which opens its page: its accessible name is *Open {name}*.
 Finder openGoal(String name) =>
     find.byWidgetPredicate((w) => w is Semantics && w.properties.label == 'Open $name');
 
@@ -47,10 +47,28 @@ final List<Scenario> scenarios = [
     return phone;
   }),
 
+  Scenario('goals-moves-note', bothThemes, (tester, v) async {
+    final phone = await goalsPhone(tester, v);
+    await scrollTo(tester, 'Setting money aside moves it.');
+    return phone;
+  }),
+
   Scenario('goals-archived', bothThemes, (tester, v) async {
     final phone = await goalsPhone(tester, v);
-    await tapText(tester, 'Show archived goals');
-    await scrollTo(tester, 'Archived goals');
+    await tapText(tester, 'Show 1 finished goal');
+    await scrollTo(tester, 'Wedding gift');
+    return phone;
+  }),
+
+  Scenario('goals-set-aside-from-card', bothThemes, (tester, v) async {
+    final phone = await goalsPhone(tester, v);
+    await tapText(tester, 'Set money aside');
+    return phone;
+  }),
+
+  Scenario('goals-mark-done', bothThemes, (tester, v) async {
+    final phone = await goalsPhone(tester, v);
+    await tapText(tester, 'Mark as done');
     return phone;
   }),
 
@@ -78,7 +96,7 @@ final List<Scenario> scenarios = [
 
   Scenario('goal-add', bothThemes, (tester, v) async {
     final phone = await goalsPhone(tester, v);
-    await tapText(tester, 'Add a goal');
+    await tapText(tester, 'New goal');
     await tester.enterText(find.widgetWithText(TextFormField, 'How much it needs'), '900');
     await settlePreview(tester);
     return phone;
@@ -134,7 +152,7 @@ final List<Scenario> scenarios = [
 
   Scenario('take-out', bothThemes, (tester, v) async {
     final phone = await goalPhone(tester, v, name: 'Emergency fund');
-    await tapText(tester, 'Take money out');
+    await tapText(tester, 'Take some out');
     return phone;
   }),
 ];

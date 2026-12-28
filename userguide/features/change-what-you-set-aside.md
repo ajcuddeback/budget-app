@@ -10,7 +10,7 @@ or **Member**.
 
 ## Steps
 
-1. Select **Plans** in the menu on the left, then **Goals**, then select **Open →** on the goal.
+1. Select **Plans** in the menu on the left, then **Goals**, then select the goal's name.
 
    In the mobile app, select **More**, then **Plans**, then **Goals**.
 

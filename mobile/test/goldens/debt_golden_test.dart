@@ -30,8 +30,8 @@ Future<TestPhone> detailPhone(
   String who = 'owner',
 }) async {
   final phone = await planPhone(tester, v, state: state, who: who);
-  await tapText(tester, 'Your debts');
-  await tapVisible(tester, below(tester, find.text('Open'), 'RUNG 1'));
+  await tapText(tester, 'Your debts, in order');
+  await tapVisible(tester, find.byKey(const ValueKey('rung-open-1')));
   return phone;
 }
 
@@ -70,31 +70,40 @@ final List<Scenario> scenarios = [
 
   Scenario('debt-plan-groups', bothThemes, (tester, v) async {
     final phone = await planPhone(tester, v);
+    await tapText(tester, 'More about this plan');
     await scrollTo(tester, 'By type');
     return phone;
   }),
 
   Scenario('debt-plan-saved', everyWay, (tester, v) async {
     final phone = await planPhone(tester, v);
+    await tapText(tester, 'More about this plan');
     await scrollTo(tester, 'Interest: before and after');
     return phone;
   }),
 
   Scenario('debt-plan-compare', bothThemes, (tester, v) async {
     final phone = await planPhone(tester, v);
-    await scrollTo(tester, 'Avalanche or snowball');
+    await tapText(tester, 'More about this plan');
+    await scrollTo(tester, 'Highest rate first or smallest first');
+    return phone;
+  }),
+
+  Scenario('debt-plan-interest', [light, dark, large], (tester, v) async {
+    final phone = await planPhone(tester, v);
+    await scrollTo(tester, 'Interest');
     return phone;
   }),
 
   Scenario('debt-plan-ladder', everyWay, (tester, v) async {
     final phone = await planPhone(tester, v);
-    await scrollTo(tester, 'Your debts');
+    await scrollTo(tester, 'Your debts, in order');
     return phone;
   }),
 
   Scenario('debt-plan-custom', bothThemes, (tester, v) async {
     final phone = await planPhone(tester, v, state: 'custom');
-    await scrollTo(tester, 'Your debts');
+    await scrollTo(tester, 'Your debts, in order');
     return phone;
   }),
 
@@ -116,7 +125,7 @@ final List<Scenario> scenarios = [
 
   Scenario('debt-plan-unranked-stale', bothThemes, (tester, v) async {
     final phone = await planPhone(tester, v, state: 'stale-added');
-    await scrollTo(tester, 'Your debts');
+    await scrollTo(tester, 'Your debts, in order');
     return phone;
   }),
 
@@ -124,7 +133,7 @@ final List<Scenario> scenarios = [
 
   Scenario('debt-plan-viewer', bothThemes, (tester, v) async {
     final phone = await planPhone(tester, v, state: 'viewer', who: 'viewer');
-    await scrollTo(tester, 'Order of attack');
+    await scrollTo(tester, 'Your debts, in order');
     return phone;
   }),
 
@@ -146,7 +155,7 @@ final List<Scenario> scenarios = [
 
   Scenario('debt-plan-amount', bothThemes, (tester, v) async {
     final phone = await planPhone(tester, v);
-    await tapText(tester, 'Change the extra');
+    await tapVisible(tester, find.bySemanticsLabel('Change the extra'));
     return phone;
   }),
 
@@ -170,8 +179,8 @@ final List<Scenario> scenarios = [
     )..signedIn('owner');
     await pumpPhone(tester, v, phone);
     await _openPlan(tester);
-    await tapText(tester, 'Your debts');
-    await tapVisible(tester, below(tester, find.text('Open'), 'RUNG 1'));
+    await tapText(tester, 'Your debts, in order');
+    await tapVisible(tester, find.byKey(const ValueKey('rung-open-1')));
     await scrollTo(tester, 'Balance over time');
     return phone;
   }),

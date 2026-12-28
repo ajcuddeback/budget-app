@@ -117,3 +117,18 @@ td.num:not(.diff) {
     text-align: start !important;
   }
 }
+
+/* "Show as a table": the table behind the chart. */
+.as-table > summary {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--touch);
+  inline-size: fit-content;
+  color: var(--brand);
+  font-weight: var(--weight-bold);
+  cursor: pointer;
+}
+
+.as-table[open] > summary {
+  margin-block-end: var(--space-3);
+}
