@@ -50,6 +50,9 @@ tools/verify.sh     # the gate — everything CI runs, minus the slow parts
 ```
 
 You need Java 21, Maven 3.9+, Node 22+, Docker, and Flutter if you are touching `mobile/`.
+Turn the Flutter and Dart tools' usage reporting off once on your machine
+(`flutter config --no-analytics` and `dart --disable-analytics`): the repo's scripts and CI already
+do, but a `flutter` you run by hand does not (ADR-0016).
 
 `tools/verify.sh` is deliberately forgiving locally: missing tooling prints `!` and warns rather
 than failing, so you can still get partial signal. **The same conditions fail in CI.** If you see

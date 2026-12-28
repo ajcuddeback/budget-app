@@ -1469,8 +1469,11 @@ Nothing in the app or its dependencies makes them: it is the `flutter` and `dart
 tools' own usage reporting, which is on by default on a fresh machine or CI runner.
 
 **What to do.** Every repo script that runs them exports `FLUTTER_SUPPRESS_ANALYTICS=true` and
-`DART_SUPPRESS_ANALYTICS=true` (`tools/verify.sh`'s mobile stage and `tools/mobile-*.sh`). On a
-machine you work on, also run `flutter config --no-analytics` and `dart --disable-analytics` once.
+`DART_SUPPRESS_ANALYTICS=true` (`tools/verify.sh`'s mobile stage, `tools/mobile-*.sh`,
+`tools/promo.sh`), and CI's workflows set both; `tools/verify.sh` fails a script that runs either
+tool without them (0.9.0). `flutter --disable-analytics` is per machine and cannot be committed, so
+on a machine you work on, also run `flutter config --no-analytics` and `dart --disable-analytics`
+once (CONTRIBUTING.md says so).
 ADR-0016: nothing we ship or run may report to a service on anyone's behalf.
 
 _Added 2026-11-27 — slice 15._

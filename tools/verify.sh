@@ -161,6 +161,20 @@ else
   pass "no webfont CDN references outside design/canvas/"
 fi
 
+# Nothing that builds Budget Owl reports usage anywhere (ADR-0016): every script here that runs
+# flutter or dart turns their analytics off, and the Angular CLI's is off in angular.json. CI sets
+# the same in its workflows' env.
+quiet_tools=$(git grep -lE '^[^#]*\b(flutter|dart) (test|run|pub|analyze|format|build|gen-l10n|--)' \
+  -- 'tools/*.sh' 'tools/**/*.sh' | while read -r script; do
+    grep -q 'FLUTTER_SUPPRESS_ANALYTICS=true' "$script" && grep -q 'DART_SUPPRESS_ANALYTICS=true' "$script" \
+      || echo "$script"
+  done)
+if [ -n "$quiet_tools" ] || ! node -e 'process.exit(require("./frontend/angular.json").cli.analytics === false ? 0 : 1)'; then
+  fail "no build tool reports usage (${quiet_tools:-angular.json cli.analytics})"
+else
+  pass "no build tool reports usage"
+fi
+
 # A test's "today" is read when the test runs, never once when its class loads: a suite that ran
 # across midnight UTC kept yesterday while the server moved on, and ten tests failed (#187).
 if git grep -nIE 'static final [A-Za-z<>, ]+ [A-Z_]+ = .*\.now\(' -- 'backend/src/test/java' \
