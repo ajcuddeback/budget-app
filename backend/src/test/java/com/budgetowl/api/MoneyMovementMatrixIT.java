@@ -53,6 +53,8 @@ class MoneyMovementMatrixIT extends ApiTestBase {
     @Autowired private NetWorthHistoryJob history;
     @Autowired private BillAutoMark autoMark;
     @Autowired private com.budgetowl.bankpair.service.BankPairService pairs;
+    @Autowired private com.budgetowl.debt.service.BillClaims claims;
+    @Autowired private com.budgetowl.debt.persistence.DebtRepository debts;
 
     private Rich world;
 
@@ -146,6 +148,91 @@ class MoneyMovementMatrixIT extends ApiTestBase {
                                 world.householdId()))
                 .as("a bill date paid down twice, after: " + action)
                 .isEmpty();
+        // One bank row pays one date down, never two (the security review of e4fd48dc, L4).
+        assertThat(
+                        jdbc.queryForList(
+                                """
+                                SELECT plan_link_transaction_id FROM debt_payments
+                                 WHERE household_id = ? AND plan_link_transaction_id IS NOT NULL
+                                   AND bill_occurrence_id IS NOT NULL
+                                 GROUP BY plan_link_transaction_id
+                                HAVING count(DISTINCT bill_occurrence_id) > 1
+                                """,
+                                world.householdId()))
+                .as("one bank row paying down two bill dates, after: " + action)
+                .isEmpty();
+        assertThat(oneRealPaymentClaimedTwice())
+                .as("one real payment on the loan twice, after: " + action)
+                .isEmpty();
+    }
+
+    /**
+     * A payment typed on the loan and one a bank row's link logged that claim the same bill date:
+     * one real payment on the loan twice (L4; M1's row linked to a date it is not near, after the
+     * payment was typed). The row's own date says which date it pays, by {@code BillClaims}.
+     */
+    private List<String> oneRealPaymentClaimedTwice() {
+        UUID household = world.householdId();
+        Map<String, List<String>> claimed = new HashMap<>();
+        for (Map<String, Object> typed :
+                jdbc.queryForList(
+                        """
+                        SELECT debt_id, paid_date, claimed_due_date FROM debt_payments
+                         WHERE household_id = ? AND bill_occurrence_id IS NULL
+                           AND plan_link_transaction_id IS NULL AND planned_extra_id IS NULL
+                           AND NOT extra_payment
+                        """,
+                        household)) {
+            Object explicit = typed.get("claimed_due_date");
+            claimedBy(
+                    claimed,
+                    household,
+                    (UUID) typed.get("debt_id"),
+                    ((java.sql.Date) typed.get("paid_date")).toLocalDate(),
+                    explicit == null ? null : ((java.sql.Date) explicit).toLocalDate(),
+                    "typed");
+        }
+        for (Map<String, Object> linked :
+                jdbc.queryForList(
+                        """
+                        SELECT p.debt_id, t.date FROM debt_payments p
+                          JOIN transactions t ON t.id = p.plan_link_transaction_id
+                         WHERE p.household_id = ? AND p.bill_occurrence_id IS NOT NULL
+                           AND NOT p.recorded_transaction
+                        """,
+                        household)) {
+            claimedBy(
+                    claimed,
+                    household,
+                    (UUID) linked.get("debt_id"),
+                    ((java.sql.Date) linked.get("date")).toLocalDate(),
+                    null,
+                    "linked");
+        }
+        List<String> twice = new ArrayList<>();
+        claimed.forEach(
+                (date, kinds) -> {
+                    if (kinds.contains("typed") && kinds.contains("linked")) {
+                        twice.add(date);
+                    }
+                });
+        return twice;
+    }
+
+    private void claimedBy(
+            Map<String, List<String>> claimed,
+            UUID household,
+            UUID debtId,
+            LocalDate paidDate,
+            LocalDate explicit,
+            String kind) {
+        debts.findByIdAndHouseholdId(debtId, household)
+                .flatMap(debt -> claims.claimedDue(household, debt, paidDate, explicit, false))
+                .ifPresent(
+                        due ->
+                                claimed.computeIfAbsent(
+                                                debtId + " " + due, key -> new ArrayList<>())
+                                        .add(kind));
     }
 
     /**
