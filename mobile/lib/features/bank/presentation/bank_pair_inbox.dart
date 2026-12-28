@@ -148,7 +148,7 @@ class _BankPairInboxSectionState extends ConsumerState<BankPairInboxSection> {
                 ),
                 Text(
                   l.bank_questions_lede,
-                  style: text.bodyMedium?.copyWith(color: context.colors.muted),
+                  style: text.bodyMedium?.copyWith(color: context.colors.ink2),
                 ),
               ],
             ),

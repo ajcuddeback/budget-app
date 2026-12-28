@@ -73,11 +73,11 @@ class Tag extends StatelessWidget {
         vertical: SpaceTokens.s1 / 2,
       ),
       decoration: BoxDecoration(
-        color: strong ? Color.alphaBlend(c.brand.withAlpha(36), c.card) : c.surface,
+        color: strong ? Color.alphaBlend(c.brand.withAlpha(36), c.surface) : c.surface,
         borderRadius: BorderRadius.circular(RadiusTokens.sm),
-        border: Border.all(color: strong ? c.brand : c.divider),
+        border: Border.all(color: strong ? c.brand : c.line),
       ),
-      child: Text(text, style: Theme.of(context).textTheme.labelMedium?.copyWith(color: c.text)),
+      child: Text(text, style: Theme.of(context).textTheme.labelMedium?.copyWith(color: c.ink)),
     );
   }
 }
@@ -93,7 +93,7 @@ class Hint extends StatelessWidget {
     padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s1),
     child: Text(
       text,
-      style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.colors.muted),
+      style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.colors.ink2),
     ),
   );
 }

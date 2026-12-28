@@ -81,7 +81,7 @@ class _Line extends StatelessWidget {
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('•  ', style: TextStyle(color: context.colors.muted)),
+        Text('•  ', style: TextStyle(color: context.colors.ink2)),
         Expanded(child: Text(line)),
       ],
     ),

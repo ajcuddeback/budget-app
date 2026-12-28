@@ -337,7 +337,7 @@ class StepSection extends StatelessWidget {
         Text(
           against.text,
           style: Theme.of(context).textTheme.bodyMedium
-              ?.copyWith(color: against.over ? context.colors.negative : context.colors.muted),
+              ?.copyWith(color: against.over ? context.colors.negative : context.colors.ink2),
         ),
     ];
   }
@@ -549,7 +549,7 @@ class StepSection extends StatelessWidget {
                       ),
                       Text(
                         l.checkIn_next_perDay(words.money(perDay)),
-                        style: text.bodyMedium?.copyWith(color: c.muted),
+                        style: text.bodyMedium?.copyWith(color: c.ink2),
                       ),
                       if (figure.isNegative) Muted(l.checkIn_next_negative),
                     ],
@@ -568,7 +568,7 @@ class StepSection extends StatelessWidget {
                 Text(
                   progress,
                   textAlign: TextAlign.center,
-                  style: text.bodySmall?.copyWith(color: c.muted),
+                  style: text.bodySmall?.copyWith(color: c.ink2),
                 ),
                 TextButton(
                   onPressed: actions.enabled ? actions.discard : null,
@@ -809,7 +809,7 @@ class ItemCard extends StatelessWidget {
                   if (title != null) Text(title!, style: text.titleMedium),
                   Text(
                     words.itemLine(item),
-                    style: text.bodySmall?.copyWith(color: context.colors.muted),
+                    style: text.bodySmall?.copyWith(color: context.colors.ink2),
                   ),
                 ],
               ),
@@ -1029,7 +1029,7 @@ class _BillRow extends StatelessWidget {
                 Text(
                   words.occurrence(line),
                   style: text.bodySmall?.copyWith(
-                    color: line.overdue ? context.palette.needsCategory : c.muted,
+                    color: line.overdue ? context.palette.needsCategory : c.ink2,
                   ),
                 ),
                 if (line.payAtUrl != null) PayLink(url: line.payAtUrl, host: line.payAtHost),
@@ -1055,7 +1055,7 @@ class GroupTitle extends StatelessWidget {
     header: true,
     child: Text(
       label.toUpperCase(),
-      style: Theme.of(context).textTheme.labelMedium?.copyWith(color: context.colors.muted),
+      style: Theme.of(context).textTheme.labelMedium?.copyWith(color: context.colors.ink2),
     ),
   );
 }
@@ -1070,7 +1070,7 @@ class Muted extends StatelessWidget {
     padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s1),
     child: Text(
       text,
-      style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.colors.muted),
+      style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.colors.ink2),
     ),
   );
 }

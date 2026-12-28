@@ -26,8 +26,10 @@ void main() {
     expect(source, contains('negative: Color(0xFFA23B1F)'));
     expect(source, contains('negative: Color(0xFFF4A38C)'));
     expect(source, contains('brand: Color(0xFF56633F)'));
-    // The 0.8.0 accent-text alias is the brand; its negative readers moved to `negative`.
-    expect(source, contains('accentText: Color(0xFF56633F)'));
+    // The 0.8.0 names are gone (phase 8): a widget reads the role, or does not compile.
+    for (final old in ['accentText', 'muted', 'divider', 'fieldBorder', 'goalTrack']) {
+      expect(source, isNot(contains('final Color $old;')));
+    }
   });
 
   test("the type scale is the phone's: display and hero step down below 48 rem", () {

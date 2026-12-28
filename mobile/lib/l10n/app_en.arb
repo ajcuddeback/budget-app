@@ -425,10 +425,6 @@
   "@accounts_hand_update": {
     "description": "Web en.json \"accounts.hand.update\"."
   },
-  "accounts_heading": "Your accounts",
-  "@accounts_heading": {
-    "description": "Web en.json \"accounts.heading\"."
-  },
   "accounts_hideArchived": "Hide archived",
   "@accounts_hideArchived": {
     "description": "Web en.json \"accounts.hideArchived\"."
@@ -937,10 +933,6 @@
   "admin_health_heading": "System health",
   "@admin_health_heading": {
     "description": "Web en.json \"admin.health.heading\"."
-  },
-  "admin_health_lede": "Storage, backups and background jobs. Read-only.",
-  "@admin_health_lede": {
-    "description": "Web en.json \"admin.health.lede\"."
   },
   "admin_health_open": "Open System health",
   "@admin_health_open": {
@@ -3991,10 +3983,6 @@
   "@bank_back": {
     "description": "Web en.json \"bank.back\"."
   },
-  "bank_byHand": "Not connected to your bank. Add its transactions yourself.",
-  "@bank_byHand": {
-    "description": "Web en.json \"bank.byHand\"."
-  },
   "bank_byHand_heading": "Kept by hand",
   "@bank_byHand_heading": {
     "description": "Web en.json \"bank.byHand.heading\"."
@@ -4858,14 +4846,6 @@
   "@bank_match_removeBody": {
     "description": "Web en.json \"bank.match.removeBody\"."
   },
-  "bank_match_skipBody": "It is never written, and never asked about again.",
-  "@bank_match_skipBody": {
-    "description": "Web en.json \"bank.match.skipBody\"."
-  },
-  "bank_match_skipTitle": "Skip this bank row?",
-  "@bank_match_skipTitle": {
-    "description": "Web en.json \"bank.match.skipTitle\"."
-  },
   "bank_match_takesDate": "Same one takes the bank's date.",
   "@bank_match_takesDate": {
     "description": "Web en.json \"bank.match.takesDate\"."
@@ -4886,10 +4866,6 @@
         "type": "String"
       }
     }
-  },
-  "bank_nav": "Banks",
-  "@bank_nav": {
-    "description": "Web en.json \"bank.nav\"."
   },
   "bank_needsYou": "{count} bank transactions need an answer",
   "@bank_needsYou": {
@@ -5306,10 +5282,6 @@
   "@bank_question_yours": {
     "description": "Web en.json \"bank.question.yours\"."
   },
-  "bank_questions_empty": "Nothing needs an answer.",
-  "@bank_questions_empty": {
-    "description": "Web en.json \"bank.questions.empty\"."
-  },
   "bank_questions_lede": "Things from your bank that need an answer.",
   "@bank_questions_lede": {
     "description": "Web en.json \"bank.questions.lede\"."
@@ -5322,10 +5294,6 @@
         "type": "String"
       }
     }
-  },
-  "bank_questions_readOnly": "An owner or member answers these.",
-  "@bank_questions_readOnly": {
-    "description": "Web en.json \"bank.questions.readOnly\"."
   },
   "bank_questions_title": "Needs you",
   "@bank_questions_title": {
@@ -5524,10 +5492,6 @@
         "type": "String"
       }
     }
-  },
-  "bank_synced": "Synced",
-  "@bank_synced": {
-    "description": "Web en.json \"bank.synced\"."
   },
   "bank_synced_done": "Synced.",
   "@bank_synced_done": {
@@ -6272,18 +6236,6 @@
   "@bills_committed_goals": {
     "description": "Web en.json \"bills.committed.goals\"."
   },
-  "bills_committed_leftIs": "{income} income − {committed} committed",
-  "@bills_committed_leftIs": {
-    "description": "Web en.json \"bills.committed.leftIs\".",
-    "placeholders": {
-      "income": {
-        "type": "String"
-      },
-      "committed": {
-        "type": "String"
-      }
-    }
-  },
   "bills_committed_noEnvelopes": "No envelopes for {month}.",
   "@bills_committed_noEnvelopes": {
     "description": "Web en.json \"bills.committed.noEnvelopes\".",
@@ -6652,10 +6604,6 @@
   "bills_income_account": "Account it lands in",
   "@bills_income_account": {
     "description": "Web en.json \"bills.income.account\"."
-  },
-  "bills_income_add": "Add an income source",
-  "@bills_income_add": {
-    "description": "Web en.json \"bills.income.add\"."
   },
   "bills_income_addFirst": "Add your first income source",
   "@bills_income_addFirst": {
@@ -7169,10 +7117,6 @@
   "bills_overdue": "Overdue",
   "@bills_overdue": {
     "description": "Web en.json \"bills.overdue\"."
-  },
-  "bills_overdueLabel": "Overdue",
-  "@bills_overdueLabel": {
-    "description": "Web en.json \"bills.overdueLabel\"."
   },
   "bills_overspentNote": "You've spent past your plan this month.",
   "@bills_overspentNote": {
@@ -9074,18 +9018,6 @@
   "@card_paid": {
     "description": "Web en.json \"card.paid\"."
   },
-  "card_paidChip": "Paid · {account} · {date}",
-  "@card_paidChip": {
-    "description": "Web en.json \"card.paidChip\".",
-    "placeholders": {
-      "account": {
-        "type": "String"
-      },
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "card_paidItems": "paid {count} items",
   "@card_paidItems": {
     "description": "Web en.json \"card.paidItems\".",
@@ -10657,10 +10589,6 @@
   "@checkIn_prompt_continue": {
     "description": "Web en.json \"checkIn.prompt.continue\"."
   },
-  "checkIn_prompt_due": "Due Sunday.",
-  "@checkIn_prompt_due": {
-    "description": "Web en.json \"checkIn.prompt.due\"."
-  },
   "checkIn_prompt_label": "Weekly check-in",
   "@checkIn_prompt_label": {
     "description": "Web en.json \"checkIn.prompt.label\"."
@@ -11197,10 +11125,6 @@
   "common_saving": "Saving…",
   "@common_saving": {
     "description": "Web en.json \"common.saving\"."
-  },
-  "common_you": "You",
-  "@common_you": {
-    "description": "Web en.json \"common.you\"."
   },
   "connect_address": "Server address",
   "@connect_address": {
@@ -14688,10 +14612,6 @@
   "@envelopes_add": {
     "description": "Web en.json \"envelopes.add\"."
   },
-  "envelopes_addFirst": "Add your first envelope",
-  "@envelopes_addFirst": {
-    "description": "Web en.json \"envelopes.addFirst\"."
-  },
   "envelopes_addTitle": "Add an envelope",
   "@envelopes_addTitle": {
     "description": "Web en.json \"envelopes.addTitle\"."
@@ -14817,14 +14737,6 @@
   "@envelopes_editTitle": {
     "description": "Web en.json \"envelopes.editTitle\"."
   },
-  "envelopes_emptyBody": "An amount you decide on and spend down: groceries, fuel. Add one to see what's left.",
-  "@envelopes_emptyBody": {
-    "description": "Web en.json \"envelopes.emptyBody\"."
-  },
-  "envelopes_emptyReadOnly": "Ask an owner or member of your household to set some up.",
-  "@envelopes_emptyReadOnly": {
-    "description": "Web en.json \"envelopes.emptyReadOnly\"."
-  },
   "envelopes_entryDeleted": "Entry removed.",
   "@envelopes_entryDeleted": {
     "description": "Web en.json \"envelopes.entryDeleted\"."
@@ -14832,10 +14744,6 @@
   "envelopes_entryUpdated": "Entry saved.",
   "@envelopes_entryUpdated": {
     "description": "Web en.json \"envelopes.entryUpdated\"."
-  },
-  "envelopes_heading": "Your envelopes",
-  "@envelopes_heading": {
-    "description": "Web en.json \"envelopes.heading\"."
   },
   "envelopes_hideArchived": "Hide {count} archived",
   "@envelopes_hideArchived": {
@@ -14845,14 +14753,6 @@
         "type": "String"
       }
     }
-  },
-  "envelopes_hideLog": "Hide entries",
-  "@envelopes_hideLog": {
-    "description": "Web en.json \"envelopes.hideLog\"."
-  },
-  "envelopes_lede": "What you've decided to spend. Log spending paid with an account to record it there too.",
-  "@envelopes_lede": {
-    "description": "Web en.json \"envelopes.lede\"."
   },
   "envelopes_left": "left",
   "@envelopes_left": {
@@ -14882,18 +14782,6 @@
   "envelopes_logged": "Logged.",
   "@envelopes_logged": {
     "description": "Web en.json \"envelopes.logged\"."
-  },
-  "envelopes_meterLabel": "{name}: {percent}% of the amount spent",
-  "@envelopes_meterLabel": {
-    "description": "Web en.json \"envelopes.meterLabel\".",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "percent": {
-        "type": "String"
-      }
-    }
   },
   "envelopes_month": "Month",
   "@envelopes_month": {
@@ -14949,10 +14837,6 @@
   "@envelopes_optional": {
     "description": "Web en.json \"envelopes.optional\"."
   },
-  "envelopes_over": "over",
-  "@envelopes_over": {
-    "description": "Web en.json \"envelopes.over\"."
-  },
   "envelopes_paidFromFixed": "Paid from {account}. To change that, delete this entry and log it again.",
   "@envelopes_paidFromFixed": {
     "description": "Web en.json \"envelopes.paidFromFixed\".",
@@ -14973,10 +14857,6 @@
   "envelopes_payee": "Who it was with",
   "@envelopes_payee": {
     "description": "Web en.json \"envelopes.payee\"."
-  },
-  "envelopes_periodLabel": "Choose a month",
-  "@envelopes_periodLabel": {
-    "description": "Web en.json \"envelopes.periodLabel\"."
   },
   "envelopes_previousMonth": "Previous month",
   "@envelopes_previousMonth": {
@@ -15003,10 +14883,6 @@
       }
     }
   },
-  "envelopes_runningTotal": "Spent so far",
-  "@envelopes_runningTotal": {
-    "description": "Web en.json \"envelopes.runningTotal\"."
-  },
   "envelopes_showArchived": "Show {count} archived",
   "@envelopes_showArchived": {
     "description": "Web en.json \"envelopes.showArchived\".",
@@ -15015,19 +14891,6 @@
         "type": "String"
       }
     }
-  },
-  "envelopes_showLog": "Show {count} entries",
-  "@envelopes_showLog": {
-    "description": "Web en.json \"envelopes.showLog\".",
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "envelopes_showLogOne": "Show 1 entry",
-  "@envelopes_showLogOne": {
-    "description": "Web en.json \"envelopes.showLogOne\"."
   },
   "envelopes_source_MANUAL": "Typed",
   "@envelopes_source_MANUAL": {
@@ -15069,22 +14932,6 @@
   "envelopes_thisMonth": "This month",
   "@envelopes_thisMonth": {
     "description": "Web en.json \"envelopes.thisMonth\"."
-  },
-  "envelopes_title": "Envelopes",
-  "@envelopes_title": {
-    "description": "Web en.json \"envelopes.title\"."
-  },
-  "envelopes_totalAllocated": "Set aside",
-  "@envelopes_totalAllocated": {
-    "description": "Web en.json \"envelopes.totalAllocated\"."
-  },
-  "envelopes_totalRemaining": "Left",
-  "@envelopes_totalRemaining": {
-    "description": "Web en.json \"envelopes.totalRemaining\"."
-  },
-  "envelopes_totalSpent": "Spent",
-  "@envelopes_totalSpent": {
-    "description": "Web en.json \"envelopes.totalSpent\"."
   },
   "envelopes_unarchive": "Restore",
   "@envelopes_unarchive": {
@@ -17639,23 +17486,6 @@
   "@home_comingUp_window": {
     "description": "Web en.json \"home.comingUp.window\"."
   },
-  "home_debt_count": "{count} debts",
-  "@home_debt_count": {
-    "description": "Web en.json \"home.debt.count\".",
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "home_debt_countOne": "1 debt",
-  "@home_debt_countOne": {
-    "description": "Web en.json \"home.debt.countOne\"."
-  },
-  "home_debt_heading": "Debt",
-  "@home_debt_heading": {
-    "description": "Web en.json \"home.debt.heading\"."
-  },
   "home_debt_otherCurrencies": "and debts in {count} other currencies",
   "@home_debt_otherCurrencies": {
     "description": "Web en.json \"home.debt.otherCurrencies\".",
@@ -17668,10 +17498,6 @@
   "home_debt_otherCurrencyOne": "and debts in 1 other currency",
   "@home_debt_otherCurrencyOne": {
     "description": "Web en.json \"home.debt.otherCurrencyOne\"."
-  },
-  "home_debt_owed": "owed",
-  "@home_debt_owed": {
-    "description": "Web en.json \"home.debt.owed\"."
   },
   "home_debt_owedAmount": "{owed} owed",
   "@home_debt_owedAmount": {
@@ -17717,18 +17543,6 @@
       }
     }
   },
-  "home_envelopes_leftOf": "{left} left of {amount}",
-  "@home_envelopes_leftOf": {
-    "description": "Web en.json \"home.envelopes.leftOf\".",
-    "placeholders": {
-      "left": {
-        "type": "String"
-      },
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "home_envelopes_overBy": "Over by {amount}",
   "@home_envelopes_overBy": {
     "description": "Web en.json \"home.envelopes.overBy\".",
@@ -17754,10 +17568,6 @@
   "home_goals_empty": "No goals yet",
   "@home_goals_empty": {
     "description": "Web en.json \"home.goals.empty\"."
-  },
-  "home_goals_heading": "Goals",
-  "@home_goals_heading": {
-    "description": "Web en.json \"home.goals.heading\"."
   },
   "home_goalsDebt_debtFree": "Debt-free {month}",
   "@home_goalsDebt_debtFree": {
@@ -17823,21 +17633,6 @@
   "home_goalsDebt_reached": "Reached",
   "@home_goalsDebt_reached": {
     "description": "Web en.json \"home.goalsDebt.reached\"."
-  },
-  "home_heading": "{month} · day {day} of {days}",
-  "@home_heading": {
-    "description": "Web en.json \"home.heading\".",
-    "placeholders": {
-      "month": {
-        "type": "String"
-      },
-      "day": {
-        "type": "String"
-      },
-      "days": {
-        "type": "String"
-      }
-    }
   },
   "home_hero_addPaycheck": "Add a paycheck",
   "@home_hero_addPaycheck": {
@@ -17984,31 +17779,6 @@
   "@home_hero_plannedOut": {
     "description": "Web en.json \"home.hero.plannedOut\"."
   },
-  "home_left_empty": "Nothing planned for {month} yet",
-  "@home_left_empty": {
-    "description": "Web en.json \"home.left.empty\".",
-    "placeholders": {
-      "month": {
-        "type": "String"
-      }
-    }
-  },
-  "home_left_heading": "What's left",
-  "@home_left_heading": {
-    "description": "Web en.json \"home.left.heading\"."
-  },
-  "home_left_stillToPay": "{outstanding} of {bills} still to pay",
-  "@home_left_stillToPay": {
-    "description": "Web en.json \"home.left.stillToPay\".",
-    "placeholders": {
-      "outstanding": {
-        "type": "String"
-      },
-      "bills": {
-        "type": "String"
-      }
-    }
-  },
   "home_matched_namesMore": "{first}, {second} and {count} more are marked paid.",
   "@home_matched_namesMore": {
     "description": "Web en.json \"home.matched.namesMore\".",
@@ -18048,39 +17818,6 @@
   "home_netWorth_heading": "Net worth",
   "@home_netWorth_heading": {
     "description": "Web en.json \"home.netWorth.heading\"."
-  },
-  "home_netWorth_parts": "Assets {assets} · accounts {accounts} · debts {debts}",
-  "@home_netWorth_parts": {
-    "description": "Web en.json \"home.netWorth.parts\".",
-    "placeholders": {
-      "assets": {
-        "type": "String"
-      },
-      "accounts": {
-        "type": "String"
-      },
-      "debts": {
-        "type": "String"
-      }
-    }
-  },
-  "home_netWorth_sparkline": "Net worth over the past year: {from} in {fromMonth} to {to} in {toMonth}",
-  "@home_netWorth_sparkline": {
-    "description": "Web en.json \"home.netWorth.sparkline\".",
-    "placeholders": {
-      "from": {
-        "type": "String"
-      },
-      "fromMonth": {
-        "type": "String"
-      },
-      "to": {
-        "type": "String"
-      },
-      "toMonth": {
-        "type": "String"
-      }
-    }
   },
   "home_openCard": "Open {name}",
   "@home_openCard": {
@@ -20683,15 +20420,6 @@
       }
     }
   },
-  "moneyFlow_goalChip": "Goal: {name}",
-  "@moneyFlow_goalChip": {
-    "description": "Web en.json \"moneyFlow.goalChip\".",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "moneyFlow_notFromAnAccount": "Not from an account",
   "@moneyFlow_notFromAnAccount": {
     "description": "Web en.json \"moneyFlow.notFromAnAccount\"."
@@ -21040,29 +20768,13 @@
   "@moves_unfiled": {
     "description": "Web en.json \"moves.unfiled\"."
   },
-  "nav_accounts": "Accounts",
-  "@nav_accounts": {
-    "description": "Web en.json \"nav.accounts\"."
-  },
   "nav_admin": "Admin",
   "@nav_admin": {
     "description": "Web en.json \"nav.admin\"."
   },
-  "nav_assets": "Assets",
-  "@nav_assets": {
-    "description": "Web en.json \"nav.assets\"."
-  },
-  "nav_bills": "Budget",
-  "@nav_bills": {
-    "description": "Web en.json \"nav.bills\"."
-  },
   "nav_categories": "Categories",
   "@nav_categories": {
     "description": "Web en.json \"nav.categories\"."
-  },
-  "nav_checkIn": "Check-in",
-  "@nav_checkIn": {
-    "description": "Web en.json \"nav.checkIn\"."
   },
   "nav_debtPlan": "Debt plan",
   "@nav_debtPlan": {
@@ -21071,14 +20783,6 @@
   "nav_devices": "Devices",
   "@nav_devices": {
     "description": "Web en.json \"nav.devices\"."
-  },
-  "nav_envelopes": "Envelopes",
-  "@nav_envelopes": {
-    "description": "Web en.json \"nav.envelopes\"."
-  },
-  "nav_goals": "Goals",
-  "@nav_goals": {
-    "description": "Web en.json \"nav.goals\"."
   },
   "nav_home": "Home",
   "@nav_home": {
@@ -21103,10 +20807,6 @@
   "nav_more": "More",
   "@nav_more": {
     "description": "Web en.json \"nav.more\"."
-  },
-  "nav_planner": "Planner",
-  "@nav_planner": {
-    "description": "Web en.json \"nav.planner\"."
   },
   "nav_preferences": "Preferences",
   "@nav_preferences": {
@@ -25312,10 +25012,6 @@
   "@transactions_actionsTapHint": {
     "description": "Mobile only (l10n/mobile.en.json \"transactions.actionsTapHint\")."
   },
-  "transactions_add": "Record a transaction",
-  "@transactions_add": {
-    "description": "Web en.json \"transactions.add\"."
-  },
   "transactions_add_change": "Change",
   "@transactions_add_change": {
     "description": "Web en.json \"transactions.add.change\"."
@@ -25390,17 +25086,9 @@
   "@transactions_add_whichEnvelope": {
     "description": "Web en.json \"transactions.add.whichEnvelope\"."
   },
-  "transactions_addFirst": "Record your first transaction",
-  "@transactions_addFirst": {
-    "description": "Web en.json \"transactions.addFirst\"."
-  },
   "transactions_addSpending": "Add spending",
   "@transactions_addSpending": {
     "description": "Web en.json \"transactions.addSpending\"."
-  },
-  "transactions_addTitle": "Record a transaction",
-  "@transactions_addTitle": {
-    "description": "Web en.json \"transactions.addTitle\"."
   },
   "transactions_allAccounts": "All accounts",
   "@transactions_allAccounts": {
@@ -25456,10 +25144,6 @@
   "transactions_betweenAccounts": "Between your accounts",
   "@transactions_betweenAccounts": {
     "description": "Web en.json \"transactions.betweenAccounts\"."
-  },
-  "transactions_categorise": "Add a category",
-  "@transactions_categorise": {
-    "description": "Web en.json \"transactions.categorise\"."
   },
   "transactions_category": "Category",
   "@transactions_category": {
@@ -25769,57 +25453,13 @@
   "@transactions_from": {
     "description": "Web en.json \"transactions.from\"."
   },
-  "transactions_fulfilsBill": "Bill: {name}",
-  "@transactions_fulfilsBill": {
-    "description": "Web en.json \"transactions.fulfilsBill\".",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "transactions_fulfilsDebt": "Debt: {name}",
-  "@transactions_fulfilsDebt": {
-    "description": "Web en.json \"transactions.fulfilsDebt\".",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "transactions_fulfilsEnvelope": "Envelope: {name}",
-  "@transactions_fulfilsEnvelope": {
-    "description": "Web en.json \"transactions.fulfilsEnvelope\".",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "transactions_fulfilsIncome": "Paycheck: {name}",
-  "@transactions_fulfilsIncome": {
-    "description": "Web en.json \"transactions.fulfilsIncome\".",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "transactions_goToAccounts": "Go to accounts",
   "@transactions_goToAccounts": {
     "description": "Web en.json \"transactions.goToAccounts\"."
   },
-  "transactions_heading": "Your transactions",
-  "@transactions_heading": {
-    "description": "Web en.json \"transactions.heading\"."
-  },
   "transactions_importFile": "Import a file",
   "@transactions_importFile": {
     "description": "Web en.json \"transactions.importFile\"."
-  },
-  "transactions_importStatement": "Import a statement",
-  "@transactions_importStatement": {
-    "description": "Web en.json \"transactions.importStatement\"."
   },
   "transactions_lede": "Everything that moved in your accounts, newest first.",
   "@transactions_lede": {
@@ -25862,10 +25502,6 @@
         "type": "String"
       }
     }
-  },
-  "transactions_mixedCurrencies": "No total — this page mixes currencies.",
-  "@transactions_mixedCurrencies": {
-    "description": "Web en.json \"transactions.mixedCurrencies\"."
   },
   "transactions_moreActions": "More actions",
   "@transactions_moreActions": {
@@ -25921,10 +25557,6 @@
   "@transactions_noEnvelope": {
     "description": "Web en.json \"transactions.noEnvelope\"."
   },
-  "transactions_noMatches": "Nothing matches what you're looking for. Try widening the dates, or clearing the filters.",
-  "@transactions_noMatches": {
-    "description": "Web en.json \"transactions.noMatches\"."
-  },
   "transactions_noPayee": "No payee",
   "@transactions_noPayee": {
     "description": "Web en.json \"transactions.noPayee\"."
@@ -25961,26 +25593,6 @@
   "transactions_owl_titleOne": "1 transaction needs a category",
   "@transactions_owl_titleOne": {
     "description": "Web en.json \"transactions.owl.titleOne\"."
-  },
-  "transactions_pageOf": "Page {page} of {pages}",
-  "@transactions_pageOf": {
-    "description": "Web en.json \"transactions.pageOf\".",
-    "placeholders": {
-      "page": {
-        "type": "String"
-      },
-      "pages": {
-        "type": "String"
-      }
-    }
-  },
-  "transactions_pageTotal": "This page adds up to",
-  "@transactions_pageTotal": {
-    "description": "Web en.json \"transactions.pageTotal\"."
-  },
-  "transactions_pagerLabel": "Pages of transactions",
-  "@transactions_pagerLabel": {
-    "description": "Web en.json \"transactions.pagerLabel\"."
   },
   "transactions_pair": "This is a transfer…",
   "@transactions_pair": {
@@ -26281,10 +25893,6 @@
   "@transactions_search": {
     "description": "Web en.json \"transactions.search\"."
   },
-  "transactions_searchHint": "Looks in notes and payee names.",
-  "@transactions_searchHint": {
-    "description": "Web en.json \"transactions.searchHint\"."
-  },
   "transactions_searchPlaceholder": "Search payees and notes",
   "@transactions_searchPlaceholder": {
     "description": "Web en.json \"transactions.searchPlaceholder\"."
@@ -26301,18 +25909,6 @@
   "transactions_showMore": "Show more",
   "@transactions_showMore": {
     "description": "Web en.json \"transactions.showMore\"."
-  },
-  "transactions_showing": "Showing {shown} of {total}",
-  "@transactions_showing": {
-    "description": "Web en.json \"transactions.showing\".",
-    "placeholders": {
-      "shown": {
-        "type": "String"
-      },
-      "total": {
-        "type": "String"
-      }
-    }
   },
   "transactions_split": "Split into two rows",
   "@transactions_split": {
@@ -26334,10 +25930,6 @@
         "type": "String"
       }
     }
-  },
-  "transactions_splitBadge": "Split",
-  "@transactions_splitBadge": {
-    "description": "Web en.json \"transactions.splitBadge\"."
   },
   "transactions_splitCategory": "Category {n}",
   "@transactions_splitCategory": {
@@ -26365,27 +25957,6 @@
     "description": "Web en.json \"transactions.splitMaxLines\".",
     "placeholders": {
       "max": {
-        "type": "String"
-      }
-    }
-  },
-  "transactions_splitMore": "{names} +{count}",
-  "@transactions_splitMore": {
-    "description": "Web en.json \"transactions.splitMore\".",
-    "placeholders": {
-      "names": {
-        "type": "String"
-      },
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "transactions_splitNames": "{names}",
-  "@transactions_splitNames": {
-    "description": "Web en.json \"transactions.splitNames\".",
-    "placeholders": {
-      "names": {
         "type": "String"
       }
     }
@@ -26500,10 +26071,6 @@
       }
     }
   },
-  "transactions_tagsSaid": "Tags:",
-  "@transactions_tagsSaid": {
-    "description": "Web en.json \"transactions.tagsSaid\"."
-  },
   "transactions_title": "Transactions",
   "@transactions_title": {
     "description": "Web en.json \"transactions.title\"."
@@ -26515,10 +26082,6 @@
   "transactions_today": "Today",
   "@transactions_today": {
     "description": "Web en.json \"transactions.today\"."
-  },
-  "transactions_transfer": "Transfer",
-  "@transactions_transfer": {
-    "description": "Web en.json \"transactions.transfer\"."
   },
   "transactions_transferIn": "Transfer in",
   "@transactions_transferIn": {

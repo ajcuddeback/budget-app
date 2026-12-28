@@ -768,7 +768,7 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
       ),
       Padding(
         padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s1),
-        child: Text(l.transactions_statusHint, style: text.bodySmall?.copyWith(color: c.muted)),
+        child: Text(l.transactions_statusHint, style: text.bodySmall?.copyWith(color: c.ink2)),
       ),
     ];
 

@@ -248,7 +248,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
           ),
           Text(
             l.insights_currency_note,
-            style: text.bodySmall?.copyWith(color: context.colors.muted),
+            style: text.bodySmall?.copyWith(color: context.colors.ink2),
           ),
         ],
       ),
@@ -745,7 +745,7 @@ class _ComparedLine extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     return Container(
       decoration: BoxDecoration(
-        border: BorderDirectional(bottom: BorderSide(color: context.colors.divider)),
+        border: BorderDirectional(bottom: BorderSide(color: context.colors.line)),
       ),
       padding: const EdgeInsetsDirectional.symmetric(vertical: SpaceTokens.s2),
       child: Row(
@@ -837,7 +837,7 @@ class _FiguresTable extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
-            child: Text(label, style: text.bodySmall?.copyWith(color: context.colors.muted)),
+            child: Text(label, style: text.bodySmall?.copyWith(color: context.colors.ink2)),
           ),
           Text(words.money(value), textDirection: context.amountDirection, style: text.bodyMedium),
         ],
@@ -850,7 +850,7 @@ class _FiguresTable extends StatelessWidget {
         childrenPadding: EdgeInsetsDirectional.zero,
         title: Text(l.insights_figures_show, style: text.titleSmall),
         children: [
-          Text(caption, style: text.bodySmall?.copyWith(color: context.colors.muted)),
+          Text(caption, style: text.bodySmall?.copyWith(color: context.colors.ink2)),
           for (final month in months)
             Padding(
               padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s3),
@@ -886,7 +886,7 @@ class _FiguresTable extends StatelessWidget {
 
 /// The divider an expansion tile draws, as the ground it sits on: no hairlines around the
 /// disclosure, from the theme rather than a literal.
-Color _noHairline(BuildContext context) => context.colors.card.withAlpha(0);
+Color _noHairline(BuildContext context) => context.colors.surface.withAlpha(0);
 
 class _Card extends StatelessWidget {
   const _Card({required this.children});

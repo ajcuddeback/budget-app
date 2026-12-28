@@ -101,7 +101,7 @@ class CardNote extends StatelessWidget {
     padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),
     child: Sentence(
       text,
-      style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.colors.muted),
+      style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.colors.ink2),
     ),
   );
 }
@@ -138,21 +138,20 @@ class Tag extends StatelessWidget {
         ),
       );
     }
-    final edge = strong ? c.accentText : c.fieldBorder;
+    final edge = strong ? c.brand : c.lineStrong;
     return Container(
       padding: const EdgeInsetsDirectional.symmetric(
         horizontal: SpaceTokens.s2,
         vertical: SpaceTokens.s1 / 2,
       ),
       decoration: BoxDecoration(
-        color: strong ? Color.alphaBlend(c.brand.withAlpha(36), c.card) : c.surface,
+        color: strong ? Color.alphaBlend(c.brand.withAlpha(36), c.surface) : c.surface,
         borderRadius: BorderRadius.circular(RadiusTokens.sm),
         border: Border.all(color: edge),
       ),
       child: Text(
         text,
-        style: Theme.of(context).textTheme.labelSmall
-            ?.copyWith(color: strong ? c.accentText : c.text),
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(color: strong ? c.brand : c.ink),
       ),
     );
   }
@@ -214,9 +213,7 @@ class FigureLine extends StatelessWidget {
         children: [
           Text(
             label,
-            style: strong
-                ? text.bodyMedium
-                : text.bodyMedium?.copyWith(color: context.colors.muted),
+            style: strong ? text.bodyMedium : text.bodyMedium?.copyWith(color: context.colors.ink2),
           ),
           figure,
         ],

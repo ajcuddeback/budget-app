@@ -423,7 +423,7 @@ class _GoalDetailScreenState extends ConsumerState<GoalDetailScreen> {
                       Container(
                         padding: const EdgeInsetsDirectional.symmetric(vertical: SpaceTokens.s2),
                         decoration: BoxDecoration(
-                          border: Border(bottom: BorderSide(color: c.divider)),
+                          border: Border(bottom: BorderSide(color: c.line)),
                         ),
                         child: Row(
                           children: [
@@ -433,19 +433,16 @@ class _GoalDetailScreenState extends ConsumerState<GoalDetailScreen> {
                                 children: [
                                   Text(context.date(row.date), style: text.titleSmall),
                                   if (row.note != null)
-                                    Text(
-                                      row.note!,
-                                      style: text.bodySmall?.copyWith(color: c.muted),
-                                    ),
+                                    Text(row.note!, style: text.bodySmall?.copyWith(color: c.ink2)),
                                   if (row.fromAccountName case final String from)
                                     Text(
                                       l.moneyFlow_from(from),
-                                      style: text.bodySmall?.copyWith(color: c.muted),
+                                      style: text.bodySmall?.copyWith(color: c.ink2),
                                     ),
                                   if (row.intoAccountName case final String into)
                                     Text(
                                       l.goals_contribution_into(into),
-                                      style: text.bodySmall?.copyWith(color: c.muted),
+                                      style: text.bodySmall?.copyWith(color: c.ink2),
                                     ),
                                 ],
                               ),

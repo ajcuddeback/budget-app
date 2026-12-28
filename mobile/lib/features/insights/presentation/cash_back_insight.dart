@@ -20,7 +20,7 @@ class CashBackInsight extends ConsumerWidget {
     if (report == null || report.cards.isEmpty) return const SizedBox.shrink();
     final l = context.l10n;
     final text = Theme.of(context).textTheme;
-    final muted = text.bodySmall?.copyWith(color: context.colors.muted);
+    final muted = text.bodySmall?.copyWith(color: context.colors.ink2);
     return Gutter(
       child: Card(
         child: Padding(
@@ -32,7 +32,7 @@ class CashBackInsight extends ConsumerWidget {
                 header: true,
                 child: Text(
                   l.insights_cashBack_heading.toUpperCase(),
-                  style: text.labelSmall?.copyWith(color: context.colors.muted),
+                  style: text.labelSmall?.copyWith(color: context.colors.ink2),
                 ),
               ),
               CardNote(l.insights_cashBack_lede),

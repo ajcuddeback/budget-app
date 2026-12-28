@@ -236,13 +236,13 @@ ThemeData buildTheme(Brightness brightness) {
     textTheme: text,
     fontFamily: bodyFamily,
     fontFamilyFallback: bodyFallback,
-    dividerColor: c.divider,
+    dividerColor: c.line,
     extensions: [palette],
     materialTapTargetSize: MaterialTapTargetSize.padded,
     pageTransitionsTheme: pageTransitions,
     appBarTheme: AppBarTheme(
       backgroundColor: c.bg,
-      foregroundColor: c.text,
+      foregroundColor: c.ink,
       surfaceTintColor: c.bg,
       elevation: 0,
       scrolledUnderElevation: 0,
@@ -257,8 +257,8 @@ ThemeData buildTheme(Brightness brightness) {
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        backgroundColor: c.primary,
-        foregroundColor: c.onPrimary,
+        backgroundColor: c.brand,
+        foregroundColor: c.onBrand,
         disabledBackgroundColor: c.line,
         disabledForegroundColor: c.ink2,
         minimumSize: minimumTap,
@@ -272,10 +272,10 @@ ThemeData buildTheme(Brightness brightness) {
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
-        foregroundColor: c.text,
+        foregroundColor: c.ink,
         minimumSize: minimumTap,
         shape: pill,
-        side: BorderSide(color: c.fieldBorder),
+        side: BorderSide(color: c.lineStrong),
         textStyle: text.labelLarge,
         padding: const EdgeInsetsDirectional.symmetric(
           horizontal: SpaceTokens.s6,
@@ -291,17 +291,17 @@ ThemeData buildTheme(Brightness brightness) {
       ),
     ),
     floatingActionButtonTheme: FloatingActionButtonThemeData(
-      backgroundColor: c.primary,
-      foregroundColor: c.onPrimary,
+      backgroundColor: c.brand,
+      foregroundColor: c.onBrand,
       shape: pill,
       extendedTextStyle: text.labelLarge,
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: c.card,
-      labelStyle: text.bodyMedium?.copyWith(color: c.muted),
+      fillColor: c.surface,
+      labelStyle: text.bodyMedium?.copyWith(color: c.ink2),
       floatingLabelStyle: text.bodySmall?.copyWith(color: c.brand),
-      helperStyle: text.bodySmall?.copyWith(color: c.muted),
+      helperStyle: text.bodySmall?.copyWith(color: c.ink2),
       helperMaxLines: 4,
       errorMaxLines: 4,
       errorStyle: text.bodySmall?.copyWith(color: c.negative),
@@ -311,11 +311,11 @@ ThemeData buildTheme(Brightness brightness) {
       ),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(RadiusTokens.sm),
-        borderSide: BorderSide(color: c.fieldBorder),
+        borderSide: BorderSide(color: c.lineStrong),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(RadiusTokens.sm),
-        borderSide: BorderSide(color: c.fieldBorder),
+        borderSide: BorderSide(color: c.lineStrong),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(RadiusTokens.sm),
@@ -332,17 +332,17 @@ ThemeData buildTheme(Brightness brightness) {
     ),
     chipTheme: ChipThemeData(
       backgroundColor: c.bg,
-      selectedColor: c.text,
+      selectedColor: c.ink,
       // A selected FilterChip is filled with c.text, so its label turns c.bg the way a selected
       // ChoiceChip's does through secondaryLabelStyle. A FilterChip only reads labelStyle, and a
       // constant c.text there left the label of an active filter invisible on its own fill.
       labelStyle: text.labelLarge?.copyWith(
         color: WidgetStateColor.resolveWith(
-          (states) => states.contains(WidgetState.selected) ? c.bg : c.text,
+          (states) => states.contains(WidgetState.selected) ? c.bg : c.ink,
         ),
       ),
       secondaryLabelStyle: text.labelLarge?.copyWith(color: c.bg),
-      side: BorderSide(color: c.fieldBorder),
+      side: BorderSide(color: c.lineStrong),
       shape: pill,
       checkmarkColor: c.bg,
       padding: const EdgeInsetsDirectional.symmetric(horizontal: SpaceTokens.s2),
@@ -369,7 +369,7 @@ ThemeData buildTheme(Brightness brightness) {
       backgroundColor: c.bg,
       surfaceTintColor: c.bg,
       showDragHandle: true,
-      dragHandleColor: c.fieldBorder,
+      dragHandleColor: c.lineStrong,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(RadiusTokens.lg)),
       ),
@@ -382,13 +382,13 @@ ThemeData buildTheme(Brightness brightness) {
       contentTextStyle: text.bodyMedium,
     ),
     listTileTheme: ListTileThemeData(
-      iconColor: c.muted,
-      textColor: c.text,
+      iconColor: c.ink2,
+      textColor: c.ink,
       minVerticalPadding: SpaceTokens.s3,
       contentPadding: const EdgeInsetsDirectional.symmetric(horizontal: SpaceTokens.s4),
     ),
     snackBarTheme: SnackBarThemeData(
-      backgroundColor: c.text,
+      backgroundColor: c.ink,
       contentTextStyle: text.bodyMedium?.copyWith(color: c.bg),
       behavior: SnackBarBehavior.floating,
     ),
@@ -397,12 +397,12 @@ ThemeData buildTheme(Brightness brightness) {
         minimumSize: const WidgetStatePropertyAll(minimumTap),
         textStyle: WidgetStatePropertyAll(text.labelLarge),
         foregroundColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.selected) ? c.bg : c.text,
+          (states) => states.contains(WidgetState.selected) ? c.bg : c.ink,
         ),
         backgroundColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.selected) ? c.text : c.bg,
+          (states) => states.contains(WidgetState.selected) ? c.ink : c.bg,
         ),
-        side: WidgetStatePropertyAll(BorderSide(color: c.fieldBorder)),
+        side: WidgetStatePropertyAll(BorderSide(color: c.lineStrong)),
       ),
     ),
     progressIndicatorTheme: ProgressIndicatorThemeData(color: c.brand),

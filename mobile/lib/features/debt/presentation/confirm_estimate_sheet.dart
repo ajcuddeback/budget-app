@@ -117,7 +117,7 @@ class _ConfirmEstimateSheetState extends ConsumerState<ConfirmEstimateSheet> {
         AmountText(debt.money(debt.balance), style: text.headlineMedium),
         Text(
           stale ? l.debt_estimate_figureStale : l.debt_estimate_figureEstimate,
-          style: text.bodyMedium?.copyWith(color: context.colors.muted),
+          style: text.bodyMedium?.copyWith(color: context.colors.ink2),
         ),
         CardNote(
           stale

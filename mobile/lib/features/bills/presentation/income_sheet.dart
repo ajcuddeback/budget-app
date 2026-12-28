@@ -210,7 +210,7 @@ class _IncomeSheetState extends ConsumerState<IncomeSheet> {
             padding: const EdgeInsetsDirectional.only(bottom: SpaceTokens.s3),
             child: Text(
               l.bills_income_oneTimeFixed,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.colors.muted),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.colors.ink2),
             ),
           ),
         if (_hourly) ...[
@@ -261,7 +261,7 @@ class _IncomeSheetState extends ConsumerState<IncomeSheet> {
           const SizedBox(height: SpaceTokens.s1),
           Text(
             l.bills_income_hoursHint,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.colors.muted),
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.colors.ink2),
           ),
         ] else
           TextFormField(
@@ -312,7 +312,7 @@ class _IncomeSheetState extends ConsumerState<IncomeSheet> {
           else
             Text(
               l.bills_income_fromWhenHint,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.colors.muted),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.colors.ink2),
             ),
         ],
         fieldGap,

@@ -297,7 +297,7 @@ class _GapReasons extends ConsumerWidget {
     return Container(
       padding: const EdgeInsetsDirectional.only(start: SpaceTokens.s3, bottom: SpaceTokens.s2),
       decoration: BoxDecoration(
-        border: BorderDirectional(start: BorderSide(color: context.colors.divider, width: 2)),
+        border: BorderDirectional(start: BorderSide(color: context.colors.line, width: 2)),
       ),
       child: body,
     );
@@ -332,7 +332,7 @@ class _GapRow extends ConsumerWidget {
                   Text(entry.payeeName ?? context.l10n.transactions_noPayee),
                   Text(
                     context.date(entry.date),
-                    style: text.bodySmall?.copyWith(color: context.colors.muted),
+                    style: text.bodySmall?.copyWith(color: context.colors.ink2),
                   ),
                 ],
               ),
@@ -377,7 +377,7 @@ class _PendingWarning extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: c.surface,
-        border: Border.all(color: c.divider),
+        border: Border.all(color: c.line),
         borderRadius: BorderRadius.circular(RadiusTokens.sm),
       ),
       child: Semantics(
@@ -501,12 +501,12 @@ class _PendingAtBankList extends ConsumerWidget {
     if (found == null || found.entries.isEmpty) return const SizedBox.shrink();
     final shown = found.entries.take(pendingShown).toList();
     final more = found.count > shown.length ? found.count - shown.length : 0;
-    final muted = Theme.of(context).textTheme.bodySmall?.copyWith(color: context.colors.muted);
+    final muted = Theme.of(context).textTheme.bodySmall?.copyWith(color: context.colors.ink2);
     return Container(
       margin: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),
       padding: const EdgeInsetsDirectional.only(start: SpaceTokens.s3),
       decoration: BoxDecoration(
-        border: BorderDirectional(start: BorderSide(color: context.colors.divider, width: 2)),
+        border: BorderDirectional(start: BorderSide(color: context.colors.line, width: 2)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -540,7 +540,7 @@ class _PendingRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final muted = context.colors.muted;
+    final muted = context.colors.ink2;
     return MergeSemantics(
       child: Padding(
         padding: const EdgeInsetsDirectional.symmetric(vertical: SpaceTokens.s1),

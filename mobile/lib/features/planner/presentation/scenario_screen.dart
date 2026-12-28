@@ -379,7 +379,7 @@ class _ScenarioScreenState extends ConsumerState<ScenarioScreen> {
               padding: const EdgeInsetsDirectional.only(bottom: SpaceTokens.s2),
               child: Sentence(
                 l.planner_viewer,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.colors.muted),
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.colors.ink2),
               ),
             ),
           ),

@@ -43,7 +43,7 @@ class _Muted extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(
     text,
-    style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.colors.muted),
+    style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.colors.ink2),
   );
 }
 
@@ -64,7 +64,7 @@ class _Line extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: text.bodySmall?.copyWith(color: context.colors.muted)),
+          Text(label, style: text.bodySmall?.copyWith(color: context.colors.ink2)),
           Wrap(
             spacing: SpaceTokens.s2,
             children: [

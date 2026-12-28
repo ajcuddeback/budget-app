@@ -210,7 +210,7 @@ class _Disclosure extends StatelessWidget {
       decoration: BoxDecoration(
         color: Color.alphaBlend(c.brand.withAlpha(36), c.bg),
         borderRadius: BorderRadius.circular(RadiusTokens.md),
-        border: Border.all(color: c.accentText, width: 2),
+        border: Border.all(color: c.brand, width: 2),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

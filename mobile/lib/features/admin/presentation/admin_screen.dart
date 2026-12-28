@@ -1267,9 +1267,9 @@ class _InstanceFacts extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: text.labelMedium?.copyWith(color: c.muted)),
+          Text(label, style: text.labelMedium?.copyWith(color: c.ink2)),
           Text(value, style: text.bodyLarge),
-          if (sub != null) Text(sub, style: text.bodySmall?.copyWith(color: c.muted)),
+          if (sub != null) Text(sub, style: text.bodySmall?.copyWith(color: c.ink2)),
         ],
       ),
     );
@@ -1335,7 +1335,7 @@ class _RecoveryNoticeState extends State<_RecoveryNotice> {
           decoration: BoxDecoration(
             color: c.surface,
             borderRadius: BorderRadius.circular(RadiusTokens.sm),
-            border: Border.all(color: c.divider),
+            border: Border.all(color: c.line),
           ),
           // A visible scrollbar whenever the line is wider than the box, so a cut-off command at
           // large text sizes says that it continues.

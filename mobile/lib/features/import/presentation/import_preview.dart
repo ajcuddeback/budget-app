@@ -280,7 +280,7 @@ class ImportPreviewView extends StatelessWidget {
             Container(
               padding: const EdgeInsetsDirectional.symmetric(vertical: SpaceTokens.s2),
               decoration: BoxDecoration(
-                border: BorderDirectional(bottom: BorderSide(color: context.colors.divider)),
+                border: BorderDirectional(bottom: BorderSide(color: context.colors.line)),
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -360,7 +360,7 @@ class _RowText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = Theme.of(context).textTheme.bodyMedium
-        ?.copyWith(color: muted ? context.colors.muted : null);
+        ?.copyWith(color: muted ? context.colors.ink2 : null);
     return Wrap(
       spacing: SpaceTokens.s2,
       crossAxisAlignment: WrapCrossAlignment.center,
@@ -432,7 +432,7 @@ class _Figure extends StatelessWidget {
       children: [
         Text(
           label,
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.colors.muted),
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.colors.ink2),
         ),
         value,
       ],
@@ -467,7 +467,7 @@ class _Muted extends StatelessWidget {
     padding: const EdgeInsetsDirectional.symmetric(vertical: SpaceTokens.s1),
     child: Text(
       text,
-      style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.colors.muted),
+      style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.colors.ink2),
     ),
   );
 }

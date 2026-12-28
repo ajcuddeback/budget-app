@@ -26,7 +26,7 @@ class _HelpToggleState extends State<HelpToggle> {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final style = Theme.of(context).textTheme.bodySmall?.copyWith(color: c.muted);
+    final style = Theme.of(context).textTheme.bodySmall?.copyWith(color: c.ink2);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -40,7 +40,7 @@ class _HelpToggleState extends State<HelpToggle> {
             borderRadius: BorderRadius.circular(RadiusTokens.sm),
             child: ConstrainedBox(
               constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-              child: Center(widthFactor: 1, child: Icon(Icons.info_outline, color: c.accentText)),
+              child: Center(widthFactor: 1, child: Icon(Icons.info_outline, color: c.brand)),
             ),
           ),
         ),

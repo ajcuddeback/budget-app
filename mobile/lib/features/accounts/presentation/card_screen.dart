@@ -508,7 +508,7 @@ class _Line extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final muted = text.bodySmall?.copyWith(color: context.colors.muted);
+    final muted = text.bodySmall?.copyWith(color: context.colors.ink2);
     return Padding(
       padding: const EdgeInsetsDirectional.symmetric(vertical: SpaceTokens.s2),
       child: Row(

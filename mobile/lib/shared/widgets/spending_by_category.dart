@@ -127,7 +127,7 @@ class SpendingRow extends StatelessWidget {
                         : (box.maxWidth * fraction).clamp(minBar, box.maxWidth);
                     return Stack(
                       children: [
-                        Positioned.fill(child: ColoredBox(color: c.goalTrack)),
+                        Positioned.fill(child: ColoredBox(color: c.barTrack)),
                         PositionedDirectional(
                           start: 0,
                           top: 0,
@@ -168,7 +168,7 @@ class CardLink extends StatelessWidget {
           child: Sentence(
             text,
             style: Theme.of(context).textTheme.bodyMedium
-                ?.copyWith(color: context.colors.accentText, decoration: TextDecoration.underline),
+                ?.copyWith(color: context.colors.brand, decoration: TextDecoration.underline),
           ),
         ),
       ),

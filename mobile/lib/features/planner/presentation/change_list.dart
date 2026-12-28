@@ -163,7 +163,7 @@ class _ChangeRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final text = Theme.of(context).textTheme;
-    final muted = text.bodySmall?.copyWith(color: context.colors.muted);
+    final muted = text.bodySmall?.copyWith(color: context.colors.ink2);
     final name = change.subject;
     final shown = changeName(context, change);
     final status = switch (change.status) {
@@ -190,7 +190,7 @@ class _ChangeRow extends StatelessWidget {
     return Container(
       padding: const EdgeInsetsDirectional.symmetric(vertical: SpaceTokens.s3),
       decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: context.colors.divider)),
+        border: Border(bottom: BorderSide(color: context.colors.line)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,

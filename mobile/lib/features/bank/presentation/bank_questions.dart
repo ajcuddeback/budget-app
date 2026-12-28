@@ -115,7 +115,7 @@ class _BankQuestionsSectionState extends ConsumerState<BankQuestionsSection> {
                 ),
                 Text(
                   l.bank_questions_lede,
-                  style: text.bodyMedium?.copyWith(color: context.colors.muted),
+                  style: text.bodyMedium?.copyWith(color: context.colors.ink2),
                 ),
               ],
             ),
@@ -257,7 +257,7 @@ class _BankQuestionsSectionState extends ConsumerState<BankQuestionsSection> {
     final text = Theme.of(context).textTheme;
     // One compact line under the heading: payee · date, then the amount at the end.
     return [
-      Text(heading, style: text.labelMedium?.copyWith(color: context.colors.muted)),
+      Text(heading, style: text.labelMedium?.copyWith(color: context.colors.ink2)),
       Row(
         spacing: SpaceTokens.s2,
         children: [
@@ -268,7 +268,7 @@ class _BankQuestionsSectionState extends ConsumerState<BankQuestionsSection> {
               children: [
                 // A payee from a bank file is its own text, in its own direction.
                 Text(payee ?? '—', style: text.titleSmall),
-                Text('· $date', style: text.bodySmall?.copyWith(color: context.colors.muted)),
+                Text('· $date', style: text.bodySmall?.copyWith(color: context.colors.ink2)),
               ],
             ),
           ),

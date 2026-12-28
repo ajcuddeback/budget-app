@@ -8,8 +8,7 @@ import 'package:flutter/animation.dart';
 
 /// One theme's colour roles. Widgets read these, never a literal colour.
 ///
-/// First direction A's roles, then the 0.8.0 names, which the sheet's compatibility
-/// block points at those roles until each screen is rebuilt.
+/// Direction A's roles, then the four metal colours.
 final class ColorTokens {
   const ColorTokens({
     required this.bg,
@@ -69,18 +68,6 @@ final class ColorTokens {
     required this.mono7Ink,
     required this.mono8Bg,
     required this.mono8Ink,
-    required this.card,
-    required this.text,
-    required this.accent2,
-    required this.divider,
-    required this.accentText,
-    required this.muted,
-    required this.primary,
-    required this.primaryHover,
-    required this.primaryActive,
-    required this.onPrimary,
-    required this.goalTrack,
-    required this.fieldBorder,
     required this.metalGold,
     required this.metalSilver,
     required this.metalPlatinum,
@@ -145,19 +132,7 @@ final class ColorTokens {
   final Color mono8Bg;
   final Color mono8Ink;
 
-  // The 0.8.0 names (the compatibility block).
-  final Color card;
-  final Color text;
-  final Color accent2;
-  final Color divider;
-  final Color accentText;
-  final Color muted;
-  final Color primary;
-  final Color primaryHover;
-  final Color primaryActive;
-  final Color onPrimary;
-  final Color goalTrack;
-  final Color fieldBorder;
+  // One per precious metal, for its line and its swatch.
   final Color metalGold;
   final Color metalSilver;
   final Color metalPlatinum;
@@ -223,18 +198,6 @@ const ColorTokens lightColors = ColorTokens(
   mono7Ink: Color(0xFF8A3346),
   mono8Bg: Color(0xFFE2E0F3),
   mono8Ink: Color(0xFF4F4A7A),
-  card: Color(0xFFFFFCF7),
-  text: Color(0xFF2B2722),
-  accent2: Color(0xFF7E8F5B),
-  divider: Color(0xFFE9DFCD),
-  accentText: Color(0xFF56633F),
-  muted: Color(0xFF5F5649),
-  primary: Color(0xFF56633F),
-  primaryHover: Color(0xFF46522F),
-  primaryActive: Color(0xFF46522F),
-  onPrimary: Color(0xFFFFFCF7),
-  goalTrack: Color(0xFFF3EBDD),
-  fieldBorder: Color(0xFF8F8370),
   metalGold: Color(0xFF9A6F00),
   metalSilver: Color(0xFF6B7178),
   metalPlatinum: Color(0xFF4F6F86),
@@ -300,18 +263,6 @@ const ColorTokens darkColors = ColorTokens(
   mono7Ink: Color(0xFFF3BCC7),
   mono8Bg: Color(0xFF2F2C4B),
   mono8Ink: Color(0xFFCCC8F0),
-  card: Color(0xFF231D18),
-  text: Color(0xFFF4ECDF),
-  accent2: Color(0xFF8FA073),
-  divider: Color(0xFF3A322A),
-  accentText: Color(0xFFAEBF92),
-  muted: Color(0xFFC9BCA8),
-  primary: Color(0xFFAEBF92),
-  primaryHover: Color(0xFFC3D1AB),
-  primaryActive: Color(0xFFC3D1AB),
-  onPrimary: Color(0xFF1B1F14),
-  goalTrack: Color(0xFF362E26),
-  fieldBorder: Color(0xFF7D705E),
   metalGold: Color(0xFFE3B23C),
   metalSilver: Color(0xFFC4C9CF),
   metalPlatinum: Color(0xFF8FB3CC),

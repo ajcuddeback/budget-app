@@ -560,12 +560,6 @@ abstract class AppLocalizations {
   /// **'Update the balance'**
   String get accounts_hand_update;
 
-  /// Web en.json "accounts.heading".
-  ///
-  /// In en, this message translates to:
-  /// **'Your accounts'**
-  String get accounts_heading;
-
   /// Web en.json "accounts.hideArchived".
   ///
   /// In en, this message translates to:
@@ -1213,12 +1207,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'System health'**
   String get admin_health_heading;
-
-  /// Web en.json "admin.health.lede".
-  ///
-  /// In en, this message translates to:
-  /// **'Storage, backups and background jobs. Read-only.'**
-  String get admin_health_lede;
 
   /// Web en.json "admin.health.open".
   ///
@@ -4586,12 +4574,6 @@ abstract class AppLocalizations {
   /// **'Back to bank connections'**
   String get bank_back;
 
-  /// Web en.json "bank.byHand".
-  ///
-  /// In en, this message translates to:
-  /// **'Not connected to your bank. Add its transactions yourself.'**
-  String get bank_byHand;
-
   /// Web en.json "bank.byHand.heading".
   ///
   /// In en, this message translates to:
@@ -5624,18 +5606,6 @@ abstract class AppLocalizations {
   /// **'The bank\'s row is deleted, with any category you gave it.'**
   String get bank_match_removeBody;
 
-  /// Web en.json "bank.match.skipBody".
-  ///
-  /// In en, this message translates to:
-  /// **'It is never written, and never asked about again.'**
-  String get bank_match_skipBody;
-
-  /// Web en.json "bank.match.skipTitle".
-  ///
-  /// In en, this message translates to:
-  /// **'Skip this bank row?'**
-  String get bank_match_skipTitle;
-
   /// Web en.json "bank.match.takesDate".
   ///
   /// In en, this message translates to:
@@ -5659,12 +5629,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'SimpleFIN says ({count})'**
   String bank_messagesCount(String count);
-
-  /// Web en.json "bank.nav".
-  ///
-  /// In en, this message translates to:
-  /// **'Banks'**
-  String get bank_nav;
 
   /// Web en.json "bank.needsYou".
   ///
@@ -6122,12 +6086,6 @@ abstract class AppLocalizations {
   /// **'Already entered'**
   String get bank_question_yours;
 
-  /// Web en.json "bank.questions.empty".
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing needs an answer.'**
-  String get bank_questions_empty;
-
   /// Web en.json "bank.questions.lede".
   ///
   /// In en, this message translates to:
@@ -6139,12 +6097,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} more show after these are answered.'**
   String bank_questions_more(String count);
-
-  /// Web en.json "bank.questions.readOnly".
-  ///
-  /// In en, this message translates to:
-  /// **'An owner or member answers these.'**
-  String get bank_questions_readOnly;
 
   /// Web en.json "bank.questions.title".
   ///
@@ -6349,12 +6301,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Check now works up to 4 times a day, 15 minutes apart. Next: {whenValue}.'**
   String bank_syncBlocked_until(String whenValue);
-
-  /// Web en.json "bank.synced".
-  ///
-  /// In en, this message translates to:
-  /// **'Synced'**
-  String get bank_synced;
 
   /// Web en.json "bank.synced.done".
   ///
@@ -7028,12 +6974,6 @@ abstract class AppLocalizations {
   /// **'Goals'**
   String get bills_committed_goals;
 
-  /// Web en.json "bills.committed.leftIs".
-  ///
-  /// In en, this message translates to:
-  /// **'{income} income − {committed} committed'**
-  String bills_committed_leftIs(String income, String committed);
-
   /// Web en.json "bills.committed.noEnvelopes".
   ///
   /// In en, this message translates to:
@@ -7453,12 +7393,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Account it lands in'**
   String get bills_income_account;
-
-  /// Web en.json "bills.income.add".
-  ///
-  /// In en, this message translates to:
-  /// **'Add an income source'**
-  String get bills_income_add;
 
   /// Web en.json "bills.income.addFirst".
   ///
@@ -8047,12 +7981,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Overdue'**
   String get bills_overdue;
-
-  /// Web en.json "bills.overdueLabel".
-  ///
-  /// In en, this message translates to:
-  /// **'Overdue'**
-  String get bills_overdueLabel;
 
   /// Web en.json "bills.overspentNote".
   ///
@@ -9992,12 +9920,6 @@ abstract class AppLocalizations {
   /// **'Paid'**
   String get card_paid;
 
-  /// Web en.json "card.paidChip".
-  ///
-  /// In en, this message translates to:
-  /// **'Paid · {account} · {date}'**
-  String card_paidChip(String account, String date);
-
   /// Web en.json "card.paidItems".
   ///
   /// In en, this message translates to:
@@ -11504,12 +11426,6 @@ abstract class AppLocalizations {
   /// **'Continue'**
   String get checkIn_prompt_continue;
 
-  /// Web en.json "checkIn.prompt.due".
-  ///
-  /// In en, this message translates to:
-  /// **'Due Sunday.'**
-  String get checkIn_prompt_due;
-
   /// Web en.json "checkIn.prompt.label".
   ///
   /// In en, this message translates to:
@@ -12085,12 +12001,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Saving…'**
   String get common_saving;
-
-  /// Web en.json "common.you".
-  ///
-  /// In en, this message translates to:
-  /// **'You'**
-  String get common_you;
 
   /// Mobile only (l10n/mobile.en.json "connect.address").
   ///
@@ -15398,12 +15308,6 @@ abstract class AppLocalizations {
   /// **'Add an envelope'**
   String get envelopes_add;
 
-  /// Web en.json "envelopes.addFirst".
-  ///
-  /// In en, this message translates to:
-  /// **'Add your first envelope'**
-  String get envelopes_addFirst;
-
   /// Web en.json "envelopes.addTitle".
   ///
   /// In en, this message translates to:
@@ -15542,18 +15446,6 @@ abstract class AppLocalizations {
   /// **'Edit envelope'**
   String get envelopes_editTitle;
 
-  /// Web en.json "envelopes.emptyBody".
-  ///
-  /// In en, this message translates to:
-  /// **'An amount you decide on and spend down: groceries, fuel. Add one to see what\'s left.'**
-  String get envelopes_emptyBody;
-
-  /// Web en.json "envelopes.emptyReadOnly".
-  ///
-  /// In en, this message translates to:
-  /// **'Ask an owner or member of your household to set some up.'**
-  String get envelopes_emptyReadOnly;
-
   /// Web en.json "envelopes.entryDeleted".
   ///
   /// In en, this message translates to:
@@ -15566,29 +15458,11 @@ abstract class AppLocalizations {
   /// **'Entry saved.'**
   String get envelopes_entryUpdated;
 
-  /// Web en.json "envelopes.heading".
-  ///
-  /// In en, this message translates to:
-  /// **'Your envelopes'**
-  String get envelopes_heading;
-
   /// Web en.json "envelopes.hideArchived".
   ///
   /// In en, this message translates to:
   /// **'Hide {count} archived'**
   String envelopes_hideArchived(String count);
-
-  /// Web en.json "envelopes.hideLog".
-  ///
-  /// In en, this message translates to:
-  /// **'Hide entries'**
-  String get envelopes_hideLog;
-
-  /// Web en.json "envelopes.lede".
-  ///
-  /// In en, this message translates to:
-  /// **'What you\'ve decided to spend. Log spending paid with an account to record it there too.'**
-  String get envelopes_lede;
 
   /// Web en.json "envelopes.left".
   ///
@@ -15625,12 +15499,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Logged.'**
   String get envelopes_logged;
-
-  /// Web en.json "envelopes.meterLabel".
-  ///
-  /// In en, this message translates to:
-  /// **'{name}: {percent}% of the amount spent'**
-  String envelopes_meterLabel(String name, String percent);
 
   /// Web en.json "envelopes.month".
   ///
@@ -15698,12 +15566,6 @@ abstract class AppLocalizations {
   /// **'Optional.'**
   String get envelopes_optional;
 
-  /// Web en.json "envelopes.over".
-  ///
-  /// In en, this message translates to:
-  /// **'over'**
-  String get envelopes_over;
-
   /// Web en.json "envelopes.paidFromFixed".
   ///
   /// In en, this message translates to:
@@ -15727,12 +15589,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Who it was with'**
   String get envelopes_payee;
-
-  /// Web en.json "envelopes.periodLabel".
-  ///
-  /// In en, this message translates to:
-  /// **'Choose a month'**
-  String get envelopes_periodLabel;
 
   /// Web en.json "envelopes.previousMonth".
   ///
@@ -15764,29 +15620,11 @@ abstract class AppLocalizations {
   /// **'Repeats until {month}'**
   String envelopes_repeatsUntil(String month);
 
-  /// Web en.json "envelopes.runningTotal".
-  ///
-  /// In en, this message translates to:
-  /// **'Spent so far'**
-  String get envelopes_runningTotal;
-
   /// Web en.json "envelopes.showArchived".
   ///
   /// In en, this message translates to:
   /// **'Show {count} archived'**
   String envelopes_showArchived(String count);
-
-  /// Web en.json "envelopes.showLog".
-  ///
-  /// In en, this message translates to:
-  /// **'Show {count} entries'**
-  String envelopes_showLog(String count);
-
-  /// Web en.json "envelopes.showLogOne".
-  ///
-  /// In en, this message translates to:
-  /// **'Show 1 entry'**
-  String get envelopes_showLogOne;
 
   /// Web en.json "envelopes.source.MANUAL".
   ///
@@ -15841,30 +15679,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This month'**
   String get envelopes_thisMonth;
-
-  /// Web en.json "envelopes.title".
-  ///
-  /// In en, this message translates to:
-  /// **'Envelopes'**
-  String get envelopes_title;
-
-  /// Web en.json "envelopes.totalAllocated".
-  ///
-  /// In en, this message translates to:
-  /// **'Set aside'**
-  String get envelopes_totalAllocated;
-
-  /// Web en.json "envelopes.totalRemaining".
-  ///
-  /// In en, this message translates to:
-  /// **'Left'**
-  String get envelopes_totalRemaining;
-
-  /// Web en.json "envelopes.totalSpent".
-  ///
-  /// In en, this message translates to:
-  /// **'Spent'**
-  String get envelopes_totalSpent;
 
   /// Web en.json "envelopes.unarchive".
   ///
@@ -18824,24 +18638,6 @@ abstract class AppLocalizations {
   /// **'Next 2 weeks'**
   String get home_comingUp_window;
 
-  /// Web en.json "home.debt.count".
-  ///
-  /// In en, this message translates to:
-  /// **'{count} debts'**
-  String home_debt_count(String count);
-
-  /// Web en.json "home.debt.countOne".
-  ///
-  /// In en, this message translates to:
-  /// **'1 debt'**
-  String get home_debt_countOne;
-
-  /// Web en.json "home.debt.heading".
-  ///
-  /// In en, this message translates to:
-  /// **'Debt'**
-  String get home_debt_heading;
-
   /// Web en.json "home.debt.otherCurrencies".
   ///
   /// In en, this message translates to:
@@ -18853,12 +18649,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'and debts in 1 other currency'**
   String get home_debt_otherCurrencyOne;
-
-  /// Web en.json "home.debt.owed".
-  ///
-  /// In en, this message translates to:
-  /// **'owed'**
-  String get home_debt_owed;
 
   /// Mobile only (l10n/mobile.en.json "home.debt.owedAmount").
   ///
@@ -18896,12 +18686,6 @@ abstract class AppLocalizations {
   /// **'{amount} left'**
   String home_envelopes_left(String amount);
 
-  /// Web en.json "home.envelopes.leftOf".
-  ///
-  /// In en, this message translates to:
-  /// **'{left} left of {amount}'**
-  String home_envelopes_leftOf(String left, String amount);
-
   /// Web en.json "home.envelopes.overBy".
   ///
   /// In en, this message translates to:
@@ -18925,12 +18709,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No goals yet'**
   String get home_goals_empty;
-
-  /// Web en.json "home.goals.heading".
-  ///
-  /// In en, this message translates to:
-  /// **'Goals'**
-  String get home_goals_heading;
 
   /// Web en.json "home.goalsDebt.debtFree".
   ///
@@ -18973,12 +18751,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reached'**
   String get home_goalsDebt_reached;
-
-  /// Web en.json "home.heading".
-  ///
-  /// In en, this message translates to:
-  /// **'{month} · day {day} of {days}'**
-  String home_heading(String month, String day, String days);
 
   /// Web en.json "home.hero.addPaycheck".
   ///
@@ -19088,24 +18860,6 @@ abstract class AppLocalizations {
   /// **'Planned out'**
   String get home_hero_plannedOut;
 
-  /// Web en.json "home.left.empty".
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing planned for {month} yet'**
-  String home_left_empty(String month);
-
-  /// Web en.json "home.left.heading".
-  ///
-  /// In en, this message translates to:
-  /// **'What\'s left'**
-  String get home_left_heading;
-
-  /// Web en.json "home.left.stillToPay".
-  ///
-  /// In en, this message translates to:
-  /// **'{outstanding} of {bills} still to pay'**
-  String home_left_stillToPay(String outstanding, String bills);
-
   /// Web en.json "home.matched.namesMore".
   ///
   /// In en, this message translates to:
@@ -19129,18 +18883,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Net worth'**
   String get home_netWorth_heading;
-
-  /// Web en.json "home.netWorth.parts".
-  ///
-  /// In en, this message translates to:
-  /// **'Assets {assets} · accounts {accounts} · debts {debts}'**
-  String home_netWorth_parts(String assets, String accounts, String debts);
-
-  /// Web en.json "home.netWorth.sparkline".
-  ///
-  /// In en, this message translates to:
-  /// **'Net worth over the past year: {from} in {fromMonth} to {to} in {toMonth}'**
-  String home_netWorth_sparkline(String from, String fromMonth, String to, String toMonth);
 
   /// Mobile only (l10n/mobile.en.json "home.openCard").
   ///
@@ -22165,12 +21907,6 @@ abstract class AppLocalizations {
   /// **'From {account}'**
   String moneyFlow_from(String account);
 
-  /// Web en.json "moneyFlow.goalChip".
-  ///
-  /// In en, this message translates to:
-  /// **'Goal: {name}'**
-  String moneyFlow_goalChip(String name);
-
   /// Web en.json "moneyFlow.notFromAnAccount".
   ///
   /// In en, this message translates to:
@@ -22501,41 +22237,17 @@ abstract class AppLocalizations {
   /// **'It needs a category again.'**
   String get moves_unfiled;
 
-  /// Web en.json "nav.accounts".
-  ///
-  /// In en, this message translates to:
-  /// **'Accounts'**
-  String get nav_accounts;
-
   /// Web en.json "nav.admin".
   ///
   /// In en, this message translates to:
   /// **'Admin'**
   String get nav_admin;
 
-  /// Web en.json "nav.assets".
-  ///
-  /// In en, this message translates to:
-  /// **'Assets'**
-  String get nav_assets;
-
-  /// Web en.json "nav.bills".
-  ///
-  /// In en, this message translates to:
-  /// **'Budget'**
-  String get nav_bills;
-
   /// Web en.json "nav.categories".
   ///
   /// In en, this message translates to:
   /// **'Categories'**
   String get nav_categories;
-
-  /// Web en.json "nav.checkIn".
-  ///
-  /// In en, this message translates to:
-  /// **'Check-in'**
-  String get nav_checkIn;
 
   /// Web en.json "nav.debtPlan".
   ///
@@ -22548,18 +22260,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Devices'**
   String get nav_devices;
-
-  /// Web en.json "nav.envelopes".
-  ///
-  /// In en, this message translates to:
-  /// **'Envelopes'**
-  String get nav_envelopes;
-
-  /// Web en.json "nav.goals".
-  ///
-  /// In en, this message translates to:
-  /// **'Goals'**
-  String get nav_goals;
 
   /// Web en.json "nav.home".
   ///
@@ -22596,12 +22296,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'More'**
   String get nav_more;
-
-  /// Web en.json "nav.planner".
-  ///
-  /// In en, this message translates to:
-  /// **'Planner'**
-  String get nav_planner;
 
   /// Web en.json "nav.preferences".
   ///
@@ -27055,12 +26749,6 @@ abstract class AppLocalizations {
   /// **'open actions'**
   String get transactions_actionsTapHint;
 
-  /// Web en.json "transactions.add".
-  ///
-  /// In en, this message translates to:
-  /// **'Record a transaction'**
-  String get transactions_add;
-
   /// Web en.json "transactions.add.change".
   ///
   /// In en, this message translates to:
@@ -27145,23 +26833,11 @@ abstract class AppLocalizations {
   /// **'Which envelope?'**
   String get transactions_add_whichEnvelope;
 
-  /// Web en.json "transactions.addFirst".
-  ///
-  /// In en, this message translates to:
-  /// **'Record your first transaction'**
-  String get transactions_addFirst;
-
   /// Web en.json "transactions.addSpending".
   ///
   /// In en, this message translates to:
   /// **'Add spending'**
   String get transactions_addSpending;
-
-  /// Web en.json "transactions.addTitle".
-  ///
-  /// In en, this message translates to:
-  /// **'Record a transaction'**
-  String get transactions_addTitle;
 
   /// Web en.json "transactions.allAccounts".
   ///
@@ -27222,12 +26898,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Between your accounts'**
   String get transactions_betweenAccounts;
-
-  /// Web en.json "transactions.categorise".
-  ///
-  /// In en, this message translates to:
-  /// **'Add a category'**
-  String get transactions_categorise;
 
   /// Web en.json "transactions.category".
   ///
@@ -27547,53 +27217,17 @@ abstract class AppLocalizations {
   /// **'From'**
   String get transactions_from;
 
-  /// Web en.json "transactions.fulfilsBill".
-  ///
-  /// In en, this message translates to:
-  /// **'Bill: {name}'**
-  String transactions_fulfilsBill(String name);
-
-  /// Web en.json "transactions.fulfilsDebt".
-  ///
-  /// In en, this message translates to:
-  /// **'Debt: {name}'**
-  String transactions_fulfilsDebt(String name);
-
-  /// Web en.json "transactions.fulfilsEnvelope".
-  ///
-  /// In en, this message translates to:
-  /// **'Envelope: {name}'**
-  String transactions_fulfilsEnvelope(String name);
-
-  /// Web en.json "transactions.fulfilsIncome".
-  ///
-  /// In en, this message translates to:
-  /// **'Paycheck: {name}'**
-  String transactions_fulfilsIncome(String name);
-
   /// Web en.json "transactions.goToAccounts".
   ///
   /// In en, this message translates to:
   /// **'Go to accounts'**
   String get transactions_goToAccounts;
 
-  /// Web en.json "transactions.heading".
-  ///
-  /// In en, this message translates to:
-  /// **'Your transactions'**
-  String get transactions_heading;
-
   /// Web en.json "transactions.importFile".
   ///
   /// In en, this message translates to:
   /// **'Import a file'**
   String get transactions_importFile;
-
-  /// Web en.json "transactions.importStatement".
-  ///
-  /// In en, this message translates to:
-  /// **'Import a statement'**
-  String get transactions_importStatement;
 
   /// Web en.json "transactions.lede".
   ///
@@ -27642,12 +27276,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'minus {amount}'**
   String transactions_minus(String amount);
-
-  /// Web en.json "transactions.mixedCurrencies".
-  ///
-  /// In en, this message translates to:
-  /// **'No total — this page mixes currencies.'**
-  String get transactions_mixedCurrencies;
 
   /// Web en.json "transactions.moreActions".
   ///
@@ -27715,12 +27343,6 @@ abstract class AppLocalizations {
   /// **'No envelope'**
   String get transactions_noEnvelope;
 
-  /// Web en.json "transactions.noMatches".
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing matches what you\'re looking for. Try widening the dates, or clearing the filters.'**
-  String get transactions_noMatches;
-
   /// Web en.json "transactions.noPayee".
   ///
   /// In en, this message translates to:
@@ -27768,24 +27390,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'1 transaction needs a category'**
   String get transactions_owl_titleOne;
-
-  /// Web en.json "transactions.pageOf".
-  ///
-  /// In en, this message translates to:
-  /// **'Page {page} of {pages}'**
-  String transactions_pageOf(String page, String pages);
-
-  /// Web en.json "transactions.pageTotal".
-  ///
-  /// In en, this message translates to:
-  /// **'This page adds up to'**
-  String get transactions_pageTotal;
-
-  /// Web en.json "transactions.pagerLabel".
-  ///
-  /// In en, this message translates to:
-  /// **'Pages of transactions'**
-  String get transactions_pagerLabel;
 
   /// Web en.json "transactions.pair".
   ///
@@ -28075,12 +27679,6 @@ abstract class AppLocalizations {
   /// **'Search'**
   String get transactions_search;
 
-  /// Web en.json "transactions.searchHint".
-  ///
-  /// In en, this message translates to:
-  /// **'Looks in notes and payee names.'**
-  String get transactions_searchHint;
-
   /// Web en.json "transactions.searchPlaceholder".
   ///
   /// In en, this message translates to:
@@ -28098,12 +27696,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show more'**
   String get transactions_showMore;
-
-  /// Web en.json "transactions.showing".
-  ///
-  /// In en, this message translates to:
-  /// **'Showing {shown} of {total}'**
-  String transactions_showing(String shown, String total);
 
   /// Web en.json "transactions.split".
   ///
@@ -28128,12 +27720,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Amount {n}'**
   String transactions_splitAmount(String n);
-
-  /// Web en.json "transactions.splitBadge".
-  ///
-  /// In en, this message translates to:
-  /// **'Split'**
-  String get transactions_splitBadge;
 
   /// Web en.json "transactions.splitCategory".
   ///
@@ -28164,18 +27750,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{max} lines is the most.'**
   String transactions_splitMaxLines(String max);
-
-  /// Web en.json "transactions.splitMore".
-  ///
-  /// In en, this message translates to:
-  /// **'{names} +{count}'**
-  String transactions_splitMore(String names, String count);
-
-  /// Web en.json "transactions.splitNames".
-  ///
-  /// In en, this message translates to:
-  /// **'{names}'**
-  String transactions_splitNames(String names);
 
   /// Web en.json "transactions.splitRemove".
   ///
@@ -28297,12 +27871,6 @@ abstract class AppLocalizations {
   /// **'Press Enter or a comma to add one. Up to {max}.'**
   String transactions_tagsHint(String max);
 
-  /// Web en.json "transactions.tagsSaid".
-  ///
-  /// In en, this message translates to:
-  /// **'Tags:'**
-  String get transactions_tagsSaid;
-
   /// Web en.json "transactions.title".
   ///
   /// In en, this message translates to:
@@ -28320,12 +27888,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Today'**
   String get transactions_today;
-
-  /// Web en.json "transactions.transfer".
-  ///
-  /// In en, this message translates to:
-  /// **'Transfer'**
-  String get transactions_transfer;
 
   /// Web en.json "transactions.transferIn".
   ///

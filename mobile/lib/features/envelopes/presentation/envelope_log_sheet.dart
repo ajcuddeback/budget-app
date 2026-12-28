@@ -166,7 +166,7 @@ class _EnvelopeLog extends ConsumerWidget {
                 onPressed: () => staying(() => actions.logSpend(e)),
                 style: online
                     ? null
-                    : FilledButton.styleFrom(backgroundColor: c.surface, foregroundColor: c.muted),
+                    : FilledButton.styleFrom(backgroundColor: c.surface, foregroundColor: c.ink2),
                 icon: const Icon(Icons.add),
                 label: Text(l.envelopes_logSpend),
               ),
@@ -194,7 +194,7 @@ class _EnvelopeLog extends ConsumerWidget {
         const SizedBox(height: SpaceTokens.s4),
         // Nothing logged, nothing to read: the count says so already.
         if (e.entryCount == 0)
-          Text(l.envelopes_logEmpty, style: text.bodySmall?.copyWith(color: c.muted))
+          Text(l.envelopes_logEmpty, style: text.bodySmall?.copyWith(color: c.ink2))
         else
           SnapshotView<List<EnvelopeEntry>>(
             snapshot: ref.watch(envelopeLogProvider(e.id)),
@@ -204,7 +204,7 @@ class _EnvelopeLog extends ConsumerWidget {
               children: [
                 ?stale,
                 if (entries.isEmpty)
-                  Text(l.envelopes_logEmpty, style: text.bodySmall?.copyWith(color: c.muted)),
+                  Text(l.envelopes_logEmpty, style: text.bodySmall?.copyWith(color: c.ink2)),
                 for (final entry in entries)
                   _EntryRow(
                     entry: entry,
@@ -247,7 +247,7 @@ class _EntryRow extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: SizeTokens.touchLg),
           child: Container(
             decoration: BoxDecoration(
-              border: Border(top: BorderSide(color: c.divider)),
+              border: Border(top: BorderSide(color: c.line)),
             ),
             padding: const EdgeInsetsDirectional.symmetric(vertical: SpaceTokens.s2),
             child: Row(
@@ -267,7 +267,7 @@ class _EntryRow extends StatelessWidget {
                           _Badge(source),
                         ],
                       ),
-                      if (note != null) Text(note, style: text.bodySmall?.copyWith(color: c.muted)),
+                      if (note != null) Text(note, style: text.bodySmall?.copyWith(color: c.ink2)),
                     ],
                   ),
                 ),
@@ -308,7 +308,7 @@ class _Badge extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsetsDirectional.symmetric(horizontal: SpaceTokens.s1),
     decoration: BoxDecoration(
-      border: Border.all(color: context.colors.divider),
+      border: Border.all(color: context.colors.line),
       borderRadius: BorderRadius.circular(RadiusTokens.sm),
     ),
     child: Text(text, style: Theme.of(context).textTheme.labelMedium),

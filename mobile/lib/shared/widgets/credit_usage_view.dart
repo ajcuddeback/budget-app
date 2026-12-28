@@ -51,7 +51,7 @@ class CreditUsageView extends StatelessWidget {
     final fill = switch (usage.level) {
       UsageLevel.warning => c.warning,
       UsageLevel.high => c.negative,
-      _ => c.accent2,
+      _ => c.jarFill,
     };
     final available = usage.overLimit
         ? l.creditUsage_overBy(
@@ -59,7 +59,7 @@ class CreditUsageView extends StatelessWidget {
           )
         : l.creditUsage_available(context.money(usage.available));
     final lineStyle = compact
-        ? text.bodySmall?.copyWith(color: c.muted)
+        ? text.bodySmall?.copyWith(color: c.ink2)
         : text.bodyMedium?.copyWith(fontWeight: FontWeight.w600);
     final said = name == null ? l.creditUsage_meterLabel : l.creditUsage_meterLabelNamed(name!);
     final note = compact ? null : _note(context);
@@ -77,7 +77,7 @@ class CreditUsageView extends StatelessWidget {
               available,
               textDirection: context.amountDirection,
               style: (compact ? text.bodySmall : text.bodyMedium)?.copyWith(
-                color: usage.overLimit ? c.negative : (compact ? c.muted : null),
+                color: usage.overLimit ? c.negative : (compact ? c.ink2 : null),
                 fontWeight: usage.overLimit ? FontWeight.w600 : null,
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),
@@ -95,7 +95,7 @@ class CreditUsageView extends StatelessWidget {
               height: compact ? SpaceTokens.s1 : SpaceTokens.s2,
               child: Stack(
                 children: [
-                  Positioned.fill(child: ColoredBox(color: c.goalTrack)),
+                  Positioned.fill(child: ColoredBox(color: c.barTrack)),
                   FractionallySizedBox(
                     alignment: AlignmentDirectional.centerStart,
                     widthFactor: filled,
@@ -126,7 +126,7 @@ class CreditUsageView extends StatelessWidget {
       _ => l.creditUsage_note(threshold),
     };
     if (usage.level == UsageLevel.note) {
-      return Text(said, style: text.bodySmall?.copyWith(color: c.muted));
+      return Text(said, style: text.bodySmall?.copyWith(color: c.ink2));
     }
     // A warning is a bordered block on the warning's own soft ground.
     return DecoratedBox(

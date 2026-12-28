@@ -449,7 +449,7 @@ class _EntryRow extends StatelessWidget {
     return Container(
       padding: const EdgeInsetsDirectional.symmetric(vertical: SpaceTokens.s2),
       decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: context.colors.divider)),
+        border: Border(bottom: BorderSide(color: context.colors.line)),
       ),
       child: Row(
         children: [
@@ -461,7 +461,7 @@ class _EntryRow extends StatelessWidget {
                   Text(amount, style: text.bodyLarge, textDirection: context.amountDirection),
                   Text(
                     '$day · $source',
-                    style: text.bodySmall?.copyWith(color: context.colors.muted),
+                    style: text.bodySmall?.copyWith(color: context.colors.ink2),
                   ),
                 ],
               ),

@@ -457,7 +457,7 @@ class _EnvelopesScreenState extends ConsumerState<EnvelopesScreen> {
         if (canWrite && period != null)
           TextButton.icon(
             onPressed: online ? () => _add(period, currency) : _offline,
-            style: online ? null : TextButton.styleFrom(foregroundColor: c.muted),
+            style: online ? null : TextButton.styleFrom(foregroundColor: c.ink2),
             icon: const Icon(Icons.add),
             label: Text(l.budget_newEnvelope),
           ),

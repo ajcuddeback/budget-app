@@ -176,7 +176,7 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
     final error = _error;
     const gap = SizedBox(height: SpaceTokens.s4);
     return [
-      Text(l.invite_intro, style: text.bodyMedium?.copyWith(color: context.colors.muted)),
+      Text(l.invite_intro, style: text.bodyMedium?.copyWith(color: context.colors.ink2)),
       gap,
       if (error != null) ...[NoticeBanner(text: writeErrorText(context, ref, error)), gap],
       Form(
@@ -253,7 +253,7 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
             decoration: BoxDecoration(
               color: c.surface,
               borderRadius: BorderRadius.circular(RadiusTokens.sm),
-              border: Border.all(color: c.divider),
+              border: Border.all(color: c.line),
             ),
             // A link reads left to right in every language, as the web's link box does.
             child: SelectableText(link, textDirection: TextDirection.ltr, style: text.bodyMedium),

@@ -326,7 +326,7 @@ class _HistoryRow extends ConsumerWidget {
     final l = context.l10n;
     final c = context.colors;
     final text = Theme.of(context).textTheme;
-    final muted = text.bodySmall?.copyWith(color: c.muted);
+    final muted = text.bodySmall?.copyWith(color: c.ink2);
     final sold = entry.kind == MetalEntryKind.sold;
     final kind = entryKindLabel(l, entry.kind);
     final quantity = metalQuantityText(l, asset.unit, entry.quantity);
@@ -345,7 +345,7 @@ class _HistoryRow extends ConsumerWidget {
     return Container(
       padding: const EdgeInsetsDirectional.symmetric(vertical: SpaceTokens.s2),
       decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: c.divider)),
+        border: Border(bottom: BorderSide(color: c.line)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -366,7 +366,7 @@ class _HistoryRow extends ConsumerWidget {
                             context.money(Money(parseWireAmount(gain).abs(), asset.currency)),
                           )
                         : l.assets_sell_gain(money(gain)),
-                    style: text.bodySmall?.copyWith(color: c.text),
+                    style: text.bodySmall?.copyWith(color: c.ink),
                   ),
               ],
             ),

@@ -510,7 +510,7 @@ class _RowFields extends StatelessWidget {
                 canBalance
                     ? l.cardPay_owes(context.money(Money(owed, account.currency)))
                     : l.cardPay_owesNothing,
-                style: text.bodySmall?.copyWith(color: c.muted),
+                style: text.bodySmall?.copyWith(color: c.ink2),
               ),
             ),
           const SizedBox(height: SpaceTokens.s2),

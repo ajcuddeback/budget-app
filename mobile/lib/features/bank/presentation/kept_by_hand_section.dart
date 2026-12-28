@@ -53,7 +53,7 @@ class KeptByHandSection extends ConsumerWidget {
     return PlanCard(
       title: l.bank_byHand_heading,
       children: [
-        Sentence(l.bank_byHand_lede, style: text.bodySmall?.copyWith(color: context.colors.muted)),
+        Sentence(l.bank_byHand_lede, style: text.bodySmall?.copyWith(color: context.colors.ink2)),
         for (final account in rows)
           Padding(
             padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s3),
@@ -78,7 +78,7 @@ class KeptByHandSection extends ConsumerWidget {
                           if (account.lastActivityOn case final day?)
                             Text(
                               l.bank_byHand_updated(context.date(day)),
-                              style: text.bodySmall?.copyWith(color: context.colors.muted),
+                              style: text.bodySmall?.copyWith(color: context.colors.ink2),
                             ),
                         ],
                       ),

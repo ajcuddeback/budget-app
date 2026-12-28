@@ -207,7 +207,7 @@ class _PlanLinkCardState extends State<PlanLinkCard> {
       body = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (!unread) Text(l.planLink_none, style: text.bodyMedium?.copyWith(color: c.muted)),
+          if (!unread) Text(l.planLink_none, style: text.bodyMedium?.copyWith(color: c.ink2)),
           const SizedBox(height: SpaceTokens.s2),
           Align(
             alignment: AlignmentDirectional.centerStart,

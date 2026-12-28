@@ -191,7 +191,7 @@ class FigureBlock extends StatelessWidget {
     final edge = switch (direction) {
       Direction.more => moreIsGood ? colors.positive : colors.warning,
       Direction.less => moreIsGood ? colors.warning : colors.positive,
-      Direction.same => colors.divider,
+      Direction.same => colors.line,
     };
     Widget amount(String wire, {bool strong = false}) => AmountText(
       Money.fromWire(wire, currency),
@@ -223,7 +223,7 @@ class FigureBlock extends StatelessWidget {
               decoration: BoxDecoration(
                 color: direction == Direction.same
                     ? null
-                    : Color.alphaBlend(edge.withAlpha(36), colors.card),
+                    : Color.alphaBlend(edge.withAlpha(36), colors.surface),
                 borderRadius: BorderRadius.circular(RadiusTokens.sm),
                 border: BorderDirectional(start: BorderSide(color: edge, width: 4)),
               ),
@@ -234,7 +234,7 @@ class FigureBlock extends StatelessWidget {
                 children: [
                   Text(
                     l.planner_figures_difference,
-                    style: text.bodyMedium?.copyWith(color: colors.muted),
+                    style: text.bodyMedium?.copyWith(color: colors.ink2),
                   ),
                   Text(
                     said,

@@ -1574,7 +1574,7 @@ class _LeftCard extends StatelessWidget {
               padding: const EdgeInsetsDirectional.only(bottom: SpaceTokens.s1),
               child: Text(
                 short ? l.bills_short : l.bills_left,
-                style: text.bodyMedium?.copyWith(color: context.colors.muted),
+                style: text.bodyMedium?.copyWith(color: context.colors.ink2),
               ),
             ),
           ],

@@ -517,7 +517,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
         ),
         const SizedBox(height: SpaceTokens.s3),
         Text(l.import_file, style: text.titleSmall),
-        Text(l.import_fileHint, style: text.bodySmall?.copyWith(color: context.colors.muted)),
+        Text(l.import_fileHint, style: text.bodySmall?.copyWith(color: context.colors.ink2)),
         const SizedBox(height: SpaceTokens.s2),
         Align(
           alignment: AlignmentDirectional.centerStart,
@@ -578,7 +578,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
           ),
           Text(
             l.import_nothingWritten,
-            style: text.bodySmall?.copyWith(color: context.colors.muted),
+            style: text.bodySmall?.copyWith(color: context.colors.ink2),
           ),
           const OfflineNote(),
         ],
@@ -653,7 +653,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
             subtitle: Text(l.import_saveMappingHint),
           ),
         if (_outOfDate)
-          Text(l.import_outOfDate, style: text.bodyMedium?.copyWith(color: context.colors.muted)),
+          Text(l.import_outOfDate, style: text.bodyMedium?.copyWith(color: context.colors.ink2)),
         const SizedBox(height: SpaceTokens.s3),
         // The preview is the confirmation: the button says what it does, to which account, and
         // there is no second dialog.
@@ -731,7 +731,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
         if (history.isStale) StaleBanner(fetchedAt: history.fetchedAt!, error: history.error!),
         if (_done == null) ?_undoBlockedBanner(context),
         if (batches.isEmpty)
-          Text(l.import_historyEmpty, style: text.bodyMedium?.copyWith(color: context.colors.muted))
+          Text(l.import_historyEmpty, style: text.bodyMedium?.copyWith(color: context.colors.ink2))
         else
           for (final batch in batches)
             Padding(
@@ -760,7 +760,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
                             _count(batch.excluded),
                             _count(batch.unreadable),
                           ),
-                          style: text.bodySmall?.copyWith(color: context.colors.muted),
+                          style: text.bodySmall?.copyWith(color: context.colors.ink2),
                         ),
                       ],
                     ),
@@ -779,7 +779,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
                   else
                     Text(
                       l.import_historyNothingLeft,
-                      style: text.bodySmall?.copyWith(color: context.colors.muted),
+                      style: text.bodySmall?.copyWith(color: context.colors.ink2),
                     ),
                 ],
               ),
@@ -821,11 +821,11 @@ class _Section extends StatelessWidget {
                       ExcludeSemantics(
                         child: CircleAvatar(
                           radius: SpaceTokens.s3,
-                          backgroundColor: context.colors.primary,
-                          foregroundColor: context.colors.onPrimary,
+                          backgroundColor: context.colors.brand,
+                          foregroundColor: context.colors.onBrand,
                           child: Text(
                             NumberFormat.decimalPattern(context.localeName).format(number),
-                            style: text.labelLarge?.copyWith(color: context.colors.onPrimary),
+                            style: text.labelLarge?.copyWith(color: context.colors.onBrand),
                           ),
                         ),
                       ),

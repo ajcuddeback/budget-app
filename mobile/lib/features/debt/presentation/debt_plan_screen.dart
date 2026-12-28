@@ -631,7 +631,7 @@ class _PlanHero extends StatelessWidget {
     final l = context.l10n;
     final c = context.colors;
     final text = Theme.of(context).textTheme;
-    final muted = text.bodySmall?.copyWith(color: c.muted);
+    final muted = text.bodySmall?.copyWith(color: c.ink2);
     final debtFree = card.debtFree;
     return HeroCard(
       child: Column(
@@ -657,7 +657,7 @@ class _PlanHero extends StatelessWidget {
               context.said(card.toGo),
               if (card.sooner case final said?) context.said(said),
             ].join(' '),
-            style: text.bodyLarge?.copyWith(color: c.muted),
+            style: text.bodyLarge?.copyWith(color: c.ink2),
           ),
           if (freed case final said?) CardNote(context.said(said)),
           const SizedBox(height: SpaceTokens.s3),
@@ -743,7 +743,7 @@ class _ExtrasCard extends StatelessWidget {
     final l = context.l10n;
     final c = context.colors;
     final text = Theme.of(context).textTheme;
-    final muted = text.bodySmall?.copyWith(color: c.muted);
+    final muted = text.bodySmall?.copyWith(color: c.ink2);
     Debt? debtOf(String? id) {
       for (final debt in debts.debts) {
         if (debt.id == id) return debt;
@@ -804,7 +804,7 @@ class _ExtrasCard extends StatelessWidget {
     final l = context.l10n;
     final c = context.colors;
     final text = Theme.of(context).textTheme;
-    final muted = text.bodySmall?.copyWith(color: c.muted);
+    final muted = text.bodySmall?.copyWith(color: c.ink2);
     final month = monthText(extra.month, context.localeName);
     final payTo = debtOf(words.payDebtId);
     final past = isPastMonth(extra.month, thisMonth);
@@ -1006,7 +1006,7 @@ class _MoreCard extends StatelessWidget {
     final l = context.l10n;
     final c = context.colors;
     final text = Theme.of(context).textTheme;
-    final muted = text.bodySmall?.copyWith(color: c.muted);
+    final muted = text.bodySmall?.copyWith(color: c.ink2);
     final group = plan.planGroup;
     final live = history;
     final past = live == null ? null : historyViewOf(live, paidAll: paidAll, f: f);
@@ -1070,7 +1070,7 @@ class _GroupRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final muted = text.bodySmall?.copyWith(color: context.colors.muted);
+    final muted = text.bodySmall?.copyWith(color: context.colors.ink2);
     return Padding(
       padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s3),
       child: Column(
@@ -1292,7 +1292,7 @@ class _ChartCardState extends State<_ChartCard> {
     final l = context.l10n;
     final c = context.colors;
     final text = Theme.of(context).textTheme;
-    final muted = text.bodySmall?.copyWith(color: c.muted);
+    final muted = text.bodySmall?.copyWith(color: c.ink2);
     final currency = widget.group.currency;
     final withBaseline = widget.group.minimumsOnly != null;
     Widget cell(String? wire) => Expanded(
@@ -1324,7 +1324,7 @@ class _ChartCardState extends State<_ChartCard> {
             Container(
               padding: const EdgeInsetsDirectional.symmetric(vertical: SpaceTokens.s1),
               decoration: BoxDecoration(
-                border: Border(bottom: BorderSide(color: c.divider)),
+                border: Border(bottom: BorderSide(color: c.line)),
               ),
               child: Row(
                 children: [
@@ -1423,7 +1423,7 @@ List<Widget> paidTable(
           for (final row in past.paid)
             Container(
               decoration: BoxDecoration(
-                border: Border(bottom: BorderSide(color: c.divider)),
+                border: Border(bottom: BorderSide(color: c.line)),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1568,10 +1568,7 @@ class _StrategyCardView extends StatelessWidget {
       decoration: BoxDecoration(
         color: c.surface,
         borderRadius: BorderRadius.circular(RadiusTokens.sm),
-        border: Border.all(
-          color: card.selected ? c.accentText : c.divider,
-          width: card.selected ? 2 : 1,
-        ),
+        border: Border.all(color: card.selected ? c.brand : c.line, width: card.selected ? 2 : 1),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1628,7 +1625,7 @@ class _RungCard extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final debt = row.debt;
     final f = formatsOf(context);
-    final muted = text.bodySmall?.copyWith(color: c.muted);
+    final muted = text.bodySmall?.copyWith(color: c.ink2);
     final chip = balanceChipOf(debt, f);
     return Container(
       margin: const EdgeInsetsDirectional.only(top: SpaceTokens.s3),

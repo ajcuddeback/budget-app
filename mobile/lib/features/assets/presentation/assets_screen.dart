@@ -552,7 +552,7 @@ class _SoldCard extends StatelessWidget {
           Container(
             padding: const EdgeInsetsDirectional.symmetric(vertical: SpaceTokens.s3),
             decoration: BoxDecoration(
-              border: Border(bottom: BorderSide(color: context.colors.divider)),
+              border: Border(bottom: BorderSide(color: context.colors.line)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,

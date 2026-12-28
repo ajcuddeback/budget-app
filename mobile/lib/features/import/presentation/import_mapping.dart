@@ -60,7 +60,7 @@ class ImportMappingView extends StatelessWidget {
           else
             Text(
               fromSaved ? l.import_mappingSaved : l.import_mappingSuggested,
-              style: text.bodyMedium?.copyWith(color: context.colors.muted),
+              style: text.bodyMedium?.copyWith(color: context.colors.ink2),
             ),
         gap,
         if (asksCharset) ...[
@@ -249,7 +249,7 @@ class _Records extends StatelessWidget {
                           i < columns.length && columns[i].isNotEmpty
                               ? roleLabel(l, columns[i])
                               : l.import_column('${i + 1}'),
-                          style: text.bodySmall?.copyWith(color: context.colors.muted),
+                          style: text.bodySmall?.copyWith(color: context.colors.ink2),
                         ),
                       ),
                       Expanded(flex: 3, child: Text(record[i], style: text.bodySmall)),

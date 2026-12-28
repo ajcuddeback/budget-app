@@ -76,12 +76,12 @@ class GoalProgress extends StatelessWidget {
               height: large ? SpaceTokens.s3 : SpaceTokens.s2,
               child: Stack(
                 children: [
-                  Positioned.fill(child: ColoredBox(color: c.goalTrack)),
+                  Positioned.fill(child: ColoredBox(color: c.barTrack)),
                   FractionallySizedBox(
                     alignment: AlignmentDirectional.centerStart,
                     widthFactor: filled,
                     heightFactor: 1,
-                    child: ColoredBox(color: c.accent2),
+                    child: ColoredBox(color: c.jarFill),
                   ),
                 ],
               ),

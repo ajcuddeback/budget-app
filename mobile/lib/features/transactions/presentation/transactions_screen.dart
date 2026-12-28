@@ -943,7 +943,7 @@ class _Timeline extends StatelessWidget {
             child: total == null
                 ? Text(
                     l.transactions_tagMixedCurrencies,
-                    style: text.bodySmall?.copyWith(color: c.muted),
+                    style: text.bodySmall?.copyWith(color: c.ink2),
                   )
                 : Text(
                     '${l.transactions_tagTotal(name ?? l.transactions_tags)} ${context.money(total)}',
@@ -1010,7 +1010,7 @@ class _DayHeader extends StatelessWidget {
             header: true,
             child: Text(
               heading.toUpperCase(),
-              style: text.labelSmall?.copyWith(color: context.colors.muted),
+              style: text.labelSmall?.copyWith(color: context.colors.ink2),
             ),
           ),
           // Its own node, read after the heading rather than run into it.
@@ -1050,7 +1050,7 @@ class _EndLine extends StatelessWidget {
           Text(
             l.transactions_endSince(context.date(month)),
             textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.colors.muted),
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.colors.ink2),
           ),
           TextButton(
             onPressed: onEarlier,
@@ -1142,7 +1142,7 @@ class _BalanceCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   context.l10n.transactions_balanceOf(account.label),
-                  style: text.bodyMedium?.copyWith(color: context.colors.muted),
+                  style: text.bodyMedium?.copyWith(color: context.colors.ink2),
                 ),
               ),
               Text(

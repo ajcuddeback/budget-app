@@ -258,7 +258,7 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
             onPressed: online ? () => _add(baseCurrency) : _offline,
             style: online
                 ? null
-                : FilledButton.styleFrom(backgroundColor: c.surfaceSunk, foregroundColor: c.muted),
+                : FilledButton.styleFrom(backgroundColor: c.surfaceSunk, foregroundColor: c.ink2),
             icon: const BoIcon(BoIcons.plus, size: SpaceTokens.s5),
             label: Text(l.accounts_add),
           ),
@@ -671,7 +671,7 @@ class _LinkedGroup extends ConsumerWidget {
       action: canWrite && toCheck.isNotEmpty
           ? TextButton.icon(
               onPressed: checking || !askable ? null : () => onCheckNow(all!),
-              style: online ? null : TextButton.styleFrom(foregroundColor: context.colors.muted),
+              style: online ? null : TextButton.styleFrom(foregroundColor: context.colors.ink2),
               icon: const BoIcon(BoIcons.refresh, size: SpaceTokens.s5),
               label: Text(checking ? l.accounts_linked_checking : l.accounts_linked_checkNow),
             )
@@ -911,7 +911,7 @@ class _AccountRow extends ConsumerWidget {
         balance,
         textDirection: context.amountDirection,
         style: Theme.of(context).textTheme.titleMedium?.copyWith(
-          color: account.archived ? c.muted : null,
+          color: account.archived ? c.ink2 : null,
           fontFeatures: const [FontFeature.tabularFigures()],
         ),
       ),
@@ -1277,7 +1277,7 @@ class _Row extends StatelessWidget {
     final words = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title, style: text.titleMedium?.copyWith(color: muted ? c.muted : null)),
+        Text(title, style: text.titleMedium?.copyWith(color: muted ? c.ink2 : null)),
         Text(meta, style: text.bodySmall?.copyWith(color: c.ink2)),
       ],
     );

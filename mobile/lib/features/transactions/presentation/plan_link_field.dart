@@ -241,13 +241,13 @@ class _PlanLinkFieldState extends ConsumerState<PlanLinkField> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text(title, style: text.labelLarge?.copyWith(color: c.muted)),
-                    Text(none, style: text.bodyMedium?.copyWith(color: c.muted)),
+                    Text(title, style: text.labelLarge?.copyWith(color: c.ink2)),
+                    Text(none, style: text.bodyMedium?.copyWith(color: c.ink2)),
                   ],
                 ),
               ),
             ),
-            Text(l.transactions_planLater, style: text.bodySmall?.copyWith(color: c.muted)),
+            Text(l.transactions_planLater, style: text.bodySmall?.copyWith(color: c.ink2)),
           ],
         ),
       );
@@ -305,17 +305,17 @@ class _PlanLinkFieldState extends ConsumerState<PlanLinkField> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(title, style: text.labelLarge),
-                          Text(summary, style: text.bodyMedium?.copyWith(color: c.muted)),
+                          Text(summary, style: text.bodyMedium?.copyWith(color: c.ink2)),
                         ],
                       ),
                     ),
-                    Icon(_open ? Icons.expand_less : Icons.expand_more, color: c.muted),
+                    Icon(_open ? Icons.expand_less : Icons.expand_more, color: c.ink2),
                   ],
                 ),
               ),
             ),
           ),
-          if (hint != null) Text(hint, style: text.bodySmall?.copyWith(color: c.muted)),
+          if (hint != null) Text(hint, style: text.bodySmall?.copyWith(color: c.ink2)),
           if (_open)
             PlanCandidateOptions(
               candidates: found,
@@ -342,7 +342,7 @@ class _PlanLinkFieldState extends ConsumerState<PlanLinkField> {
               },
               noneLabel: l.transactions_planNone,
             ),
-          Text(l.transactions_planLater, style: text.bodySmall?.copyWith(color: c.muted)),
+          Text(l.transactions_planLater, style: text.bodySmall?.copyWith(color: c.ink2)),
         ],
       ),
     );

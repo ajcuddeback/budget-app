@@ -335,7 +335,7 @@ class _HoldingRow extends StatelessWidget {
         constraints: const BoxConstraints(minHeight: 48),
         padding: const EdgeInsetsDirectional.symmetric(vertical: SpaceTokens.s2),
         decoration: BoxDecoration(
-          border: Border(bottom: BorderSide(color: context.colors.divider)),
+          border: Border(bottom: BorderSide(color: context.colors.line)),
         ),
         child: Semantics(
           button: true,
@@ -350,7 +350,7 @@ class _HoldingRow extends StatelessWidget {
                     Text(title, style: text.bodyLarge),
                     for (final line in lines)
                       if (line.isNotEmpty)
-                        Text(line, style: text.bodySmall?.copyWith(color: context.colors.muted)),
+                        Text(line, style: text.bodySmall?.copyWith(color: context.colors.ink2)),
                   ],
                 ),
               ),
@@ -365,7 +365,7 @@ class _HoldingRow extends StatelessWidget {
                   if (change != null)
                     Text(
                       _changeText(context, change, currency),
-                      style: text.bodySmall?.copyWith(color: context.colors.muted),
+                      style: text.bodySmall?.copyWith(color: context.colors.ink2),
                     ),
                 ],
               ),
@@ -594,7 +594,7 @@ class _HoldingSheetState extends ConsumerState<_HoldingSheet> {
                   Container(
                     padding: const EdgeInsetsDirectional.symmetric(vertical: SpaceTokens.s2),
                     decoration: BoxDecoration(
-                      border: Border(bottom: BorderSide(color: context.colors.divider)),
+                      border: Border(bottom: BorderSide(color: context.colors.line)),
                     ),
                     child: Row(
                       children: [
@@ -606,7 +606,7 @@ class _HoldingSheetState extends ConsumerState<_HoldingSheet> {
                                 Text(_entryTitle(l, entry), style: text.bodyLarge),
                                 Text(
                                   _entrySub(l, entry),
-                                  style: text.bodySmall?.copyWith(color: context.colors.muted),
+                                  style: text.bodySmall?.copyWith(color: context.colors.ink2),
                                 ),
                               ],
                             ),

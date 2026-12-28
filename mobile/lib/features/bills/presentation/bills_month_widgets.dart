@@ -226,7 +226,7 @@ class MonthRow extends StatelessWidget {
     final words = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title, style: text.titleSmall?.copyWith(color: muted ? c.muted : null)),
+        Text(title, style: text.titleSmall?.copyWith(color: muted ? c.ink2 : null)),
         if (meta case final line?) Text(line, style: text.bodySmall?.copyWith(color: c.ink2)),
         // Under the words, so a row with two chips keeps its name and figure on one line.
         if (chips.isNotEmpty)

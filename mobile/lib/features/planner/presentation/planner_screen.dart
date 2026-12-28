@@ -139,7 +139,7 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
                         child: Sentence(
                           l.planner_viewer,
                           style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(color: context.colors.muted),
+                              ?.copyWith(color: context.colors.ink2),
                         ),
                       ),
                     ),
@@ -207,7 +207,7 @@ class ScenarioRow extends StatelessWidget {
     final looks = scenario.needsLookCount;
     return Container(
       decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: context.colors.divider)),
+        border: Border(bottom: BorderSide(color: context.colors.line)),
       ),
       child: InkWell(
         onTap: () => context.go(scenarioPath(scenario.id)),
@@ -223,7 +223,7 @@ class ScenarioRow extends StatelessWidget {
                     children: [
                       Text(scenario.name, style: text.titleSmall),
                       const SizedBox(height: SpaceTokens.s1),
-                      Text(meta, style: text.bodySmall?.copyWith(color: context.colors.muted)),
+                      Text(meta, style: text.bodySmall?.copyWith(color: context.colors.ink2)),
                       if (looks > 0) ...[
                         const SizedBox(height: SpaceTokens.s1),
                         StatusChip(
@@ -240,7 +240,7 @@ class ScenarioRow extends StatelessWidget {
                   Directionality.of(context) == TextDirection.rtl
                       ? Icons.chevron_left
                       : Icons.chevron_right,
-                  color: context.colors.muted,
+                  color: context.colors.ink2,
                 ),
               ],
             ),

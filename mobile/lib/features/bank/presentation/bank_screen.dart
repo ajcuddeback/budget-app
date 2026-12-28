@@ -343,7 +343,7 @@ class _BankScreenState extends ConsumerState<BankScreen> {
   Widget _card(BuildContext context, BankConnection c, BankStatus status, Role? role, bool online) {
     final l = context.l10n;
     final text = Theme.of(context).textTheme;
-    final muted = text.bodySmall?.copyWith(color: context.colors.muted);
+    final muted = text.bodySmall?.copyWith(color: context.colors.ink2);
     final owner = role == Role.owner;
     final writer = role?.canWrite ?? false;
     final enabled = online && !_busy;

@@ -597,7 +597,7 @@ class _HomeCard extends StatelessWidget {
               ),
               if (trailing case final note?)
                 Text(note, style: text.bodySmall?.copyWith(color: context.colors.ink3)),
-              if (onOpen != null) Icon(Icons.chevron_right, color: context.colors.muted),
+              if (onOpen != null) Icon(Icons.chevron_right, color: context.colors.ink2),
             ],
           ),
           const SizedBox(height: SpaceTokens.s2),
