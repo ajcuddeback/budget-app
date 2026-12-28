@@ -7479,7 +7479,46 @@
       "totalElements" : 0,
       "totalPages" : 0,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ ]
+    }
+  }, {
+    "state" : "prefs-currency",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&from=2026-08-01&to=2026-08-31",
+    "auth" : "viewer",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "pageTotal" : null,
+      "pageTotalCurrency" : null,
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ ]
+    }
+  }, {
+    "state" : "prefs-currency",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&uncategorised=true",
+    "auth" : "viewer",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "pageTotal" : null,
+      "pageTotalCurrency" : null,
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ ]
     }
   }, {
     "state" : "prefs-currency",
@@ -8644,7 +8683,46 @@
       "totalElements" : 0,
       "totalPages" : 0,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ ]
+    }
+  }, {
+    "state" : "prefs-locale",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&from=2026-08-01&to=2026-08-31",
+    "auth" : "viewer",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "pageTotal" : null,
+      "pageTotalCurrency" : null,
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ ]
+    }
+  }, {
+    "state" : "prefs-locale",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&uncategorised=true",
+    "auth" : "viewer",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "pageTotal" : null,
+      "pageTotalCurrency" : null,
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ ]
     }
   }, {
     "state" : "prefs-locale",

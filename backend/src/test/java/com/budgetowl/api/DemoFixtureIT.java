@@ -1857,11 +1857,13 @@ class DemoFixtureIT extends ApiTestBase {
     }
 
     /**
-     * The history of every payee on {@code pages}, in order of first appearance: the read the
-     * detail sheet's <i>What was it?</i> makes for the row it opens on, whichever row that is.
+     * The history of every payee on {@code pages}: the read the detail sheet's <i>What was it?</i>
+     * makes for the row it opens on, whichever row that is. Recorded in payee-name order, not the
+     * order the rows came in: rows on one date are ordered by their random ids, so "first
+     * appearance" changed from run to run and the committed file with it.
      */
     static void readPayeeHistories(MobileRecorder record, Caller who, List<ApiResponse> pages) {
-        java.util.Set<String> payees = new java.util.LinkedHashSet<>();
+        java.util.Map<String, String> payees = new java.util.TreeMap<>();
         for (ApiResponse page : pages) {
             if (page.status() != 200) {
                 continue;
@@ -1869,11 +1871,13 @@ class DemoFixtureIT extends ApiTestBase {
             for (JsonNode row : MobileRecorder.JSON.readTree(page.body()).path("content")) {
                 JsonNode payee = row.get("payeeId");
                 if (payee != null && payee.isString()) {
-                    payees.add(payee.asString());
+                    payees.putIfAbsent(
+                            row.path("payeeName").asString() + "\u0000" + payee.asString(),
+                            payee.asString());
                 }
             }
         }
-        for (String payee : payees) {
+        for (String payee : payees.values()) {
             record.send(who, "GET", payeeHistory(payee), null);
         }
     }

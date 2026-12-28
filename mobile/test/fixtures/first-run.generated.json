@@ -1348,7 +1348,8 @@
       "apr" : null,
       "createdAt" : "2026-08-20T12:00:00Z",
       "updatedAt" : "2026-08-20T12:00:00Z",
-      "version" : 0
+      "version" : 0,
+      "lastActivityOn" : null
     }
   }, {
     "state" : "first-account",
@@ -1396,7 +1397,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : null
       } ],
       "page" : 0,
       "size" : 200,
