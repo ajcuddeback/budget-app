@@ -1252,6 +1252,34 @@ describe('DebtDetailPage', () => {
     expect(text(fixture)).toContain('Car loan');
   });
 
+  it('sends every read at once, so no read waits on another to answer', async () => {
+    // Awaited one by one, the page said Loading… for seven round trips in a row: long enough on a
+    // busy box for a person to wait, and for the UI suite to read an empty card
+    // (docs/memory/gotchas.md). Here the debt itself never answers, and every other read has
+    // still gone out.
+    const route = { paramMap: new BehaviorSubject(new Map([['id', 'deb-0001']])) };
+    const fixture = await render({ route, extras: [] });
+    const unanswered = new Subject<DebtDetail>();
+    debtsService.get.mockReturnValue(unanswered);
+
+    route.paramMap.next(new Map([['id', 'deb-0002']]));
+    await settle(fixture);
+
+    expect(debtsService.get).toHaveBeenLastCalledWith('deb-0002');
+    expect(debtsService.payments).toHaveBeenLastCalledWith('deb-0002');
+    expect(debtsService.schedule).toHaveBeenLastCalledWith('deb-0002');
+    expect(assetsService.securing).toHaveBeenLastCalledWith('deb-0002');
+    expect(debtsService.keptBalances).toHaveBeenLastCalledWith('deb-0002');
+    expect(debtsService.termsHistory).toHaveBeenLastCalledWith('deb-0002');
+    expect(plannedExtrasService.list).toHaveBeenCalledWith({ debtId: 'deb-0002' });
+    expect(text(fixture)).toContain('Loading');
+
+    unanswered.next(detailOf(CAR));
+    unanswered.complete();
+    await settle(fixture);
+    expect(text(fixture)).toContain('Car loan');
+  });
+
   it('steps between debts by id, and never by a name in the URL', async () => {
     const fixture = await render();
     const links = Array.from(

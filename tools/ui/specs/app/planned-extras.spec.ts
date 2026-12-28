@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { mockApi } from '../../helpers/mock-api.js';
 import { expect, test } from '../../helpers/ui-test.js';
 
@@ -34,6 +34,18 @@ async function open(page: Page, path: string): Promise<void> {
 const card = (page: Page) => page.getByRole('region', { name: 'Planned extra payments' });
 const dialog = (page: Page) => page.getByRole('dialog');
 
+/**
+ * Visa's three rows, once the page has drawn them. The page says *Loading…* until all its reads
+ * are back, and a count taken then is 0, the same as a card with no rows. Waits on what the person
+ * reads, the three months in order, so nothing after this looks at a page still loading. A check
+ * that something is *absent* proves nothing on a page that is still loading.
+ */
+async function loadedRows(page: Page): Promise<Locator> {
+  const rows = card(page).getByRole('listitem');
+  await expect(rows).toHaveText([/August 2026/, /December 2026/, /June 2026/]);
+  return rows;
+}
+
 test.describe('a debt’s planned extras, as an owner', () => {
   test.beforeEach(async ({ page }) => {
     await mockApi(page, { session: 'owner', plannedExtras: 'demo' });
@@ -45,8 +57,7 @@ test.describe('a debt’s planned extras, as an owner', () => {
   }) => {
     await open(page, '/debt-plan/deb-0001?tab=payments');
 
-    const rows = card(page).getByRole('listitem');
-    await expect(rows).toHaveCount(3);
+    const rows = await loadedRows(page);
     await expect(rows.nth(0)).toContainText('August 2026');
     await expect(rows.nth(0)).toContainText('Paid $200.00 of $500.00');
     await expect(rows.nth(1)).toContainText('December 2026');
@@ -310,7 +321,8 @@ test.describe('a debt’s planned extras, as a viewer', () => {
     await mockApi(page, { session: 'viewer', plannedExtras: 'demo' });
     await open(page, '/debt-plan/deb-0001?tab=payments');
 
-    await expect(card(page).getByRole('listitem')).toHaveCount(3);
+    // Every row first: the checks for no control below would pass on *Loading…* too.
+    await loadedRows(page);
     await expect(card(page).getByRole('button')).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Pay extra' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Log a payment' })).toHaveCount(0);
@@ -394,14 +406,23 @@ test.describe('the Budget page', () => {
   });
 
   test('offers no add for a viewer, nor for a month that has passed', async ({ page }) => {
+    // Each "no add" is checked on a drawn page: on *Loading…* there is no button either.
+    const month = page.getByRole('navigation', { name: 'Choose a month' }).getByRole('status');
+    const debtPayments = page
+      .getByRole('region', { name: /What's left/ })
+      .getByRole('button', { name: /Debt payments/ });
     await open(page, '/bills');
     await page.getByRole('button', { name: /Previous month/ }).click();
+    await expect(month).toHaveText('July 2026');
+    await expect(debtPayments).toBeVisible();
     await expect(
       page.getByRole('button', { name: 'Add a planned extra debt payment' }),
     ).toHaveCount(0);
 
     await mockApi(page, { session: 'viewer', plannedExtras: 'demo' });
     await page.reload();
+    await expect(month).toHaveText('August 2026');
+    await expect(debtPayments).toBeVisible();
     await expect(
       page.getByRole('button', { name: 'Add a planned extra debt payment' }),
     ).toHaveCount(0);
@@ -550,7 +571,7 @@ test.describe('planned extras, in the dark theme', () => {
   test('the Payments tab reads correctly in the dark', async ({ page, ui }) => {
     await open(page, '/debt-plan/deb-0001?tab=payments');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-    await expect(card(page).getByRole('listitem')).toHaveCount(3);
+    await loadedRows(page);
 
     await ui.shot('planned-extras-payments-tab-dark');
     expect(await ui.a11y('the Payments tab, dark')).toBe(0);

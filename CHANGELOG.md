@@ -11,6 +11,10 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+### Fixed
+
+- **A debt's page opens faster**, most of all on a slow connection or a busy server.
+
 ## [0.8.2] - 2026-12-27
 
 ### What's new
