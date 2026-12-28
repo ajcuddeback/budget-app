@@ -28,7 +28,7 @@ p {
 }
 
 .facts dt {
-  color: var(--color-muted);
+  color: var(--ink-2);
 }
 
 .facts dd {

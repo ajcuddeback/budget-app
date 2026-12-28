@@ -338,7 +338,7 @@ const REASONS: Record<string, MessageKey> = {
     }
 
     .part {
-      border-top: 1px solid var(--color-divider);
+      border-top: 1px solid var(--line);
     }
 
     .part-toggle {
@@ -358,7 +358,7 @@ const REASONS: Record<string, MessageKey> = {
     .chevron {
       display: inline-block;
       width: 1em;
-      color: var(--color-muted);
+      color: var(--ink-2);
     }
 
     .part-amount,
@@ -388,7 +388,7 @@ const REASONS: Record<string, MessageKey> = {
     }
 
     .reason {
-      color: var(--color-muted);
+      color: var(--ink-2);
     }
 
     .list-label {

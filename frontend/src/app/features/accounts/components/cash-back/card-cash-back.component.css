@@ -33,7 +33,7 @@
   gap: var(--space-1);
   margin: 0;
   padding: var(--space-3);
-  border: 1px dashed var(--color-divider);
+  border: 1px dashed var(--line);
   border-radius: var(--radius-sm);
 }
 

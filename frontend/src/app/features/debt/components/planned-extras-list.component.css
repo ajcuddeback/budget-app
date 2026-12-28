@@ -22,7 +22,7 @@
 
 .is-past .row-title,
 .is-past .figure-main {
-  color: var(--color-muted);
+  color: var(--ink-2);
 }
 
 /* On a phone the row stacks, and the figure and its buttons read from the left like the rest. */

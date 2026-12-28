@@ -54,11 +54,11 @@
 .page-lede {
   margin-block: 0 var(--space-6);
   max-inline-size: 60ch;
-  color: var(--color-muted);
+  color: var(--ink-2);
 }
 
 .muted {
-  color: var(--color-muted);
+  color: var(--ink-2);
 }
 
 .small {
@@ -98,7 +98,7 @@
 
 .card-note {
   margin: 0 0 var(--space-4);
-  color: var(--color-muted);
+  color: var(--ink-2);
   max-inline-size: 60ch;
 }
 
@@ -116,7 +116,7 @@
   font-weight: var(--weight-bold);
   font-size: var(--text-body);
   line-height: var(--leading-snug);
-  color: var(--color-text);
+  color: var(--ink);
   text-decoration: none;
   background: transparent;
   border: 1px solid transparent;
@@ -135,41 +135,41 @@
 }
 
 .btn-primary {
-  background: var(--color-primary);
-  color: var(--color-on-primary);
+  background: var(--brand);
+  color: var(--on-brand);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: var(--color-primary-hover);
+  background: var(--brand-strong);
 }
 
 .btn-primary:active:not(:disabled) {
-  background: var(--color-primary-active);
+  background: var(--brand-strong);
 }
 
 .btn-secondary {
-  border-color: var(--field-border);
+  border-color: var(--line-strong);
 }
 
 .btn-secondary:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--color-text) 7%, transparent);
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
 }
 
 .btn-secondary:active:not(:disabled) {
-  background: color-mix(in srgb, var(--color-text) 14%, transparent);
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
 }
 
 .btn-ghost {
-  color: var(--color-accent-text);
+  color: var(--brand);
   padding-inline: var(--space-3);
 }
 
 .btn-ghost:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+  background: color-mix(in srgb, var(--brand) 12%, transparent);
 }
 
 .btn-ghost:active:not(:disabled) {
-  background: color-mix(in srgb, var(--color-accent) 22%, transparent);
+  background: color-mix(in srgb, var(--brand) 22%, transparent);
 }
 
 /* A destructive action is outlined, not filled: it should be reachable but never the loudest
@@ -195,7 +195,7 @@
 }
 
 a.link {
-  color: var(--color-accent-text);
+  color: var(--brand);
   text-underline-offset: 0.2em;
 }
 
@@ -219,7 +219,7 @@ a.link {
 .field-hint {
   margin: 0;
   font-size: 0.875rem;
-  color: var(--color-muted);
+  color: var(--ink-2);
 }
 
 .field-error {
@@ -234,15 +234,15 @@ a.link {
   min-block-size: 2.75rem;
   padding: var(--space-2) var(--space-4);
   font: inherit;
-  color: var(--color-text);
+  color: var(--ink);
   caret-color: var(--brand);
-  background: var(--color-bg);
-  border: 1px solid var(--field-border);
+  background: var(--bg);
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius-pill);
 }
 
 .input:hover:not(:disabled) {
-  border-color: var(--color-text);
+  border-color: var(--ink);
 }
 
 .input:focus-visible {
@@ -277,7 +277,7 @@ select.input {
   inline-size: 1.25rem;
   block-size: 1.25rem;
   margin: 0;
-  accent-color: var(--color-primary);
+  accent-color: var(--brand);
 }
 
 /* A row already in the ledger offered beside "Record a new one": the bank's row (rule 30) and a
@@ -288,7 +288,7 @@ select.input {
   gap: var(--space-2);
   margin: 0;
   padding: var(--space-3);
-  border: 1px solid var(--color-divider);
+  border: 1px solid var(--line);
   border-radius: var(--radius-sm);
 }
 
@@ -301,7 +301,7 @@ select.input {
   block-size: 1.25rem;
   margin: 0;
   flex: none;
-  accent-color: var(--color-primary);
+  accent-color: var(--brand);
 }
 
 .row-offer-text {
@@ -330,20 +330,20 @@ select.input {
   min-block-size: 2.75rem;
   padding-block: var(--space-1);
   padding-inline: var(--space-3);
-  border: 1px solid var(--field-border);
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius-pill);
   cursor: pointer;
 }
 
 .two-way-option.is-chosen {
-  border-color: var(--color-primary);
-  background: color-mix(in srgb, var(--color-primary) 14%, var(--color-surface));
+  border-color: var(--brand);
+  background: color-mix(in srgb, var(--brand) 14%, var(--surface));
   font-weight: 600;
 }
 
 .two-way-option input {
   margin: 0;
-  accent-color: var(--color-primary);
+  accent-color: var(--brand);
 }
 
 /* ---- alerts ------------------------------------------------------------------------------ */
@@ -356,7 +356,7 @@ select.input {
   border: 1px solid var(--info);
   border-inline-start-width: 6px;
   background: var(--info-soft);
-  color: var(--color-text);
+  color: var(--ink);
 }
 
 .alert[role='alert'] {
@@ -383,9 +383,9 @@ select.input {
 .disclosure {
   padding: var(--space-4) var(--space-6);
   border-radius: var(--radius-md);
-  border: 2px solid var(--color-accent-text);
-  background: color-mix(in srgb, var(--color-accent) 14%, var(--color-bg));
-  color: var(--color-text);
+  border: 2px solid var(--brand);
+  background: color-mix(in srgb, var(--brand) 14%, var(--bg));
+  color: var(--ink);
   font-size: 1rem;
 }
 
@@ -411,14 +411,14 @@ select.input {
   font-size: 0.8125rem;
   font-weight: 600;
   border-radius: var(--radius-md);
-  border: 1px solid var(--color-accent-text);
-  color: var(--color-accent-text);
+  border: 1px solid var(--brand);
+  color: var(--brand);
   white-space: nowrap;
 }
 
 .tag-neutral {
-  border-color: var(--field-border);
-  color: var(--color-muted);
+  border-color: var(--line-strong);
+  color: var(--ink-2);
 }
 
 /* Overdue, and anything else that is a negative: never the olive that means "done". */
@@ -442,7 +442,7 @@ select.input {
   justify-content: space-between;
   gap: var(--space-3) var(--space-6);
   padding-block: var(--space-4);
-  border-block-end: 1px solid var(--color-divider);
+  border-block-end: 1px solid var(--line);
 }
 
 .row:last-child {
@@ -463,7 +463,7 @@ select.input {
 
 .row-sub {
   font-size: 0.875rem;
-  color: var(--color-muted);
+  color: var(--ink-2);
   overflow-wrap: anywhere;
 }
 
@@ -492,8 +492,8 @@ dialog.dialog {
   padding: var(--space-6);
   border: 0;
   border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  color: var(--color-text);
+  background: var(--surface);
+  color: var(--ink);
   box-shadow: var(--ring-card), var(--shadow-3);
 }
 
@@ -524,7 +524,7 @@ dialog.dialog::backdrop {
   margin-inline: calc(var(--space-6) * -1);
   margin-block-start: calc(var(--space-6) * -1);
   padding: var(--space-6) var(--space-6) var(--space-3);
-  background: var(--color-surface);
+  background: var(--surface);
 }
 
 /*
@@ -549,8 +549,8 @@ dialog.dialog::backdrop {
   padding: var(--space-3) var(--space-6);
   /* Full-bleed to the dialog's bottom edge, so nothing shows beneath the bar. */
   margin-block-end: calc(var(--space-6) * -1);
-  background: var(--color-surface);
-  border-block-start: 1px solid var(--color-divider);
+  background: var(--surface);
+  border-block-start: 1px solid var(--line);
 }
 
 @media (max-width: 30rem) {
@@ -571,8 +571,8 @@ dialog.dialog::backdrop {
   inset-inline-start: var(--space-2);
   z-index: 10;
   padding: var(--space-2) var(--space-4);
-  background: var(--color-primary);
-  color: var(--color-on-primary);
+  background: var(--brand);
+  color: var(--on-brand);
   border-radius: var(--radius-pill);
   transform: translateY(-300%);
 }

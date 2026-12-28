@@ -133,7 +133,7 @@ interface Bar {
     .track {
       display: block;
       height: var(--space-2);
-      background: var(--color-goal-track);
+      background: var(--bar-track);
       border-radius: var(--radius-sm);
     }
 
@@ -141,7 +141,7 @@ interface Bar {
       display: block;
       height: 100%;
       min-width: 2px;
-      background: var(--color-accent);
+      background: var(--brand);
       border-radius: var(--radius-sm);
     }
   `,

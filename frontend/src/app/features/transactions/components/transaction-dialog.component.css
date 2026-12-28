@@ -26,7 +26,7 @@
 }
 
 .split {
-  border: 1px solid var(--color-divider);
+  border: 1px solid var(--line);
   border-radius: var(--radius-md);
   padding: var(--space-3) var(--space-4);
   margin: 0;
@@ -65,7 +65,7 @@
 
 /* Said in words and a tick as well as colour. */
 .split-remainder.adds-up {
-  color: var(--color-accent-2-text);
+  color: var(--positive);
 }
 
 .split-figure {
@@ -108,14 +108,14 @@
 }
 
 .tag-remove:hover {
-  color: var(--color-text);
+  color: var(--ink);
 }
 
 @media (max-width: 40rem) {
   .split-line {
     grid-template-columns: 1fr;
     padding-block-end: var(--space-2);
-    border-block-end: 1px solid var(--color-divider);
+    border-block-end: 1px solid var(--line);
   }
 
   .split-remove {

@@ -163,7 +163,7 @@ import { Tip, knownTips } from '../data/advice.models';
 
     .tip + .tip {
       padding-block-start: var(--space-4);
-      border-block-start: 1px solid var(--color-divider);
+      border-block-start: 1px solid var(--line);
     }
 
     .tip-lead {
@@ -174,7 +174,7 @@ import { Tip, knownTips } from '../data/advice.models';
     .tip-math {
       margin: 0 0 var(--space-3);
       padding-inline-start: var(--space-5);
-      color: var(--color-muted);
+      color: var(--ink-2);
       font-size: 0.875rem;
       font-variant-numeric: tabular-nums;
     }

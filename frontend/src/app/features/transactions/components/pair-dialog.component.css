@@ -26,7 +26,7 @@
 }
 
 .pair-choice + .pair-choice {
-  border-block-start: 1px solid var(--color-divider);
+  border-block-start: 1px solid var(--line);
 }
 
 .pair-choice input[type='radio'] {
@@ -34,5 +34,5 @@
   block-size: 1.25rem;
   margin: 0;
   flex: 0 0 auto;
-  accent-color: var(--color-primary);
+  accent-color: var(--brand);
 }

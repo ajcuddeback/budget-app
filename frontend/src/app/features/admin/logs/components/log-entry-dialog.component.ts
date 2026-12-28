@@ -107,7 +107,7 @@ export interface LogEntryView {
       font-family: var(--font-body);
       font-size: 0.875rem;
       font-weight: 600;
-      color: var(--color-muted);
+      color: var(--ink-2);
     }
 
     .text {
@@ -122,8 +122,8 @@ export interface LogEntryView {
       padding: var(--space-3);
       font-size: 0.875rem;
       tab-size: 2;
-      background: var(--color-bg);
-      border: 1px solid var(--color-divider);
+      background: var(--bg);
+      border: 1px solid var(--line);
       border-radius: var(--radius-sm);
     }
 
@@ -135,7 +135,7 @@ export interface LogEntryView {
     }
 
     .facts dt {
-      color: var(--color-muted);
+      color: var(--ink-2);
       font-size: 0.875rem;
     }
 

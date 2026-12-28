@@ -6,7 +6,7 @@
 }
 
 .kind-heading {
-  color: var(--color-muted);
+  color: var(--ink-2);
   margin-block-end: var(--space-2);
 }
 
@@ -18,7 +18,7 @@
 
 .branch + .branch {
   margin-block-start: var(--space-2);
-  border-block-start: 1px solid var(--color-divider);
+  border-block-start: 1px solid var(--line);
   padding-block-start: var(--space-2);
 }
 
@@ -38,16 +38,16 @@
   /* Indented with a rule rather than a bullet, so the two levels read as a hierarchy without
      relying on colour alone. */
   padding-inline-start: var(--space-4);
-  border-inline-start: 1px solid var(--color-divider);
+  border-inline-start: 1px solid var(--line);
 }
 
 .child-name {
   font-weight: 400;
-  color: var(--color-muted);
+  color: var(--ink-2);
 }
 
 .archived-row .row-name {
-  color: var(--color-muted);
+  color: var(--ink-2);
 }
 
 .row-actions {

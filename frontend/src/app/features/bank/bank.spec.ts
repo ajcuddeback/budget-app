@@ -172,7 +172,10 @@ describe('Bank connections page', () => {
 
   describe('a bank gone quiet (#184, rule 33f)', () => {
     const quietLine = (root: HTMLElement) =>
-      root.querySelector('[data-testid="bank-link-status"]')?.textContent?.replace(/\s+/g, ' ').trim();
+      root
+        .querySelector('[data-testid="bank-link-status"]')
+        ?.textContent?.replace(/\s+/g, ' ')
+        .trim();
 
     it.each(['OWNER', 'VIEWER'] as const)('tells a %s, on the quiet link', async (role) => {
       const quiet = { ...LINK, quietSince: '2026-08-18T12:00:00Z', leftOutRows: 2, pendingRows: 1 };

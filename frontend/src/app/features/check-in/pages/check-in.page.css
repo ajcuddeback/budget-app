@@ -389,8 +389,8 @@
 }
 
 .next-label {
-  font-family: var(--font-heading);
-  font-weight: var(--font-heading-weight);
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
   font-size: var(--text-title);
 }
 

@@ -46,7 +46,7 @@ export interface LogRowView {
     }
 
     .entries li + li {
-      border-block-start: 1px solid var(--color-divider);
+      border-block-start: 1px solid var(--line);
     }
 
     .entry {
@@ -81,13 +81,13 @@ export interface LogRowView {
 
     .entry-time {
       font-variant-numeric: tabular-nums;
-      color: var(--color-muted);
+      color: var(--ink-2);
       font-size: 0.875rem;
       white-space: nowrap;
     }
 
     .entry-area {
-      color: var(--color-muted);
+      color: var(--ink-2);
       font-size: 0.875rem;
     }
 

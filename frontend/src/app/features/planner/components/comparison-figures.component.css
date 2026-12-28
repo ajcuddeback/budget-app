@@ -18,11 +18,11 @@
 .figures td {
   padding: var(--space-2) var(--space-1);
   text-align: start;
-  border-block-end: 1px solid var(--color-divider);
+  border-block-end: 1px solid var(--line);
 }
 
 .figures thead th {
-  color: var(--color-muted);
+  color: var(--ink-2);
   font-weight: 600;
   font-size: 0.875rem;
 }
@@ -42,11 +42,11 @@ td.num:not(.diff) {
 
 .part th {
   padding-inline-start: var(--space-4);
-  color: var(--color-muted);
+  color: var(--ink-2);
 }
 
 .part td {
-  color: var(--color-muted);
+  color: var(--ink-2);
 }
 
 .headline th,
@@ -64,7 +64,7 @@ td.num:not(.diff) {
    sign, so it never rests on colour alone. */
 .figures .diff.tone-good,
 .figures .diff.tone-worse {
-  color: var(--color-text);
+  color: var(--ink);
 }
 
 .diff.tone-good {
@@ -93,7 +93,7 @@ td.num:not(.diff) {
   .figures tr {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    border-block-end: 1px solid var(--color-divider);
+    border-block-end: 1px solid var(--line);
   }
 
   .figures th,
@@ -109,7 +109,7 @@ td.num:not(.diff) {
   .figures td::before {
     content: attr(data-label);
     display: block;
-    color: var(--color-muted);
+    color: var(--ink-2);
     font-size: 0.75rem;
   }
 

@@ -18,7 +18,7 @@
 
 .empty {
   margin: var(--space-3) 0 0;
-  color: var(--color-muted);
+  color: var(--ink-2);
 }
 
 .retry {

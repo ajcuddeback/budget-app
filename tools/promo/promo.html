@@ -6,14 +6,14 @@
     <style>
       /* Layout: one 1920x1080 stage; every scene is an absolutely placed layer driven by one GSAP timeline. */
       @font-face {
-        font-family: "Caprasimo";
-        src: url("../../design/fonts/caprasimo-latin.woff2") format("woff2");
-        font-weight: 400;
+        font-family: "Fraunces";
+        src: url("../../design/fonts/fraunces-variable-latin.woff2") format("woff2");
+        font-weight: 100 900;
       }
       @font-face {
-        font-family: "Figtree";
-        src: url("../../design/fonts/figtree-variable-latin.woff2") format("woff2");
-        font-weight: 400 700;
+        font-family: "Nunito";
+        src: url("../../design/fonts/nunito-variable-latin.woff2") format("woff2");
+        font-weight: 200 1000;
       }
       :root {
         --bg: #1a1613;
@@ -27,8 +27,8 @@
         --olive: #56633f;
         --olive-light: #aebf92;
         --line: rgba(249, 244, 237, 0.16);
-        --display: "Caprasimo", Georgia, serif;
-        --body: "Figtree", system-ui, sans-serif;
+        --display: "Fraunces", Georgia, serif;
+        --body: "Nunito", system-ui, sans-serif;
       }
       * {
         box-sizing: border-box;
@@ -866,7 +866,7 @@
             <circle id="dotn" cx="760" cy="305" r="8" fill="#c0b6a5" />
             <g
               id="lblp"
-              font-family="Figtree"
+              font-family="Nunito"
               font-weight="700"
               font-size="24"
               fill="#f9f4ed"
@@ -875,7 +875,7 @@
             </g>
             <g
               id="lbln"
-              font-family="Figtree"
+              font-family="Nunito"
               font-weight="600"
               font-size="20"
               fill="#c0b6a5"
@@ -1871,8 +1871,8 @@
         tl.seek(t, false);
       };
       window.__ready = (async () => {
-        await document.fonts.load("400 100px Caprasimo");
-        await document.fonts.load("600 40px Figtree");
+        await document.fonts.load("400 100px Fraunces");
+        await document.fonts.load("600 40px Nunito");
         await document.fonts.ready;
         build();
         await Promise.all(

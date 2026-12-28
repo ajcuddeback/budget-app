@@ -336,14 +336,14 @@ const PENDING_SHOWN = 10;
       cursor: pointer;
     }
     .gap-line:hover {
-      color: var(--color-accent-text-hover);
+      color: var(--brand-strong);
     }
     .gap {
       display: flex;
       flex-direction: column;
       gap: var(--space-1);
       padding-inline-start: var(--space-3);
-      border-inline-start: 2px solid var(--color-divider);
+      border-inline-start: 2px solid var(--line);
     }
     .gap[hidden] {
       display: none;
@@ -371,27 +371,27 @@ const PENDING_SHOWN = 10;
       gap: var(--space-1);
       margin-block-start: var(--space-1);
       padding-inline-start: var(--space-3);
-      border-inline-start: 2px dashed var(--color-divider);
-      color: var(--color-muted);
+      border-inline-start: 2px dashed var(--line);
+      color: var(--ink-2);
     }
     .pending-title {
       font-weight: 600;
     }
     .pending-entries .entry {
       padding-block: 0;
-      color: var(--color-muted);
+      color: var(--ink-2);
     }
     .warn {
       display: flex;
       flex-direction: column;
       gap: var(--space-1);
       padding: var(--space-2) var(--space-3);
-      border: 1px solid var(--color-divider);
+      border: 1px solid var(--line);
       border-radius: var(--radius-sm);
-      background: var(--color-surface);
+      background: var(--surface);
     }
     .warn:focus-visible {
-      outline: 2px solid var(--color-accent-text);
+      outline: 2px solid var(--brand);
       outline-offset: 2px;
     }
     .warn-actions {

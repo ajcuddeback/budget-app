@@ -1,7 +1,7 @@
 /* Budget Owl — self-hosted webfonts for direction A, "Warm & friendly" (issue #180, ADR-0085).
  *
- * Served from the instance, never from a CDN (non-negotiable 9). Replaces fonts.css when phase 0
- * of docs/plans/redesign-a.md lands; until then the app still loads fonts.css (Caprasimo, Figtree).
+ * Served from the instance, never from a CDN (non-negotiable 9). The web loads a copy from
+ * frontend/src/assets/fonts/; the phone bundles the same files as TrueType.
  *
  * Both families are SIL Open Font License 1.1: OFL-Fraunces.txt, OFL-Nunito.txt. The files are the
  * unmodified Fontsource 6.0.0 builds (@fontsource-variable/fraunces, @fontsource-variable/nunito).

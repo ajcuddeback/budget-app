@@ -43,7 +43,7 @@
 }
 
 .term dt {
-  color: var(--color-muted);
+  color: var(--ink-2);
   font-size: 0.875rem;
 }
 
@@ -64,7 +64,7 @@
 
 /* An absent figure is not a zero, and does not pretend to be one. */
 .term-missing {
-  color: var(--color-muted);
+  color: var(--ink-2);
 }
 
 /* ---- balance now -------------------------------------------------------------------------- */
@@ -82,7 +82,7 @@
 
 .headline-label {
   display: block;
-  color: var(--color-muted);
+  color: var(--ink-2);
 }
 
 /* An estimate is marked by the word beneath it as well as by the colour — colour alone says
@@ -114,13 +114,13 @@
 .history-table th,
 .history-table td {
   padding: var(--space-3) var(--space-2) var(--space-3) 0;
-  border-block-end: 1px solid var(--color-divider);
+  border-block-end: 1px solid var(--line);
   text-align: start;
   vertical-align: top;
 }
 
 .history-table thead th {
-  color: var(--color-muted);
+  color: var(--ink-2);
   font-weight: 600;
   white-space: nowrap;
 }
@@ -145,7 +145,7 @@
 .history-table .row-sub {
   display: block;
   font-size: 0.875rem;
-  color: var(--color-muted);
+  color: var(--ink-2);
 }
 
 .figures {
@@ -193,7 +193,7 @@
 
 /* One year per disclosure: the summary is the year's totals, the table its months. */
 .schedule-year {
-  border-block-start: 1px solid var(--color-divider);
+  border-block-start: 1px solid var(--line);
   padding-block: var(--space-2);
 }
 
@@ -233,7 +233,7 @@
   display: flex;
   gap: var(--space-1);
   overflow-x: auto;
-  border-block-end: 1px solid var(--color-divider);
+  border-block-end: 1px solid var(--line);
 }
 
 .tab {
@@ -244,19 +244,19 @@
   /* The underline is the selected marker beyond colour; transparent keeps the rows level. */
   border-block-end: 3px solid transparent;
   background: transparent;
-  color: var(--color-muted);
+  color: var(--ink-2);
   font: inherit;
   cursor: pointer;
   white-space: nowrap;
 }
 
 .tab:hover {
-  color: var(--color-text);
+  color: var(--ink);
 }
 
 .tab[aria-selected='true'] {
-  border-block-end-color: var(--color-accent-text);
-  color: var(--color-text);
+  border-block-end-color: var(--brand);
+  color: var(--ink);
   font-weight: 700;
 }
 

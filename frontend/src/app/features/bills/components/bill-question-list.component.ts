@@ -184,7 +184,7 @@ export interface CardPaymentAnswer {
     }
     .more summary {
       cursor: pointer;
-      color: var(--color-accent-text);
+      color: var(--brand);
       padding-block: var(--space-2);
     }
   `,

@@ -69,7 +69,7 @@ import { CreditUsage, overLimit, percentRatio, usageLevel } from '../credit-usag
 
     .is-compact .usage-line {
       font-size: 0.875rem;
-      color: var(--color-muted);
+      color: var(--ink-2);
     }
 
     .usage-used {
@@ -88,7 +88,7 @@ import { CreditUsage, overLimit, percentRatio, usageLevel } from '../credit-usag
     .usage-bar {
       block-size: var(--space-2);
       border-radius: var(--radius-sm);
-      background: var(--color-goal-track);
+      background: var(--bar-track);
       overflow: hidden;
     }
 
@@ -100,7 +100,7 @@ import { CreditUsage, overLimit, percentRatio, usageLevel } from '../credit-usag
       block-size: 100%;
       max-inline-size: 100%;
       border-radius: inherit;
-      background: var(--color-accent-2);
+      background: var(--jar-fill);
     }
 
     .usage-bar[data-level='WARNING'] .usage-bar-fill {
@@ -116,7 +116,7 @@ import { CreditUsage, overLimit, percentRatio, usageLevel } from '../credit-usag
     }
 
     .usage-note[data-level='NOTE'] {
-      color: var(--color-muted);
+      color: var(--ink-2);
       font-size: 0.875rem;
     }
   `,

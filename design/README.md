@@ -322,15 +322,16 @@ already translated and formatted, and owns every request. Use them rather than r
   page beneath a tab keeps it current). Phone, `labels`, `selected` (index) and `onSelected`; each
   tab a selected-or-not button. Drawn by the shell on both clients, never by a page.
 
-### Mapping today's names onto the roles
+### Mapping the 0.8.0 names onto the roles
 
-Phase 0 swaps **values** first: the compatibility block at the end of `warm.css` points every
-current name at a role, so all 0.8.0 components repaint without a template change.
-`tools/token-roles-check.sh` (run by `tools/verify.sh`) fails when a component reads a ramp
-directly, or when the app's sheet stops carrying a declaration of `warm.css`. Each later
-phase moves its own components onto the role names and deletes the aliases it no longer reads.
+Phase 0 swapped **values** first, with a compatibility block that pointed every 0.8.0 name at a
+role; phase 8 moved every reader onto the role and deleted the block, on both clients. The table
+is what each old name became. `tools/token-roles-check.sh` (run by `tools/verify.sh`) fails when a
+component reads a ramp directly or an old name below, or when the app's sheet stops carrying a
+declaration of `warm.css`. On the phone the old names are gone from `ColorTokens`, so a read of
+one does not compile.
 
-| Current name | New role | Notes |
+| 0.8.0 name | Role | Notes |
 | --- | --- | --- |
 | `--color-bg` | `--bg` | pure swap |
 | `--color-surface` | `--surface` | pure swap |
@@ -414,9 +415,9 @@ Vietnamese one; adding them is a file and a `@font-face` each, when a translatio
   is `--color-neutral-300` in light and `--color-divider` in dark. It composes existing tokens and
   invents no value. Settle a real track token in the design project, so a re-export keeps it, then
   point the alias at it.
-- **Neither font covers a non-Latin script.** Caprasimo and Figtree ship `latin` and
+- **Neither font covers a non-Latin script.** Fraunces and Nunito ship `latin` and
   `latin-ext` only — no Cyrillic, Greek, Hebrew, Arabic, Devanagari, Thai or CJK. ADR-0023 asks
-  for as many languages as possible, so `fonts/fonts.css` falls through to Noto and then the
+  for as many languages as possible, so the font stacks fall through to Noto and then the
   system UI font for anything they cannot draw. A Russian or Greek speaker gets a readable page
   in a different face rather than a page of boxes, which is the right trade, but the _heading_
   face is Latin-only and there is no getting around that — a Cyrillic UI will not look like the
@@ -457,31 +458,7 @@ against (ADR-0013).
 
 ```
 fonts/
-  fonts.css                       @font-face rules + the token overrides. Import this.
-  caprasimo-latin.woff2           Display face, headings
-  caprasimo-latin-ext.woff2
-  figtree-variable-latin.woff2    Body face — ONE variable file covers 400-700
-  figtree-variable-latin-ext.woff2
-  OFL-Caprasimo.txt               SIL Open Font License 1.1
-  OFL-Figtree.txt
-```
-
-53 KB total. The design system's `styles.css` `@import`s these from `fonts.googleapis.com`;
-`fonts.css` replaces that import and must be loaded **before** it. Loading them from Google would
-make opening your own budget require the public internet and hand a third party your IP address
-every time — non-negotiable #9, and a privacy leak rather than merely an availability one.
-
-`tools/verify.sh` fails on any webfont CDN reference outside `design/canvas/`. The canvas is
-exempt because it is a verbatim export and a refresh would reintroduce the link there; the check
-is what stops it spreading into application code.
-
-This directory is **ours**, outside `canvas/`, so re-exporting the design project does not touch it.
-
-### Direction A's fonts (0.9.0)
-
-```
-fonts/
-  fonts-warm.css                    @font-face rules for direction A. Replaces fonts.css in phase 0
+  fonts-warm.css                    @font-face rules for direction A (the web's copy is fonts.css)
   fraunces-variable-latin.woff2     Display face: opsz 9-144, wght 100-900, SOFT 0-100, WONK 0-1
   fraunces-variable-latin-ext.woff2
   nunito-variable-latin.woff2       Body face: wght 200-1000, tabular digits by default
@@ -490,12 +467,19 @@ fonts/
   OFL-Nunito.txt
 ```
 
+Loading them from Google would make opening your own budget require the public internet and hand
+a third party your IP address every time — non-negotiable #9, and a privacy leak rather than
+merely an availability one. `tools/verify.sh` fails on any webfont CDN reference outside
+`design/canvas/`. The canvas is exempt because it is a verbatim export and a refresh would
+reintroduce the link there; the check is what stops it spreading into application code.
+
+This directory is **ours**, outside `canvas/`, so re-exporting the design project does not touch it.
+
 About 298 KB in all, unmodified Fontsource 6.0.0 builds. Fraunces is most of it (224 KB) because
 it carries all four axes; pinning `WONK` to 0 and `opsz` to auto with `fontTools.varLib.instancer`
 would roughly halve it, and is a phase 0 option, not a requirement: the files are cached after the
 first load. Phase 0 copied the four files and `fonts-warm.css` (as `fonts.css`) into
-`frontend/src/assets/fonts/` and bundled them in the phone, and removed Caprasimo and Figtree from
-both clients. Their files stay here, with `fonts.css`, until phase 8, for `tools/promo/`.
+`frontend/src/assets/fonts/`. The 0.8 faces, Caprasimo and Figtree, were deleted in phase 8.
 The phone bundles the same files as TrueType through `tools/mobile-tokens.sh` (Flutter cannot
 read WOFF2) and reaches the `SOFT` axis with `FontVariation('SOFT', 100)`.
 

@@ -14,7 +14,7 @@ p {
 }
 
 .estimate-line {
-  color: var(--color-text);
+  color: var(--ink);
 }
 
 .vin-row {
@@ -48,7 +48,7 @@ p {
 
 .estimate-settings {
   padding-inline-start: var(--space-4);
-  border-inline-start: 2px solid var(--color-divider);
+  border-inline-start: 2px solid var(--line);
 }
 
 .vin-row > .btn {

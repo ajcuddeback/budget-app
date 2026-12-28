@@ -157,14 +157,14 @@ export interface LogSettingsNotice {
     }
 
     .levels {
-      border-block-start: 1px solid var(--color-divider);
+      border-block-start: 1px solid var(--line);
       margin-block-start: var(--space-3);
     }
 
     .subsection {
       margin-block-start: var(--space-6);
       padding-block-start: var(--space-6);
-      border-block-start: 1px solid var(--color-divider);
+      border-block-start: 1px solid var(--line);
     }
 
     .subsection-title {
@@ -199,7 +199,7 @@ export interface LogSettingsNotice {
     }
 
     .facts dt {
-      color: var(--color-muted);
+      color: var(--ink-2);
       font-size: 0.875rem;
     }
 

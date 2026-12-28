@@ -172,7 +172,7 @@ let nextId = 0;
       flex-direction: column;
       gap: var(--space-3);
       padding-block: var(--space-4);
-      border-block-end: 1px solid var(--color-divider);
+      border-block-end: 1px solid var(--line);
     }
     .question:last-child {
       border-block-end: 0;
@@ -185,7 +185,7 @@ let nextId = 0;
     }
     .side {
       padding: var(--space-2) var(--space-3);
-      border: 1px solid var(--color-divider);
+      border: 1px solid var(--line);
       border-radius: var(--radius-sm);
     }
     .side-line {
