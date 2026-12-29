@@ -143,3 +143,81 @@ export const DEMO_BILL_SUGGESTIONS = [
     },
   },
 ];
+
+/**
+ * The Rules page (#196, docs/features/rules.md): what each categorise rule matched in the last 90
+ * days, by rule id. A rule not listed matched nothing.
+ */
+export const DEMO_RULE_RECENT: Record<string, unknown> = {
+  'rule-0001': {
+    count: 4,
+    latest: {
+      date: '2026-08-14',
+      amount: '-61.2000',
+      currency: 'USD',
+      payeeName: 'Greenfield Market',
+    },
+  },
+  'rule-0002': {
+    count: 1,
+    latest: { date: '2026-07-28', amount: '-88.4000', currency: 'USD', payeeName: 'Metro Power' },
+  },
+};
+
+/** The bills the demo's statement names mark paid, as the overview joins them. */
+export const DEMO_RULE_BILLS: Record<string, Record<string, unknown>> = {
+  'bil-0003': {
+    billName: 'Phone',
+    billActive: true,
+    amountFrom: '110.0000',
+    amountTo: '130.0000',
+    currency: 'USD',
+    debtName: null,
+    remembered: false,
+    recent: {
+      count: 2,
+      latest: {
+        date: '2026-08-15',
+        amount: '-121.3000',
+        currency: 'USD',
+        payeeName: 'METRO MOBILE 0715',
+      },
+    },
+  },
+  'bil-0004': {
+    billName: 'Car loan',
+    billActive: true,
+    amountFrom: '342.1800',
+    amountTo: '342.1800',
+    currency: 'USD',
+    debtName: 'Car loan',
+    remembered: true,
+    recent: { count: 0, latest: null },
+  },
+};
+
+/** A second bill's name, beside `DEMO_STATEMENT_NAMES`' one, so the section has two. */
+export const DEMO_RULE_EXTRA_NAMES: Record<string, Record<string, unknown>[]> = {
+  'bil-0004': [
+    {
+      id: 'name-0002',
+      matchKind: 'STARTS_WITH',
+      matchText: 'METRO AUTO FIN',
+      accountId: 'acc-0001',
+      accountName: 'Everyday Checking',
+    },
+  ],
+};
+
+/** A remembered answer about one bank row. */
+export const DEMO_RULE_BANK_ROWS = [
+  {
+    transactionId: 'txn-outside-1',
+    answer: 'OUTSIDE',
+    date: '2026-08-05',
+    amount: '-250.0000',
+    currency: 'USD',
+    payeeName: 'PAYMENT THANK YOU',
+    accountName: 'Travel Card',
+  },
+];

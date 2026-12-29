@@ -61,3 +61,13 @@
     justify-content: flex-start;
   }
 }
+
+.rule-recent {
+  color: var(--ink-3);
+  font-size: var(--text-small);
+  overflow-wrap: anywhere;
+}
+
+.rule-warn {
+  color: var(--warning);
+}

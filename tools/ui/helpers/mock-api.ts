@@ -118,6 +118,10 @@ import {
   DEMO_IMPORT_RULED,
   DEMO_RULES,
   DEMO_RULE_APPLY_PREVIEW,
+  DEMO_RULE_BANK_ROWS,
+  DEMO_RULE_BILLS,
+  DEMO_RULE_EXTRA_NAMES,
+  DEMO_RULE_RECENT,
 } from '../fixtures/rules.js';
 import { INVESTMENT_API } from '../fixtures/investment-api.generated.js';
 import { demoAssetSales, demoSoldAssets } from '../fixtures/asset-sales.js';
@@ -739,9 +743,10 @@ export type MockOptions = {
    * Rules (#97) and "Looks like a bill" (#98). `unsupported` (default) answers their routes with
    * 404, as a server a release behind does, so every other capture is what it was; `demo` has
    * three rules, two steady charges and an import preview with two rows a rule files
-   * (`fixtures/rules.ts`), stateful per page.
+   * (`fixtures/rules.ts`), stateful per page. The Rules page's overview (#196) adds two bills'
+   * statement names and a remembered bank-row answer; `empty` has no rule of any kind.
    */
-  rules?: 'demo' | 'unsupported';
+  rules?: 'demo' | 'empty' | 'unsupported';
   /**
    * A bill's statement names and what they marked or ask (#163). `unsupported` (default) answers
    * their routes with 404, as a server a release behind does, so every other capture is what it
@@ -1286,7 +1291,31 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
   const billMatchesMode = options.billMatches ?? 'unsupported';
   let billMatches = structuredClone(DEMO_BILL_MATCHES);
   const statementNames = structuredClone(DEMO_STATEMENT_NAMES);
-  let rules = structuredClone(DEMO_RULES) as Record<string, unknown>[];
+  let rules = (rulesMode === 'empty' ? [] : structuredClone(DEMO_RULES)) as Record<
+    string,
+    unknown
+  >[];
+  let ruleBankRows = rulesMode === 'demo' ? structuredClone(DEMO_RULE_BANK_ROWS) : [];
+  /** `GET /api/rules/overview`, from the state each kind's own routes change. */
+  const rulesOverview = () => ({
+    recentDays: 90,
+    categorise: rules.map((rule) => ({
+      rule,
+      recent: DEMO_RULE_RECENT[rule['id'] as string] ?? { count: 0, latest: null },
+    })),
+    // The bill-matches state, so an edit through the bill's own names shows; plus a second bill.
+    bills:
+      rulesMode === 'empty'
+        ? []
+        : Object.entries({ ...statementNames, ...DEMO_RULE_EXTRA_NAMES }).flatMap(
+            ([billId, names]) =>
+              DEMO_RULE_BILLS[billId]
+                ? names.map((name) => ({ ...DEMO_RULE_BILLS[billId], ...name, billId }))
+                : [],
+          ),
+    bankRows: ruleBankRows,
+    bankRowsMore: 0,
+  });
   let billSuggestions = structuredClone(DEMO_BILL_SUGGESTIONS) as Record<string, unknown>[];
   const rulesPage = () => ({
     content: rules,
@@ -1766,6 +1795,12 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         );
       }
       if (at === 'GET /api/rules') return json(route, 200, rulesPage());
+      if (at === 'GET /api/rules/overview') return json(route, 200, rulesOverview());
+      if (at === 'GET /api/rules/summary') {
+        const overview = rulesOverview();
+        const count = rules.length + overview.bills.length + ruleBankRows.length;
+        return json(route, 200, { listed: count > 0, count });
+      }
       if (at === 'PUT /api/rules/order') {
         const ids = (field('ids') as string[] | undefined) ?? [];
         rules = ids.map((id, position) => ({
@@ -2718,6 +2753,12 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
     }
     if (at === 'GET /api/bank-pairs') {
       return json(route, 200, { paired: [], questions: [], waiting: [] });
+    }
+    // The Rules page's *Ask again* (#196): takes back a remembered bank-row answer.
+    const forgotten = /^\/api\/bank-pairs\/rows\/([^/]+)\/answer$/.exec(url.pathname);
+    if (forgotten && method === 'DELETE' && rulesMode === 'demo') {
+      ruleBankRows = ruleBankRows.filter((one) => one.transactionId !== forgotten[1]);
+      return route.fulfill({ status: 204 });
     }
     if (at === 'GET /api/transactions/payee-suggestions') {
       const typed = (url.searchParams.get('typed') ?? '').toLowerCase();

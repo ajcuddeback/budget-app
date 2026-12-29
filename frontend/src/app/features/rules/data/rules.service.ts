@@ -8,6 +8,8 @@ import {
   Rule,
   RuleRequest,
   RuleRun,
+  RulesOverview,
+  RulesSummary,
   UndoResult,
 } from './rules.models';
 
@@ -24,6 +26,16 @@ export class RulesService {
   /** Every rule, in order: the server caps them, so this is one page. */
   list(): Observable<Page<Rule>> {
     return this.http.get<Page<Rule>>(BASE);
+  }
+
+  /** Every kind of rule, each with what it matched recently (`docs/features/rules.md`). */
+  overview(): Observable<RulesOverview> {
+    return this.http.get<RulesOverview>(`${BASE}/overview`);
+  }
+
+  /** Whether the menus list Rules: a bank connected, or any rule at all. */
+  summary(): Observable<RulesSummary> {
+    return this.http.get<RulesSummary>(`${BASE}/summary`);
   }
 
   create(request: RuleRequest): Observable<Rule> {

@@ -1,8 +1,14 @@
 <div class="stack">
-  <a class="link back" routerLink="/categories">{{ 'rules.backToCategories' | t }}</a>
-  <div>
-    <h1 class="page-title">{{ 'rules.title' | t }}</h1>
-    <p class="page-lede">{{ 'rules.lede' | t }}</p>
+  <div class="cluster section-head">
+    <div>
+      <h1 class="page-title">{{ 'rules.title' | t }}</h1>
+      <p class="page-lede">{{ 'rules.lede' | t }}</p>
+    </div>
+    @if (canWrite() && !loading() && !loadError() && !noHousehold()) {
+      <button type="button" class="btn btn-primary" (click)="openAdd()">
+        {{ 'rules.add' | t }}
+      </button>
+    }
   </div>
 
   @if (loading()) {
@@ -17,40 +23,38 @@
       </button>
     </div>
   } @else {
-    <section class="card" aria-labelledby="rules-heading">
-      <div class="cluster section-head">
-        <h2 class="card-title" id="rules-heading">{{ 'rules.heading' | t }}</h2>
-        @if (canWrite()) {
-          <button type="button" class="btn btn-primary" (click)="openAdd()">
-            {{ 'rules.add' | t }}
+    <app-error-alert [error]="actionError()" />
+    @if (notice(); as said) {
+      <div class="alert alert-success cluster" role="status">
+        <p>{{ said.text }}</p>
+        @if (said.undoRunId; as runId) {
+          <button
+            type="button"
+            class="btn btn-secondary btn-small"
+            [disabled]="busy()"
+            (click)="undo(runId)"
+          >
+            {{ 'rules.undo' | t }}
           </button>
         }
       </div>
+    }
 
-      <div class="stack">
-        <app-error-alert [error]="actionError()" />
-        @if (notice(); as said) {
-          <div class="alert alert-success cluster" role="status">
-            <p>{{ said.text }}</p>
-            @if (said.undoRunId; as runId) {
-              <button
-                type="button"
-                class="btn btn-secondary btn-small"
-                [disabled]="busy()"
-                (click)="undo(runId)"
-              >
-                {{ 'rules.undo' | t }}
-              </button>
-            }
-          </div>
+    @if (nothing()) {
+      <section class="card stack" aria-labelledby="rules-empty-heading">
+        <h2 class="card-title" id="rules-empty-heading">{{ 'rules.emptyHeading' | t }}</h2>
+        <p>{{ 'rules.emptyAll' | t }}</p>
+        <p class="card-note">{{ 'rules.emptyHow' | t }}</p>
+        @if (!canWrite()) {
+          <p class="field-hint">{{ 'rules.emptyReadOnly' | t }}</p>
         }
+      </section>
+    }
 
-        @if (rules().length === 0) {
-          <p class="card-note">{{ 'rules.empty' | t }}</p>
-          @if (!canWrite()) {
-            <p class="field-hint">{{ 'rules.emptyReadOnly' | t }}</p>
-          }
-        } @else {
+    @if (rules().length > 0) {
+      <section class="card" aria-labelledby="rules-heading">
+        <h2 class="card-title" id="rules-heading">{{ 'rules.section.categorise' | t }}</h2>
+        <div class="stack">
           <p class="card-note">{{ 'rules.orderNote' | t }}</p>
           <ol class="rule-list">
             @for (rule of rules(); track rule.id; let index = $index, last = $last) {
@@ -122,6 +126,7 @@
                       }
                     </span>
                   }
+                  <span class="rule-recent">{{ recentLines().get(rule.id) }}</span>
                 </div>
                 @if (canWrite()) {
                   <div class="cluster rule-actions">
@@ -170,11 +175,142 @@
               </li>
             }
           </ol>
-        }
-      </div>
-    </section>
+        </div>
+      </section>
+    }
+
+    @if (billRows().length > 0) {
+      <section class="card" aria-labelledby="bill-rules-heading">
+        <h2 class="card-title" id="bill-rules-heading">{{ 'rules.section.bills' | t }}</h2>
+        <div class="stack">
+          <p class="card-note">{{ 'rules.billsNote' | t }}</p>
+          <ul class="rule-list">
+            @for (item of billRows(); track item.name.id) {
+              <li class="rule">
+                <div class="rule-main">
+                  <span class="rule-title">
+                    {{ kindKey(item.name.matchKind) | t }}
+                    <span class="rule-text" dir="auto">{{ item.name.matchText }}</span>
+                  </span>
+                  <span class="rule-sub" dir="auto">{{ item.pays }}</span>
+                  @if (item.name.accountName; as account) {
+                    <span class="rule-sub">{{ 'rules.onlyInAccount' | t: { account } }}</span>
+                  }
+                  <span class="rule-sub">{{ 'rules.bill.records' | t }}</span>
+                  @if (item.name.debtName; as debt) {
+                    <span class="rule-sub">{{ 'rules.bill.paysDown' | t: { debt } }}</span>
+                  }
+                  @if (item.name.remembered) {
+                    <span class="rule-sub">{{ 'rules.bill.remembered' | t }}</span>
+                  }
+                  @if (!item.name.billActive) {
+                    <span class="rule-sub rule-warn">{{ 'rules.bill.inactive' | t }}</span>
+                  }
+                  <span class="rule-recent">{{ item.recent }}</span>
+                </div>
+                @if (canWrite()) {
+                  <div class="cluster rule-actions">
+                    <button
+                      type="button"
+                      class="btn btn-secondary btn-small"
+                      [disabled]="busy()"
+                      (click)="openNameEdit(item.name)"
+                    >
+                      {{ 'rules.edit' | t }}
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-secondary btn-small"
+                      [disabled]="busy()"
+                      (click)="askToRemoveName(item.name)"
+                    >
+                      {{ 'rules.remove' | t }}
+                    </button>
+                  </div>
+                }
+              </li>
+            }
+          </ul>
+        </div>
+      </section>
+    }
+
+    @if (bankRows().length > 0) {
+      <section class="card" aria-labelledby="bank-rules-heading">
+        <h2 class="card-title" id="bank-rules-heading">{{ 'rules.section.bankRows' | t }}</h2>
+        <div class="stack">
+          <p class="card-note">{{ 'rules.bankRowsNote' | t }}</p>
+          <ul class="rule-list">
+            @for (item of bankRows(); track item.row.transactionId) {
+              <li class="rule">
+                <div class="rule-main">
+                  <span class="rule-title" dir="auto">
+                    {{ item.row.payeeName ?? ('rules.bank.noPayee' | t) }}
+                  </span>
+                  <span class="rule-sub">{{ item.line }}</span>
+                  <span class="rule-sub">
+                    {{
+                      (item.row.answer === 'OUTSIDE' ? 'rules.bank.OUTSIDE' : 'rules.bank.NONE') | t
+                    }}
+                  </span>
+                </div>
+                @if (canWrite()) {
+                  <div class="cluster rule-actions">
+                    <button
+                      type="button"
+                      class="btn btn-secondary btn-small"
+                      [disabled]="busy()"
+                      (click)="askToAskAgain(item.row)"
+                    >
+                      {{ 'rules.bank.askAgain' | t }}
+                    </button>
+                  </div>
+                }
+              </li>
+            }
+          </ul>
+          @if (bankRowsMore() > 0) {
+            <p class="field-hint">{{ 'rules.bank.more' | t: { count: bankRowsMore() } }}</p>
+          }
+        </div>
+      </section>
+    }
   }
 </div>
+
+@if (editingName(); as name) {
+  <app-statement-name-dialog
+    [name]="name"
+    [accounts]="accounts()"
+    [busy]="dialogBusy()"
+    [error]="dialogError()"
+    (submitted)="submitName($event)"
+    (closed)="closeNameEdit()"
+  />
+}
+
+@if (removeNameText(); as text) {
+  <app-confirm-dialog
+    [heading]="text.heading"
+    [message]="text.message"
+    [confirmLabel]="text.action"
+    tone="destructive"
+    [busy]="busy()"
+    (confirmed)="confirmRemoveName()"
+    (cancelled)="cancelRemoveName()"
+  />
+}
+
+@if (askAgainText(); as text) {
+  <app-confirm-dialog
+    [heading]="text.heading"
+    [message]="text.message"
+    [confirmLabel]="text.action"
+    [busy]="busy()"
+    (confirmed)="confirmAskAgain()"
+    (cancelled)="cancelAskAgain()"
+  />
+}
 
 @if (dialog(); as target) {
   <app-rule-dialog

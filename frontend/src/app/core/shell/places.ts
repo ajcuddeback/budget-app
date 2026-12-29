@@ -6,7 +6,15 @@ import { MessageKey } from '../i18n/messages';
  * route, so a link or a bookmark to any of them keeps working.
  */
 export type PlaceId =
-  'home' | 'transactions' | 'budget' | 'accounts' | 'plans' | 'checkIn' | 'needsYou' | 'settings';
+  | 'home'
+  | 'transactions'
+  | 'budget'
+  | 'accounts'
+  | 'plans'
+  | 'checkIn'
+  | 'needsYou'
+  | 'rules'
+  | 'settings';
 
 /** Who else sees a tab: a household using bank connections, or the instance administrator. */
 export type Audience = 'banks' | 'admin';
@@ -69,6 +77,8 @@ export const PLACES: Readonly<Record<PlaceId, Place>> = {
   },
   checkIn: { id: 'checkIn', label: 'place.checkIn', path: '/check-in', tabs: [] },
   needsYou: { id: 'needsYou', label: 'place.needsYou', path: '/needs-you', tabs: [] },
+  // #196: every kind of automatic rule, listed where a bank is linked or a rule exists.
+  rules: { id: 'rules', label: 'place.rules', path: '/rules', tabs: [] },
   settings: {
     id: 'settings',
     label: 'place.settings',
@@ -91,7 +101,7 @@ export const MAIN_PLACES: readonly PlaceId[] = [
   'plans',
 ];
 export const BAR_PLACES: readonly PlaceId[] = MAIN_PLACES.slice(0, 4);
-export const WEEKLY_PLACES: readonly PlaceId[] = ['checkIn', 'needsYou'];
+export const WEEKLY_PLACES: readonly PlaceId[] = ['checkIn', 'needsYou', 'rules'];
 
 /** Where the + button is drawn. */
 export const ADD_PLACES: ReadonlySet<PlaceId> = new Set<PlaceId>([
@@ -129,7 +139,7 @@ const SEGMENTS: Readonly<Record<string, PlaceId>> = {
   admin: 'settings',
   devices: 'settings',
   categories: 'settings',
-  rules: 'settings',
+  rules: 'rules',
   'whats-new': 'settings',
 };
 
