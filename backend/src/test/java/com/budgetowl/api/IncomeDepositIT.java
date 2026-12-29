@@ -139,6 +139,32 @@ class IncomeDepositIT extends ImportApiTestBase {
         assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("2720.0000");
     }
 
+    /**
+     * 0.9.2: *Change the amount received* on a paycheck ticked with no deposit sends what
+     * *Received* sends. The deposit is recorded for the new amount, once, and the account moves by
+     * it.
+     */
+    @Test
+    void changing_the_amount_of_a_receipt_with_no_deposit_records_it_at_the_new_amount() {
+        Household household = seedHousehold();
+        UUID sofi = createAccount(household.owner(), "SoFi", null);
+        UUID wages = income(household.owner(), "Northwind", "2620.00", sofi);
+        receive(household.owner(), wages, "{\"receivedAmount\":\"2619.98\"}");
+        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("100.0000");
+
+        ApiResponse changed =
+                receive(
+                        household.owner(),
+                        wages,
+                        "{\"receivedAmount\":\"2500.00\",\"recordDeposit\":true,"
+                                + "\"requireDeposit\":true}");
+
+        assertThat(changed.status()).isEqualTo(200);
+        assertThat(changed.body()).contains("\"recordedTransaction\":true");
+        assertThat(count("transactions")).isEqualTo(1);
+        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("2600.0000");
+    }
+
     @Test
     void the_older_request_shape_writes_no_transaction_and_unchanged_receipts() {
         Household household = seedHousehold();
@@ -504,6 +530,85 @@ class IncomeDepositIT extends ImportApiTestBase {
         assertThat(count("transactions")).isEqualTo(1);
         assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("100.0000");
         assertThat(accountBalance(household.owner(), chase)).isEqualByComparingTo("2720.0000");
+    }
+
+    /**
+     * 0.9.2 review: *Change the amount received* after direct deposit moved banks. The clients send
+     * the amount with no {@code recordDeposit}, so the deposit is amended where it is, and the new
+     * account is not touched.
+     */
+    @Test
+    void changing_the_amount_after_the_sources_account_changed_keeps_the_deposit_where_it_is() {
+        Household household = seedHousehold();
+        UUID sofi = createAccount(household.owner(), "SoFi", null);
+        UUID chase = createAccount(household.owner(), "Chase", null);
+        UUID wages = income(household.owner(), "Northwind", "2620.00", sofi);
+        ApiResponse first = receive(household.owner(), wages, "{\"recordDeposit\":true}");
+        long version =
+                household
+                        .owner()
+                        .get("/api/income/" + wages + "?period=2099-03")
+                        .numberField("version");
+        assertThat(
+                        household
+                                .owner()
+                                .patch(
+                                        "/api/income/" + wages,
+                                        "{\"accountId\":\"%s\",\"version\":%d}"
+                                                .formatted(chase, version))
+                                .status())
+                .isEqualTo(200);
+
+        ApiResponse changed =
+                receive(
+                        household.owner(),
+                        wages,
+                        "{\"receivedAmount\":\"2500.00\",\"requireDeposit\":true}");
+
+        assertThat(changed.status()).as(changed.body()).isEqualTo(200);
+        assertThat(changed.stringField("transactionId"))
+                .isEqualTo(first.stringField("transactionId"));
+        assertThat(changed.body()).contains("\"recordedTransaction\":true");
+        assertThat(count("transactions")).isEqualTo(1);
+        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("2600.0000");
+        assertThat(accountBalance(household.owner(), chase)).isEqualByComparingTo("100.0000");
+    }
+
+    /**
+     * 0.9.2 review: *Change the amount received* on a paycheck linked to a deposit it did not
+     * record. The clients send the same {@code transactionId} back with the amount: the link stays,
+     * the paycheck's figure changes, and no money moves.
+     */
+    @Test
+    void changing_the_amount_of_a_linked_paycheck_keeps_its_link_and_moves_no_money() {
+        Household household = seedHousehold();
+        UUID sofi = createAccount(household.owner(), "SoFi", null);
+        UUID wages = income(household.owner(), "Northwind", "2620.00", sofi);
+        UUID typed = createTransaction(household.owner(), sofi, PAY_DATE, "2620.00", null);
+        receive(household.owner(), wages, "{\"transactionId\":\"%s\"}".formatted(typed));
+
+        ApiResponse changed =
+                receive(
+                        household.owner(),
+                        wages,
+                        "{\"receivedAmount\":\"2600.00\",\"transactionId\":\"%s\",\"requireDeposit\":true}"
+                                .formatted(typed));
+
+        assertThat(changed.status()).as(changed.body()).isEqualTo(200);
+        assertThat(changed.stringField("transactionId")).isEqualTo(typed.toString());
+        assertThat(changed.body()).contains("\"recordedTransaction\":false");
+        assertThat(changed.stringField("receivedAmount")).isEqualTo("2600.0000");
+        assertThat(count("transactions")).isEqualTo(1);
+        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("2720.0000");
+
+        // Without the transaction it would be a receipt with no deposit: refused, link kept.
+        ApiResponse bare =
+                receive(
+                        household.owner(),
+                        wages,
+                        "{\"receivedAmount\":\"2610.00\",\"requireDeposit\":true}");
+        assertThat(bare.status()).isEqualTo(422);
+        assertThat(bare.stringField("code")).isEqualTo("paycheck-needs-deposit");
     }
 
     // ------------------------------------------------------------------------------- linking

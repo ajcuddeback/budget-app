@@ -5992,6 +5992,10 @@
   "@billMatch_field_text": {
     "description": "Web en.json \"billMatch.field.text\"."
   },
+  "billMatch_field_unknownKind": "This bill has a name this app can't read. Update the app to change its names.",
+  "@billMatch_field_unknownKind": {
+    "description": "Mobile only (l10n/mobile.en.json \"billMatch.field.unknownKind\")."
+  },
   "billMatch_held_detail": "Recording it pays {debt} down. Your accounts don't change.",
   "@billMatch_held_detail": {
     "description": "Web en.json \"billMatch.held.detail\".",
@@ -6822,6 +6826,14 @@
   "@bills_income_arrivalsOne": {
     "description": "Web en.json \"bills.income.arrivalsOne\"."
   },
+  "bills_income_changePlanned": "Change the planned amount",
+  "@bills_income_changePlanned": {
+    "description": "Web en.json \"bills.income.changePlanned\"."
+  },
+  "bills_income_changeReceived": "Change the amount received",
+  "@bills_income_changeReceived": {
+    "description": "Web en.json \"bills.income.changeReceived\"."
+  },
   "bills_income_chooseDeposit": "Choose a deposit",
   "@bills_income_chooseDeposit": {
     "description": "Web en.json \"bills.income.chooseDeposit\"."
@@ -6854,6 +6866,10 @@
   "bills_income_eachLabel": "Each time",
   "@bills_income_eachLabel": {
     "description": "Web en.json \"bills.income.eachLabel\"."
+  },
+  "bills_income_editSchedule": "Edit the whole schedule",
+  "@bills_income_editSchedule": {
+    "description": "Web en.json \"bills.income.editSchedule\"."
   },
   "bills_income_editTitle": "Edit income source",
   "@bills_income_editTitle": {
@@ -6945,6 +6961,14 @@
       }
     }
   },
+  "bills_income_keepsLinkedNote": "The linked transaction isn't changed. Only this paycheck's figure is.",
+  "@bills_income_keepsLinkedNote": {
+    "description": "Web en.json \"bills.income.keepsLinkedNote\"."
+  },
+  "bills_income_keepsRecordedNote": "The deposit stays in its account. Its amount changes to match.",
+  "@bills_income_keepsRecordedNote": {
+    "description": "Web en.json \"bills.income.keepsRecordedNote\"."
+  },
   "bills_income_maxHours": "Most",
   "@bills_income_maxHours": {
     "description": "Web en.json \"bills.income.maxHours\"."
@@ -6993,6 +7017,18 @@
   "@bills_income_payKind_HOURLY": {
     "description": "Web en.json \"bills.income.payKind.HOURLY\"."
   },
+  "bills_income_plannedAmount": "Planned for this paycheck",
+  "@bills_income_plannedAmount": {
+    "description": "Web en.json \"bills.income.plannedAmount\"."
+  },
+  "bills_income_plannedAmountHint": "This and later paychecks plan this. Any later pay change is replaced. No money moves.",
+  "@bills_income_plannedAmountHint": {
+    "description": "Web en.json \"bills.income.plannedAmountHint\"."
+  },
+  "bills_income_plannedChanged": "Planned amount saved.",
+  "@bills_income_plannedChanged": {
+    "description": "Web en.json \"bills.income.plannedChanged\"."
+  },
   "bills_income_plannedLabel": "Planned",
   "@bills_income_plannedLabel": {
     "description": "Web en.json \"bills.income.plannedLabel\"."
@@ -7029,6 +7065,15 @@
       }
     }
   },
+  "bills_income_receivedAgainHint": "Prefilled with what you recorded. Enter what really landed, in {currency}.",
+  "@bills_income_receivedAgainHint": {
+    "description": "Web en.json \"bills.income.receivedAgainHint\".",
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
   "bills_income_receivedAmount": "Amount that arrived",
   "@bills_income_receivedAmount": {
     "description": "Web en.json \"bills.income.receivedAmount\"."
@@ -7045,6 +7090,10 @@
   "bills_income_receivedDone": "Paycheck marked received.",
   "@bills_income_receivedDone": {
     "description": "Web en.json \"bills.income.receivedDone\"."
+  },
+  "bills_income_receivedLabel": "Received",
+  "@bills_income_receivedLabel": {
+    "description": "Web en.json \"bills.income.receivedLabel\"."
   },
   "bills_income_recordDepositFirst": "Record the deposit in Transactions first, then come back and link it.",
   "@bills_income_recordDepositFirst": {
@@ -15500,7 +15549,7 @@
   "@error_income_name_taken": {
     "description": "Web en.json \"error.income-name-taken\"."
   },
-  "error_income_pay_kind_required": "This pay is hourly. Update the app to change it — nothing has been saved.",
+  "error_income_pay_kind_required": "That pay is hourly, so a single amount can't replace it. Nothing was saved.",
   "@error_income_pay_kind_required": {
     "description": "Web en.json \"error.income-pay-kind-required\"."
   },
@@ -20658,6 +20707,19 @@
       }
     }
   },
+  "more_ruleOne": "1 rule",
+  "@more_ruleOne": {
+    "description": "Mobile only (l10n/mobile.en.json \"more.ruleOne\")."
+  },
+  "more_rules": "{count} rules",
+  "@more_rules": {
+    "description": "Mobile only (l10n/mobile.en.json \"more.rules\").",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "more_server": "Server",
   "@more_server": {
     "description": "Mobile only (l10n/mobile.en.json \"more.server\")."
@@ -21632,6 +21694,67 @@
   "@netWorth_whatYouOwe": {
     "description": "Web en.json \"netWorth.whatYouOwe\"."
   },
+  "nightjar_fresh": "Only this phone's settings start fresh: the theme, card reminders, Leave it and Not yet.",
+  "@nightjar_fresh": {
+    "description": "Mobile only (l10n/mobile.en.json \"nightjar.fresh\")."
+  },
+  "nightjar_howToSwitch": "How to switch",
+  "@nightjar_howToSwitch": {
+    "description": "Mobile only (l10n/mobile.en.json \"nightjar.howToSwitch\")."
+  },
+  "nightjar_notNow": "Not now",
+  "@nightjar_notNow": {
+    "description": "Mobile only (l10n/mobile.en.json \"nightjar.notNow\")."
+  },
+  "nightjar_noticeBody": "Install the Nightjar app, sign in to this server, then remove this one.",
+  "@nightjar_noticeBody": {
+    "description": "Mobile only (l10n/mobile.en.json \"nightjar.noticeBody\")."
+  },
+  "nightjar_noticeTitle": "Budget Owl is now Nightjar Budget",
+  "@nightjar_noticeTitle": {
+    "description": "Mobile only (l10n/mobile.en.json \"nightjar.noticeTitle\")."
+  },
+  "nightjar_sheetLede": "Nightjar is a new app, so this one can't update into it. It takes four steps.",
+  "@nightjar_sheetLede": {
+    "description": "Mobile only (l10n/mobile.en.json \"nightjar.sheetLede\")."
+  },
+  "nightjar_sheetTitle": "Switch to Nightjar Budget",
+  "@nightjar_sheetTitle": {
+    "description": "Mobile only (l10n/mobile.en.json \"nightjar.sheetTitle\")."
+  },
+  "nightjar_stepInstallAndroid": "In Obtainium, add the same GitHub link again and install Nightjar.",
+  "@nightjar_stepInstallAndroid": {
+    "description": "Mobile only (l10n/mobile.en.json \"nightjar.stepInstallAndroid\")."
+  },
+  "nightjar_stepInstallIos": "Ask whoever runs your server to put Nightjar on this phone.",
+  "@nightjar_stepInstallIos": {
+    "description": "Mobile only (l10n/mobile.en.json \"nightjar.stepInstallIos\")."
+  },
+  "nightjar_stepRemoveAndroid": "Uninstall Budget Owl and remove it from Obtainium.",
+  "@nightjar_stepRemoveAndroid": {
+    "description": "Mobile only (l10n/mobile.en.json \"nightjar.stepRemoveAndroid\")."
+  },
+  "nightjar_stepRemoveIos": "Uninstall Budget Owl.",
+  "@nightjar_stepRemoveIos": {
+    "description": "Mobile only (l10n/mobile.en.json \"nightjar.stepRemoveIos\")."
+  },
+  "nightjar_stepSignIn": "Open Nightjar and sign in to {server}.",
+  "@nightjar_stepSignIn": {
+    "description": "Mobile only (l10n/mobile.en.json \"nightjar.stepSignIn\").",
+    "placeholders": {
+      "server": {
+        "type": "String"
+      }
+    }
+  },
+  "nightjar_stepSignInHere": "Open Nightjar and sign in to this server.",
+  "@nightjar_stepSignInHere": {
+    "description": "Mobile only (l10n/mobile.en.json \"nightjar.stepSignInHere\")."
+  },
+  "nightjar_stepSignOut": "Sign out of Budget Owl. This also cancels its card reminders.",
+  "@nightjar_stepSignOut": {
+    "description": "Mobile only (l10n/mobile.en.json \"nightjar.stepSignOut\")."
+  },
   "noHousehold_body": "Not in a household yet. Ask whoever runs this instance for an invitation link.",
   "@noHousehold_body": {
     "description": "Web en.json \"noHousehold.body\"."
@@ -22071,6 +22194,10 @@
   "place_plans": "Plans",
   "@place_plans": {
     "description": "Web en.json \"place.plans\"."
+  },
+  "place_rules": "Rules",
+  "@place_rules": {
+    "description": "Web en.json \"place.rules\"."
   },
   "place_settings": "Settings",
   "@place_settings": {
@@ -23925,6 +24052,14 @@
   "@preferences_calendarHint": {
     "description": "Web en.json \"preferences.calendarHint\"."
   },
+  "preferences_cardReminderNames": "Name the card in reminders",
+  "@preferences_cardReminderNames": {
+    "description": "Mobile only (l10n/mobile.en.json \"preferences.cardReminderNames\")."
+  },
+  "preferences_cardReminderNamesHint": "Shows the card's name on your lock screen, never amounts. This phone only.",
+  "@preferences_cardReminderNamesHint": {
+    "description": "Mobile only (l10n/mobile.en.json \"preferences.cardReminderNamesHint\")."
+  },
   "preferences_cardReminders": "Card reminders",
   "@preferences_cardReminders": {
     "description": "Mobile only (l10n/mobile.en.json \"preferences.cardReminders\")."
@@ -24308,9 +24443,61 @@
   "@rules_back": {
     "description": "Web en.json \"rules.back\"."
   },
-  "rules_backToCategories": "Back to Categories",
-  "@rules_backToCategories": {
-    "description": "Web en.json \"rules.backToCategories\"."
+  "rules_bank_NONE": "Never paired with another account, or asked about again.",
+  "@rules_bank_NONE": {
+    "description": "Web en.json \"rules.bank.NONE\"."
+  },
+  "rules_bank_OUTSIDE": "Paid from an account Budget Owl doesn't track.",
+  "@rules_bank_OUTSIDE": {
+    "description": "Web en.json \"rules.bank.OUTSIDE\"."
+  },
+  "rules_bank_askAgain": "Ask again",
+  "@rules_bank_askAgain": {
+    "description": "Web en.json \"rules.bank.askAgain\"."
+  },
+  "rules_bank_askAgainHeading": "Ask about this row again?",
+  "@rules_bank_askAgainHeading": {
+    "description": "Web en.json \"rules.bank.askAgainHeading\"."
+  },
+  "rules_bank_askAgainMessage": "Budget Owl tries to match it again, and asks in Needs you if it can't.",
+  "@rules_bank_askAgainMessage": {
+    "description": "Web en.json \"rules.bank.askAgainMessage\"."
+  },
+  "rules_bank_asked": "It will be matched, and asked about, again.",
+  "@rules_bank_asked": {
+    "description": "Web en.json \"rules.bank.asked\"."
+  },
+  "rules_bank_more": "{count} older answers are not shown here.",
+  "@rules_bank_more": {
+    "description": "Web en.json \"rules.bank.more\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "rules_bank_noPayee": "No payee",
+  "@rules_bank_noPayee": {
+    "description": "Web en.json \"rules.bank.noPayee\"."
+  },
+  "rules_bank_row": "{amount} · {date} · {account}",
+  "@rules_bank_row": {
+    "description": "Web en.json \"rules.bank.row\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "rules_bankRowsNote": "What you answered about a row from your bank. Ask again takes it back.",
+  "@rules_bankRowsNote": {
+    "description": "Web en.json \"rules.bankRowsNote\"."
   },
   "rules_between": "Amounts from {from} to {to}",
   "@rules_between": {
@@ -24323,6 +24510,104 @@
         "type": "String"
       }
     }
+  },
+  "rules_bill_byCard": "A card payment marks this bill, not this name.",
+  "@rules_bill_byCard": {
+    "description": "Web en.json \"rules.bill.byCard\"."
+  },
+  "rules_bill_editLede": "Rows that match it mark {bill} paid, when the amount fits.",
+  "@rules_bill_editLede": {
+    "description": "Web en.json \"rules.bill.editLede\".",
+    "placeholders": {
+      "bill": {
+        "type": "String"
+      }
+    }
+  },
+  "rules_bill_editTitle": "How it shows on your statement",
+  "@rules_bill_editTitle": {
+    "description": "Web en.json \"rules.bill.editTitle\"."
+  },
+  "rules_bill_gone": "That name changed since this page loaded. Here it is as it stands now.",
+  "@rules_bill_gone": {
+    "description": "Web en.json \"rules.bill.gone\"."
+  },
+  "rules_bill_inactive": "The bill isn't active, so this marks nothing paid.",
+  "@rules_bill_inactive": {
+    "description": "Web en.json \"rules.bill.inactive\"."
+  },
+  "rules_bill_pays": "Pays {bill}: {amount}",
+  "@rules_bill_pays": {
+    "description": "Web en.json \"rules.bill.pays\".",
+    "placeholders": {
+      "bill": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "rules_bill_paysDown": "Can log the payment on {debt} too, paying it down.",
+  "@rules_bill_paysDown": {
+    "description": "Web en.json \"rules.bill.paysDown\".",
+    "placeholders": {
+      "debt": {
+        "type": "String"
+      }
+    }
+  },
+  "rules_bill_paysRange": "Pays {bill}: {from} to {to}",
+  "@rules_bill_paysRange": {
+    "description": "Web en.json \"rules.bill.paysRange\".",
+    "placeholders": {
+      "bill": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "rules_bill_records": "Records the row as the bill's payment.",
+  "@rules_bill_records": {
+    "description": "Web en.json \"rules.bill.records\"."
+  },
+  "rules_bill_remembered": "Remembered from a payment.",
+  "@rules_bill_remembered": {
+    "description": "Web en.json \"rules.bill.remembered\"."
+  },
+  "rules_bill_rememberedEdit": "Saving a change makes it a plain name, no longer a remembered payment.",
+  "@rules_bill_rememberedEdit": {
+    "description": "Web en.json \"rules.bill.rememberedEdit\"."
+  },
+  "rules_bill_removeHeading": "Delete this name?",
+  "@rules_bill_removeHeading": {
+    "description": "Web en.json \"rules.bill.removeHeading\"."
+  },
+  "rules_bill_removeMessage": "Bills it already marked stay paid. New rows with this name won't mark {bill}.",
+  "@rules_bill_removeMessage": {
+    "description": "Web en.json \"rules.bill.removeMessage\".",
+    "placeholders": {
+      "bill": {
+        "type": "String"
+      }
+    }
+  },
+  "rules_bill_removed": "Name deleted.",
+  "@rules_bill_removed": {
+    "description": "Web en.json \"rules.bill.removed\"."
+  },
+  "rules_bill_saved": "Name saved.",
+  "@rules_bill_saved": {
+    "description": "Web en.json \"rules.bill.saved\"."
+  },
+  "rules_billsNote": "A row that matches marks its bill paid, when the amount fits.",
+  "@rules_billsNote": {
+    "description": "Web en.json \"rules.billsNote\"."
   },
   "rules_categoriesNote": "Rules file and rename new rows from your bank and imported files.",
   "@rules_categoriesNote": {
@@ -24344,9 +24629,17 @@
   "@rules_editTitle": {
     "description": "Web en.json \"rules.editTitle\"."
   },
-  "rules_empty": "No rules yet. A rule files rows like \"KROGER #123\" under Groceries as they arrive.",
-  "@rules_empty": {
-    "description": "Web en.json \"rules.empty\"."
+  "rules_emptyAll": "Rules sort the rows your bank and your files bring in, on their own.",
+  "@rules_emptyAll": {
+    "description": "Web en.json \"rules.emptyAll\"."
+  },
+  "rules_emptyHeading": "No rules yet",
+  "@rules_emptyHeading": {
+    "description": "Web en.json \"rules.emptyHeading\"."
+  },
+  "rules_emptyHow": "Add one here, use Create a rule on a transaction, or remember shops in a check-in.",
+  "@rules_emptyHow": {
+    "description": "Web en.json \"rules.emptyHow\"."
   },
   "rules_emptyReadOnly": "Ask an owner or member of your household to add one.",
   "@rules_emptyReadOnly": {
@@ -24373,10 +24666,6 @@
   "@rules_fromRow": {
     "description": "Web en.json \"rules.fromRow\"."
   },
-  "rules_heading": "Your rules",
-  "@rules_heading": {
-    "description": "Web en.json \"rules.heading\"."
-  },
   "rules_kind_CONTAINS": "Payee contains",
   "@rules_kind_CONTAINS": {
     "description": "Web en.json \"rules.kind.CONTAINS\"."
@@ -24401,7 +24690,7 @@
       }
     }
   },
-  "rules_lede": "Rules file and rename new rows from your bank and from imported files.",
+  "rules_lede": "What Budget Owl does on its own with rows from your bank and imported files.",
   "@rules_lede": {
     "description": "Web en.json \"rules.lede\"."
   },
@@ -24420,6 +24709,19 @@
   "rules_matchTextHint": "Capital letters don't matter.",
   "@rules_matchTextHint": {
     "description": "Web en.json \"rules.matchTextHint\"."
+  },
+  "rules_moreActions": "More actions",
+  "@rules_moreActions": {
+    "description": "Web en.json \"rules.moreActions\"."
+  },
+  "rules_moreActionsFor": "More actions for {rule}",
+  "@rules_moreActionsFor": {
+    "description": "Web en.json \"rules.moreActionsFor\".",
+    "placeholders": {
+      "rule": {
+        "type": "String"
+      }
+    }
   },
   "rules_moveDown": "Move down",
   "@rules_moveDown": {
@@ -24471,6 +24773,54 @@
   "@rules_rangeHint": {
     "description": "Web en.json \"rules.rangeHint\"."
   },
+  "rules_recent": "Matched {count} rows in {days} days. Latest: {payee}, {amount}, {date}",
+  "@rules_recent": {
+    "description": "Web en.json \"rules.recent\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      },
+      "payee": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "rules_recentNone": "Nothing matched in the last {days} days.",
+  "@rules_recentNone": {
+    "description": "Web en.json \"rules.recentNone\".",
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "rules_recentOne": "Matched 1 row in {days} days: {payee}, {amount}, {date}",
+  "@rules_recentOne": {
+    "description": "Web en.json \"rules.recentOne\".",
+    "placeholders": {
+      "days": {
+        "type": "String"
+      },
+      "payee": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "rules_remove": "Delete",
   "@rules_remove": {
     "description": "Web en.json \"rules.remove\"."
@@ -24498,6 +24848,18 @@
   "rules_renamesTo": "Renames it to",
   "@rules_renamesTo": {
     "description": "Web en.json \"rules.renamesTo\"."
+  },
+  "rules_section_bankRows": "Bank rows",
+  "@rules_section_bankRows": {
+    "description": "Web en.json \"rules.section.bankRows\"."
+  },
+  "rules_section_bills": "It pays a bill",
+  "@rules_section_bills": {
+    "description": "Web en.json \"rules.section.bills\"."
+  },
+  "rules_section_categorise": "Give it a category",
+  "@rules_section_categorise": {
+    "description": "Web en.json \"rules.section.categorise\"."
   },
   "rules_title": "Rules",
   "@rules_title": {

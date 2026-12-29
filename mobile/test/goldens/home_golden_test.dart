@@ -41,6 +41,28 @@ Future<TestPhone> checkInHome(
   return pumpPhone(tester, v, phone);
 }
 
+/// Home on a server that has become Nightjar Budget (0.10.0): the switch notice above the hero.
+Future<TestPhone> nightjarHome(WidgetTester tester, Variant v) {
+  final server = FixtureServer.load('bills', state: 'plans')
+    ..intercept = (method, uri, _) => uri.path == '/api/release-notes'
+        ? (
+            status: 200,
+            body: {
+              'releases': [
+                {
+                  'version': '0.10.0',
+                  'date': '2027-01-05',
+                  'whatsNew': <String>[],
+                  'fixed': <String>[],
+                },
+              ],
+            },
+          )
+        : null;
+  serveHomeSpending(server);
+  return pumpPhone(tester, v, TestPhone(server: server)..signedIn('owner'));
+}
+
 final List<Scenario> scenarios = [
   const Scenario('home', everyWay, homePhone),
 
@@ -96,6 +118,15 @@ final List<Scenario> scenarios = [
   Scenario('home-error', bothThemes, (tester, v) {
     final server = FixtureServer.load('bills', state: 'plans')..offlineAfter = 'GET /api/auth/me';
     return pumpPhone(tester, v, TestPhone(server: server)..signedIn('owner'));
+  }),
+
+  // 0.9.2, the last Budget Owl phone build: the server is Nightjar now, so Home says how to move.
+  const Scenario('home-nightjar', everyWay, nightjarHome),
+
+  Scenario('nightjar-steps', _threeWays, (tester, v) async {
+    final phone = await nightjarHome(tester, v);
+    await tapText(tester, 'How to switch');
+    return phone;
   }),
 
   Scenario('home-offline-stale', bothThemes, (tester, v) async {

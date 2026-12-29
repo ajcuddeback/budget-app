@@ -110,7 +110,8 @@ void main() {
     await tapVisible(tester, find.text('Dark'));
     expect(containerOf(tester).read(themeChoiceProvider), ThemeChoice.dark);
     final stored = File('${phone.supportDirectory.path}/${ThemeChoiceNotifier.fileName}');
-    expect(await tester.runAsync(stored.readAsString), 'dark');
+    // The tap applies the theme at once and keeps it in the background: wait for the file.
+    expect(await tester.runAsync(() => storedWord(stored)), 'dark');
     expect(writes(server), isEmpty);
   });
 
@@ -147,4 +148,16 @@ void main() {
       expect(ThemeChoice.parse(null), ThemeChoice.system);
     });
   });
+}
+
+/// The word in [file] once something is there, waiting up to five seconds for a background write.
+Future<String> storedWord(File file) async {
+  for (var i = 0; i < 100; i++) {
+    if (file.existsSync()) {
+      final word = (await file.readAsString()).trim();
+      if (word.isNotEmpty) return word;
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+  }
+  return file.existsSync() ? file.readAsStringSync() : '';
 }

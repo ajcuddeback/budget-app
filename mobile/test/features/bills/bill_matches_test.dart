@@ -438,4 +438,58 @@ void main() {
       ],
     });
   });
+
+  testWidgets('the bill form will not resend a name whose kind this app cannot read', (
+    tester,
+  ) async {
+    // A server a release ahead may match in a way this app has no choice for. Sending the list
+    // back would quietly turn that name into "contains", so the form refuses and says why.
+    final p = await Plans.open(
+      tester,
+      file: 'bills',
+      state: 'bill-added',
+      prepare: (server) => server.intercept = (method, uri, body) {
+        if (uri.path == '/api/statement-names/preview') {
+          return (status: 200, body: {'rows': <Object?>[], 'matched': 0});
+        }
+        if (uri.path != '/api/bills/bil-0002/statement-names') return null;
+        if (method == 'GET') {
+          return (
+            status: 200,
+            body: {
+              'names': [
+                {'id': 'n1', 'matchKind': 'ENDS_WITH', 'matchText': 'MOBILE', 'accountId': null},
+              ],
+            },
+          );
+        }
+        return (status: 200, body: body);
+      },
+      on: (p) => p.openBills(),
+    );
+
+    await tapVisible(tester, more('Phone').first);
+    await p.tap('Edit');
+    final label = find.text('How it shows on your statement');
+    await tester.scrollUntilVisible(
+      label,
+      200,
+      scrollable: find
+          .byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down)
+          .last,
+    );
+    await tester.pumpAndSettle();
+    final field = find.ancestor(of: label, matching: find.byType(TextField));
+    await tester.enterText(field, 'VODAFONE');
+    await p.tap('Save');
+
+    expect(
+      p.writes.where((one) => one.contains('statement-names') && !one.endsWith('/preview')),
+      isEmpty,
+    );
+    expect(
+      find.text("This bill has a name this app can't read. Update the app to change its names."),
+      findsOneWidget,
+    );
+  });
 }

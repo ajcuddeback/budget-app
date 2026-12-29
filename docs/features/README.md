@@ -37,6 +37,7 @@ A feature doc is the answer to "what is this supposed to do, and what did we alr
 | Household management (invites, roles) | Shipped with authentication & households | [authentication-and-households.md](authentication-and-households.md) |
 | File import (CSV/OFX/QIF) | Shipped — API, web UI and user guide (slice 12) | [file-import.md](file-import.md) |
 | Rules: file and rename new rows (#97) | Shipped in 0.7.0 — API, web, phone and user guide | [transaction-rules.md](transaction-rules.md) |
+| Rules: one place for every kind of automatic rule (#196) | Built for 0.9.2 — API, web, phone and user guide | [rules.md](rules.md) |
 | Bank connections | Planned — specced (slice 16), nothing built | [bank-connections.md](bank-connections.md) |
 | Admin console (instance operation) | In progress — slice 9 | [admin-console.md](admin-console.md) |
 | System health: storage, backups and background jobs, read-only (Admin) | Shipped — API, web, phone, deploy script and user guide (#70, 0.7.0) | [system-health.md](system-health.md) |

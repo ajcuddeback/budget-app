@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { ApiError, asApiError } from '../../../core/api-error';
 import { AuthService } from '../../../core/auth.service';
@@ -11,17 +11,24 @@ import { ErrorAlertComponent } from '../../../shared/components/error-alert.comp
 import { ModalDirective } from '../../../shared/components/modal.directive';
 import { NoHouseholdComponent } from '../../../shared/components/no-household.component';
 import { Account } from '../../accounts/data/account.models';
+import { BankPairsService } from '../../bank/data/bank-pairs.service';
+import { StatementNameDraft, StatementNamesService } from '../../bills/data/statement-names';
 import { AssetsService } from '../../assets/data/assets.service';
 import { AccountsService } from '../../accounts/data/accounts.service';
 import { CategoriesService } from '../../categories/data/categories.service';
 import { Category } from '../../categories/data/category.models';
 import { RuleDialogComponent } from '../components/rule-dialog.component';
+import { StatementNameDialogComponent } from '../components/statement-name-dialog.component';
 import {
   ApplyPreview,
+  BankRowRule,
+  BillRule,
+  RecentMatch,
   Rule,
   RuleDraft,
   RuleFormValue,
   buildRuleRequest,
+  RulesOverview,
   matchKindKey,
   moved,
 } from '../data/rules.models';
@@ -39,12 +46,28 @@ interface Notice {
   undoRunId?: string;
 }
 
+/** A row of *It pays a bill*, with its lines worked out once. */
+interface BillRow {
+  name: BillRule;
+  pays: string;
+  recent: string;
+}
+
+/** A row of *Bank rows*, with its line worked out once. */
+interface BankRow {
+  row: BankRowRule;
+  line: string;
+}
+
 /**
- * The household's rules (`docs/features/transaction-rules.md`): in the order they are tried, with
- * Edit, Delete, Move up and down, and *Apply to past rows*.
+ * Rules: every kind of automatic rule in one place (`docs/features/rules.md`, #196), each section
+ * shown when it has something in it. *Give it a category* is the rules of
+ * `docs/features/transaction-rules.md`, in the order they are tried, with Edit, Delete, Move up and
+ * down, and *Apply to past rows*. *It pays a bill* is the bills' statement names, changed through
+ * the bill form's own `PUT`. *Bank rows* is the remembered answers, taken back with *Ask again*.
  *
- * Smart: it fetches and holds the state; the dialog takes inputs and emits outputs. A `VIEWER` sees
- * the list and no buttons; the server refuses their writes regardless.
+ * Smart: it fetches and holds the state; the dialogs take inputs and emit outputs. A `VIEWER` sees
+ * the lists and no buttons; the server refuses their writes regardless.
  *
  * "Create a rule from this row" arrives here with a {@link RuleDraft} in the navigation's state —
  * never in the URL, where a payee would sit in the browser's history.
@@ -55,12 +78,12 @@ interface Notice {
     TranslatePipe,
     MoneyPipe,
     DateOnlyPipe,
-    RouterLink,
     ErrorAlertComponent,
     NoHouseholdComponent,
     ConfirmDialogComponent,
     ModalDirective,
     RuleDialogComponent,
+    StatementNameDialogComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './rules.page.html',
@@ -68,6 +91,8 @@ interface Notice {
 })
 export class RulesPage {
   private readonly service = inject(RulesService);
+  private readonly statementNames = inject(StatementNamesService);
+  private readonly bankPairs = inject(BankPairsService);
   private readonly categoriesService = inject(CategoriesService);
   private readonly accountsService = inject(AccountsService);
   private readonly assetsService = inject(AssetsService);
@@ -93,7 +118,52 @@ export class RulesPage {
   protected readonly loading = signal(true);
   protected readonly loadError = signal<ApiError | null>(null);
   protected readonly noHousehold = signal(false);
-  protected readonly rules = signal<readonly Rule[]>([]);
+  protected readonly overview = signal<RulesOverview | null>(null);
+  protected readonly rules = computed<readonly Rule[]>(
+    () => this.overview()?.categorise.map((one) => one.rule) ?? [],
+  );
+  /** Each categorise rule's recent line, by id. */
+  protected readonly recentLines = computed(() => {
+    const lines = new Map<string, string>();
+    const overview = this.overview();
+    for (const one of overview?.categorise ?? []) {
+      lines.set(one.rule.id, this.recentLine(one.recent, overview?.recentDays ?? 90));
+    }
+    return lines;
+  });
+  protected readonly billRows = computed<readonly BillRow[]>(() => {
+    const overview = this.overview();
+    return (overview?.bills ?? []).map((name) => ({
+      name,
+      pays:
+        name.amountFrom === name.amountTo
+          ? this.i18n.t('rules.bill.pays', {
+              bill: name.billName,
+              amount: this.i18n.formatMoney(name.amountTo, name.currency),
+            })
+          : this.i18n.t('rules.bill.paysRange', {
+              bill: name.billName,
+              from: this.i18n.formatMoney(name.amountFrom, name.currency),
+              to: this.i18n.formatMoney(name.amountTo, name.currency),
+            }),
+      recent: this.recentLine(name.recent, overview?.recentDays ?? 90),
+    }));
+  });
+  protected readonly bankRows = computed<readonly BankRow[]>(() =>
+    (this.overview()?.bankRows ?? []).map((row) => ({
+      row,
+      line: this.i18n.t('rules.bank.row', {
+        amount: this.i18n.formatMoney(row.amount, row.currency),
+        date: this.i18n.formatDate(row.date),
+        account: row.accountName,
+      }),
+    })),
+  );
+  protected readonly bankRowsMore = computed(() => this.overview()?.bankRowsMore ?? 0);
+  /** Nothing of any kind: one empty state says what rules are. */
+  protected readonly nothing = computed(
+    () => this.rules().length === 0 && this.billRows().length === 0 && this.bankRows().length === 0,
+  );
   protected readonly categories = signal<readonly Category[]>([]);
   protected readonly accounts = signal<readonly Account[]>([]);
 
@@ -112,6 +182,11 @@ export class RulesPage {
   protected readonly actionError = signal<ApiError | null>(null);
   protected readonly notice = signal<Notice | null>(null);
   protected readonly removing = signal<Rule | null>(null);
+  /** The statement name being changed, and one being removed. */
+  protected readonly editingName = signal<BillRule | null>(null);
+  protected readonly removingName = signal<BillRule | null>(null);
+  /** The bank row whose answer is being taken back. */
+  protected readonly askingAgain = signal<BankRowRule | null>(null);
 
   /** Apply to past rows: the rule, and what it would do. */
   protected readonly applying = signal<{ rule: Rule; preview: ApplyPreview } | null>(null);
@@ -126,6 +201,27 @@ export class RulesPage {
         }
       : null;
   });
+
+  protected readonly removeNameText = computed(() => {
+    const name = this.removingName();
+    return name
+      ? {
+          heading: this.i18n.t('rules.bill.removeHeading'),
+          message: this.i18n.t('rules.bill.removeMessage', { bill: name.billName }),
+          action: this.i18n.t('rules.remove'),
+        }
+      : null;
+  });
+
+  protected readonly askAgainText = computed(() =>
+    this.askingAgain()
+      ? {
+          heading: this.i18n.t('rules.bank.askAgainHeading'),
+          message: this.i18n.t('rules.bank.askAgainMessage'),
+          action: this.i18n.t('rules.bank.askAgain'),
+        }
+      : null,
+  );
 
   private readonly accountNames = computed(() => {
     const names = new Map<string, string>();
@@ -151,6 +247,22 @@ export class RulesPage {
     return this.accountNames().get(id) ?? '';
   }
 
+  /** *"Matched 4 rows in 90 days. Latest: Kroger, $54.20, Dec 2"*, or that nothing did. */
+  private recentLine(recent: RecentMatch, days: number): string {
+    const latest = recent.latest;
+    if (recent.count === 0 || latest === null) {
+      return this.i18n.t('rules.recentNone', { days });
+    }
+    const params = {
+      count: recent.count,
+      days,
+      payee: latest.payeeName ?? this.i18n.t('rules.bank.noPayee'),
+      amount: this.i18n.formatMoney(latest.amount, latest.currency),
+      date: this.i18n.formatDate(latest.date),
+    };
+    return this.i18n.t(recent.count === 1 ? 'rules.recentOne' : 'rules.recent', params);
+  }
+
   protected async load(): Promise<void> {
     this.loading.set(true);
     this.loadError.set(null);
@@ -161,12 +273,12 @@ export class RulesPage {
       return;
     }
     try {
-      const [rules, categories, accounts] = await Promise.all([
-        firstValueFrom(this.service.list()),
+      const [overview, categories, accounts] = await Promise.all([
+        firstValueFrom(this.service.overview()),
         firstValueFrom(this.categoriesService.list()),
         firstValueFrom(this.accountsService.list()),
       ]);
-      this.rules.set(rules.content);
+      this.overview.set(overview);
       this.categories.set(categories.content);
       this.accounts.set(accounts.content);
       void this.loadInvestments();
@@ -182,9 +294,9 @@ export class RulesPage {
     }
   }
 
+  /** After any change: the order, and so what each rule matched, may have moved. */
   private async reloadRules(): Promise<void> {
-    const rules = await firstValueFrom(this.service.list());
-    this.rules.set(rules.content);
+    this.overview.set(await firstValueFrom(this.service.overview()));
   }
 
   protected openAdd(): void {
@@ -231,8 +343,8 @@ export class RulesPage {
 
   protected async move(index: number, delta: -1 | 1): Promise<void> {
     await this.act(async () => {
-      const page = await firstValueFrom(this.service.reorder(moved(this.rules(), index, delta)));
-      this.rules.set(page.content);
+      await firstValueFrom(this.service.reorder(moved(this.rules(), index, delta)));
+      await this.reloadRules();
     });
   }
 
@@ -302,6 +414,113 @@ export class RulesPage {
       });
       await this.reloadRules();
     });
+  }
+
+  protected openNameEdit(name: BillRule): void {
+    this.dialogError.set(null);
+    this.editingName.set(name);
+  }
+
+  protected closeNameEdit(): void {
+    this.editingName.set(null);
+    this.dialogError.set(null);
+  }
+
+  /** One name changed through its own route (rule 6); every other name of the bill is untouched. */
+  protected async submitName(draft: StatementNameDraft): Promise<void> {
+    const name = this.editingName();
+    if (!name || this.dialogBusy()) {
+      return;
+    }
+    this.dialogBusy.set(true);
+    this.dialogError.set(null);
+    try {
+      const saved = await this.rewriteNames(name, draft);
+      this.editingName.set(null);
+      this.notice.set({ text: this.i18n.t(saved ? 'rules.bill.saved' : 'rules.bill.gone') });
+      await this.reloadRules();
+    } catch (thrown) {
+      this.dialogError.set(asApiError(thrown));
+    } finally {
+      this.dialogBusy.set(false);
+    }
+  }
+
+  protected askToRemoveName(name: BillRule): void {
+    this.removingName.set(name);
+  }
+
+  protected cancelRemoveName(): void {
+    this.removingName.set(null);
+  }
+
+  protected async confirmRemoveName(): Promise<void> {
+    const name = this.removingName();
+    if (!name) {
+      return;
+    }
+    await this.act(async () => {
+      const removed = await this.rewriteNames(name, null);
+      this.notice.set({ text: this.i18n.t(removed ? 'rules.bill.removed' : 'rules.bill.gone') });
+      await this.reloadRules();
+    });
+    this.removingName.set(null);
+  }
+
+  /**
+   * Changes [name] to [draft], or removes it for `null`, through its own route, so the bill's other
+   * names, read or not, are never sent back (rule 6). False when it is no longer there (`404`).
+   */
+  private async rewriteNames(name: BillRule, draft: StatementNameDraft | null): Promise<boolean> {
+    try {
+      if (draft) {
+        await firstValueFrom(this.statementNames.editOne(name.billId, name.id, draft));
+      } else {
+        await firstValueFrom(this.statementNames.removeOne(name.billId, name.id));
+      }
+      return true;
+    } catch (thrown) {
+      if (asApiError(thrown).status === 404) {
+        return false;
+      }
+      throw thrown;
+    }
+  }
+
+  protected askToAskAgain(row: BankRowRule): void {
+    this.askingAgain.set(row);
+  }
+
+  protected cancelAskAgain(): void {
+    this.askingAgain.set(null);
+  }
+
+  protected async confirmAskAgain(): Promise<void> {
+    const row = this.askingAgain();
+    if (!row) {
+      return;
+    }
+    await this.act(async () => {
+      await firstValueFrom(this.bankPairs.forget(row.transactionId));
+      this.notice.set({ text: this.i18n.t('rules.bank.asked') });
+      await this.reloadRules();
+    });
+    this.askingAgain.set(null);
+  }
+
+  /**
+   * Shuts a row's *More actions*. From Escape it also gives focus back to its button, so a
+   * keyboard user is left where they opened it.
+   */
+  protected closeMore(more: HTMLDetailsElement, event?: Event): void {
+    if (!more.open) {
+      return;
+    }
+    more.open = false;
+    if (event) {
+      event.stopPropagation();
+      more.querySelector('summary')?.focus();
+    }
   }
 
   /** One action at a time; a refusal is said above the list and changes nothing. */

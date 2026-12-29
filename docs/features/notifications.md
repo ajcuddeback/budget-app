@@ -220,7 +220,9 @@ destination to test), `notification-token-host-changed` (422), `stale-version` (
   the phone's own local notification for an unpaid card charge (money-flow.md, "Card reminders";
   ADR-0080): a different thing, needing no server and no setup, so the two rows name what each
   covers and neither switches the other. No server alert covers card charges, so nothing is
-  reminded of twice.
+  reminded of twice. A card reminder names its card when **Include names and amounts** is on **or**
+  the phone's own **Name the card in reminders** is (0.9.2, #199); turning the server setting off
+  does not turn the phone's off.
   - Instance off: one line, "Your administrator has not turned notifications on."
   - No destination: choose ntfy or webhook, fill the fields, Save. The help under the server says a
     self-hosted ntfy is recommended and that the public ntfy.sh can read what is sent.

@@ -148,3 +148,59 @@ export function trimAmount(amount: string | null): string {
   }
   return amount.includes('.') ? amount.replace(/0+$/, '').replace(/\.$/, '') : amount;
 }
+
+/** What a rule matched in the recent rows (`docs/features/rules.md`, rule 4). */
+export interface RecentMatch {
+  count: number;
+  /** The newest row it met; null when it met none. `amount` is signed: money out is negative. */
+  latest: { date: string; amount: string; currency: string; payeeName: string | null } | null;
+}
+
+/** A bill's statement name: "It pays a bill". */
+export interface BillRule {
+  id: string;
+  billId: string;
+  billName: string;
+  billActive: boolean;
+  matchKind: RuleMatchKind;
+  matchText: string;
+  accountId: string | null;
+  accountName: string | null;
+  /** The bill's expected amount less and plus its give or take; equal for a fixed bill. */
+  amountFrom: string;
+  amountTo: string;
+  currency: string;
+  /** A debt this bill pays: marking the bill can pay it down too. */
+  debtName: string | null;
+  /** The bill pays a card: no name marks it, the card payment does. */
+  paysACard: boolean;
+  /** Copied from a charge rule (*Remember this payee*). */
+  remembered: boolean;
+  recent: RecentMatch;
+}
+
+/** A remembered answer about one bank row. */
+export interface BankRowRule {
+  transactionId: string;
+  answer: 'NONE' | 'OUTSIDE';
+  date: string;
+  amount: string;
+  currency: string;
+  payeeName: string | null;
+  accountName: string;
+}
+
+/** `GET /api/rules/overview`: every kind of rule, each with what it matched recently. */
+export interface RulesOverview {
+  recentDays: number;
+  categorise: { rule: Rule; recent: RecentMatch }[];
+  bills: BillRule[];
+  bankRows: BankRowRule[];
+  bankRowsMore: number;
+}
+
+/** `GET /api/rules/summary`: whether the menus list Rules, and how many rules there are. */
+export interface RulesSummary {
+  listed: boolean;
+  count: number;
+}

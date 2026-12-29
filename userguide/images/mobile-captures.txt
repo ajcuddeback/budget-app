@@ -78,7 +78,8 @@ file-new-rows-with-rules phone rules The Rules screen in the mobile app: Payee c
 turn-regular-charges-into-bills phone bills-suggestions Looks like a bill in the mobile app: NETFLIX.COM, $15.49 monthly, next about Sep 3, 2026, seen 3 times in Checking, with Add it, Already have it and Not a bill.
 add-your-bills-to-your-calendar phone-none calendar-link-none The Calendar link part of Preferences on the phone, before a link is made, with the Make a calendar link button.
 add-your-bills-to-your-calendar phone-made calendar-link-made A new calendar link on the phone, with Copy link and how to add it to an iPhone, Google, Apple or Outlook.
-pay-a-credit-card phone-reminders preferences-card-reminders Preferences in the mobile app, with Card reminders switched on under Notifications.
+pay-a-credit-card phone-reminders preferences-card-reminders Preferences in the mobile app, with Card reminders switched on and Name the card in reminders off below it.
+pay-a-credit-card phone-reminder-names preferences-card-reminder-names Preferences in the mobile app, with Name the card in reminders switched on under Card reminders.
 add-your-income phone-recorded receive-paycheck-recorded The phone window for a Salary paycheck with a deposit already recorded offered first and chosen, Suggested: the name matches under it, and Record a new one below.
 mark-a-bill-paid phone-recorded mark-paid-recorded The phone sheet How was Electricity paid? with a $92.15 payment to Metro Power already recorded offered first and chosen, and Record a new one below.
 connect-your-bank phone-off bank-switched-off Bank connections in the app saying they are off until you turn them on in Admin, with the connection still listed and Disconnect.
@@ -92,5 +93,7 @@ match-bills-to-your-bank-statement phone-needs-you check-in-bill-question A bill
 how-card-payments-and-transfers-are-matched phone bank-pairs-needs-you Banks in the app, with Matched from your bank and Undo above Needs you.
 how-card-payments-and-transfers-are-matched phone-home bank-pairs-home Home in the app, with the line Budget Owl matched 1 thing from your bank.
 pay-a-card phone-planned-extra pay-a-card-planned-extra The Pay a card screen in the app for the Travel Card, with Counts toward August 2026's planned extra ticked, a note that $200.00 of the $200.00 planned is unpaid, and How much of this payment counts toward it set to 200.
+see-and-change-your-rules phone-more more-rules More in the mobile app: Every week lists Check-in, Needs you with 2 questions, and Rules with 2 rules.
+see-and-change-your-rules phone rules-all The Rules screen in the mobile app: Give it a category with two rules and what each matched in 90 days, then It pays a bill with TECO PEOPLES, which pays TECO, $60.00 to $80.00.
 read-your-servers-logs phone-logs logs The Logs screen in the app: the filter button, Download and Log settings along the top, Last 14 days, and three entries.
 read-your-servers-logs phone-entry logs-entry A log entry in the app: Message, Error details, Time, Level, Area, Logger, Thread and Request id, then Show everything from this request.

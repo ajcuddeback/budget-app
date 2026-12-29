@@ -198,6 +198,7 @@ final class TestPhone {
     bool freshInstall = false,
     bool releaseNoticeSeen = true,
     bool cardReminders = true,
+    bool cardReminderNames = false,
   }) : store = store ?? MemorySecureStore(),
        cacheDirectory = cacheDirectory ?? _scratch('budget-owl-cache'),
        supportDirectory = supportDirectory ?? _scratch('budget-owl-support'),
@@ -213,6 +214,11 @@ final class TestPhone {
     if (!cardReminders) {
       File('${this.supportDirectory.path}/${CardRemindersChoiceNotifier.fileName}')
           .writeAsStringSync('off');
+    }
+    // And name no card, as on a real phone (#199), unless a test turns that on.
+    if (cardReminderNames) {
+      File('${this.supportDirectory.path}/${CardReminderNamesNotifier.fileName}')
+          .writeAsStringSync('on');
     }
   }
 
@@ -250,6 +256,9 @@ final class TestPhone {
   final bool allowLocalCleartext;
   DateTime now = demoNow;
 
+  /// The platform the app believes it runs on: Android unless a test says otherwise.
+  TargetPlatform platform = TargetPlatform.android;
+
   /// Already connected to the test server, as a returning member's phone is.
   void connected() => store.values['budget_owl.server'] = testServerOrigin;
 
@@ -276,7 +285,7 @@ final class TestPhone {
     pickerInboxProvider.overrideWith((ref) async => null),
     clockProvider.overrideWithValue(() => now),
     allowLocalCleartextProvider.overrideWithValue(allowLocalCleartext),
-    targetPlatformProvider.overrideWithValue(TargetPlatform.android),
+    targetPlatformProvider.overrideWithValue(platform),
     appVersionProvider.overrideWithValue(version),
   ];
 

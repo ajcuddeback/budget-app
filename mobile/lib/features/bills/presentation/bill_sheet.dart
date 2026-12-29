@@ -302,9 +302,16 @@ class _BillSheetState extends ConsumerState<BillSheet> {
     );
   }
 
+  /// A name whose kind this app does not know: saving would rewrite it as *contains*.
+  bool _unknownKind = false;
+
   Future<void> _save() async {
     if (!(_form.currentState?.validate() ?? false)) return;
     final l = context.l10n;
+    if (_namesChanged && _names.any((name) => name.unknownKind != null)) {
+      setState(() => _unknownKind = true);
+      return;
+    }
     final form = _current(withDebt: true);
     setState(() {
       _busy = true;
@@ -730,6 +737,10 @@ class _BillSheetState extends ConsumerState<BillSheet> {
         if (_asksFromWhen) ...[fieldGap, _fromField(context)],
         ..._history(context),
         fieldGap,
+        if (_unknownKind && _names.any((name) => name.unknownKind != null)) ...[
+          NoticeBanner(text: l.billMatch_field_unknownKind),
+          fieldGap,
+        ],
         FilledButton(
           onPressed: _busy || !online ? null : _save,
           child: Text(_busy ? l.common_saving : l.common_save),

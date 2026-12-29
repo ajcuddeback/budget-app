@@ -54,6 +54,16 @@
           }
         </a>
       </li>
+      @if (shell.rulesListed()) {
+        <li>
+          <a
+            class="place-link"
+            routerLink="/rules"
+            [attr.aria-current]="place() === 'rules' ? 'page' : null"
+            >{{ 'place.rules' | t }}</a
+          >
+        </li>
+      }
     </ul>
   </nav>
   <div class="sidebar-foot">

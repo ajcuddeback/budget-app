@@ -23,6 +23,7 @@ describe('places', () => {
     ['/preferences#notifications', 'settings'],
     ['/devices', 'settings'],
     ['/categories', 'settings'],
+    ['/rules', 'rules'],
     ['/admin/health', 'settings'],
     ['/login', null],
     ['/setup', null],

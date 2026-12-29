@@ -255,7 +255,7 @@ class _HouseholdScreenState extends ConsumerState<HouseholdScreen> {
           label: l.household_rulesLink,
           control: _OpenButton(
             label: l.household_rulesLink,
-            onPressed: () => unawaited(showRulesScreen(context)),
+            onPressed: () => showRulesScreen(context),
           ),
         ),
       ],
