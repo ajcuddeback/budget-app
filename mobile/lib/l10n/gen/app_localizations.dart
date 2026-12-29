@@ -7760,6 +7760,18 @@ abstract class AppLocalizations {
   /// **'In {account}'**
   String bills_income_inAccount(String account);
 
+  /// Web en.json "bills.income.keepsLinkedNote".
+  ///
+  /// In en, this message translates to:
+  /// **'The linked transaction isn\'t changed. Only this paycheck\'s figure is.'**
+  String get bills_income_keepsLinkedNote;
+
+  /// Web en.json "bills.income.keepsRecordedNote".
+  ///
+  /// In en, this message translates to:
+  /// **'The deposit stays in its account. Its amount changes to match.'**
+  String get bills_income_keepsRecordedNote;
+
   /// Web en.json "bills.income.maxHours".
   ///
   /// In en, this message translates to:
@@ -7841,8 +7853,8 @@ abstract class AppLocalizations {
   /// Web en.json "bills.income.plannedAmountHint".
   ///
   /// In en, this message translates to:
-  /// **'This paycheck and later ones plan this, in {currency}. No money moves.'**
-  String bills_income_plannedAmountHint(String currency);
+  /// **'This and later paychecks plan this. Any later pay change is replaced. No money moves.'**
+  String get bills_income_plannedAmountHint;
 
   /// Web en.json "bills.income.plannedChanged".
   ///
@@ -16469,7 +16481,7 @@ abstract class AppLocalizations {
   /// Web en.json "error.income-pay-kind-required".
   ///
   /// In en, this message translates to:
-  /// **'This pay is hourly. Update the app to change it — nothing has been saved.'**
+  /// **'That pay is hourly, so a single amount can\'t replace it. Nothing was saved.'**
   String get error_income_pay_kind_required;
 
   /// Web en.json "error.income-receipt-outside-dates".

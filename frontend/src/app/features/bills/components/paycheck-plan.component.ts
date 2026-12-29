@@ -17,9 +17,9 @@ const AMOUNT = /^\d{1,15}(\.\d{1,4})?$/;
  * figures*).
  *
  * The amount opens on **that date's** planned amount, not the source's usual one. It is saved as
- * fixed pay from that pay date (ADR-0044): this paycheck and later ones plan it, earlier ones keep
- * theirs. A plan moves no money, and the hint says so (CLAUDE.md #13). The page sends nothing when
- * the amount is unchanged, so opening and saving cannot replace a later change of pay.
+ * pay from that pay date (ADR-0044): this paycheck and later ones plan it, earlier ones keep
+ * theirs, and **a pay change set for a later date is replaced**. The hint says both, and that no
+ * money moves (CLAUDE.md #13). The page sends nothing when the amount is unchanged.
  */
 @Component({
   selector: 'app-paycheck-plan',

@@ -2054,18 +2054,38 @@ Undo and Received again.
 - **The facts start with the date's own figures**: *"Planned {amount}"* (`plannedAmount`) and, once
   received, *"Received {amount}"* (`receivedAmount`), then the source's facts as before.
 - **Change the amount received** (a received paycheck): the existing Received sheet or dialog,
-  opened on `receivedAmount` with *"Prefilled with what you recorded…"*. It sends the paycheck `PUT`
-  as Received does, so a deposit the receipt recorded follows the amount (ADR-0045), one with no
-  deposit has it recorded at the new amount, and one only linked keeps its link
-  (`IncomeDepositIT`). A receipt whose deposit it recorded is not offered *Use a deposit already
-  recorded* (the server would refuse one beside it).
+  opened on `receivedAmount` with *"Prefilled with what you recorded…"*. What it sends depends on
+  the deposit the paycheck already has (fixed after the 0.9.2 money review):
+  - **One the receipt recorded** (`recordedTransaction`): `{receivedAmount, requireDeposit}`, **no
+    `recordDeposit`**. The server's "absent" branch amends that deposit **in its own account**.
+    `recordDeposit: true` would delete it and record it again in the source's *current* account, so
+    a December paycheck corrected after direct deposit moved from SoFi to Chase would move its money
+    to Chase. *"The deposit stays in its account. Its amount changes to match."* No other deposit
+    is offered beside it, and a source with no account now can still correct it.
+  - **One it is only linked to**: `{receivedAmount, transactionId: <the same one>,
+    requireDeposit}`. The link stays and no money moves (the deposit is the ledger's). Without the
+    `transactionId` the server reads a receipt with no deposit and refuses it (`422
+    paycheck-needs-deposit`). *"The linked transaction isn't changed. Only this paycheck's figure
+    is."*
+  - **None** (*No deposit*): as Received, `recordDeposit: true`, which records one at the new
+    amount in the source's account (or *Use a deposit already recorded*).
+  - `IncomeDepositIT` asserts both accounts' balances after a change of account, the linked case,
+    and the no-deposit case.
 - **Change the planned amount** (not received, active, fixed pay): a one-field sheet or dialog,
   *"Planned for this paycheck"*, opened on that date's `plannedAmount`. It saves the source `PATCH`
-  `{version, payKind: FIXED, amount, effectiveFrom: payDate}`, the same dated change of pay the edit
-  form makes: this paycheck and later ones plan it, earlier ones keep theirs, and terms that started
-  on or after the date are replaced. The hint says so, and that no money moves (CLAUDE.md #13). An
-  unchanged amount sends nothing, so opening and saving cannot wipe a later change of pay. Hourly
-  sources are not offered it: their figure is rate × hours, not an amount to type.
+  `{version, amount, effectiveFrom: payDate}`: this paycheck and later ones plan it, earlier ones
+  keep theirs, and **terms that start on or after the date are deleted** (`IncomeService` replaces
+  them), so a pay change already set for a later date is gone. The hint says it outright: *"This
+  and later paychecks plan this. Any later pay change is replaced. No money moves."* An unchanged
+  amount sends nothing. **No `payKind`** is sent, so the server's guard refuses an amount that would
+  replace hourly pay set for a later date (`409 income-pay-kind-required`, shown as *"That pay is
+  hourly, so a single amount can't replace it. Nothing was saved."*). Hourly sources are not offered
+  it: their figure is rate × hours, not an amount to type.
+  - **Not built: asking before a later pay change is replaced.** The clients cannot see later terms
+    (an income source has no terms endpoint or `nextTermsChange`). An additive field would do it,
+    but every committed phone fixture with an income response would need regenerating, which needs
+    Docker; left for after 0.9.2, with the wording above in its place.
+- **A `VIEWER`** sees the date's figures and neither change (tests on both clients).
 - **From a paycheck, Edit reads *"Edit the whole schedule"***; a source with no paycheck this month
   keeps **Edit**.
 - **No server change**; no new field. A phone a release behind keeps its two actions.

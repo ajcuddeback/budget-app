@@ -980,7 +980,7 @@ describe('BillsPage', () => {
       await settle(fixture);
 
       const dialog = root(fixture).querySelector('dialog')!;
-      expect(dialog.textContent).toContain('No money moves.');
+      expect(dialog.textContent).toContain('Any later pay change is replaced. No money moves.');
       const amount = dialog.querySelector<HTMLInputElement>('#paycheck-plan-amount')!;
       // The date's figure, not the source's £1,100 (the 0.9.0 regression).
       expect(amount.value).toBe('1180');
@@ -990,9 +990,10 @@ describe('BillsPage', () => {
       buttonNamed(dialog, /Save/).click();
       await settle(fixture);
 
+      // No payKind: the amount alone, so the server's guard keeps later hourly pay from being
+      // turned fixed (income-pay-kind-required).
       expect(income.update).toHaveBeenCalledWith('i1', {
         version: 1,
-        payKind: 'FIXED',
         amount: '1200.50',
         effectiveFrom: '2026-08-05',
       });
@@ -1042,18 +1043,113 @@ describe('BillsPage', () => {
       expect(dialog.textContent).toContain('Prefilled with what you recorded.');
       // Its deposit is the one this receipt recorded: no other is offered beside it.
       expect(dialog.querySelector('input[type=radio][value=link]')).toBeNull();
+      expect(dialog.textContent).toContain('The deposit stays in its account.');
       amount.value = '1181.50';
       amount.dispatchEvent(new Event('input'));
       await settle(fixture);
       buttonNamed(dialog, /Received/).click();
       await settle(fixture);
 
-      // The recorded deposit follows the amount (ADR-0045; IncomeDepositIT asserts the balance).
+      // The amount alone: the server amends the deposit in its own account. recordDeposit would
+      // re-record it in the source's current one (IncomeDepositIT asserts both balances).
       expect(income.receive).toHaveBeenCalledWith('i1', '2026-08-05', {
         receivedAmount: '1181.50',
-        recordDeposit: true,
         requireDeposit: true,
       });
+    });
+
+    async function changeReceived(source: IncomeSource, typed: string) {
+      const fixture = await render({ income: [source] });
+      income.receive.mockReturnValue(of(paycheck('2026-08-05', { received: true })));
+      buttonNamed(firstMore(fixture), /Change the amount received/).click();
+      await settle(fixture);
+      const dialog = root(fixture).querySelector('dialog')!;
+      const amount = dialog.querySelector<HTMLInputElement>('#paycheck-amount')!;
+      amount.value = typed;
+      amount.dispatchEvent(new Event('input'));
+      await settle(fixture);
+      return { fixture, dialog };
+    }
+
+    it('keeps a recorded deposit when the source has no account now', async () => {
+      const { fixture, dialog } = await changeReceived(
+        {
+          ...ownPlan({
+            received: true,
+            receivedAmount: '1179.9800',
+            transactionId: 't1',
+            recordedTransaction: true,
+          }),
+          accountId: null,
+          accountName: null,
+        },
+        '1181.50',
+      );
+
+      buttonNamed(dialog, /Received/).click();
+      await settle(fixture);
+
+      expect(income.receive).toHaveBeenCalledWith('i1', '2026-08-05', {
+        receivedAmount: '1181.50',
+        requireDeposit: true,
+      });
+    });
+
+    it('sends a linked deposit back with the amount, so the link stays', async () => {
+      const { fixture, dialog } = await changeReceived(
+        ownPlan({ received: true, receivedAmount: '1179.9800', transactionId: 't9' }),
+        '1181.50',
+      );
+      expect(dialog.textContent).toContain("The linked transaction isn't changed.");
+
+      buttonNamed(dialog, /Received/).click();
+      await settle(fixture);
+
+      // Without the transaction the server would read no deposit and refuse it (422).
+      expect(income.receive).toHaveBeenCalledWith('i1', '2026-08-05', {
+        receivedAmount: '1181.50',
+        transactionId: 't9',
+        requireDeposit: true,
+      });
+    });
+
+    it('says plainly when a planned amount would replace later hourly pay', async () => {
+      const fixture = await render({ income: [ownPlan()] });
+      income.update.mockReturnValue(throwError(() => apiError(409, 'income-pay-kind-required')));
+
+      buttonNamed(firstMore(fixture), /Change the planned amount/).click();
+      await settle(fixture);
+      const dialog = root(fixture).querySelector('dialog')!;
+      const amount = dialog.querySelector<HTMLInputElement>('#paycheck-plan-amount')!;
+      amount.value = '1200';
+      amount.dispatchEvent(new Event('input'));
+      await settle(fixture);
+      buttonNamed(dialog, /Save/).click();
+      await settle(fixture);
+
+      expect(root(fixture).querySelector('dialog')?.textContent).toContain(
+        "That pay is hourly, so a single amount can't replace it.",
+      );
+      expect(text(fixture)).not.toContain('Planned amount saved.');
+    });
+
+    it("gives a viewer's paycheck More neither change", async () => {
+      const fixture = await render({
+        role: 'VIEWER',
+        income: [
+          {
+            ...ownPlan({ received: true, receivedAmount: '1179.9800', recordedTransaction: true }),
+          },
+        ],
+      });
+
+      for (const more of Array.from(
+        root(fixture).querySelectorAll<HTMLElement>('.paycheck details.row-more'),
+      )) {
+        expect(buttonNamedOrNull(more, /Change the amount received/)).toBeNull();
+        expect(buttonNamedOrNull(more, /Change the planned amount/)).toBeNull();
+      }
+      expect(firstMore(fixture).textContent).toContain('Received £1,179.98');
     });
   });
 

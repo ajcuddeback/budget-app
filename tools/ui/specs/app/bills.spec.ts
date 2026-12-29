@@ -544,11 +544,13 @@ test.describe('bills and income, as an owner', () => {
     expect(await ui.a11y('the planned amount dialog')).toBe(0);
     await plan.getByRole('button', { name: 'Save' }).click();
     await expect.poll(() => calls.some((call) => call.method === 'PATCH')).toBe(true);
-    expect(calls.find((call) => call.method === 'PATCH')!.body).toMatchObject({
-      payKind: 'FIXED',
+    const patch = calls.find((call) => call.method === 'PATCH')!.body;
+    expect(patch).toMatchObject({
       amount: '3300',
       effectiveFrom: expect.stringMatching(/^\d{4}-\d{2}-28$/),
     });
+    // The amount alone, so the server refuses to turn later hourly pay fixed.
+    expect(patch).not.toHaveProperty('payKind');
 
     // Received: what arrived, opened on what was recorded rather than on the plan.
     await paycheck.getByRole('button', { name: /^Received/ }).click();
@@ -566,8 +568,17 @@ test.describe('bills and income, as an owner', () => {
     const again = page.getByRole('dialog');
     await expect(again.getByLabel('Amount that arrived')).toHaveValue('3150');
     await expect(again).toContainText('Prefilled with what you recorded.');
+    await expect(again).toContainText('The deposit stays in its account.');
     await ui.shot('bills-paycheck-change-received');
     expect(await ui.a11y('the change received dialog')).toBe(0);
+    // The amount alone: the deposit it recorded is amended where it is, never recorded again.
+    await again.getByLabel('Amount that arrived').fill('3160.00');
+    await again.getByRole('button', { name: 'Received', exact: true }).click();
+    await expect.poll(() => calls.filter((call) => call.method === 'PUT').length).toBe(2);
+    expect(calls.filter((call) => call.method === 'PUT')[1].body).toEqual({
+      receivedAmount: '3160.00',
+      requireDeposit: true,
+    });
     ui.noErrors();
   });
 

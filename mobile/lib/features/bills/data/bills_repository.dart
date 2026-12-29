@@ -342,6 +342,7 @@ final class BillsWriter {
     CalendarDate payDate,
     String receivedAmount, {
     bool recordDeposit = false,
+    String? keepTransactionId,
     String? bankMatchToken,
     bool bankRowsDeclined = false,
   }) => _write(
@@ -350,6 +351,7 @@ final class BillsWriter {
     receiveBody(
       receivedAmount,
       recordDeposit: recordDeposit,
+      keepTransactionId: keepTransactionId,
       bankMatchToken: bankMatchToken,
       bankRowsDeclined: bankRowsDeclined,
     ),

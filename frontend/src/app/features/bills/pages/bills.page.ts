@@ -1881,8 +1881,9 @@ export class BillsPage {
 
   /**
    * *Change the planned amount*: one paycheck's plan figure, opened on that date's planned amount
-   * (not the source's usual one) and saved as fixed pay from that pay date (ADR-0044). Moves no
-   * money. An unchanged amount sends nothing, so it cannot replace a later change of pay.
+   * (not the source's usual one) and saved as pay from that pay date (ADR-0044): a pay change set
+   * for a later date is replaced, as the hint says. Moves no money. An unchanged amount sends
+   * nothing.
    */
   protected openPlanned(source: IncomeSource, paycheck: Paycheck): void {
     this.resetDialogState();
@@ -1907,9 +1908,10 @@ export class BillsPage {
     this.dialogError.set(null);
     try {
       await firstValueFrom(
+        // No payKind: the amount alone, so the server refuses to replace hourly pay set for a
+        // later date (income-pay-kind-required) instead of turning it fixed.
         this.income.update(target.source.id, {
           version: target.source.version,
-          payKind: 'FIXED',
           amount,
           effectiveFrom: target.paycheck.payDate,
         }),

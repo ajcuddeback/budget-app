@@ -4601,6 +4601,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get bills_income_keepsLinkedNote =>
+      'The linked transaction isn\'t changed. Only this paycheck\'s figure is.';
+
+  @override
+  String get bills_income_keepsRecordedNote =>
+      'The deposit stays in its account. Its amount changes to match.';
+
+  @override
   String get bills_income_maxHours => 'Most';
 
   @override
@@ -4641,9 +4649,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_income_plannedAmount => 'Planned for this paycheck';
 
   @override
-  String bills_income_plannedAmountHint(String currency) {
-    return 'This paycheck and later ones plan this, in $currency. No money moves.';
-  }
+  String get bills_income_plannedAmountHint =>
+      'This and later paychecks plan this. Any later pay change is replaced. No money moves.';
 
   @override
   String get bills_income_plannedChanged => 'Planned amount saved.';
@@ -10031,7 +10038,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get error_income_pay_kind_required =>
-      'This pay is hourly. Update the app to change it — nothing has been saved.';
+      'That pay is hourly, so a single amount can\'t replace it. Nothing was saved.';
 
   @override
   String get error_income_receipt_outside_dates =>

@@ -178,7 +178,29 @@ describe('PaycheckDialogComponent deposit choice (#115)', () => {
     expect(radio(fixture.nativeElement, 'record')).toBeNull();
     expect(radio(fixture.nativeElement, 'link')).toBeNull();
     fixture.nativeElement.querySelector('button[type=submit]').click();
+    // The linked deposit goes back by id, or the server reads no deposit and refuses (422).
+    expect(fixture.componentInstance.sent?.deposit).toEqual({ kind: 'keep', transactionId: 't1' });
+    expect(fixture.nativeElement.textContent).toContain("The linked transaction isn't changed.");
+  });
+
+  it('keeps a deposit it recorded by sending the amount alone, never recording it again', async () => {
+    const fixture = await render();
+    fixture.componentInstance.paycheck.set({
+      ...PAYCHECK,
+      received: true,
+      receivedAmount: '1100',
+      transactionId: 't1',
+      recordedTransaction: true,
+    });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(radio(fixture.nativeElement, 'link')).toBeNull();
+    fixture.nativeElement.querySelector('button[type=submit]').click();
     expect(fixture.componentInstance.sent?.deposit).toEqual({ kind: 'keep' });
+    expect(receiveRequest(fixture.componentInstance.sent!)).toEqual({
+      receivedAmount: '1100',
+      requireDeposit: true,
+    });
   });
 
   const DEPOSIT: TransactionCandidate = {
