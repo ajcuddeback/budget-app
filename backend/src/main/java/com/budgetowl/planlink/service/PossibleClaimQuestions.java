@@ -260,8 +260,11 @@ public class PossibleClaimQuestions {
     private Optional<HeldAsk> heldAsk(Household household, BillOccurrence occurrence) {
         UUID householdId = household.id();
         Debt debt = heldDebt(household, occurrence).orElse(null);
-        if (debt == null || claims.heldForAHandPayment(householdId, debt, occurrence.dueDate())) {
-            // A hand payment claims it (it pays the date) or may (the claim question asks).
+        if (debt == null
+                || claims.heldForAHandPayment(householdId, debt, occurrence.dueDate())
+                || question(household, occurrence).isPresent()) {
+            // A hand payment claims it (it pays the date), or a named payment may be this one
+            // (the claim question asks).
             return Optional.empty();
         }
         Bill bill = bills.findByIdAndHouseholdId(occurrence.billId(), householdId).orElse(null);
@@ -310,7 +313,10 @@ public class PossibleClaimQuestions {
         DebtPayment payment =
                 payments.findOne(household.id(), debt.id(), paymentId)
                         .orElseThrow(() -> new NotFoundException("no such payment"));
-        if (payment.claimedDueDate().filter(occurrence.dueDate()::equals).isPresent()) {
+        if (payment.claimedDueDate().filter(occurrence.dueDate()::equals).isPresent()
+                || (payment.billOccurrenceId().isPresent()
+                        && !occurrence.debtPaymentHeld()
+                        && !payments.existsForOccurrence(household.id(), occurrence.id()))) {
             // The same answer again.
             return;
         }
@@ -328,6 +334,13 @@ public class PossibleClaimQuestions {
         Question asked = requireAsked(household, occurrence);
         if (!asked.paymentId().equals(paymentId)) {
             throw new ConflictException(ErrorCode.CONFLICT, "that payment is not the one asked");
+        }
+        if (payment.billOccurrenceId().isPresent()) {
+            // A tick's payment, already on another date of the bill: the bank's row is that same
+            // money, so the loan keeps the one payment and the hold is spent.
+            occurrence.debtPaymentHeld(false);
+            occurrences.saveAndFlush(occurrence);
+            return;
         }
         debtPayments.claimBillDate(actorId, asked.debtId(), paymentId, occurrence.dueDate());
     }
@@ -425,8 +438,19 @@ public class PossibleClaimQuestions {
                 || claims.handPaymentFor(householdId, debt, occurrence.dueDate()).isPresent()) {
             return Optional.empty();
         }
+        // The payment that may be this one: a hand payment that may claim the date, or what made
+        // the link hold the pay-down back (ADR-0086, decision 10). Named, so a Yes never pays the
+        // loan twice (round 4 on ba28a2a2, item 4).
         DebtPayment possible =
-                claims.possibleHandPaymentFor(householdId, debt, occurrence.dueDate()).orElse(null);
+                debts.mayBe(
+                                householdId,
+                                debt,
+                                occurrence.billId(),
+                                occurrence.dueDate(),
+                                occurrence.paidDate().orElse(null),
+                                occurrence.transactionId().orElse(null),
+                                occurrence.actualAmount().orElse(null))
+                        .orElse(null);
         if (possible == null) {
             return Optional.empty();
         }
