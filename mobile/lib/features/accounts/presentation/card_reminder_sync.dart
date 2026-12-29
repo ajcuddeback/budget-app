@@ -2,23 +2,25 @@ import 'dart:async';
 
 import 'package:budget_owl/core/cache/cached_resource.dart';
 import 'package:budget_owl/core/config/environment.dart';
-import 'package:budget_owl/core/http/api_client.dart' show debugLogFailure;
+import 'package:budget_owl/core/http/api_client.dart' show ApiClient, debugLogFailure;
 import 'package:budget_owl/core/json/json.dart';
 import 'package:budget_owl/core/platform/reminders.dart';
 import 'package:budget_owl/core/platform/shared_file.dart';
 import 'package:budget_owl/core/routing/router.dart';
 import 'package:budget_owl/core/session/session.dart';
+import 'package:budget_owl/features/accounts/data/accounts.dart';
 import 'package:budget_owl/features/accounts/domain/card_reminder.dart';
 import 'package:budget_owl/features/accounts/presentation/card_screen.dart';
 import 'package:budget_owl/features/preferences/data/card_reminders_choice.dart';
+import 'package:budget_owl/features/preferences/domain/notification_settings.dart';
 import 'package:budget_owl/l10n/gen/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Keeps this phone's card reminders in step with the server (money-flow.md, "Card reminders").
 ///
-/// Each sync reads `GET /api/card-reminders`, books a reminder for each unpaid item whose time is
-/// still to come, and cancels every booked one that is no longer wanted: its item paid (on any
+/// Each sync reads `GET /api/card-reminders`, books one reminder per card per day for the unpaid
+/// items whose time is still to come (naming the card only with "Include names and amounts" on), and cancels every booked one that is no longer wanted: its item paid (on any
 /// device), the person signed out, a `VIEWER`, or reminders turned off. It runs at sign-in, after
 /// every write ([dataRevisionProvider]), when the app comes back to the front, and when the switch
 /// moves. A failed read keeps what is booked: the next sync decides again.
@@ -166,23 +168,62 @@ Future<void> _syncOnce(Ref ref, ReminderPlatform platform) async {
     await ref.read(cardRemindersChoiceProvider.notifier).choose(on: false);
     return;
   }
+  final summaries = summariesFor(due);
+  // Card names only when the member lets their messages say names and amounts, asked of the server
+  // each time so turning it off anywhere takes effect at the next sync: the lock screen shows this
+  // to anyone holding the phone. A failed read, or no copy of the accounts, keeps the text generic.
+  final household = session.membership?.householdId;
+  final names = <String, String>{
+    if (due.isNotEmpty && household != null && await _includeDetails(api))
+      for (final account
+          in await AccountsResource().cachedCopy(ref, household) ?? const <Account>[])
+        account.id: account.name,
+  };
+  if (!ref.mounted || ref.read(signedInProvider)?.epoch != session.epoch) return;
+
   final booked = await platform.booked();
-  final wanted = {for (final reminder in due) reminder.id};
+  final wanted = {
+    for (final reminder in due) reminder.id,
+    for (final summary in summaries) summary.id,
+  };
   for (final id in booked.difference(wanted)) {
     await platform.cancel(id);
   }
   // English is the only language the phone applies (mobile-app.md, Known gaps).
   final l = lookupAppLocalizations(const Locale('en'));
+  // Every wanted one is booked again, which replaces it: a charge paid since lowers its count, and
+  // the setting may have changed. No amount or payee, ever: the API does not send them.
   for (final reminder in due) {
-    if (booked.contains(reminder.id)) continue;
+    final text = reminderText(l, reminder, cardName: names[reminder.accountId]);
     await platform.book(
       id: reminder.id,
       at: reminder.at,
-      // No amount, payee or card: the lock screen shows this to anyone holding the phone.
-      title: l.reminders_cardTitle,
-      body: l.reminders_cardBody('$reminderAfterDays'),
+      title: text.title,
+      body: text.body,
       channel: l.reminders_cardChannel,
       payload: reminder.accountId,
     );
+  }
+  for (final summary in summaries) {
+    await platform.book(
+      id: summary.id,
+      at: summary.at,
+      title: l.reminders_cardSummaryTitle,
+      body: l.reminders_cardSummaryBody('${summary.cards}', '$reminderAfterDays'),
+      channel: l.reminders_cardChannel,
+      // Opens the app, no card: the tap check acts only on an id.
+      payload: '',
+      summary: true,
+    );
+  }
+}
+
+/// Whether the member's "Include names and amounts" is on; false if it cannot be read.
+Future<bool> _includeDetails(ApiClient api) async {
+  try {
+    return NotificationSettings.fromJson(await api.getJson('/api/notification-settings'))
+        .includeDetails;
+  } on Object {
+    return false;
   }
 }

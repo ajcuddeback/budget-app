@@ -14,6 +14,7 @@ import 'package:budget_owl/core/storage/secure_store.dart';
 import 'package:budget_owl/core/storage/temp_files.dart';
 import 'package:budget_owl/features/preferences/data/card_reminders_choice.dart';
 import 'package:budget_owl/features/whats_new/data/whats_new_dismissed.dart';
+import 'package:budget_owl/shared/widgets/place_tabs.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -116,7 +117,8 @@ final class MemoryClipboard implements ClipboardPlatform {
 /// The phone's notifications, as the platform keeps them: what is booked, and whether the person
 /// allows them. Allowed and unasked by default, as a fresh Android phone below 13 is.
 final class MemoryReminders implements ReminderPlatform {
-  final Map<int, ({DateTime at, String title, String body, String payload})> bookedReminders = {};
+  final Map<int, ({DateTime at, String title, String body, String payload, bool summary})>
+  bookedReminders = {};
 
   bool notificationsAllowed = true;
 
@@ -158,7 +160,9 @@ final class MemoryReminders implements ReminderPlatform {
     required String body,
     required String channel,
     required String payload,
-  }) async => bookedReminders[id] = (at: at, title: title, body: body, payload: payload);
+    bool summary = false,
+  }) async =>
+      bookedReminders[id] = (at: at, title: title, body: body, payload: payload, summary: summary);
 
   @override
   Future<void> cancel(int id) async => bookedReminders.remove(id);
@@ -177,6 +181,10 @@ final class MemoryReminders implements ReminderPlatform {
   /// The person taps the reminder for [accountId].
   void tap(String accountId) => _onTap?.call(accountId);
 }
+
+/// The version a test phone's app reports: the real one, except in the golden tests, which set a
+/// fixed one so a release bump redraws no screenshot (`test/goldens/golden_harness.dart`).
+String testAppVersion = appVersion;
 
 /// Everything a widget test controls about the phone around the app.
 final class TestPhone {
@@ -199,7 +207,7 @@ final class TestPhone {
     // And has dismissed this release's "Updated to …" notice, unless a test is about it.
     if (releaseNoticeSeen) {
       File('${this.supportDirectory.path}/${WhatsNewDismissedNotifier.fileName}')
-          .writeAsStringSync(appVersion);
+          .writeAsStringSync(version);
     }
     // Card reminders start on, as on a real phone, unless a test turns them off.
     if (!cardReminders) {
@@ -229,6 +237,9 @@ final class TestPhone {
   final Directory temporaryDirectory;
 
   final MemoryClipboard clipboard = MemoryClipboard();
+
+  /// The app version this phone reports, fixed when the phone is made ([testAppVersion]).
+  final String version = testAppVersion;
 
   final MemoryReminders reminders = MemoryReminders();
 
@@ -266,6 +277,7 @@ final class TestPhone {
     clockProvider.overrideWithValue(() => now),
     allowLocalCleartextProvider.overrideWithValue(allowLocalCleartext),
     targetPlatformProvider.overrideWithValue(TargetPlatform.android),
+    appVersionProvider.overrideWithValue(version),
   ];
 
   /// The cache file, which a wipe must remove.
@@ -361,6 +373,18 @@ Future<void> untilSignedOut(WidgetTester tester) {
     final state = container.read(sessionProvider);
     return state is SessionSignedOut || state is SessionNoServer;
   }, what: 'the session ended and its wipe finished');
+}
+
+/// On Accounts, opens the type tab labelled [label] (0.9.1) when it is there and not already open;
+/// anywhere else it does nothing.
+Future<void> showAccountsTab(WidgetTester tester, String label) async {
+  final tab = find.descendant(of: find.byType(PlaceTabs), matching: find.text(label));
+  if (tab.evaluate().isEmpty) return;
+  // Centred, so a sticky header above the list never sits over the tab when it is tapped.
+  await Scrollable.ensureVisible(tester.element(tab.first), alignment: 0.5);
+  await tester.pumpAndSettle();
+  await tester.tap(tab.first);
+  await settle(tester);
 }
 
 /// Scrolls the front-most list until [finder] is built and on screen, then taps it.

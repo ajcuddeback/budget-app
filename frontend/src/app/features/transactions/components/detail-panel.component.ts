@@ -4,6 +4,7 @@ import { MoneyPipe } from '../../../core/i18n/format.pipes';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { Account } from '../../accounts/data/account.models';
+import { CheckSaid, checkedSaid } from '../../bank/data/bank-check';
 import { Envelope } from '../../envelopes/data/envelope.models';
 import { PlanCandidates } from '../data/plan-link.models';
 import { isOutgoing, unsigned } from '../data/timeline';
@@ -60,6 +61,11 @@ export class DetailPanelComponent {
   readonly matching = input(false);
   /** Up to two categories this payee was filed under before, for a writer; `[]` for none. */
   readonly payeeCategories = input<readonly PayeeCategory[]>([]);
+  /**
+   * The row is a card payment waiting for the bank account's side (`GET /api/bank-pairs`
+   * `waiting`): the day Budget Owl asks about it if nothing matches. `null` otherwise.
+   */
+  readonly waitingAskFrom = input<string | null>(null);
 
   readonly back = output<void>();
   readonly editRequested = output<Transaction>();
@@ -110,9 +116,35 @@ export class DetailPanelComponent {
     return `${this.i18n.formatDayHeading(row.date)} · ${account}`;
   });
 
-  protected readonly checkedAt = computed(() => {
-    const synced = this.account()?.bank?.lastSyncedAt;
-    return synced ? this.i18n.formatDateTime(synced) : null;
+  /**
+   * *"Synced from AMEX · checked today at 4:01 AM."*: the bank by its own name (`bank.bankName`),
+   * and the connection's last successful check (`bank.lastSyncedAt`). 0.9.1, owner request 5.
+   */
+  protected readonly syncedFrom = computed<CheckSaid>(() => {
+    const bank = this.account()?.bank;
+    const named = bank?.bankName?.trim();
+    const name = named ? named : this.i18n.t('transactions.panel.yourBank');
+    const checked = checkedSaid(
+      bank?.lastSyncedAt ?? null,
+      { date: (iso) => this.i18n.formatDate(iso), time: (iso) => this.i18n.formatTime(iso) },
+      new Date(),
+    );
+    if (checked === null) {
+      return { key: 'transactions.panel.syncedFrom', params: { bank: name } };
+    }
+    return {
+      key:
+        checked.key === 'bank.check.today'
+          ? 'transactions.panel.syncedToday'
+          : 'transactions.panel.syncedOn',
+      params: { ...checked.params, bank: name },
+    };
+  });
+
+  /** A card payment waiting for its bank side: the day it is asked about (`askFrom`), else null. */
+  protected readonly waitingUntil = computed(() => {
+    const askFrom = this.waitingAskFrom();
+    return askFrom ? this.i18n.formatDate(askFrom) : null;
   });
 
   protected readonly categoryShown = computed(() => {

@@ -12,6 +12,10 @@ import {
   handActions,
   newestSync,
   soonestCheck,
+  chosenTab,
+  tabOfAccountType,
+  tabOfDebtType,
+  tabsOf,
 } from './accounts-overview';
 
 const BASE: Account = {
@@ -237,5 +241,57 @@ describe('row icons', () => {
   it("draws a newer server's unknown type rather than nothing", () => {
     expect(accountIcon('CRYPTO')).toBe('wallet');
     expect(debtIcon('PAYDAY')).toBe('receipt');
+  });
+});
+
+describe('the type tabs (0.9.1)', () => {
+  it('puts every account type and every debt type in exactly one tab', () => {
+    expect(ACCOUNT_TYPES.map((type) => [type, tabOfAccountType(type)])).toEqual([
+      ['CHECKING', 'cash'],
+      ['SAVINGS', 'cash'],
+      ['CREDIT_CARD', 'cards'],
+      ['CASH', 'cash'],
+      ['INVESTMENT', 'investments'],
+    ]);
+    expect(DEBT_TYPES.map((type) => [type, tabOfDebtType(type)])).toEqual([
+      ['CREDIT_CARD', 'cards'],
+      ['LINE_OF_CREDIT', 'cards'],
+      ['CAR_LOAN', 'loans'],
+      ['STUDENT_LOAN', 'loans'],
+      ['MORTGAGE', 'loans'],
+      ['PERSONAL_LOAN', 'loans'],
+      ['MEDICAL', 'loans'],
+      ['OTHER', 'loans'],
+    ]);
+    // A type from a newer server is still shown, with the everyday accounts.
+    expect(tabOfAccountType('PENSION')).toBe('cash');
+  });
+
+  it('lists only the tabs that hold something, in order, linked and by hand together', () => {
+    const groups = groupAccounts(
+      [CARD, EURO, LINKED, GONE],
+      [debt({}), debt({ id: 'd2', name: 'Store card', type: 'CREDIT_CARD' })],
+      [],
+    );
+    const tabs = tabsOf(groups);
+    expect(tabs.map((tab) => tab.id)).toEqual(['cash', 'cards', 'loans']);
+    expect(tabs[0].accounts.map((one) => one.id)).toEqual(['eur', 'chk']);
+    expect(tabs[1].accounts.map((one) => one.id)).toEqual(['card']);
+    expect(tabs[1].owed.map((row) => row.debt.id)).toEqual(['d2']);
+    expect(tabs[2].owed.map((row) => row.debt.id)).toEqual(['d1']);
+  });
+
+  it('keeps Loans while the debts could not be read, so the failure has a place', () => {
+    const groups = groupAccounts([BASE], [], []);
+    expect(tabsOf(groups).map((tab) => tab.id)).toEqual(['cash']);
+    expect(tabsOf(groups, true).map((tab) => tab.id)).toEqual(['cash', 'loans']);
+  });
+
+  it('opens on the remembered tab while it holds something, else the first', () => {
+    const tabs = tabsOf(groupAccounts([CARD, BASE], [], []));
+    expect(chosenTab(tabs, 'cards')).toBe('cards');
+    expect(chosenTab(tabs, 'loans')).toBe('cash');
+    expect(chosenTab(tabs, null)).toBe('cash');
+    expect(chosenTab([], null)).toBeNull();
   });
 });

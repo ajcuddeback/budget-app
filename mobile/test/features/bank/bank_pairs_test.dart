@@ -119,12 +119,19 @@ void main() {
       return {
         ...body,
         'content': [
-          {...rows.first! as JsonMap, 'categoryId': null, 'categoryName': null},
+          {...rows.first! as JsonMap, 'categoryId': null, 'categoryName': null, 'synced': true},
           ...rows.skip(1),
         ],
       };
     };
     await openTab(tester, 'Transactions');
-    await revealIn(tester, find.textContaining('Waiting for the payment from your bank'));
+    await revealIn(tester, find.textContaining('Card payment · waiting for your bank account'));
+    // The sheet says how it gets paired, and the day it asks (`askFrom`, the window's end).
+    await tester.tap(find.textContaining('Card payment · waiting for your bank account'));
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('If nothing matches within 5 days, it asks you on Aug 25'),
+      findsOneWidget,
+    );
   });
 }

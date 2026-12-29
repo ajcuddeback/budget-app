@@ -66,6 +66,14 @@ Go to **Transactions** to see them. Each one from the bank has a small link badg
 
 ![Transactions, with a link badge on the picture of each row that came from the bank.](../images/sync-your-bank-and-check-balances--ledger.png)
 
+Under the **Transactions** heading, a line says when Budget Owl last synced and which banks, for
+example **Synced today at 4:01 AM · AMEX, SoFi**. If a bank is behind, the line says which one
+instead, such as **Couldn't reach SoFi since Dec 27, 2026.** Select **See Bank connections** to
+fix it. On the phone, the line is under the **Transactions** heading too.
+
+Select a transaction from your bank to see which bank it came from, for example **Synced from AMEX
+· checked today at 4:01 AM.**
+
 **Recording a payment the bank already brought in?** Budget Owl offers the bank's transaction, so
 you don't count it twice. See
 [Record a payment your bank has already brought in](use-the-banks-row.md).

@@ -5,7 +5,7 @@
   [Archive or delete an account](../../userguide/features/archive-or-delete-an-account.md),
   captured by `tools/ui/specs/docs/accounts.spec.ts`. Mobile app: built in slice 15, phase 2 (`mobile-app.md`, "Phase 2 — Accounts, categories, envelopes").
 - **Owner:** Repository owner
-- **Last updated:** 2026-11-16
+- **Last updated:** 2026-12-29
 - **Related:** [ADR-0006](../adr/0006-money-representation.md) (money),
   [ADR-0017](../adr/0017-households-own-financial-data.md) (ownership),
   [ADR-0022](../adr/0022-multi-currency-display.md) (currency),
@@ -782,4 +782,72 @@ the sections above differently, and why:
   out its pills.
 - **Not yet:** sparklines (gap 7). The plan draws them only *"if the gap lands"*; it is a new
   server read of daily balances per account, left for its own change.
+
+## Tabs by type (0.9.1)
+
+Owner request 2 for 0.9.1: *"Accounts should be tabulated by type. Each page customized to account
+type."* The list under the header is now a row of type tabs and one card per tab. It replaces the
+three groups above (*Linked to your bank*, *Kept by hand*, *What you owe*) as the way the list is
+cut; **no rule above changes**: nothing is summed across currencies, archived accounts stay behind
+their toggle under the tabs, and every figure is the server's.
+
+### The mapping
+
+Every account type and every debt type is in exactly one tab, in this order
+(`tabOfAccountType` / `tabOfDebtType` in `data/accounts-overview.ts`, the same in
+`domain/accounts_overview.dart`):
+
+| Tab | Account types (`GET /api/accounts`) | Debts (`GET /api/debts`) |
+| --- | --- | --- |
+| **Cash & savings** | `CHECKING`, `SAVINGS`, `CASH`, and a type this client does not know | — |
+| **Credit cards** | `CREDIT_CARD` | `CREDIT_CARD`, `LINE_OF_CREDIT` (the revolving kind) with no open card account standing for it |
+| **Loans** | — | `CAR_LOAN`, `STUDENT_LOAN`, `MORTGAGE`, `PERSONAL_LOAN`, `MEDICAL`, `OTHER` (the installment kind) |
+| **Investments** | `INVESTMENT` | — |
+
+A card debt whose balance is its account's ledger (`balanceFromAccount`) is still shown once, as
+the account, exactly as *What you owe* did. Archived and paid-off debts are not listed.
+
+### Rules
+
+- **Only tabs that hold something are drawn.** *Loans* is also drawn while `GET /api/debts`
+  fails (not a `404`), so its error and **Try again** have a place.
+- **The first tab that holds something opens.** The choice is remembered for the session: web
+  `sessionStorage` key `budget-owl.accounts.tab` (a tab's name, never a figure), the phone an
+  in-memory `accountsTabProvider` (as the debt page's tabs). A remembered tab that is now empty
+  falls back to the first.
+- **Linked and kept by hand share a tab**, marked on each row as before: the bank chip with the
+  time and the gap line, or *By hand · Aug 9* and the row's pills. A tab that holds a linked
+  account says *Updated about every 6 hours. Last check today at 6:00 AM.* under its line, offers
+  **Check now** and closes with *Next check around …*.
+- Each tab's card: the tab's name (`h2`) and one line — *Current accounts, savings and cash.*,
+  *What each card owes, against its limit.*, *What you owe your lenders, and when each is paid
+  off.*, *Investment accounts, at the balance each one holds.*
+
+### Per tab
+
+- **Cash & savings, Investments:** the account rows as before.
+- **Credit cards:** each card's row adds its terms from the list read, *"Due on day 28 · 22.9%
+  APR"* (`dueDay`, else *"Statement on day 3"* from `statementDay`; `apr`), the usage bar (#64,
+  `GET /api/card-usage`), and **Pay this card** on every open card, linked or not. The household's
+  cards-with-a-limit line closes this tab only. A revolving debt with no card account is a debt
+  row here.
+- **Loans:** each debt's row as *What you owe* drew it (servicer · rate · payment, source chip,
+  *Estimate*), plus the Debt plan's rung line *"41% paid · Gone March 2029"* (`progressPercent`,
+  `payoffMonth`; *Does not clear…* for `never-clears`) and a progress bar of `paidOffSoFar` ÷
+  `originalBalance` (`amountFraction`, `aria-hidden`). The header links to the **Debt plan**.
+
+### What was built
+
+- **No API change.** The card terms were already on `AccountResponse`; the phone's `Account` now
+  reads `statementDay`, `dueDay` and `apr` too (optional; absent from an older server, then no
+  terms line). Debts already carried progress and the payoff month.
+- **Web:** `role="tablist"` buttons in the place-tabs track (`.type-tabs`, tokens only), arrow
+  keys, Home and End move between them. Every panel is drawn and the others `hidden`, so switching
+  never re-reads. `app-account-list` takes `mode="open"`, in which each row is linked or by hand by
+  whether the bank sends it.
+- **Phone:** the shared `PlaceTabs` track under the currency card, then the chosen tab's card.
+- Tests: `accounts-overview.spec.ts` / `accounts_overview_test.dart` (the mapping, empty tabs, the
+  failed debts read, the remembered tab), `accounts.page.spec.ts`, `accounts_screen_test.dart`, the
+  goldens, and `tools/ui/specs/app/accounts.spec.ts` in both viewports. The UI test helper
+  `openAccountMenu` opens the tab that holds the account first (`showAccountTab`).
 

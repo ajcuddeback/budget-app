@@ -220,4 +220,72 @@ void main() {
       expect(debtIcon('SOMETHING_NEW'), 'receipt');
     });
   });
+
+  group('the type tabs (0.9.1)', () {
+    test('puts every account type and every debt type in exactly one tab', () {
+      expect(
+        [
+          for (final t in ['CHECKING', 'SAVINGS', 'CREDIT_CARD', 'CASH', 'INVESTMENT'])
+            tabOfAccountType(t),
+        ],
+        [
+          AccountTab.cash,
+          AccountTab.cash,
+          AccountTab.cards,
+          AccountTab.cash,
+          AccountTab.investments,
+        ],
+      );
+      expect(
+        [
+          for (final t in [
+            'CREDIT_CARD',
+            'LINE_OF_CREDIT',
+            'CAR_LOAN',
+            'STUDENT_LOAN',
+            'MORTGAGE',
+            'PERSONAL_LOAN',
+            'MEDICAL',
+            'OTHER',
+          ])
+            tabOfDebtType(t),
+        ],
+        [AccountTab.cards, AccountTab.cards, for (var i = 0; i < 6; i++) AccountTab.loans],
+      );
+      // A type from a newer server is still shown, with the everyday accounts.
+      expect(tabOfAccountType('PENSION'), AccountTab.cash);
+    });
+
+    test('lists only the tabs that hold something, in order, linked and by hand together', () {
+      final accounts = [card, euro, linked, gone];
+      final groups = groupAccounts(accounts, [
+        debt(),
+        debt({'id': 'd2', 'name': 'Store card', 'type': 'CREDIT_CARD'}),
+      ], []);
+      final tabs = tabsOf(accounts, groups);
+      expect(tabs.map((t) => t.id), [AccountTab.cash, AccountTab.cards, AccountTab.loans]);
+      expect(tabs[0].accounts.map((a) => a.id), ['eur', 'chk']);
+      expect(tabs[1].accounts.map((a) => a.id), ['card']);
+      expect(tabs[1].owed.map((r) => r.debt.id), ['d2']);
+      expect(tabs[2].owed.map((r) => r.debt.id), ['d1']);
+    });
+
+    test('keeps Loans while the debts could not be read, so the failure has a place', () {
+      final groups = groupAccounts([linked], [], []);
+      expect(tabsOf([linked], groups).map((t) => t.id), [AccountTab.cash]);
+      expect(tabsOf([linked], groups, debtsFailed: true).map((t) => t.id), [
+        AccountTab.cash,
+        AccountTab.loans,
+      ]);
+    });
+
+    test('opens on the remembered tab while it holds something, else the first', () {
+      final accounts = [card, linked];
+      final tabs = tabsOf(accounts, groupAccounts(accounts, [], []));
+      expect(chosenTab(tabs, AccountTab.cards), AccountTab.cards);
+      expect(chosenTab(tabs, AccountTab.loans), AccountTab.cash);
+      expect(chosenTab(tabs, null), AccountTab.cash);
+      expect(chosenTab(const [], null), isNull);
+    });
+  });
 }

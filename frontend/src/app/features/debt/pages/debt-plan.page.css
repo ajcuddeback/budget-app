@@ -92,6 +92,28 @@
   .plan-grid {
     grid-template-columns: minmax(0, 5fr) minmax(0, 3fr);
   }
+
+  /*
+   * The side cards sit beside the balance chart only; the debts list below it spans both columns,
+   * so no empty column runs down beside the list (0.9.1, owner request #3). The markup is
+   * unchanged, so the reading order is too: the main column's cards, then the side's.
+   */
+  .plan-grid > .plan-main {
+    display: contents;
+  }
+
+  .plan-main > * {
+    grid-column: 1 / -1;
+  }
+
+  .plan-main > :first-child {
+    grid-column: 1;
+  }
+
+  .plan-grid > .plan-side {
+    grid-column: 2;
+    grid-row: 1;
+  }
 }
 
 .plan-main,

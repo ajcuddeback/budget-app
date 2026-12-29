@@ -18,10 +18,11 @@ charts and every holding, but can't change them.
 
 1. Select **Accounts** in the menu on the left, then **Things you own**.
 
-   **Things you own** opens. Under **Precious metals** is a card for each holding, then **Metals
-   over time**.
+   **Things you own** opens. **Metals over time** is near the top, under **Value over time**. Your
+   holdings are further down, in the **Precious metals** group: select **Precious metals** at the
+   top of the page to go straight there.
 
-   ![The Precious metals group on Things you own: a card for the gold sovereigns and one for the silver bars, each with its weight, Live price and value, then Metals over time.](../images/see-your-metals-over-time--tab.png)
+   ![The Precious metals group on Things you own: its heading with 2 things and their value, then a card for the gold sovereigns and one for the silver bars, each with its weight, Live price and value.](../images/see-your-metals-over-time--tab.png)
 
    Above each chart is the metal, what it's worth now, and how much that changed over the range.
    Each metal's line is its own colour.

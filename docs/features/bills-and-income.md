@@ -1908,8 +1908,19 @@ tab is the list of what is due and what is coming in.
 ### Layout
 
 Desktop: the month switcher and **Add a bill** in the place header; three figure tiles in a row;
-then two columns, about 3 : 2: **Still to pay** and **Paid** on the left, **Coming in** on the right.
-Phone: one column, tiles stacked in pairs.
+then two columns, about 3 : 2: **Still to pay** and **Paid** on the left; **Paid so far**, **Coming
+in**, the bill suggestions and **Not due this month** on the right. Phone: one column, tiles stacked
+in pairs.
+
+**0.9.1 (owner request #3).** The right column ended a screen above the left. *Not due this month*
+moved under *Coming in*, and a **Paid so far** card heads the column: one bar in three parts, paid
+(`--chart-1`), overdue (`--negative`) and the rest still to pay (`--chart-3`), each a share of the
+bills `total` through `amountFraction` (`outstanding` and `overdue`), so no money is summed or
+subtracted. Its key says *"Paid: 4 of 8"* (the tile's count), *"Overdue: $186.00"* (left out at
+zero, with the alert icon) and *"Still to pay: $608.00"*; the bar is a `role="img"` named *"4 of 8
+bills paid in August 2026. $608.00 still to pay."* Not drawn for a month with no bills. The phone
+app draws the same card under the tiles, above *Still to pay* (`PaidSoFarCard`, `paidShares` in
+`bills_month.dart`); its key is excluded from semantics, so the bar's label is read once.
 
 ### Figure tiles
 

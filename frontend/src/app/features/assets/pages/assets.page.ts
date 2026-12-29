@@ -9,6 +9,7 @@ import { I18nService } from '../../../core/i18n/i18n.service';
 import { MessageKey } from '../../../core/i18n/messages';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { ChipComponent } from '../../../shared/components/chip.component';
+import { ChartSeries, LineChartComponent } from '../../../shared/components/line-chart.component';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog.component';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
 import { IconComponent } from '../../../shared/components/icon.component';
@@ -40,13 +41,24 @@ import { AssetsService } from '../data/assets.service';
 import { MetalRange } from '../data/metal-history.models';
 import { MetalHistoryService } from '../data/metal-history.service';
 
-/** The groups of `/assets` (#180), in their order, each the kinds it holds. */
-const GROUPS: readonly { readonly heading: MessageKey; readonly kinds: readonly AssetKind[] }[] = [
-  { heading: 'assets.group.homeAndVehicles', kinds: ['PROPERTY', 'VEHICLE'] },
-  { heading: 'assets.group.metals', kinds: ['PRECIOUS_METAL'] },
-  { heading: 'assets.group.investments', kinds: ['INVESTMENT'] },
-  { heading: 'assets.group.other', kinds: ['OTHER'] },
+/**
+ * The groups of `/assets` (0.9.1), in their order: one per kind, so each group's subtotal is the
+ * server's own `assetsByKind` figure and nothing is added up here.
+ */
+const GROUPS: readonly {
+  readonly id: string;
+  readonly heading: MessageKey;
+  readonly kind: AssetKind;
+}[] = [
+  { id: 'homes', heading: 'assets.group.homes', kind: 'PROPERTY' },
+  { id: 'vehicles', heading: 'assets.group.vehicles', kind: 'VEHICLE' },
+  { id: 'metals', heading: 'assets.group.metals', kind: 'PRECIOUS_METAL' },
+  { id: 'investments', heading: 'assets.group.investments', kind: 'INVESTMENT' },
+  { id: 'other', heading: 'assets.group.other', kind: 'OTHER' },
 ];
+
+/** A group with more things than this starts folded, so a long run of metals is one line. */
+export const FOLD_OVER = 4;
 
 /** Each kind's icon, from `design/icons/`. */
 const ICON: Readonly<Record<AssetKind, IconName>> = {
@@ -75,9 +87,14 @@ interface AssetCard {
 }
 
 interface Group {
+  readonly id: string;
+  readonly kind: AssetKind;
   readonly heading: MessageKey;
-  readonly metals: boolean;
+  readonly icon: IconName;
   readonly cards: readonly AssetCard[];
+  /** The server's total for the kind, in the base currency; null until net worth is read. */
+  readonly subtotal: string | null;
+  readonly countKey: MessageKey;
 }
 
 /** One sold asset on the Sold list. */
@@ -112,6 +129,7 @@ const STALE_CODES: readonly string[] = ['asset-already-sold', 'asset-not-sold', 
     AssetDialogComponent,
     HoldingDialogComponent,
     MetalHistoryComponent,
+    LineChartComponent,
     ChipComponent,
     IconComponent,
     OwlNoteComponent,
@@ -187,14 +205,82 @@ export class AssetsPage {
   /** A group for each kind held, in the fixed order; the server's order within each. */
   protected readonly groups = computed<readonly Group[]>(() => {
     const now = new Date();
-    return GROUPS.map((group) => ({
-      heading: group.heading,
-      metals: group.kinds.includes('PRECIOUS_METAL'),
-      cards: this.assets()
-        .filter((asset) => group.kinds.includes(asset.kind))
-        .map((asset) => this.card(asset, now)),
-    })).filter((group) => group.cards.length > 0);
+    const byKind = this.worth()?.assetsByKind ?? [];
+    return GROUPS.map((group) => {
+      const cards = this.assets()
+        .filter((asset) => asset.kind === group.kind)
+        .map((asset) => this.card(asset, now));
+      return {
+        id: group.id,
+        kind: group.kind,
+        heading: group.heading,
+        icon: ICON[group.kind],
+        cards,
+        subtotal: byKind.find((total) => total.kind === group.kind)?.total ?? null,
+        countKey: (cards.length === 1
+          ? 'assets.group.countOne'
+          : 'assets.group.countOther') as MessageKey,
+      };
+    }).filter((group) => group.cards.length > 0);
   });
+
+  /** The groups the person folded or unfolded; any other starts by its size (FOLD_OVER). */
+  private readonly folds = signal<ReadonlyMap<string, boolean>>(new Map());
+
+  protected isOpen(group: Group): boolean {
+    return this.folds().get(group.id) ?? group.cards.length <= FOLD_OVER;
+  }
+
+  protected toggle(group: Group): void {
+    const next = new Map(this.folds());
+    next.set(group.id, !this.isOpen(group));
+    this.folds.set(next);
+  }
+
+  /** A type chip: unfold its group, then take the person there, focus on its heading. */
+  protected jump(group: Group): void {
+    const next = new Map(this.folds());
+    next.set(group.id, true);
+    this.folds.set(next);
+    requestAnimationFrame(() => {
+      const toggle = document.getElementById(`group-toggle-${group.id}`);
+      toggle?.scrollIntoView?.({ block: 'start' });
+      toggle?.focus({ preventScroll: true });
+    });
+  }
+
+  /** What everything here was worth at each month end: the server's `trend`, two points or more. */
+  protected readonly overTime = computed<readonly ChartSeries[]>(() => {
+    const worth = this.worth();
+    const trend = worth?.trend ?? [];
+    if (worth === null || trend.length < 2) {
+      return [];
+    }
+    const first = trend[0];
+    const last = trend[trend.length - 1];
+    return [
+      {
+        id: 'assets-over-time',
+        name: this.i18n.t('assets.overTime.line'),
+        role: 'selected',
+        color: 'var(--chart-1)',
+        said: this.i18n.t('assets.overTime.said', {
+          from: this.i18n.formatMoney(first.assets, worth.currency),
+          fromMonth: this.i18n.formatMonth(first.month),
+          to: this.i18n.formatMoney(last.assets, worth.currency),
+          toMonth: this.i18n.formatMonth(last.month),
+        }),
+        points: trend.map((point) => ({
+          month: point.month,
+          label: this.i18n.formatMonth(point.month),
+          amount: point.assets,
+        })),
+      },
+    ];
+  });
+
+  protected readonly overTimeFormat = (amount: string): string =>
+    this.i18n.formatMoney(amount, this.worth()?.currency ?? this.baseCurrency());
 
   /** Everything sold, in the server's order (newest sale first). Not in any figure. */
   protected readonly sold = computed<readonly SoldRow[]>(() =>

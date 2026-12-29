@@ -181,10 +181,11 @@ describe('PreferencesPage', () => {
     expect(text(fixture)).toContain(
       `Just for you, ${OWNER.displayName}. Others in your household choose their own.`,
     );
+    // Two stacks of cards (0.9.1): the left column is read first, then the right.
     expect(headings).toEqual([
       'Look and language',
-      'Privacy and sign-in',
       'Reminders and calendars',
+      'Privacy and sign-in',
       'About',
     ]);
     expect(text(fixture)).toContain('Budget Owl 0.9.0');

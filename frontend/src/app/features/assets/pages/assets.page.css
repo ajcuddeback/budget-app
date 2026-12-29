@@ -15,6 +15,162 @@
   line-height: var(--leading-snug);
 }
 
+/* The group's heading is its fold: name, how many, and the server's subtotal at the end. */
+.group-toggle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  inline-size: 100%;
+  min-block-size: var(--touch);
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.group-toggle:hover {
+  background: var(--surface-sunk);
+}
+
+.group-toggle:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.group-chevron {
+  align-self: center;
+  inline-size: var(--space-2);
+  block-size: var(--space-2);
+  border-inline-end: 2px solid var(--ink-2);
+  border-block-end: 2px solid var(--ink-2);
+  transform: rotate(-45deg);
+}
+
+.group-toggle[aria-expanded='true'] .group-chevron {
+  transform: rotate(45deg);
+}
+
+.group-count {
+  font-family: var(--font-body);
+  font-size: var(--text-small);
+  font-weight: var(--weight-medium);
+  color: var(--ink-2);
+}
+
+.group-total {
+  margin-inline-start: auto;
+  font-variant-numeric: var(--numeric);
+  white-space: nowrap;
+}
+
+/* The type chips: one per group, a way straight to it. */
+.jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.jump-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--touch);
+  padding: var(--space-1) var(--space-4);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-small);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+}
+
+.jump-chip:hover {
+  background: var(--surface-sunk);
+}
+
+.jump-chip:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.jump-chip app-icon {
+  color: var(--brand);
+}
+
+/* Value over time beside By type from a tablet up, so neither leaves a gap; stacked below. */
+.overview {
+  display: grid;
+  gap: var(--space-6);
+}
+
+@media (width >= 48rem) {
+  .overview.has-chart {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+}
+
+.overview-chart,
+.overview-types {
+  min-inline-size: 0;
+}
+
+.types {
+  display: flex;
+  flex-direction: column;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.type {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-block: var(--space-2);
+  border-block-end: 1px solid var(--line);
+}
+
+.type:last-child {
+  border-block-end: 0;
+}
+
+.type-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  color: var(--brand);
+  inline-size: var(--avatar-sm);
+  block-size: var(--avatar-sm);
+  border-radius: var(--radius-sm);
+  background: var(--brand-soft);
+}
+
+.type-name {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  font-weight: var(--weight-bold);
+}
+
+.type-count {
+  font-size: var(--text-small);
+  font-weight: var(--weight-regular);
+  color: var(--ink-2);
+}
+
+.type-total {
+  margin-inline-start: auto;
+  font-variant-numeric: var(--numeric);
+  white-space: nowrap;
+}
+
 /* Two columns of cards from a tablet up; one on a phone. */
 .cards {
   display: grid;
@@ -23,6 +179,15 @@
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.cards[hidden] {
+  display: none;
+}
+
+/* An odd last card takes the whole row, so a group never ends on a half-empty one. */
+.cards > li:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
 }
 
 @media (width < 48rem) {

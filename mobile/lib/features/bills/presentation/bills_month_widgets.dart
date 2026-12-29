@@ -2,15 +2,19 @@ import 'dart:math' as math;
 
 import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/core/l10n/l10n.dart';
+import 'package:budget_owl/core/money/money.dart';
 import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
+import 'package:budget_owl/features/bills/domain/bill.dart';
+import 'package:budget_owl/features/bills/domain/bills_month.dart';
 import 'package:budget_owl/shared/widgets/bo_icon.dart';
 import 'package:budget_owl/shared/widgets/grouped_row.dart' show WordsBesideFigure;
+import 'package:budget_owl/shared/widgets/parts_bar.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart' show DateFormat;
+import 'package:intl/intl.dart' show DateFormat, NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
 /// The pieces the redesigned Bills & income tab is laid out from (bills-and-income.md,
@@ -629,6 +633,85 @@ class MoreSheetBody<T> extends ConsumerWidget {
             onTap: () => Navigator.of(context).pop(choice.value),
           ),
         if (!online && writes) const Gutter(child: OfflineNote()),
+      ],
+    );
+  }
+}
+
+/// *Paid so far* (0.9.1, the web's card at the top of the right column): one bar in three parts,
+/// paid (`--chart-1`), overdue (`--negative`) and the rest still to pay (`--chart-3`), each a share
+/// of the server's bill `total` ([paidShares]). Its key is written out — *"Paid: 4 of 8"*,
+/// *"Overdue: $186.00"* (left out at zero, with the alert icon), *"Still to pay: $608.00"* — and the
+/// bar is one image named in a sentence. Nothing is drawn for a month with no bills.
+class PaidSoFarCard extends StatelessWidget {
+  const PaidSoFarCard({required this.page, required this.month, super.key});
+
+  final BillsPage page;
+
+  /// The month's long name, *"August 2026"*.
+  final String month;
+
+  @override
+  Widget build(BuildContext context) {
+    final shares = paidShares(page);
+    if (shares == null) return const SizedBox.shrink();
+    final l = context.l10n;
+    final c = context.colors;
+    final numbers = NumberFormat.decimalPattern(context.localeName);
+    final counted = billCounts(page.content);
+    final paid = numbers.format(counted.paid);
+    final count = numbers.format(counted.count);
+    String money(String wire) => context.money(Money.fromWire(wire, page.currency));
+    final outstanding = money(page.outstanding);
+    final style = Theme.of(context).textTheme.bodySmall
+        ?.copyWith(color: c.ink2, fontFeatures: const [FontFeature.tabularFigures()]);
+    Widget keyed(Color color, String words, {bool alert = false}) => Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: SpaceTokens.s2,
+      children: [
+        BarKey(color),
+        if (alert)
+          BoIcon(
+            BoIcons.alert,
+            size: MediaQuery.textScalerOf(context).scale(SizeTokens.chipIcon),
+            color: c.negative,
+          ),
+        Flexible(child: Text(words, style: style)),
+      ],
+    );
+    return SectionCard(
+      key: const Key('bills-paid-chart'),
+      children: [
+        SectionHead(title: l.bills_chart_heading),
+        const SizedBox(height: SpaceTokens.s4),
+        Semantics(
+          container: true,
+          image: true,
+          label: l.bills_chart_label(paid, count, month, outstanding),
+          child: PartsBar(
+            pill: true,
+            height: SpaceTokens.s4,
+            parts: [
+              (share: shares.paid, color: c.chart1, key: const Key('paid-part-paid')),
+              (share: shares.overdue, color: c.negative, key: const Key('paid-part-overdue')),
+              (share: shares.due, color: c.chart3, key: const Key('paid-part-due')),
+            ],
+          ),
+        ),
+        const SizedBox(height: SpaceTokens.s3),
+        // The key repeats the label's words, so it is read once, through the bar's label.
+        ExcludeSemantics(
+          child: Wrap(
+            spacing: SpaceTokens.s4,
+            runSpacing: SpaceTokens.s2,
+            children: [
+              keyed(c.chart1, l.bills_chart_paid(paid, count)),
+              if (!isZeroAmount(page.overdue))
+                keyed(c.negative, l.bills_chart_overdue(money(page.overdue)), alert: true),
+              keyed(c.chart3, l.bills_chart_due(outstanding)),
+            ],
+          ),
+        ),
       ],
     );
   }

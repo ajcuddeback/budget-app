@@ -17,11 +17,11 @@ An asset can have as many values as you like. The newest one is its value today.
 
 1. Select **Accounts** in the menu on the left, then **Things you own**.
 
-   **Things you own** opens. Each thing has its own card, in groups: **Home and vehicles**,
-   **Precious metals**, **Investments** and **Everything else**. A group you hold nothing in isn't
-   shown.
+   **Things you own** opens. Below the charts, each thing has its own card, grouped by type:
+   **Homes**, **Vehicles**, **Precious metals**, **Investments** and **Everything else**. A type
+   you hold nothing in isn't shown.
 
-   ![Things you own: a card for each thing in its group, Home and vehicles, Precious metals and Everything else.](../images/keep-the-value-of-your-home-or-car-over-time--tabs.png)
+   ![Things you own: the Homes group, with a card for the Maple Street house.](../images/keep-the-value-of-your-home-or-car-over-time--tabs.png)
 
 2. Select the name on a card, like the car's.
 

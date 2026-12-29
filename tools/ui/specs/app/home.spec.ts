@@ -36,9 +36,9 @@ const CARDS = [
   'Needs you',
   'Coming up',
   'Envelopes',
-  'Spending by category',
   'Goals and debt',
   'Accounts',
+  'Spending by category',
 ];
 
 test.describe('home, as an owner', () => {
@@ -128,10 +128,14 @@ test.describe('home, as an owner', () => {
     ];
     expect(hero.y).toBeLessThan(needs.y);
     expect(needs.y).toBeLessThan(comingUp.y);
-    expect(comingUp.y).toBeLessThan(spending.y);
     if (wide(page)) {
       expect(goals.x).toBeGreaterThan(needs.x);
       expect(goals.y).toBeLessThan(comingUp.y);
+      // Spending sits under Accounts in the right column (0.9.1), so the columns end together.
+      expect(spending.x).toBe(goals.x);
+      expect(spending.y).toBeGreaterThan(goals.y);
+    } else {
+      expect(comingUp.y).toBeLessThan(spending.y);
     }
     // The DOM order is the visual order: no card is moved with CSS order.
     const headings = await page.locator('app-home-card h2').allTextContents();

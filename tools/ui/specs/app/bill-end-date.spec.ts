@@ -51,6 +51,8 @@ async function openBills(page: Page): Promise<void> {
 }
 
 const billsRegion = (page: Page) => page.getByRole('region', { name: 'Your bills' });
+// Ended and retired bills sit in Not due this month, beside Coming in (0.9.1's even columns).
+const notDueRegion = (page: Page) => page.getByRole('region', { name: 'Not due this month' });
 const dialog = (page: Page) => page.getByRole('dialog');
 
 /**
@@ -90,8 +92,8 @@ for (const theme of ['light', 'dark'] as const) {
       // "Ends …" is one of the bill's facts under its row's More.
       await openCouncilMore(page);
       await expect(councilRow(page).getByText('Ends Mar 31, 2027')).toBeVisible();
-      await expect(billsRegion(page).getByRole('heading', { name: 'Ended bills' })).toBeVisible();
-      const swim = billsRegion(page).locator('#bill-bil-0097');
+      await expect(notDueRegion(page).getByRole('heading', { name: 'Ended bills' })).toBeVisible();
+      const swim = notDueRegion(page).locator('#bill-bil-0097');
       await expect(swim).toContainText('Ended Jun 30, 2026');
       await expect(swim.getByRole('button', { name: /Edit/ })).toBeVisible();
       await expect(swim.getByRole('button', { name: 'Restore' })).toHaveCount(0);
@@ -152,7 +154,7 @@ for (const theme of ['light', 'dark'] as const) {
       await withEnds(page, 'viewer');
       await openBills(page);
 
-      const swim = billsRegion(page).locator('#bill-bil-0097');
+      const swim = notDueRegion(page).locator('#bill-bil-0097');
       await expect(swim).toContainText('Ended Jun 30, 2026');
       await expect(swim.getByRole('button')).toHaveCount(0);
       await ui.shot(`bill-end-viewer-${theme}`);

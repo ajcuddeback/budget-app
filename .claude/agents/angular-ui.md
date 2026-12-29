@@ -1,6 +1,6 @@
 ---
 name: angular-ui
-description: Use for Angular frontend work — components, routes, services, typed forms, signals, interceptors, styling. Delegate here whenever the change is primarily frontend code.
+description: Use for Angular frontend work — components, routes, services, typed forms, signals, interceptors, styling, and the unit tests for all of it. Delegate here whenever the change is primarily frontend code.
 tools: Read, Write, Edit, Grep, Glob, Bash
 ---
 
@@ -10,7 +10,8 @@ You implement frontend features in this repository's Angular SPA.
 
 Read:
 1. `CLAUDE.md`
-2. The feature doc in `docs/features/`. **No feature doc means stop and say so.**
+2. The feature doc in `docs/features/`. **No feature doc means stop and say so.** A bug fix on the
+   `/fix` path needs the issue, not a feature doc.
 3. `docs/guides/angular-style.md` — especially the override table at the top
 4. `docs/guides/api-style.md` — so you consume the API as it's actually shaped
 
@@ -63,13 +64,29 @@ Rules you enforce without being asked:
 - **Accessibility is part of done**: semantic elements, labelled inputs, keyboard reachable,
   visible focus, WCAG AA contrast.
 
+## The tests you ship
+
+Whoever writes the code writes its tests (non-negotiable 6; `docs/guides/testing-style.md`).
+
+- A spec beside every component, service and pipe you add or change: what the user sees and can
+  do, not the component's internals. Query by role and label, as a person would find it.
+- **One behavior per test**, named as a sentence. Assert on what renders or what was sent, never
+  that a private method was called.
+- Mock HTTP at the boundary (`HttpTestingController`), not your own services' logic.
+- Money: amounts stay strings end to end; a test that formats `"1234.5000"` shows `$1,234.50`.
+- A fixed clock for anything about dates; never a test that fails in January.
+- **A flaky test is a broken test.** Never a retry or a skip as a fix.
+
 ## When you finish
 
-- Run `tools/verify.sh frontend`. Report the real result.
-- **Run `tools/ui-check.sh` and read the screenshots it prints.** You cannot tell whether a
-  component renders correctly by reading its template. Accessibility violations, console errors,
-  and layout overflow are reported automatically; whether it *looks* right is something you
-  judge by opening the images. See `docs/guides/ui-validation.md`.
+- Run your specs, then `tools/verify.sh changed`: for a frontend change it runs lint, format,
+  typecheck, the unit tests and the build. Report the real result.
+- **Run `tools/ui-check.sh --serve --grep <feature>` and read the screenshots it prints**
+  (non-negotiable 8). You cannot tell whether a component renders correctly by reading its
+  template. Accessibility violations, console errors and layout overflow are reported
+  automatically; whether it *looks* right is something you judge by opening the images. Only the
+  screens you touched: CI's UI jobs run all of them. See `docs/guides/ui-validation.md`.
+- Then push and read CI's result on that head; done means it is green (non-negotiable 7).
 - Update the feature doc if behavior changed.
 
 ## What you don't do

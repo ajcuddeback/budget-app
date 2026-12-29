@@ -122,9 +122,10 @@ void main() {
       await tapVisible(tester, find.text('More about this plan', skipOffstage: false));
 
       expect(text('Paid each month'), findsOneWidget);
-      final july = tester.getTopLeft(text('July 2026'));
-      final june = tester.getTopLeft(text('June 2026'));
-      final january = tester.getTopLeft(text('January 2026'));
+      // .last: Home, still in the tree behind the plan, names last month under its bars (0.9.1).
+      final july = tester.getTopLeft(text('July 2026').last);
+      final june = tester.getTopLeft(text('June 2026').last);
+      final january = tester.getTopLeft(text('January 2026').last);
       expect(july.dy, lessThan(june.dy));
       expect(june.dy, lessThan(january.dy));
       expect(text(r'$795.00'), findsOneWidget);

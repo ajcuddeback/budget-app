@@ -54,3 +54,12 @@ they describe, and that discipline is on us.
 
 **Follow-ups:** treat harness rot as a bug. If an agent gets misled by a stale doc, fix the doc
 in that session, not later.
+
+## Amendment — 2026-12-29: fewer agents, and docs agents off the per-change path
+
+Owner decision on issue #195. `persistence` folded into `spring-api`, and `test-author` into the
+three implementers (`spring-api`, `angular-ui`, `flutter-ui`), so whoever writes code writes its
+schema and its tests; both agent files are gone. `docs-curator` runs weekly as a drift audit and
+`user-docs` nightly, not on every change. `/fix` is the short path for a bug. The agent set is now
+`spring-api`, `angular-ui`, `flutter-ui`, `security-auditor`, `ui-validator`, `docs-curator` and
+`user-docs`; the rest of this record stands.

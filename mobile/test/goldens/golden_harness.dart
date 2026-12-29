@@ -1,14 +1,21 @@
+import 'package:budget_owl/core/config/app_version.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/fixture_server.dart';
 import '../support/harness.dart';
 
+/// The version every golden draws, wherever the app shows its own: About, and Home's "Updated to …"
+/// notice. Fixed, so a release bump redraws no golden (issue #195).
+const goldenAppVersion = '9.9.9';
+
 /// Registers a golden test for every variant of every scenario.
 ///
 /// Each area of the app keeps its scenarios in its own `<area>_golden_test.dart`, whose `main`
 /// is `runGoldens(scenarios)`, so features can add goldens without editing one shared list.
 void runGoldens(List<Scenario> scenarios) {
+  setUp(() => testAppVersion = goldenAppVersion);
+  tearDown(() => testAppVersion = appVersion);
   for (final scenario in scenarios) {
     for (final variant in scenario.variants) {
       testWidgets('${scenario.name} — ${variant.name}', (tester) async {

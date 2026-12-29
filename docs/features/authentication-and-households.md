@@ -785,7 +785,10 @@ Home, which ships with Home (`dashboard.md`, *Redesign (A)*). Mockups:
 ### Settings → Preferences
 
 `h1` *"Settings"*, the tabs (*Preferences · Household · Banks · Admin*), *"Just for you, Alex. Others
-in your household choose their own."* Rows in cards, each a label, one hint line and a control:
+in your household choose their own."* Rows in cards, each a label, one hint line and a control. On a
+desktop the cards are two stacks (0.9.1): *Look and language* then *Reminders and calendars* on the
+left, *Privacy and sign-in* then *About* on the right, so no hole opens beside the tall first card;
+that is also the reading order.
 
 - **Look and language**: *Theme* · *"Dark is easier at night."* · **Light / Dark / Match device**
   (stored on the device, as today); *Language* · *"Dates and numbers follow it."* · the locale

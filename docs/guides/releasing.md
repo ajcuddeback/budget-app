@@ -10,6 +10,11 @@ A Docker build exactly at the tag `v<VERSION>` reports `<VERSION>`; any other bu
 Every change merged to `main` adds a line under `CHANGELOG.md`'s **Unreleased**, written for the
 person running Budget Owl at home: what they notice, the issue number, and anything they must do.
 
+**Screenshots are not a release step.** The user guide's pictures are redrawn from `main` by the
+nightly job (`.github/workflows/userguide-nightly.yml`, ADR-0012 amended), so a release never waits
+for a recapture, and the guide's screenshots may lag a release by a day. Mutation testing is not on
+the release pull request either: it runs nightly and on the merge to `main`.
+
 ### Writing the notes
 
 People skim release notes or skip them. *What's new* and *Fixed* are also shown in the app to
@@ -32,10 +37,10 @@ Release.** They prepare steps 1 and 2 as a pull request; the owner merges it, an
 (ADR-0054).
 
 1. Set `VERSION` and its copies to the new number. Raise the build number after the `+` in
-   `pubspec.yaml` by one, so the new phone app installs over the old one.
-   The phone's About screen and Home's "Updated to …" notice show the version, so refresh their
-   goldens: `flutter test --update-goldens test/goldens/household_golden_test.dart --plain-name about`
-   and the same with `--plain-name whats-new`.
+   `pubspec.yaml` by one, so the new phone app installs over the old one. No golden changes: the
+   phone's About screen and Home's "Updated to …" notice show the version, but the goldens draw a
+   fixed `9.9.9` (`goldenAppVersion` in `mobile/test/goldens/golden_harness.dart`), so a bump
+   redraws nothing.
 2. In `CHANGELOG.md`, rename **Unreleased** to `[<version>] - <date>`, sort its lines under
    *What's new*, *Fixed* and *Upgrading*, and add a new empty **Unreleased** above it.
 3. **Owner:** merge that. A push to `main` that changes `VERSION` starts

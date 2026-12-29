@@ -83,7 +83,7 @@ for s in json.load(open('$MANIFEST')):
   if [ "$stale" -eq 0 ]; then
     pass "no screenshots older than the last change to the app they show"
   else
-    [ "$stale_web" -eq 1 ] && printf '      Re-capture with: tools/userguide-capture.sh --serve\n'
+    [ "$stale_web" -eq 1 ] && printf '      The nightly job recaptures these (.github/workflows/userguide-nightly.yml); a change need not.\n'
     [ "$stale_mobile" -eq 1 ] && printf '      Re-copy with: tools/userguide-mobile.sh --render\n'
   fi
 else

@@ -26,8 +26,8 @@ test.describe('assets, as an owner', () => {
     await expect(page.getByTestId('assets-worth')).toHaveText(
       /^\s*Worth \$[\d,]+\.\d\d today\. It counts toward your net worth\.\s*$/,
     );
-    await expect(page.locator('.group-title')).toHaveText([
-      'Home and vehicles',
+    await expect(page.locator('.group-name')).toHaveText([
+      'Vehicles',
       'Precious metals',
       'Everything else',
     ]);
@@ -50,6 +50,42 @@ test.describe('assets, as an owner', () => {
 
     await ui.shot('assets-list');
     expect(await ui.a11y('things you own, the list')).toBe(0);
+    await ui.noOverflow();
+    ui.noErrors();
+  });
+
+  test('charts first, a chip for each type, then each type folds with its subtotal (0.9.1)', async ({
+    page,
+    ui,
+  }) => {
+    await page.goto('/assets');
+
+    const overview = page.getByTestId('assets-overview');
+    await expect(overview.getByRole('heading', { name: 'Value over time' })).toBeVisible();
+    await expect(overview.getByTestId('assets-by-type').getByRole('listitem')).toHaveCount(3);
+    await expect(page.getByRole('heading', { name: 'Metals over time' })).toBeVisible();
+    // Charts sit above every group.
+    const chartTop = (await overview.boundingBox())!.y;
+    const firstGroup = (await page.locator('section.group').first().boundingBox())!.y;
+    expect(chartTop).toBeLessThan(firstGroup);
+
+    const metals = page.getByRole('button', { name: /^Precious metals 2 things/ });
+    await expect(metals).toHaveAttribute('aria-expanded', 'true');
+    await expect(metals).toContainText('$6,083.41');
+    await metals.click();
+    await expect(metals).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.getByTestId('asset-ast-0002')).toBeHidden();
+
+    await page
+      .getByRole('navigation', { name: 'Go to a group' })
+      .getByRole('button', { name: 'Precious metals' })
+      .click();
+    await expect(metals).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.getByTestId('asset-ast-0002')).toBeVisible();
+
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await ui.shot('assets-overview');
+    expect(await ui.a11y('things you own, charts first')).toBe(0);
     await ui.noOverflow();
     ui.noErrors();
   });
@@ -299,8 +335,8 @@ test.describe('net worth history, other states', () => {
 });
 
 /**
- * Many gold and silver holdings (#100, #180): a card each under Precious metals, then Metals over
- * time. Both viewports run (the config's `desktop` and `mobile` projects); the dark theme is its
+ * Many gold and silver holdings (#100, #180): Metals over time first, then the Precious metals
+ * group, folded because it holds more than four (0.9.1). Both viewports run (the config's `desktop` and `mobile` projects); the dark theme is its
  * own describe.
  */
 for (const theme of ['light', 'dark'] as const) {
@@ -312,12 +348,21 @@ for (const theme of ['light', 'dark'] as const) {
       }
     });
 
-    test('a card for each holding, and Metals over time after them', async ({ page, ui }) => {
+    test('Metals over time first, the holdings folded under their heading until opened', async ({
+      page,
+      ui,
+    }) => {
       await page.goto('/assets');
       await expect(page.getByRole('heading', { name: 'Metals over time' })).toBeVisible();
       if (theme === 'dark') {
         await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
       }
+      // More than four holdings: the group starts folded, so the charts stay in reach (0.9.1).
+      const metals = page.locator('#group-toggle-metals');
+      await expect(metals).toHaveAttribute('aria-expanded', 'false');
+      await expect(page.locator('.asset-link', { hasText: 'Gold lot 12' })).toBeHidden();
+      await ui.shot(`assets-metals-folded-${theme}`);
+      await metals.click();
       await expect(page.locator('.asset-link', { hasText: 'Gold lot 12' })).toBeVisible();
       await expect(page.getByRole('button', { name: /^Gold 13 holdings/ })).toHaveCount(0);
 

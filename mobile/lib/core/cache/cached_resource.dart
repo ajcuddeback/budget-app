@@ -90,10 +90,26 @@ abstract class CachedResource<T> extends Notifier<Snapshot<T>> {
   }
 
   /// The cache key: household, path and the query in a fixed order.
-  String get cacheKey {
+  String get cacheKey => cacheKeyFor(_scope?.household);
+
+  /// The cache key this read has in [household].
+  String cacheKeyFor(String? household) {
     final sorted = query.keys.toList()..sort();
     final q = sorted.map((k) => '$k=${Uri.encodeQueryComponent(query[k]!)}').join('&');
-    return '${_scope?.household ?? '-'}|$path${q.isEmpty ? '' : '?$q'}';
+    return '${household ?? '-'}|$path${q.isEmpty ? '' : '?$q'}';
+  }
+
+  /// The copy cached for [household], read through [ref] without asking the API: null if there is
+  /// none or it cannot be read. For work outside a screen that must not add a request, such as the
+  /// card reminders naming a card.
+  Future<T?> cachedCopy(Ref ref, String household) async {
+    try {
+      final cache = await ref.read(cacheHolderProvider).obtain();
+      final entry = await cache.read(cacheKeyFor(household));
+      return entry == null ? null : decodeBody(entry.body);
+    } on Object {
+      return null;
+    }
   }
 
   Future<void> _load() async {

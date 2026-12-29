@@ -1,7 +1,9 @@
 import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/core/l10n/l10n.dart';
+import 'package:budget_owl/features/accounts/data/accounts.dart' show AccountBank;
 import 'package:budget_owl/features/bank/domain/bank.dart';
 import 'package:budget_owl/features/bank/domain/bank_check.dart';
+import 'package:budget_owl/features/bank/domain/sync_summary.dart';
 import 'package:budget_owl/l10n/gen/app_localizations.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -112,4 +114,38 @@ String? nextCheckFact(
   return _today(at, now)
       ? l.bank_fact_around(_time(context, at))
       : l.bank_fact_aroundOn(_day(context, at), _time(context, at));
+}
+
+/// The Transactions header's last sync line (0.9.1), the web's `syncSummary` said in words:
+/// "Synced today at 4:01 AM · AMEX, SoFi", or which bank is behind.
+String syncLineText(BuildContext context, SyncSummary summary, DateTime now) {
+  final l = context.l10n;
+  final banks = [for (final name in summary.banks) name ?? l.bank_status_yourBank].join(', ');
+  final at = summary.at;
+  return switch (summary.said) {
+    SyncSaid.failing => l.transactions_sync_failing(banks, _day(context, at!)),
+    SyncSaid.failingNever => l.transactions_sync_failingNever(banks),
+    SyncSaid.quiet =>
+      summary.banks.length == 1
+          ? l.transactions_sync_quiet(banks, _day(context, at!))
+          : l.transactions_sync_quietMany(banks, _day(context, at!)),
+    SyncSaid.never => l.transactions_sync_never(banks),
+    SyncSaid.synced =>
+      _today(at!, now)
+          ? l.transactions_sync_today(_time(context, at), banks)
+          : l.transactions_sync_on(_day(context, at), _time(context, at), banks),
+  };
+}
+
+/// "Synced from AMEX · checked today at 4:01 AM." on a synced row's detail sheet (0.9.1): the
+/// bank by its own name, else "your bank", and the connection's last successful check.
+String syncedFromText(BuildContext context, AccountBank? bank, DateTime now) {
+  final l = context.l10n;
+  final named = bank?.bankName?.trim();
+  final name = named == null || named.isEmpty ? l.transactions_panel_yourBank : named;
+  final at = bank?.lastSyncedAt;
+  if (at == null) return l.transactions_panel_syncedFrom(name);
+  return _today(at, now)
+      ? l.transactions_panel_syncedToday(name, _time(context, at))
+      : l.transactions_panel_syncedOn(name, _day(context, at), _time(context, at));
 }

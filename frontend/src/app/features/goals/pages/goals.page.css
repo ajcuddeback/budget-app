@@ -24,6 +24,11 @@
   .goal-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  /* An odd last goal spans both columns rather than leave half a row empty. */
+  .goal-grid > li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
 }
 
 .goal-grid > li {

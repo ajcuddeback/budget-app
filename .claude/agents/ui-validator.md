@@ -13,10 +13,12 @@ Read `docs/guides/ui-validation.md` first, plus the feature doc for whatever you
 
 1. **Run the harness.**
    ```bash
-   tools/ui-check.sh              # app already serving
-   tools/ui-check.sh --serve      # start the dev server yourself
-   tools/ui-check.sh --selfcheck  # no app yet — proves the harness itself works
+   tools/ui-check.sh --serve --grep <feature>   # the screens the change touched
+   tools/ui-check.sh --grep <feature>           # app already serving
+   tools/ui-check.sh --selfcheck                # no app yet — proves the harness itself works
    ```
+   Check the screens the change touched, not all of them: CI's UI jobs run every spec on every
+   pull request. Run the whole set only when asked to, or after a change to shared layout.
    If nothing is serving, the script says so. Start the app rather than reporting "cannot check".
 
 2. **Read `tools/ui/artifacts/REVIEW.md`** for the automated findings.

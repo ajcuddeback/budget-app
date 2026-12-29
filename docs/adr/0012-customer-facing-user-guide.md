@@ -6,6 +6,8 @@
 - **Amended by:** [ADR-0013](0013-captures-render-against-fixtures.md) — the privacy guidance in
   *Consequences* below was replaced by a mechanism (fixtures + a local-only capture guard).
   The rest of this record stands as written.
+- **Amended:** 2026-12-29 — screenshots are refreshed nightly from `main`, not in the feature
+  pull request. See [the amendment](#amendment--2026-12-29-screenshots-follow-nightly) at the end.
 
 ## Context
 
@@ -77,3 +79,31 @@ skill, and the workflow guide, because it is the one rule here that causes real 
 **Follow-ups:** write each guide as its slice ships, per `docs/roadmap.md`. Consider publishing
 `userguide/` as a static site once the content justifies it. Consider committing a seeded demo
 dataset so captures are reproducible run to run.
+
+## Amendment — 2026-12-29: screenshots follow nightly
+
+Owner decision on issue #195. The original *Decision* had every user-visible change capture its
+screenshots in the same pull request, and the *Alternatives* row on hosted docs leaned on "the
+ship-together discipline". In practice that made the guide's pictures part of every feature and
+release: one change under `frontend/` marked all ~700 web screenshots stale, agents recaptured the
+lot, and 6,525 PNG changes went through pull requests in 30 days.
+
+**What changes:**
+
+- A user-visible change ships its guide's **words** and its **capture spec**. If it adds a guide,
+  it captures that guide alone (`tools/userguide-capture.sh --serve --grep <guide>`), so the guide's
+  images exist; it never recaptures the rest.
+- **The screenshots follow nightly.** `.github/workflows/userguide-nightly.yml` recaptures every
+  web screen and re-copies every phone screen from `main`, keeps the manifest entry of every image
+  whose bytes did not change, and opens or updates one docs-only pull request with only the images
+  that did. The guide's pictures may lag `main` by up to a day, and a release's by one nightly run.
+- The `user-docs` agent runs after that job, on the screens it found changed, not on every change.
+
+**What stands:** the governing rule (guides are written from the app, never from the feature doc),
+committed images stamped in `manifest.json`, the checks in `tools/userguide-check.sh`, and
+ADR-0013's fixtures and local-only capture. A guide still ships with the feature; only its pictures
+are allowed to arrive a day later.
+
+**Cost:** for up to a day a guide can show the screen as it was before a change. That is the same
+kind of staleness the check already warns about, now bounded by a night instead of by whoever next
+remembers to recapture.

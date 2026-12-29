@@ -1,5 +1,6 @@
 import { mockApi } from '../../helpers/mock-api.js';
 import { expect, test } from '../../helpers/ui-test.js';
+import { showAccountTab } from '../../helpers/account-menu.js';
 
 /**
  * Credit limits and usage (#64, #31 parts 1–2): the rules a redesign must not drop.
@@ -51,6 +52,7 @@ for (const theme of ['light', 'dark'] as const) {
       expect(await ui.a11y(`card usage high, ${theme}`)).toBe(0);
 
       await page.goto('/accounts');
+      await showAccountTab(page, 'Travel Card');
       await expect(page.getByRole('meter', { name: 'Travel Card: credit used' })).toBeVisible();
       await expect(page.getByRole('meter', { name: 'Amex Gold: credit used' })).toBeVisible();
       await expect(

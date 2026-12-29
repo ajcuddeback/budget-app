@@ -177,23 +177,23 @@ describe('AccountsPage', () => {
   const titles = (host: HTMLElement | null): string[] =>
     Array.from(host?.querySelectorAll('.row-title') ?? []).map((t) => t.textContent?.trim() ?? '');
 
-  it('puts a linked account under Linked to your bank and the rest under Kept by hand', async () => {
+  it('puts each account in the tab for its type, linked or kept by hand said on its row', async () => {
     const linked: Account = {
       ...CHASE,
       bank: { openQuestions: 0, lastSyncedAt: '2026-10-11T09:00:00Z', difference: '0.0000' },
     };
     const fixture = await render({ accounts: [linked, SAVINGS], role: 'VIEWER' });
 
-    expect(titles(section(fixture, 'Linked to your bank'))).toEqual(['Chase •4412']);
-    expect(titles(section(fixture, 'Kept by hand'))).toEqual(['Savings']);
-    expect(section(fixture, 'Linked to your bank')?.textContent).toContain('Matches your bank');
+    expect(titles(section(fixture, 'Credit cards'))).toEqual(['Chase •4412']);
+    expect(titles(section(fixture, 'Cash & savings'))).toEqual(['Savings']);
+    expect(section(fixture, 'Credit cards')?.textContent).toContain('Matches your bank');
     // Each source is the shared chip, in words and with its icon: never colour alone.
     const linkedChips = Array.from(
-      section(fixture, 'Linked to your bank')?.querySelectorAll('app-chip') ?? [],
+      section(fixture, 'Credit cards')?.querySelectorAll('app-chip') ?? [],
     ).map((chip) => [chip.getAttribute('data-tone'), chip.textContent?.trim()]);
     expect(linkedChips).toContainEqual(['positive', 'Matches your bank']);
     expect(linkedChips.map(([tone]) => tone)).toContain('bank');
-    const byHand = section(fixture, 'Kept by hand')?.querySelector('app-chip');
+    const byHand = section(fixture, 'Cash & savings')?.querySelector('app-chip');
     expect(byHand?.getAttribute('data-tone')).toBe('by-hand');
     expect(byHand?.textContent?.trim()).toBe('By hand');
     expect(byHand?.querySelector('app-icon')).not.toBeNull();
@@ -201,9 +201,7 @@ describe('AccountsPage', () => {
 
   it("draws each row's type as a decorative icon, the type said in words beside it", async () => {
     const fixture = await render({ accounts: [CHASE, SAVINGS] });
-    const rows = Array.from(
-      section(fixture, 'Kept by hand')?.querySelectorAll<HTMLElement>('li.row') ?? [],
-    );
+    const rows = Array.from(root(fixture).querySelectorAll<HTMLElement>('li.row'));
 
     expect(rows).toHaveLength(2);
     for (const row of rows) {
@@ -224,24 +222,80 @@ describe('AccountsPage', () => {
     );
   });
 
-  it('draws no Linked group where no account is linked to a bank', async () => {
-    const fixture = await render({ accounts: [CHASE, SAVINGS] });
+  describe('the type tabs', () => {
+    const tabs = (fixture: ComponentFixture<AccountsPage>): HTMLButtonElement[] =>
+      Array.from(root(fixture).querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+    const shown = (fixture: ComponentFixture<AccountsPage>): string[] =>
+      Array.from(root(fixture).querySelectorAll<HTMLElement>('[role="tabpanel"]'))
+        .filter((panel) => !panel.hidden)
+        .map((panel) => panel.querySelector('h2')?.textContent?.trim() ?? '');
 
-    expect(section(fixture, 'Linked to your bank')).toBeNull();
-    expect(titles(section(fixture, 'Kept by hand'))).toEqual(['Chase •4412', 'Savings']);
+    beforeEach(() => sessionStorage.removeItem('budget-owl.accounts.tab'));
+
+    it('draws only the tabs that hold accounts, in order, and opens on the first', async () => {
+      const investment: Account = { ...SAVINGS, id: 'a9', name: 'Brokerage', type: 'INVESTMENT' };
+      const fixture = await render({ accounts: [investment, CHASE, SAVINGS] });
+
+      expect(tabs(fixture).map((tab) => tab.textContent?.trim())).toEqual([
+        'Cash & savings',
+        'Credit cards',
+        'Investments',
+      ]);
+      expect(tabs(fixture).map((tab) => tab.getAttribute('aria-selected'))).toEqual([
+        'true',
+        'false',
+        'false',
+      ]);
+      expect(shown(fixture)).toEqual(['Cash & savings']);
+      expect(titles(section(fixture, 'Investments'))).toEqual(['Brokerage']);
+    });
+
+    it('opens on cards when a household has only cards', async () => {
+      const fixture = await render({ accounts: [CHASE] });
+      expect(tabs(fixture).map((tab) => tab.textContent?.trim())).toEqual(['Credit cards']);
+      expect(shown(fixture)).toEqual(['Credit cards']);
+    });
+
+    it('switches on a click or an arrow key, and remembers the choice for the session', async () => {
+      const fixture = await render({ accounts: [CHASE, SAVINGS] });
+      tabs(fixture)[1].click();
+      await settle(fixture);
+      expect(shown(fixture)).toEqual(['Credit cards']);
+      expect(sessionStorage.getItem('budget-owl.accounts.tab')).toBe('cards');
+
+      tabs(fixture)[1].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
+      await settle(fixture);
+      expect(shown(fixture)).toEqual(['Cash & savings']);
+      expect(tabs(fixture)[0].getAttribute('tabindex')).toBe('0');
+      expect(tabs(fixture)[1].getAttribute('tabindex')).toBe('-1');
+
+      tabs(fixture)[0].click();
+      tabs(fixture)[1].click();
+      await settle(fixture);
+      TestBed.resetTestingModule();
+      const again = await render({ accounts: [CHASE, SAVINGS] });
+      expect(shown(again)).toEqual(['Credit cards']);
+    });
+
+    it('falls back to the first tab when the remembered one is empty now', async () => {
+      sessionStorage.setItem('budget-owl.accounts.tab', 'loans');
+      const fixture = await render({ accounts: [SAVINGS] });
+      expect(shown(fixture)).toEqual(['Cash & savings']);
+    });
   });
 
   it('composes the name and the digits, and says what each account is', async () => {
     const fixture = await render();
 
     expect(rows(fixture)).toHaveLength(2);
-    expect(rows(fixture)[0].textContent).toContain('Chase •4412');
+    const [savings, chase] = rows(fixture);
+    expect(chase.textContent).toContain('Chase •4412');
     // A card says what is owed on it, as a positive figure in words.
-    expect(rows(fixture)[0].textContent).toContain('Credit card · you owe £425.50');
-    expect(rows(fixture)[0].textContent).toContain('-£425.50');
+    expect(chase.textContent).toContain('Credit card · you owe £425.50');
+    expect(chase.textContent).toContain('-£425.50');
     // No digits, no bullet — and nothing from the server was pre-joined (ADR-0023).
-    expect(rows(fixture)[1].textContent).toContain('Savings');
-    expect(rows(fixture)[1].textContent).not.toContain('•');
+    expect(savings.textContent).toContain('Savings');
+    expect(savings.textContent).not.toContain('•');
   });
 
   it('says an account in another currency is kept apart from the base currency', async () => {
@@ -265,6 +319,10 @@ describe('AccountsPage', () => {
       apr: '6.4',
       minimumPayment: '185.0000',
       payment: '342.0000',
+      originalBalance: '14000.0000',
+      paidOffSoFar: '5740.0000',
+      progressPercent: '41',
+      payoffMonth: '2029-03',
       accountId: null,
       archived: false,
     };
@@ -338,7 +396,7 @@ describe('AccountsPage', () => {
     it('lists a loan once with its terms and keeps its Estimate chip, and a card debt not twice', async () => {
       const fixture = await render({ accounts: [CHASE, SAVINGS] });
       await answer(fixture, [LOAN, CARD_DEBT]);
-      const owed = section(fixture, 'What you owe');
+      const owed = section(fixture, 'Loans');
 
       expect(titles(owed)).toEqual(['Car loan']);
       expect(owed?.textContent).toContain('Ally · 6.4% · £342.00 a month');
@@ -351,8 +409,10 @@ describe('AccountsPage', () => {
         'By hand · 20 Aug 2025',
       );
       expect(owed?.querySelector('a[href="/debt-plan/d1"]')).toBeTruthy();
-      // The card is shown once, with its account.
-      expect(titles(section(fixture, 'Kept by hand'))).toContain('Chase •4412');
+      // The card is shown once, with its account, in Credit cards; the loan's progress and payoff.
+      expect(titles(section(fixture, 'Credit cards'))).toEqual(['Chase •4412']);
+      expect(owed?.textContent).toContain('41% paid · Gone March 2029');
+      expect(owed?.querySelector<HTMLElement>('.bar-fill')?.style.inlineSize).toBe('41%');
     });
 
     it('says the minimum when a debt has no payment of its own, and Bank for a bank loan', async () => {
@@ -362,7 +422,7 @@ describe('AccountsPage', () => {
         ...connections(),
         content: [banked],
       });
-      const owed = section(fixture, 'What you owe');
+      const owed = section(fixture, 'Loans');
 
       expect(owed?.querySelector('.row-sub')?.textContent?.trim()).toBe('£185.00 minimum');
       expect(owed?.querySelector('app-chip[data-tone="bank"]')?.textContent?.trim()).toBe('Bank');
@@ -372,7 +432,7 @@ describe('AccountsPage', () => {
       const fixture = await render({ accounts: [SAVINGS] });
       await answer(fixture, [{ ...LOAN, balanceAsOf: `${new Date().getFullYear()}-03-05` }]);
 
-      expect(section(fixture, 'What you owe')?.textContent).toContain('By hand · 5 March');
+      expect(section(fixture, 'Loans')?.textContent).toContain('By hand · 5 March');
     });
 
     it('keeps every hand-kept account usable by hand: Add spending, and the date it last moved', async () => {
@@ -384,10 +444,10 @@ describe('AccountsPage', () => {
         ],
       });
       await answer(fixture, [LOAN]);
-      const hand = section(fixture, 'Kept by hand');
-      const chips = Array.from(hand?.querySelectorAll('app-chip[data-tone="by-hand"]') ?? []).map(
-        (chip) => chip.textContent?.trim(),
-      );
+      const hand = root(fixture);
+      const chips = Array.from(
+        hand?.querySelectorAll('app-account-list app-chip[data-tone="by-hand"]') ?? [],
+      ).map((chip) => chip.textContent?.trim());
 
       expect(chips.sort()).toEqual(['By hand', 'By hand · 9 August']);
       const adds = Array.from(hand?.querySelectorAll<HTMLAnchorElement>('a') ?? []).filter((link) =>
@@ -398,7 +458,7 @@ describe('AccountsPage', () => {
         '/transactions?accountId=a2&do=add',
       ]);
       // A debt no bank sends is kept up from its own page, said in the open.
-      const owed = section(fixture, 'What you owe');
+      const owed = section(fixture, 'Loans');
       const update = Array.from(owed?.querySelectorAll<HTMLAnchorElement>('a.btn') ?? []);
       expect(update.map((link) => link.textContent?.trim())).toEqual([
         'Update the balance Car loan',
@@ -410,20 +470,20 @@ describe('AccountsPage', () => {
       const viewer = await render({ role: 'VIEWER', accounts: [SAVINGS] });
       await answer(viewer, [LOAN]);
       expect(root(viewer).querySelector('a[href*="do=add"]')).toBeNull();
-      expect(section(viewer, 'What you owe')?.querySelector('a.btn')).toBeNull();
+      expect(section(viewer, 'Loans')?.querySelector('a.btn')).toBeNull();
     });
 
     it('offers no Update the balance on a loan the bank sends', async () => {
       const owner = await render({ accounts: [SAVINGS] });
       const banked = { ...connection(), loans: [{ id: 'l1', debtId: 'd1' }] };
       await answer(owner, [LOAN], { ...connections(), content: [banked] });
-      expect(section(owner, 'What you owe')?.querySelector('a.btn')).toBeNull();
+      expect(section(owner, 'Loans')?.querySelector('a.btn')).toBeNull();
     });
 
     it('puts a linked account’s bank facts in the one status slot 0.8.2 fills', async () => {
       const fixture = await render({ accounts: [LINKED] });
       await answer(fixture, []);
-      const linked = section(fixture, 'Linked to your bank');
+      const linked = section(fixture, 'Cash & savings');
 
       expect(linked?.querySelectorAll('.row-status')).toHaveLength(1);
       expect(linked?.querySelector('.row-status app-bank-balance-note')).toBeTruthy();
@@ -434,7 +494,7 @@ describe('AccountsPage', () => {
       const fixture = await render({ accounts: [CHASE, SAVINGS] });
       await answer(fixture, 'fail');
 
-      expect(section(fixture, 'What you owe')?.textContent).toContain(
+      expect(section(fixture, 'Loans')?.textContent).toContain(
         "Couldn't load this part. Try again.",
       );
       expect(rows(fixture)).toHaveLength(2);
@@ -443,9 +503,10 @@ describe('AccountsPage', () => {
     it('names the bank, says the gap, and checks each linked connection on Check now', async () => {
       const fixture = await render({ accounts: [LINKED, SAVINGS] });
       await answer(fixture, []);
-      const linked = section(fixture, 'Linked to your bank');
+      const linked = section(fixture, 'Cash & savings');
 
       expect(linked?.textContent).toContain('Current account · SimpleFIN');
+      expect(linked?.textContent).toContain('Updated about every 6 hours.');
       expect(linked?.textContent).toContain('Your bank says £1,030.00, which is £30.00 more.');
       expect(linked?.textContent).not.toContain('Matches your bank');
 
@@ -465,7 +526,7 @@ describe('AccountsPage', () => {
     it('holds Check now with its reason, and offers a viewer no check at all', async () => {
       const held = await render({ accounts: [LINKED] });
       await answer(held, [], connections('sync-in-progress'));
-      const button = buttonNamed(section(held, 'Linked to your bank')!, 'Check now');
+      const button = buttonNamed(section(held, 'Cash & savings')!, 'Check now');
       expect(button.disabled).toBe(true);
       expect(text(held)).toContain(held.componentInstance['i18n'].t('bank.syncBlocked.inProgress'));
 
@@ -564,8 +625,8 @@ describe('AccountsPage', () => {
     for (const label of ['Add an account', 'Edit', 'Archive', 'Delete', 'Bring back']) {
       expect(() => buttonNamed(root(full), label)).toThrow();
     }
-    // The one button a viewer does get is the archived toggle, which only reveals rows.
-    expect(root(full).querySelectorAll('button')).toHaveLength(1);
+    // The buttons a viewer does get are the tabs and the archived toggle, which only reveal rows.
+    expect(root(full).querySelectorAll('button:not([role="tab"])')).toHaveLength(1);
   });
 
   it('puts each account’s actions behind one More actions menu, Delete marked apart', async () => {
@@ -884,7 +945,8 @@ describe('AccountsPage', () => {
     const fixture = await render({ accounts: [CHASE, SAVINGS] });
     service.archive.mockReturnValue(of({ ...CHASE, archived: true, version: 4 }));
 
-    buttonNamed(rows(fixture)[0], 'Archive').click();
+    const chase = rows(fixture).find((row) => row.textContent?.includes('Chase'))!;
+    buttonNamed(chase, 'Archive').click();
     await settle(fixture);
     expect(dialog(fixture).textContent).toContain('Archive Chase?');
     expect(dialog(fixture).textContent).toContain('History is kept, but it leaves lists');

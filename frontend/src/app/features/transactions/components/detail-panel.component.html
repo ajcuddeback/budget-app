@@ -87,14 +87,15 @@
         </div>
       }
     } @else if (row().synced) {
-      <p>
-        {{ (pending() ? 'transactions.panel.fromBankPending' : 'transactions.panel.fromBank') | t }}
-      </p>
-      @if (checkedAt(); as when) {
-        <p>{{ 'transactions.panel.checkedAt' | t: { when } }}</p>
-      }
+      <p data-testid="synced-from">{{ syncedFrom().key | t: syncedFrom().params }}</p>
       @if (pending()) {
-        <p>{{ 'transactions.panel.mayChange' | t }}</p>
+        <p>{{ 'transactions.panel.stillPending' | t }}</p>
+      }
+      @if (waitingUntil(); as date) {
+        <p data-testid="waiting-how">
+          {{ 'transactions.panel.waitingHow' | t }}
+          {{ 'transactions.panel.waitingAsk' | t: { date } }}
+        </p>
       }
     } @else {
       <p>{{ 'transactions.panel.byHand' | t }}</p>

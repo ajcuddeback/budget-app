@@ -26,11 +26,13 @@ import 'package:budget_owl/features/transactions/presentation/transactions_scree
     show canWriteNowFrom;
 import 'package:budget_owl/l10n/gen/app_localizations.dart';
 import 'package:budget_owl/shared/widgets/bo_icon.dart';
+import 'package:budget_owl/shared/widgets/months_line_chart.dart';
 import 'package:budget_owl/shared/widgets/owl_note.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:budget_owl/shared/widgets/status_chip.dart';
+import 'package:budget_owl/shared/year_month.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -52,6 +54,23 @@ class AssetsScreen extends ConsumerStatefulWidget {
 class _AssetsScreenState extends ConsumerState<AssetsScreen> {
   String? _notice;
   AppError? _actionError;
+
+  /// The groups the person folded or unfolded; any other starts by its size ([foldOver]).
+  final Map<String, bool> _folds = {};
+  final Map<String, GlobalKey> _groupKeys = {};
+
+  bool _isOpen(AssetGroup group, int count) => _folds[group.id] ?? count <= foldOver;
+
+  /// A type chip: unfold its group, then scroll it into view.
+  void _jump(AssetGroup group) {
+    setState(() => _folds[group.id] = true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final target = _groupKeys[group.id]?.currentContext;
+      if (target != null && target.mounted) {
+        Scrollable.ensureVisible(target);
+      }
+    });
+  }
 
   Future<void> _open({required List<Asset> all, Asset? asset, bool startFollowing = false}) async {
     if (!canWriteNowFrom(ref)) {
@@ -224,6 +243,10 @@ class _AssetsScreenState extends ConsumerState<AssetsScreen> {
                 for (final a in everything)
                   if (a.sold) a,
               ];
+              final held = [
+                for (final group in assetGroups)
+                  if (all.any((a) => a.kind == group.kind)) group,
+              ];
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -254,11 +277,28 @@ class _AssetsScreenState extends ConsumerState<AssetsScreen> {
                           ),
                         ),
                       ),
-                    for (final group in assetGroups)
-                      if (all.any((a) => group.kinds.contains(a.kind))) ...[
-                        _GroupTitle(group.heading(l)),
+                    // Charts first (0.9.1): what it was all worth, each type's share, the metals.
+                    if (held.length > 1) _JumpChips(groups: held, onJump: _jump),
+                    _Overview(worth: worth, held: held, all: all),
+                    if (all.any((a) => a.kind == 'PRECIOUS_METAL')) const MetalHistoryCard(),
+                    for (final group in held) ...[
+                      _GroupHeader(
+                        key: _groupKeys.putIfAbsent(group.id, GlobalKey.new),
+                        group: group,
+                        count: all.where((a) => a.kind == group.kind).length,
+                        subtotal: _subtotal(worth, group.kind),
+                        currency: worth?.currency ?? base,
+                        open: _isOpen(group, all.where((a) => a.kind == group.kind).length),
+                        onToggle: () => setState(
+                          () => _folds[group.id] = !_isOpen(
+                            group,
+                            all.where((a) => a.kind == group.kind).length,
+                          ),
+                        ),
+                      ),
+                      if (_isOpen(group, all.where((a) => a.kind == group.kind).length))
                         for (final asset in all)
-                          if (group.kinds.contains(asset.kind))
+                          if (asset.kind == group.kind)
                             _AssetCard(
                               asset: asset,
                               now: now,
@@ -275,8 +315,7 @@ class _AssetsScreenState extends ConsumerState<AssetsScreen> {
                               onFollow: () =>
                                   _open(asset: asset, all: everything, startFollowing: true),
                             ),
-                        if (group.kinds.contains('PRECIOUS_METAL')) const MetalHistoryCard(),
-                      ],
+                    ],
                     // What has been sold, newest sale first (#103). Each keeps its history.
                     if (soldAll.isNotEmpty)
                       _SoldCard(
@@ -297,15 +336,229 @@ class _AssetsScreenState extends ConsumerState<AssetsScreen> {
   }
 }
 
-/// The four groups, in this order; only those with something in them are drawn (#180).
-typedef AssetGroup = ({String Function(AppLocalizations l) heading, List<String> kinds});
+/// One group per kind, in this order; only those with something in them are drawn (0.9.1). One
+/// kind a group, so its subtotal is the server's own `assetsByKind` figure: nothing is added here.
+typedef AssetGroup = ({String id, String kind, String Function(AppLocalizations l) heading});
 
 final List<AssetGroup> assetGroups = [
-  (heading: (l) => l.assets_group_homeAndVehicles, kinds: const ['PROPERTY', 'VEHICLE']),
-  (heading: (l) => l.assets_group_metals, kinds: const ['PRECIOUS_METAL']),
-  (heading: (l) => l.assets_group_investments, kinds: const ['INVESTMENT']),
-  (heading: (l) => l.assets_group_other, kinds: const ['OTHER']),
+  (id: 'homes', kind: 'PROPERTY', heading: (l) => l.assets_group_homes),
+  (id: 'vehicles', kind: 'VEHICLE', heading: (l) => l.assets_group_vehicles),
+  (id: 'metals', kind: 'PRECIOUS_METAL', heading: (l) => l.assets_group_metals),
+  (id: 'investments', kind: 'INVESTMENT', heading: (l) => l.assets_group_investments),
+  (id: 'other', kind: 'OTHER', heading: (l) => l.assets_group_other),
 ];
+
+/// A group with more things than this starts folded, so a long run of metals is one line.
+const int foldOver = 4;
+
+/// The server's total for [kind], in the base currency; null until net worth is read.
+String? _subtotal(NetWorth? worth, String kind) {
+  if (worth == null) return null;
+  for (final k in worth.byKind) {
+    if (k.kind == kind) return k.total;
+  }
+  return null;
+}
+
+String _countText(AppLocalizations l, int count) =>
+    count == 1 ? l.assets_group_countOne('$count') : l.assets_group_countOther('$count');
+
+/// The type chips (0.9.1): one per group held, each unfolding its group and going there.
+class _JumpChips extends StatelessWidget {
+  const _JumpChips({required this.groups, required this.onJump});
+
+  final List<AssetGroup> groups;
+  final ValueChanged<AssetGroup> onJump;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final c = context.colors;
+    return Semantics(
+      container: true,
+      label: l.assets_jump_label,
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(
+          SpaceTokens.s4,
+          SpaceTokens.s2,
+          SpaceTokens.s4,
+          SpaceTokens.s1,
+        ),
+        child: Wrap(
+          spacing: SpaceTokens.s2,
+          runSpacing: SpaceTokens.s2,
+          children: [
+            for (final group in groups)
+              ActionChip(
+                key: ValueKey('jump-${group.id}'),
+                avatar: BoIcon(kindIcon(group.kind), size: TypeScaleTokens.body, color: c.brand),
+                label: Text(group.heading(l)),
+                onPressed: () => onJump(group),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Value over time and By type (0.9.1): the server's month-end `trend` as a line (two points or
+/// more), then each group's count and the server's subtotal.
+class _Overview extends StatelessWidget {
+  const _Overview({required this.worth, required this.held, required this.all});
+
+  final NetWorth? worth;
+  final List<AssetGroup> held;
+  final List<Asset> all;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final c = context.colors;
+    final text = Theme.of(context).textTheme;
+    final locale = context.localeName;
+    final w = worth;
+    final trend = w?.trend ?? const <TrendPoint>[];
+    String m(String wire) => context.money(Money.fromWire(wire, w?.currency ?? ''));
+    return Column(
+      key: const ValueKey('assets-overview'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (w != null && trend.length >= 2)
+          PlanCard(
+            title: l.assets_overTime_heading,
+            children: [
+              CardNote(l.assets_overTime_note),
+              const SizedBox(height: SpaceTokens.s3),
+              MonthsLineChart(
+                key: const ValueKey('assets-over-time'),
+                label: l.assets_overTime_heading,
+                series: [
+                  ChartSeries(
+                    id: 'assets-over-time',
+                    name: l.assets_overTime_line,
+                    said: l.assets_overTime_said(
+                      m(trend.first.assets),
+                      monthText(trend.first.month, locale),
+                      m(trend.last.assets),
+                      monthText(trend.last.month, locale),
+                    ),
+                    points: [for (final p in trend) ChartPoint(p.month, p.assets)],
+                    compared: false,
+                    color: c.chart1,
+                  ),
+                ],
+                scale: ChartScale.fit,
+                showKey: false,
+                yFormat: m,
+              ),
+            ],
+          ),
+        PlanCard(
+          key: const ValueKey('assets-by-type'),
+          title: l.assets_byType_heading,
+          children: [
+            for (final group in held)
+              Container(
+                padding: const EdgeInsetsDirectional.symmetric(vertical: SpaceTokens.s2),
+                decoration: BoxDecoration(
+                  border: group == held.last ? null : Border(bottom: BorderSide(color: c.line)),
+                ),
+                child: Row(
+                  children: [
+                    BoIcon(kindIcon(group.kind), size: TypeScaleTokens.heading, color: c.brand),
+                    const SizedBox(width: SpaceTokens.s3),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(group.heading(l), style: text.titleSmall),
+                          Text(
+                            _countText(l, all.where((a) => a.kind == group.kind).length),
+                            style: text.bodySmall?.copyWith(color: c.ink2),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (_subtotal(w, group.kind) case final total?)
+                      AmountText(Money.fromWire(total, w!.currency)),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// A group's heading, which is its fold: its name, how many, and the server's subtotal.
+class _GroupHeader extends StatelessWidget {
+  const _GroupHeader({
+    required this.group,
+    required this.count,
+    required this.subtotal,
+    required this.currency,
+    required this.open,
+    required this.onToggle,
+    super.key,
+  });
+
+  final AssetGroup group;
+  final String currency;
+  final int count;
+  final String? subtotal;
+  final bool open;
+  final VoidCallback onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final c = context.colors;
+    final text = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        SpaceTokens.s2,
+        SpaceTokens.s4,
+        SpaceTokens.s2,
+        SpaceTokens.s1,
+      ),
+      child: Semantics(
+        header: true,
+        button: true,
+        expanded: open,
+        child: InkWell(
+          key: ValueKey('group-${group.id}'),
+          borderRadius: BorderRadius.circular(RadiusTokens.md),
+          onTap: onToggle,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: SizeTokens.touch),
+            child: Padding(
+              padding: const EdgeInsetsDirectional.symmetric(horizontal: SpaceTokens.s2),
+              child: Row(
+                children: [
+                  Icon(open ? Icons.expand_more : Icons.chevron_right, color: c.ink2),
+                  const SizedBox(width: SpaceTokens.s2),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(group.heading(l), style: text.titleLarge),
+                        Text(_countText(l, count), style: text.bodySmall?.copyWith(color: c.ink2)),
+                      ],
+                    ),
+                  ),
+                  if (subtotal case final total?)
+                    AmountText(Money.fromWire(total, currency), style: text.titleMedium),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 /// Each kind's icon, from `design/icons/`, as on the web.
 BoIcons kindIcon(String kind) => switch (kind) {
@@ -322,26 +575,6 @@ String assetPage(Asset asset) {
   if (asset.metal != null) return '/more/assets/$id/entries';
   if (asset.isInvestment) return '/more/assets/$id/holdings';
   return '/more/assets/$id/values';
-}
-
-class _GroupTitle extends StatelessWidget {
-  const _GroupTitle(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsetsDirectional.fromSTEB(
-      SpaceTokens.s4,
-      SpaceTokens.s5,
-      SpaceTokens.s4,
-      SpaceTokens.s1,
-    ),
-    child: Semantics(
-      header: true,
-      child: Text(text, style: Theme.of(context).textTheme.titleLarge),
-    ),
-  );
 }
 
 /// One thing owned (#180): its icon, its name (the way to its own page), what it is, where the

@@ -4,6 +4,7 @@ import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/home/domain/home_cards.dart';
 import 'package:budget_owl/features/insights/domain/reports.dart';
+import 'package:budget_owl/shared/widgets/parts_bar.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:budget_owl/shared/year_month.dart';
 import 'package:go_router/go_router.dart';
@@ -46,6 +47,13 @@ class SpendingByCategoryView extends StatelessWidget {
               context.money(group.comparedSpending),
             ),
           ),
+        if (spendingVersus(group) case final versus?)
+          // This month by its name alone, as on the web, so it never repeats a page's month title.
+          _Versus(
+            versus: versus,
+            month: intl.DateFormat.MMMM(locale).format(DateTime.utc(period.year, period.month)),
+            lastMonth: period.shift(-1).long(locale),
+          ),
         if (rows.isNotEmpty) ...[
           const SizedBox(height: SpaceTokens.s2),
           Semantics(
@@ -80,6 +88,48 @@ class SpendingByCategoryView extends StatelessWidget {
                 : l.home_spending_otherCurrencies(numbers.format(others)),
           ),
       ],
+    );
+  }
+}
+
+/// *This month against last* (0.9.1): this month so far (`--chart-1`) and all of last month
+/// (`--chart-3`), two bars on one scale ([spendingVersus]), each beside its month's name. The
+/// sentences above carry both figures, so the drawing is left out of semantics rather than read
+/// twice.
+class _Versus extends StatelessWidget {
+  const _Versus({required this.versus, required this.month, required this.lastMonth});
+
+  final ({double now, double before}) versus;
+  final String month;
+  final String lastMonth;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final style = Theme.of(context).textTheme.bodySmall?.copyWith(color: c.ink2);
+    Widget bar(String name, double share, Color color, Key key) => Padding(
+      padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: SpaceTokens.s1,
+        children: [
+          Text(name, style: style),
+          PartsBar(parts: [(share: share, color: color, key: key)]),
+        ],
+      ),
+    );
+    return ExcludeSemantics(
+      key: const Key('spending-versus'),
+      child: Padding(
+        padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s1, bottom: SpaceTokens.s2),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            bar(month, versus.now, c.chart1, const Key('versus-this')),
+            bar(lastMonth, versus.before, c.chart3, const Key('versus-last')),
+          ],
+        ),
+      ),
     );
   }
 }

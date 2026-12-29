@@ -69,6 +69,24 @@
   "@accounts_cardTermsHint": {
     "description": "Web en.json \"accounts.cardTermsHint\"."
   },
+  "accounts_cards_apr": "{apr}% APR",
+  "@accounts_cards_apr": {
+    "description": "Web en.json \"accounts.cards.apr\".",
+    "placeholders": {
+      "apr": {
+        "type": "String"
+      }
+    }
+  },
+  "accounts_cards_dueOn": "Due on day {day}",
+  "@accounts_cards_dueOn": {
+    "description": "Web en.json \"accounts.cards.dueOn\".",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
   "accounts_conflictBody": "Nothing you typed has been saved. This is what the account says now:",
   "@accounts_conflictBody": {
     "description": "Web en.json \"accounts.conflictBody\"."
@@ -696,6 +714,42 @@
   "accounts_statementDay": "Statement day",
   "@accounts_statementDay": {
     "description": "Web en.json \"accounts.statementDay\"."
+  },
+  "accounts_tab_cards": "Credit cards",
+  "@accounts_tab_cards": {
+    "description": "Web en.json \"accounts.tab.cards\"."
+  },
+  "accounts_tab_cardsLede": "What each card owes, against its limit.",
+  "@accounts_tab_cardsLede": {
+    "description": "Web en.json \"accounts.tab.cardsLede\"."
+  },
+  "accounts_tab_cash": "Cash & savings",
+  "@accounts_tab_cash": {
+    "description": "Web en.json \"accounts.tab.cash\"."
+  },
+  "accounts_tab_cashLede": "Current accounts, savings and cash.",
+  "@accounts_tab_cashLede": {
+    "description": "Web en.json \"accounts.tab.cashLede\"."
+  },
+  "accounts_tab_investments": "Investments",
+  "@accounts_tab_investments": {
+    "description": "Web en.json \"accounts.tab.investments\"."
+  },
+  "accounts_tab_investmentsLede": "Investment accounts, at the balance each one holds.",
+  "@accounts_tab_investmentsLede": {
+    "description": "Web en.json \"accounts.tab.investmentsLede\"."
+  },
+  "accounts_tab_label": "Accounts by type",
+  "@accounts_tab_label": {
+    "description": "Web en.json \"accounts.tab.label\"."
+  },
+  "accounts_tab_loans": "Loans",
+  "@accounts_tab_loans": {
+    "description": "Web en.json \"accounts.tab.loans\"."
+  },
+  "accounts_tab_loansLede": "What you owe your lenders, and when each is paid off.",
+  "@accounts_tab_loansLede": {
+    "description": "Web en.json \"accounts.tab.loansLede\"."
   },
   "accounts_title": "Accounts",
   "@accounts_title": {
@@ -1951,6 +2005,10 @@
   "@assets_buy_willTake": {
     "description": "Web en.json \"assets.buy.willTake\"."
   },
+  "assets_byType_heading": "By type",
+  "@assets_byType_heading": {
+    "description": "Web en.json \"assets.byType.heading\"."
+  },
   "assets_chip_estimate": "Estimate",
   "@assets_chip_estimate": {
     "description": "Web en.json \"assets.chip.estimate\"."
@@ -2276,9 +2334,31 @@
   "@assets_field_valueAsOf": {
     "description": "Web en.json \"assets.field.valueAsOf\"."
   },
+  "assets_group_countOne": "{count} thing",
+  "@assets_group_countOne": {
+    "description": "Web en.json \"assets.group.countOne\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_group_countOther": "{count} things",
+  "@assets_group_countOther": {
+    "description": "Web en.json \"assets.group.countOther\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "assets_group_homeAndVehicles": "Home and vehicles",
   "@assets_group_homeAndVehicles": {
     "description": "Web en.json \"assets.group.homeAndVehicles\"."
+  },
+  "assets_group_homes": "Homes",
+  "@assets_group_homes": {
+    "description": "Web en.json \"assets.group.homes\"."
   },
   "assets_group_investments": "Investments",
   "@assets_group_investments": {
@@ -2291,6 +2371,10 @@
   "assets_group_other": "Everything else",
   "@assets_group_other": {
     "description": "Web en.json \"assets.group.other\"."
+  },
+  "assets_group_vehicles": "Vehicles",
+  "@assets_group_vehicles": {
+    "description": "Web en.json \"assets.group.vehicles\"."
   },
   "assets_history_change": "Over this range",
   "@assets_history_change": {
@@ -3100,6 +3184,10 @@
   "@assets_invest_valueHeading": {
     "description": "Web en.json \"assets.invest.valueHeading\"."
   },
+  "assets_jump_label": "Go to a group",
+  "@assets_jump_label": {
+    "description": "Web en.json \"assets.jump.label\"."
+  },
   "assets_kind_INVESTMENT": "Investments",
   "@assets_kind_INVESTMENT": {
     "description": "Web en.json \"assets.kind.INVESTMENT\"."
@@ -3224,6 +3312,36 @@
   "assets_noun_VEHICLE": "Vehicle",
   "@assets_noun_VEHICLE": {
     "description": "Web en.json \"assets.noun.VEHICLE\"."
+  },
+  "assets_overTime_heading": "Value over time",
+  "@assets_overTime_heading": {
+    "description": "Web en.json \"assets.overTime.heading\"."
+  },
+  "assets_overTime_line": "Things you own",
+  "@assets_overTime_line": {
+    "description": "Web en.json \"assets.overTime.line\"."
+  },
+  "assets_overTime_note": "What everything here was worth at each month end.",
+  "@assets_overTime_note": {
+    "description": "Web en.json \"assets.overTime.note\"."
+  },
+  "assets_overTime_said": "Things you own: {from} in {fromMonth} to {to} in {toMonth}",
+  "@assets_overTime_said": {
+    "description": "Web en.json \"assets.overTime.said\".",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "fromMonth": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "toMonth": {
+        "type": "String"
+      }
+    }
   },
   "assets_phone_holdingFor": "Buy and sell, {name}",
   "@assets_phone_holdingFor": {
@@ -5147,7 +5265,7 @@
   "@bank_pairs_undone": {
     "description": "Web en.json \"bank.pairs.undone\"."
   },
-  "bank_pairs_waiting": "Waiting for the payment from your bank",
+  "bank_pairs_waiting": "Card payment · waiting for your bank account",
   "@bank_pairs_waiting": {
     "description": "Web en.json \"bank.pairs.waiting\"."
   },
@@ -6202,6 +6320,58 @@
   "bills_category": "Category",
   "@bills_category": {
     "description": "Web en.json \"bills.category\"."
+  },
+  "bills_chart_due": "Still to pay: {amount}",
+  "@bills_chart_due": {
+    "description": "Web en.json \"bills.chart.due\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_chart_heading": "Paid so far",
+  "@bills_chart_heading": {
+    "description": "Web en.json \"bills.chart.heading\"."
+  },
+  "bills_chart_label": "{paid} of {count} bills paid in {month}. {amount} still to pay.",
+  "@bills_chart_label": {
+    "description": "Web en.json \"bills.chart.label\".",
+    "placeholders": {
+      "paid": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_chart_overdue": "Overdue: {amount}",
+  "@bills_chart_overdue": {
+    "description": "Web en.json \"bills.chart.overdue\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_chart_paid": "Paid: {paid} of {count}",
+  "@bills_chart_paid": {
+    "description": "Web en.json \"bills.chart.paid\".",
+    "placeholders": {
+      "paid": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
   },
   "bills_choose": "Choose…",
   "@bills_choose": {
@@ -23763,7 +23933,7 @@
   "@preferences_cardRemindersBlocked": {
     "description": "Mobile only (l10n/mobile.en.json \"preferences.cardRemindersBlocked\")."
   },
-  "preferences_cardRemindersHint": "Reminds you once when a card charge is unpaid for 5 days. This phone only.",
+  "preferences_cardRemindersHint": "One reminder per card when charges sit unpaid for 5 days. This phone only.",
   "@preferences_cardRemindersHint": {
     "description": "Mobile only (l10n/mobile.en.json \"preferences.cardRemindersHint\")."
   },
@@ -23929,10 +24099,43 @@
   "@privacy_hidden": {
     "description": "Mobile only (l10n/mobile.en.json \"privacy.hidden\")."
   },
-  "reminders_cardBody": "A card charge has been unpaid for {days} days.",
-  "@reminders_cardBody": {
-    "description": "Mobile only (l10n/mobile.en.json \"reminders.cardBody\").",
+  "reminders_cardBodyHiddenOne": "1 card charge unpaid for {days} days",
+  "@reminders_cardBodyHiddenOne": {
+    "description": "Mobile only (l10n/mobile.en.json \"reminders.cardBodyHiddenOne\").",
     "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "reminders_cardBodyHiddenOther": "{count} card charges unpaid for {days} days",
+  "@reminders_cardBodyHiddenOther": {
+    "description": "Mobile only (l10n/mobile.en.json \"reminders.cardBodyHiddenOther\").",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "reminders_cardBodyNamedOne": "1 charge unpaid for {days} days",
+  "@reminders_cardBodyNamedOne": {
+    "description": "Mobile only (l10n/mobile.en.json \"reminders.cardBodyNamedOne\").",
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "reminders_cardBodyNamedOther": "{count} charges unpaid for {days} days",
+  "@reminders_cardBodyNamedOther": {
+    "description": "Mobile only (l10n/mobile.en.json \"reminders.cardBodyNamedOther\").",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
       "days": {
         "type": "String"
       }
@@ -23942,9 +24145,34 @@
   "@reminders_cardChannel": {
     "description": "Mobile only (l10n/mobile.en.json \"reminders.cardChannel\")."
   },
-  "reminders_cardTitle": "Time to pay your card",
-  "@reminders_cardTitle": {
-    "description": "Mobile only (l10n/mobile.en.json \"reminders.cardTitle\")."
+  "reminders_cardSummaryBody": "{count} cards have charges unpaid for {days} days",
+  "@reminders_cardSummaryBody": {
+    "description": "Mobile only (l10n/mobile.en.json \"reminders.cardSummaryBody\").",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "reminders_cardSummaryTitle": "Time to pay your cards",
+  "@reminders_cardSummaryTitle": {
+    "description": "Mobile only (l10n/mobile.en.json \"reminders.cardSummaryTitle\")."
+  },
+  "reminders_cardTitleHidden": "Time to pay a card",
+  "@reminders_cardTitleHidden": {
+    "description": "Mobile only (l10n/mobile.en.json \"reminders.cardTitleHidden\")."
+  },
+  "reminders_cardTitleNamed": "Time to pay {card}",
+  "@reminders_cardTitleNamed": {
+    "description": "Mobile only (l10n/mobile.en.json \"reminders.cardTitleNamed\").",
+    "placeholders": {
+      "card": {
+        "type": "String"
+      }
+    }
   },
   "role_MEMBER": "Member",
   "@role_MEMBER": {
@@ -25686,15 +25914,6 @@
   "@transactions_panel_byHand": {
     "description": "Web en.json \"transactions.panel.byHand\"."
   },
-  "transactions_panel_checkedAt": "Checked {whenValue}.",
-  "@transactions_panel_checkedAt": {
-    "description": "Web en.json \"transactions.panel.checkedAt\".",
-    "placeholders": {
-      "whenValue": {
-        "type": "String"
-      }
-    }
-  },
   "transactions_panel_chooseEnvelope": "Choose an envelope",
   "@transactions_panel_chooseEnvelope": {
     "description": "Web en.json \"transactions.panel.chooseEnvelope\"."
@@ -25719,14 +25938,6 @@
   "@transactions_panel_extras": {
     "description": "Web en.json \"transactions.panel.extras\"."
   },
-  "transactions_panel_fromBank": "From your bank.",
-  "@transactions_panel_fromBank": {
-    "description": "Web en.json \"transactions.panel.fromBank\"."
-  },
-  "transactions_panel_fromBankPending": "From your bank, still pending.",
-  "@transactions_panel_fromBankPending": {
-    "description": "Web en.json \"transactions.panel.fromBankPending\"."
-  },
   "transactions_panel_label": "Transaction details",
   "@transactions_panel_label": {
     "description": "Web en.json \"transactions.panel.label\"."
@@ -25746,10 +25957,6 @@
   "transactions_panel_match": "Match to a bill or debt",
   "@transactions_panel_match": {
     "description": "Web en.json \"transactions.panel.match\"."
-  },
-  "transactions_panel_mayChange": "The amount may change when it clears.",
-  "@transactions_panel_mayChange": {
-    "description": "Web en.json \"transactions.panel.mayChange\"."
   },
   "transactions_panel_more": "More for this row",
   "@transactions_panel_more": {
@@ -25780,6 +25987,46 @@
   "@transactions_panel_putInEnvelope": {
     "description": "Web en.json \"transactions.panel.putInEnvelope\"."
   },
+  "transactions_panel_stillPending": "Still pending. The amount may change when it clears.",
+  "@transactions_panel_stillPending": {
+    "description": "Web en.json \"transactions.panel.stillPending\"."
+  },
+  "transactions_panel_syncedFrom": "Synced from {bank}.",
+  "@transactions_panel_syncedFrom": {
+    "description": "Web en.json \"transactions.panel.syncedFrom\".",
+    "placeholders": {
+      "bank": {
+        "type": "String"
+      }
+    }
+  },
+  "transactions_panel_syncedOn": "Synced from {bank} · checked {date} at {time}.",
+  "@transactions_panel_syncedOn": {
+    "description": "Web en.json \"transactions.panel.syncedOn\".",
+    "placeholders": {
+      "bank": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "transactions_panel_syncedToday": "Synced from {bank} · checked today at {time}.",
+  "@transactions_panel_syncedToday": {
+    "description": "Web en.json \"transactions.panel.syncedToday\".",
+    "placeholders": {
+      "bank": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "transactions_panel_tags": "{count} tags",
   "@transactions_panel_tags": {
     "description": "Web en.json \"transactions.panel.tags\".",
@@ -25797,9 +26044,26 @@
   "@transactions_panel_transferBox": {
     "description": "Web en.json \"transactions.panel.transferBox\"."
   },
+  "transactions_panel_waitingAsk": "If nothing matches within 5 days, it asks you on {date}.",
+  "@transactions_panel_waitingAsk": {
+    "description": "Web en.json \"transactions.panel.waitingAsk\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "transactions_panel_waitingHow": "Budget Owl pairs it on its own when the payment leaving your bank account syncs.",
+  "@transactions_panel_waitingHow": {
+    "description": "Web en.json \"transactions.panel.waitingHow\"."
+  },
   "transactions_panel_whatWasIt": "What was it?",
   "@transactions_panel_whatWasIt": {
     "description": "Web en.json \"transactions.panel.whatWasIt\"."
+  },
+  "transactions_panel_yourBank": "your bank",
+  "@transactions_panel_yourBank": {
+    "description": "Web en.json \"transactions.panel.yourBank\"."
   },
   "transactions_paycheck": "Paycheck",
   "@transactions_paycheck": {
@@ -26089,6 +26353,91 @@
   "transactions_statusLabel": "Status",
   "@transactions_statusLabel": {
     "description": "Web en.json \"transactions.statusLabel\"."
+  },
+  "transactions_sync_failing": "Couldn't reach {banks} since {date}.",
+  "@transactions_sync_failing": {
+    "description": "Web en.json \"transactions.sync.failing\".",
+    "placeholders": {
+      "banks": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "transactions_sync_failingNever": "Couldn't reach {banks} yet.",
+  "@transactions_sync_failingNever": {
+    "description": "Web en.json \"transactions.sync.failingNever\".",
+    "placeholders": {
+      "banks": {
+        "type": "String"
+      }
+    }
+  },
+  "transactions_sync_never": "Not synced yet · {banks}",
+  "@transactions_sync_never": {
+    "description": "Web en.json \"transactions.sync.never\".",
+    "placeholders": {
+      "banks": {
+        "type": "String"
+      }
+    }
+  },
+  "transactions_sync_on": "Synced {date} at {time} · {banks}",
+  "@transactions_sync_on": {
+    "description": "Web en.json \"transactions.sync.on\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      },
+      "banks": {
+        "type": "String"
+      }
+    }
+  },
+  "transactions_sync_quiet": "{banks} hasn't sent anything new since {date}.",
+  "@transactions_sync_quiet": {
+    "description": "Web en.json \"transactions.sync.quiet\".",
+    "placeholders": {
+      "banks": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "transactions_sync_quietMany": "{banks} haven't sent anything new since {date}.",
+  "@transactions_sync_quietMany": {
+    "description": "Web en.json \"transactions.sync.quietMany\".",
+    "placeholders": {
+      "banks": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "transactions_sync_see": "See Bank connections",
+  "@transactions_sync_see": {
+    "description": "Web en.json \"transactions.sync.see\"."
+  },
+  "transactions_sync_today": "Synced today at {time} · {banks}",
+  "@transactions_sync_today": {
+    "description": "Web en.json \"transactions.sync.today\".",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "banks": {
+        "type": "String"
+      }
+    }
   },
   "transactions_tagFilter": "Tag",
   "@transactions_tagFilter": {

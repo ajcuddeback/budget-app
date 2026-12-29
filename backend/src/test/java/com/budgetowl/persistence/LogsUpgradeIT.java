@@ -28,8 +28,9 @@ import org.testcontainers.containers.PostgreSQLContainer;
  *
  * <p>The database is migrated to {@code V96}, the last migration 0.8.1 shipped, and given the demo
  * household's Checking account ({@code tools/ui/fixtures/demo-data.ts}) with a transaction. The
- * application then starts and Flyway applies the rest: release 0.8.2's {@code V97} once that has
- * merged (it merges first), then {@code V98} and {@code V99}.
+ * application then starts and Flyway applies the rest: release 0.8.2's {@code V97}, then {@code
+ * V98} and {@code V99}, and every migration after them, read from the files on the classpath so a
+ * new one needs no edit here.
  */
 @SpringBootTest
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
@@ -112,7 +113,8 @@ class LogsUpgradeIT {
                                 "SELECT version FROM flyway_schema_history WHERE success"
                                         + " AND version::int >= 98 ORDER BY installed_rank",
                                 String.class))
-                .containsExactly("98", "99", "100");
+                .startsWith("98", "99", "100")
+                .containsExactlyElementsOf(UpgradeDatabase.migrationVersionsFrom(98));
         assertThat(
                         jdbc.queryForObject(
                                 "SELECT count(*) FROM pg_trigger"

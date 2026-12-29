@@ -2024,6 +2024,39 @@ describe('BillsPage', () => {
       expect(overdue?.textContent).toContain('⚠');
     });
 
+    describe('Paid so far (0.9.1)', () => {
+      const parts = (fixture: ComponentFixture<BillsPageComponent>): string[] =>
+        Array.from(root(fixture).querySelectorAll<HTMLElement>('.paid-part')).map(
+          (part) => part.style.width,
+        );
+
+      it('draws paid, overdue and still to pay as shares of the server total', async () => {
+        const fixture = await render({
+          billTotals: { total: '1000.0000', outstanding: '400.0000', overdue: '100.0000' },
+        });
+
+        const chart = section(fixture, 'paid-chart-heading');
+        expect(chart?.querySelector('h2')?.textContent).toContain('Paid so far');
+        // Paid is 60%, overdue 10%, the rest of what is still to pay 30%: ratios, no sums of money.
+        expect(parts(fixture)).toEqual(['60%', '10%', '30%']);
+        const img = chart?.querySelector('[role="img"]');
+        expect(img?.getAttribute('aria-label')).toContain('£400.00 still to pay.');
+        expect(chart?.textContent).toContain('Overdue: £100.00');
+        expect(chart?.textContent).toContain('Still to pay: £400.00');
+      });
+
+      it('leaves overdue out of the key at zero, and sits at the top of the right column', async () => {
+        const fixture = await render({
+          billTotals: { total: '1000.0000', outstanding: '0.0000', overdue: '0.0000' },
+        });
+
+        const chart = section(fixture, 'paid-chart-heading');
+        expect(parts(fixture)).toEqual(['100%', '0%', '0%']);
+        expect(chart?.textContent).not.toContain('Overdue');
+        expect(chart?.parentElement?.firstElementChild).toBe(chart);
+      });
+    });
+
     it('counts paychecks received and occurrences paid, leaving skipped out of both', async () => {
       const fixture = await render({
         bills: [

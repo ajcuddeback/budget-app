@@ -212,7 +212,9 @@ section and your own head.
 deliberately and re-run the tests, as above. Mutation score cannot be faked by writing tests that
 assert nothing, which is exactly what coverage cannot detect.
 
-It is slow, so it runs on **changed classes on PRs** with a threshold, and fully on a schedule.
+It runs **nightly on `main` and on every push to `main`**, never on a pull request (ADR-0024,
+amended for issue #195): it had not failed once in 20 runs, so it bought a pull request nothing.
+Run it yourself with `tools/verify.sh mutation` when a change is mostly about test strength.
 Thresholds start achievable and ratchet up — a threshold nobody can hit gets deleted, and then
 there is no signal at all.
 
@@ -242,8 +244,9 @@ wherever the interesting cases are unbounded:
 - period boundaries hold across month lengths, leap years and DST
 
 **And the part no tool covers.** The mandatory list above is still a checklist worked through by
-a person or an agent. Tooling narrows the gap; judgement closes it. That is what `test-author`
-and `security-auditor` are for — use them.
+a person or an agent. Tooling narrows the gap; judgement closes it. Whoever writes the code
+writes its tests (the `spring-api`, `angular-ui` and `flutter-ui` agents each carry this list), and
+`security-auditor` reviews what touches money, auth or data boundaries — use it.
 
 Enforced by `jacoco:check` (backend), Vitest coverage thresholds (frontend), and
 `flutter test --coverage` (mobile), all run inside `tools/verify.sh`.

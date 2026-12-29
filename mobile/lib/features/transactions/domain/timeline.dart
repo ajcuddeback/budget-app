@@ -19,6 +19,7 @@ final class RowSignals {
     this.sameOne = const {},
     this.pairQuestions = const {},
     this.waiting = const {},
+    this.askFrom = const {},
     this.matched = const {},
   });
 
@@ -44,6 +45,7 @@ final class RowSignals {
         for (final q in pairs?.questions ?? const <BankPairQuestion>[]) q.row.transactionId,
       },
       waiting: pairs?.waitingIds ?? const {},
+      askFrom: pairs?.waitingAskFrom ?? const {},
       matched: {
         for (final mark in inbox?.marked ?? const <BillMark>[]) ?mark.transactionId,
         for (final pair in pairs?.paired ?? const <BankPairNotice>[]) ...[
@@ -65,6 +67,9 @@ final class RowSignals {
 
   /// `GET /api/bank-pairs` card payments still waiting for the bank's side.
   final Set<String> waiting;
+
+  /// The day each waiting card payment is asked about if nothing matches it (`askFrom`).
+  final Map<String, CalendarDate> askFrom;
 
   /// Marked by a statement name, or paired by the matcher: "Matched by Budget Owl".
   final Set<String> matched;

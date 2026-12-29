@@ -31,7 +31,8 @@
 #      own push to main that changes VERSION, and refuses to tag unless android-release requires
 #      a reviewer (the gate on the signing key, ADR-0054).
 #   9. In ci.yml: a job keeps each name branch protection requires (Backend, Frontend, Packaging,
-#      Dependency vulnerabilities, UI validation, Mutation testing, Secret scan, CodeQL). A job that
+#      Dependency vulnerabilities, UI validation, Mutation testing, Secret scan, CodeQL; Mutation
+#      testing is skipped on pull requests and leaves this list when the ruleset drops it). A job that
 #      `needs:` others, which is how a sharded suite reports under its required name, runs
 #      `if: always()` and fails unless every needed job succeeded (`node tools/ci/shards.mjs
 #      require-success` with `NEEDS: ${{ toJSON(needs) }}`, unconditional, never allowed to fail):
@@ -40,6 +41,14 @@
 #      with `shard:`) is in some aggregate's `needs: [...]`, and each aggregate runs its
 #      completeness check (`tools/verify.sh <stage> --merge`, `node tools/ci/shards.mjs check`)
 #      unconditionally. No pub or npm cache restores from `restore-keys`: only the exact lockfile.
+#  10. No workflow interpolates event text someone outside could write into `${{ }}`: every
+#      github.event field inside one (outside an `if:`) must be on SAFE_EVENT_FIELDS (numbers, ids,
+#      SHAs, the repository's settings), and github.head_ref, a bare github.event or a bracketed
+#      one never is. No workflow grants write-all. A workflow on a privileged trigger
+#      (PRIVILEGED_TRIGGERS, in any `on:` form) starts from `permissions: {}`, and never checks out
+#      code (actions/checkout, git clone/fetch/checkout, gh pr checkout), runs a repository script
+#      or runs a build tool, so a pull request's code never runs with its write token. Only
+#      pr-gates.yml may hold `statuses: write`, the permission its statuses are made with (#195).
 #
 # A YAML-aware linter would be stricter; these are text rules on purpose, so the gate needs
 # nothing that is not already installed. They rely on the two-space indentation both files use.
@@ -49,8 +58,23 @@ cd "$(dirname "$0")/.." || exit 1
 RELEASE_WORKFLOW=release-apk.yml
 TAG_WORKFLOW=release.yml
 
+# Triggers that run with a write token on events anyone can cause, from the default branch's copy.
+PRIVILEGED_TRIGGERS='pull_request_target|workflow_run|issue_comment|issues|pull_request_review|pull_request_review_comment|discussion|discussion_comment'
+# github.event fields safe to interpolate: numbers, ids, SHAs, the repository's own settings, and
+# a release's tag (only someone with write access makes one).
+SAFE_EVENT_FIELDS='github[.]event[.](number|action|repository[.][A-Za-z0-9_.]+|release[.]tag_name|[A-Za-z0-9_]+[.](number|id)|([A-Za-z0-9_]+[.])*(sha|head_sha|base_sha|before|after))'
+
+triggers() { # triggers <file>: the names under `on:`, in block, list, flow or scalar form
+  awk '
+    function names(v) { gsub(/[][,"'\'']/, " ", v); sub(/#.*/, "", v); n = split(v, a, /[[:space:]]+/); for (i = 1; i <= n; i++) if (a[i] != "") print a[i] }
+    /^("on"|on|true):/ { inon = 1; v = $0; sub(/^[^:]*:/, "", v); names(v); next }
+    inon && /^[^[:space:]#]/ { inon = 0 }
+    inon && /^  [A-Za-z_]+:/ { t = $1; sub(/:.*/, "", t); print t }
+    inon && /^  -[[:space:]]+[A-Za-z_]+/ { t = $0; sub(/^  -[[:space:]]+/, "", t); names(t) }' "$1"
+}
+
 check() { # check <dir>; prints one line per problem, exits 1 if any
-  local dir="$1" problems=0 f line report
+  local dir="$1" problems=0 f line report code fields
   say() { printf '%s\n' "$1"; problems=1; }
 
   shopt -s nullglob
@@ -72,6 +96,36 @@ check() { # check <dir>; prints one line per problem, exits 1 if any
     # 3a. signing secrets outside the release workflow
     if [ "$(basename "$f")" != "$RELEASE_WORKFLOW" ] && grep -q 'secrets\.ANDROID_' "$f"; then
       say "$(basename "$f"): references a release-signing secret; only $RELEASE_WORKFLOW may"
+    fi
+    # 10. event text never interpolated; privileged triggers run nothing of the repository's.
+    # Every `${{ }}` outside an `if:` (one `}` may sit inside, as in format('{0}', ...)): each
+    # github.event reference must be a field on the allowlist, and github.head_ref is never one.
+    while IFS= read -r line; do
+      say "$(basename "$f"): interpolates text a pull request's author controls: $line"
+    done < <(grep -vE '^[[:space:]]*(#|-?[[:space:]]*if:)' "$f" \
+               | grep -oE '[$][{][{]([^}]|[}][^}])*[}][}]' \
+               | while IFS= read -r expr; do
+                   if grep -qE 'github[.]head_ref|github[.]event[[]|github[.]event([^._A-Za-z0-9]|$)' <<< "$expr"; then
+                     printf '%s\n' "$expr"; continue
+                   fi
+                   fields=$(grep -oE 'github[.]event[.][A-Za-z0-9_.*]+' <<< "$expr")
+                   [ -n "$fields" ] && grep -vqxE "$SAFE_EVENT_FIELDS" <<< "$fields" && printf '%s\n' "$expr"
+                 done)
+    grep -qE '^permissions:[[:space:]]*write-all|^[[:space:]]+permissions:[[:space:]]*write-all' "$f" \
+      && say "$(basename "$f"): grants write-all; name each permission a job needs"
+    if grep -qxE "$PRIVILEGED_TRIGGERS" <<< "$(triggers "$f")"; then
+      grep -qE '^permissions:[[:space:]]*[{][}][[:space:]]*$' "$f" \
+        || say "$(basename "$f"): runs on a privileged trigger but workflow-level permissions are not {}"
+      code=$(grep -vE '^[[:space:]]*#' "$f")
+      grep -qE 'uses:[[:space:]]*actions/checkout@|(^|[^A-Za-z0-9_-])(git[[:space:]]+(clone|fetch|checkout|switch|pull|worktree)|gh[[:space:]]+(pr|repo)[[:space:]]+(checkout|clone))([^A-Za-z0-9_-]|$)' <<< "$code" \
+        && say "$(basename "$f"): runs on a privileged trigger and checks out code"
+      grep -qE '(^|[[:space:];&|(])([.]/|tools/)[A-Za-z0-9_./-]+[.](sh|mjs|js|py)' <<< "$code" \
+        && say "$(basename "$f"): runs on a privileged trigger and runs a repository script"
+      grep -qE '(^|[[:space:];&|(])(npm|npx|yarn|pnpm|mvn|mvnw|gradle|gradlew|make|pip3?|flutter|dart|node|python3?|go|cargo|bundle|docker)[[:space:]]' <<< "$code" \
+        && say "$(basename "$f"): runs on a privileged trigger and runs a build tool"
+    fi
+    if [ "$(basename "$f")" != pr-gates.yml ] && grep -qE '^[[:space:]]+statuses:[[:space:]]*write' "$f"; then
+      say "$(basename "$f"): grants statuses: write; only pr-gates.yml may"
     fi
   done
 
@@ -356,6 +410,20 @@ selfcheck() {
     "an aggregate that never checks completeness|ci.yml|never checks every test ran|{ sub(/^        run: tools\/verify.sh backend --merge/, \"        run: true\"); print }"
     "an aggregate whose completeness check is conditional|ci.yml|completeness check only on a condition|{ print } /^        run: node tools\/ci\/shards.mjs check ui/ { print \"        if: github.event_name == 'push'\" }"
     "a pub cache from restore-keys|ci.yml|restores a dependency cache from restore-keys|{ print } !d && /^          key: pub-/ { print \"          restore-keys: pub-\"; d = 1 }"
+    "a pull request title in a script|pr-gates.yml|interpolates text a pull request's author controls|{ print } !d && /^          PR_NUMBER: / { print \"          TITLE: \${{ github.event.pull_request.title }}\"; d = 1 }"
+    "a branch name in a script|ci.yml|interpolates text a pull request's author controls|{ print } !d && /^          SHARD: / { print \"          BRANCH: \${{ github.head_ref }}\"; d = 1 }"
+    "a checkout on pull_request_target|pr-gates.yml|privileged trigger and checks out code|{ print } !d && /^    steps:/ { print \"      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\"; print \"        with:\"; print \"          persist-credentials: false\"; d = 1 }"
+    "a repository script on pull_request_target|pr-gates.yml|privileged trigger and runs a repository script|{ print } !d && /^          set -euo pipefail/ { print \"          tools/verify.sh changed\"; d = 1 }"
+    "pr-gates with workflow permissions|pr-gates.yml|workflow-level permissions are not {}|{ sub(/^permissions: [{][}]/, \"permissions: write-all\"); print }"
+    "statuses write in ci.yml|ci.yml|only pr-gates.yml may|{ print } !d && /^      contents: read/ { print \"      statuses: write\"; d = 1 }"
+    "pull_request_target in flow form, with a checkout|watchdog.yml|privileged trigger and checks out code|/^on:/ { print \"on: [pull_request_target]\"; skip = 1; next } skip && /^[^ ]/ { skip = 0 } skip { next } { print } /^    steps:/ { print \"      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\"; print \"        with:\"; print \"          persist-credentials: false\" }"
+    "issue_comment fetching the pull request's head|watchdog.yml|privileged trigger and checks out code|/^on:/ { print \"on:\"; print \"  issue_comment:\"; print \"    types: [created]\"; skip = 1; next } skip && /^[^ ]/ { skip = 0 } skip { next } { print } /^    steps:/ { print \"      - run: git fetch origin refs/pull/1/head && git checkout FETCH_HEAD\" }"
+    "a title through format()|pr-gates.yml|interpolates text a pull request's author controls|{ print } !d && /^          PR_NUMBER: / { print \"          TITLE: \${{ format('{0}', github.event.pull_request.title) }}\"; d = 1 }"
+    "the whole pull request through toJSON|pr-gates.yml|interpolates text a pull request's author controls|{ print } !d && /^          PR_NUMBER: / { print \"          EVENT: \${{ toJSON(github.event.pull_request) }}\"; d = 1 }"
+    "label names through labels.*.name|pr-gates.yml|interpolates text a pull request's author controls|{ print } !d && /^          PR_NUMBER: / { print \"          LABELS: \${{ join(github.event.pull_request.labels.*.name, ' ') }}\"; d = 1 }"
+    "the head label|pr-gates.yml|interpolates text a pull request's author controls|{ print } !d && /^          PR_NUMBER: / { print \"          WHO: \${{ github.event.pull_request.head.label }}\"; d = 1 }"
+    "a commit author's name|ci.yml|interpolates text a pull request's author controls|{ print } !d && /^          SHARD: / { print \"          AUTHOR: \${{ github.event.head_commit.author.name }}\"; d = 1 }"
+    "write-all on pull_request|ci.yml|grants write-all|/^permissions:\$/ && !d { print \"permissions: write-all\"; getline; d = 1; next } { print }"
   )
   local entry name file expect prog
   for entry in "${cases[@]}"; do

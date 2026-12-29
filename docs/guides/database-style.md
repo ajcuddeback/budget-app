@@ -7,6 +7,9 @@ Read ADR-0007 (Flyway) and ADR-0008 (user-scoped access) first.
 - Location: `backend/src/main/resources/db/migration`
 - Name: `V<n>__<snake_case_description>.sql` — `V7__add_recurring_transactions.sql`
 - **Append-only.** A merged migration is frozen forever. Fix mistakes with a new migration.
+  `backend/src/main/resources/db/migration-versions.txt` records each one's checksum and only
+  grows: add a new migration's line with `tools/migration-check.sh --add`, and `tools/verify.sh`
+  fails when a recorded migration changes or disappears, or a line main recorded is altered.
 - One logical change per migration. Reviewable in isolation.
 - Plain SQL. Reviewed like code, because it is.
 - Destructive steps (`DROP COLUMN`, `DROP TABLE`) get an explicit comment saying why the data

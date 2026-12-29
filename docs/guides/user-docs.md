@@ -12,17 +12,33 @@ its reader, and a feature doc written in marketing prose is useless as a spec.
 | Answers | why is it built this way | how do I do this thing |
 | Written by | `docs-curator` | `user-docs` |
 | Source of truth | the decision, the spec | **the running app** |
-| Screenshots | none | every guide |
+| Screenshots | none | every guide, refreshed nightly |
 
 ## The workflow
 
-1. **Write a capture spec** in `tools/ui/specs/docs/`, tagged `@doc`. It walks the journey a
-   real user takes and captures at each point they need to see where they are.
-2. **Capture**: `tools/userguide-capture.sh --serve`
+Screenshots are off the feature and release path (ADR-0012, amended for issue #195). A change
+ships the guide's **words** and **capture spec**; the nightly job redraws the pictures from `main`.
+
+In a feature's pull request:
+
+1. **Write or update the capture spec** in `tools/ui/specs/docs/`, tagged `@doc`. It walks the
+   journey a real user takes and captures at each point they need to see where they are.
+2. **Capture your guide alone**, to write from it: `tools/userguide-capture.sh --serve --grep <guide>`.
+   Never the whole guide: that is the nightly job's.
 3. **Read every screenshot** with the Read tool.
 4. **Write the guide** from `userguide/_TEMPLATE.md`, following `userguide/STYLE.md`.
 5. **Index it** in `userguide/README.md`.
 6. **Check**: `tools/userguide-check.sh`
+7. **Commit** the words, the spec, and, for a new guide, its new images. Changed images of an
+   existing guide can wait for the nightly job; committing them is not required.
+
+Every night, `.github/workflows/userguide-nightly.yml` runs `tools/userguide-nightly.sh` on `main`:
+it recaptures every web screen against the fixtures on its own localhost (ADR-0013), re-copies every
+phone screen from the goldens, keeps the manifest entry of every image whose bytes did not change,
+and opens or updates one docs-only pull request, `userguide/nightly`, with only the images that
+did. Merging it needs the owner. The `user-docs` agent then reads those images and fixes any
+guide words they make wrong, in a pull request of its own (the nightly branch is rewritten from
+`main` every night). The pictures may lag `main` by a day.
 
 ## Write from the app, never from the feature doc
 
@@ -44,14 +60,16 @@ User docs do not fail loudly. They quietly start lying.
 date it was taken, and the check warns when one predates the last change to `frontend/`. It also
 finds missing images, orphans, and broken links.
 
-Warnings are not build failures, but a stale screenshot is exactly how a guide starts lying.
-Re-capture with `tools/userguide-capture.sh --serve`.
+Warnings are not build failures, but a stale screenshot is exactly how a guide starts lying. The
+nightly job clears them: a byte-identical recapture renews an image's stamp, and a changed one comes
+in its pull request. Don't recapture the whole guide in a change to clear them.
 
 ## Guides ship with the feature
 
-A user-visible slice is not done until its guide exists. Same rule as tests and the feature doc:
-written in the same change, not in a documentation sprint later. Documentation debt is repaid at
-a terrible exchange rate — nobody remembers the edge cases three weeks on.
+A user-visible slice is not done until its guide's words exist. Same rule as tests and the feature
+doc: written in the same change, not in a documentation sprint later. Documentation debt is repaid
+at a terrible exchange rate — nobody remembers the edge cases three weeks on. Only the pictures may
+follow, from the nightly job.
 
 ## Where the data comes from
 
@@ -93,7 +111,8 @@ The web capture cannot draw the Flutter app. The mobile golden tests can: every 
 
 1. **List the shot** in `userguide/images/mobile-captures.txt`:
    `<guide-slug> <name> <golden-scenario> <caption>`.
-2. **Copy**: `tools/userguide-mobile.sh` (add `--render` to re-render the goldens first). It
+2. **Copy**: `tools/userguide-mobile.sh` (add `--render` to re-render the goldens first; the
+   nightly job copies without it, from the committed goldens). It
    copies the light variant to `userguide/images/<guide-slug>--<name>.png` and stamps the manifest
    like a web capture, plus `source`, the golden it came from.
 3. **Read every image**, as for the web.

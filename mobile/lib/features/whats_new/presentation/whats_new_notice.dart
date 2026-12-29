@@ -20,13 +20,14 @@ class WhatsNewNotice extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final dismissed = ref.watch(whatsNewDismissedProvider);
-    if (!dismissed.loaded || dismissed.version == appVersion) return const SizedBox.shrink();
+    final version = ref.watch(appVersionProvider);
+    if (!dismissed.loaded || dismissed.version == version) return const SizedBox.shrink();
     final l = context.l10n;
     return Gutter(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          NoticeBanner(text: l.whatsNew_notice(appVersion)),
+          NoticeBanner(text: l.whatsNew_notice(version)),
           const SizedBox(height: SpaceTokens.s1),
           Wrap(
             alignment: WrapAlignment.end,

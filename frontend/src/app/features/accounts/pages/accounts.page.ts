@@ -23,12 +23,16 @@ import { AccountDialogComponent, ConflictingField } from '../components/account-
 import { AccountListComponent } from '../components/account-list.component';
 import { orderedByName } from '../data/account-grouping';
 import {
+  AccountTab,
+  AccountTabView,
   bankNameOf,
+  chosenTab,
   connectionsToCheck,
   currencyCard,
   groupAccounts,
   newestSync,
   soonestCheck,
+  tabsOf,
 } from '../data/accounts-overview';
 import {
   AccountField,
@@ -77,6 +81,25 @@ interface DialogTarget {
 interface PendingAction {
   kind: 'archive' | 'delete';
   account: Account;
+}
+
+/** Where the chosen tab is kept for this browser session: a tab's name, never a figure. */
+const TAB_KEY = 'budget-owl.accounts.tab';
+
+/** Each tab's label, heading and one line under it. */
+const TAB_TEXT: Readonly<Record<AccountTab, { label: MessageKey; lede: MessageKey }>> = {
+  cash: { label: 'accounts.tab.cash', lede: 'accounts.tab.cashLede' },
+  cards: { label: 'accounts.tab.cards', lede: 'accounts.tab.cardsLede' },
+  loans: { label: 'accounts.tab.loans', lede: 'accounts.tab.loansLede' },
+  investments: { label: 'accounts.tab.investments', lede: 'accounts.tab.investmentsLede' },
+};
+
+function readRememberedTab(): string | null {
+  try {
+    return sessionStorage.getItem(TAB_KEY);
+  } catch {
+    return null;
+  }
 }
 
 /** How long typing must pause before the server is asked for the figures. */
@@ -179,6 +202,55 @@ export class AccountsPage {
     const read = this.debts();
     return groupAccounts(this.accounts(), read?.ok ? read.value : [], this.connectionList());
   });
+  /**
+   * The type tabs (0.9.1): only those holding something, in their fixed order. The choice is kept
+   * for the browser session; a remembered tab that is now empty falls back to the first.
+   */
+  protected readonly tabs = computed(() => tabsOf(this.groups(), this.debtsFailed()));
+  private readonly rememberedTab = signal<string | null>(readRememberedTab());
+  protected readonly currentTabId = computed(() => chosenTab(this.tabs(), this.rememberedTab()));
+  protected readonly tabText = TAB_TEXT;
+
+  /** A tab's linked accounts: the bank line and *Check now* go with them. */
+  protected linkedIn(tab: AccountTabView): readonly Account[] {
+    return tab.accounts.filter((account) => !!account.bank);
+  }
+
+  protected selectTab(id: AccountTab): void {
+    this.rememberedTab.set(id);
+    try {
+      sessionStorage.setItem(TAB_KEY, id);
+    } catch {
+      // Storage refused (a private window): the choice holds until the page is left.
+    }
+  }
+
+  protected onTabKey(event: KeyboardEvent): void {
+    const ids = this.tabs().map((tab) => tab.id);
+    const at = ids.indexOf(this.currentTabId() ?? ids[0]);
+    let to: number;
+    switch (event.key) {
+      case 'ArrowRight':
+        to = (at + 1) % ids.length;
+        break;
+      case 'ArrowLeft':
+        to = (at - 1 + ids.length) % ids.length;
+        break;
+      case 'Home':
+        to = 0;
+        break;
+      case 'End':
+        to = ids.length - 1;
+        break;
+      default:
+        return;
+    }
+    event.preventDefault();
+    this.selectTab(ids[to]);
+    const list = (event.currentTarget as HTMLElement | null)?.closest('[role="tablist"]');
+    list?.querySelector<HTMLElement>(`#accounts-tab-${ids[to]}`)?.focus();
+  }
+
   protected readonly bankNames = computed(
     () =>
       new Map(

@@ -21,11 +21,20 @@ To link an asset to its loan, the loan needs to be in your debt plan first. See
 
    In the mobile app, it's under **More**.
 
-   **Things you own** opens. At the top it says what everything is worth today. Below, each thing
-   has its own card, in groups: **Home and vehicles**, **Precious metals**, **Investments** and
-   **Everything else**. A group you hold nothing in isn't shown.
+   **Things you own** opens. At the top it says what everything is worth today. Under that is a
+   button for each type you own, then the charts: **Value over time** shows what everything was
+   worth at the end of each month, and **By type** beside it says how many of each type you have
+   and what they're worth. If you own metals, **Metals over time** comes next.
 
-   ![Things you own: what it is all worth, then a card for each thing in its group: Home and vehicles, Precious metals, Everything else.](../images/track-what-you-own--list.png)
+   Below the charts, each thing has its own card, grouped by type: **Homes**, **Vehicles**,
+   **Precious metals**, **Investments** and **Everything else**. A type you hold nothing in isn't
+   shown. Each group's heading says how many things are in it and what they're worth together.
+
+   ![Things you own: what it is all worth, a button for each type, Value over time beside By type, Metals over time, then a card for each thing in its group: Homes, Vehicles, Precious metals, Everything else.](../images/track-what-you-own--list.png)
+
+   To go straight to a type, select its button at the top. To fold a group away, select its
+   heading; select it again to open it. A group with more than four things starts folded, so a long
+   list of coins doesn't push everything else down the page.
 
 2. Look at a card, like the car's.
 

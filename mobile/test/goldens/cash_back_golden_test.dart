@@ -14,6 +14,7 @@ void main() => runGoldens(scenarios);
 Future<TestPhone> _card(WidgetTester tester, Variant v, {String state = 'cash-back'}) async {
   final phone = await signedInPhone(tester, v, file: 'cash-back', state: state);
   await tapText(tester, 'Accounts');
+  await showAccountsTab(tester, 'Credit cards');
   await tapText(tester, 'Travel Card •8820');
   await tapText(tester, 'Open the card');
   return phone;

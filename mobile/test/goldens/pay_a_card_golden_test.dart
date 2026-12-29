@@ -87,6 +87,7 @@ final List<Scenario> scenarios = [
   Scenario('pay-a-card-minimum', bothThemes, (tester, v) async {
     final phone = await _sheetOpen(tester, v);
     await tapText(tester, 'Amex •1005');
+    await showAccountsTab(tester, 'Credit cards');
     await tapText(tester, 'Travel Card •8820');
     await settle(tester);
     await tapText(tester, 'Minimum');
@@ -179,6 +180,7 @@ final List<Scenario> scenarios = [
     final phone = TestPhone(server: server)..signedIn('owner');
     await pumpPhone(tester, v, phone);
     await tapText(tester, 'Accounts');
+    await showAccountsTab(tester, 'Credit cards');
     await tapText(tester, 'Travel Card •8820');
     await tapText(tester, 'Open the card');
     await revealIn(tester, find.text('Stop counting this'));
@@ -205,6 +207,7 @@ final List<Scenario> scenarios = [
     final phone = TestPhone(server: server)..signedIn('owner');
     await pumpPhone(tester, v, phone);
     await tapText(tester, 'Accounts');
+    await showAccountsTab(tester, 'Credit cards');
     await tapText(tester, 'Travel Card •8820');
     await tapText(tester, 'Open the card');
     await revealIn(tester, find.text('Part of a lump sum'));

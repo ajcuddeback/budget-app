@@ -125,3 +125,61 @@ CurrencyCard currencyCard(List<Account> accounts, String base) {
     ],
   );
 }
+
+/// The Accounts list's tabs (0.9.1), in this order, as the web's `ACCOUNT_TABS`. Every account
+/// type and every debt type lands in exactly one (accounts.md, *Tabs by type*).
+enum AccountTab { cash, cards, loans, investments }
+
+/// `CHECKING`, `SAVINGS`, `CASH` and a type this client does not know are cash; `CREDIT_CARD` a
+/// card; `INVESTMENT` an investment.
+AccountTab tabOfAccountType(String type) => switch (type) {
+  'CREDIT_CARD' => AccountTab.cards,
+  'INVESTMENT' => AccountTab.investments,
+  _ => AccountTab.cash,
+};
+
+/// A revolving debt (`CREDIT_CARD`, `LINE_OF_CREDIT`) sits with the cards; every installment debt
+/// is a loan.
+AccountTab tabOfDebtType(String type) =>
+    type == 'CREDIT_CARD' || type == 'LINE_OF_CREDIT' ? AccountTab.cards : AccountTab.loans;
+
+/// One tab: its open accounts, in the server's order (by name), and the debts listed in it.
+typedef AccountTabView = ({AccountTab id, List<Account> accounts, List<OwedRow> owed});
+
+/// The tabs that hold something, in [AccountTab] order. *Loans* is kept while the debts could not
+/// be read, so the failure is said where the loans would be.
+List<AccountTabView> tabsOf(
+  List<Account> accounts,
+  AccountGroups groups, {
+  bool debtsFailed = false,
+}) =>
+    [
+          for (final id in AccountTab.values)
+            (
+              id: id,
+              // The list's own order, linked and by hand together.
+              accounts: [
+                for (final a in accounts)
+                  if (!a.archived && tabOfAccountType(a.type) == id) a,
+              ],
+              owed: [
+                for (final row in groups.owed)
+                  if (tabOfDebtType(row.debt.type) == id) row,
+              ],
+            ),
+        ]
+        .where(
+          (t) =>
+              t.accounts.isNotEmpty ||
+              t.owed.isNotEmpty ||
+              (t.id == AccountTab.loans && debtsFailed),
+        )
+        .toList();
+
+/// The tab to show: the remembered one while it still holds something, else the first.
+AccountTab? chosenTab(List<AccountTabView> tabs, AccountTab? remembered) {
+  for (final t in tabs) {
+    if (t.id == remembered) return t.id;
+  }
+  return tabs.isEmpty ? null : tabs.first.id;
+}

@@ -92,7 +92,7 @@ for (const dark of [false, true]) {
         }),
       );
       await page.goto('/transactions');
-      await expect(page.getByText('Waiting for the payment from your bank')).toBeVisible();
+      await expect(page.getByText('Card payment · waiting for your bank account')).toBeVisible();
       await check(ui, `bank-pairs-waiting${theme}`);
     });
   });

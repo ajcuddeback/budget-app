@@ -20,6 +20,7 @@ void main() {
     final server = FixtureServer.load(file, state: state);
     await pumpApp(tester, TestPhone(server: server)..signedIn(who));
     await tapVisible(tester, find.text('Accounts').last);
+    await showAccountsTab(tester, 'Credit cards');
     await tapVisible(tester, find.text('Travel Card •8820').last);
     if (who != 'viewer') await tapVisible(tester, find.text('Open the card').last);
     return server;
@@ -150,6 +151,7 @@ void main() {
           : null;
     await pumpApp(tester, TestPhone(server: server)..signedIn('owner'));
     await tapVisible(tester, find.text('Accounts').last);
+    await showAccountsTab(tester, 'Credit cards');
     await tapVisible(tester, find.text('Travel Card •8820').last);
     await tapVisible(tester, find.text('Open the card').last);
     await reveal(tester, 'Statement credit');

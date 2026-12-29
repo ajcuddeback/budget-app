@@ -12,6 +12,7 @@ import {
   formDialog,
 } from '../../helpers/ledger.js';
 import { type ApiCall, mockApi } from '../../helpers/mock-api.js';
+import { mockBank } from '../../helpers/mock-bank.js';
 import { expect, test } from '../../helpers/ui-test.js';
 
 /**
@@ -563,5 +564,58 @@ test.describe('the ledger, as a viewer', () => {
     await ui.shot('transactions-viewer');
     expect(await ui.a11y('ledger as a viewer')).toBe(0);
     ui.noErrors();
+  });
+});
+
+/**
+ * 0.9.1, owner requests 4 and 5: the header says when the banks were last synced, a synced row
+ * names the bank it came from, and a waiting card payment says what it waits for.
+ */
+test.describe('the ledger with bank sync', () => {
+  test('says when the banks were last synced, and nothing without bank sync', async ({
+    page,
+    ui,
+  }) => {
+    await mockApi(page, { session: 'owner', balanceCorrection: 'demo' });
+    await mockBank(page, {});
+    await openLedger(page);
+
+    const line = page.getByTestId('sync-line');
+    await expect(line).toHaveText(/^\s*Synced today at .+ · Your bank\s*$/);
+    await expect(line.getByRole('link')).toHaveCount(0);
+    // The synced row names its bank and the last check, in the reader's own time.
+    const panel = await openRow(page, 'Greenfield Market, minus $92.15');
+    await expect(panel.getByText(/^Synced from your bank · checked today at /)).toBeVisible();
+    await expect(panel.getByText('From your bank.')).toHaveCount(0);
+    await ui.shot('transactions-sync-line');
+    expect(await ui.a11y('ledger, sync line')).toBe(0);
+    await ui.noOverflow();
+    ui.noErrors();
+  });
+
+  test('says which bank is behind, with the way to Bank connections', async ({ page, ui }) => {
+    await mockApi(page, { session: 'owner', balanceCorrection: 'demo' });
+    await mockBank(page, { bankStatus184: true });
+    await openLedger(page);
+
+    const line = page.getByTestId('sync-line');
+    await expect(line).toContainText(
+      "Harbor Credit Union hasn't sent anything new since Aug 18, 2026.",
+    );
+    await expect(line.getByRole('link', { name: 'See Bank connections' })).toHaveAttribute(
+      'href',
+      '/bank-connections',
+    );
+    await ui.shot('transactions-sync-line-stale');
+    expect(await ui.a11y('ledger, stale sync line')).toBe(0);
+    await ui.noOverflow();
+    ui.noErrors();
+  });
+
+  test('a household with no bank sync sees no sync line', async ({ page }) => {
+    await mockApi(page, { session: 'owner' });
+    await openLedger(page);
+    await expect(page.getByRole('heading', { name: 'Transactions', level: 1 })).toBeVisible();
+    await expect(page.getByTestId('sync-line')).toHaveCount(0);
   });
 });

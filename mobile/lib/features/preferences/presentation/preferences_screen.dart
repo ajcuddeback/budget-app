@@ -264,7 +264,7 @@ class _PreferencesScreenState extends ConsumerState<PreferencesScreen> {
             title: l.preferences_about_heading,
             children: [
               SettingsRow(
-                label: l.preferences_version(appVersion),
+                label: l.preferences_version(ref.watch(appVersionProvider)),
                 control: OutlinedButton(
                   onPressed: () => context.go('/more/whats-new'),
                   child: Text(l.nav_whatsNew),

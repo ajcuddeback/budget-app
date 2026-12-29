@@ -19,6 +19,8 @@ import 'package:budget_owl/features/accounts/presentation/pay_a_card_sheet.dart'
 import 'package:budget_owl/features/assets/data/moves_repository.dart';
 import 'package:budget_owl/features/bank/data/bank_pairs_repository.dart';
 import 'package:budget_owl/features/bank/data/bank_repository.dart';
+import 'package:budget_owl/features/bank/domain/sync_summary.dart';
+import 'package:budget_owl/features/bank/presentation/bank_check_text.dart' show syncLineText;
 import 'package:budget_owl/features/bills/data/statement_names.dart';
 import 'package:budget_owl/features/categories/data/categories.dart';
 import 'package:budget_owl/features/tags/data/tags.dart';
@@ -317,6 +319,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
       online: canWriteNowFrom(ref),
       baseCurrency: base,
       planLinks: ref.read(planLinkSupportProvider).candidates,
+      waitingAskFrom: ref.read(bankPairsProvider).data?.waitingAskFrom[row.id],
     );
     if (choice == null || !mounted) return;
     switch (choice.action) {
@@ -520,6 +523,8 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Lede(l.transactions_lede),
+          if (syncSummary(accounts) case final SyncSummary sync)
+            _SyncLine(sync, now: ref.watch(clockProvider)()),
           Gutter(
             child: TextField(
               controller: _search,
@@ -1288,6 +1293,42 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// "Synced today at 4:01 AM · AMEX, SoFi" under the header, or which bank is behind, with the way
+/// to Bank connections (0.9.1; the web's `.sync-line`).
+class _SyncLine extends StatelessWidget {
+  const _SyncLine(this.sync, {required this.now});
+
+  final SyncSummary sync;
+  final DateTime now;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final color = sync.stale ? c.warning : c.ink3;
+    final style = Theme.of(context).textTheme.bodySmall?.copyWith(color: color);
+    return Gutter(
+      child: Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: SpaceTokens.s2,
+        children: [
+          if (sync.stale)
+            Icon(
+              Icons.schedule,
+              size: MediaQuery.textScalerOf(context).scale(SizeTokens.chipIcon),
+              color: color,
+            ),
+          Text(syncLineText(context, sync, now), key: const Key('sync-line'), style: style),
+          if (sync.stale)
+            TextButton(
+              onPressed: () => context.go('/more/bank'),
+              child: Text(context.l10n.transactions_sync_see),
+            ),
+        ],
       ),
     );
   }

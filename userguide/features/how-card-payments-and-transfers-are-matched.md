@@ -61,9 +61,13 @@ If none of them is right, select **None of these**. Budget Owl won't ask about t
 ## A card payment that's waiting
 
 Sometimes the card's side arrives first. For up to 5 days, the payment shows in **Transactions**
-as **Waiting for the payment from your bank** instead of **Needs a category**.
+as **Card payment · waiting for your bank account** instead of **Needs a category**. Budget Owl
+knows it's a card payment and is waiting for the money leaving your bank account to sync.
 
-![A Travel Card payment in Transactions, marked Waiting for the payment from your bank.](../images/how-card-payments-and-transfers-are-matched--waiting.png)
+![A Travel Card payment in Transactions, marked Card payment · waiting for your bank account.](../images/how-card-payments-and-transfers-are-matched--waiting.png)
+
+Select it to see when Budget Owl will ask. When the payment leaving your bank account syncs, Budget
+Owl pairs the two on its own. It doesn't know which account paid until then.
 
 If nothing arrives in that time, **Needs you** asks **Paid from an account Budget Owl doesn't
 track?**

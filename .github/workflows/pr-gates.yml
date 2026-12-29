@@ -1,0 +1,330 @@
+# PR gates: two checks a pull request cannot weaken from inside itself (issue #195).
+#
+#   size-cap    A pull request that fixes a bug may change at most 20 files or 1,000 lines, not
+#               counting tests, goldens and other images, generated files (l10n gen,
+#               icons.generated.ts, *.g.dart, tokens.dart, lockfiles), docs and the user guide.
+#               Over that it fails, unless the owner himself put the `size-ok` label on it.
+#   owner-call  Fails once a pull request has had two failed CI rounds (two different pushes whose
+#               CI run failed), or two security-auditor "don't ship" verdicts posted as comments,
+#               since the owner last put the `go-ahead` label on it. It then @-mentions the owner
+#               once, in plain words. This backs CLAUDE.md's "two failed rounds, then stop and ask".
+#
+# "The owner himself": agents act on GitHub as the owner's account, through the Claude GitHub app.
+# So a label counts only when its `labeled` event was made by the repository owner AND has no
+# `performed_via_github_app`, meaning he clicked it in his browser or used his own `gh`.
+#
+# Why pull_request_target, workflow_run and issue_comment: each runs this file as it is on the
+# base branch, never the pull request's copy, so a pull request cannot edit the gate that judges it.
+# (pull_request_target takes it from the pull request's BASE branch: main for a release, the
+# release branch for a fix. Pinning this workflow in the rulesets closes that; see
+# docs/guides/git-style.md.)
+#
+# Safety, because pull_request_target runs with a write token on a pull request from anyone:
+#   - No checkout and no repository script, of the pull request or of anything else. Nothing here
+#     runs code from the repository; it only reads the pull request's metadata through the REST API.
+#   - No event text reaches a script. Only numbers, SHAs and fixed names pass through `${{ }}`, and
+#     only into env. Titles, branch names, labels, file names and comments are read with `gh api`
+#     and handled by jq as data, never evaluated.
+#   - Least privilege: no permission at workflow level; each job asks for only what it uses.
+#   - It reports with commit statuses on the pull request's head commit, made with GITHUB_TOKEN.
+name: PR gates
+
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize, edited, labeled, unlabeled, ready_for_review]
+  # A CI run finished: count failed rounds again.
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+  # A security-auditor verdict was posted.
+  issue_comment:
+    types: [created, edited]
+  # Re-check one pull request by hand, or from the nightly user-guide job, whose pull request
+  # (opened with GITHUB_TOKEN) starts no pull_request_target run of its own.
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Pull request number to check
+        required: true
+        type: number
+
+permissions: {}
+
+# Concurrency is per job and per event (below), so a flood of comments can only replace a pending
+# comment-triggered run, never a pending size-cap or a run after CI or a push.
+
+jobs:
+  size-cap:
+    name: Size cap
+    # Only the default branch's copy may be dispatched: a dispatch on another branch would run that
+    # branch's copy of this file.
+    if: >-
+      github.event_name == 'pull_request_target' ||
+      (github.event_name == 'workflow_dispatch' && github.ref_name == github.event.repository.default_branch)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    concurrency:
+      group: pr-gates-size-cap-${{ github.event.pull_request.number || inputs.pr }}
+      cancel-in-progress: false
+    permissions:
+      pull-requests: read
+      issues: read
+      statuses: write
+    steps:
+      - name: Count the changed lines and post size-cap
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          PR_NUMBER: ${{ github.event.pull_request.number || inputs.pr }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          MAX_FILES=20
+          MAX_LINES=1000
+          [[ "$PR_NUMBER" =~ ^[0-9]+$ ]] || { echo "::error::not a pull request number"; exit 1; }
+
+          pr=$(gh api "repos/$REPO/pulls/$PR_NUMBER")
+          if [ "$(jq -r .state <<<"$pr")" != open ]; then
+            echo "Pull request $PR_NUMBER is not open; nothing to check."
+            exit 0
+          fi
+          sha=$(jq -r .head.sha <<<"$pr")
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::unexpected head SHA"; exit 1; }
+
+          status() { # status <state> <description>
+            gh api -X POST "repos/$REPO/statuses/$sha" -f state="$1" -f context=size-cap \
+              -f description="${2:0:140}" -f target_url="$RUN_URL" >/dev/null
+            echo "size-cap: $1: $2"
+          }
+
+          # The nightly user-guide branch carries screenshots and their manifest, nothing else: a
+          # pull request from it that changes any other file fails, whoever pushed it.
+          if [ "$(jq -r .head.ref <<<"$pr")" = userguide/nightly ]; then
+            names=$(gh api --paginate "repos/$REPO/pulls/$PR_NUMBER/files?per_page=100" \
+              --jq '.[] | .filename, (.previous_filename // empty)')
+            others=$(grep -cvE '^userguide/images/[A-Za-z0-9][A-Za-z0-9._-]*[.]png$|^userguide/images/manifest[.]json$' \
+              <<<"$names" || true)
+            if [ "$others" != 0 ] || [ "$(jq -r .changed_files <<<"$pr")" -gt 3000 ]; then
+              status failure "The nightly user-guide branch changes $others file(s) outside userguide/images/."
+            else
+              status success "Nightly user-guide screenshots only."
+            fi
+            exit 0
+          fi
+
+          # A release pull request into the default branch gathers fixes that each passed this
+          # gate on their own pull request into the release branch, so it is not counted again.
+          # Only from a branch of this repository named exactly claude/release-X.Y.Z: a fork, or a
+          # branch merely starting with the name, is counted like any other.
+          if jq -e --arg main "$DEFAULT_BRANCH" \
+              '.base.ref == $main and .head.repo.full_name == .base.repo.full_name
+               and (.head.ref | test("^claude/release-[0-9]+\\.[0-9]+\\.[0-9]+$"))' <<<"$pr" >/dev/null; then
+            status success "A release pull request: its fixes were each size-checked."
+            exit 0
+          fi
+
+          # Is it a bug fix? Labelled `bug`; a title or branch that says fix; or an issue labelled
+          # `bug` that its title names (#N, owner/repo#N) or its body closes (Fixes #N,
+          # Fixes owner/repo#N, Fixes https://github.com/owner/repo/issues/N), this repository's
+          # only. Only the digits of an issue reference are taken from the text.
+          bug=$(jq -r '
+            ([.labels[].name] | index("bug") != null)
+            or (.title | test("^\\s*(bug)?fix(es|ed)?\\b|^\\s*hotfix\\b"; "i"))
+            or (.head.ref | test("(^|[/_-])(bug|hot)?fix(es)?([/_-]|$)"; "i"))' <<<"$pr")
+          if [ "$bug" != true ]; then
+            while IFS= read -r issue; do
+              [[ "$issue" =~ ^[0-9]{1,7}$ ]] || continue
+              if [ "$(gh api "repos/$REPO/issues/$issue" --jq '[.labels[].name] | index("bug") != null' \
+                  2>/dev/null || true)" = true ]; then
+                bug=true
+                break
+              fi
+            done < <(jq -r --arg repo "$REPO" '
+              ($repo | gsub("[.]"; "\\.")) as $r
+              | ([.title | scan("(?i)(?:^|[^A-Za-z0-9_/.-])(?:" + $r + ")?#([0-9]+)")[0]]
+                 + [(.body // "") | scan("(?i)\\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\\s*:?\\s+(?:"
+                     + $r + ")?(?:#|https?://github\\.com/" + $r + "/issues/)([0-9]+)")[0]])
+              | unique | .[0:10][]' <<<"$pr")
+          fi
+          if [ "$bug" != true ]; then
+            status success "Not a bug fix, so no size cap."
+            exit 0
+          fi
+
+          # GitHub lists at most 3,000 files of a pull request; past that, refuse rather than guess.
+          if [ "$(jq -r .changed_files <<<"$pr")" -gt 3000 ]; then
+            status failure "Over 3,000 files changed: too many to count."
+            exit 0
+          fi
+          counted=$(gh api --paginate "repos/$REPO/pulls/$PR_NUMBER/files?per_page=100" \
+            --jq '.[] | {filename, changes}' | jq -rs '
+              def free:
+                # tests and test support
+                test("(^|/)(src/test|test|tests|integration_test|__tests__|fixtures)/")
+                or test("(Test|Tests|IT)\\.java$|_test\\.dart$|\\.(spec|test)\\.[cm]?[jt]s$")
+                or test("^tools/ui/(specs|helpers|fixtures)/")
+                # goldens, screenshots and other images
+                or test("\\.(png|jpe?g|gif|webp)$")
+                # generated
+                or test("^mobile/lib/l10n/|\\.g\\.dart$|\\.freezed\\.dart$|icons\\.generated\\.ts$")
+                or test("^mobile/lib/core/theme/tokens\\.dart$")
+                or test("(^|/)(package-lock\\.json|pubspec\\.lock|yarn\\.lock|verification-metadata\\.xml)$")
+                # docs and the user guide
+                or test("\\.md$|^docs/|^userguide/|^VERSION$");
+              [.[] | select(.filename | free | not)]
+              | "\(length) \(map(.changes) | add // 0)"')
+          read -r files lines <<<"$counted"
+          [[ "$files" =~ ^[0-9]+$ && "$lines" =~ ^[0-9]+$ ]] || { echo "::error::could not count the files"; exit 1; }
+          summary="$files files, $lines lines counted (cap $MAX_FILES files or $MAX_LINES lines)"
+          if [ "$files" -le "$MAX_FILES" ] && [ "$lines" -le "$MAX_LINES" ]; then
+            status success "Bug fix within the cap: $summary."
+            exit 0
+          fi
+
+          # Over the cap: only the owner's own `size-ok` lets it through. The label must be on the
+          # pull request now, and the latest time it was added must have been by him, not the app.
+          events=$(gh api --paginate "repos/$REPO/issues/$PR_NUMBER/events?per_page=100" --jq '.[]' | jq -s .)
+          ok=$(jq -r --argjson pr "$pr" --arg owner "$OWNER" '
+            ([$pr.labels[].name] | index("size-ok") != null)
+            and ([.[] | select(.event == "labeled" and .label.name == "size-ok")]
+                 | sort_by(.created_at) | last
+                 | . != null and .actor.login == $owner and .performed_via_github_app == null)' <<<"$events")
+          if [ "$ok" = true ]; then
+            status success "Over the cap, allowed by the owner's size-ok: $summary."
+          else
+            status failure "Bug fix over the cap: $summary. Needs the owner's own size-ok label."
+          fi
+
+  owner-call:
+    name: Owner call
+    if: >-
+      github.event_name == 'pull_request_target' ||
+      github.event_name == 'workflow_run' ||
+      (github.event_name == 'issue_comment' && github.event.issue.pull_request && contains(github.event.comment.body, 'verdict')
+        && contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association)) ||
+      (github.event_name == 'workflow_dispatch' && github.ref_name == github.event.repository.default_branch)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    concurrency:
+      group: pr-gates-owner-call-${{ github.event_name }}-${{ github.event.pull_request.number || github.event.issue.number || inputs.pr || github.event.workflow_run.head_sha }}
+      cancel-in-progress: false
+    permissions:
+      actions: read
+      issues: read
+      # To comment on the pull request, which is the issues API on a pull request.
+      pull-requests: write
+      statuses: write
+    steps:
+      - name: Count failed rounds and post owner-call
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
+          PR_NUMBER: ${{ github.event.pull_request.number || github.event.issue.number || inputs.pr }}
+          RUN_SHA: ${{ github.event.workflow_run.head_sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          LIMIT=2
+          MARK='<!-- pr-gates:owner-call'
+
+          # The pull requests to check: the one the event names, or, after a CI run, the open ones
+          # whose head is the commit that run tested.
+          if [ -n "$PR_NUMBER" ]; then
+            numbers=$PR_NUMBER
+          else
+            [[ "$RUN_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::unexpected run SHA"; exit 1; }
+            numbers=$(gh api --paginate "repos/$REPO/pulls?state=open&per_page=100" \
+              --jq '.[] | {number, sha: .head.sha}' | jq -r --arg sha "$RUN_SHA" 'select(.sha == $sha) | .number')
+          fi
+
+          check() { # check <pr number>
+            local n="$1" pr sha head_ref head_repo events since since_text failed verdicts rounds told names jobs lines body summary id head clock
+            [[ "$n" =~ ^[0-9]+$ ]] || return 0
+            pr=$(gh api "repos/$REPO/pulls/$n")
+            [ "$(jq -r .state <<<"$pr")" = open ] || { echo "#$n is not open."; return 0; }
+            sha=$(jq -r .head.sha <<<"$pr")
+            [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::unexpected head SHA"; return 1; }
+            head_ref=$(jq -r .head.ref <<<"$pr")
+            head_repo=$(jq -r '.head.repo.full_name // ""' <<<"$pr")
+
+            # The clock starts at the owner's own latest go-ahead, else at the pull request's start.
+            events=$(gh api --paginate "repos/$REPO/issues/$n/events?per_page=100" --jq '.[]' | jq -s .)
+            since=$(jq -r --arg owner "$OWNER" '
+              [.[] | select(.event == "labeled" and .label.name == "go-ahead"
+                            and .actor.login == $owner and .performed_via_github_app == null)
+                   | .created_at] | max // ""' <<<"$events")
+            if [ -n "$since" ]; then
+              since_text="your last go-ahead (${since/T/ } UTC)"
+              clock="the owner's go-ahead"
+            else
+              since=$(jq -r .created_at <<<"$pr")
+              since_text="this pull request was opened"
+              clock="it opened"
+            fi
+
+            # Failed CI rounds: different head commits whose CI run on this branch failed. A run
+            # re-run to green counts as green; a cancelled run is not a failure.
+            failed=$(gh api --paginate -X GET "repos/$REPO/actions/workflows/ci.yml/runs" \
+                -f branch="$head_ref" -f per_page=100 \
+                --jq '.workflow_runs[] | {id, head_sha, conclusion, created_at, event,
+                                         repo: .head_repository.full_name}' \
+              | jq -s --arg repo "$head_repo" --arg since "$since" '
+                  [.[] | select(.repo == $repo and .conclusion == "failure" and .created_at > $since
+                                and (.event == "pull_request" or .event == "workflow_dispatch"))]
+                  | group_by(.head_sha) | map(max_by(.created_at)) | sort_by(.created_at) | reverse')
+            # Security reviews that said don't ship, posted by someone with a role on the repository.
+            verdicts=$(gh api --paginate "repos/$REPO/issues/$n/comments?per_page=100" \
+                --jq '.[] | {author_association, created_at, body}' \
+              | jq -s --arg since "$since" '
+                  [.[] | select(.created_at > $since
+                                and (.author_association | IN("OWNER", "MEMBER", "COLLABORATOR"))
+                                and (.body | test("(^|\\n)[ \\t*_>]*security-auditor verdict:[ \\t*_]*(don.?t|do not) ship"; "i")))]
+                  | length')
+            rounds=$(jq length <<<"$failed")
+            summary="$rounds failed CI rounds and $verdicts don't-ship reviews since $clock (the limit is $LIMIT)"
+
+            if [ "$rounds" -lt "$LIMIT" ] && [ "$verdicts" -lt "$LIMIT" ]; then
+              gh api -X POST "repos/$REPO/statuses/$sha" -f state=success -f context=owner-call \
+                -f description="${summary:0:140}" -f target_url="$RUN_URL" >/dev/null
+              echo "#$n owner-call: success: $summary"
+              return 0
+            fi
+            gh api -X POST "repos/$REPO/statuses/$sha" -f state=failure -f context=owner-call \
+              -f description="${summary:0:140}" -f target_url="$RUN_URL" >/dev/null
+            echo "#$n owner-call: failure: $summary"
+
+            # Tell the owner once per go-ahead: never again for the same clock.
+            told=$(gh api --paginate "repos/$REPO/issues/$n/comments?per_page=100" \
+                --jq '.[] | select(.user.login == "github-actions[bot]") | .body')
+            if grep -qF -- "$MARK since=$since -->" <<<"$told"; then
+              echo "#$n: the owner was already told."
+              return 0
+            fi
+            # The failed jobs' names come from the pull request's own ci.yml, so they are cut down
+            # to plain characters: no mention, link or markup of theirs reaches the comment.
+            lines=""
+            while IFS=$'\t' read -r id head; do
+              names=$(gh api --paginate "repos/$REPO/actions/runs/$id/jobs?per_page=100" \
+                  --jq '.jobs[] | select(.conclusion == "failure") | .name')
+              jobs=$(sed -n 1,5p <<<"$names" | tr -cd 'A-Za-z0-9 ()/._\n-' | paste -sd, - \
+                | sed 's/,/, /g' | cut -c1-200)
+              lines+="- CI failed on ${head:0:7}: ${jobs:-see the run}. https://github.com/$REPO/actions/runs/$id"$'\n'
+            done < <(jq -r '.[0:3][] | [(.id | tostring), .head_sha] | @tsv' <<<"$failed")
+            [ "$verdicts" -gt 0 ] && lines+="- The security review said \"don't ship\" $verdicts time(s)."$'\n'
+
+            body="@$OWNER, this pull request needs your call before more work goes into it.
+
+          Since $since_text it has had $rounds failed CI round(s) and $verdicts \"don't ship\" security review(s). The rule is two failed rounds, then stop and ask (CLAUDE.md, working agreement).
+
+          $lines
+          The \`owner-call\` check stays red until you add the \`go-ahead\` label yourself, in your browser or with your own \`gh\`. A label added through the Claude app doesn't count. Each go-ahead allows two more failed rounds.
+
+          $MARK since=$since -->"
+            gh api -X POST "repos/$REPO/issues/$n/comments" -f body="$body" >/dev/null
+            echo "#$n: told the owner."
+          }
+
+          for n in $numbers; do check "$n"; done

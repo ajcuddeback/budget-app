@@ -8,9 +8,9 @@ on:
   # job that only fires on a schedule, without opening a pull request to find out.
   workflow_dispatch:
   schedule:
-    # Weekly full mutation run. Scoped-to-changed-classes runs on every PR; this catches decay
-    # in code nobody has touched (ADR-0024).
-    - cron: '0 3 * * 1'
+    # Nightly, on main: the whole gate, including mutation testing, which runs only here, on a push
+    # to main and on a dispatch, never on a pull request (ADR-0024, amended for issue #195).
+    - cron: '0 3 * * *'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -656,6 +656,11 @@ jobs:
 
   mutation:
     name: Mutation testing
+    # Nightly and on main only (issue #195): it has not failed in 20 runs and finishes well inside
+    # the critical path, so a pull request waits for nothing by skipping it. A skipped job reports
+    # as passing, so the ruleset's required "Mutation testing" check is met on a pull request until
+    # the owner removes it from the ruleset.
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       contents: read

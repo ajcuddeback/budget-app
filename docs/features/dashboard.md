@@ -213,8 +213,9 @@ summed across cards or currencies, and cards load and fail on their own.
   Full width, in this order: the **hero**, the **check-in line**, the **matched line**, the
   existing **Over by** card when What's left is below zero, and the existing **Tips** card whenever
   there is a tip (redesign-a.md, decision 10: the card-spending tip warns before the month goes over). Then two columns, about
-  3 : 2. Left: **Needs you**, **Coming up**, **Envelopes**, **Spending by category**. Right:
-  **Goals and debt**, **Accounts**.
+  3 : 2. Left: **Needs you**, **Coming up**, **Envelopes**. Right: **Goals and debt**,
+  **Accounts**, **Spending by category**. (0.9.1, owner request #3: *Spending by category* moved to
+  the right column, which had ended a screen short of the left, so the two columns end together.)
 - **Tablet (48–64 rem):** the same, under the app bar, with the bottom bar.
 - **Phone:** one column in the same source order. The owl on the hero is hidden; the **+**
   button floats above the bottom bar (phase 1) and opens *Add spending*.
@@ -314,6 +315,15 @@ or *"Over by $11.20"* in `--negative`. Header **All {n}** opens Budget. Empty: *
 Kept from #142, unchanged in what it reads and shows; restyled as a card with `--bar-track`
 tracks, `--jar-fill` bars and the category icon per row. The mockup moved it to Budget only; Home
 keeps it because the owner asked for it there (owner can move it).
+
+**This month against last (0.9.1).** Under *"July 2026: $1,943.10 in all"*, two bars on one scale:
+this month so far (`--chart-1`) and last month in all (`--chart-3`), each labelled with its month.
+The longer is the full track; each is a ratio through `amountFraction` (`spending` and
+`comparedSpending`, both already in the response), so no money is summed. The words above carry
+both figures, so the bars are `aria-hidden`. Left out when last month had no spending. The card is
+shared, so Budget's copy draws them too. The phone app draws the same two bars, each under its
+month's name, in `SpendingByCategoryView` (Home's and Budget's), from `spendingVersus`; hidden
+from semantics for the same reason.
 
 ### Goals and debt
 

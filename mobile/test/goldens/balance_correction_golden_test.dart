@@ -58,6 +58,7 @@ final List<Scenario> scenarios = [
     final phone = TestPhone(server: server)..signedIn('owner');
     await pumpPhone(tester, v, phone);
     await tapText(tester, 'Accounts');
+    await showAccountsTab(tester, 'Credit cards');
     await tapText(tester, 'Travel Card •8820');
     await tapText(tester, 'Correct balance');
     await tester.enterText(find.widgetWithText(TextFormField, 'Owed at the bank'), '280.00');

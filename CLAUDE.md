@@ -103,9 +103,12 @@ than digging through git history.
       server has them; say so in the PR when it does.
     - **Prove the upgrade.** Test a migration against the demo fixture data, not only an empty
       database, and say in the PR what an existing install sees after upgrading.
-12. **A user-visible feature ships with its user guide.** `userguide/` is written from the
-    running UI, never from the feature doc — see ADR-0012. Captures render against the demo
-    fixtures in `tools/ui/fixtures/demo-data.ts` and refuse any non-local target (ADR-0013).
+12. **A user-visible feature ships with its user guide's words and capture spec.** `userguide/` is
+    written from the running UI, never from the feature doc — see ADR-0012. Its screenshots follow
+    from the nightly job (`.github/workflows/userguide-nightly.yml`), which recaptures `main` and
+    proposes only the images that changed, so they may lag `main` by a day. A change never
+    recaptures the whole guide: at most its own guide, with `--grep`. Captures render against the
+    demo fixtures in `tools/ui/fixtures/demo-data.ts` and refuse any non-local target (ADR-0013).
 13. **Money that moves, moves an account.** Any action that says money arrived, left, or moved
     (a paycheck received, a debt or card payment, a goal set-aside or withdrawal, a check-in
     surplus) records the transaction or transfer that changes the account's balance, following
@@ -125,9 +128,13 @@ than digging through git history.
 - **Web and phone never drift.** A user-visible feature or setting ships on both clients in the same
   change — admin screens included. "The phone can't do X" is a problem to solve (a server endpoint,
   a plugin), not a reason to skip it; if it truly can't be done, ask the owner before shipping one.
-- **Prefer the specialists.** `spring-api`, `angular-ui`, `persistence`, `security-auditor`,
-  `test-author`, `docs-curator`, `ui-validator`, `user-docs`, `flutter-ui`. Use `security-auditor` on anything touching auth, money
-  movement, or user data boundaries — including your own work.
+- **Prefer the specialists.** `spring-api` (with migrations), `angular-ui`, `flutter-ui`, each of
+  which writes its own tests; `security-auditor`; `ui-validator`. Use `security-auditor` on anything
+  touching auth, money movement, or user data boundaries — including your own work.
+  `docs-curator` runs **weekly** as a drift audit and `user-docs` **nightly** after the screenshot
+  job, not on every change: a change updates its own feature doc and guide text.
+- **A bug takes the short path: `/fix`.** No feature doc, no threat model, no user-guide
+  recapture: a failing test, the smallest fix, the targeted tests, then CI.
 - Every change merged to main adds a line under CHANGELOG.md's Unreleased: one short, plain
   sentence a household member would understand, with no technical detail (`docs/guides/releasing.md`).
 - **Two failed rounds on the same problem means stop and ask the owner. Don't patch a third time.**
@@ -135,7 +142,11 @@ than digging through git history.
   the owner, not more code. Say what the problem is in plain words, what has been tried, the options,
   and your recommendation, then wait for their call. Looping (fix, review finds more, fix again) burns
   hours and tokens on a design the owner could settle in minutes (#190 took about 21 hours that way).
-  This binds every agent, and the session directing them, without exception.
+  This binds every agent, and the session directing them, without exception. On GitHub the
+  `owner-call` check trips on it, and `size-cap` trips on a bug fix over 20 files or 1,000 lines
+  (`docs/guides/git-style.md`). Only the owner's own `go-ahead` or `size-ok` label clears them.
+  They are tripwires that keep agents to the rules, not tamper-proof controls: forging a status
+  or applying an owner-only label yourself is breaking this rule, not satisfying it.
 - **Ask when the security answer is unclear.** Guessing at a security control is worse than
   a question.
 
@@ -157,7 +168,7 @@ tools/update-skills.sh       # refresh vendored third-party agent skills (review
 
 ## Slash commands
 
-`/feature-doc` · `/adr` · `/vertical-slice` · `/threat-model` · `/remember` · `/verify` · `/ui-check` · `/user-guide`
+`/feature-doc` · `/adr` · `/vertical-slice` · `/fix` · `/threat-model` · `/remember` · `/verify` · `/ui-check` · `/user-guide`
 
 Plus Angular's own vendored skills: `angular-developer` (framework guidance) and
 `angular-new-app` (scaffolding). They are the source of truth for **Angular**;

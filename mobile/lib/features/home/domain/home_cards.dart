@@ -197,3 +197,15 @@ double spendingBarFraction(CategorySpending row, CategorySpending first) {
   );
   return ratio == null ? 0 : ratio.clamp(0.0, 1.0);
 }
+
+/// *This month against last* (0.9.1): this month so far and all of last month, each a fraction of
+/// the larger, so the two bars share one scale — the web's `versus`. Two ratios through
+/// [amountFraction]; no money is summed. Null when last month had no spending.
+({double now, double before})? spendingVersus(CurrencySpending group) {
+  final now = group.spending.amount;
+  final before = group.comparedSpending.amount;
+  if (before.sign == 0) return null;
+  final larger = (now >= before ? now : before).toStringAsFixed(4);
+  double fraction(String value) => (amountFraction(value, larger) ?? 0).clamp(0.0, 1.0);
+  return (now: fraction(now.toStringAsFixed(4)), before: fraction(before.toStringAsFixed(4)));
+}

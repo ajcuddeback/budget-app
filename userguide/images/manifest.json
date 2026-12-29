@@ -2137,9 +2137,9 @@
     "name": "how-card-payments-and-transfers-are-matched--waiting",
     "file": "userguide/images/how-card-payments-and-transfers-are-matched--waiting.png",
     "guide": "how-card-payments-and-transfers-are-matched",
-    "caption": "A Travel Card payment in Transactions, marked Waiting for the payment from your bank.",
-    "capturedAt": "2026-12-28",
-    "commit": "9f67a2d5",
+    "caption": "A Travel Card payment in Transactions, marked Card payment · waiting for your bank account.",
+    "capturedAt": "2026-12-29",
+    "commit": "ebe912e6",
     "viewport": "1280x720"
   },
   {

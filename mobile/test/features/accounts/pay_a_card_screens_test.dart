@@ -75,6 +75,7 @@ void main() {
       expect(find.text('Amex •1005'), findsWidgets);
       expect(find.text('Balance'), findsOneWidget);
       await tap(tester, 'Amex •1005');
+      await showAccountsTab(tester, 'Credit cards');
       await tap(tester, 'Travel Card •8820');
       expect(find.text(r'Owes $318.44'), findsOneWidget);
       await tester.pumpAndSettle();
@@ -299,6 +300,7 @@ void main() {
       final server = FixtureServer.load('cards', state: 'card-paid')..transform = t;
       await pumpApp(tester, TestPhone(server: server)..signedIn('owner'));
       await tapVisible(tester, find.text('Accounts').last);
+      await showAccountsTab(tester, 'Credit cards');
       await tapVisible(tester, find.text('Travel Card •8820').last);
       await tapVisible(tester, find.text('Open the card').last);
     }
@@ -390,6 +392,7 @@ void main() {
             : null;
       await pumpApp(tester, TestPhone(server: server)..signedIn('owner'));
       await tapVisible(tester, find.text('Accounts').last);
+      await showAccountsTab(tester, 'Credit cards');
       await tapVisible(tester, find.text('Travel Card •8820').last);
       await tapVisible(tester, find.text('Open the card').last);
 

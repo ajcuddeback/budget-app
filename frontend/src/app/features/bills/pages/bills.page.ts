@@ -17,7 +17,7 @@ import { pageAction } from '../../../core/shell/page-action';
 import { DateOnlyPipe, MoneyPipe } from '../../../core/i18n/format.pipes';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { MessageKey } from '../../../core/i18n/messages';
-import { sameAmount, trimAmount } from '../../../core/money';
+import { amountFraction, sameAmount, trimAmount } from '../../../core/money';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { LastAccountService } from '../../../core/last-account.service';
 import { currentPeriod, isPeriod } from '../../../core/period';
@@ -1313,6 +1313,31 @@ export class BillsPage {
   protected readonly overdueShown = computed(() => {
     const overdue = this.billTotals()?.overdue;
     return overdue !== undefined && !isZeroAmount(overdue) ? overdue : null;
+  });
+
+  /**
+   * *Paid so far*: the month's bills as three parts of one bar, each a ratio of the
+   * server's total through `amountFraction`; the figures it states are the server's own strings,
+   * and no money is summed (the tiles' rule). Null when the month has no bills to draw.
+   */
+  protected readonly paidChart = computed(() => {
+    const totals = this.billTotals();
+    if (totals === null || this.billCount().count === 0) {
+      return null;
+    }
+    const share = (amount: string) =>
+      Math.min(1, Math.max(0, amountFraction(amount, totals.total) ?? 0));
+    // Percentages, rounded to a ten-thousandth so a part never reads 30.000000000000004%.
+    const percent = (fraction: number) => Math.round(fraction * 1_000_000) / 10_000;
+    const outstanding = share(totals.outstanding);
+    const overdue = Math.min(outstanding, share(totals.overdue));
+    return {
+      paid: percent(1 - outstanding),
+      overdue: percent(overdue),
+      due: percent(outstanding - overdue),
+      outstanding: totals.outstanding,
+      overdueAmount: this.overdueShown(),
+    };
   });
 
   /** Statement-name questions (#163) and what an answer did; read with the month. */

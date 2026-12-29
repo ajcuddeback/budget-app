@@ -84,8 +84,12 @@ ruleset then waits forever for a check that will never report, and the pull requ
 same change. The required set is:
 
 `Backend` · `Frontend` · `Packaging` · `Dependency vulnerabilities` · `UI validation` ·
-`Mutation testing` · `Secret scan` · `CodeQL (javascript-typescript)` · `CodeQL (java-kotlin)` ·
-`CodeQL (actions)`
+`Secret scan` · `CodeQL (javascript-typescript)` · `CodeQL (java-kotlin)` · `CodeQL (actions)`
+
+`Mutation testing` is **no longer a required check** (issue #195). It runs nightly on `main`, on
+every push to `main` and on a dispatch, never on a pull request. On a pull request its job is
+skipped, which GitHub counts as passing, so it does no harm while it is still in the ruleset; the
+owner removes it there. A mutation failure shows on `main` the next morning, not on the PR.
 
 Adding a job means adding it to the ruleset too, or it runs and nobody is required to care.
 `Backend`, `UI validation` and `Mobile` are aggregates since ADR-0084: their suites run in shard

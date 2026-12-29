@@ -1910,3 +1910,13 @@ Why: Maven's stale-source check compares timestamps, not contents.
 
 What to do: restore by writing the file afresh (or `touch` it after restoring), and run
 `mvn clean` before any gate that follows a mutation check. *Added 2026-12-28.*
+
+## An upgrade IT that lists migration versions by hand breaks on the next migration
+
+What happened: `UpgradeFrom0611IT` and `LogsUpgradeIT` asserted the applied versions as a typed
+list ("68", "69", "71" … "99"). 0.8.3 added `V100`, both failed in CI, and a money fix waited on a
+test that had nothing to do with it (#195).
+
+What to do: assert against `UpgradeDatabase.migrationVersionsFrom(n)`, which reads the migration
+files on the classpath. The numbers never used (`V29`, `V33`–`V39`, `V70`, `V86`) are absent there
+too; say so with a `doesNotContain` if the gap matters to the test. *Added 2026-12-29.*

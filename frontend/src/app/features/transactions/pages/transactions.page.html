@@ -3,6 +3,19 @@
     <div>
       <h1 class="page-title">{{ 'transactions.title' | t }}</h1>
       <p class="page-lede">{{ 'transactions.lede' | t }}</p>
+      @if (syncLine(); as sync) {
+        <p class="sync-line" [class.sync-stale]="sync.stale" data-testid="sync-line">
+          <span>
+            @if (sync.stale) {
+              <app-icon name="clock" />
+            }
+            {{ sync.line.key | t: sync.line.params }}
+          </span>
+          @if (sync.stale) {
+            <a class="link" routerLink="/bank-connections">{{ 'transactions.sync.see' | t }}</a>
+          }
+        </p>
+      }
     </div>
     @if (canWrite() && openAccounts().length > 0) {
       <div class="cluster head-actions">
@@ -359,6 +372,7 @@
             [busy]="busyId() === row.id"
             [matching]="planTarget() !== null"
             [payeeCategories]="payeeCategories()"
+            [waitingAskFrom]="signals().askFrom.get(row.id) ?? null"
             (back)="backFromMatch()"
             (editRequested)="openEdit($event)"
             (categoriseRequested)="openEdit($event)"
