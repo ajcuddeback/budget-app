@@ -6,7 +6,7 @@
 // The web gets frontend/src/app/shared/components/icons.generated.ts: each file's shapes as data,
 // which app-icon draws as SVG elements (no innerHTML, so nothing to sanitise). The phone gets the
 // files themselves under mobile/assets/, which flutter_svg reads, and a Dart enum of their names.
-import { readFileSync, readdirSync, writeFileSync, existsSync, mkdirSync, rmSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -107,10 +107,21 @@ const outputs = new Map([
   ...icons.map((i) => [`${i.phone}/${i.file}`, i.text]),
 ]);
 
+// Read or list straight away and treat "not there" as absent. Asking first and then reading leaves
+// a window in which the file can change (CodeQL js/file-system-race).
+const absentAs = (read, fallback) => {
+  try {
+    return read();
+  } catch (e) {
+    if (e.code === 'ENOENT') return fallback;
+    throw e;
+  }
+};
+
 const stale = [];
 for (const [path, content] of outputs) {
   const full = join(root, path);
-  const current = existsSync(full) ? readFileSync(full, 'utf8') : null;
+  const current = absentAs(() => readFileSync(full, 'utf8'), null);
   if (current === content) continue;
   if (check) {
     stale.push(path);
@@ -121,8 +132,7 @@ for (const [path, content] of outputs) {
 }
 for (const { phone } of sources) {
   const dir = join(root, phone);
-  if (!existsSync(dir)) continue;
-  for (const file of readdirSync(dir)) {
+  for (const file of absentAs(() => readdirSync(dir), [])) {
     if (outputs.has(`${phone}/${file}`)) continue;
     if (check) stale.push(`${phone}/${file} (no longer in design/)`);
     else rmSync(join(dir, file));
