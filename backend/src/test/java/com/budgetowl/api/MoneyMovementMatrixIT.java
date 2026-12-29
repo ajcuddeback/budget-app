@@ -130,12 +130,12 @@ class MoneyMovementMatrixIT extends ApiTestBase {
                             "a payment typed on the mortgage, then its bank row linked to next"
                                     + " month's date, the box left out",
                             new LoanChange(0, "0")),
-                    // The tick recorded its own row, so this month's date is that row's: the bank
-                    // row is another real payment and pays the loan for next month.
+                    // The bank's row the same day at the tick's amount may be the tick's money:
+                    // held, and Needs you asks (round 4 on ba28a2a2), so nothing is added.
                     Map.entry(
                             "the mortgage ticked paid with the debt box, then its bank row linked"
                                     + " to next month's date, the box ticked",
-                            new LoanChange(1, "1800.00")),
+                            new LoanChange(0, "0")),
                     Map.entry(
                             "a typed row linked to the mortgage bill from Transactions, the debt"
                                     + " box left out as the phone sent it",

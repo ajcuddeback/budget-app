@@ -2164,14 +2164,13 @@ The Tesla loan's bank row was linked to its bill from Transactions and the loan 
 link sent no debt box, and an absent one meant never. ADR-0086's amendment closes the class:
 
 - **One rule.** One real payment pays the loan down at most once, and a payment that really went
-  to the loan always pays it down. `PlanLinkDebts.alreadyAnswered` is the single test for every
-  hand link (the plan-link `POST`, *Pays a bill*, Needs you's *Mark paid*, the occurrence `PUT`'s
-  link, a check-in's attach) and for the extra offer. It goes
-  by claims: a payment answers a row only when it answers the chosen date or the date the row's
-  own date claims, never a date another row holds. Then the bill is linked and nothing more is
-  logged (`debtPaymentSkipped: ALREADY_LOGGED`), unless the person sends `secondDebtPayment`. A
-  payment typed on the loan that only may be this one (weak evidence) holds the pay-down back and
-  Needs you asks; anything else near the row is another installment, and the loan is paid.
+  to the loan always pays it down; ambiguity is never silent. `PlanLinkDebts.verdict` is the
+  single test for every hand link (the plan-link `POST`, *Pays a bill*, Needs you's *Mark paid*,
+  the occurrence `PUT`'s link, a check-in's linked charge) and for the extra offer. It goes by
+  stable claims: a payment that answers the chosen date means nothing more is logged
+  (`debtPaymentSkipped: ALREADY_LOGGED`); one that may be this row's (`mayBe`) holds the pay-down
+  back and Needs you asks, naming it; anything else near the row is another installment, and the
+  loan is paid. Only `secondDebtPayment` logs one all the same.
   The occurrence `PUT` (with a `transactionId` or a `bankMatchToken`) keeps absent = never on
   purpose: it is the Bills sheet, which older phones start ticked, so their absence is a no.
 - **The doors are fixed.** Only `BillService` sets a bill date paid, and only `PlanLinkService`,
@@ -2185,9 +2184,9 @@ link sent no debt box, and an absent one meant never. ADR-0086's amendment close
   "never none" cannot agree with the code it checks. `loansFollowTheirBills`
   then asserts that no bill date is paid down twice, that no bank row pays down two dates, and that
   a payment typed on the loan, or a tick with the debt box on, and one a row's link logged never
-  claim the same date (one real payment twice). Since round 3 on 6645e877 the row "the mortgage
-  ticked paid with the debt box, then its bank row linked to next month's date" adds a payment: the
-  tick recorded its own row, so the bank row is another real payment. The matrix gained the two rows that would
+  claim the same date (one real payment twice). Since round 4 on ba28a2a2 the row "the mortgage
+  ticked paid with the debt box, then its bank row linked to next month's date" adds nothing and
+  Needs you asks: the bank's row the same day at the tick's amount may be the tick's money. The matrix gained the two rows that would
   have caught this: the Transactions link with the box left out (pays down) and with the box said
   no (does not).
 

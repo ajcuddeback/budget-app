@@ -532,26 +532,28 @@ that, all linking and none writing a second transaction or moving a balance (ADR
   and a payment that really went to the loan always pays it down.** Before 0.8.2 an absent
   `recordDebtPayment` meant never, and both clients' Transactions link started the debt box
   unticked, so the Tesla loan's bank row marked its bill and never reached the loan.
-  `PlanLinkDebts.alreadyAnswered` is now the single test, for every hand link (this attach, the
-  form's `planLink`, Needs you's *Mark paid*, the occurrence `PUT`'s link, a check-in's attach) and
-  for the extra offer, whatever the distance from the row to the date. It goes by **claims, never nearness** (round 3 on 6645e877): every payment on the loan
-  answers one bill date (the occurrence it names, or the date it claims), and a row stands for one
-  real payment. A payment answers this row only when it answers **the chosen date**, or **the date
-  the row's own date claims** (`BillClaims.claimedDueForRow`: the bill's nearest date in the
-  matcher's window, never one whose occurrence holds a different row). So the last installment,
-  paid by its own row, is never mistaken for this one, and a weekly or fortnightly bill's rows
-  each pay. **Ambiguity asks** (`weakEvidence`): a payment typed on the loan that only may claim
-  the chosen date, or one typed within three days of the row for its amount that claims no date,
-  holds the pay-down back on a link that would pay by itself, and Needs you asks whether it was
-  that payment.
+  `PlanLinkDebts.verdict` is now the single test, for every hand link (this attach, the form's
+  `planLink`, Needs you's *Mark paid*, the occurrence `PUT`'s link, a check-in's linked charge)
+  and for the extra offer, whatever the distance from the row to the date. It goes by **claims,
+  never nearness** (round 3 on 6645e877), and a claim is **stable** (round 4 on ba28a2a2): a
+  payment typed on the loan claims the date the person chose, or the bill's date nearest it in the
+  matcher's window, never moved by what other payments reach later. A row stands for one real
+  payment. A payment that answers **the chosen date** means nothing more is logged
+  (`ALREADY_LOGGED`). One that **may** be this row's (`mayBe`: a possible claim on the chosen
+  date; one that answers the date the row's own date claims, never one another row holds; one
+  typed within three days of the row at its amount that claims nothing; or a *Paid from* tick on
+  the date the row's own date would claim, within three days at the row's amount) holds the
+  pay-down back, and Needs you asks the claim question naming that payment. Anything else near
+  the row is another installment, and the loan is paid.
   - **Absent:** logged when the debt pays down by itself (`paidAutomatically`: an installment debt
-    kept by hand, in the plan) and nothing already answers; never on a date already paid with no
+    kept by hand, in the plan) and nothing answers or may; never on a date already paid with no
     transaction (a fill is the Bills sheet's path, where an older phone's unticked box sent
     nothing).
-  - **`true`:** logged, unless something already answers; then the bill is linked, nothing more
-    is logged, and the answer says `debtPaymentRecorded: false`, `debtPaymentSkipped:
-    "ALREADY_LOGGED"` (never a `409`, which an older client reads as a failed link). Only `true`
-    with the optional **`secondDebtPayment: true`** logs a second.
+  - **`true`:** logged, unless a payment answers the chosen date (the answer says
+    `debtPaymentRecorded: false`, `debtPaymentSkipped: "ALREADY_LOGGED"`, never a `409`, which an
+    older client reads as a failed link) or may be this one (held, and Needs you asks: never a
+    silent skip, even for an older phone's explicit yes). Only `true` with the optional
+    **`secondDebtPayment: true`** logs one all the same.
   - **`false`:** the person's no.
 
   Candidates compute `existingPayment` with the same test for the row, so both clients start the

@@ -1071,19 +1071,18 @@ public final class MoneyMovements {
                                                         };
                                                     }))
                             .expect(Consumer.ACCOUNT, moves(delta(CHECKING, "-1800")))
-                            // Round 3 on 6645e877: this month's date holds the tick's own row,
-                            // so the bank row is another real payment and pays the loan for next
-                            // month. If the two are one, the ledger has a duplicate to delete.
-                            .expect(
-                                    Consumer.DEBT,
-                                    moves(delta(MORTGAGE, "-1800"), delta(MORTGAGE_PAYMENTS, "1")))
+                            // Round 4 on ba28a2a2: the bank's row the same day, at the tick's
+                            // amount, may be the tick's own money. Pairing cannot merge a row a
+                            // debt payment names, so the link holds the pay-down back and Needs
+                            // you asks, the box ticked or not: nothing moves on the loan.
+                            .expect(Consumer.DEBT, unchanged())
                             .expect(Consumer.BILL, unchanged())
                             .expect(Consumer.BUDGET_LEFT, unchanged())
-                            .expect(
-                                    Consumer.PLANNER,
-                                    moves(delta("owed", "-1800"), changes("debtFreeMonth")))
+                            .expect(Consumer.PLANNER, unchanged())
                             .expect(Consumer.DEBT_PLAN_HISTORY, unchanged())
-                            .expect(Consumer.NET_WORTH, moves(delta("debts", "-1800")))
+                            .expect(
+                                    Consumer.NET_WORTH,
+                                    moves(changes("netWorth"), changes("history")))
                             .expect(Consumer.REPORTS, moves(delta("uncategorisedOut", "1800")))
                             .expect(Consumer.CHECK_IN, moves(becomes("row.Halifax", "CATEGORIZE")))
                             .expect(Consumer.NEEDS_YOU, unchanged())

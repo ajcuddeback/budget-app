@@ -28,6 +28,7 @@ import com.budgetowl.common.NotFoundException;
 import com.budgetowl.debt.service.NewDebtPayment;
 import com.budgetowl.household.domain.Household;
 import com.budgetowl.period.persistence.CategoryRow;
+import com.budgetowl.planlink.service.PlanLinkService;
 import com.budgetowl.transaction.service.TransactionService;
 import java.time.Clock;
 import java.time.Instant;
@@ -563,17 +564,27 @@ public class CheckInCompletion {
                                 // Left behind by an un-pay before #113: it already counts.
                                 return;
                             }
-                            if (prompt.billId() != null
-                                    && writers.planLinks.loanAlreadyAnswers(
-                                            actorId,
-                                            prompt.debtId(),
-                                            prompt.billId(),
-                                            prompt.dueDate(),
-                                            prompt.date(),
-                                            prompt.chargeId())) {
+                            PlanLinkService.LinkedPayment rule =
+                                    prompt.billId() == null
+                                            ? PlanLinkService.LinkedPayment.PAY
+                                            : writers.planLinks.linkedPayment(
+                                                    actorId,
+                                                    prompt.debtId(),
+                                                    prompt.billId(),
+                                                    prompt.dueDate(),
+                                                    prompt.date(),
+                                                    prompt.chargeId(),
+                                                    prompt.amount().amount());
+                            if (rule == PlanLinkService.LinkedPayment.ALREADY_ON_THE_LOAN) {
                                 // One real payment pays the loan down once (ADR-0086, decision
-                                // 10): the charge is already on the loan, typed or ticked, so the
-                                // attach links it and logs nothing more.
+                                // 10): the charge is already on the loan, so the attach links it
+                                // and logs nothing more.
+                                return;
+                            }
+                            if (rule == PlanLinkService.LinkedPayment.ASK) {
+                                // It may already be on the loan: never decided silently. The
+                                // pay-down is held back and Needs you asks.
+                                writers.bills.holdDebtPayment(actorId, prompt.occurrenceId());
                                 return;
                             }
                             if (prompt.chargeId() == null) {
