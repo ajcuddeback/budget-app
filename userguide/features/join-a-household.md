@@ -1,19 +1,19 @@
 # Join a household
 
 Someone has sent you an invitation link to share their household's budget. This is how you
-accept it — whether you are new to this Budget Owl server or already have an account on it.
+accept it — whether you are new to this Nightjar Budget server or already have an account on it.
 
 ## Before you start
 
 - You need the invitation link from the person who invited you. Treat it like a password until
   you have used it: anyone who has it could join in your place.
-- If you are already signed in to Budget Owl in this browser, the link will ask you to sign out
+- If you are already signed in to Nightjar Budget in this browser, the link will ask you to sign out
   first. Select **Sign out** on that screen, and the invitation appears.
 
 ![The "You are already signed in" screen, asking you to sign out before accepting an invitation.](../images/join-a-household--join-signed-in.png)
 
 **Read this before you accept: the person who runs this server can see everything you record.**
-Every transaction, every balance, every note. Budget Owl does not hide your data from them, and
+Every transaction, every balance, every note. Nightjar Budget does not hide your data from them, and
 everyone else in the household can see it too. Join only if you are comfortable sharing your
 finances with the person who runs this server. If you do not know who that is, ask the person who
 invited you before you accept.
@@ -68,7 +68,7 @@ join.
 
 3. Leave **Your name** and **Choose a password** empty.
 
-   The screen tells you to do this if you already have an account on this instance. Budget Owl adds
+   The screen tells you to do this if you already have an account on this instance. Nightjar Budget adds
    the account that belongs to the email address the invitation was made for.
 
 4. Select **Accept and join**.
@@ -101,7 +101,7 @@ screen.
 ![The Join a household screen with a message to check the highlighted fields, and "This field is required." under both boxes.](../images/join-a-household--join-needs-details.png)
 
 **"This invitation link cannot be used."**
-The link has expired, has been used already, or has been cancelled. Budget Owl gives the same
+The link has expired, has been used already, or has been cancelled. Nightjar Budget gives the same
 answer for all three. Ask the person who invited you for a new one.
 
 ![A screen titled "This invitation cannot be used", saying it may have expired, been used already, or been cancelled.](../images/join-a-household--join-unusable.png)

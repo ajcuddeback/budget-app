@@ -36,7 +36,7 @@ Once saved, dates and numbers follow your choice. For example, choosing German
 (Germany) changes a date such as Jun 1, 2026 to 01.06.2026.
 
 Words on the screen change to your language **where a translation exists, and to English
-otherwise**. Budget Owl is not translated into every language in the list yet, so choosing one
+otherwise**. Nightjar Budget is not translated into every language in the list yet, so choosing one
 may change dates and numbers but leave the words in English. For a language written right to
 left, the whole layout flips.
 

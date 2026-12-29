@@ -1,7 +1,7 @@
 # Answer the questions an import asks
 
 Sometimes a statement line looks like something you already have. Sometimes it is a payment to a
-credit card. Budget Owl never decides these for you. It asks, on the preview, before anything is
+credit card. Nightjar Budget never decides these for you. It asks, on the preview, before anything is
 added.
 
 This page covers both. It picks up from step 5 of
@@ -22,7 +22,7 @@ group called **Same one?**.
 Each one shows two lines:
 
 - **On the statement** is what the bank says.
-- **You recorded** is the row already in Budget Owl.
+- **You recorded** is the row already in Nightjar Budget.
 
 Nothing is imported until you answer. **Skip** is chosen for you.
 
@@ -58,7 +58,7 @@ one**. If it isn't, choose **Skip**.
 ## A payment to a credit card
 
 If a line in your checking statement looks like a payment to a card, it appears under **Card
-payments**. Budget Owl records it as a payment to that card. It is a transfer, not spending. See
+payments**. Nightjar Budget records it as a payment to that card. It is a transfer, not spending. See
 [Pay a card](pay-a-card.md).
 
 ![The Card payments section. The first payment, $300.00 on Aug 26, 2026, has Travel Card chosen and marked suggested. The second, $150.00 on Aug 28, 2026, has nothing chosen. Under them: Only the first 500 card payments are asked about, and Answer 1 more to import.](../images/import-card-payments--cards-section.png)
@@ -70,7 +70,7 @@ A note under the list says how many are left, such as **Answer 1 more to import.
 
 ![A card payment with Travel Card •8820 chosen and marked suggested, then Amex Gold •1005, Split across cards and Not a card payment.](../images/import-card-payments--card-suggested.png)
 
-One card is already chosen and marked **suggested**. Budget Owl picked it from the card's last
+One card is already chosen and marked **suggested**. Nightjar Budget picked it from the card's last
 four digits, from a rule you saved before, or from the bank's name.
 
 1. Check the card.
@@ -143,7 +143,7 @@ A split is never joined this way.
 
 ## A card's Import rules
 
-When you choose a card for a payment, Budget Owl remembers the bank's wording. Next time that
+When you choose a card for a payment, Nightjar Budget remembers the bank's wording. Next time that
 wording comes up, it suggests the same card. It only suggests. You still confirm each one.
 
 You see the rules on the card's page.
@@ -195,7 +195,7 @@ With these answers it also does this:
 You see: **Can't undo this import. A card payment it wrote has since been used to pay other items.
 Undo that first, then try again.**
 
-After the import, something else was paid off by one of its card payments. Budget Owl won't pull
+After the import, something else was paid off by one of its card payments. Nightjar Budget won't pull
 the payment out from under it. Nothing was changed.
 
 1. Go to **Accounts**, then the card's name.

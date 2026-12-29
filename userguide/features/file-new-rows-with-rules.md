@@ -28,7 +28,7 @@ transactions you record by hand.
 
    ![The Rules page: Payee contains GREENFIELD files under Groceries and renames it to Greenfield Market; Payee starts with METRO POWER files under Utilities, only in Everyday Checking; Payee is exactly SQ *BLUE BOTTLE files under Eating Out, for amounts up to $20.00. Each has Move up, Move down, Edit, Apply to past rows and Delete.](../images/file-new-rows-with-rules--list.png)
 
-**Order matters.** Budget Owl tries the rules from the top, and the first rule that matches a row is
+**Order matters.** Nightjar Budget tries the rules from the top, and the first rule that matches a row is
 the one used. Use **Move up** and **Move down** to change the order.
 
 ## Add a rule

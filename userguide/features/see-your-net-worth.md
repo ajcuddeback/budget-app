@@ -1,6 +1,6 @@
 # See your net worth
 
-Your net worth is what you own minus what you owe. Budget Owl adds up your assets and the
+Your net worth is what you own minus what you owe. Nightjar Budget adds up your assets and the
 balances of your open accounts, takes off your debts, and counts each thing once, so a credit card
 isn't taken off twice.
 
@@ -47,7 +47,7 @@ Below are the three parts. Select one to open its page.
   account. A debt you've paid off owes nothing.
 
 Anything in a currency other than your household's has its own note, like _"Berlin Savings isn't
-in this total."_ Budget Owl never converts between currencies, so it's shown but not added.
+in this total."_ Nightjar Budget never converts between currencies, so it's shown but not added.
 
 ![The note saying Berlin Savings isn't in this total, because it is in euros.](../images/see-your-net-worth--not-in-total.png)
 
@@ -64,11 +64,11 @@ In the mobile app, the card on **Home** has the same small line.
 
 ### Why the line can change
 
-Budget Owl works out past days from your data as it stands now. If you import older statements or
+Nightjar Budget works out past days from your data as it stands now. If you import older statements or
 change the date of a transaction to an earlier day, the line corrects itself within a few minutes.
 Reload the page if you don't see it.
 
-Transaction dates must be between the year 1900 and the year 9999. Budget Owl won't save a date
+Transaction dates must be between the year 1900 and the year 9999. Nightjar Budget won't save a date
 outside that.
 
 ## Things that can go wrong
@@ -77,7 +77,7 @@ outside that.
 There isn't enough history yet. Once you have more than one day of figures, the line appears.
 
 **The line starts later than I expected.**
-Budget Owl can only go back to the first balance or value you recorded. Import older statements,
+Nightjar Budget can only go back to the first balance or value you recorded. Import older statements,
 or add transactions with earlier dates, and the history reaches further back.
 
 **My net worth leaves out an account or a home.**

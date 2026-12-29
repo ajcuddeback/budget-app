@@ -1,7 +1,7 @@
 # Stop a bill on a date
 
 Your gym membership ends in June. Your phone contract runs out next spring. Give the bill an
-**end date**, and Budget Owl stops expecting it after that day, while every month before it stays
+**end date**, and Nightjar Budget stops expecting it after that day, while every month before it stays
 exactly as it was.
 
 This is not the same as **Retire**. Retiring stops a bill straight away. An end date lets the bill
@@ -77,7 +77,7 @@ The end date is before the bill's **Starts on** date, or before the first paymen
 every other week. Pick a later end date, or move the start.
 
 **"I see a payment after the end date."**
-Budget Owl never deletes something you recorded. A payment you marked after the end date stays, with
+Nightjar Budget never deletes something you recorded. A payment you marked after the end date stays, with
 a note that says _"Recorded after it ends on"_ and the date, and it still counts in that month. To
 take it away, select **More** on that row, then **Forget**.
 

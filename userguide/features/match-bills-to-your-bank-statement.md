@@ -2,7 +2,7 @@
 
 Tell a bill how it shows on your bank statement, such as *METRO MOBILE* for your phone bill. When
 your bank brings in a payment with that name, and the amount is what the bill usually costs,
-Budget Owl marks the bill paid with that payment. If the amount looks off, it asks you instead.
+Nightjar Budget marks the bill paid with that payment. If the amount looks off, it asks you instead.
 
 **It never guesses.** A bill is never matched on its amount alone, and a payment that could be
 two bills is always asked about.
@@ -46,7 +46,7 @@ away. To make it a debt payment instead, choose the debt under **Debts**; see
 
 ## When a bill is marked paid for you
 
-Budget Owl marks a bill paid only when all of these are true:
+Nightjar Budget marks a bill paid only when all of these are true:
 
 - the name matches one bill, and only one;
 - the bill has one unpaid date near the payment: from 5 days before it is due to 10 days after;
@@ -54,7 +54,7 @@ Budget Owl marks a bill paid only when all of these are true:
 - the money left the account the bill is paid from, if the bill names one.
 
 When that happens, it's counted in one line on **Home**, with anything your bank matched on its
-own: *"Budget Owl matched 2 things from your bank"*. Under it, the bills are named, such as
+own: *"Nightjar Budget matched 2 things from your bank"*. Under it, the bills are named, such as
 *"Rent and Cleaner are marked paid."*
 
 If the bill pays a loan, such as your mortgage or car loan, the loan's balance goes down by that
@@ -63,7 +63,7 @@ you already logged a payment on the loan for that bill date, the loan isn't paid
 time. A loan your bank can't sync works this way too: see
 [Keep a loan your bank can't sync](keep-a-loan-your-bank-cant-sync.md).
 
-![Home, with one line under the check-in: Budget Owl matched 2 things from your bank, and Review.](../images/match-bills-to-your-bank-statement--home-line.png)
+![Home, with one line under the check-in: Nightjar Budget matched 2 things from your bank, and Review.](../images/match-bills-to-your-bank-statement--home-line.png)
 
 1. Select **Review**. **Needs you** opens, with what was matched under **Done for you**:
    *"Matched from your bank. Undo if anything's wrong."*
@@ -77,7 +77,7 @@ time. A loan your bank can't sync works this way too: see
 3. To clear the line from Home, select **Hide** on it. **Hide all** under **Done for you** does
    the same.
 
-## When Budget Owl asks you
+## When Nightjar Budget asks you
 
 If the name matches but something isn't certain, the payment waits on the **Needs you** page.
 You can answer it there, on the **Needs you** card on **Home**, or in your weekly check-in.
@@ -108,7 +108,7 @@ asked differently: *"Count the extra $108.00 toward August 2026's planned extra?
 it says *"Only the plan changes. No money moves either way."* See
 [Plan an extra payment](plan-an-extra-payment.md).
 
-If you logged a payment on the loan more than a few days before the due date, Budget Owl can't
+If you logged a payment on the loan more than a few days before the due date, Nightjar Budget can't
 be sure it's the same payment as the bank's. It marks the bill paid, doesn't pay the loan down
 again, and asks:
 
@@ -132,7 +132,7 @@ is under **Create a rule**.
 
 ![Editing a bill in the app: How it shows on your statement says METRO POWER, with the rows it matches under it and More options opened.](../images/match-bills-to-your-bank-statement--phone-form.png)
 
-![The app's Home: the weekly check-in, then one line, Budget Owl matched 1 thing from your bank, with Review.](../images/match-bills-to-your-bank-statement--phone-home.png)
+![The app's Home: the weekly check-in, then one line, Nightjar Budget matched 1 thing from your bank, with Review.](../images/match-bills-to-your-bank-statement--phone-home.png)
 
 ![A bill question in the app's check-in: Metro Power, $142.10 on Aug 3, 2026, usually $60.00 to $80.00, with Mark paid and Not this bill.](../images/match-bills-to-your-bank-statement--phone-needs-you.png)
 

@@ -4,11 +4,11 @@ Every date a bill falls on this month is its own row under **Still to pay**, and
 off as you pay it. One button does the ordinary case, and if it didn't go the way you planned,
 there's a way to say that too.
 
-**Marking a bill paid always records a payment.** Either Budget Owl records it in the account you
+**Marking a bill paid always records a payment.** Either Nightjar Budget records it in the account you
 say it was paid from, or it uses a transaction you've already recorded. It never marks a bill paid
 without one, because that would say money moved when nothing shows it.
 
-You do this on **Budget**. For a bill your bank can't settle for you, Budget Owl also asks on
+You do this on **Budget**. For a bill your bank can't settle for you, Nightjar Budget also asks on
 **Needs you**: see [From Needs you](#from-needs-you).
 
 ## Before you start
@@ -111,7 +111,7 @@ You have two ways to answer.
 
 2. Select **Record it**.
 
-   The window closes and you'll see **Marked paid.** Budget Owl records the payment in that account
+   The window closes and you'll see **Marked paid.** Nightjar Budget records the payment in that account
    and remembers it, so next time the window opens with that account already chosen.
 
 **You already recorded the payment in Transactions.**
@@ -130,7 +130,7 @@ already recorded, or select **Cancel**.
 
 Your bank can't mark some bills paid for you: a bill paid from an account that isn't linked to a
 bank, a bill with no account of its own, or a loan your bank can't see. When one of those is
-overdue or due in the next week, Budget Owl asks about it on the **Needs you** page, and on the
+overdue or due in the next week, Nightjar Budget asks about it on the **Needs you** page, and on the
 **Needs you** card on **Home**. Select **Needs you** in the menu. On a narrow screen, it's under
 **More** in the bar.
 
@@ -222,7 +222,7 @@ To see only the bills one account pays, choose it in **Show bills paid from**, a
 ![Show bills paid from set to Travel Card, with On Travel Card: Phone · $163.10 this month underneath.](../images/mark-a-bill-paid--by-account.png)
 
 **You recorded this** on a row means exactly that: somebody in your household said so. A row your
-bank matched says **Matched from your bank** instead, with the date and the account. Budget Owl
+bank matched says **Matched from your bank** instead, with the date and the account. Nightjar Budget
 never marks a row paid on a guess, so you can always tell a figure a person entered from
 one that is only the plan.
 
@@ -335,7 +335,7 @@ then come back.
 ![The Phone bill row: tagged Paid, Not what was budgeted and You recorded this, showing Budgeted $120.00 and Paid $163.10.](../images/mark-a-bill-paid--surprising.png)
 
 A payment further from the plan than the bill allows is also tagged **Not what was budgeted**. For
-a bill you've told Budget Owl can vary, "further" means outside the **Give or take** figure —
+a bill you've told Nightjar Budget can vary, "further" means outside the **Give or take** figure —
 here, $163.10 against a $120.00 plan that allows $22.00 either way. For every other bill, anything
 other than the budgeted amount is flagged.
 
@@ -376,7 +376,7 @@ shown under the **Still to pay** figure at the top of the page, such as **$186.0
 
 ![The three totals above the bills list: Bills this month $2,301.10, Still to pay $608.00, Overdue $186.00.](../images/mark-a-bill-paid--totals.png)
 
-Nothing happens to an overdue bill on its own — Budget Owl doesn't chase it, and doesn't assume
+Nothing happens to an overdue bill on its own — Nightjar Budget doesn't chase it, and doesn't assume
 you paid it.
 
 ## A bill with no set date

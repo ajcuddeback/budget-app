@@ -1,6 +1,6 @@
-# Use Budget Owl on your phone
+# Use Nightjar Budget on your phone
 
-The Budget Owl app for Android and iPhone shows the same household and the same figures as the
+The Nightjar Budget app for Android and iPhone shows the same household and the same figures as the
 web. Record a coffee at the till, do Sunday's check-in on the sofa, and read your balances on a
 train with no signal. The app talks to your household's own server and to nothing else.
 
@@ -10,7 +10,7 @@ train with no signal. The app talks to your household's own server and to nothin
   server. If theirs starts with `http://`, the app won't connect to it until they follow
   [Give your server an HTTPS address](../give-your-server-an-https-address.md).
 - **An account on that server, or an invitation link** from someone in your household.
-- **The app.** Budget Owl isn't in the Google Play Store or the App Store. On Android you install
+- **The app.** Nightjar Budget isn't in the Google Play Store or the App Store. On Android you install
   it with a free app called Obtainium; on iPhone, the person who runs your server puts it on your
   phone. The next section says how.
 
@@ -18,8 +18,8 @@ train with no signal. The app talks to your household's own server and to nothin
 
 ### On Android
 
-You install Budget Owl with **Obtainium**, a free app that installs other apps straight from where
-their makers publish them, and keeps them up to date. Each new version of Budget Owl is published
+You install Nightjar Budget with **Obtainium**, a free app that installs other apps straight from where
+their makers publish them, and keeps them up to date. Each new version of Nightjar is published
 on its GitHub page, and Obtainium fetches it from there. Installing an app from outside the Play
 Store is called sideloading, and Android lets you do it once you allow it.
 
@@ -50,7 +50,7 @@ Store is called sideloading, and Android lets you do it once you allow it.
    Android may warn you that it doesn't know who made the app. That's expected for an app that
    didn't come from the Play Store. When it finishes, you'll see that the app is installed.
 
-#### Add Budget Owl to Obtainium
+#### Add Nightjar Budget to Obtainium
 
 1. Open Obtainium.
 
@@ -60,19 +60,19 @@ Store is called sideloading, and Android lets you do it once you allow it.
 
 3. Enter `https://github.com/ajcuddeback/budget-app` in **App Source URL**.
 
-   **Use exactly this address.** A Budget Owl from anywhere else could be anything, and this app
+   **Use exactly this address.** A Nightjar Budget from anywhere else could be anything, and this app
    will hold your household's finances.
 
 4. Select **Add**.
 
-   Obtainium finds the newest version of Budget Owl and shows it.
+   Obtainium finds the newest version of Nightjar Budget and shows it.
 
 5. Select **Install**.
 
    The first time, Android asks you to let Obtainium install apps. Select **Settings**, turn on
    **Allow from this source**, and go back. Then select **Install** in Android's window.
 
-6. Open Budget Owl.
+6. Open Nightjar.
 
    You'll see **Connect to your server**.
 
@@ -82,33 +82,33 @@ it needs it to install updates. Search your phone's **Settings** for **Install u
 
 #### Updates
 
-Obtainium checks for a new version of Budget Owl now and then, and tells you when one is ready.
-Open Obtainium and select **Update** beside Budget Owl. You stay signed in.
+Obtainium checks for a new version of Nightjar Budget now and then, and tells you when one is ready.
+Open Obtainium and select **Update** beside Nightjar. You stay signed in.
 
 **The server is upgraded before the app.** A new version of the app may need what only the new
 server has. If you run the server, upgrade it first, then update the app. If someone else runs it,
 wait until they say it's upgraded. If Obtainium is set to install updates on its own, turn that off
-for Budget Owl, so the order is yours to choose.
+for Nightjar Budget, so the order is yours to choose.
 
 To see which version you have, select **More**, then **About**. If you look after the server, it
 shows the server's version there too.
 
-#### Moving to Obtainium from an older Budget Owl (once)
+#### Moving to Obtainium from an older Nightjar Budget (once)
 
-If Budget Owl is already on your phone from a file someone gave you (any version before 0.5.0),
+If Nightjar Budget is already on your phone from a file someone gave you (any version before 0.5.0),
 Obtainium can't update it: Android only accepts an update made by the same maker's key, and those
 older files were each made with a different one. Move over once:
 
-1. In Budget Owl, select **More**, then **Sign out**, and **Sign out** again in the window.
+1. In Nightjar Budget, select **More**, then **Sign out**, and **Sign out** again in the window.
 
    You'll see the connect screen. This tells your server this phone is signed out.
 
-2. Uninstall Budget Owl: touch and hold its icon, then select **Uninstall**.
+2. Uninstall Nightjar Budget: touch and hold its icon, then select **Uninstall**.
 
    Android erases what the app kept on this phone. Your household's data stays on the server, and
    nothing on it changes.
 
-3. Install it with Obtainium, as in [Add Budget Owl to Obtainium](#add-budget-owl-to-obtainium).
+3. Install it with Obtainium, as in [Add Nightjar Budget to Obtainium](#add-budget-owl-to-obtainium).
 
 4. Connect to your server and sign in again, as in [Connect to your server](#connect-to-your-server).
 
@@ -121,7 +121,7 @@ every version from 0.5.0 on updates the one before it.
 You can't install it yourself yet. The person who runs your server has to build it on a Mac and put
 it on your iPhone with a cable, using
 [the steps for them at the end of this page](#for-the-person-who-runs-the-server-build-the-app).
-**If nobody in your household has a Mac, Budget Owl isn't available on iPhone for now.** Use the web
+**If nobody in your household has a Mac, Nightjar Budget isn't available on iPhone for now.** Use the web
 app in Safari instead: open your server's address, and it fits a phone screen.
 
 Two things to know about an iPhone app built this way:
@@ -130,30 +130,30 @@ Two things to know about an iPhone app built this way:
   **Settings › General › VPN & Device Management**, select the Apple ID listed under **Developer
   App**, and select **Trust**.
 - **It stops opening after seven days** when it was built with a free Apple account. That's Apple's
-  limit, not Budget Owl's. Ask the person who runs your server to install it again from their Mac.
+  limit, not Nightjar's. Ask the person who runs your server to install it again from their Mac.
   What the app keeps on your phone is still there when it does.
 
 ## Connect to your server
 
-1. Open Budget Owl.
+1. Open Nightjar.
 
    You'll see **Connect to your server**.
 
-   ![The Connect to your server screen, with an empty Server address box and a Connect button.](../images/use-budget-owl-on-your-phone--connect.png)
+   ![The Connect to your server screen, with an empty Server address box and a Connect button.](../images/use-nightjar-on-your-phone--connect.png)
 
 2. Enter your server's address in **Server address**.
 
-   It's the address you open Budget Owl at in a browser, like `https://owl.example.test`. If you
+   It's the address you open Nightjar Budget at in a browser, like `https://owl.example.test`. If you
    leave out `https://`, the app adds it. Type only the server's name: nothing after it, such as
    `/api`.
 
 3. Select **Connect**.
 
    Before it sends anything, the app checks that the address answers over HTTPS with a certificate
-   your phone trusts, and that it's a Budget Owl server this app can work with. If all of that is
+   your phone trusts, and that it's a Nightjar Budget server this app can work with. If all of that is
    right, you'll see **Connected to** and your server's name.
 
-   ![Connected to owl.example.test, offering Sign in with my account, I have an invitation link and Use a different server.](../images/use-budget-owl-on-your-phone--choices.png)
+   ![Connected to owl.example.test, offering Sign in with my account, I have an invitation link and Use a different server.](../images/use-nightjar-on-your-phone--choices.png)
 
 4. Choose what you're here to do:
 
@@ -171,7 +171,7 @@ Two things to know about an iPhone app built this way:
 
    You'll see **Sign in**, with **Signing in to** and your server's name under it.
 
-   ![The Sign in screen for owl.example.test, with Email address, Password and Name for this phone, set to Phone · Android.](../images/use-budget-owl-on-your-phone--sign-in.png)
+   ![The Sign in screen for owl.example.test, with Email address, Password and Name for this phone, set to Phone · Android.](../images/use-nightjar-on-your-phone--sign-in.png)
 
 2. Enter your email address in **Email address**.
 
@@ -202,7 +202,7 @@ favour of its own login provider, the app says so, and you sign in on the web in
    You'll see **Before you join: who can see your finances**. Read it: the person who runs the
    server can see everything you record, and so can everyone else in the household.
 
-   ![Join a household: who can see your finances, then Your name, Choose a password and Accept and join.](../images/use-budget-owl-on-your-phone--join.png)
+   ![Join a household: who can see your finances, then Your name, Choose a password and Accept and join.](../images/use-nightjar-on-your-phone--join.png)
 
 4. If you're new, enter **Your name** and a password in **Choose a password**.
 
@@ -222,7 +222,7 @@ certificate maker the person who runs it set up themselves, and installed on you
 on the connect screen and under **Server** in **More**, with the authority's name and the
 start of its fingerprint.
 
-![Connected to owl.example.test, trusted through a certificate authority installed on this phone: Rivera Household CA, C1:C1:C1:C1.](../images/use-budget-owl-on-your-phone--trusted-through.png)
+![Connected to owl.example.test, trusted through a certificate authority installed on this phone: Rivera Household CA, C1:C1:C1:C1.](../images/use-nightjar-on-your-phone--trusted-through.png)
 
 **The app remembers that one authority for this server.** From then on, it trusts your server
 through it and through no other authority installed on your phone. If an employer's or a school's
@@ -247,11 +247,11 @@ On Android, this means the authority your server was trusted through has been re
 phone's settings. Until
 it's back, the app can't reach your server, and the note says so.
 
-![The certificate authority this server was trusted through is no longer installed on this phone, and connections will fail until it is.](../images/use-budget-owl-on-your-phone--authority-missing.png)
+![The certificate authority this server was trusted through is no longer installed on this phone, and connections will fail until it is.](../images/use-nightjar-on-your-phone--authority-missing.png)
 
 - **If it was removed by mistake**, install it again:
   [Use your own certificate authority](../give-your-server-an-https-address.md#3-use-your-own-certificate-authority)
-  has the steps for each phone. Then switch back to Budget Owl.
+  has the steps for each phone. Then switch back to Nightjar Budget.
 - **If your server now has a different kind of certificate**, select **Use a different server**
   (or **Change server** in **More**) and connect again. This signs you out and erases what
   the app keeps on this phone. Your household's data stays on the server.
@@ -262,7 +262,7 @@ it's back, the app can't reach your server, and the note says so.
 accounts and bills are there as they were the last time the app reached your server. When that copy
 is out of date, the screen says how old it is.
 
-![Transactions with the note Last updated 2 hours ago — you're offline, above the list.](../images/use-budget-owl-on-your-phone--offline-stale.png)
+![Transactions with the note Last updated 2 hours ago — you're offline, above the list.](../images/use-nightjar-on-your-phone--offline-stale.png)
 
 You'll see **— you're offline** when your phone has no connection, or **— the server didn't
 answer** when it has one but your server isn't responding. If the app has never fetched a screen
@@ -272,7 +272,7 @@ before, it says **You're offline, and this phone has no saved copy of this yet.*
 the screen says **You're offline — this needs a connection**. Nothing is saved up to send later, so
 a change can never land on top of something your partner changed in the meantime.
 
-![Your preferences with Save greyed out and the note You're offline — this needs a connection.](../images/use-budget-owl-on-your-phone--offline-write.png)
+![Your preferences with Save greyed out and the note You're offline — this needs a connection.](../images/use-nightjar-on-your-phone--offline-write.png)
 
 When you have a signal again, pull the screen down to refresh it.
 
@@ -282,7 +282,7 @@ If the message stays, tell the person who runs your server.
 
 ## Sign out, and sign out a lost phone
 
-**Signing out erases everything Budget Owl keeps on this phone.** Your household's data stays on
+**Signing out erases everything Nightjar Budget keeps on this phone.** Your household's data stays on
 the server. The app remembers only your server's address, so signing back in is quick.
 
 1. Select **More** in the bar along the bottom.
@@ -291,11 +291,11 @@ the server. The app remembers only your server's address, so signing back in is 
 
    You'll see **Server**, with your server's name and **Change server**, then **Sign out**.
 
-   ![The bottom of More: the server, the certificate authority it is trusted through, Change server, and Sign out.](../images/use-budget-owl-on-your-phone--more-server.png)
+   ![The bottom of More: the server, the certificate authority it is trusted through, Change server, and Sign out.](../images/use-nightjar-on-your-phone--more-server.png)
 
 3. Select **Sign out**.
 
-   A window asks **Sign out?** and says that everything Budget Owl keeps on this phone is erased.
+   A window asks **Sign out?** and says that everything Nightjar Budget keeps on this phone is erased.
 
 4. Select **Sign out** in the window.
 
@@ -309,7 +309,7 @@ server moves to a new address.
 Select **More**, then **Devices** under **Settings**. Every browser and phone where you're signed in is listed, and
 this one is marked **This phone**.
 
-![The Devices screen, with the row Phone · Android marked This phone and a Sign out here button.](../images/use-budget-owl-on-your-phone--devices.png)
+![The Devices screen, with the row Phone · Android marked This phone and a Sign out here button.](../images/use-nightjar-on-your-phone--devices.png)
 
 **Sign out here** signs this phone out and erases what the app keeps on it. **Sign out** on any
 other row signs that device out straight away.
@@ -319,11 +319,11 @@ the household is listed by name, with their role and the devices they are signed
 on one of their rows signs that device out straight away, without asking first. They can still sign
 in again with their password.
 
-![Household devices, as an owner sees them: Alan, a Viewer, with a phone and a browser, each with a Sign out button.](../images/use-budget-owl-on-your-phone--household-devices.png)
+![Household devices, as an owner sees them: Alan, a Viewer, with a phone and a browser, each with a Sign out button.](../images/use-nightjar-on-your-phone--household-devices.png)
 
 ### If you lose your phone
 
-1. Sign in to Budget Owl on the web, from any browser.
+1. Sign in to Nightjar Budget on the web, from any browser.
 
 2. Select your name at the bottom of the menu on the left, then **Devices**. In a narrow window,
    select **More** in the bar along the bottom, then **Devices**.
@@ -352,14 +352,14 @@ Full steps for the web: [See where you are signed in, and sign a device out](you
   sees your phone's internet address and nothing about your household.
 - **What it keeps on your phone is encrypted, and isn't copied into your phone's backups.**
 - **It hides your figures in the app switcher.** When you leave the app, it covers its screen with a
-  plain page that says **Budget Owl**, so the list of open apps doesn't show your balances. Your own
+  plain page that says **Nightjar Budget**, so the list of open apps doesn't show your balances. Your own
   screenshots still work.
 - **Lock your phone.** The app has no lock of its own yet, so anyone holding your unlocked phone can
   open it.
 
 ## Where the phone differs from the web
 
-Most of Budget Owl works the same way on your phone, and the other guides apply as written. These
+Most of Nightjar Budget works the same way on your phone, and the other guides apply as written. These
 are the differences.
 
 **A bar of five along the bottom: Home, Transactions, Budget, Accounts and More.** At the top, the
@@ -373,7 +373,7 @@ initials, which open **Preferences**.
   and **Insights**) and **Settings** (**Preferences**, **Household**, **Categories** and
   **Devices**, plus **Banks** once bank connections are turned on, and **Admin** for the person who
   runs the server). **Import**, **What's new** and **About** come after them.
-- **The inbox** at the top opens **Needs you**: the questions Budget Owl couldn't settle on its own.
+- **The inbox** at the top opens **Needs you**: the questions Nightjar Budget couldn't settle on its own.
   Its count is how many are waiting, and it's gone when nothing is.
 
 **Home is where the app opens.** One sentence at the top says how this month is going, such as
@@ -386,11 +386,11 @@ each card's own screen; Home only answers the questions under **Needs you**. Whi
 check-in is waiting, select **Start now** or **Continue** to do it. See
 [See how your month is going](see-how-your-month-is-going.md).
 
-![Home: You're covered for August, with $857.10 still free, Coming in, Planned out and Bills still to pay, then Set-up: 2 of 3 done and the weekly check-in with Start now.](../images/use-budget-owl-on-your-phone--home.png)
+![Home: You're covered for August, with $857.10 still free, Coming in, Planned out and Bills still to pay, then Set-up: 2 of 3 done and the weekly check-in with Start now.](../images/use-nightjar-on-your-phone--home.png)
 
-![Transactions, with the round + button above the bar along the bottom.](../images/use-budget-owl-on-your-phone--transactions.png)
+![Transactions, with the round + button above the bar along the bottom.](../images/use-nightjar-on-your-phone--transactions.png)
 
-![More, in groups: Every week, Plans, Your money and Settings.](../images/use-budget-owl-on-your-phone--more.png)
+![More, in groups: Every week, Plans, Your money and Settings.](../images/use-nightjar-on-your-phone--more.png)
 
 - **Add spending** is the round **+** button at the bottom right, on **Home**,
   **Transactions** and **Budget**. It opens **Transactions** with the form ready. **Move money** is
@@ -410,7 +410,7 @@ check-in is waiting, select **Start now** or **Continue** to do it. See
   and [Record a transaction](record-a-transaction.md)). The account each one remembers is kept on
   this phone for you, and forgotten when you sign out.
 
-![Transactions, with a row marked Groceries envelope and Corner Kitchen marked Needs a category.](../images/use-budget-owl-on-your-phone--envelope-labels.png)
+![Transactions, with a row marked Groceries envelope and Corner Kitchen marked Needs a category.](../images/use-nightjar-on-your-phone--envelope-labels.png)
 
 - **Screens under More have no back arrow.** Select **More** again, or use your phone's back gesture.
   A screen with tabs, such as **Goals**, shows its place's other tabs under the top bar.
@@ -426,10 +426,10 @@ check-in is waiting, select **Start now** or **Continue** to do it. See
 
 ## Things that can go wrong
 
-**"App not installed" when you install or update Budget Owl on Android**
-The Budget Owl already on your phone was made with a different key from the new one, so Android
-refuses to put one over the other. Usually it's an older Budget Owl from a file: follow
-[Moving to Obtainium from an older Budget Owl](#moving-to-obtainium-from-an-older-budget-owl-once).
+**"App not installed" when you install or update Nightjar Budget on Android**
+The Nightjar app already on your phone was made with a different key from the new one, so Android
+refuses to put one over the other. Usually it's an older Nightjar from a file: follow
+[Moving to Obtainium from an older Nightjar Budget](#moving-to-obtainium-from-an-older-budget-owl-once).
 
 **"That address starts with http://…"**
 The app connects only over HTTPS, because over plain `http://` your password and balances would
@@ -438,7 +438,7 @@ person who runs your server can fix it by following
 [Give your server an HTTPS address](../give-your-server-an-https-address.md) — the page the message
 names.
 
-![An http:// address refused, saying Budget Owl connects only over HTTPS and naming the page Give your server an HTTPS address.](../images/use-budget-owl-on-your-phone--http-refused.png)
+![An http:// address refused, saying Nightjar Budget connects only over HTTPS and naming the page Give your server an HTTPS address.](../images/use-nightjar-on-your-phone--http-refused.png)
 
 **"This phone doesn't trust the server's certificate…"**
 Your server uses its own certificate authority, and it isn't installed on this phone yet. Install it
@@ -447,7 +447,7 @@ using
 then select **Connect** again. There's no "connect anyway" button, on purpose: on a café's Wi-Fi, an
 attacker's server would show you the same message, and a button would be the attacker's button.
 
-![The Connect screen saying this phone doesn't trust the server's certificate, so Budget Owl sends nothing to it.](../images/use-budget-owl-on-your-phone--certificate-untrusted.png)
+![The Connect screen saying this phone doesn't trust the server's certificate, so Nightjar Budget sends nothing to it.](../images/use-nightjar-on-your-phone--certificate-untrusted.png)
 
 **Other messages on the connect screen**
 
@@ -456,7 +456,7 @@ attacker's server would show you the same message, and a button would be the att
 | **No server answers to that name.** | Check the spelling, and that your phone is on a network that can reach your server. If your server is on Tailscale, turn Tailscale on. |
 | **The server didn't answer.** | Your server may be switched off, or not reachable from where you are. Try again at home, or ask the person who runs it. |
 | **The certificate is for a different name. Use that name, or fix the certificate.** | Type the address exactly as the person who runs your server gave it to you. |
-| **Something answered at that address, but it isn't a Budget Owl server.** | Check the address with the person who runs your server. |
+| **Something answered at that address, but it isn't a Nightjar Budget server.** | Check the address with the person who runs your server. |
 | **Server API is version …; this app needs …. Update the older one.** | The app and your server are out of step. Ask the person who runs your server to update whichever is older. |
 | **The server is busy. Try again in a minute.** | Wait a minute, then select **Connect** again. |
 
@@ -472,8 +472,8 @@ kept on this phone. Sign in again. Nothing your household recorded is lost.
 
 ## For the person who runs the server: build the app
 
-This part is for you if you run your household's Budget Owl server. On Android there's nothing to
-build. For iPhone, or to build Android yourself, you'll need the Budget Owl source code (the same
+This part is for you if you run your household's Nightjar Budget server. On Android there's nothing to
+build. For iPhone, or to build Android yourself, you'll need the Nightjar source code (the same
 download you installed the server from) and Flutter, the toolkit the app is written in. Follow
 Flutter's own install guide for your computer, then run `flutter doctor`, which lists anything
 still missing. Every command below runs in the `mobile` folder of the source code.
@@ -483,7 +483,7 @@ Before anyone can use the app, your server needs an HTTPS address:
 
 ### Android: nothing to build
 
-You don't need to build the Android app. Every Budget Owl release on GitHub comes with a signed
+You don't need to build the Android app. Every Nightjar Budget release on GitHub comes with a signed
 APK, and everyone in your household installs and updates it with Obtainium, as in
 [On Android](#on-android). Upgrade your server before you accept each app update.
 
@@ -504,13 +504,13 @@ The build prints a `WARNING` that it's signed with your computer's own key, and 
 `build/app/outputs/flutter-apk/app-release.apk`. Send that file to each person directly, not
 through a public link. **A build of your own and the GitHub one can't update each other**, and
 neither can builds from two different computers: Android only accepts an update signed with the
-same key. Switching from one to the other means uninstalling Budget Owl first, as in
-[Moving to Obtainium from an older Budget Owl](#moving-to-obtainium-from-an-older-budget-owl-once).
+same key. Switching from one to the other means uninstalling Nightjar Budget first, as in
+[Moving to Obtainium from an older Nightjar Budget](#moving-to-obtainium-from-an-older-budget-owl-once).
 
 ### iPhone: build it on a Mac
 
 An iPhone app can only be built on a Mac, with Apple's Xcode. Without a Mac, there's no way to put
-Budget Owl on an iPhone yet.
+Nightjar Budget on an iPhone yet.
 
 1. Install **Xcode** from the Mac App Store.
 

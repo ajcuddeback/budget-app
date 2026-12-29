@@ -9,19 +9,19 @@
 > build; a user guide describes what shipped. Write each section only after running
 > `tools/userguide-capture.sh` and looking at what is actually on screen.
 
-Budget Owl helps you see where your money goes and plan where it should go. This walks you
+Nightjar Budget helps you see where your money goes and plan where it should go. This walks you
 through your first fifteen minutes, from creating your household to reading your first month's
 budget.
 
 **Already installed?** Good — start at step 1. If not, see
-[Installing Budget Owl](installing.md) first.
+[Installing Nightjar Budget](installing.md) first.
 
 ## 1. Create your account and household
 
-The first time Budget Owl starts, it asks you to create one account. That account becomes the
+The first time Nightjar Budget starts, it asks you to create one account. That account becomes the
 **owner** of a new household — the shared space everything else lives in.
 
-1. Open Budget Owl in your web browser, at the address of your server.
+1. Open Nightjar in your web browser, at the address of your server.
 
    You'll see **Let's get you set up**, step 1 of 3.
 
@@ -41,7 +41,7 @@ The first time Budget Owl starts, it asks you to create one account. That accoun
 
 **You will be able to see everything anyone in your household records.** You are the person
 running this instance, so every transaction, every balance and every note in it is visible to you.
-Budget Owl does not hide it, and anyone you invite is told this before they join.
+Nightjar Budget does not hide it, and anyone you invite is told this before they join.
 
 Full steps, and what to do when something goes wrong:
 [Create your account and household](features/create-your-account.md). Next time, you
@@ -50,7 +50,7 @@ that option is not covered here yet — email and password is.
 
 ## 1b. Invite the rest of your household
 
-Budget Owl does not send email. You create an invitation link and send it to the person yourself.
+Nightjar Budget does not send email. You create an invitation link and send it to the person yourself.
 
 1. Select **Settings** in the menu on the left, select the **Household** tab, then select **Invite someone**.
 
@@ -85,7 +85,7 @@ let them. If you run the server, you can change that, and choose how people sign
 
 ## 2. Add your accounts
 
-Tell Budget Owl where your money sits. Do this once for each account, and everything you record
+Tell Nightjar Budget where your money sits. Do this once for each account, and everything you record
 later belongs to one of them.
 
 1. Select **Accounts** in the menu on the left, then select **Add your first account**.
@@ -144,7 +144,7 @@ homework.
 
 **Choose the Kind carefully — it's the one thing you can't change.** **Income** for money
 arriving, **Spending** for money going out. Changing it later would change the meaning of
-everything already filed under it, so Budget Owl asks now rather than arguing with you later.
+everything already filed under it, so Nightjar Budget asks now rather than arguing with you later.
 
 **Two levels, no more.** **Bills → Utilities** works. **Bills → Utilities → Water** doesn't. If
 you find yourself wanting a third level, that's usually a sign the thing you want is a note on the
@@ -157,10 +157,10 @@ Full steps: [Organise your categories](features/organise-your-categories.md).
 
 ## 4. Record your first transactions
 
-This is the thing you'll do most. Everything else in Budget Owl is worked out from it, and there's
+This is the thing you'll do most. Everything else in Nightjar Budget is worked out from it, and there's
 nothing to tidy up first.
 
-1. Select **Transactions** in the menu on the left — it's also where Budget Owl starts when you
+1. Select **Transactions** in the menu on the left — it's also where Nightjar Budget starts when you
    sign in.
 
 2. Select **Record a transaction**.
@@ -178,7 +178,7 @@ nothing to tidy up first.
 
 5. Fill in **Who it was with**, choose a **Category**, and select **Save**.
 
-   Both are optional. After a couple of letters, Budget Owl suggests names you've used before.
+   Both are optional. After a couple of letters, Nightjar Budget suggests names you've used before.
 
    Your transaction appears at the top of the list, and the balance on the **Accounts** screen has
    already changed to match.
@@ -229,7 +229,7 @@ the two.
 
 **Nothing is filed into an envelope automatically.** You can attach a transaction you've already
 recorded, and the log says whether each entry was **Typed** or came **From a transaction** — but
-Budget Owl never guesses the match for you, however obvious it looks.
+Nightjar Budget never guesses the match for you, however obvious it looks.
 
 Full steps: [Set up an envelope](features/set-up-an-envelope.md) and
 [Log spend in an envelope](features/log-spend-in-an-envelope.md).
@@ -237,7 +237,7 @@ Full steps: [Set up an envelope](features/set-up-an-envelope.md) and
 ## 6. Put in your bills and income
 
 Rent, subscriptions and payday are the predictable half of your money. Put them in once and they
-appear in every month they fall in — and Budget Owl can tell you what's left.
+appear in every month they fall in — and Nightjar Budget can tell you what's left.
 
 1. Select **Budget** in the menu on the left, then **Bills & income**.
 
@@ -262,7 +262,7 @@ appear in every month they fall in — and Budget Owl can tell you what's left.
 
 ![The What's left this month card: $25.90 left to spend, with income expected $3,640.00, bills this month $2,301.10, set aside in envelopes $700.00, debt minimums $303.00, goals $310.00, and $608.00 of $2,301.10 still to pay.](images/see-whats-left-this-month--whats-left.png)
 
-**A bill is a plan, not a payment.** Marking one paid records the payment: Budget Owl adds a
+**A bill is a plan, not a payment.** Marking one paid records the payment: Nightjar Budget adds a
 transaction to the account you paid from, or uses one you've already recorded. The bill is never
 ticked off with nothing behind it.
 
@@ -315,7 +315,7 @@ each account has to carry its own side of the move. Both rows say **Between your
 than asking for a category — a transfer is never spending and never income, so no category could
 be right for it.
 
-**If the two accounts are in different currencies**, Budget Owl asks for a second figure: what
+**If the two accounts are in different currencies**, Nightjar Budget asks for a second figure: what
 arrived. It doesn't convert anything, because it doesn't know what your bank charged — the fee is
 usually inside the rate. Copy both figures off your statement.
 
@@ -324,7 +324,7 @@ Full steps, correcting one, and deleting one:
 
 ## 8. Make a plan for what you owe
 
-If you owe money on a card or a loan, put it in once and Budget Owl works out when it's gone and
+If you owe money on a card or a loan, put it in once and Nightjar Budget works out when it's gone and
 which one to attack first.
 
 1. Select **Plans** in the menu on the left, then **Debt plan**, then select **Add a debt**.
@@ -347,7 +347,7 @@ which one to attack first.
 
    ![The Avalanche or snowball card: Avalanche, in use, debt-free April 2029 with $2,880.41 of interest; Snowball, debt-free April 2029 with $2,923.93 of interest; then the sentence saying either is a good answer.](images/choose-how-to-clear-your-debts--compare.png)
 
-**Budget Owl works both orders out and refuses to pick for you.** Avalanche goes at the highest rate
+**Nightjar Budget works both orders out and refuses to pick for you.** Avalanche goes at the highest rate
 first, snowball at the smallest balance first. For the household above they finish in the same
 month and differ by about $44 of interest, and the page says so: _"Either is a good answer."_ How
 much you put in moves the date far more than which order you put it in. **Your own order** lets you
@@ -356,7 +356,7 @@ rank the debts yourself, and the page tells you what your order costs next to th
 **Logging a debt payment doesn't move money.** Like a bill, it records what you say happened — no
 transaction is created, and the account you name in **Paid from** is untouched.
 
-**A balance is yours, not Budget Owl's.** It comes off a statement, and between statements the app
+**A balance is yours, not Nightjar's.** It comes off a statement, and between statements the app
 estimates and says plainly that it's estimating. After a year it stops guessing and asks you for a
 statement instead.
 
@@ -399,8 +399,8 @@ Will cover: reading the reports, spotting the category that surprised you, and c
 
 ## 10. Put it on your phone
 
-Want Budget Owl on your phone, for the transaction you record standing in the shop? See
-[Use Budget Owl on your phone](features/use-budget-owl-on-your-phone.md).
+Want Nightjar Budget on your phone, for the transaction you record standing in the shop? See
+[Use Nightjar Budget on your phone](features/use-nightjar-on-your-phone.md).
 
 ## Where to go next
 

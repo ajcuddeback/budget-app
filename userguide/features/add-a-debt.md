@@ -1,6 +1,6 @@
 # Add a debt
 
-Tell Budget Owl what you owe — a card, a car loan, a student loan — and it works out when each one
+Tell Nightjar Budget what you owe — a card, a car loan, a student loan — and it works out when each one
 is gone and which to attack first. Everything comes off your own statement; nothing here needs a
 bank connection.
 
@@ -41,7 +41,7 @@ bank connection.
 
 4. Enter the balance in **Balance now**.
 
-   Digits and a dot — `1240.00`. No minus sign: this is what you owe, and Budget Owl already knows
+   Digits and a dot — `1240.00`. No minus sign: this is what you owe, and Nightjar Budget already knows
    which way it points.
 
 5. Set **The date that balance was true**.
@@ -76,7 +76,7 @@ bank connection.
    ![The bill that pays its minimum set to Car payment, with the note that saying which bill means the minimum is counted once.](../images/add-a-debt--bill-link.png)
 
    **This is the one to get right.** If the minimum already goes out as a bill — a car payment, say
-   — name that bill here and it is counted once instead of twice. Budget Owl never guesses this from
+   — name that bill here and it is counted once instead of twice. Nightjar Budget never guesses this from
    a name or an amount, because the figure it decides is
    [what you have left this month](see-whats-left-this-month.md). If no bill covers it, leave
    **No bill covers it**.
@@ -89,13 +89,13 @@ bank connection.
 ## What you'll see
 
 The new debt takes its place in the ladder straight away, and every date on the page is worked out
-again. A debt whose minimum is more than the whole plan can cover still appears — Budget Owl ranks
+again. A debt whose minimum is more than the whole plan can cover still appears — Nightjar Budget ranks
 it and says what it can, rather than refusing the figures you gave it.
 
 ## When the bill pays more than the minimum
 
 A mortgage bill often carries more than the loan: escrow for taxes and insurance, mortgage
-insurance, fees. Until you say what the rest is, Budget Owl counts only the minimum toward the loan,
+insurance, fees. Until you say what the rest is, Nightjar Budget counts only the minimum toward the loan,
 and the debt's own page asks:
 
 ![The What the bill pays card: Your $2,100.00 bill is $753.32 more than the $1,346.68 minimum. What is the rest?, with boxes for Escrow, Mortgage insurance and Fees, each payment, and Save what the bill pays.](../images/add-a-debt--split-question.png)
@@ -133,7 +133,7 @@ same window, with one extra box.
 
 ![The Edit terms window with the Estimate the rate tick box circled, above the annual rate.](../images/add-a-debt--edit-terms.png)
 
-Tick **Estimate the rate** and Budget Owl works the rate out from your other figures and
+Tick **Estimate the rate** and Nightjar Budget works the rate out from your other figures and
 marks it **Estimated**. Your own figure is removed. Untick it to go back to entering one yourself.
 
 The same window has a few boxes you can leave empty:
@@ -156,12 +156,12 @@ rise. See [Change a bill or debt from a date](change-a-bill-or-debt-from-a-date.
 ## Things that can go wrong
 
 **"I don't know the rate."**
-Leave **Estimate the rate** ticked when you edit the debt, and give Budget Owl the payment
+Leave **Estimate the rate** ticked when you edit the debt, and give Nightjar Budget the payment
 you're making and the date it's due to be gone instead. It works the rate out from those. An
 installment loan statement often prints a payment and a term but never names the rate.
 
 **"The balance it shows isn't the one on my statement."**
-Budget Owl estimates between statements, and says so on the debt. Put the real figure in with
+Nightjar Budget estimates between statements, and says so on the debt. Put the real figure in with
 **Confirm the balance** — [Confirm what you owe](confirm-what-you-owe.md).
 
 **"My minimum is counted twice."**

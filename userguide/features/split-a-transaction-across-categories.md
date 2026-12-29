@@ -127,7 +127,7 @@ Amounts take digits and at most one decimal point: `12.50`, not `12,50` or `$12.
 **An older phone app says a split transaction needs a category.**
 A phone app from before splits came in doesn't know about them: it shows a split transaction with
 its whole amount under **Needs a category**, and can't give it one. Update the app — see
-[Updates](use-budget-owl-on-your-phone.md#updates). The server is updated first, so if someone
+[Updates](use-nightjar-on-your-phone.md#updates). The server is updated first, so if someone
 else runs it, check with them.
 
 ## Related

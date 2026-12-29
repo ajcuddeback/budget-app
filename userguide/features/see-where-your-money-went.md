@@ -100,7 +100,7 @@ Everyone in your household can read this page, whatever their role.
 
 Select **Download CSV** under the table in **Show as a table**, or at the bottom of the
 **Where August went** card. You get a file you can open in a spreadsheet, with exactly the rows
-you see. The file goes to your own device; Budget Owl
+you see. The file goes to your own device; Nightjar Budget
 doesn't send it anywhere.
 
 ## Things that can go wrong
@@ -121,7 +121,7 @@ your envelopes, that's why: Insights only counts transactions. See
 [Record a transaction](record-a-transaction.md).
 
 **Your spending looks doubled.**
-If you track a credit card as an account in Budget Owl, record paying it off as a **transfer**
+If you track a credit card as an account in Nightjar Budget, record paying it off as a **transfer**
 from your bank account to the card, not as spending. The purchases on the card are the spending.
 Recording the payment as spending as well counts the same money twice. See
 [Move money between your own accounts](move-money-between-accounts.md).
@@ -151,7 +151,7 @@ Nothing is saved: the next time you open the page, it counts everything again.
 ![The Currency buttons, USD and EUR, above the cards, with the note that each currency is reported on its own.](../images/see-where-your-money-went--currency.png)
 
 A **Currency** choice appears above the cards. Each currency gets its own complete report.
-Budget Owl never adds dollars and euros together, because that would need an exchange rate you
+Nightjar Budget never adds dollars and euros together, because that would need an exchange rate you
 haven't agreed to.
 
 ## Related

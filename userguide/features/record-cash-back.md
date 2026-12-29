@@ -1,7 +1,7 @@
 # Record cash back from a credit card
 
 Most cards pay some of what you spend back to you. When your cash back arrives, record it on the
-card's page. Budget Owl adds the money where it went: as a credit on the card, so the card owes
+card's page. Nightjar Budget adds the money where it went: as a credit on the card, so the card owes
 less, or as a deposit into the account it was paid into. The card's page and **Insights** then
 show what each card earned this year and last year.
 
@@ -47,7 +47,7 @@ doesn't change what's left in your plan for the month, because it wasn't planned
 
 ## If your bank already brought it in
 
-With a bank connected, Budget Owl looks for a row from your bank that is already this cash back:
+With a bank connected, Nightjar Budget looks for a row from your bank that is already this cash back:
 the same amount, coming in, within three days. If it finds one, it's offered and chosen for you.
 Keep it chosen to use the bank's row, so the money isn't counted twice. Choose **Record a new one**
 if it's something else.
@@ -88,7 +88,7 @@ The card's page has the same **Cash back** section. Open it from **Accounts**, t
 
 Select **Undo** beside it in the list and confirm with **Undo cash back**.
 
-- If Budget Owl recorded the money, it's removed from the card or the account again.
+- If Nightjar Budget recorded the money, it's removed from the card or the account again.
 - If you used the row your bank brought in, the row stays in your account as an ordinary
   transaction, without the **Cash back** category, and only stops being cash back.
 
@@ -100,7 +100,7 @@ Select **Undo** beside it in the list and confirm with **Undo cash back**.
   window was open. The window looks again; check which row is chosen and save.
 - **You can't make a cash back row negative in Transactions.** Cash back is money coming in. If it
   wasn't cash back, undo it on the card's page first.
-- **"This cash back is matched to your bank, so it can't be undone here."** Budget Owl recorded
+- **"This cash back is matched to your bank, so it can't be undone here."** Nightjar Budget recorded
   it, and since then it was matched to a row from your bank or a statement, or reconciled. To
   remove it, delete that row in **Transactions**; the cash back goes with it.
 - **"This card has cash back recorded, so it stays a card."** You tried to change the card to

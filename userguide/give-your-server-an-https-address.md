@@ -1,16 +1,16 @@
 # Give your server an HTTPS address
 
-The Budget Owl phone app connects to your server only over `https://`, and only when the phone
-trusts the server's certificate. As installed, Budget Owl answers at `http://localhost:8080`, on the
+The Nightjar Budget phone app connects to your server only over `https://`, and only when the phone
+trusts the server's certificate. As installed, Nightjar answers at `http://localhost:8080`, on the
 server itself and nowhere else. This page puts an HTTPS address in front of it, so your household's
 phones can reach it. The web app works at the new address too.
 
 This page is for the person who runs the server. Everyone else needs only the address you end up
-with, and [Use Budget Owl on your phone](features/use-budget-owl-on-your-phone.md).
+with, and [Use Nightjar Budget on your phone](features/use-nightjar-on-your-phone.md).
 
 If somebody sent you here from this message in the app, you're in the right place:
 
-![An http:// address refused, saying Budget Owl connects only over HTTPS and naming the page Give your server an HTTPS address.](images/use-budget-owl-on-your-phone--http-refused.png)
+![An http:// address refused, saying Nightjar Budget connects only over HTTPS and naming the page Give your server an HTTPS address.](images/use-nightjar-on-your-phone--http-refused.png)
 
 ## Never use plain http:// from another device
 
@@ -28,8 +28,8 @@ properly instead.
 
 ## Before you start
 
-- Budget Owl is running, and `http://localhost:8080` opens it in a browser on the server itself.
-  See [Installing Budget Owl](installing.md).
+- Nightjar Budget is running, and `http://localhost:8080` opens it in a browser on the server itself.
+  See [Installing Nightjar Budget](installing.md).
 - You can run commands on the server, with `sudo`.
 
 ## Choose one
@@ -51,7 +51,7 @@ devices signed in to your tailnet can reach it. Nothing is opened to the interne
 
 The connection between a phone and your server is encrypted all the way, and the HTTPS connection
 ends on your own server, so Tailscale doesn't see your household's data. Tailscale is a separate
-company's service with its own account. Budget Owl doesn't need it; it's one convenient way to get a
+company's service with its own account. Nightjar Budget doesn't need it; it's one convenient way to get a
 trusted name.
 
 1. Install Tailscale on the server, and sign in, following Tailscale's instructions for your system.
@@ -82,7 +82,7 @@ trusted name.
 
 7. Sign in to Tailscale on the phone, with an account on the same tailnet.
 
-8. In Budget Owl, enter the address from step 5, and select **Connect**.
+8. In Nightjar Budget, enter the address from step 5, and select **Connect**.
 
    The first connection can take a few seconds while your server fetches its certificate.
 
@@ -96,11 +96,11 @@ says no server answers to that name.
 
 ## 2. Use a reverse proxy with a public certificate
 
-A reverse proxy answers on `https://` and passes requests to Budget Owl on `localhost:8080`. The
+A reverse proxy answers on `https://` and passes requests to Nightjar Budget on `localhost:8080`. The
 example here is Caddy, because it gets and renews a publicly trusted certificate on its own. Any
 reverse proxy works.
 
-You need a domain name you own. The steps below make Budget Owl reachable from the internet: its
+You need a domain name you own. The steps below make Nightjar Budget reachable from the internet: its
 sign-in page, not your data, is what the world can reach. If you'd rather it weren't, read
 [Only from home](#only-from-home) first.
 
@@ -110,7 +110,7 @@ sign-in page, not your data, is what the world can reach. If you'd rather it wer
 2. On your router, forward ports 80 and 443 to the server.
 
    Caddy needs both: 80 to prove to the certificate authority that you own the name, and 443 for
-   Budget Owl.
+   Nightjar Budget.
 
 3. Install Caddy on the server, following Caddy's instructions for your system.
 
@@ -133,9 +133,9 @@ sign-in page, not your data, is what the world can reach. If you'd rather it wer
 
 6. Open `https://owl.example.test` in a browser.
 
-   You'll see Budget Owl, with no certificate warning.
+   You'll see Nightjar Budget, with no certificate warning.
 
-7. In Budget Owl on the phone, enter that address, and select **Connect**.
+7. In Nightjar Budget on the phone, enter that address, and select **Connect**.
 
 ### Only from home
 
@@ -229,11 +229,11 @@ its certificate instead of `root.crt`.
 
 ### Connect
 
-Install the authority before you connect. Then, in Budget Owl, enter `https://owl.example.test`
+Install the authority before you connect. Then, in Nightjar Budget, enter `https://owl.example.test`
 and select **Connect**. On Android, you'll see your authority's name under **Trusted through a
 certificate authority installed on this phone**:
 
-![Connected to owl.example.test, trusted through a certificate authority installed on this phone: Rivera Household CA, C1:C1:C1:C1.](images/use-budget-owl-on-your-phone--trusted-through.png)
+![Connected to owl.example.test, trusted through a certificate authority installed on this phone: Rivera Household CA, C1:C1:C1:C1.](images/use-nightjar-on-your-phone--trusted-through.png)
 
 **On Android, the app remembers that authority for this server**, and from then on trusts your
 server through it and through no other authority on the phone. Tell your household what your
@@ -248,7 +248,7 @@ authority with full trust turned on.
 
 - **Make invitations from the new address.** An invitation link starts with the address you were
   using when you made it. One made at `http://localhost:8080` is a `localhost` link, and the app
-  refuses it because it isn't for the server the phone connected to. Open Budget Owl at the `https://`
+  refuses it because it isn't for the server the phone connected to. Open Nightjar at the `https://`
   address before you select **Invite someone**.
 - **Give your household the address** with `https://` at the start.
 
@@ -275,11 +275,11 @@ server. `sudo journalctl -u caddy` shows what Caddy tried.
 
 **Someone's invitation link is refused: "That invitation is for localhost:8080, not the server you
 entered."**
-The invitation was made at `http://localhost:8080`. Revoke it, open Budget Owl at the `https://`
+The invitation was made at `http://localhost:8080`. Revoke it, open Nightjar Budget at the `https://`
 address, and make a new one.
 
 ## Related
 
-- [Use Budget Owl on your phone](features/use-budget-owl-on-your-phone.md)
-- [Installing Budget Owl](installing.md)
+- [Use Nightjar Budget on your phone](features/use-nightjar-on-your-phone.md)
+- [Installing Nightjar Budget](installing.md)
 - [Invite someone to your household](features/invite-someone.md)

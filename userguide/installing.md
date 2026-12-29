@@ -1,6 +1,6 @@
-# Installing Budget Owl
+# Installing Nightjar Budget
 
-Budget Owl runs on your own hardware. You will need a machine that stays on — a home server, a
+Nightjar Budget runs on your own hardware. You will need a machine that stays on — a home server, a
 NAS, a mini PC, a VPS — with Docker installed.
 
 You do not need to be an expert. If you have run anything with Docker Compose before, this will
@@ -18,12 +18,12 @@ sections 1 and 2 for you. Come back here for section 3 onwards.
   docker compose version
   ```
 
-  You need `docker compose` (with a space), which is version 2 or later. Budget Owl has been
+  You need `docker compose` (with a space), which is version 2 or later. Nightjar Budget has been
   tested on Docker 26.1.5 with Compose 2.26.1, which is what Debian 13 installs from its own
   packages (`apt install docker.io docker-cli docker-compose docker-buildx`), and on Compose
   5.6.1. The older `docker-compose` (with a dash, version 1) does not work.
-- **git**, to get Budget Owl and to update it later.
-- **Memory.** Running, Budget Owl uses about 600 MB: we measured about 490 MB for the app, 77 MB
+- **git**, to get Nightjar and to update it later.
+- **Memory.** Running, Nightjar uses about 600 MB: we measured about 490 MB for the app, 77 MB
   for the database and 5 MB for the web server. Building it the first time needs more, because
   it compiles the app on your machine. Give it **4 GB** if you can. 2 GB is enough once it is
   built.
@@ -44,7 +44,7 @@ sections 1 and 2 for you. Come back here for section 3 onwards.
 
 ## 2. Get it running
 
-1. Get Budget Owl.
+1. Get Nightjar Budget.
 
    ```bash
    git clone https://github.com/ajcuddeback/budget-app.git budget-owl
@@ -84,7 +84,7 @@ sections 1 and 2 for you. Come back here for section 3 onwards.
    **Keep a copy of `.env` in your password manager.** You do not need it to restore a backup,
    but it is the only copy of the passwords for this install.
 
-5. Build Budget Owl. This takes several minutes the first time.
+5. Build Nightjar Budget. This takes several minutes the first time.
 
    ```bash
    docker compose build
@@ -92,7 +92,7 @@ sections 1 and 2 for you. Come back here for section 3 onwards.
 
    It finishes with lines saying the `api` and `web` images were built.
 
-   Budget Owl's own images are not published for download yet, so `docker compose pull` fails
+   Nightjar's own images are not published for download yet, so `docker compose pull` fails
    for them; build instead.
 
 6. Start it.
@@ -119,13 +119,13 @@ sections 1 and 2 for you. Come back here for section 3 onwards.
 
 8. Open `http://localhost:8080` in a browser on the same machine.
 
-   You see **Set up Budget Owl**. Continue with section 3.
+   You see **Set up Nightjar Budget**. Continue with section 3.
 
 ### Turn on bank connections
 
 [Bank connections](features/connect-your-bank.md) are off until you turn them on in **Admin**. See
 [Turn on bank connections](features/turn-on-bank-connections.md). There's nothing to add to `.env`:
-the first time Budget Owl starts, it makes a secret key that locks each bank connection away, and
+the first time Nightjar Budget starts, it makes a secret key that locks each bank connection away, and
 keeps it in a storage area of its own (the `budgetowl-keys` volume). Reminders on your phone use
 the same key.
 
@@ -136,7 +136,7 @@ the same key.
 #### Keep a copy of the bank connections key
 
 **Backups don't include the key, on purpose**: a stolen backup then can't read anyone's bank
-access. `docker compose down -v` deletes it along with the database. If you ever move Budget Owl
+access. `docker compose down -v` deletes it along with the database. If you ever move Nightjar Budget
 to a new machine, either reconnect each bank there, or keep a copy of the key in your password
 manager now:
 
@@ -161,10 +161,10 @@ installs.
 
 | Setting               | Default         | What it is                                                                                                                                                                  |
 | --------------------- | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `DB_PASSWORD`         | _none_          | **Required.** The password of the database's owner. Budget Owl will not start without it                                                                                    |
+| `DB_PASSWORD`         | _none_          | **Required.** The password of the database's owner. Nightjar Budget will not start without it                                                                                    |
 | `DB_APP_USER`         | `budgetowl_app` | The name the app signs in to the database with. Set it together with `DB_APP_PASSWORD`                                                                                      |
 | `DB_APP_PASSWORD`     | _none_          | Strongly recommended. With it, the running app uses a database login that can read and write your data but cannot change or empty the tables. Without it, the app uses the owner's |
-| `WEB_PORT`            | `8080`          | The port Budget Owl answers on                                                                                                                                              |
+| `WEB_PORT`            | `8080`          | The port Nightjar Budget answers on                                                                                                                                              |
 | `BIND_ADDRESS`        | `127.0.0.1`     | The address it answers on. Leave it: `127.0.0.1` means this machine only. Give it an HTTPS address instead (section 4)                                                      |
 | `DB_NAME`, `DB_USER`  | `budgetowl`     | The database's name and its owner's name. Leave them                                                                                                                         |
 | `BUDGET_OWL_VERSION`  | `latest`        | The name your built images are tagged with. Leave it                                                                                                                         |
@@ -183,8 +183,8 @@ Other settings you may read about, such as `SESSION_COOKIE_SECURE`, are not pass
 
 ## 3. Create the first account
 
-Open Budget Owl in a web browser at the address of your server. A new instance shows **Set up
-Budget Owl**.
+Open Nightjar in a web browser at the address of your server. A new instance shows **Set up
+Nightjar Budget**.
 
 1. Fill in **Your name**, **Email address**, **Password** (at least 12 characters) and **Household
    name**.
@@ -194,11 +194,11 @@ Budget Owl**.
    You are signed in and land on the **Household** screen. Your account is the **owner** of a new
    household.
 
-![The Set up Budget Owl screen with an empty form and a notice that you will be able to see everything anyone in your household records.](images/create-your-account--setup-form.png)
+![The Set up Nightjar Budget screen with an empty form and a notice that you will be able to see everything anyone in your household records.](images/create-your-account--setup-form.png)
 
 **You are now the person who runs this instance, and you can see everything.** Every transaction,
 every balance and every note anyone in your household records is stored on your server, and you
-can see all of it. Budget Owl does not hide it from you. Anyone you invite is told this before
+can see all of it. Nightjar Budget does not hide it from you. Anyone you invite is told this before
 they join; it is worth telling them yourself too.
 
 This screen only appears on a new instance. After the first account exists, everyone else joins
@@ -207,13 +207,13 @@ walkthrough is in [Create your account and household](features/create-your-accou
 
 ## 4. Reach it from your phone
 
-The Budget Owl phone app connects only over `https://`, with a certificate the phone trusts. As
+The Nightjar Budget phone app connects only over `https://`, with a certificate the phone trusts. As
 installed, your server answers only at `http://localhost:8080` on the machine itself, so give it an
 HTTPS address first: [Give your server an HTTPS address](give-your-server-an-https-address.md)
 covers three ways, from a Tailscale name to your own certificate authority.
 
 Then make the app for your household's phones and help them connect:
-[Use Budget Owl on your phone](features/use-budget-owl-on-your-phone.md), whose last section is
+[Use Nightjar Budget on your phone](features/use-nightjar-on-your-phone.md), whose last section is
 for you.
 
 ## 5. Back it up
@@ -227,7 +227,7 @@ account you have, all in one envelope.
 
 ### What to back up
 
-The database, which `deploy/backup.sh` saves as a single file. Nothing else in Budget Owl holds
+The database, which `deploy/backup.sh` saves as a single file. Nothing else in Nightjar Budget holds
 your data: a bank statement you import is read and then thrown away, never stored.
 
 You do **not** need `.env` to restore. A restore onto a new install with new passwords works. Keep
@@ -235,7 +235,7 @@ a copy of `.env` in your password manager anyway (section 2).
 
 ### Take a backup
 
-1. Choose a folder that is **not on the same disk as Budget Owl**: a NAS share or a USB disk
+1. Choose a folder that is **not on the same disk as Nightjar Budget**: a NAS share or a USB disk
    mounted on this machine, for example `/mnt/backups/budgetowl`.
 
 2. Run:
@@ -264,7 +264,7 @@ a copy of `.env` in your password manager anyway (section 2).
    Not encrypted. Anyone who can read this file can read every transaction in it.
    ```
 
-   The name says when it was taken (in UTC), which version of Budget Owl took it, and which
+   The name says when it was taken (in UTC), which version of Nightjar Budget took it, and which
    version of the database it holds. Beside it are three small files; keep all four together:
 
    | File      | What it is for                                                                                      |
@@ -377,7 +377,7 @@ and `you` to yours.
 
 ```ini
 [Unit]
-Description=Budget Owl database backup
+Description=Nightjar Budget database backup
 Wants=docker.service
 After=docker.service
 
@@ -396,7 +396,7 @@ PrivateTmp=yes
 
 ```ini
 [Unit]
-Description=Nightly Budget Owl database backup
+Description=Nightly Nightjar Budget database backup
 
 [Timer]
 OnCalendar=*-*-* 03:17:00
@@ -461,7 +461,7 @@ If you prefer cron, this line in `crontab -e` does the same as the timer:
 
 After each good backup, `deploy/backup.sh` leaves a short note in `deploy/status/last-backup`:
 when the backup finished, its size, whether it's encrypted, and how much room the database's disk
-and the backup folder's disk had. The note names no folder and holds no key. Budget Owl reads it
+and the backup folder's disk had. The note names no folder and holds no key. Nightjar Budget reads it
 and shows it under **Admin**, **System health**, with a reminder if the last backup is more than 2
 days old or a disk is nearly full. A backup that fails leaves a note too, saying when and at which
 step (never the error itself), so System health tells you the next time you look rather than two
@@ -520,11 +520,11 @@ days later. The next good backup clears it. See [Check your server's health](fea
    ADR-0030: role 'budgetowl_app' is ready; it can read and write rows and cannot change the schema.
    Restored: 1 people, 1 household, 2 accounts, 0 transactions.
    Everybody signs in again, on the web and on phones. Then check Devices for anything unexpected.
-   Starting Budget Owl...
-   Budget Owl is running on the restored data.
+   Starting Nightjar Budget...
+   Nightjar Budget is running on the restored data.
    ```
 
-5. Open Budget Owl and sign in with the email and password you had before. **Everyone signs in
+5. Open Nightjar and sign in with the email and password you had before. **Everyone signs in
    again, on the web and in the phone app.** Then open **Devices** and check that it lists only
    devices you recognise. Invitations that had not been accepted yet are not restored: send them
    again.
@@ -537,7 +537,7 @@ days later. The next good backup clears it. See [Check your server's health](fea
 **Over an install that has data in it**, restore refuses:
 
 ```
-error: the database already has Budget Owl in it (32 tables). Restoring would replace
+error: the database already has Nightjar Budget in it (32 tables). Restoring would replace
        everything in it. Nothing was changed.
 ```
 
@@ -567,11 +567,11 @@ restore ends. It then checks, in this order:
    ```
 
    If you renamed it yourself, `--accept-date-mismatch` restores it anyway;
-4. that it is not from a **newer** version of Budget Owl than the one installed (see section 6).
+4. that it is not from a **newer** version of Nightjar Budget than the one installed (see section 6).
 
 It then restores into a separate database. It swaps that in only once the restore has finished
-and been checked. Your old data is kept until Budget Owl is running healthily on the restored
-data. If anything fails before then, your current data is untouched and Budget Owl starts again
+and been checked. Your old data is kept until Nightjar Budget is running healthily on the restored
+data. If anything fails before then, your current data is untouched and Nightjar starts again
 on it. If anything goes wrong after the swap, restore prints the exact commands to go back.
 
 **A backup from before backups were signed** has no `.sig` file. If you made it yourself and
@@ -589,7 +589,7 @@ backups:
    deploy/test-restore.sh /mnt/backups/budgetowl/<newest>.dump
    ```
 
-   Your real Budget Owl keeps running. The copy has passwords of its own and answers at
+   Your real Nightjar Budget keeps running. The copy has passwords of its own and answers at
    `http://localhost:8481`. It checks the signature exactly as a real restore does.
 
 2. Open `http://localhost:8481`. Sign in, and check that your accounts and last week's
@@ -604,8 +604,8 @@ backups:
    You see `The test copy and its database are gone. Your real instance was not touched.`
 ## 5b. Run the instance
 
-Budget Owl keeps one screen for the person who runs the server: **Admin**, a tab of
-**Settings** in the menu on the left. It appears only for the account that completed **Set up Budget Owl**, and
+Nightjar Budget keeps one screen for the person who runs the server: **Admin**, a tab of
+**Settings** in the menu on the left. It appears only for the account that completed **Set up Nightjar Budget**, and
 it covers three things:
 
 - **This instance** — the version running, when the server was set up, who looks after it, and how
@@ -630,8 +630,8 @@ back on, because a credential nobody has used yet is a credential nobody has pro
 
 ## 6. Keep it up to date
 
-A new version of Budget Owl arrives as new code in the repository you cloned. You build it on
-your machine, because Budget Owl's images are not published for download yet.
+A new version of Nightjar Budget arrives as new code in the repository you cloned. You build it on
+your machine, because Nightjar's images are not published for download yet.
 
 ### What happens to your data in an upgrade
 
@@ -639,7 +639,7 @@ When the new version starts, it updates the database to match, one step at a tim
 either finishes completely or is undone. The app only reports itself healthy once every step has
 finished.
 
-These steps only go forwards. An older version of Budget Owl cannot use a database that a newer
+These steps only go forwards. An older version of Nightjar Budget cannot use a database that a newer
 one has updated. **That is why you always back up first, and why going back always means
 restoring that backup.**
 
@@ -675,7 +675,7 @@ restoring that backup.**
    had, from `CHANGELOG.md` in your copy of the code. Read its **Upgrading** part: it says if you
    need to do anything, such as upgrading the server before you install a new phone app.
 
-2. Open Budget Owl and check that your data is there.
+2. Open Nightjar and check that your data is there.
 
 To move to a particular version rather than the newest, add `--ref` and the version's name, for
 example `--ref v0.2.0`. If you would rather do each step yourself, this is what the script does:
@@ -706,7 +706,7 @@ Do not check out the old code alone. The old version may start on the updated da
 without complaint and then misbehave, and nothing tells you.
 
 If `deploy/upgrade.sh` stops with `BCRYPT_STRENGTH is below 12`, someone set a lower
-password-hashing strength for your server, and Budget Owl no longer starts with one. The version
+password-hashing strength for your server, and Nightjar Budget no longer starts with one. The version
 you have keeps running. Remove the `BCRYPT_STRENGTH` line from `docker-compose.override.yml` (or
 wherever it was added), then run the upgrade again, adding `--no-pull` if the message says the new
 code is already checked out. Everyone's password keeps working, and each one is stored at the
@@ -715,7 +715,7 @@ stronger setting the next time that person signs in.
 `deploy/restore.sh` refuses to restore a backup that a newer version made:
 
 ```
-error: this backup was made by a NEWER Budget Owl (schema 21); the version here only
+error: this backup was made by a NEWER Nightjar Budget (schema 21); the version here only
        knows up to schema 20.
 ```
 
@@ -724,19 +724,19 @@ file name.
 
 ### Keep the machine up to date too
 
-Budget Owl's upgrades do not update Docker or the operating system. On Debian or Ubuntu, turn on
+Nightjar's upgrades do not update Docker or the operating system. On Debian or Ubuntu, turn on
 automatic security updates with `sudo apt install unattended-upgrades`. Each upgrade fetches the
-newest patch release of PostgreSQL 16 (`docker compose pull db`) and of the images Budget Owl is
+newest patch release of PostgreSQL 16 (`docker compose pull db`) and of the images Nightjar Budget is
 built on (`docker compose build --pull`).
 
 ## Things that commonly go wrong
 
 ### Nobody can sign in
 
-If you switched Budget Owl over to your own login provider and that provider has since stopped
+If you switched Nightjar Budget over to your own login provider and that provider has since stopped
 working, the sign-in page has nothing left to offer you. The way back in doesn't need a browser.
 
-On the machine running Budget Owl, from the folder holding your `docker-compose.yml`:
+On the machine running Nightjar Budget, from the folder holding your `docker-compose.yml`:
 
 ```bash
 deploy/restore-password-login.sh --dry-run   # see what it would change
@@ -761,7 +761,7 @@ three commands under [The settings in `.env`](#the-settings-in-env).
 
 ### `docker compose pull` fails for `api` and `web`
 
-Budget Owl's images are not published for download yet. Build them with `docker compose build`.
+Nightjar's images are not published for download yet. Build them with `docker compose build`.
 
 ### A backup or restore says the `db` service is not running
 

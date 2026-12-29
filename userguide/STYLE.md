@@ -8,7 +8,7 @@ get something done, is possibly stressed about money, and does not care how the 
 Someone who has never seen the app, does not know what a "transaction entity" is, and wants to
 know **what to click**. They are not reading for pleasure — they have a task and a problem.
 
-Two audiences hide inside that. The person **running** Budget Owl on their server is comfortable
+Two audiences hide inside that. The person **running** Nightjar Budget on their server is comfortable
 with Docker and a terminal. The person **using** it — their partner, say — may not be, and should
 never need to be. Installation docs may assume a server; nothing else may.
 

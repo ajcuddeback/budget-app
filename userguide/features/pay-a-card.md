@@ -1,7 +1,7 @@
 # Pay a card
 
 You can pay a credit card from **Transactions**, without opening the card first. You can pay one card
-or several at once, from the one account. Budget Owl records the payment in both accounts, then
+or several at once, from the one account. Nightjar Budget records the payment in both accounts, then
 tells your debt plan, your bill and your weekly check-in, so you don't have to enter it twice.
 
 A card payment is a transfer between your own accounts. It isn't spending, and it never needs a
@@ -93,7 +93,7 @@ and says why.
 
 ## What else happens
 
-**Your debt plan counts it.** If the card is a debt you type payments into yourself, Budget Owl logs
+**Your debt plan counts it.** If the card is a debt you type payments into yourself, Nightjar Budget logs
 a payment on that debt, with the same amount and date. If the card is a debt that follows the card
 itself, the plan already counts every payment. The message says **Counted in your debt plan.**
 
@@ -102,14 +102,14 @@ plan wasn't updated**, with the reason. In the picture above, the date was one t
 take, such as a date before its first known balance. Log the payment on the debt yourself, as in
 [Log a payment against a debt](log-a-debt-payment.md).
 
-**Its bill is marked paid.** If you have a bill that pays off the card's debt, Budget Owl marks the
+**Its bill is marked paid.** If you have a bill that pays off the card's debt, Nightjar Budget marks the
 bill paid for that month, as long as it isn't already paid or skipped. The message says, for
 example, **Travel Card payment bill marked paid.** A bill you marked by hand is never changed.
 
 ## Count it toward a planned extra
 
 If you planned extra money for the card this month (see [Plan an extra
-payment](plan-an-extra-payment.md)), Budget Owl can count this payment toward it. Nothing extra
+payment](plan-an-extra-payment.md)), Nightjar Budget can count this payment toward it. Nothing extra
 moves: the card and your account change only by the payment itself. Counting it only stops the plan
 from counting the same money twice.
 
@@ -131,7 +131,7 @@ from counting the same money twice.
 
    The message says, for example, **$300.00 counts toward August 2026's planned extra.**
 
-If you leave the box unticked, Budget Owl doesn't ask about this payment again.
+If you leave the box unticked, Nightjar Budget doesn't ask about this payment again.
 
 **Pay extra** on a card's debt opens this same window, with the box already ticked and the amount
 set to what is left of the planned extra. Find it on the debt's row in **Debt plan**, or on the
@@ -143,7 +143,7 @@ On the phone, the box is in the same place, under the amount.
 
 ### A card payment from your bank
 
-A payment you didn't make with **Pay a card**, such as one your bank sent and Budget Owl matched,
+A payment you didn't make with **Pay a card**, such as one your bank sent and Nightjar Budget matched,
 or one you made with **Pay from** on the card's page, is asked about under **Needs you** when the
 card has a planned extra that month: *"Count the extra $165.00 toward August 2026's planned
 extra?"*
@@ -176,7 +176,7 @@ Undoing the payment itself also stops it counting.
 ## A payment from your bank to a card it doesn't sync
 
 Some cards don't work with a bank connection, so you keep them by hand. When your checking account
-is synced and a payment to such a card comes in from your bank, Budget Owl can't see the card's
+is synced and a payment to such a card comes in from your bank, Nightjar Budget can't see the card's
 side of it. So it asks under **Needs you**:
 
 ![Needs you asking Was this a payment to Travel Card?, about TRAVEL CARD ONLINE PMT, $150.00 from Everyday Checking on Aug 14, 2026, with Yes, it paid Travel Card and No.](../images/pay-a-card--was-this-a-payment.png)
@@ -207,7 +207,7 @@ sum**.
 
 ![The Recent payments card on the Travel Card page: a $200.00 payment from Everyday Checking on Aug 18, 2026, paid 1 item, tagged Part of a lump sum, with an Undo button.](../images/pay-a-card--lump-sum-payment.png)
 
-If a figure is missing, the card doesn't have what Budget Owl needs. **Next due** needs a payment due
+If a figure is missing, the card doesn't have what Nightjar Budget needs. **Next due** needs a payment due
 day, and **Minimum payment** needs the card in your debt plan. Add either in [Add an
 account](add-an-account.md) or [Pay a credit card](pay-a-credit-card.md#add-the-card-to-your-debt-plan).
 
@@ -277,7 +277,7 @@ money**, **Pay from…**, **Undo**, **Pay it now** or **Not yet**.
 **"I don't see Pay a card."**
 You may be a viewer, or you may have no open credit card. Add one as in [Add an
 account](add-an-account.md). If neither is true, your server may be a version behind. Upgrade it, as
-in [Installing Budget Owl](../installing.md).
+in [Installing Nightjar Budget](../installing.md).
 
 **"I don't see Minimum."**
 The card isn't in your debt plan, or no minimum is set. Add it as in [Pay a credit

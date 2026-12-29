@@ -1,7 +1,7 @@
 # Change a bill or debt from a date
 
 Your rent goes up in January. Your mortgage escrow goes up every spring. You refinance in March.
-Change the amount **from the date it takes effect**, and Budget Owl keeps the old amount for every
+Change the amount **from the date it takes effect**, and Nightjar Budget keeps the old amount for every
 earlier month, so nothing you have already paid or planned shifts underneath you.
 
 ## Before you start
@@ -140,7 +140,7 @@ changed only the name, there is nothing to date.
 
 **"I don't see Amount history or Changes over time."**
 A bill or debt with no changes has no history to show. If you have made changes and still see
-nothing, your server may be a version behind. Upgrade it, as in [Installing Budget Owl](../installing.md).
+nothing, your server may be a version behind. Upgrade it, as in [Installing Nightjar Budget](../installing.md).
 
 **"There's no Remove on a change."**
 Your role is **Viewer**, or it is the **From the start** row, or the debt is paid off.

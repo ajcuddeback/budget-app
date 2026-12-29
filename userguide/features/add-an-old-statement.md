@@ -1,6 +1,6 @@
 # Add an old statement
 
-The **Actual** line on your debt plan starts on the day Budget Owl first had a balance for your
+The **Actual** line on your debt plan starts on the day Nightjar Budget first had a balance for your
 debts. If you have older statements, you can add what you owed on those dates and the line stretches
 back to meet them.
 
@@ -105,7 +105,7 @@ You see the list, and nothing to click.
 ## Things that can go wrong
 
 **"The date must be before the current balance's date."**
-The statement has to be older than the balance Budget Owl already holds. Check the date under the
+The statement has to be older than the balance Nightjar Budget already holds. Check the date under the
 **Statement date** box and choose an earlier one.
 
 **"The date can't be in the future."** or **"The date can't be before 1900."**

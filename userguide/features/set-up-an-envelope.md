@@ -1,7 +1,7 @@
 # Set up an envelope
 
 An envelope is money you've set aside for one kind of spending this month — groceries, eating out,
-fuel. You decide the amount, then log what you spend against it, and Budget Owl keeps telling you
+fuel. You decide the amount, then log what you spend against it, and Nightjar Budget keeps telling you
 what's left.
 
 This is for the spending that changes week to week. For something owed on a date, like rent, use a

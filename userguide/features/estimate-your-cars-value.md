@@ -1,6 +1,6 @@
 # Estimate your car's value
 
-A car loses value every year, and a value you typed once soon goes out of date. Tell Budget Owl
+A car loses value every year, and a value you typed once soon goes out of date. Tell Nightjar Budget
 what you paid and when, and it estimates what the car is worth now, and keeps the estimate up to
 date month by month. Your [net worth](see-your-net-worth.md), the car's
 [value history](keep-the-value-of-your-home-or-car-over-time.md) and the equity against a car loan
@@ -10,7 +10,7 @@ The estimate is worked out on your own server. Nothing about your car is sent an
 
 ## Before you start
 
-- The car needs to be in Budget Owl already, as a **Vehicle**. See
+- The car needs to be in Nightjar Budget already, as a **Vehicle**. See
   [Track what you own](track-what-you-own.md).
 - You need to be an **Owner** or a **Member** to change a car's details. A **Viewer** sees them
   and the estimate, and can't change anything.
@@ -120,7 +120,7 @@ the web.
 
 ## Turn on VIN lookup
 
-This is for whoever runs your Budget Owl server: you need to be its **administrator**, the one
+This is for whoever runs your Nightjar Budget server: you need to be its **administrator**, the one
 account with an **Admin** tab in **Settings**. It's off on every new server.
 
 1. Select **Settings** in the menu on the left, then select the **Admin** tab.
