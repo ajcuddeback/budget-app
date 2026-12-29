@@ -28,7 +28,9 @@ and nothing on it changes.
 
 3. Enter `https://github.com/ajcuddeback/budget-app` in **App Source URL**.
 
-   **Use exactly this address**, the same one you used for Budget Owl.
+   **Use exactly this address**, the same one you used for Budget Owl. Take it from this page or
+   from the person who runs your server, never from a message or a link someone sends you: an app
+   from anywhere else could ask for your password.
 
 4. Select **Add**.
 
@@ -100,7 +102,9 @@ Budget Owl is still signed in on this phone. Sign out of it, as in step 9, or un
 
 **You uninstalled Budget Owl before signing out.**
 Your server still lists it as signed in. On the web, sign the old entry out from **Devices** (see
-[See where you are signed in, and sign a device out](your-devices.md)).
+[See where you are signed in, and sign a device out](your-devices.md)). Both apps may show the
+same name there, such as *Phone · Android*: the Budget Owl one is the entry with the earlier
+sign-in date.
 
 **Nightjar says "Update the older one" when you connect.**
 Your server hasn't been upgraded yet. Keep using Budget Owl until it is, then start again from
