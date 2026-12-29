@@ -195,6 +195,24 @@ export class StatementNamesService {
     );
   }
 
+  /**
+   * One name changed and the bill's others untouched (#196, the Rules page): a name added
+   * meanwhile by another member or a sync is kept. A name a charge rule copied becomes a plain one.
+   */
+  editOne(billId: string, nameId: string, draft: StatementNameDraft): Observable<StatementName> {
+    return this.http.patch<StatementName>(
+      `/api/bills/${encodeURIComponent(billId)}/statement-names/${encodeURIComponent(nameId)}`,
+      draft,
+    );
+  }
+
+  /** One name removed and the bill's others untouched (#196). */
+  removeOne(billId: string, nameId: string): Observable<void> {
+    return this.http.delete<void>(
+      `/api/bills/${encodeURIComponent(billId)}/statement-names/${encodeURIComponent(nameId)}`,
+    );
+  }
+
   /** "Match to a bill or debt" with a bill chosen: saves the name, then decides that row. */
   add(
     billId: string,

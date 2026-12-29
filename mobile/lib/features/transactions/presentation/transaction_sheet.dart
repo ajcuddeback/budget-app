@@ -881,6 +881,7 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
                         : () => Navigator.of(context).pushReplacement(
                             MaterialPageRoute<void>(
                               builder: (_) => RulesScreen(
+                                pushed: true,
                                 draft: RuleDraft(
                                   matchText: row.payeeName!,
                                   categoryId: row.categoryId,

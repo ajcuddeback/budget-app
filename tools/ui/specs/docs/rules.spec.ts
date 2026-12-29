@@ -36,7 +36,7 @@ test('@doc rules: the list, a new rule, and applying one to past rows', async ({
   await expect(page.getByRole('heading', { name: 'Rules', level: 1 })).toBeVisible();
   await doc.capture(
     'list',
-    'The Rules page: Payee contains GREENFIELD files under Groceries and renames it to Greenfield Market; Payee starts with METRO POWER files under Utilities, only in Everyday Checking; Payee is exactly SQ *BLUE BOTTLE files under Eating Out, for amounts up to $20.00. Each has Move up, Move down, Edit, Apply to past rows and Delete.',
+    'The Rules page: Payee contains GREENFIELD files under Groceries and renames it to Greenfield Market; Payee starts with METRO POWER files under Utilities, only in Everyday Checking; Payee is exactly SQ *BLUE BOTTLE files under Eating Out, for amounts up to $20.00. Each has Edit and More actions, and says what it matched in the last 90 days.',
     { fullPage: true },
   );
 
@@ -55,6 +55,7 @@ test('@doc rules: the list, a new rule, and applying one to past rows', async ({
   await expect(page.getByText("Rule added. It's tried first.")).toBeVisible();
 
   const greenfield = page.locator('.rule').filter({ hasText: 'GREENFIELD' });
+  await greenfield.locator('summary').filter({ hasText: 'More actions for' }).click();
   await greenfield.getByRole('button', { name: 'Apply to past rows' }).click();
   const apply = page.getByRole('dialog', { name: 'Apply to past rows?' });
   await expect(apply.getByText('GREENFIELD #22')).toBeVisible();
@@ -153,5 +154,47 @@ test('@doc looks like a bill', async ({ page, doc }) => {
     'not-a-bill',
     "STREAMFLIX.COM won't be suggested again., with an Undo button beside it, above the remaining suggestion.",
     { focus: card },
+  );
+});
+
+test('@doc rules: every kind in one place, changed and taken back', async ({ page, doc }) => {
+  doc.guide('see-and-change-your-rules');
+  await mockApi(page, { session: 'owner', rules: 'demo', billMatches: 'demo' });
+
+  await page.goto('/home');
+  const entry = page.getByRole('complementary').getByRole('link', { name: 'Rules' });
+  await expect(entry).toBeVisible();
+  await doc.capture(
+    'menu',
+    'The menu on the left, with Rules circled under Every week, after Check-in and Needs you.',
+    { highlight: entry, step: 1 },
+  );
+
+  await entry.click();
+  await expect(page.getByRole('heading', { name: 'Rules', level: 1 })).toBeVisible();
+  await doc.capture(
+    'page',
+    'The Rules page in three sections. Give it a category: three rules, each with Edit and More actions, the first matched 4 rows in 90 days. It pays a bill: METRO MOBILE pays Phone, $110.00 to $130.00, and METRO AUTO FIN pays Car loan and can pay it down. Bank rows: PAYMENT THANK YOU, paid from an account Budget Owl doesn’t track.',
+    { fullPage: true },
+  );
+
+  const bills = page.getByRole('region', { name: 'It pays a bill' });
+  const phone = bills.locator('.rule').filter({ hasText: 'METRO MOBILE' });
+  await phone.getByRole('button', { name: 'Edit' }).click();
+  const dialog = page.getByRole('dialog', { name: 'How it shows on your statement' });
+  await doc.capture(
+    'bill-edit',
+    'The How it shows on your statement window for the Phone bill: Payee contains chosen, METRO MOBILE as the payee text, and Any account.',
+    { focus: dialog },
+  );
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+
+  const bank = page.getByRole('region', { name: 'Bank rows' });
+  await bank.getByRole('button', { name: 'Ask again' }).click();
+  const ask = page.getByRole('dialog', { name: 'Ask about this row again?' });
+  await doc.capture(
+    'ask-again',
+    'The Ask about this row again? window, saying Budget Owl tries to match the row again and asks in Needs you if it can’t, with Ask again and Cancel.',
+    { focus: ask },
   );
 });

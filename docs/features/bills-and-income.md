@@ -1105,6 +1105,12 @@ person has moved or re-linked by hand since answers `409 conflict`, and the mark
 
 **Where statement names are set** (web and phone):
 
+- **Rules** (#196, [rules.md](rules.md)): every bill's names, under *It pays a bill*, each with what
+  it matched lately. Edit and Delete there change one name through its own route (below), never
+  the whole list, so a name added meanwhile is kept. A card's bill says the card payment marks it.
+- **The phone's bill form** will not send the list back while a name has a kind it cannot read (a
+  server a release ahead): it says so rather than rewrite that name as *contains*.
+
 - **The bill form**: *How it shows on your statement*, one text box (the bill's first name), with
   a live preview 300 ms after typing of the recent money-out rows it matches (*"Matches 3 recent
   rows, like TECO PEOPLES GAS · $65.00 · Nov 3"*). The kind, the account and more names sit behind
@@ -1158,6 +1164,8 @@ another household's is `404`; writes are `OWNER`/`MEMBER`, `requireWriteAccess` 
 |---|---|---|
 | `GET` | `/api/bills/{id}/statement-names` | The bill's names |
 | `PUT` | `/api/bills/{id}/statement-names` | `{names: [{matchText, matchKind?, accountId?}]}`, at most 10, replaces them |
+| `PATCH` | `/api/bills/{billId}/statement-names/{nameId}` | `{matchText, matchKind?, accountId?}`: that one name, the others untouched; a copy becomes a plain name and its charge rule goes (#196) |
+| `DELETE` | `/api/bills/{billId}/statement-names/{nameId}` | That one name, with its charge rule if a copy. `204` (#196) |
 | `POST` | `/api/bills/{id}/statement-names` | One more, `{matchText, matchKind?, accountId?, transactionId?}`; with a row, decides it at once |
 | `POST` | `/api/statement-names/preview` | `{matchText, matchKind?, accountId?}`: up to 5 money-out rows of the last 120 days it matches, and how many. Writes nothing; any member. A `POST` so the text being typed never lands in a URL |
 | `GET` | `/api/bill-matches` | `{marked: [...], asks: [...], asksTotal}`: unreviewed marks, open questions (at most 50) |

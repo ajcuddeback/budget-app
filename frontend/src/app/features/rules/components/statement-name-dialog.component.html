@@ -1,0 +1,61 @@
+<dialog appModal class="dialog" aria-labelledby="name-dialog-title" (dismissed)="closed.emit()">
+  <form [formGroup]="form" (ngSubmit)="submit()" class="stack">
+    <h2 class="card-title" id="name-dialog-title">{{ 'rules.bill.editTitle' | t }}</h2>
+    <p class="field-hint">{{ 'rules.bill.editLede' | t: { bill: name().billName } }}</p>
+    @if (name().remembered) {
+      <p class="field-hint">{{ 'rules.bill.rememberedEdit' | t }}</p>
+    }
+
+    <app-error-alert [error]="error()" />
+
+    <fieldset class="field match-kind">
+      <legend class="field-label">{{ 'rules.matchLegend' | t }}</legend>
+      <div class="two-way">
+        @for (kind of kinds; track kind) {
+          <label class="two-way-option" [class.is-chosen]="matchKind() === kind">
+            <input type="radio" formControlName="matchKind" [value]="kind" />
+            {{ kindKey(kind) | t }}
+          </label>
+        }
+      </div>
+    </fieldset>
+
+    <div class="field">
+      <label for="name-text">{{ 'rules.matchText' | t }}</label>
+      <input
+        id="name-text"
+        class="input"
+        type="text"
+        formControlName="matchText"
+        maxlength="80"
+        autocomplete="off"
+        dir="auto"
+        aria-describedby="name-text-hint name-text-error"
+        [attr.aria-invalid]="
+          form.controls.matchText.invalid && form.controls.matchText.touched ? 'true' : null
+        "
+      />
+      <p class="field-hint" id="name-text-hint">{{ 'rules.matchTextHint' | t }}</p>
+      <app-field-error [control]="form.controls.matchText" errorId="name-text-error" />
+    </div>
+
+    <div class="field">
+      <label for="name-account">{{ 'rules.onlyIn' | t }}</label>
+      <select id="name-account" class="input" formControlName="accountId">
+        <option value="">{{ 'rules.anyAccount' | t }}</option>
+        @for (account of openAccounts(); track account.id) {
+          <option [value]="account.id">{{ account.name }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="cluster dialog-actions">
+      <button type="submit" class="btn btn-primary" [disabled]="busy()">
+        {{ (busy() ? 'common.saving' : 'common.save') | t }}
+      </button>
+      <button type="button" class="btn btn-secondary" [disabled]="busy()" (click)="closed.emit()">
+        {{ 'common.cancel' | t }}
+      </button>
+    </div>
+  </form>
+</dialog>

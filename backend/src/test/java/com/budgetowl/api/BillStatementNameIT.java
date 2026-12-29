@@ -60,6 +60,12 @@ class BillStatementNameIT extends ApiTestBase {
                         "POST",
                         "/api/bills/" + any + "/statement-names",
                         "{\"matchText\":\"TECO\"}"),
+                // One name changed or removed alone, from the Rules page (#196, RuleOverviewIT).
+                new Endpoint(
+                        "PATCH",
+                        "/api/bills/" + any + "/statement-names/" + any,
+                        "{\"matchText\":\"TECO\"}"),
+                new Endpoint("DELETE", "/api/bills/" + any + "/statement-names/" + any, null),
                 new Endpoint("POST", "/api/statement-names/preview", "{\"matchText\":\"TECO\"}"),
                 new Endpoint("GET", "/api/bill-matches", null),
                 new Endpoint("POST", "/api/bill-matches/" + any + "/undo", null),

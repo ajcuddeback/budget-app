@@ -18,18 +18,19 @@ transactions you record by hand.
 
 ## See your rules
 
-1. Select **Settings** in the menu on the left, then **Household**, then **Categories**, scroll to **Rules**, and select
-   **Manage rules**.
+1. Select **Rules** in the menu on the left. If it isn't there, select **Settings**, then
+   **Household**, then **Categories**, scroll to **Rules**, and select **Manage rules**.
 
    ![The Rules box at the foot of the Categories page, with its Manage rules button circled.](../images/file-new-rows-with-rules--categories-link.png)
 
-   You'll see your rules in the order they're tried. Each says which rows it matches and what it
-   does.
+   Under **Give it a category**, you'll see your rules in the order they're tried. Each says
+   which rows it matches, what it does, and what it matched in the last 90 days. The page also
+   lists your other kinds of rule: see [See and change your rules](see-and-change-your-rules.md).
 
    ![The Rules page: Payee contains GREENFIELD files under Groceries and renames it to Greenfield Market; Payee starts with METRO POWER files under Utilities, only in Everyday Checking; Payee is exactly SQ *BLUE BOTTLE files under Eating Out, for amounts up to $20.00. Each has Move up, Move down, Edit, Apply to past rows and Delete.](../images/file-new-rows-with-rules--list.png)
 
 **Order matters.** Budget Owl tries the rules from the top, and the first rule that matches a row is
-the one used. Use **Move up** and **Move down** to change the order.
+the one used. Select **More actions** on a rule, then **Move up** or **Move down**, to change the order.
 
 ## Add a rule
 
@@ -78,7 +79,7 @@ the one used. Use **Move up** and **Move down** to change the order.
 
 A new rule only acts on rows that arrive after you save it. To file older rows too:
 
-1. On **Rules**, select **Apply to past rows** on the rule.
+1. On **Rules**, select **More actions** on the rule, then **Apply to past rows**.
 
    You'll see how many rows it would file, and the first few of them. It only counts rows that
    still need a category, and only where this rule is the first one that matches.
@@ -111,7 +112,8 @@ them on **Transactions**.
 
 ## On your phone
 
-In the mobile app, go to **More**, then **Categories**, and select **Manage rules**. Tap a rule to
+In the mobile app, go to **More**, then **Rules**. If it isn't listed, go to **Categories** and
+select **Manage rules**. Tap a rule to
 **Move up**, **Move down**, **Edit**, **Apply to past rows** or **Delete** it. **Create a rule** is
 at the foot of a transaction's edit screen.
 

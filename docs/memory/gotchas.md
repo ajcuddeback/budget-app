@@ -1920,3 +1920,22 @@ test that had nothing to do with it (#195).
 What to do: assert against `UpgradeDatabase.migrationVersionsFrom(n)`, which reads the migration
 files on the classpath. The numbers never used (`V29`, `V33`–`V39`, `V70`, `V86`) are absent there
 too; say so with a `doesNotContain` if the gap matters to the test. *Added 2026-12-29.*
+
+## A user-guide capture merges every committed manifest part, not only yours
+
+What happened: `userguide/images/.manifest-parts/` holds 157 committed part files from earlier
+runs. `tools/userguide-capture.sh --grep <one guide>` ends with `mergeManifest()`, which folds
+**all** of them into `manifest.json` and deletes the folder, so a one-guide capture showed 157
+deletions and a 600-line manifest diff (#196). `tools/userguide-mobile.sh` likewise re-copies every
+phone shot whose golden has drifted.
+
+What to do: after a capture for one guide, restore `.manifest-parts/` and `manifest.json` from
+`HEAD`, add only your guide's entries to the manifest, and restore any other guide's images the
+copy touched. The nightly job owns the rest. *Added 2026-12-29.*
+
+## A phone `Overline` draws its text in capitals
+
+What happened: a widget test looked for `find.text('Give it a category')` and found nothing:
+`Overline` (`shared/widgets/screen.dart`) renders `text.toUpperCase()` (#196).
+
+What to do: find a section heading with `find.text(l.key.toUpperCase())`. *Added 2026-12-29.*

@@ -20,8 +20,15 @@ enum MatchKind {
 
   final String wire;
 
-  static MatchKind parse(String wire) =>
-      values.firstWhere((kind) => kind.wire == wire, orElse: () => MatchKind.contains);
+  static MatchKind parse(String wire) => tryParse(wire) ?? MatchKind.contains;
+
+  /// Null for a kind this app does not know (a server a release ahead).
+  static MatchKind? tryParse(String wire) {
+    for (final kind in values) {
+      if (kind.wire == wire) return kind;
+    }
+    return null;
+  }
 }
 
 /// One name, as the form edits it and the server keeps it.
@@ -30,17 +37,27 @@ final class StatementNameDraft {
     required this.matchText,
     this.matchKind = MatchKind.contains,
     this.accountId,
+    this.unknownKind,
   });
 
-  factory StatementNameDraft.fromJson(JsonMap json) => StatementNameDraft(
-    matchText: json.string('matchText'),
-    matchKind: MatchKind.parse(json.string('matchKind')),
-    accountId: json.stringOrNull('accountId'),
-  );
+  factory StatementNameDraft.fromJson(JsonMap json) {
+    final wire = json.string('matchKind');
+    final kind = MatchKind.tryParse(wire);
+    return StatementNameDraft(
+      matchText: json.string('matchText'),
+      matchKind: kind ?? MatchKind.contains,
+      accountId: json.stringOrNull('accountId'),
+      unknownKind: kind == null ? wire : null,
+    );
+  }
 
   final String matchText;
   final MatchKind matchKind;
   final String? accountId;
+
+  /// The server's kind when this app does not know it, so a save never quietly turns it into
+  /// *contains*: the bill form refuses to send it until the person chooses a kind.
+  final String? unknownKind;
 
   StatementNameDraft copyWith({
     String? matchText,
@@ -50,6 +67,8 @@ final class StatementNameDraft {
     matchText: matchText ?? this.matchText,
     matchKind: matchKind ?? this.matchKind,
     accountId: accountId == null ? this.accountId : accountId(),
+    // Choosing a kind settles it; anything else keeps the kind unknown.
+    unknownKind: matchKind == null ? unknownKind : null,
   );
 
   Map<String, Object?> toJson() => {
@@ -500,6 +519,25 @@ final class StatementNamesWriter {
       _write('PUT', '/api/bills/${Uri.encodeComponent(billId)}/statement-names', {
         'names': [for (final name in names) name.toJson()],
       });
+
+  /// The Rules screen's edit or delete of one name (#196, rules.md rule 6): through that name's
+  /// own route, so the bill's other names are never read back or resent, and one added meanwhile
+  /// is kept. [draft] null removes it. False when that name is no longer on the bill (`404`).
+  Future<bool> rewriteOne(String billId, String nameId, StatementNameDraft? draft) async {
+    final path =
+        '/api/bills/${Uri.encodeComponent(billId)}/statement-names/${Uri.encodeComponent(nameId)}';
+    try {
+      if (draft == null) {
+        await _write('DELETE', path);
+      } else {
+        await _write('PATCH', path, draft.toJson());
+      }
+      return true;
+    } on AppError catch (error) {
+      if (error.status == 404) return false;
+      rethrow;
+    }
+  }
 
   /// "Match to a bill" on a row: saves the payee, exactly, and decides that row. Returns `MARKED`,
   /// `ASKED` or `NONE`.

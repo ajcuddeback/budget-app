@@ -281,6 +281,7 @@ class _PreferencesScreenState extends ConsumerState<PreferencesScreen> {
   Widget? _cardReminders(BuildContext context) {
     final l = context.l10n;
     final reminders = ref.watch(cardRemindersChoiceProvider);
+    final named = ref.watch(cardReminderNamesProvider);
     if (reminders == null) return null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -288,12 +289,30 @@ class _PreferencesScreenState extends ConsumerState<PreferencesScreen> {
         SettingsRow(
           label: l.preferences_cardReminders,
           hint: l.preferences_cardRemindersHint,
-          control: Switch(
-            value: reminders,
-            onChanged: (on) => _setReminders(on: on),
+          control: Semantics(
+            label: l.preferences_cardReminders,
+            child: Switch(
+              value: reminders,
+              onChanged: (on) => _setReminders(on: on),
+            ),
           ),
         ),
         if (_remindersBlocked) NoticeBanner(text: l.preferences_cardRemindersBlocked),
+        // #199: only while there are reminders to name. Off by default, this phone only; either
+        // this or "Include names and amounts" names the card (money-flow.md, "Card reminders").
+        if (reminders && named != null)
+          SettingsRow(
+            label: l.preferences_cardReminderNames,
+            hint: l.preferences_cardReminderNamesHint,
+            control: Semantics(
+              label: l.preferences_cardReminderNames,
+              child: Switch(
+                value: named,
+                onChanged: (on) =>
+                    unawaited(ref.read(cardReminderNamesProvider.notifier).choose(on: on)),
+              ),
+            ),
+          ),
       ],
     );
   }

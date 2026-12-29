@@ -32,7 +32,6 @@ const PAGES: readonly { path: string; label: MessageKey; place: PlaceId; admin?:
   { path: '/import', label: 'title.import', place: 'transactions' },
   { path: '/devices', label: 'title.devices', place: 'settings' },
   { path: '/categories', label: 'title.categories', place: 'settings' },
-  { path: '/rules', label: 'title.rules', place: 'settings' },
   { path: '/whats-new', label: 'title.whatsNew', place: 'settings' },
   // The instance administrator's alone, as Admin is (0.8.2, Admin → Logs).
   { path: '/admin/logs', label: 'title.logs', place: 'settings', admin: true },
