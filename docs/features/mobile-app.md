@@ -1435,17 +1435,24 @@ last Budget Owl phone build, so it is the one that has to say so, and only once 
   Application Support (`budget_owl.nightjar_notice`, `DeviceWord`), not wiped by a sign-out and
   never sent anywhere. An unreadable or garbled day, or one ahead of the phone's clock, counts as
   never put off.
-- **How to switch** opens a sheet (the app links to no user-guide page, so the steps live here):
-  **"Switch to Nightjar Budget"**, *"Nightjar is a new app, so this one can't update into it. It
-  takes three steps."*, then:
-  1. Android: *"In Obtainium, add Nightjar from the same GitHub address as Budget Owl."* iPhone
+- **How to switch** opens a sheet. The app links to no user-guide page, so the confirmed steps
+  live here; the guide's page is `userguide/features/move-to-the-nightjar-app.md`, shipped with the
+  0.10.0 server. Obtainium cannot update Budget Owl into Nightjar (it refuses with *"package ID
+  does not match"*), which is why the notice exists. **"Switch to Nightjar Budget"**, *"Nightjar is
+  a new app, so this one can't update into it. It takes four steps."*, then:
+  1. Android: *"In Obtainium, add the same GitHub link again and install Nightjar."* iPhone
      (where Budget Owl is put on the phone by whoever runs the server, user guide *Use Budget Owl
      on your phone*): *"Ask whoever runs your server to put Nightjar on this phone."*
-  2. *"Open Nightjar and sign in to {server}, as you do here."*, naming this phone's server.
-  3. *"Once your household shows in Nightjar, uninstall Budget Owl."*
+  2. *"Open Nightjar and sign in to {server}."*, naming this phone's server.
+  3. *"Sign out of Budget Owl. This also cancels its card reminders."* (A sign-out also revokes this
+     phone's token on the server.)
+  4. Android: *"Uninstall Budget Owl and remove it from Obtainium."* iPhone: *"Uninstall Budget
+     Owl."*
 
-  and, under them, *"Settings kept only on this phone, such as the theme, start fresh in
-  Nightjar."* Reading the steps does not put the notice off.
+  and, under them, *"Only this phone's settings start fresh: the theme, card reminders, Leave it
+  and Not yet."* (what Budget Owl keeps on the phone alone: the theme, the Card reminders and Name
+  the card choices, and the *Leave it* / *Not yet* answers). Reading the steps does not put the
+  notice off.
 - Copy is under 90 characters a line (`tools/copy-check.sh`). Both themes, right-to-left and double
   text size are in the goldens (`home-nightjar`, `nightjar-steps`).
 
@@ -1456,8 +1463,9 @@ last Budget Owl phone build, so it is the one that has to say so, and only once 
   identifier can be added as a new field, never by changing this one.
 - `GET /api/release-notes` must still list the release as a plain `0.10.0` (the CHANGELOG heading
   `## [0.10.0]`).
-- The user guide page for moving (`userguide/features/move-to-nightjar.md`) belongs to 0.10.0;
-  this phone does not link to it.
+- The user guide page for moving (`userguide/features/move-to-the-nightjar-app.md`) ships with
+  0.10.0; this phone does not link to it (it links to no guide page), and its sheet's steps match
+  that page's.
 
 ### Code and tests
 
@@ -1465,5 +1473,5 @@ last Budget Owl phone build, so it is the one that has to say so, and only once 
 day and `nightjarNoticeShownProvider`; presentation: `NightjarNotice` on Home, `showNightjarSheet`).
 `test/features/move_to_nightjar/nightjar_notice_test.dart`: hidden for 0.9.x, a `404`, a failed read,
 an unreadable body and unreadable versions; shown for 0.10.0 and 1.0.0, to a viewer too; Not now
-kept, away for six days, back on the seventh; a garbled stored day; the steps naming the server,
-and the iPhone's step 1.
+kept, away for six days, back on the seventh; a garbled stored day; the four steps naming the
+server, and the iPhone's steps naming no Obtainium.

@@ -184,11 +184,13 @@
   "nightjar.howToSwitch": "How to switch",
   "nightjar.notNow": "Not now",
   "nightjar.sheetTitle": "Switch to Nightjar Budget",
-  "nightjar.sheetLede": "Nightjar is a new app, so this one can't update into it. It takes three steps.",
-  "nightjar.stepInstallAndroid": "In Obtainium, add Nightjar from the same GitHub address as Budget Owl.",
+  "nightjar.sheetLede": "Nightjar is a new app, so this one can't update into it. It takes four steps.",
+  "nightjar.stepInstallAndroid": "In Obtainium, add the same GitHub link again and install Nightjar.",
   "nightjar.stepInstallIos": "Ask whoever runs your server to put Nightjar on this phone.",
-  "nightjar.stepSignIn": "Open Nightjar and sign in to {server}, as you do here.",
-  "nightjar.stepSignInHere": "Open Nightjar and sign in to the same server as here.",
-  "nightjar.stepRemove": "Once your household shows in Nightjar, uninstall Budget Owl.",
-  "nightjar.fresh": "Settings kept only on this phone, such as the theme, start fresh in Nightjar."
+  "nightjar.stepSignIn": "Open Nightjar and sign in to {server}.",
+  "nightjar.stepSignInHere": "Open Nightjar and sign in to this server.",
+  "nightjar.stepSignOut": "Sign out of Budget Owl. This also cancels its card reminders.",
+  "nightjar.stepRemoveAndroid": "Uninstall Budget Owl and remove it from Obtainium.",
+  "nightjar.stepRemoveIos": "Uninstall Budget Owl.",
+  "nightjar.fresh": "Only this phone's settings start fresh: the theme, card reminders, Leave it and Not yet."
 }

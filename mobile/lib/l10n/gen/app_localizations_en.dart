@@ -14054,7 +14054,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nightjar_fresh =>
-      'Settings kept only on this phone, such as the theme, start fresh in Nightjar.';
+      'Only this phone\'s settings start fresh: the theme, card reminders, Leave it and Not yet.';
 
   @override
   String get nightjar_howToSwitch => 'How to switch';
@@ -14071,29 +14071,36 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nightjar_sheetLede =>
-      'Nightjar is a new app, so this one can\'t update into it. It takes three steps.';
+      'Nightjar is a new app, so this one can\'t update into it. It takes four steps.';
 
   @override
   String get nightjar_sheetTitle => 'Switch to Nightjar Budget';
 
   @override
   String get nightjar_stepInstallAndroid =>
-      'In Obtainium, add Nightjar from the same GitHub address as Budget Owl.';
+      'In Obtainium, add the same GitHub link again and install Nightjar.';
 
   @override
   String get nightjar_stepInstallIos =>
       'Ask whoever runs your server to put Nightjar on this phone.';
 
   @override
-  String get nightjar_stepRemove => 'Once your household shows in Nightjar, uninstall Budget Owl.';
+  String get nightjar_stepRemoveAndroid => 'Uninstall Budget Owl and remove it from Obtainium.';
+
+  @override
+  String get nightjar_stepRemoveIos => 'Uninstall Budget Owl.';
 
   @override
   String nightjar_stepSignIn(String server) {
-    return 'Open Nightjar and sign in to $server, as you do here.';
+    return 'Open Nightjar and sign in to $server.';
   }
 
   @override
-  String get nightjar_stepSignInHere => 'Open Nightjar and sign in to the same server as here.';
+  String get nightjar_stepSignInHere => 'Open Nightjar and sign in to this server.';
+
+  @override
+  String get nightjar_stepSignOut =>
+      'Sign out of Budget Owl. This also cancels its card reminders.';
 
   @override
   String get noHousehold_body =>

@@ -4207,9 +4207,11 @@ String? _group41(AppLocalizations l, String key, Map<String, String> args) {
     'nightjar.sheetTitle' => l.nightjar_sheetTitle,
     'nightjar.stepInstallAndroid' => l.nightjar_stepInstallAndroid,
     'nightjar.stepInstallIos' => l.nightjar_stepInstallIos,
-    'nightjar.stepRemove' => l.nightjar_stepRemove,
+    'nightjar.stepRemoveAndroid' => l.nightjar_stepRemoveAndroid,
+    'nightjar.stepRemoveIos' => l.nightjar_stepRemoveIos,
     'nightjar.stepSignIn' => l.nightjar_stepSignIn(a('server')),
     'nightjar.stepSignInHere' => l.nightjar_stepSignInHere,
+    'nightjar.stepSignOut' => l.nightjar_stepSignOut,
     _ => null,
   };
 }

@@ -23044,7 +23044,7 @@ abstract class AppLocalizations {
   /// Mobile only (l10n/mobile.en.json "nightjar.fresh").
   ///
   /// In en, this message translates to:
-  /// **'Settings kept only on this phone, such as the theme, start fresh in Nightjar.'**
+  /// **'Only this phone\'s settings start fresh: the theme, card reminders, Leave it and Not yet.'**
   String get nightjar_fresh;
 
   /// Mobile only (l10n/mobile.en.json "nightjar.howToSwitch").
@@ -23074,7 +23074,7 @@ abstract class AppLocalizations {
   /// Mobile only (l10n/mobile.en.json "nightjar.sheetLede").
   ///
   /// In en, this message translates to:
-  /// **'Nightjar is a new app, so this one can\'t update into it. It takes three steps.'**
+  /// **'Nightjar is a new app, so this one can\'t update into it. It takes four steps.'**
   String get nightjar_sheetLede;
 
   /// Mobile only (l10n/mobile.en.json "nightjar.sheetTitle").
@@ -23086,7 +23086,7 @@ abstract class AppLocalizations {
   /// Mobile only (l10n/mobile.en.json "nightjar.stepInstallAndroid").
   ///
   /// In en, this message translates to:
-  /// **'In Obtainium, add Nightjar from the same GitHub address as Budget Owl.'**
+  /// **'In Obtainium, add the same GitHub link again and install Nightjar.'**
   String get nightjar_stepInstallAndroid;
 
   /// Mobile only (l10n/mobile.en.json "nightjar.stepInstallIos").
@@ -23095,23 +23095,35 @@ abstract class AppLocalizations {
   /// **'Ask whoever runs your server to put Nightjar on this phone.'**
   String get nightjar_stepInstallIos;
 
-  /// Mobile only (l10n/mobile.en.json "nightjar.stepRemove").
+  /// Mobile only (l10n/mobile.en.json "nightjar.stepRemoveAndroid").
   ///
   /// In en, this message translates to:
-  /// **'Once your household shows in Nightjar, uninstall Budget Owl.'**
-  String get nightjar_stepRemove;
+  /// **'Uninstall Budget Owl and remove it from Obtainium.'**
+  String get nightjar_stepRemoveAndroid;
+
+  /// Mobile only (l10n/mobile.en.json "nightjar.stepRemoveIos").
+  ///
+  /// In en, this message translates to:
+  /// **'Uninstall Budget Owl.'**
+  String get nightjar_stepRemoveIos;
 
   /// Mobile only (l10n/mobile.en.json "nightjar.stepSignIn").
   ///
   /// In en, this message translates to:
-  /// **'Open Nightjar and sign in to {server}, as you do here.'**
+  /// **'Open Nightjar and sign in to {server}.'**
   String nightjar_stepSignIn(String server);
 
   /// Mobile only (l10n/mobile.en.json "nightjar.stepSignInHere").
   ///
   /// In en, this message translates to:
-  /// **'Open Nightjar and sign in to the same server as here.'**
+  /// **'Open Nightjar and sign in to this server.'**
   String get nightjar_stepSignInHere;
+
+  /// Mobile only (l10n/mobile.en.json "nightjar.stepSignOut").
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out of Budget Owl. This also cancels its card reminders.'**
+  String get nightjar_stepSignOut;
 
   /// Web en.json "noHousehold.body".
   ///

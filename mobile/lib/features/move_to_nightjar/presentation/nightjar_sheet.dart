@@ -8,8 +8,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' as intl;
 import 'package:material_ui/material_ui.dart';
 
-/// **How to switch**: the three steps from Budget Owl to Nightjar Budget, in a sheet. The app links
-/// to no user-guide page, so the steps are here (the guide's own page is written for 0.10.0).
+/// **How to switch**: the four steps from Budget Owl to Nightjar Budget, in a sheet. The app links
+/// to no user-guide page, so the steps are here; the guide's own page,
+/// `userguide/features/move-to-the-nightjar-app.md`, ships with the 0.10.0 server. Obtainium cannot
+/// update Budget Owl into Nightjar ("package ID does not match"), which is why this is needed.
 Future<void> showNightjarSheet(BuildContext context) => showBoSheet<void>(
   // Over the bottom navigation and the add button, as the ledger's sheets are.
   Navigator.of(context, rootNavigator: true).context,
@@ -18,8 +20,9 @@ Future<void> showNightjarSheet(BuildContext context) => showBoSheet<void>(
   builder: (context, controller) => NightjarSteps(controller: controller),
 );
 
-/// The steps themselves. Step 1 says how *this* phone gets apps from outside the store: Obtainium
-/// on Android, the person who runs the server on an iPhone (use-budget-owl-on-your-phone.md).
+/// The steps themselves. Steps 1 and 4 say how *this* phone gets and removes apps from outside the
+/// store: Obtainium on Android, the person who runs the server on an iPhone
+/// (use-budget-owl-on-your-phone.md).
 class NightjarSteps extends ConsumerWidget {
   const NightjarSteps({this.controller, super.key});
 
@@ -35,7 +38,10 @@ class NightjarSteps extends ConsumerWidget {
     final steps = [
       if (ios) l.nightjar_stepInstallIos else l.nightjar_stepInstallAndroid,
       if (server == null) l.nightjar_stepSignInHere else l.nightjar_stepSignIn(server.display),
-      l.nightjar_stepRemove,
+      // Signing out revokes this phone's token and cancels its card reminders, which uninstalling
+      // alone would leave booked on iOS until they fire.
+      l.nightjar_stepSignOut,
+      if (ios) l.nightjar_stepRemoveIos else l.nightjar_stepRemoveAndroid,
     ];
     final number = intl.NumberFormat.decimalPattern(context.localeName);
     return ListView(

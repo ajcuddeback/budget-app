@@ -203,7 +203,7 @@ void main() {
       expect(find.text(title), findsOneWidget);
     });
 
-    testWidgets('How to switch lists the three steps, naming this server, and closes', (
+    testWidgets('How to switch lists the four steps, naming this server, and closes', (
       tester,
     ) async {
       await openHome(tester, versions: ['0.10.0']);
@@ -212,17 +212,18 @@ void main() {
 
       expect(find.text('Switch to Nightjar Budget'), findsOneWidget);
       expect(
-        find.text('In Obtainium, add Nightjar from the same GitHub address as Budget Owl.'),
+        find.text('In Obtainium, add the same GitHub link again and install Nightjar.'),
         findsOneWidget,
       );
       final host = Uri.parse(testServerOrigin).host;
       expect(find.textContaining('Open Nightjar and sign in to $host'), findsOneWidget);
       expect(
-        find.text('Once your household shows in Nightjar, uninstall Budget Owl.'),
+        find.text('Sign out of Budget Owl. This also cancels its card reminders.'),
         findsOneWidget,
       );
       expect(find.text('Step 1'), findsOneWidget);
-      expect(find.text('Step 3'), findsOneWidget);
+      expect(find.text('Uninstall Budget Owl and remove it from Obtainium.'), findsOneWidget);
+      expect(find.text('Step 4'), findsOneWidget);
 
       await tapVisible(tester, find.text('Close'));
 
@@ -231,7 +232,7 @@ void main() {
       expect(find.text(title), findsOneWidget);
     });
 
-    testWidgets('on an iPhone, step 1 names no Obtainium', (tester) async {
+    testWidgets('on an iPhone, no step names Obtainium', (tester) async {
       await openHome(tester, versions: ['0.10.0'], platform: TargetPlatform.iOS);
 
       await tapVisible(tester, find.text('How to switch'));
@@ -240,6 +241,7 @@ void main() {
         find.text('Ask whoever runs your server to put Nightjar on this phone.'),
         findsOneWidget,
       );
+      expect(find.text('Uninstall Budget Owl.'), findsOneWidget);
       expect(find.textContaining('Obtainium'), findsNothing);
     });
   });
