@@ -6203,6 +6203,58 @@
   "@bills_category": {
     "description": "Web en.json \"bills.category\"."
   },
+  "bills_chart_due": "Still to pay: {amount}",
+  "@bills_chart_due": {
+    "description": "Web en.json \"bills.chart.due\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_chart_heading": "Paid so far",
+  "@bills_chart_heading": {
+    "description": "Web en.json \"bills.chart.heading\"."
+  },
+  "bills_chart_label": "{paid} of {count} bills paid in {month}. {amount} still to pay.",
+  "@bills_chart_label": {
+    "description": "Web en.json \"bills.chart.label\".",
+    "placeholders": {
+      "paid": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_chart_overdue": "Overdue: {amount}",
+  "@bills_chart_overdue": {
+    "description": "Web en.json \"bills.chart.overdue\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_chart_paid": "Paid: {paid} of {count}",
+  "@bills_chart_paid": {
+    "description": "Web en.json \"bills.chart.paid\".",
+    "placeholders": {
+      "paid": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "bills_choose": "Choose…",
   "@bills_choose": {
     "description": "Web en.json \"bills.choose\"."

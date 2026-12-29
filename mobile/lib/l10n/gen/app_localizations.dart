@@ -6932,6 +6932,36 @@ abstract class AppLocalizations {
   /// **'Category'**
   String get bills_category;
 
+  /// Web en.json "bills.chart.due".
+  ///
+  /// In en, this message translates to:
+  /// **'Still to pay: {amount}'**
+  String bills_chart_due(String amount);
+
+  /// Web en.json "bills.chart.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Paid so far'**
+  String get bills_chart_heading;
+
+  /// Web en.json "bills.chart.label".
+  ///
+  /// In en, this message translates to:
+  /// **'{paid} of {count} bills paid in {month}. {amount} still to pay.'**
+  String bills_chart_label(String paid, String count, String month, String amount);
+
+  /// Web en.json "bills.chart.overdue".
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue: {amount}'**
+  String bills_chart_overdue(String amount);
+
+  /// Web en.json "bills.chart.paid".
+  ///
+  /// In en, this message translates to:
+  /// **'Paid: {paid} of {count}'**
+  String bills_chart_paid(String paid, String count);
+
   /// Web en.json "bills.choose".
   ///
   /// In en, this message translates to:

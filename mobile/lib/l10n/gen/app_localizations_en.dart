@@ -4105,6 +4105,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_category => 'Category';
 
   @override
+  String bills_chart_due(String amount) {
+    return 'Still to pay: $amount';
+  }
+
+  @override
+  String get bills_chart_heading => 'Paid so far';
+
+  @override
+  String bills_chart_label(String paid, String count, String month, String amount) {
+    return '$paid of $count bills paid in $month. $amount still to pay.';
+  }
+
+  @override
+  String bills_chart_overdue(String amount) {
+    return 'Overdue: $amount';
+  }
+
+  @override
+  String bills_chart_paid(String paid, String count) {
+    return 'Paid: $paid of $count';
+  }
+
+  @override
   String get bills_choose => 'Choose…';
 
   @override

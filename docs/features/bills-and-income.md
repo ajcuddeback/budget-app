@@ -1918,8 +1918,9 @@ moved under *Coming in*, and a **Paid so far** card heads the column: one bar in
 bills `total` through `amountFraction` (`outstanding` and `overdue`), so no money is summed or
 subtracted. Its key says *"Paid: 4 of 8"* (the tile's count), *"Overdue: $186.00"* (left out at
 zero, with the alert icon) and *"Still to pay: $608.00"*; the bar is a `role="img"` named *"4 of 8
-bills paid in August 2026. $608.00 still to pay."* Not drawn for a month with no bills. Not yet on
-the phone app.
+bills paid in August 2026. $608.00 still to pay."* Not drawn for a month with no bills. The phone
+app draws the same card under the tiles, above *Still to pay* (`PaidSoFarCard`, `paidShares` in
+`bills_month.dart`); its key is excluded from semantics, so the bar's label is read once.
 
 ### Figure tiles
 

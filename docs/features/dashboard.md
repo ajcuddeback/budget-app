@@ -321,7 +321,9 @@ this month so far (`--chart-1`) and last month in all (`--chart-3`), each labell
 The longer is the full track; each is a ratio through `amountFraction` (`spending` and
 `comparedSpending`, both already in the response), so no money is summed. The words above carry
 both figures, so the bars are `aria-hidden`. Left out when last month had no spending. The card is
-shared, so Budget's copy draws them too. Not yet on the phone app (no Flutter change in 0.9.1).
+shared, so Budget's copy draws them too. The phone app draws the same two bars, each under its
+month's name, in `SpendingByCategoryView` (Home's and Budget's), from `spendingVersus`; hidden
+from semantics for the same reason.
 
 ### Goals and debt
 

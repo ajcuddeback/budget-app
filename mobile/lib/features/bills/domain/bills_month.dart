@@ -1,6 +1,7 @@
 import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/features/bills/data/statement_names.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
+import 'package:budget_owl/shared/figures.dart';
 
 /// The month as the redesigned Bills & income tab lists it (`bills-and-income.md`, *Redesign (A)*),
 /// the web's `data/bills-month.ts` in Dart, with the same test cases.
@@ -129,3 +130,16 @@ List<BillAsk> asksAbout(List<BillAsk> asks, Set<String> due) => [
     ))
       ask,
 ];
+
+/// *Paid so far* (0.9.1): the month's bills as three shares of one bar, the web's `paidChart`.
+///
+/// Each share is a ratio of the server's `total` through [amountFraction] (`outstanding`, and
+/// `overdue` within it), so no money is summed or subtracted; the figures the card states are the
+/// server's own strings. Null for a month with no bills to draw.
+({double paid, double overdue, double due})? paidShares(BillsPage page) {
+  if (billCounts(page.content).count == 0) return null;
+  double share(String amount) => (amountFraction(amount, page.total) ?? 0).clamp(0.0, 1.0);
+  final outstanding = share(page.outstanding);
+  final overdue = share(page.overdue).clamp(0.0, outstanding);
+  return (paid: 1 - outstanding, overdue: overdue, due: outstanding - overdue);
+}
