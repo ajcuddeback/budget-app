@@ -5921,7 +5921,7 @@ abstract class AppLocalizations {
   /// Web en.json "bank.pairs.waiting".
   ///
   /// In en, this message translates to:
-  /// **'Waiting for the payment from your bank'**
+  /// **'Card payment · waiting for the payment from your bank account'**
   String get bank_pairs_waiting;
 
   /// Web en.json "bank.pending.heading".
@@ -27481,12 +27481,6 @@ abstract class AppLocalizations {
   /// **'Typed by hand.'**
   String get transactions_panel_byHand;
 
-  /// Web en.json "transactions.panel.checkedAt".
-  ///
-  /// In en, this message translates to:
-  /// **'Checked {whenValue}.'**
-  String transactions_panel_checkedAt(String whenValue);
-
   /// Web en.json "transactions.panel.chooseEnvelope".
   ///
   /// In en, this message translates to:
@@ -27511,18 +27505,6 @@ abstract class AppLocalizations {
   /// **'Split, tags or a note'**
   String get transactions_panel_extras;
 
-  /// Web en.json "transactions.panel.fromBank".
-  ///
-  /// In en, this message translates to:
-  /// **'From your bank.'**
-  String get transactions_panel_fromBank;
-
-  /// Web en.json "transactions.panel.fromBankPending".
-  ///
-  /// In en, this message translates to:
-  /// **'From your bank, still pending.'**
-  String get transactions_panel_fromBankPending;
-
   /// Web en.json "transactions.panel.label".
   ///
   /// In en, this message translates to:
@@ -27540,12 +27522,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Match to a bill or debt'**
   String get transactions_panel_match;
-
-  /// Web en.json "transactions.panel.mayChange".
-  ///
-  /// In en, this message translates to:
-  /// **'The amount may change when it clears.'**
-  String get transactions_panel_mayChange;
 
   /// Web en.json "transactions.panel.more".
   ///
@@ -27583,6 +27559,30 @@ abstract class AppLocalizations {
   /// **'Put in an envelope'**
   String get transactions_panel_putInEnvelope;
 
+  /// Web en.json "transactions.panel.stillPending".
+  ///
+  /// In en, this message translates to:
+  /// **'Still pending. The amount may change when it clears.'**
+  String get transactions_panel_stillPending;
+
+  /// Web en.json "transactions.panel.syncedFrom".
+  ///
+  /// In en, this message translates to:
+  /// **'Synced from {bank}.'**
+  String transactions_panel_syncedFrom(String bank);
+
+  /// Web en.json "transactions.panel.syncedOn".
+  ///
+  /// In en, this message translates to:
+  /// **'Synced from {bank} · checked {date} at {time}.'**
+  String transactions_panel_syncedOn(String bank, String date, String time);
+
+  /// Web en.json "transactions.panel.syncedToday".
+  ///
+  /// In en, this message translates to:
+  /// **'Synced from {bank} · checked today at {time}.'**
+  String transactions_panel_syncedToday(String bank, String time);
+
   /// Web en.json "transactions.panel.tags".
   ///
   /// In en, this message translates to:
@@ -27601,11 +27601,23 @@ abstract class AppLocalizations {
   /// **'Money moved between your own accounts.'**
   String get transactions_panel_transferBox;
 
+  /// Web en.json "transactions.panel.waitingHow".
+  ///
+  /// In en, this message translates to:
+  /// **'Budget Owl pairs it on its own when the payment leaving your bank account syncs. If nothing matches within 5 days, it asks you on {date}.'**
+  String transactions_panel_waitingHow(String date);
+
   /// Web en.json "transactions.panel.whatWasIt".
   ///
   /// In en, this message translates to:
   /// **'What was it?'**
   String get transactions_panel_whatWasIt;
+
+  /// Web en.json "transactions.panel.yourBank".
+  ///
+  /// In en, this message translates to:
+  /// **'your bank'**
+  String get transactions_panel_yourBank;
 
   /// Web en.json "transactions.paycheck".
   ///
@@ -27888,6 +27900,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Status'**
   String get transactions_statusLabel;
+
+  /// Web en.json "transactions.sync.failing".
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t reach {banks} since {date}.'**
+  String transactions_sync_failing(String banks, String date);
+
+  /// Web en.json "transactions.sync.failingNever".
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t reach {banks} yet.'**
+  String transactions_sync_failingNever(String banks);
+
+  /// Web en.json "transactions.sync.never".
+  ///
+  /// In en, this message translates to:
+  /// **'Not synced yet · {banks}'**
+  String transactions_sync_never(String banks);
+
+  /// Web en.json "transactions.sync.on".
+  ///
+  /// In en, this message translates to:
+  /// **'Synced {date} at {time} · {banks}'**
+  String transactions_sync_on(String date, String time, String banks);
+
+  /// Web en.json "transactions.sync.quiet".
+  ///
+  /// In en, this message translates to:
+  /// **'{banks} hasn\'t sent anything new since {date}.'**
+  String transactions_sync_quiet(String banks, String date);
+
+  /// Web en.json "transactions.sync.quietMany".
+  ///
+  /// In en, this message translates to:
+  /// **'{banks} haven\'t sent anything new since {date}.'**
+  String transactions_sync_quietMany(String banks, String date);
+
+  /// Web en.json "transactions.sync.see".
+  ///
+  /// In en, this message translates to:
+  /// **'See Bank connections'**
+  String get transactions_sync_see;
+
+  /// Web en.json "transactions.sync.today".
+  ///
+  /// In en, this message translates to:
+  /// **'Synced today at {time} · {banks}'**
+  String transactions_sync_today(String time, String banks);
 
   /// Web en.json "transactions.tagFilter".
   ///

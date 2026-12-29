@@ -5147,7 +5147,7 @@
   "@bank_pairs_undone": {
     "description": "Web en.json \"bank.pairs.undone\"."
   },
-  "bank_pairs_waiting": "Waiting for the payment from your bank",
+  "bank_pairs_waiting": "Card payment · waiting for the payment from your bank account",
   "@bank_pairs_waiting": {
     "description": "Web en.json \"bank.pairs.waiting\"."
   },
@@ -25686,15 +25686,6 @@
   "@transactions_panel_byHand": {
     "description": "Web en.json \"transactions.panel.byHand\"."
   },
-  "transactions_panel_checkedAt": "Checked {whenValue}.",
-  "@transactions_panel_checkedAt": {
-    "description": "Web en.json \"transactions.panel.checkedAt\".",
-    "placeholders": {
-      "whenValue": {
-        "type": "String"
-      }
-    }
-  },
   "transactions_panel_chooseEnvelope": "Choose an envelope",
   "@transactions_panel_chooseEnvelope": {
     "description": "Web en.json \"transactions.panel.chooseEnvelope\"."
@@ -25719,14 +25710,6 @@
   "@transactions_panel_extras": {
     "description": "Web en.json \"transactions.panel.extras\"."
   },
-  "transactions_panel_fromBank": "From your bank.",
-  "@transactions_panel_fromBank": {
-    "description": "Web en.json \"transactions.panel.fromBank\"."
-  },
-  "transactions_panel_fromBankPending": "From your bank, still pending.",
-  "@transactions_panel_fromBankPending": {
-    "description": "Web en.json \"transactions.panel.fromBankPending\"."
-  },
   "transactions_panel_label": "Transaction details",
   "@transactions_panel_label": {
     "description": "Web en.json \"transactions.panel.label\"."
@@ -25746,10 +25729,6 @@
   "transactions_panel_match": "Match to a bill or debt",
   "@transactions_panel_match": {
     "description": "Web en.json \"transactions.panel.match\"."
-  },
-  "transactions_panel_mayChange": "The amount may change when it clears.",
-  "@transactions_panel_mayChange": {
-    "description": "Web en.json \"transactions.panel.mayChange\"."
   },
   "transactions_panel_more": "More for this row",
   "@transactions_panel_more": {
@@ -25780,6 +25759,46 @@
   "@transactions_panel_putInEnvelope": {
     "description": "Web en.json \"transactions.panel.putInEnvelope\"."
   },
+  "transactions_panel_stillPending": "Still pending. The amount may change when it clears.",
+  "@transactions_panel_stillPending": {
+    "description": "Web en.json \"transactions.panel.stillPending\"."
+  },
+  "transactions_panel_syncedFrom": "Synced from {bank}.",
+  "@transactions_panel_syncedFrom": {
+    "description": "Web en.json \"transactions.panel.syncedFrom\".",
+    "placeholders": {
+      "bank": {
+        "type": "String"
+      }
+    }
+  },
+  "transactions_panel_syncedOn": "Synced from {bank} · checked {date} at {time}.",
+  "@transactions_panel_syncedOn": {
+    "description": "Web en.json \"transactions.panel.syncedOn\".",
+    "placeholders": {
+      "bank": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "transactions_panel_syncedToday": "Synced from {bank} · checked today at {time}.",
+  "@transactions_panel_syncedToday": {
+    "description": "Web en.json \"transactions.panel.syncedToday\".",
+    "placeholders": {
+      "bank": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "transactions_panel_tags": "{count} tags",
   "@transactions_panel_tags": {
     "description": "Web en.json \"transactions.panel.tags\".",
@@ -25797,9 +25816,22 @@
   "@transactions_panel_transferBox": {
     "description": "Web en.json \"transactions.panel.transferBox\"."
   },
+  "transactions_panel_waitingHow": "Budget Owl pairs it on its own when the payment leaving your bank account syncs. If nothing matches within 5 days, it asks you on {date}.",
+  "@transactions_panel_waitingHow": {
+    "description": "Web en.json \"transactions.panel.waitingHow\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "transactions_panel_whatWasIt": "What was it?",
   "@transactions_panel_whatWasIt": {
     "description": "Web en.json \"transactions.panel.whatWasIt\"."
+  },
+  "transactions_panel_yourBank": "your bank",
+  "@transactions_panel_yourBank": {
+    "description": "Web en.json \"transactions.panel.yourBank\"."
   },
   "transactions_paycheck": "Paycheck",
   "@transactions_paycheck": {
@@ -26089,6 +26121,91 @@
   "transactions_statusLabel": "Status",
   "@transactions_statusLabel": {
     "description": "Web en.json \"transactions.statusLabel\"."
+  },
+  "transactions_sync_failing": "Couldn't reach {banks} since {date}.",
+  "@transactions_sync_failing": {
+    "description": "Web en.json \"transactions.sync.failing\".",
+    "placeholders": {
+      "banks": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "transactions_sync_failingNever": "Couldn't reach {banks} yet.",
+  "@transactions_sync_failingNever": {
+    "description": "Web en.json \"transactions.sync.failingNever\".",
+    "placeholders": {
+      "banks": {
+        "type": "String"
+      }
+    }
+  },
+  "transactions_sync_never": "Not synced yet · {banks}",
+  "@transactions_sync_never": {
+    "description": "Web en.json \"transactions.sync.never\".",
+    "placeholders": {
+      "banks": {
+        "type": "String"
+      }
+    }
+  },
+  "transactions_sync_on": "Synced {date} at {time} · {banks}",
+  "@transactions_sync_on": {
+    "description": "Web en.json \"transactions.sync.on\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      },
+      "banks": {
+        "type": "String"
+      }
+    }
+  },
+  "transactions_sync_quiet": "{banks} hasn't sent anything new since {date}.",
+  "@transactions_sync_quiet": {
+    "description": "Web en.json \"transactions.sync.quiet\".",
+    "placeholders": {
+      "banks": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "transactions_sync_quietMany": "{banks} haven't sent anything new since {date}.",
+  "@transactions_sync_quietMany": {
+    "description": "Web en.json \"transactions.sync.quietMany\".",
+    "placeholders": {
+      "banks": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "transactions_sync_see": "See Bank connections",
+  "@transactions_sync_see": {
+    "description": "Web en.json \"transactions.sync.see\"."
+  },
+  "transactions_sync_today": "Synced today at {time} · {banks}",
+  "@transactions_sync_today": {
+    "description": "Web en.json \"transactions.sync.today\".",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "banks": {
+        "type": "String"
+      }
+    }
   },
   "transactions_tagFilter": "Tag",
   "@transactions_tagFilter": {

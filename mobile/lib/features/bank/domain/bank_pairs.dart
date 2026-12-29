@@ -69,15 +69,22 @@ final class BankPairQuestion {
 
 /// A card payment with nothing to match: [ask] once the wait is over.
 final class BankPairWaiting {
-  const BankPairWaiting({required this.row, required this.ask});
+  const BankPairWaiting({required this.row, required this.ask, this.askFrom});
 
   factory BankPairWaiting.fromJson(JsonMap json) => BankPairWaiting(
     row: BankPairRow.fromJson(json.object('row')),
     ask: json.string('state') == 'ASK',
+    askFrom: switch (json.stringOrNull('askFrom')) {
+      final String day => CalendarDate.parse(day),
+      null => null,
+    },
   );
 
   final BankPairRow row;
   final bool ask;
+
+  /// The day it is asked about if nothing has matched it: the pairing window's end (ADR-0082).
+  final CalendarDate? askFrom;
 }
 
 /// `GET /api/bank-pairs`.
@@ -107,6 +114,13 @@ final class BankPairOverview {
   Set<String> get waitingIds => {
     for (final w in waiting)
       if (!w.ask) w.row.transactionId,
+  };
+
+  /// When each waiting row is asked about, for the detail sheet's line.
+  Map<String, CalendarDate> get waitingAskFrom => {
+    for (final w in waiting)
+      if (!w.ask)
+        if (w.askFrom case final CalendarDate day) w.row.transactionId: day,
   };
 
   /// What needs an answer here.

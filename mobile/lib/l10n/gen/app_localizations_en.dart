@@ -3476,7 +3476,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bank_pairs_undone => 'Undone. Both are back as they were.';
 
   @override
-  String get bank_pairs_waiting => 'Waiting for the payment from your bank';
+  String get bank_pairs_waiting => 'Card payment · waiting for the payment from your bank account';
 
   @override
   String get bank_pending_heading => 'Pending at the bank';
@@ -16701,11 +16701,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transactions_panel_byHand => 'Typed by hand.';
 
   @override
-  String transactions_panel_checkedAt(String whenValue) {
-    return 'Checked $whenValue.';
-  }
-
-  @override
   String get transactions_panel_chooseEnvelope => 'Choose an envelope';
 
   @override
@@ -16720,12 +16715,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transactions_panel_extras => 'Split, tags or a note';
 
   @override
-  String get transactions_panel_fromBank => 'From your bank.';
-
-  @override
-  String get transactions_panel_fromBankPending => 'From your bank, still pending.';
-
-  @override
   String get transactions_panel_label => 'Transaction details';
 
   @override
@@ -16735,9 +16724,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get transactions_panel_match => 'Match to a bill or debt';
-
-  @override
-  String get transactions_panel_mayChange => 'The amount may change when it clears.';
 
   @override
   String get transactions_panel_more => 'More for this row';
@@ -16760,6 +16746,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transactions_panel_putInEnvelope => 'Put in an envelope';
 
   @override
+  String get transactions_panel_stillPending =>
+      'Still pending. The amount may change when it clears.';
+
+  @override
+  String transactions_panel_syncedFrom(String bank) {
+    return 'Synced from $bank.';
+  }
+
+  @override
+  String transactions_panel_syncedOn(String bank, String date, String time) {
+    return 'Synced from $bank · checked $date at $time.';
+  }
+
+  @override
+  String transactions_panel_syncedToday(String bank, String time) {
+    return 'Synced from $bank · checked today at $time.';
+  }
+
+  @override
   String transactions_panel_tags(String count) {
     return '$count tags';
   }
@@ -16771,7 +16776,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transactions_panel_transferBox => 'Money moved between your own accounts.';
 
   @override
+  String transactions_panel_waitingHow(String date) {
+    return 'Budget Owl pairs it on its own when the payment leaving your bank account syncs. If nothing matches within 5 days, it asks you on $date.';
+  }
+
+  @override
   String get transactions_panel_whatWasIt => 'What was it?';
+
+  @override
+  String get transactions_panel_yourBank => 'your bank';
 
   @override
   String get transactions_paycheck => 'Paycheck';
@@ -16943,6 +16956,44 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get transactions_statusLabel => 'Status';
+
+  @override
+  String transactions_sync_failing(String banks, String date) {
+    return 'Couldn\'t reach $banks since $date.';
+  }
+
+  @override
+  String transactions_sync_failingNever(String banks) {
+    return 'Couldn\'t reach $banks yet.';
+  }
+
+  @override
+  String transactions_sync_never(String banks) {
+    return 'Not synced yet · $banks';
+  }
+
+  @override
+  String transactions_sync_on(String date, String time, String banks) {
+    return 'Synced $date at $time · $banks';
+  }
+
+  @override
+  String transactions_sync_quiet(String banks, String date) {
+    return '$banks hasn\'t sent anything new since $date.';
+  }
+
+  @override
+  String transactions_sync_quietMany(String banks, String date) {
+    return '$banks haven\'t sent anything new since $date.';
+  }
+
+  @override
+  String get transactions_sync_see => 'See Bank connections';
+
+  @override
+  String transactions_sync_today(String time, String banks) {
+    return 'Synced today at $time · $banks';
+  }
 
   @override
   String get transactions_tagFilter => 'Tag';
