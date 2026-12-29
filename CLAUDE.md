@@ -130,6 +130,12 @@ than digging through git history.
   movement, or user data boundaries — including your own work.
 - Every change merged to main adds a line under CHANGELOG.md's Unreleased: one short, plain
   sentence a household member would understand, with no technical detail (`docs/guides/releasing.md`).
+- **Two failed rounds on the same problem means stop and ask the owner. Don't patch a third time.**
+  When a review or CI finds a new hole in the same fix twice, the next step is a short message to
+  the owner, not more code. Say what the problem is in plain words, what has been tried, the options,
+  and your recommendation, then wait for their call. Looping (fix, review finds more, fix again) burns
+  hours and tokens on a design the owner could settle in minutes (#190 took about 21 hours that way).
+  This binds every agent, and the session directing them, without exception.
 - **Ask when the security answer is unclear.** Guessing at a security control is worse than
   a question.
 
