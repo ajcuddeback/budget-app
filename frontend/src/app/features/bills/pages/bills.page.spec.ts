@@ -951,6 +951,112 @@ describe('BillsPage', () => {
     expect(income.undo).toHaveBeenCalledWith('i1', '2026-08-05');
   });
 
+  describe("one paycheck's own figures (0.9.2)", () => {
+    // Aug 5 plans its own £1,180 while the source's usual amount is £1,100: what a dated change
+    // of pay leaves (ADR-0044).
+    const ownPlan = (overrides: Partial<Paycheck> = {}): IncomeSource => ({
+      ...SALARY,
+      accountId: 'a1',
+      accountName: 'SoFi',
+      paychecks: [
+        paycheck('2026-08-05', { plannedAmount: '1180.0000', ...overrides }),
+        paycheck('2026-08-19'),
+      ],
+    });
+    const firstMore = (fixture: ComponentFixture<BillsPageComponent>) =>
+      root(fixture).querySelector<HTMLElement>('.paycheck details.row-more')!;
+
+    it("says that date's planned amount, and changes it opened on that figure", async () => {
+      const fixture = await render({ income: [ownPlan()] });
+      income.update.mockReturnValue(of({ ...SALARY, version: 2 }));
+
+      const more = firstMore(fixture);
+      expect(more.textContent).toContain('Planned £1,180.00');
+      // The source's own amount is still there, and Edit says it is the whole source.
+      expect(more.textContent?.replace(/\s+/g, ' ')).toContain('Each time £1,100.00');
+      expect(buttonNamedOrNull(more, /Edit the whole schedule/)).not.toBeNull();
+      expect(buttonNamedOrNull(more, /Change the amount received/)).toBeNull();
+      buttonNamed(more, /Change the planned amount/).click();
+      await settle(fixture);
+
+      const dialog = root(fixture).querySelector('dialog')!;
+      expect(dialog.textContent).toContain('No money moves.');
+      const amount = dialog.querySelector<HTMLInputElement>('#paycheck-plan-amount')!;
+      // The date's figure, not the source's £1,100 (the 0.9.0 regression).
+      expect(amount.value).toBe('1180');
+      amount.value = '1200.50';
+      amount.dispatchEvent(new Event('input'));
+      await settle(fixture);
+      buttonNamed(dialog, /Save/).click();
+      await settle(fixture);
+
+      expect(income.update).toHaveBeenCalledWith('i1', {
+        version: 1,
+        payKind: 'FIXED',
+        amount: '1200.50',
+        effectiveFrom: '2026-08-05',
+      });
+      expect(text(fixture)).toContain('Planned amount saved.');
+    });
+
+    it('sends nothing for an unchanged planned amount', async () => {
+      const fixture = await render({ income: [ownPlan()] });
+
+      buttonNamed(firstMore(fixture), /Change the planned amount/).click();
+      await settle(fixture);
+      const dialog = root(fixture).querySelector('dialog')!;
+      const amount = dialog.querySelector<HTMLInputElement>('#paycheck-plan-amount')!;
+      amount.value = '1180.00';
+      amount.dispatchEvent(new Event('input'));
+      await settle(fixture);
+      buttonNamed(dialog, /Save/).click();
+      await settle(fixture);
+
+      expect(income.update).not.toHaveBeenCalled();
+      expect(root(fixture).querySelector('dialog')).toBeNull();
+    });
+
+    it('changes what arrived on a received paycheck, opened on what was recorded', async () => {
+      const fixture = await render({
+        income: [
+          ownPlan({
+            received: true,
+            receivedAmount: '1179.9800',
+            transactionId: 't1',
+            recordedTransaction: true,
+          }),
+        ],
+      });
+      income.receive.mockReturnValue(of(paycheck('2026-08-05', { received: true })));
+
+      const more = firstMore(fixture);
+      expect(more.textContent).toContain('Planned £1,180.00');
+      expect(more.textContent).toContain('Received £1,179.98');
+      expect(buttonNamedOrNull(more, /Change the planned amount/)).toBeNull();
+      buttonNamed(more, /Change the amount received/).click();
+      await settle(fixture);
+
+      const dialog = root(fixture).querySelector('dialog')!;
+      const amount = dialog.querySelector<HTMLInputElement>('#paycheck-amount')!;
+      expect(amount.value).toBe('1179.98');
+      expect(dialog.textContent).toContain('Prefilled with what you recorded.');
+      // Its deposit is the one this receipt recorded: no other is offered beside it.
+      expect(dialog.querySelector('input[type=radio][value=link]')).toBeNull();
+      amount.value = '1181.50';
+      amount.dispatchEvent(new Event('input'));
+      await settle(fixture);
+      buttonNamed(dialog, /Received/).click();
+      await settle(fixture);
+
+      // The recorded deposit follows the amount (ADR-0045; IncomeDepositIT asserts the balance).
+      expect(income.receive).toHaveBeenCalledWith('i1', '2026-08-05', {
+        receivedAmount: '1181.50',
+        recordDeposit: true,
+        requireDeposit: true,
+      });
+    });
+  });
+
   it('shows hourly pay as its rate, its hours and the range a paycheck falls in', async () => {
     const hourly: IncomeSource = {
       ...SALARY,
@@ -2616,11 +2722,11 @@ describe('BillsPage', () => {
     const fixture = await render();
     income.update.mockReturnValue(of(SALARY));
 
-    // The source's Edit sits in its row's More, in Coming in.
+    // The source's Edit sits in its row's More, in Coming in, named as the whole schedule.
     const comingIn = root(fixture).querySelector<HTMLElement>(
       '[aria-labelledby="income-heading"]',
     )!;
-    buttonNamed(comingIn, /^\s*Edit\s*$/).click();
+    buttonNamed(comingIn, /Edit the whole schedule/).click();
     await settle(fixture);
     expect(text(fixture)).not.toContain('From when?');
     const amount = root(fixture).querySelector<HTMLInputElement>('#income-amount')!;

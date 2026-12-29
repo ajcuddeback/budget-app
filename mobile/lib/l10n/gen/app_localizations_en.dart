@@ -4506,6 +4506,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_income_arrivalsOne => '1 arrival this month';
 
   @override
+  String get bills_income_changePlanned => 'Change the planned amount';
+
+  @override
+  String get bills_income_changeReceived => 'Change the amount received';
+
+  @override
   String get bills_income_chooseDeposit => 'Choose a deposit';
 
   @override
@@ -4528,6 +4534,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bills_income_eachLabel => 'Each time';
+
+  @override
+  String get bills_income_editSchedule => 'Edit the whole schedule';
 
   @override
   String get bills_income_editTitle => 'Edit income source';
@@ -4625,6 +4634,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_income_payKind_HOURLY => 'Hourly';
 
   @override
+  String get bills_income_plannedAmount => 'Planned for this paycheck';
+
+  @override
+  String bills_income_plannedAmountHint(String currency) {
+    return 'This paycheck and later ones plan this, in $currency. No money moves.';
+  }
+
+  @override
+  String get bills_income_plannedChanged => 'Planned amount saved.';
+
+  @override
   String get bills_income_plannedLabel => 'Planned';
 
   @override
@@ -4645,6 +4665,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String bills_income_receivedAgainHint(String currency) {
+    return 'Prefilled with what you recorded. Enter what really landed, in $currency.';
+  }
+
+  @override
   String get bills_income_receivedAmount => 'Amount that arrived';
 
   @override
@@ -4654,6 +4679,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bills_income_receivedDone => 'Paycheck marked received.';
+
+  @override
+  String get bills_income_receivedLabel => 'Received';
 
   @override
   String get bills_income_recordDepositFirst =>

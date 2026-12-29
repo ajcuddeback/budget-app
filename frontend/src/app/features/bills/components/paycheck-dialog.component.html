@@ -75,7 +75,13 @@
           "
         />
         <p class="field-hint" id="paycheck-amount-hint">
-          {{ 'bills.income.receivedAmountHint' | t: { currency: paycheck().currency } }}
+          <!-- Re-stating a received paycheck opens on what was recorded, not on the plan. -->
+          {{
+            (paycheck().received
+              ? 'bills.income.receivedAgainHint'
+              : 'bills.income.receivedAmountHint'
+            ) | t: { currency: paycheck().currency }
+          }}
         </p>
         <app-field-error [control]="form.controls.receivedAmount" errorId="paycheck-amount-error" />
       </div>

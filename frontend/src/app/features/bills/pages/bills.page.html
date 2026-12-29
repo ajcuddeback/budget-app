@@ -1319,6 +1319,20 @@
     </summary>
     <div class="more-body">
       <ul class="more-facts">
+        @if (paycheck) {
+          <!-- The date's own figures first: they may differ from the source's usual amount (a
+               dated change of pay), and they are what Change opens on. -->
+          <li>
+            {{ 'bills.income.plannedLabel' | t }}
+            {{ paycheck.plannedAmount | money: paycheck.currency }}
+          </li>
+          @if (paycheck.receivedAmount !== null) {
+            <li>
+              {{ 'bills.income.receivedLabel' | t }}
+              {{ paycheck.receivedAmount | money: paycheck.currency }}
+            </li>
+          }
+        }
         <li>{{ said(source.schedule) }}</li>
         @if (source.schedule.kind === 'ONE_TIME') {
           <li>{{ 'bills.kind.ONE_TIME' | t }}</li>
@@ -1374,6 +1388,16 @@
       @if (canWrite()) {
         <span class="row-actions">
           @if (paycheck?.received) {
+            <!-- What arrived on this date, opened on what was recorded (ADR-0045: a recorded
+                 deposit follows the amount). -->
+            <button
+              type="button"
+              class="btn btn-secondary btn-small"
+              [disabled]="busyId() === paycheckRowId(paycheck)"
+              (click)="openReceive(source, paycheck)"
+            >
+              {{ 'bills.income.changeReceived' | t }}
+            </button>
             <!-- Reversible by tapping Received again, so it is not asked about first. -->
             <button
               type="button"
@@ -1383,15 +1407,26 @@
             >
               {{ 'bills.income.undo' | t }}
             </button>
+          } @else if (paycheck && source.active && source.payKind !== 'HOURLY') {
+            <!-- This date's plan figure, opened on it rather than on the source's usual amount. -->
+            <button
+              type="button"
+              class="btn btn-secondary btn-small"
+              [disabled]="busyId() === paycheckRowId(paycheck)"
+              (click)="openPlanned(source, paycheck)"
+            >
+              {{ 'bills.income.changePlanned' | t }}
+            </button>
           }
           @if (source.active) {
+            <!-- From a paycheck's More, Edit is the whole source, so it says so. -->
             <button
               type="button"
               class="btn btn-secondary btn-small"
               [disabled]="busyId() === source.id"
               (click)="openEditIncome(source)"
             >
-              {{ 'common.edit' | t }}
+              {{ (paycheck ? 'bills.income.editSchedule' : 'common.edit') | t }}
             </button>
             <button
               type="button"
@@ -1475,6 +1510,17 @@
     (submitted)="submitReceive($event)"
     (depositsWanted)="loadDeposits()"
     (closed)="closeReceive()"
+  />
+}
+
+@if (planDialog(); as target) {
+  <app-paycheck-plan
+    [name]="target.source.name"
+    [paycheck]="target.paycheck"
+    [busy]="dialogBusy()"
+    [error]="dialogError()"
+    (submitted)="submitPlanned($event)"
+    (closed)="closePlanned()"
   />
 }
 

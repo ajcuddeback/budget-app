@@ -6822,6 +6822,14 @@
   "@bills_income_arrivalsOne": {
     "description": "Web en.json \"bills.income.arrivalsOne\"."
   },
+  "bills_income_changePlanned": "Change the planned amount",
+  "@bills_income_changePlanned": {
+    "description": "Web en.json \"bills.income.changePlanned\"."
+  },
+  "bills_income_changeReceived": "Change the amount received",
+  "@bills_income_changeReceived": {
+    "description": "Web en.json \"bills.income.changeReceived\"."
+  },
   "bills_income_chooseDeposit": "Choose a deposit",
   "@bills_income_chooseDeposit": {
     "description": "Web en.json \"bills.income.chooseDeposit\"."
@@ -6854,6 +6862,10 @@
   "bills_income_eachLabel": "Each time",
   "@bills_income_eachLabel": {
     "description": "Web en.json \"bills.income.eachLabel\"."
+  },
+  "bills_income_editSchedule": "Edit the whole schedule",
+  "@bills_income_editSchedule": {
+    "description": "Web en.json \"bills.income.editSchedule\"."
   },
   "bills_income_editTitle": "Edit income source",
   "@bills_income_editTitle": {
@@ -6993,6 +7005,23 @@
   "@bills_income_payKind_HOURLY": {
     "description": "Web en.json \"bills.income.payKind.HOURLY\"."
   },
+  "bills_income_plannedAmount": "Planned for this paycheck",
+  "@bills_income_plannedAmount": {
+    "description": "Web en.json \"bills.income.plannedAmount\"."
+  },
+  "bills_income_plannedAmountHint": "This paycheck and later ones plan this, in {currency}. No money moves.",
+  "@bills_income_plannedAmountHint": {
+    "description": "Web en.json \"bills.income.plannedAmountHint\".",
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_income_plannedChanged": "Planned amount saved.",
+  "@bills_income_plannedChanged": {
+    "description": "Web en.json \"bills.income.plannedChanged\"."
+  },
   "bills_income_plannedLabel": "Planned",
   "@bills_income_plannedLabel": {
     "description": "Web en.json \"bills.income.plannedLabel\"."
@@ -7029,6 +7058,15 @@
       }
     }
   },
+  "bills_income_receivedAgainHint": "Prefilled with what you recorded. Enter what really landed, in {currency}.",
+  "@bills_income_receivedAgainHint": {
+    "description": "Web en.json \"bills.income.receivedAgainHint\".",
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
   "bills_income_receivedAmount": "Amount that arrived",
   "@bills_income_receivedAmount": {
     "description": "Web en.json \"bills.income.receivedAmount\"."
@@ -7045,6 +7083,10 @@
   "bills_income_receivedDone": "Paycheck marked received.",
   "@bills_income_receivedDone": {
     "description": "Web en.json \"bills.income.receivedDone\"."
+  },
+  "bills_income_receivedLabel": "Received",
+  "@bills_income_receivedLabel": {
+    "description": "Web en.json \"bills.income.receivedLabel\"."
   },
   "bills_income_recordDepositFirst": "Record the deposit in Transactions first, then come back and link it.",
   "@bills_income_recordDepositFirst": {

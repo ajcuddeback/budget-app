@@ -322,6 +322,11 @@ final class BillsWriter {
     return true;
   }
 
+  /// Changes the plan figure of the paycheck on [payDate], and of the ones after it (ADR-0044).
+  /// Moves no money: a plan is not a deposit.
+  Future<void> changePlannedFrom(IncomeSource source, CalendarDate payDate, String amount) =>
+      _write('PATCH', _income(source.id), plannedFromPatch(source.version, amount, payDate));
+
   Future<void> setIncomeActive(IncomeSource source, {required bool active}) =>
       _write('PATCH', _income(source.id), activePatch(source.version, active: active));
 

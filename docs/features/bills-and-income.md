@@ -2029,3 +2029,48 @@ Where it reads the sections above differently, and why:
   moves."* (`bills.suggest.note`, the suggestion's amount and cadence words) under its answers, tied
   to **Add it**; a `VIEWER`, who has no answers, has no note (CLAUDE.md #13).
 - **Not yet:** the screenshot recapture (one pass at the end of 0.9.0).
+
+### One paycheck's own figures (0.9.2)
+
+The owner's report: a paycheck's *More* (*"Austin SOHO · Dec 2, 2026"*) listed only the source's
+facts (*"Each time $3,976.05"*, the terms in effect at the month's end), and its one **Edit** opened
+the whole source on that amount, while the date planned $4,270.00 under an earlier dated change of
+pay and received $4,269.98. There is **no per-date override** in the model: a paycheck's
+`plannedAmount` is the terms in effect on its pay date (ADR-0044), its received figure is its
+receipt. What regressed in the redesign (phone `30f0882e`, web `4b585316`) was where the date's own
+figures show: before it, each source card listed its paychecks with *Planned* and *Received* side by
+side and kept **Edit** on the source's header; the redesign put the source's facts and Edit under a
+heading naming one date. Neither client ever had a per-paycheck change, so changing what arrived took
+Undo and Received again.
+
+- **The facts start with the date's own figures**: *"Planned {amount}"* (`plannedAmount`) and, once
+  received, *"Received {amount}"* (`receivedAmount`), then the source's facts as before.
+- **Change the amount received** (a received paycheck): the existing Received sheet or dialog,
+  opened on `receivedAmount` with *"Prefilled with what you recorded…"*. It sends the paycheck `PUT`
+  as Received does, so a deposit the receipt recorded follows the amount (ADR-0045), one with no
+  deposit has it recorded at the new amount, and one only linked keeps its link
+  (`IncomeDepositIT`). A receipt whose deposit it recorded is not offered *Use a deposit already
+  recorded* (the server would refuse one beside it).
+- **Change the planned amount** (not received, active, fixed pay): a one-field sheet or dialog,
+  *"Planned for this paycheck"*, opened on that date's `plannedAmount`. It saves the source `PATCH`
+  `{version, payKind: FIXED, amount, effectiveFrom: payDate}`, the same dated change of pay the edit
+  form makes: this paycheck and later ones plan it, earlier ones keep theirs, and terms that started
+  on or after the date are replaced. The hint says so, and that no money moves (CLAUDE.md #13). An
+  unchanged amount sends nothing, so opening and saving cannot wipe a later change of pay. Hourly
+  sources are not offered it: their figure is rate × hours, not an amount to type.
+- **From a paycheck, Edit reads *"Edit the whole schedule"***; a source with no paycheck this month
+  keeps **Edit**.
+- **No server change**; no new field. A phone a release behind keeps its two actions.
+- **A true one-off figure for one date** (a bonus on one paycheck, nothing after it) is not in the
+  model. It would need a per-paycheck plan row and an ADR; not built.
+
+Two figures from the owner's screenshots, checked against the code:
+
+- **"Counting from Dec 30, 2026"** is the stored fortnightly anchor. Neither client nor the server
+  moves it on save: the form sends the schedule only when it differs (`sameSchedule`) and the server
+  re-anchors nothing. A future anchor is harmless here: `Recurrence` steps from it in both
+  directions (`floorMod`), so Dec 2, 16 and 30 are the same Wednesdays, and an income source, unlike
+  a bill, takes no start date from its anchor, so no earlier paycheck is hidden.
+- **"Expected this month $12,222.08"** is `expectedForPeriod`: received amounts plus the plan figure
+  of each paycheck not received, each date's own. $4,269.98 (Dec 2) + $3,976.05 (Dec 16) + $3,976.05
+  (Dec 30, planned) = $12,222.08, not 3 × $3,976.05 = $11,928.15.

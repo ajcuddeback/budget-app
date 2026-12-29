@@ -11,6 +11,8 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+- **One paycheck, its own amount.** Changing a paycheck starts from the amount you set or received for that date, not the usual amount.
+
 ## [0.9.1] - 2026-12-29
 
 ### What's new

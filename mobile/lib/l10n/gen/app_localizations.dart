@@ -7598,6 +7598,18 @@ abstract class AppLocalizations {
   /// **'1 arrival this month'**
   String get bills_income_arrivalsOne;
 
+  /// Web en.json "bills.income.changePlanned".
+  ///
+  /// In en, this message translates to:
+  /// **'Change the planned amount'**
+  String get bills_income_changePlanned;
+
+  /// Web en.json "bills.income.changeReceived".
+  ///
+  /// In en, this message translates to:
+  /// **'Change the amount received'**
+  String get bills_income_changeReceived;
+
   /// Web en.json "bills.income.chooseDeposit".
   ///
   /// In en, this message translates to:
@@ -7639,6 +7651,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Each time'**
   String get bills_income_eachLabel;
+
+  /// Web en.json "bills.income.editSchedule".
+  ///
+  /// In en, this message translates to:
+  /// **'Edit the whole schedule'**
+  String get bills_income_editSchedule;
 
   /// Web en.json "bills.income.editTitle".
   ///
@@ -7808,6 +7826,24 @@ abstract class AppLocalizations {
   /// **'Hourly'**
   String get bills_income_payKind_HOURLY;
 
+  /// Web en.json "bills.income.plannedAmount".
+  ///
+  /// In en, this message translates to:
+  /// **'Planned for this paycheck'**
+  String get bills_income_plannedAmount;
+
+  /// Web en.json "bills.income.plannedAmountHint".
+  ///
+  /// In en, this message translates to:
+  /// **'This paycheck and later ones plan this, in {currency}. No money moves.'**
+  String bills_income_plannedAmountHint(String currency);
+
+  /// Web en.json "bills.income.plannedChanged".
+  ///
+  /// In en, this message translates to:
+  /// **'Planned amount saved.'**
+  String get bills_income_plannedChanged;
+
   /// Web en.json "bills.income.plannedLabel".
   ///
   /// In en, this message translates to:
@@ -7838,6 +7874,12 @@ abstract class AppLocalizations {
   /// **'{name} on {date}'**
   String bills_income_receiveTitle(String name, String date);
 
+  /// Web en.json "bills.income.receivedAgainHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Prefilled with what you recorded. Enter what really landed, in {currency}.'**
+  String bills_income_receivedAgainHint(String currency);
+
   /// Web en.json "bills.income.receivedAmount".
   ///
   /// In en, this message translates to:
@@ -7855,6 +7897,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Paycheck marked received.'**
   String get bills_income_receivedDone;
+
+  /// Web en.json "bills.income.receivedLabel".
+  ///
+  /// In en, this message translates to:
+  /// **'Received'**
+  String get bills_income_receivedLabel;
 
   /// Web en.json "bills.income.recordDepositFirst".
   ///

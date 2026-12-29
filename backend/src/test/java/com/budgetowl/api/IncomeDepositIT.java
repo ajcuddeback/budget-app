@@ -139,6 +139,32 @@ class IncomeDepositIT extends ImportApiTestBase {
         assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("2720.0000");
     }
 
+    /**
+     * 0.9.2: *Change the amount received* on a paycheck ticked with no deposit sends what
+     * *Received* sends. The deposit is recorded for the new amount, once, and the account moves by
+     * it.
+     */
+    @Test
+    void changing_the_amount_of_a_receipt_with_no_deposit_records_it_at_the_new_amount() {
+        Household household = seedHousehold();
+        UUID sofi = createAccount(household.owner(), "SoFi", null);
+        UUID wages = income(household.owner(), "Northwind", "2620.00", sofi);
+        receive(household.owner(), wages, "{\"receivedAmount\":\"2619.98\"}");
+        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("100.0000");
+
+        ApiResponse changed =
+                receive(
+                        household.owner(),
+                        wages,
+                        "{\"receivedAmount\":\"2500.00\",\"recordDeposit\":true,"
+                                + "\"requireDeposit\":true}");
+
+        assertThat(changed.status()).isEqualTo(200);
+        assertThat(changed.body()).contains("\"recordedTransaction\":true");
+        assertThat(count("transactions")).isEqualTo(1);
+        assertThat(accountBalance(household.owner(), sofi)).isEqualByComparingTo("2600.0000");
+    }
+
     @Test
     void the_older_request_shape_writes_no_transaction_and_unchanged_receipts() {
         Household household = seedHousehold();

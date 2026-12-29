@@ -73,6 +73,7 @@ import { PayACardSheetComponent } from '../../accounts/pages/pay-a-card-sheet.co
 import { UseTransactionComponent } from '../components/use-transaction.component';
 import { RecordPaymentComponent } from '../components/record-payment.component';
 import { RetireIncomeComponent } from '../components/retire-income.component';
+import { PaycheckPlanComponent } from '../components/paycheck-plan.component';
 import {
   BillFormValue,
   IncomeFormValue,
@@ -242,6 +243,7 @@ const SUGGESTIONS_SHOWN = 3;
     CardPaymentNoticeComponent,
     UseTransactionComponent,
     RetireIncomeComponent,
+    PaycheckPlanComponent,
     PayLinkComponent,
     MonthSwitcherComponent,
     ChipComponent,
@@ -368,6 +370,8 @@ export class BillsPage {
   protected readonly paymentDialog = signal<PaymentTarget | null>(null);
   protected readonly paycheckDialog = signal<PaycheckTarget | null>(null);
   protected readonly retireDialog = signal<IncomeSource | null>(null);
+  /** *Change the planned amount* of one paycheck, opened from its More. */
+  protected readonly planDialog = signal<PaycheckTarget | null>(null);
   /**
    * The *Add a planned extra debt payment* sheet (#68, ADR-0057), with the name *Let the plan
    * decide* would go to now. `null` when closed.
@@ -1867,6 +1871,51 @@ export class BillsPage {
       );
       this.notice.set('bills.income.receivedDone');
       this.paycheckDialog.set(null);
+      await this.reload();
+    } catch (thrown) {
+      this.dialogError.set(asApiError(thrown));
+    } finally {
+      this.dialogBusy.set(false);
+    }
+  }
+
+  /**
+   * *Change the planned amount*: one paycheck's plan figure, opened on that date's planned amount
+   * (not the source's usual one) and saved as fixed pay from that pay date (ADR-0044). Moves no
+   * money. An unchanged amount sends nothing, so it cannot replace a later change of pay.
+   */
+  protected openPlanned(source: IncomeSource, paycheck: Paycheck): void {
+    this.resetDialogState();
+    this.planDialog.set({ source, paycheck });
+  }
+
+  protected closePlanned(): void {
+    this.planDialog.set(null);
+    this.resetDialogState();
+  }
+
+  protected async submitPlanned(amount: string): Promise<void> {
+    const target = this.planDialog();
+    if (!target) {
+      return;
+    }
+    if (sameAmount(amount, target.paycheck.plannedAmount)) {
+      this.closePlanned();
+      return;
+    }
+    this.dialogBusy.set(true);
+    this.dialogError.set(null);
+    try {
+      await firstValueFrom(
+        this.income.update(target.source.id, {
+          version: target.source.version,
+          payKind: 'FIXED',
+          amount,
+          effectiveFrom: target.paycheck.payDate,
+        }),
+      );
+      this.notice.set('bills.income.plannedChanged');
+      this.planDialog.set(null);
       await this.reload();
     } catch (thrown) {
       this.dialogError.set(asApiError(thrown));

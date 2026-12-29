@@ -166,8 +166,14 @@ export class PaycheckDialogComponent {
       paycheck.received && paycheck.transactionId !== null && paycheck.recordedTransaction !== true
     );
   });
+  /** Received with the deposit this receipt recorded: re-stating it amends that one (ADR-0045). */
+  private readonly recordedHere = computed(() => {
+    const paycheck = this.paycheck();
+    return paycheck.received && paycheck.recordedTransaction === true;
+  });
   protected readonly canRecord = computed(() => this.accountName() !== null && !this.linkedOnly());
-  protected readonly canLink = computed(() => !this.linkedOnly());
+  /** No other deposit is offered beside one already behind it: the server would refuse it. */
+  protected readonly canLink = computed(() => !this.linkedOnly() && !this.recordedHere());
   protected readonly linking = computed(() => this.canLink() && this.mode() === 'link');
 
   /** Asked once a paycheck; a new paycheck asks again. */
@@ -278,11 +284,14 @@ export class PaycheckDialogComponent {
     const [token] = this.bankTokens();
     this.submitted.emit({
       receivedAmount,
-      deposit: this.linkedOnly()
-        ? { kind: 'keep' }
-        : token
-          ? { kind: 'bank', token }
-          : { kind: 'record', ...(this.bankDeclined() ? { bankRowsDeclined: true } : {}) },
+      // A deposit already behind it, and no account to re-record into: the amount alone, which
+      // the server keeps the recorded deposit in step with.
+      deposit:
+        this.linkedOnly() || (this.recordedHere() && !this.canRecord())
+          ? { kind: 'keep' }
+          : token
+            ? { kind: 'bank', token }
+            : { kind: 'record', ...(this.bankDeclined() ? { bankRowsDeclined: true } : {}) },
     });
   }
 }

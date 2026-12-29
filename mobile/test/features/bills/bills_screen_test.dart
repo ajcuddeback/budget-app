@@ -656,7 +656,9 @@ void main() {
       expect(find.text('Salary · Aug 14, 2026'), findsOneWidget);
       expect(find.text(r'Expected this month $3,700.00'), findsOneWidget);
       expect(find.text('2 arrivals this month'), findsOneWidget);
-      expect(find.text('Edit'), findsOneWidget);
+      // From a paycheck, Edit is the whole source, and says so.
+      expect(find.text('Edit the whole schedule'), findsOneWidget);
+      expect(find.text('Change the planned amount'), findsOneWidget);
       expect(find.text('Undo'), findsNothing, reason: 'nothing received yet');
       expect(p.writes, isEmpty);
     });
@@ -710,7 +712,7 @@ void main() {
       expect(find.text('Income source added.'), findsOneWidget);
 
       await openMore(tester, 'Tutoring');
-      await p.tap('Edit');
+      await p.tap('Edit the whole schedule');
       await tester.enterText(find.widgetWithText(TextFormField, 'Amount each time'), '65');
       await tester.pumpAndSettle();
       expect(find.text('From the next paycheck'), findsOneWidget);
@@ -871,6 +873,134 @@ void main() {
       await bills(tester, state: 'unmapped');
 
       expect(find.textContaining('In Everyday'), findsNothing);
+    });
+
+    /// Salary's first paycheck (Aug 14) plans its own figure, $2,100, while the source's usual
+    /// amount is $1,850: what a dated change of pay leaves (ADR-0044). [receivedAmount] marks it
+    /// received, its deposit recorded by the receipt.
+    void ownPlan(FixtureServer server, {String? receivedAmount}) {
+      server.transform = (path, body) {
+        if (!path.startsWith('/api/income') || body is! Map<String, Object?>) return null;
+        final content = body['content'];
+        if (content is! List<Object?>) return null;
+        for (final source in content.whereType<Map<String, Object?>>()) {
+          if (source['id'] != 'inc-0001') continue;
+          final first = (source['paychecks']! as List<Object?>).first! as Map<String, Object?>;
+          first['plannedAmount'] = '2100.0000';
+          if (receivedAmount != null) {
+            first
+              ..['received'] = true
+              ..['receivedAmount'] = receivedAmount
+              ..['transactionId'] = 'txn-1'
+              ..['recordedTransaction'] = true;
+          }
+        }
+        return body;
+      };
+    }
+
+    /// Answers the source's PATCH by hand and keeps what was sent.
+    List<Object?> answerPatches(Plans p) {
+      final sent = <Object?>[];
+      p.server.intercept = (method, uri, body) {
+        if (method != 'PATCH' || uri.path != '/api/income/inc-0001') return null;
+        sent.add(body);
+        return (status: 200, body: <String, Object?>{});
+      };
+      return sent;
+    }
+
+    String field(WidgetTester tester, String label) =>
+        tester.widget<TextFormField>(find.widgetWithText(TextFormField, label)).controller!.text;
+
+    testWidgets("a paycheck's More shows that date's planned amount, and changes it from there", (
+      tester,
+    ) async {
+      final p = await bills(tester, state: 'unmapped', prepare: ownPlan);
+      final sent = answerPatches(p);
+
+      await openMore(tester, 'Salary');
+      expect(find.text('Salary · Aug 14, 2026'), findsOneWidget);
+      expect(find.text(r'Planned $2,100.00'), findsOneWidget);
+      // The source's own amount is still a fact, and Edit says it is the whole source.
+      expect(find.text(r'Each time $1,850.00'), findsOneWidget);
+      expect(find.text('Edit the whole schedule'), findsOneWidget);
+      expect(find.text('Change the amount received'), findsNothing, reason: 'not received yet');
+
+      await p.tap('Change the planned amount');
+      expect(find.text('Salary on Aug 14, 2026'), findsOneWidget);
+      // Opens on the date's figure, not the source's $1,850 (the 0.9.0 regression).
+      expect(field(tester, 'Planned for this paycheck'), '2100');
+      expect(
+        find.text('This paycheck and later ones plan this, in USD. No money moves.'),
+        findsOneWidget,
+      );
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Planned for this paycheck'),
+        '2150',
+      );
+      await tapVisible(tester, find.widgetWithText(FilledButton, 'Save'));
+
+      expect(find.text('Planned amount saved.'), findsOneWidget);
+      expect(sent, hasLength(1));
+      final body = sent.single! as Map<String, Object?>;
+      expect(body['version'], isA<int>());
+      expect({...body}..remove('version'), {
+        'payKind': 'FIXED',
+        'amount': '2150',
+        'effectiveFrom': '2026-08-14',
+      });
+    });
+
+    testWidgets('an unchanged planned amount sends nothing', (tester) async {
+      final p = await bills(tester, state: 'unmapped', prepare: ownPlan);
+      final sent = answerPatches(p);
+
+      await openMore(tester, 'Salary');
+      await p.tap('Change the planned amount');
+      // 2100.00 is the same figure as the 2100.0000 planned: no change of pay is written.
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Planned for this paycheck'),
+        '2100.00',
+      );
+      await tapVisible(tester, find.widgetWithText(FilledButton, 'Save'));
+
+      expect(sent, isEmpty);
+      expect(p.writes, isEmpty);
+    });
+
+    testWidgets('a received paycheck changes what arrived, opened on what was recorded', (
+      tester,
+    ) async {
+      final p = await bills(
+        tester,
+        state: 'unmapped',
+        prepare: (s) => ownPlan(s, receivedAmount: '2099.9800'),
+      );
+      final sent = answerReceives(p);
+
+      await openMore(tester, 'Salary');
+      // The row's note says the plan too, as a received figure that differs does.
+      expect(find.text(r'Planned $2,100.00'), findsNWidgets(2));
+      expect(find.text(r'Received $2,099.98'), findsOneWidget);
+      expect(find.text('Change the planned amount'), findsNothing, reason: 'what arrived counts');
+      await p.tap('Change the amount received');
+
+      expect(field(tester, 'Amount that arrived'), '2099.98');
+      expect(
+        find.text('Prefilled with what you recorded. Enter what really landed, in USD.'),
+        findsOneWidget,
+      );
+      // Its deposit is the one this receipt recorded: no other is offered beside it.
+      expect(find.text('Use a deposit already recorded'), findsNothing);
+      await tester.enterText(find.widgetWithText(TextFormField, 'Amount that arrived'), '2101.50');
+      await tapVisible(tester, find.widgetWithText(FilledButton, 'Received').last);
+
+      // The recorded deposit follows the amount (ADR-0045; IncomeDepositIT asserts the balance).
+      expect(sent, [
+        {'receivedAmount': '2101.50', 'recordDeposit': true, 'requireDeposit': true},
+      ]);
+      expect(p.writes, ['PUT /api/income/inc-0001/paychecks/2026-08-14']);
     });
 
     testWidgets('a viewer sees every paycheck and can receive none', (tester) async {

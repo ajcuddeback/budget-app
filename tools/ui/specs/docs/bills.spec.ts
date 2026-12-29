@@ -759,7 +759,7 @@ test('@doc adding an income source on the bills page', async ({ page, doc }) => 
     { focus: salary },
   );
 
-  await salary.getByRole('button', { name: 'Edit', exact: true }).click();
+  await salary.getByRole('button', { name: 'Edit the whole schedule', exact: true }).click();
   const edit = page.getByRole('dialog');
   await edit.getByLabel('Amount each time').fill('3400');
   await edit.getByLabel('From a date').check();

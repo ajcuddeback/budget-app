@@ -140,7 +140,11 @@ it.** with an **Open Transactions** link.
 Already recorded the deposit? On **Transactions**, you can also select **Link to a paycheck** on it.
 See [Link a transaction to a bill or paycheck](link-a-transaction-to-a-bill-or-paycheck.md).
 
-Got it wrong? Select **More** on the paycheck's row, then **Undo**. The paycheck goes back to the plan, and the money it added is taken
+Got the amount wrong? Select **More** on the paycheck's row, then **Change the amount received**.
+The window opens on the amount you recorded. Type the right one and select **Received**. The money
+added to the account changes to match.
+
+Didn't it arrive at all? Select **More** on the paycheck's row, then **Undo**. The paycheck goes back to the plan, and the money it added is taken
 back out of the account.
 
 **Marked a paycheck received before this update?** It didn't add any money then, and its row says
@@ -148,8 +152,14 @@ back out of the account.
 
 ## Changing your mind
 
-Select **More** on the source's row, then **Edit**, to change a name, the pay, a schedule or the
-account. **Retire** and **Delete** are under **More** too.
+**One paycheck expected to be different?** Select **More** on that paycheck's row. It starts with
+**Planned** and the amount planned for that date. Select **Change the planned amount**. The window
+opens on that date's amount. Type the new one and select **Save**. That paycheck and the ones after
+it plan the new amount; earlier ones keep theirs. No money moves: it's the plan.
+
+To change the whole source, select **More** on its row, then **Edit the whole schedule** (just
+**Edit** on a source with no paycheck this month). There you change a name, the usual pay, a
+schedule or the account. **Retire** and **Delete** are under **More** too.
 
 When you change the pay, Budget Owl asks **From when?** — **From the next paycheck**, or **From a
 date** you choose. Paychecks before then keep the pay they had, so a raise in January doesn't

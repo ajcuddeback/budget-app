@@ -502,7 +502,7 @@ test.describe('bills and income, as an owner', () => {
     await page.goto('/bills');
 
     await openMore(page, 'Salary');
-    await incomeNamed(page, 'Salary').first().getByRole('button', { name: 'Edit' }).click();
+    await incomeNamed(page, 'Salary').first().getByRole('button', { name: 'Edit the whole schedule' }).click();
     const dialog = page.getByRole('dialog');
     await expect(dialog).not.toContainText('From when?');
     await dialog.getByLabel('Amount each time').fill('3400');
@@ -519,6 +519,55 @@ test.describe('bills and income, as an owner', () => {
       amount: '3400',
       effectiveFrom: '2026-09-01',
     });
+    ui.noErrors();
+  });
+
+  test("a paycheck's More says its own figures, and changes them from there", async ({
+    page,
+    ui,
+  }) => {
+    const calls = await mockApi(page, { session: 'owner' });
+    await page.goto('/bills');
+
+    // Not received: the date's plan, opened on that figure, changed from that pay date.
+    const paycheck = incomeNamed(page, 'Salary').first();
+    await openMore(page, 'Salary');
+    await expect(paycheck).toContainText('Planned $3,200.00');
+    await expect(paycheck.getByRole('button', { name: 'Edit the whole schedule' })).toBeVisible();
+    await ui.shot('bills-paycheck-more');
+    await paycheck.getByRole('button', { name: 'Change the planned amount' }).click();
+    const plan = page.getByRole('dialog');
+    await expect(plan.getByLabel('Planned for this paycheck')).toHaveValue('3200');
+    await expect(plan).toContainText('No money moves.');
+    await plan.getByLabel('Planned for this paycheck').fill('3300');
+    await ui.shot('bills-paycheck-planned-dialog');
+    expect(await ui.a11y('the planned amount dialog')).toBe(0);
+    await plan.getByRole('button', { name: 'Save' }).click();
+    await expect.poll(() => calls.some((call) => call.method === 'PATCH')).toBe(true);
+    expect(calls.find((call) => call.method === 'PATCH')!.body).toMatchObject({
+      payKind: 'FIXED',
+      amount: '3300',
+      effectiveFrom: expect.stringMatching(/^\d{4}-\d{2}-28$/),
+    });
+
+    // Received: what arrived, opened on what was recorded rather than on the plan.
+    await paycheck.getByRole('button', { name: /^Received/ }).click();
+    const receive = page.getByRole('dialog');
+    await receive.getByLabel('Amount that arrived').fill('3150.00');
+    await receive.getByRole('button', { name: 'Received', exact: true }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    // The row's More may still be open from before; open it only if it is not.
+    const more = paycheck.locator('details.row-more');
+    if (!(await more.evaluate((details) => (details as HTMLDetailsElement).open))) {
+      await openMore(page, 'Salary');
+    }
+    await expect(paycheck).toContainText('Received $3,150.00');
+    await paycheck.getByRole('button', { name: 'Change the amount received' }).click();
+    const again = page.getByRole('dialog');
+    await expect(again.getByLabel('Amount that arrived')).toHaveValue('3150');
+    await expect(again).toContainText('Prefilled with what you recorded.');
+    await ui.shot('bills-paycheck-change-received');
+    expect(await ui.a11y('the change received dialog')).toBe(0);
     ui.noErrors();
   });
 

@@ -329,6 +329,16 @@ Map<String, Object?> incomePatch(IncomeSource original, IncomeForm form, Calenda
   return patch;
 }
 
+/// One paycheck's plan figure, changed from its own pay date: a fixed amount from [payDate] on
+/// (ADR-0044). The server replaces any terms that started on or after it, so later paychecks plan
+/// this too, and earlier ones keep theirs. The same `PATCH` the edit sheet sends, terms only.
+Map<String, Object?> plannedFromPatch(int version, String amount, CalendarDate payDate) => {
+  'version': version,
+  'payKind': 'FIXED',
+  'amount': amount.trim(),
+  'effectiveFrom': payDate.iso,
+};
+
 /// Retiring a source: paychecks on or before [endDate] still count (ADR-0044).
 Map<String, Object?> retireIncomePatch(int version, CalendarDate endDate) => {
   'version': version,
