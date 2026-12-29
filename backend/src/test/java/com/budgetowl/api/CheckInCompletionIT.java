@@ -207,6 +207,60 @@ class CheckInCompletionIT extends CheckInTestBase {
                 .isEqualTo(row);
     }
 
+    @Test
+    void an_attach_a_typed_payment_may_be_holds_the_loan_and_needs_you_asks() {
+        // Round 4 on ba28a2a2: the car loan's $360 typed on 17 August claims no date (none of the
+        // bill's falls in its window) but may be the 24th's. The check-in's attach of the 20th's
+        // charge with the box ticked holds the pay-down back, and Needs you names the payment.
+        Canvas canvas = canvasWeek();
+        ApiClient owner = canvas.household().owner();
+        String debtPath = "/api/debts/" + canvas.id("carDebt");
+        UUID row = spend(owner, canvas.id("chase"), "2026-08-20", "-360.00", "CAR CO", null);
+        jdbc.update(
+                """
+                INSERT INTO charge_rules (id, household_id, bill_id, payee_id, account_id)
+                SELECT gen_random_uuid(), b.household_id, b.id, p.id, ?
+                  FROM bills b, payees p
+                 WHERE b.id = ? AND p.name = 'CAR CO' AND p.household_id = b.household_id
+                """,
+                canvas.id("chase"),
+                canvas.id("car"));
+        ok(owner.put(W34, null), 201);
+        for (var canvasAnswer :
+                CanvasWeek.answers(canvas.ids(), this::seededCategoryId).entrySet()) {
+            answer(owner, canvasAnswer.getKey(), canvasAnswer.getValue());
+        }
+        answer(
+                owner,
+                "chg." + row,
+                ("{\"billId\":\"%s\",\"choice\":\"ATTACH\",\"dueDate\":\"2026-08-24\","
+                                + "\"recordDebtPayment\":true}")
+                        .formatted(canvas.id("car")));
+        answer(owner, "alloc", "{\"choice\":\"ROLL_OVER\",\"amount\":\"63.00\"}");
+        ok(
+                owner.post(
+                        debtPath + "/payments",
+                        "{\"paidDate\":\"2026-08-17\",\"amount\":\"360.00\"}"),
+                201);
+        BigDecimal owed = new BigDecimal(owner.get(debtPath).stringField("balance"));
+        long before = paymentsOn(canvas.id("carDebt"));
+
+        ok(complete(owner), 200);
+
+        assertThat(paymentsOn(canvas.id("carDebt"))).as("asked, never logged").isEqualTo(before);
+        assertThat(new BigDecimal(owner.get(debtPath).stringField("balance")))
+                .isEqualByComparingTo(owed);
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT debt_payment_held FROM bill_occurrences WHERE bill_id = ?"
+                                        + " AND due_date = DATE '2026-08-24'",
+                                Boolean.class,
+                                canvas.id("car")))
+                .isTrue();
+        JsonNode asks = json(owner.get("/api/bill-matches")).get("claimAsks");
+        assertThat(asks.toString()).contains("2026-08-24").contains("2026-08-17");
+    }
+
     private long paymentsOn(UUID debt) {
         return jdbc.queryForObject(
                 "SELECT count(*) FROM debt_payments WHERE debt_id = ?", Long.class, debt);
