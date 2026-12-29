@@ -413,6 +413,9 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
                 child: StaleBanner(fetchedAt: stale.first.fetchedAt!, error: stale.first.error!),
               ),
             _tiles(context, page, sources),
+            // 0.9.1: paid, overdue and still to pay as one bar, each a share of the bills total.
+            if (!empty && page != null)
+              PaidSoFarCard(page: page, month: _period.long(context.localeName)),
             if (empty)
               _emptyMonth(context, canWrite: canWrite, addBill: addBill, addIncome: addIncome)
             else ...[
