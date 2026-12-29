@@ -97,6 +97,21 @@ jobs:
             echo "size-cap: $1: $2"
           }
 
+          # The nightly user-guide branch carries screenshots and their manifest, nothing else: a
+          # pull request from it that changes any other file fails, whoever pushed it.
+          if [ "$(jq -r .head.ref <<<"$pr")" = userguide/nightly ]; then
+            names=$(gh api --paginate "repos/$REPO/pulls/$PR_NUMBER/files?per_page=100" \
+              --jq '.[] | .filename, (.previous_filename // empty)')
+            others=$(grep -cvE '^userguide/images/[A-Za-z0-9][A-Za-z0-9._-]*[.]png$|^userguide/images/manifest[.]json$' \
+              <<<"$names" || true)
+            if [ "$others" != 0 ] || [ "$(jq -r .changed_files <<<"$pr")" -gt 3000 ]; then
+              status failure "The nightly user-guide branch changes $others file(s) outside userguide/images/."
+            else
+              status success "Nightly user-guide screenshots only."
+            fi
+            exit 0
+          fi
+
           # A release pull request into the default branch gathers fixes that each passed this
           # gate on their own pull request into the release branch, so it is not counted again.
           # Only from a branch of this repository named exactly claude/release-X.Y.Z: a fork, or a

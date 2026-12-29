@@ -56,7 +56,9 @@ workaround.
   bug fix when it is labelled `bug`, its title or branch says fix, its title names an issue
   labelled `bug` (`#190`), or it closes one (`Fixes #190`, `Fixes owner/repo#190`, or the issue's URL). A release pull request into `main`, from this repository's own
   `claude/release-X.Y.Z` branch, is not counted again. Over the cap, split the fix, or
-  stop and ask the owner: only his own `size-ok` label lets it through.
+  stop and ask the owner: only his own `size-ok` label lets it through. A pull request from
+  `userguide/nightly` fails `size-cap` if it changes anything but `userguide/images/*.png` and the
+  manifest.
 - **`owner-call`.** Red after **two failed CI rounds** (two different pushes whose CI failed; a
   cancelled run doesn't count) or **two "don't ship" security reviews**, counted since the owner's
   last `go-ahead` label. It @-mentions the owner once. Stop and wait for him: don't push again.
