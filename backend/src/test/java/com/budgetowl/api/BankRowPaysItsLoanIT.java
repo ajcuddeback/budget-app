@@ -1881,6 +1881,116 @@ class BankRowPaysItsLoanIT extends ApiTestBase {
         assertThat(payments(loan)).as("the typed one was it").hasSize(1);
     }
 
+    // ------------------------------------------------------------------------------- round 6
+
+    /** The 17th's own row linked with the debt box unticked: the bill paid, the loan not. */
+    private void the17thsRowLeftTheLoanAsItWas(Loan loan) {
+        UUID r0 = jdbcRowOf(loan, "2026-12-17", WEEKLY);
+        ApiResponse linked =
+                link(loan, r0, LocalDate.parse("2026-12-17"), ",\"recordDebtPayment\":false");
+        assertThat(linked.status()).as(linked.body()).isEqualTo(200);
+        assertThat(payments(loan)).as("the person left the loan as it was").isEmpty();
+    }
+
+    @Test
+    void r6_a_late_installment_typed_after_its_row_left_the_loan_is_asked_never_the_next_one() {
+        // Fortnightly: the 17th paid by its row with the loan left as it was, then the 17th's
+        // installment typed late, on the 27th. The 17th is still owed, so it is a candidate beside
+        // the 31st: the form asks, and an unanswered payment claims neither.
+        Loan loan = fortnightlyFromThe17th();
+        the17thsRowLeftTheLoanAsItWas(loan);
+        assertThat(preview(loan, "2026-12-27").get("billDatesNear").toString())
+                .as("Which bill date is this for?")
+                .isEqualTo("[\"2026-12-31\",\"2026-12-17\"]");
+        ApiResponse typed = typedOn(loan, "2026-12-27", "");
+        assertThat(claimOf(typed))
+                .as("never the 31st silently")
+                .containsEntry("claimed_due_date", null)
+                .containsEntry("claim_decided", false);
+
+        syncedRow(loan, loan.sofi(), "2026-12-28", "-" + WEEKLY, "BOAT FINANCE");
+
+        assertThat(payments(loan)).as("the 31st's row may be the typed one: asked").hasSize(1);
+        askedAbout(loan, LocalDate.parse("2026-12-31"), WEEKLY, "2026-12-27");
+    }
+
+    @Test
+    void r6_a_late_installment_answered_as_the_17th_lets_the_31st_reach_the_loan() {
+        Loan loan = fortnightlyFromThe17th();
+        the17thsRowLeftTheLoanAsItWas(loan);
+        ApiResponse typed = typedOn(loan, "2026-12-27", ",\"billDueDate\":\"2026-12-17\"");
+        assertThat(claimOf(typed))
+                .containsEntry("claimed_due_date", java.sql.Date.valueOf("2026-12-17"));
+
+        UUID r2 = syncedRow(loan, loan.sofi(), "2026-12-28", "-" + WEEKLY, "BOAT FINANCE");
+
+        assertThat(
+                        occurrence(loan, "2026-12", LocalDate.parse("2026-12-31"))
+                                .get("transactionId")
+                                .asString())
+                .isEqualTo(r2.toString());
+        twoRealPaymentsOnTheLoan(loan);
+        assertThat(accountBalance(loan.owner(), loan.sofi()))
+                .as("the two bank rows, once each")
+                .isEqualByComparingTo("-500.00");
+    }
+
+    @Test
+    void r6_a_bare_tick_then_the_payment_typed_on_the_debt_claims_the_ticked_date() {
+        // One date owed near it, though the bill shows it paid: the payment is that date's.
+        Loan loan = fortnightlyFromThe17th();
+        assertThat(
+                        loan.owner()
+                                .put(
+                                        "/api/bills/" + loan.bill() + "/occurrences/2026-12-17",
+                                        "{\"status\":\"PAID\"}")
+                                .status())
+                .isEqualTo(200);
+
+        ApiResponse typed = typedOn(loan, "2026-12-17", "");
+
+        assertThat(typed.status()).as(typed.body()).isEqualTo(201);
+        assertThat(claimOf(typed))
+                .containsEntry("claimed_due_date", java.sql.Date.valueOf("2026-12-17"));
+    }
+
+    @Test
+    void r6_a_claim_the_bills_new_schedule_no_longer_has_is_asked_about_never_paid_twice() {
+        // The 24th claimed as it was written; then the bill moves to Fridays (the 18th, the 25th).
+        // The stored claim is not rewritten: it reads as undecided, so the 25th's row asks.
+        Loan loan = weeklyFromThe17th();
+        the17thPaidByItsRow(loan);
+        theWeekliesEarlyPaymentTyped(loan);
+        long version =
+                jdbc.queryForObject(
+                        "SELECT version FROM bills WHERE id = ?", Long.class, loan.bill());
+        ApiResponse moved =
+                loan.owner()
+                        .patch(
+                                "/api/bills/" + loan.bill(),
+                                ("{\"version\":%d,\"schedule\":{\"kind\":\"WEEKLY\","
+                                                + "\"dayOfWeek\":\"FRIDAY\"}}")
+                                        .formatted(version));
+        assertThat(moved.status()).as(moved.body()).isEqualTo(200);
+        assertThat(
+                        loan.owner()
+                                .put(
+                                        "/api/bills/" + loan.bill() + "/occurrences/2026-12-18",
+                                        "{\"status\":\"SKIPPED\"}")
+                                .status())
+                .isEqualTo(200);
+
+        UUID r2 = jdbcRowOf(loan, "2026-12-24", WEEKLY);
+
+        ApiResponse linked =
+                link(loan, r2, LocalDate.parse("2026-12-25"), ",\"recordDebtPayment\":true");
+
+        assertThat(linked.status()).as(linked.body()).isEqualTo(200);
+        assertThat(linked.body()).contains("\"debtPaymentSkipped\":\"ASKED\"");
+        twoRealPaymentsOnTheLoan(loan);
+        askedAbout(loan, LocalDate.parse("2026-12-25"), WEEKLY, "2026-12-20");
+    }
+
     /** The bill's candidate for this row and date, as the row's link sheet reads it. */
     private JsonNode candidateBill(Loan loan, UUID row, String due) {
         JsonNode candidates =

@@ -112,7 +112,7 @@ class LogsUpgradeIT {
                                 "SELECT version FROM flyway_schema_history WHERE success"
                                         + " AND version::int >= 98 ORDER BY installed_rank",
                                 String.class))
-                .containsExactly("98", "99");
+                .containsExactly("98", "99", "100");
         assertThat(
                         jdbc.queryForObject(
                                 "SELECT count(*) FROM pg_trigger"
