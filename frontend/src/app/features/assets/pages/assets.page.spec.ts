@@ -19,6 +19,7 @@ import {
 } from '../../../testing/helpers';
 import { currentDate } from '../../../core/period';
 import { IconComponent } from '../../../shared/components/icon.component';
+import { ChartSeries, LineChartComponent } from '../../../shared/components/line-chart.component';
 import { AccountsService } from '../../accounts/data/accounts.service';
 import { DebtsService } from '../../debt/data/debts.service';
 import { Asset, NetWorth, Sale } from '../data/asset.models';
@@ -281,10 +282,110 @@ describe('AssetsPage', () => {
   it('puts each asset in its group, in the fixed order, leaving out groups with nothing', async () => {
     const fixture = await render({ assets: [GUITAR, COINS, HOME] });
 
-    const headings = [...root(fixture).querySelectorAll('.group-title')].map(words);
-    expect(headings).toEqual(['Home and vehicles', 'Precious metals', 'Everything else']);
+    const headings = [...root(fixture).querySelectorAll('.group-name')].map(words);
+    expect(headings).toEqual(['Homes', 'Precious metals', 'Everything else']);
     const titles = [...root(fixture).querySelectorAll('h3')].map(words);
     expect(titles).toEqual(['Home', 'Sovereigns', '1968 Gibson guitar']);
+  });
+
+  describe('charts first, then the list by type (0.9.1)', () => {
+    const TREND_WORTH: NetWorth = {
+      ...WORTH,
+      assetsByKind: [
+        { kind: 'PROPERTY', total: '410000.0000', count: 1 },
+        { kind: 'PRECIOUS_METAL', total: '5511.5800', count: 1 },
+      ],
+      trend: [
+        { month: '2026-10', asOf: '2026-10-31', assets: '400000.0000' },
+        { month: '2026-11', asOf: '2026-11-30', assets: '412000.0000' },
+        { month: '2026-12', asOf: '2026-12-27', assets: '415511.5800' },
+      ],
+    };
+
+    it('puts Value over time, By type and Metals over time above every group', async () => {
+      const fixture = await render({ assets: [HOME, COINS], worth: TREND_WORTH });
+
+      const order = [
+        ...root(fixture).querySelectorAll(
+          '[data-testid="assets-overview"], app-metal-history, section.group',
+        ),
+      ].map((el) => el.getAttribute('data-testid') ?? el.tagName.toLowerCase());
+      expect(order).toEqual([
+        'assets-overview',
+        'app-metal-history',
+        'group-homes',
+        'group-metals',
+      ]);
+      expect(text(fixture)).toContain('Value over time');
+      const chart = fixture.debugElement.query(By.directive(LineChartComponent));
+      const series = chart.componentInstance.series() as readonly ChartSeries[];
+      expect(series).toHaveLength(1);
+      expect(series[0].points.map((point) => point.amount)).toEqual([
+        '400000.0000',
+        '412000.0000',
+        '415511.5800',
+      ]);
+    });
+
+    it('says each type’s count and the server’s subtotal, in the summary and on its group', async () => {
+      const fixture = await render({ assets: [HOME, COINS], worth: TREND_WORTH });
+
+      const types = [...root(fixture).querySelectorAll('[data-testid="assets-by-type"] li')].map(
+        words,
+      );
+      expect(types).toEqual(['Homes 1 thing$410,000.00', 'Precious metals 1 thing$5,511.58']);
+      const homes = root(fixture).querySelector('#group-toggle-homes');
+      expect(words(homes?.querySelector('.group-count'))).toBe('1 thing');
+      expect(words(homes?.querySelector('.group-total'))).toBe('$410,000.00');
+    });
+
+    it('draws no line with fewer than two month ends, and keeps By type', async () => {
+      const fixture = await render({ assets: [HOME], worth: { ...TREND_WORTH, trend: [] } });
+
+      expect(fixture.debugElement.query(By.directive(LineChartComponent))).toBeNull();
+      expect(root(fixture).querySelector('[data-testid="assets-by-type"]')).not.toBeNull();
+      expect(root(fixture).querySelector('[data-testid="assets-jump"]')).toBeNull();
+    });
+
+    it('starts a group of more than four folded, and unfolds it from its heading', async () => {
+      const metals = Array.from({ length: 5 }, (_, i) => ({
+        ...COINS,
+        id: `ast-m${i}`,
+        name: `Coin ${i}`,
+      }));
+      const fixture = await render({ assets: [HOME, ...metals], worth: TREND_WORTH });
+
+      const toggle = root(fixture).querySelector<HTMLButtonElement>('#group-toggle-metals')!;
+      expect(toggle.getAttribute('aria-expanded')).toBe('false');
+      expect(root(fixture).querySelector<HTMLElement>('#group-body-metals')!.hidden).toBe(true);
+      expect(
+        root(fixture).querySelector('#group-toggle-homes')!.getAttribute('aria-expanded'),
+      ).toBe('true');
+
+      toggle.click();
+      await settle(fixture);
+      expect(toggle.getAttribute('aria-expanded')).toBe('true');
+      expect(root(fixture).querySelector<HTMLElement>('#group-body-metals')!.hidden).toBe(false);
+    });
+
+    it('jumps to a folded group from its type chip, unfolding it', async () => {
+      const metals = Array.from({ length: 6 }, (_, i) => ({
+        ...COINS,
+        id: `ast-m${i}`,
+        name: `Coin ${i}`,
+      }));
+      const fixture = await render({ assets: [HOME, ...metals], worth: TREND_WORTH });
+
+      const chips = [
+        ...root(fixture).querySelectorAll<HTMLButtonElement>('[data-testid="assets-jump"] button'),
+      ];
+      expect(chips.map(words)).toEqual(['Homes', 'Precious metals']);
+      chips[1].click();
+      await settle(fixture);
+      expect(
+        root(fixture).querySelector('#group-toggle-metals')!.getAttribute('aria-expanded'),
+      ).toBe('true');
+    });
   });
 
   it('gives a card its kind’s icon, its name as a link to its page, a meta line and its value', async () => {
@@ -421,7 +522,7 @@ describe('AssetsPage', () => {
     expect(sold?.getAttribute('href')).toBe('/assets/ast-0002/entries');
   });
 
-  it('shows a viewer every figure and no control but the chart’s range', async () => {
+  it('shows a viewer every figure and no control but the chart’s range and the folds', async () => {
     const fixture = await render({ role: 'VIEWER', assets: [HOME, COINS, GUITAR] });
 
     expect(text(fixture)).toContain('$410,000.00');
@@ -429,7 +530,10 @@ describe('AssetsPage', () => {
     expect(root(fixture).querySelector('.asset-actions')).toBeNull();
     expect(text(fixture)).not.toContain('Add something');
     const writes = [...root(fixture).querySelectorAll('button')].filter(
-      (button) => !button.closest('app-metal-history'),
+      (button) =>
+        !button.closest('app-metal-history') &&
+        !button.closest('.jump') &&
+        !button.classList.contains('group-toggle'),
     );
     expect(writes).toHaveLength(0);
     expect(cardOf(fixture, 'ast-0001')?.querySelector('h3 a')?.getAttribute('href')).toBe(
@@ -453,14 +557,16 @@ describe('AssetsPage', () => {
       ],
     };
 
-    it('shows the chart in the Precious metals group, a month first, and re-asks on a new range', async () => {
+    it('shows the chart above the groups, a month first, and re-asks on a new range', async () => {
       const fixture = await render({ assets: [HOME, COINS], history: HISTORY });
 
       expect(historyService.history).toHaveBeenLastCalledWith('1m');
       const chart = root(fixture).querySelector('app-metal-history');
-      expect(words(chart?.closest('section')?.querySelector('.group-title'))).toBe(
-        'Precious metals',
-      );
+      expect(chart?.closest('section.group')).toBeNull();
+      expect(
+        chart!.compareDocumentPosition(root(fixture).querySelector('section.group')!) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
       expect(text(fixture)).toContain('+$92.17');
 
       buttonNamed(root(fixture), '1 year').click();

@@ -2372,6 +2372,12 @@ abstract class AppLocalizations {
   /// **'The amount is taken out of this account\'s balance.'**
   String get assets_buy_willTake;
 
+  /// Web en.json "assets.byType.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'By type'**
+  String get assets_byType_heading;
+
   /// Web en.json "assets.chip.estimate".
   ///
   /// In en, this message translates to:
@@ -2726,11 +2732,29 @@ abstract class AppLocalizations {
   /// **'Value as of'**
   String get assets_field_valueAsOf;
 
+  /// Web en.json "assets.group.countOne".
+  ///
+  /// In en, this message translates to:
+  /// **'{count} thing'**
+  String assets_group_countOne(String count);
+
+  /// Web en.json "assets.group.countOther".
+  ///
+  /// In en, this message translates to:
+  /// **'{count} things'**
+  String assets_group_countOther(String count);
+
   /// Web en.json "assets.group.homeAndVehicles".
   ///
   /// In en, this message translates to:
   /// **'Home and vehicles'**
   String get assets_group_homeAndVehicles;
+
+  /// Web en.json "assets.group.homes".
+  ///
+  /// In en, this message translates to:
+  /// **'Homes'**
+  String get assets_group_homes;
 
   /// Web en.json "assets.group.investments".
   ///
@@ -2749,6 +2773,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Everything else'**
   String get assets_group_other;
+
+  /// Web en.json "assets.group.vehicles".
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicles'**
+  String get assets_group_vehicles;
 
   /// Web en.json "assets.history.change".
   ///
@@ -3620,6 +3650,12 @@ abstract class AppLocalizations {
   /// **'Value'**
   String get assets_invest_valueHeading;
 
+  /// Web en.json "assets.jump.label".
+  ///
+  /// In en, this message translates to:
+  /// **'Go to a group'**
+  String get assets_jump_label;
+
   /// Web en.json "assets.kind.INVESTMENT".
   ///
   /// In en, this message translates to:
@@ -3763,6 +3799,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Vehicle'**
   String get assets_noun_VEHICLE;
+
+  /// Web en.json "assets.overTime.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Value over time'**
+  String get assets_overTime_heading;
+
+  /// Web en.json "assets.overTime.line".
+  ///
+  /// In en, this message translates to:
+  /// **'Things you own'**
+  String get assets_overTime_line;
+
+  /// Web en.json "assets.overTime.note".
+  ///
+  /// In en, this message translates to:
+  /// **'What everything here was worth at each month end.'**
+  String get assets_overTime_note;
+
+  /// Web en.json "assets.overTime.said".
+  ///
+  /// In en, this message translates to:
+  /// **'Things you own: {from} in {fromMonth} to {to} in {toMonth}'**
+  String assets_overTime_said(String from, String fromMonth, String to, String toMonth);
 
   /// Mobile only (l10n/mobile.en.json "assets.phone.holdingFor").
   ///

@@ -7,7 +7,7 @@ import { expect, test } from '../../helpers/ui-test.js';
  *
  * What these hold in place, so a later redesign cannot quietly drop it:
  *
- * - **A group for each kind held**, in the order Home and vehicles, Precious metals,
+ * - **A group for each kind held**, in the order Homes, Vehicles, Precious metals,
  *   Investments, Everything else; a card for each thing, its name the way to its own page.
  * - **The Value history page** lists a car, a home or a guitar's dated values newest first, adds
  *   one, deletes one, and never lets the last one go. A VIEWER reads and has no control.
@@ -29,8 +29,9 @@ test.describe('things you own, with a home, as an owner', () => {
     await page.goto('/assets');
 
     await expect(page.getByRole('tablist')).toHaveCount(0);
-    await expect(page.locator('.group-title')).toHaveText([
-      'Home and vehicles',
+    await expect(page.locator('.group-name')).toHaveText([
+      'Homes',
+      'Vehicles',
       'Precious metals',
       'Everything else',
     ]);
@@ -40,7 +41,9 @@ test.describe('things you own, with a home, as an owner', () => {
       homes.getByRole('heading', { level: 3, name: 'Maple Street house', exact: true }),
     ).toBeVisible();
     await expect(
-      homes.getByRole('heading', { level: 3, name: 'Subaru Outback', exact: true }),
+      page
+        .getByTestId('group-vehicles')
+        .getByRole('heading', { level: 3, name: 'Subaru Outback', exact: true }),
     ).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Metals over time' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Add something' })).toBeVisible();
@@ -53,7 +56,7 @@ test.describe('things you own, with a home, as an owner', () => {
 
   test('an old tab link opens the whole list', async ({ page }) => {
     await page.goto('/assets?tab=other');
-    await expect(page.locator('.group-title')).toHaveCount(3);
+    await expect(page.locator('.group-name')).toHaveCount(4);
   });
 
   test('Net worth’s Things you own opens this page', async ({ page }) => {

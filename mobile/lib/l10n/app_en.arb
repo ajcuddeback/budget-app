@@ -1951,6 +1951,10 @@
   "@assets_buy_willTake": {
     "description": "Web en.json \"assets.buy.willTake\"."
   },
+  "assets_byType_heading": "By type",
+  "@assets_byType_heading": {
+    "description": "Web en.json \"assets.byType.heading\"."
+  },
   "assets_chip_estimate": "Estimate",
   "@assets_chip_estimate": {
     "description": "Web en.json \"assets.chip.estimate\"."
@@ -2276,9 +2280,31 @@
   "@assets_field_valueAsOf": {
     "description": "Web en.json \"assets.field.valueAsOf\"."
   },
+  "assets_group_countOne": "{count} thing",
+  "@assets_group_countOne": {
+    "description": "Web en.json \"assets.group.countOne\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_group_countOther": "{count} things",
+  "@assets_group_countOther": {
+    "description": "Web en.json \"assets.group.countOther\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "assets_group_homeAndVehicles": "Home and vehicles",
   "@assets_group_homeAndVehicles": {
     "description": "Web en.json \"assets.group.homeAndVehicles\"."
+  },
+  "assets_group_homes": "Homes",
+  "@assets_group_homes": {
+    "description": "Web en.json \"assets.group.homes\"."
   },
   "assets_group_investments": "Investments",
   "@assets_group_investments": {
@@ -2291,6 +2317,10 @@
   "assets_group_other": "Everything else",
   "@assets_group_other": {
     "description": "Web en.json \"assets.group.other\"."
+  },
+  "assets_group_vehicles": "Vehicles",
+  "@assets_group_vehicles": {
+    "description": "Web en.json \"assets.group.vehicles\"."
   },
   "assets_history_change": "Over this range",
   "@assets_history_change": {
@@ -3100,6 +3130,10 @@
   "@assets_invest_valueHeading": {
     "description": "Web en.json \"assets.invest.valueHeading\"."
   },
+  "assets_jump_label": "Go to a group",
+  "@assets_jump_label": {
+    "description": "Web en.json \"assets.jump.label\"."
+  },
   "assets_kind_INVESTMENT": "Investments",
   "@assets_kind_INVESTMENT": {
     "description": "Web en.json \"assets.kind.INVESTMENT\"."
@@ -3224,6 +3258,36 @@
   "assets_noun_VEHICLE": "Vehicle",
   "@assets_noun_VEHICLE": {
     "description": "Web en.json \"assets.noun.VEHICLE\"."
+  },
+  "assets_overTime_heading": "Value over time",
+  "@assets_overTime_heading": {
+    "description": "Web en.json \"assets.overTime.heading\"."
+  },
+  "assets_overTime_line": "Things you own",
+  "@assets_overTime_line": {
+    "description": "Web en.json \"assets.overTime.line\"."
+  },
+  "assets_overTime_note": "What everything here was worth at each month end.",
+  "@assets_overTime_note": {
+    "description": "Web en.json \"assets.overTime.note\"."
+  },
+  "assets_overTime_said": "Things you own: {from} in {fromMonth} to {to} in {toMonth}",
+  "@assets_overTime_said": {
+    "description": "Web en.json \"assets.overTime.said\".",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "fromMonth": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "toMonth": {
+        "type": "String"
+      }
+    }
   },
   "assets_phone_holdingFor": "Buy and sell, {name}",
   "@assets_phone_holdingFor": {

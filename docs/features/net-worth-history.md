@@ -212,6 +212,9 @@ As built for the redesign (#180, *Redesign (A)* below), on both clients:
 - **Home** keeps its card and one-year sparkline (`NetWorthSparkline` on the phone).
 - Nothing is summed on either client. A `VIEWER` reads all of it.
 
+0.9.1 (the Things you own charts-first change) checked this page for the same problem: it lists no
+items, and its chart is already at the top, so nothing changed here.
+
 Not built yet: the soft `--brand-softer` area under the line (the shared line chart draws none), the
 account and debt counts under the parts (no field carries them), and the *Up/Down* line until the
 server sends `change`.
