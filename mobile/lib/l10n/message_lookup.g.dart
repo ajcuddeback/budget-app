@@ -4794,6 +4794,8 @@ String? _group54(AppLocalizations l, String key, Map<String, String> args) {
     'rules.matchLegend' => l.rules_matchLegend,
     'rules.matchText' => l.rules_matchText,
     'rules.matchTextHint' => l.rules_matchTextHint,
+    'rules.moreActions' => l.rules_moreActions,
+    'rules.moreActionsFor' => l.rules_moreActionsFor(a('rule')),
     'rules.moveDown' => l.rules_moveDown,
     'rules.moveUp' => l.rules_moveUp,
     'rules.movedGroup' => l.rules_movedGroup,

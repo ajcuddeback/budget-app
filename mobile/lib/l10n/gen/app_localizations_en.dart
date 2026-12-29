@@ -15923,6 +15923,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rules_matchTextHint => 'Capital letters don\'t matter.';
 
   @override
+  String get rules_moreActions => 'More actions';
+
+  @override
+  String rules_moreActionsFor(String rule) {
+    return 'More actions for $rule';
+  }
+
+  @override
   String get rules_moveDown => 'Move down';
 
   @override

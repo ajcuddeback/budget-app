@@ -36,7 +36,7 @@ test('@doc rules: the list, a new rule, and applying one to past rows', async ({
   await expect(page.getByRole('heading', { name: 'Rules', level: 1 })).toBeVisible();
   await doc.capture(
     'list',
-    'The Rules page: Payee contains GREENFIELD files under Groceries and renames it to Greenfield Market; Payee starts with METRO POWER files under Utilities, only in Everyday Checking; Payee is exactly SQ *BLUE BOTTLE files under Eating Out, for amounts up to $20.00. Each has Move up, Move down, Edit, Apply to past rows and Delete.',
+    'The Rules page: Payee contains GREENFIELD files under Groceries and renames it to Greenfield Market; Payee starts with METRO POWER files under Utilities, only in Everyday Checking; Payee is exactly SQ *BLUE BOTTLE files under Eating Out, for amounts up to $20.00. Each has Edit and More actions, and says what it matched in the last 90 days.',
     { fullPage: true },
   );
 
@@ -55,6 +55,7 @@ test('@doc rules: the list, a new rule, and applying one to past rows', async ({
   await expect(page.getByText("Rule added. It's tried first.")).toBeVisible();
 
   const greenfield = page.locator('.rule').filter({ hasText: 'GREENFIELD' });
+  await greenfield.locator('summary').filter({ hasText: 'More actions for' }).click();
   await greenfield.getByRole('button', { name: 'Apply to past rows' }).click();
   const apply = page.getByRole('dialog', { name: 'Apply to past rows?' });
   await expect(apply.getByText('GREENFIELD #22')).toBeVisible();
@@ -173,7 +174,7 @@ test('@doc rules: every kind in one place, changed and taken back', async ({ pag
   await expect(page.getByRole('heading', { name: 'Rules', level: 1 })).toBeVisible();
   await doc.capture(
     'page',
-    'The Rules page in three sections. Give it a category: three rules, the first matched 4 rows in 90 days. It pays a bill: METRO MOBILE pays Phone, $110.00 to $130.00, and METRO AUTO FIN pays Car loan and can pay it down. Bank rows: PAYMENT THANK YOU, paid from an account Budget Owl doesn’t track.',
+    'The Rules page in three sections. Give it a category: three rules, each with Edit and More actions, the first matched 4 rows in 90 days. It pays a bill: METRO MOBILE pays Phone, $110.00 to $130.00, and METRO AUTO FIN pays Car loan and can pay it down. Bank rows: PAYMENT THANK YOU, paid from an account Budget Owl doesn’t track.',
     { fullPage: true },
   );
 

@@ -30,7 +30,7 @@ transactions you record by hand.
    ![The Rules page: Payee contains GREENFIELD files under Groceries and renames it to Greenfield Market; Payee starts with METRO POWER files under Utilities, only in Everyday Checking; Payee is exactly SQ *BLUE BOTTLE files under Eating Out, for amounts up to $20.00. Each has Move up, Move down, Edit, Apply to past rows and Delete.](../images/file-new-rows-with-rules--list.png)
 
 **Order matters.** Budget Owl tries the rules from the top, and the first rule that matches a row is
-the one used. Use **Move up** and **Move down** to change the order.
+the one used. Select **More actions** on a rule, then **Move up** or **Move down**, to change the order.
 
 ## Add a rule
 
@@ -79,7 +79,7 @@ the one used. Use **Move up** and **Move down** to change the order.
 
 A new rule only acts on rows that arrive after you save it. To file older rows too:
 
-1. On **Rules**, select **Apply to past rows** on the rule.
+1. On **Rules**, select **More actions** on the rule, then **Apply to past rows**.
 
    You'll see how many rows it would file, and the first few of them. It only counts rows that
    still need a category, and only where this rule is the first one that matches.

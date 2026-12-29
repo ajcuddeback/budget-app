@@ -26107,6 +26107,18 @@ abstract class AppLocalizations {
   /// **'Capital letters don\'t matter.'**
   String get rules_matchTextHint;
 
+  /// Web en.json "rules.moreActions".
+  ///
+  /// In en, this message translates to:
+  /// **'More actions'**
+  String get rules_moreActions;
+
+  /// Web en.json "rules.moreActionsFor".
+  ///
+  /// In en, this message translates to:
+  /// **'More actions for {rule}'**
+  String rules_moreActionsFor(String rule);
+
   /// Web en.json "rules.moveDown".
   ///
   /// In en, this message translates to:

@@ -535,6 +535,8 @@
   "rules.moveUp": "Move up",
   "rules.moveDown": "Move down",
   "rules.edit": "Edit",
+  "rules.moreActions": "More actions",
+  "rules.moreActionsFor": "More actions for {rule}",
   "rules.apply": "Apply to past rows",
   "rules.remove": "Delete",
   "rules.removeHeading": "Delete this rule?",

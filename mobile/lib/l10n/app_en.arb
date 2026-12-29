@@ -24588,6 +24588,19 @@
   "@rules_matchTextHint": {
     "description": "Web en.json \"rules.matchTextHint\"."
   },
+  "rules_moreActions": "More actions",
+  "@rules_moreActions": {
+    "description": "Web en.json \"rules.moreActions\"."
+  },
+  "rules_moreActionsFor": "More actions for {rule}",
+  "@rules_moreActionsFor": {
+    "description": "Web en.json \"rules.moreActionsFor\".",
+    "placeholders": {
+      "rule": {
+        "type": "String"
+      }
+    }
+  },
   "rules_moveDown": "Move down",
   "@rules_moveDown": {
     "description": "Web en.json \"rules.moveDown\"."

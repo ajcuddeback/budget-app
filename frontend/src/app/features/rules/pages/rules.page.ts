@@ -513,6 +513,21 @@ export class RulesPage {
     this.askingAgain.set(null);
   }
 
+  /**
+   * Shuts a row's *More actions*. From Escape it also gives focus back to its button, so a
+   * keyboard user is left where they opened it.
+   */
+  protected closeMore(more: HTMLDetailsElement, event?: Event): void {
+    if (!more.open) {
+      return;
+    }
+    more.open = false;
+    if (event) {
+      event.stopPropagation();
+      more.querySelector('summary')?.focus();
+    }
+  }
+
   /** One action at a time; a refusal is said above the list and changes nothing. */
   private async act(action: () => Promise<void>): Promise<void> {
     if (!this.canWrite() || this.busy()) {

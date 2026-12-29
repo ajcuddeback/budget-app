@@ -38,7 +38,21 @@ for (const theme of ['light', 'dark'] as const) {
       expect(await ui.a11y(`rules, ${theme}`)).toBe(0);
       await ui.noOverflow();
 
-      await first.getByRole('button', { name: 'Apply to past rows' }).click();
+      // Edit stays on the row; the rarer actions sit behind More actions, reachable by keyboard.
+      await expect(first.locator('.rule-actions > button')).toHaveText(['Edit']);
+      const more = first.locator('summary').filter({ hasText: 'More actions for' });
+      await more.focus();
+      await page.keyboard.press('Enter');
+      const menu = first.locator('.rule-more-menu');
+      await expect(menu.getByRole('button', { name: 'Apply to past rows' })).toBeVisible();
+      await ui.shot(`rules-menu-${theme}`);
+      expect(await ui.a11y(`rules, more actions, ${theme}`)).toBe(0);
+      await page.keyboard.press('Escape');
+      await expect(menu).toBeHidden();
+      await expect(more).toBeFocused();
+
+      await more.click();
+      await menu.getByRole('button', { name: 'Apply to past rows' }).click();
       const dialog = page.getByRole('dialog', { name: 'Apply to past rows?' });
       await expect(dialog.getByText('GREENFIELD #22')).toBeVisible();
       await ui.shot(`rules-apply-${theme}`);
@@ -149,6 +163,7 @@ test('a viewer sees the rules and no action', async ({ page, ui }) => {
   await expect(page.getByRole('button', { name: 'Add a rule' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Ask again' })).toHaveCount(0);
   await expect(page.locator('.rule-actions')).toHaveCount(0);
+  await expect(page.locator('summary').filter({ hasText: 'More actions' })).toHaveCount(0);
   await ui.shot('rules-viewer');
   ui.noErrors();
 });

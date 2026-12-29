@@ -161,7 +161,9 @@ for a name a charge rule copied. `debtName` is the name of a debt whose bill thi
 - **Web** `/rules` (`features/rules/pages/rules.page`): `h1` *Rules*, a lede, the notices, then the
   sections of rule 1, each a `card` with an `h2`. Each rule is a row: a title (*"Payee contains
   KROGER"*), its lines, the recent line, and its actions as small secondary buttons (a `VIEWER`
-  sees none). *It pays a bill* opens a small dialog (`statement-name-dialog.component`) with *Which
+  sees none). A categorise rule shows **Edit**, and **More actions**, a `<details>` disclosure (as
+  Bills & income's row More) holding Move up, Move down, Apply to past rows and Delete; Escape
+  shuts it and returns focus to its button. *It pays a bill* opens a small dialog (`statement-name-dialog.component`) with *Which
   rows*, *Payee text* and *Only in this account*. Delete and Ask again confirm first.
 - **Phone** `/more/rules` (`features/rules/presentation/rules_screen.dart`): the same sections as
   overlines over `GroupedRow`s; a tap opens the row's actions (as before for categorise rules); a

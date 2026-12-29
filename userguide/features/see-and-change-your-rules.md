@@ -20,7 +20,7 @@ lets you change or delete it.
 
    You'll see your rules in up to three sections. A section only shows when it has a rule in it.
 
-   ![The Rules page in three sections. Give it a category: three rules, the first matched 4 rows in 90 days. It pays a bill: METRO MOBILE pays Phone, $110.00 to $130.00, and METRO AUTO FIN pays Car loan and can pay it down. Bank rows: PAYMENT THANK YOU, paid from an account Budget Owl doesn’t track.](../images/see-and-change-your-rules--page.png)
+   ![The Rules page in three sections. Give it a category: three rules, each with Edit and More actions, the first matched 4 rows in 90 days. It pays a bill: METRO MOBILE pays Phone, $110.00 to $130.00, and METRO AUTO FIN pays Car loan and can pay it down. Bank rows: PAYMENT THANK YOU, paid from an account Budget Owl doesn’t track.](../images/see-and-change-your-rules--page.png)
 
 - **Give it a category**: rules that file a row under a category, rename its payee, or both. The
   shops you remembered in a weekly check-in are here too.
@@ -37,8 +37,9 @@ last 90 days."*, the rule may be too narrow, or an earlier rule may be matching 
 
 ## Change a rule that gives a category
 
-Select **Edit**, **Move up**, **Move down**, **Apply to past rows** or **Delete** on the rule. These
-work as described in [File new rows with rules](file-new-rows-with-rules.md).
+Select **Edit** on the rule to change it. For the rest, select **More actions** on the rule, then
+**Move up**, **Move down**, **Apply to past rows** or **Delete**. These work as described in
+[File new rows with rules](file-new-rows-with-rules.md).
 
 To add one, select **Add a rule** at the top of the page.
 

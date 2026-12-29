@@ -179,6 +179,30 @@ describe('RulesPage', () => {
     expect(root(fixture).textContent).not.toContain('Bank rows');
   });
 
+  it('shows Edit on each category rule and keeps the rest behind More actions', async () => {
+    const fixture = await render();
+    const first = root(fixture).querySelectorAll<HTMLElement>('.rule')[0];
+    const actions = first.querySelector<HTMLElement>('.rule-actions')!;
+    const more = actions.querySelector<HTMLDetailsElement>('details.rule-more')!;
+    const direct = Array.from(actions.children).filter((child) => child.tagName === 'BUTTON');
+
+    expect(direct.map((button) => button.textContent?.trim())).toEqual(['Edit']);
+    expect(more.querySelector('summary')?.textContent).toContain(
+      'More actions for Payee contains KROGER',
+    );
+    expect(
+      Array.from(more.querySelectorAll('.rule-more-menu button')).map((b) => b.textContent?.trim()),
+    ).toEqual(['Move up', 'Move down', 'Apply to past rows', 'Delete']);
+    expect(more.open).toBe(false);
+
+    more.open = true;
+    more.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await settle(fixture);
+
+    expect(more.open).toBe(false);
+    expect(document.activeElement).toBe(more.querySelector('summary'));
+  });
+
   it('explains what rules are when there are none of any kind', async () => {
     const fixture = await render('OWNER', overviewOf([]));
 
