@@ -87,9 +87,7 @@ void main() {
     expect(find.text(l.rules_bank_OUTSIDE), findsOneWidget);
   });
 
-  testWidgets("a bill rule is edited through the bill's own names, keeping the others", (
-    tester,
-  ) async {
+  testWidgets('a bill rule is edited through its own route, sending no other name', (tester) async {
     final (_, rules) = await open(
       tester,
       with_: RulesServer(
@@ -105,14 +103,42 @@ void main() {
     await tester.enterText(find.widgetWithText(TextFormField, l.rules_matchText), 'TECO GAS');
     await tapVisible(tester, find.widgetWithText(FilledButton, l.common_save));
 
-    expect(rules.writes.map((w) => w.$1), ['PUT /api/bills/bill-teco/statement-names']);
+    expect(rules.writes.map((w) => w.$1), ['PATCH /api/bills/bill-teco/statement-names/name-teco']);
     expect(rules.writes.single.$2, {
-      'names': [
-        {'matchText': 'TECO', 'matchKind': 'EXACT', 'accountId': 'acct-checking'},
-        {'matchText': 'TECO GAS', 'matchKind': 'CONTAINS', 'accountId': 'acct-checking'},
-      ],
+      'matchText': 'TECO GAS',
+      'matchKind': 'CONTAINS',
+      'accountId': 'acct-checking',
     });
     expect(find.text(l.rules_bill_saved), findsOneWidget);
+  });
+
+  testWidgets('a bill rule is deleted through its own route, after asking', (tester) async {
+    final (_, rules) = await open(tester, with_: RulesServer(billNames: [RulesServer.teco]));
+
+    await tapVisible(tester, find.text('Payee contains TECO PEOPLES'));
+    await tapVisible(tester, find.text(l.rules_remove));
+    expect(rules.writes, isEmpty);
+    await tapVisible(tester, find.text(l.rules_remove).last);
+
+    expect(rules.writes.map((w) => w.$1), [
+      'DELETE /api/bills/bill-teco/statement-names/name-teco',
+    ]);
+    expect(find.text(l.rules_bill_removed), findsOneWidget);
+  });
+
+  testWidgets('a card bill says the card payment marks it, not the name', (tester) async {
+    await open(
+      tester,
+      with_: RulesServer(
+        billNames: [
+          {...RulesServer.carLoan, 'billName': 'Amex', 'debtName': 'Amex', 'paysACard': true},
+        ],
+      ),
+    );
+
+    expect(find.text(l.rules_bill_byCard), findsOneWidget);
+    expect(find.text(l.rules_bill_records), findsNothing);
+    expect(find.text(l.rules_bill_paysDown('Amex')), findsNothing);
   });
 
   testWidgets('Ask again takes back a bank-row answer, after asking', (tester) async {

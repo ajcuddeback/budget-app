@@ -72,17 +72,23 @@ categorise-rules page is this page.
 5. **Money that moves (non-negotiable 13).** A statement name marks a bill paid with the row it
    matches: linked, not recorded, so no second transaction is written (ADR-0045). When the bill
    pays a debt, the mark may log that debt's payment too (#176, ADR-0086). Every *It pays a bill*
-   rule says so on screen: *"Marks the bill paid with that row."*, and for a bill a debt names,
-   *"Can pay down {debt} too."*. A category rule says nothing: it only labels (transaction-rules.md
+   rule says so on screen: *"Records the row as the bill's payment."*, and for a bill a debt names,
+   *"Can log the payment on {debt} too, paying it down."*. **A bill that pays a card says neither**:
+   `BillMatchDecider` never marks such a bill by name, the card payment does
+   (`AutomaticBillPayment.paysACard`, #176 G4), so its names read *"A card payment marks this bill,
+   not this name."* The overview's `paysACard` is that same predicate, asked once per bill. A
+   category rule says nothing: it only labels (transaction-rules.md
    rule 5). A bank-row answer moves nothing (bank-connections.md: *"Card charges stay unpaid"*).
 6. **Changing and deleting, through each kind's own endpoints.** No second write path:
    - *Give it a category*: `/api/rules` as before (edit, delete, order, apply, undo).
-   - *It pays a bill*: **Edit** changes the name's text, how it matches and its account; **Delete**
-     removes it. Both read the bill's names (`GET /api/bills/{id}/statement-names`), change or drop
-     the one, and send the list back (`PUT`), exactly as the bill form does. Removing or editing a
-     name a charge rule copied removes that charge rule with it (bills-and-income.md, *Carried
-     over*), as the bill form already does; the edit's dialog says *"It stops being a remembered
-     payment."* for one.
+   - *It pays a bill*: **Edit** changes the name's text, how it matches and its account
+     (`PATCH /api/bills/{billId}/statement-names/{nameId}`); **Delete** removes it (`DELETE` on the
+     same path). Each touches that one name only, so a name added meanwhile by another member's
+     *Match to a bill* or a sync copying a charge rule is never resent or lost (the security
+     review's Low-1: reading the list and `PUT`ting it back lost such a name). Removing or editing
+     a name a charge rule copied removes that charge rule with it, as the bill form does
+     (bills-and-income.md, *Carried over*); the edit dialog says so for one (*"Saving a change
+     makes it a plain name, no longer a remembered payment."*).
    - *Bank rows*: **Ask again** takes the answer back (`DELETE /api/bank-pairs/rows/{id}/answer`):
      the row is matched and asked about again. There is nothing to edit.
 7. **Shown in More only when it is useful.** The entry is listed when the household **has a bank
@@ -127,8 +133,13 @@ None. No migration: the page reads `payee_rules`, `bill_statement_names`, `bank_
 |---|---|---|---|
 | `GET` | `/api/rules/summary` | `{listed, count}`: whether More lists Rules, and how many rules of every kind | any member |
 | `GET` | `/api/rules/overview` | Every rule of every kind, with what each matched recently | any member |
+| `PATCH` | `/api/bills/{billId}/statement-names/{nameId}` | `{matchText, matchKind?, accountId?}`: that one name changed; the bill's others untouched. Returns the name (a changed name has a new id) | `OWNER`, `MEMBER` |
+| `DELETE` | `/api/bills/{billId}/statement-names/{nameId}` | That one name removed, with its charge rule if it is a copy. `204` | `OWNER`, `MEMBER` |
 
-Both are additive; every existing route is unchanged.
+All are additive; every existing route is unchanged (the bill form's list `PUT` included). The
+per-name routes lock the bill (`findByIdAndHouseholdIdForUpdate`), refuse a `VIEWER` before any
+lookup, and answer `404` for a bill, name or account not this household's, or a name of another
+bill. A change to what another of the bill's names already says folds into that one.
 
 `overview`:
 
@@ -139,7 +150,7 @@ Both are additive; every existing route is unchanged.
   "bills": [{
     "id", "billId", "billName", "billActive",
     "matchKind", "matchText", "accountId", "accountName",
-    "amountFrom", "amountTo", "currency", "debtName", "remembered", "recent": Recent
+    "amountFrom", "amountTo", "currency", "debtName", "paysACard", "remembered", "recent": Recent
   }],
   "bankRows": [{
     "transactionId", "answer": "NONE | OUTSIDE",
@@ -177,13 +188,19 @@ for a name a charge rule copied. `debtName` is the name of a debt whose bill thi
   were paid from an outside account. All of it is financial data (ADR-0016) and never leaves the
   instance.
 - **Ownership.** Both reads take the household from the caller's membership
-  (`requireMembership`), never from the request, and every query names it. Neither takes an id.
-  The writes they lead to are the existing routes, each already household-scoped and
+  (`requireMembership`), never from the request, and every query names it in every table it
+  joins. Neither takes an id. `RuleCrossHouseholdIT` seeds a second household (rules, a name, an
+  answer, rows our rules would match, a bank connection) and proves none of it reaches the owner's
+  overview or summary, on the cookie and on a bearer, and that the per-name routes answer `404`
+  for its bill and its name. The writes go through each kind's routes, household-scoped and
   `requireWriteAccess` first.
-- **Roles.** A `VIEWER` reads both and sees no write control; the server refuses their writes
-  regardless (the existing sweeps). Both routes are in `RuleIT.everyRoute()`, so the
-  `Authorization*IT` sweeps cover them on both transports.
-- **Input.** None: two `GET`s with no parameters.
+- **Roles.** A `VIEWER` reads both and sees no write control. The two `GET`s are in
+  `RuleIT.everyRoute()` and the per-name routes in `BillStatementNameIT.everyRoute()`: the
+  `Authorization*IT` sweeps prove the `401` on every route and both transports, the CSRF refusal
+  on the writes, and the `VIEWER`'s `403` on the writes. For the `GET`s the sweeps prove only the
+  `401`; their scoping is `RuleCrossHouseholdIT`'s.
+- **Input.** The reads take none. The per-name `PATCH` takes the bill form's `NameRequest`, under
+  Bean Validation, and the service's own text and account checks.
 - **Cost.** `overview` is bounded: at most 1,000 category rules, 1,000 names, 200 bank rows and
   2,000 recent rows, matched in memory with `contains`/`startsWith`/`equals`, never a pattern.
 - **Logs.** Nothing is logged by the reads. No payee, text or amount ever is.
@@ -195,8 +212,12 @@ for a name a charge rule copied. `debtName` is the name of a debt whose bill thi
   with its payee).
 - **A bill no longer active:** its names are listed with *"The bill is not active, so this marks
   nothing paid."*
-- **Two names on one bill edited at once from two pages:** the bill form's `PUT` semantics; the
-  later write wins, under the bill's lock.
+- **A name added while the page is open** (another member's *Match to a bill*, a sync): kept,
+  since Edit and Delete touch only their own name. **The same name edited twice at once**: the
+  bill's lock orders them; the second finds its name gone (`404`) and the page says *"That name
+  changed since this page loaded."* and reloads.
+- **A bill that pays a card**: its names are listed with the card line (rule 5), and never with
+  a recent mark, since no name marks it.
 - **A row deleted** takes its remembered answer with it (`ON DELETE CASCADE`).
 - **Another currency:** a recent row from a foreign-currency account shows in its own currency.
   The recent line counts it like any row; only the bill check itself keeps to the household's
@@ -223,7 +244,12 @@ for a name a charge rule copied. `debtName` is the name of a debt whose bill thi
   name two bills share counted for both, the latest row, the bounds.
 - `RuleOverviewIT`: every kind listed with its recent line; a `VIEWER` reads; the summary's
   `listed` with nothing, on a bank connection alone and on a single rule; a varying bill's range
-  and its debt. (One household per instance, ADR-0026: the sweeps carry the authorization.)
-- Web: `rules.page.spec.ts` (sections, empty state, viewer, bill edit and delete through `PUT`,
-  Ask again), `places.spec.ts`, `shell-state.service.spec.ts`; `tools/ui/specs/app/rules.spec.ts`.
-- Phone: `rules_screen_test.dart` (sections, fallback on `404`, viewer), More's entry; goldens.
+  and its debt; `paysACard` for a card's bill and not for a loan's; Edit and Delete of one name
+  keep a name added after the page read; a bad text, a name of another bill, a `VIEWER`.
+- `RuleCrossHouseholdIT`: rule 1's ownership, above.
+- Web: `rules.page.spec.ts` (sections, empty state, viewer, bill edit and delete through their
+  own routes, the card line, More actions, Ask again), `places.spec.ts`, `shell-state.service.spec.ts`; `tools/ui/specs/app/rules.spec.ts`.
+- Phone: `rules_screen_test.dart` (sections, fallback on `404`, viewer, per-name `PATCH` and
+  `DELETE`, the card line), More's entry; goldens. `bill_matches_test.dart`: the bill form refuses
+  to resend a name whose kind the phone cannot read (`MatchKind.tryParse`), rather than rewrite
+  it as *contains*.

@@ -270,8 +270,13 @@ class _RulesScreenState extends ConsumerState<RulesScreen> {
           l.rules_bill_paysRange(name.billName, money(name.amountFrom), money(name.amountTo)),
         ),
       if (name.accountName case final account?) RowLine(l.rules_onlyInAccount(account)),
-      RowLine(l.rules_bill_records),
-      if (name.debtName case final debt?) RowLine(l.rules_bill_paysDown(debt)),
+      // Rule 13: a card's bill is marked by the card payment, never by a name.
+      if (name.paysACard)
+        RowLine(l.rules_bill_byCard)
+      else ...[
+        RowLine(l.rules_bill_records),
+        if (name.debtName case final debt?) RowLine(l.rules_bill_paysDown(debt)),
+      ],
       if (name.remembered) RowLine(l.rules_bill_remembered),
       if (!name.billActive) RowLine(l.rules_bill_inactive, emphasis: true),
       RowLine(_recentLine(context, name.recent, days)),

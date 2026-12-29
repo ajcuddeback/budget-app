@@ -169,11 +169,13 @@ final class RulesServer {
     server.intercept = (method, uri, body) {
       final path = uri.path;
       final named = RegExp(r'^/api/bills/([^/]+)/statement-names$').firstMatch(path);
+      final oneName = RegExp(r'^/api/bills/([^/]+)/statement-names/([^/]+)$').firstMatch(path);
       final answered = RegExp(r'^/api/bank-pairs/rows/([^/]+)/answer$').firstMatch(path);
       if (!path.startsWith('/api/rules') &&
           !path.startsWith('/api/rule-runs') &&
           !path.startsWith('/api/bill-suggestions') &&
           !(named != null && billNames.isNotEmpty) &&
+          !(oneName != null && billNames.isNotEmpty) &&
           !(answered != null && method == 'DELETE')) {
         return earlier?.call(method, uri, body);
       }
@@ -228,6 +230,24 @@ final class RulesServer {
             {...template, 'id': 'name-new-$i', 'accountId': null, 'accountName': null, ...one},
         ];
         return (status: 200, body: {'names': namesOf(billId)});
+      }
+      if (oneName != null) {
+        final nameId = oneName.group(2)!;
+        final index = billNames.indexWhere((name) => name['id'] == nameId);
+        if (index < 0) return (status: 404, body: {'status': 404, 'code': 'not-found'});
+        if (method == 'DELETE') {
+          billNames = [...billNames]..removeAt(index);
+          return (status: 204, body: null);
+        }
+        final changed = {
+          ...billNames[index],
+          'accountId': null,
+          'accountName': null,
+          ...(body! as JsonMap),
+          'id': '$nameId-edited',
+        };
+        billNames = [...billNames]..[index] = changed;
+        return (status: 200, body: changed);
       }
       if (answered != null) {
         bankRows = [

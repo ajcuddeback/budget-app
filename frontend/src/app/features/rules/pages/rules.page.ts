@@ -426,10 +426,7 @@ export class RulesPage {
     this.dialogError.set(null);
   }
 
-  /**
-   * The bill form's own write: the bill's names as they stand now, this one changed, sent back
-   * with `PUT` (rule 6). Read first, so a name added elsewhere since the page loaded is kept.
-   */
+  /** One name changed through its own route (rule 6); every other name of the bill is untouched. */
   protected async submitName(draft: StatementNameDraft): Promise<void> {
     const name = this.editingName();
     if (!name || this.dialogBusy()) {
@@ -470,26 +467,24 @@ export class RulesPage {
     this.removingName.set(null);
   }
 
-  /** Replaces [name] with [draft], or drops it for `null`. False when it is no longer there. */
+  /**
+   * Changes [name] to [draft], or removes it for `null`, through its own route, so the bill's other
+   * names, read or not, are never sent back (rule 6). False when it is no longer there (`404`).
+   */
   private async rewriteNames(name: BillRule, draft: StatementNameDraft | null): Promise<boolean> {
-    const current = await firstValueFrom(this.statementNames.list(name.billId));
-    if (!current.names.some((one) => one.id === name.id)) {
-      return false;
-    }
-    const names: StatementNameDraft[] = [];
-    for (const one of current.names) {
-      if (one.id !== name.id) {
-        names.push({
-          matchKind: one.matchKind,
-          matchText: one.matchText,
-          accountId: one.accountId,
-        });
-      } else if (draft) {
-        names.push(draft);
+    try {
+      if (draft) {
+        await firstValueFrom(this.statementNames.editOne(name.billId, name.id, draft));
+      } else {
+        await firstValueFrom(this.statementNames.removeOne(name.billId, name.id));
       }
+      return true;
+    } catch (thrown) {
+      if (asApiError(thrown).status === 404) {
+        return false;
+      }
+      throw thrown;
     }
-    await firstValueFrom(this.statementNames.replace(name.billId, names));
-    return true;
   }
 
   protected askToAskAgain(row: BankRowRule): void {

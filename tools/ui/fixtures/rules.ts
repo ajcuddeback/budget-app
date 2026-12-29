@@ -173,6 +173,7 @@ export const DEMO_RULE_BILLS: Record<string, Record<string, unknown>> = {
     amountTo: '130.0000',
     currency: 'USD',
     debtName: null,
+    paysACard: false,
     remembered: false,
     recent: {
       count: 2,
@@ -191,6 +192,7 @@ export const DEMO_RULE_BILLS: Record<string, Record<string, unknown>> = {
     amountTo: '342.1800',
     currency: 'USD',
     debtName: 'Car loan',
+    paysACard: false,
     remembered: true,
     recent: { count: 0, latest: null },
   },

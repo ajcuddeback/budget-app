@@ -3981,6 +3981,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get billMatch_field_text => 'Name on the statement';
 
   @override
+  String get billMatch_field_unknownKind =>
+      'This bill has a name this app can\'t read. Update the app to change its names.';
+
+  @override
   String billMatch_held_detail(String debt) {
     return 'Recording it pays $debt down. Your accounts don\'t change.';
   }
@@ -15788,6 +15792,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String rules_between(String from, String to) {
     return 'Amounts from $from to $to';
   }
+
+  @override
+  String get rules_bill_byCard => 'A card payment marks this bill, not this name.';
 
   @override
   String rules_bill_editLede(String bill) {

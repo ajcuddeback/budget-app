@@ -28,6 +28,8 @@ lets you change or delete it.
   what amount. *"Records the row as the bill's payment."* means the row you already have becomes
   that bill's payment; no second transaction is added. If the bill pays a loan, it says it can log
   the payment on that loan too, which pays the loan down.
+  A bill that pays a credit card says *"A card payment marks this bill, not this name."* instead:
+  your payment to the card marks it, so the name never does.
 - **Bank rows**: answers you gave about one row from your bank, such as *"Paid from an account
   Budget Owl doesn't track."*
 

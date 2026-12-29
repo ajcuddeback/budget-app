@@ -172,6 +172,8 @@ export interface BillRule {
   currency: string;
   /** A debt this bill pays: marking the bill can pay it down too. */
   debtName: string | null;
+  /** The bill pays a card: no name marks it, the card payment does. */
+  paysACard: boolean;
   /** Copied from a charge rule (*Remember this payee*). */
   remembered: boolean;
   recent: RecentMatch;

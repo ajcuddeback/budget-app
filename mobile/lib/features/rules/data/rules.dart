@@ -301,6 +301,7 @@ final class BillRule {
     required this.currency,
     required this.remembered,
     required this.recent,
+    this.paysACard = false,
     this.accountId,
     this.accountName,
     this.debtName,
@@ -319,6 +320,7 @@ final class BillRule {
     amountTo: json.string('amountTo'),
     currency: json.string('currency'),
     debtName: json.stringOrNull('debtName'),
+    paysACard: json.booleanOr('paysACard', fallback: false),
     remembered: json.booleanOr('remembered', fallback: false),
     recent: RecentMatch.fromJson(json.objectOrNull('recent')),
   );
@@ -339,6 +341,9 @@ final class BillRule {
 
   /// A debt this bill pays: marking the bill can pay it down too (non-negotiable 13).
   final String? debtName;
+
+  /// The bill pays a card: no name marks it, the card payment does (rule 13).
+  final bool paysACard;
 
   /// Copied from a charge rule (*Remember this payee*).
   final bool remembered;

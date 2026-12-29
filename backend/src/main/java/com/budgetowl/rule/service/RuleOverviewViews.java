@@ -33,6 +33,8 @@ public final class RuleOverviewViews {
      *     for a fixed bill
      * @param remembered copied from a charge rule (<em>Remember this payee</em>)
      * @param debtName a debt this bill pays, which a mark can pay down too, or null
+     * @param paysACard the bill pays a card's debt, so no name ever marks it: the card payment does
+     *     ({@code AutomaticBillPayment.paysACard}, the predicate the decider uses)
      */
     public record BillRule(
             UUID id,
@@ -47,6 +49,7 @@ public final class RuleOverviewViews {
             String amountTo,
             String currency,
             String debtName,
+            boolean paysACard,
             boolean remembered,
             RecentView recent) {
 

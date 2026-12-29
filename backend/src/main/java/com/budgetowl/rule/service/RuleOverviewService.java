@@ -2,6 +2,7 @@ package com.budgetowl.rule.service;
 
 import com.budgetowl.household.domain.Household;
 import com.budgetowl.household.service.MembershipService;
+import com.budgetowl.planlink.service.AutomaticBillPayment;
 import com.budgetowl.rule.domain.RecentMatches;
 import com.budgetowl.rule.domain.RecentMatches.Recent;
 import com.budgetowl.rule.domain.RuleMatcher;
@@ -21,6 +22,7 @@ import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -50,6 +52,7 @@ public class RuleOverviewService {
     private final RuleService rules;
     private final RuleBook book;
     private final RuleOverviewLedger ledger;
+    private final AutomaticBillPayment automatic;
     private final Clock clock;
 
     public RuleOverviewService(
@@ -57,11 +60,13 @@ public class RuleOverviewService {
             RuleService rules,
             RuleBook book,
             RuleOverviewLedger ledger,
+            AutomaticBillPayment automatic,
             Clock clock) {
         this.memberships = memberships;
         this.rules = rules;
         this.book = book;
         this.ledger = ledger;
+        this.automatic = automatic;
         this.clock = clock;
     }
 
@@ -117,9 +122,15 @@ public class RuleOverviewService {
         }
         Map<UUID, Recent> named = RecentMatches.everyMatch(nameCandidates, recent);
         String currency = household.baseCurrency().getCurrencyCode();
+        // A bill that pays a card is never marked by a name (BillMatchDecider): the card payment
+        // marks it. Asked once per bill, by the decider's own predicate, so the page says the same.
+        Map<UUID, Boolean> paysACard = new HashMap<>();
         List<BillRule> bills = new ArrayList<>(names.size());
         for (NameRow name : names) {
-            bills.add(bill(name, currency, named.getOrDefault(name.id(), Recent.NONE)));
+            boolean card =
+                    paysACard.computeIfAbsent(
+                            name.billId(), bill -> automatic.paysACard(householdId, bill));
+            bills.add(bill(name, currency, card, named.getOrDefault(name.id(), Recent.NONE)));
         }
 
         // One more than is shown, to know whether there are more without a count.
@@ -150,7 +161,7 @@ public class RuleOverviewService {
     }
 
     /** The bill's range as its own check reads it: expected, give or take when it varies. */
-    private static BillRule bill(NameRow name, String currency, Recent recent) {
+    private static BillRule bill(NameRow name, String currency, boolean paysACard, Recent recent) {
         BigDecimal expected = name.expectedAmount();
         BigDecimal from = expected;
         BigDecimal to = expected;
@@ -171,6 +182,7 @@ public class RuleOverviewService {
                 to.toPlainString(),
                 currency,
                 name.debtName(),
+                paysACard,
                 name.remembered(),
                 RecentView.of(recent));
     }

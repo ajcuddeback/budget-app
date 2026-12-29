@@ -217,9 +217,14 @@
                   @if (item.name.accountName; as account) {
                     <span class="rule-sub">{{ 'rules.onlyInAccount' | t: { account } }}</span>
                   }
-                  <span class="rule-sub">{{ 'rules.bill.records' | t }}</span>
-                  @if (item.name.debtName; as debt) {
-                    <span class="rule-sub">{{ 'rules.bill.paysDown' | t: { debt } }}</span>
+                  @if (item.name.paysACard) {
+                    <!-- Rule 13: a card's bill is marked by the card payment, never by a name. -->
+                    <span class="rule-sub">{{ 'rules.bill.byCard' | t }}</span>
+                  } @else {
+                    <span class="rule-sub">{{ 'rules.bill.records' | t }}</span>
+                    @if (item.name.debtName; as debt) {
+                      <span class="rule-sub">{{ 'rules.bill.paysDown' | t: { debt } }}</span>
+                    }
                   }
                   @if (item.name.remembered) {
                     <span class="rule-sub">{{ 'rules.bill.remembered' | t }}</span>

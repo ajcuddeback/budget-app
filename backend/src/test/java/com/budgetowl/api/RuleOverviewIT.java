@@ -202,6 +202,146 @@ class RuleOverviewIT extends ApiTestBase {
     }
 
     @Test
+    void a_bill_that_pays_a_card_says_no_name_marks_it() {
+        // AutomaticBillPayment.paysACard: a debt kept by hand held at a card. BillMatchDecider
+        // never marks such a bill by name, so the page must not say a name does (rule 13).
+        Household home = seedHousehold();
+        ApiResponse made =
+                home.owner()
+                        .post(
+                                "/api/accounts",
+                                "{\"name\":\"Amex\",\"type\":\"CREDIT_CARD\","
+                                        + "\"currency\":\"USD\",\"openingBalance\":\"0.00\"}");
+        assertThat(made.status()).as(made.body()).isIn(200, 201);
+        UUID card = UUID.fromString(made.stringField("id"));
+        UUID amex = bill(home.owner(), "Amex", "300.00", "");
+        ApiResponse debt =
+                home.owner()
+                        .post(
+                                "/api/debts",
+                                """
+                                {"name":"Amex","kind":"CREDIT_CARD","balance":"300.00",
+                                 "balanceDate":"%s","apr":"20","minimumPayment":"25.00",
+                                 "accountId":"%s","billId":"%s"}
+                                """
+                                        .formatted(today().minusDays(20), card, amex));
+        assertThat(debt.status()).as(debt.body()).isEqualTo(201);
+        UUID teco = bill(home.owner(), "TECO", "65.00", "");
+        for (UUID bill : java.util.List.of(amex, teco)) {
+            ApiResponse named =
+                    home.owner()
+                            .put(
+                                    "/api/bills/" + bill + "/statement-names",
+                                    "{\"names\":[{\"matchText\":\"X" + bill + "\"}]}");
+            assertThat(named.status()).as(named.body()).isEqualTo(200);
+        }
+
+        JsonNode bills = read(home.viewer().get("/api/rules/overview")).get("bills");
+
+        assertThat(bills).hasSize(2);
+        for (JsonNode name : bills) {
+            boolean isAmex = name.get("billId").asString().equals(amex.toString());
+            assertThat(name.get("paysACard").asBoolean()).as(name.toString()).isEqualTo(isAmex);
+        }
+    }
+
+    @Test
+    void a_name_changed_or_removed_alone_keeps_one_added_after_the_page_read() {
+        Household home = seedHousehold();
+        UUID teco = bill(home.owner(), "TECO", "65.00", "");
+        ApiResponse named =
+                home.owner()
+                        .put(
+                                "/api/bills/" + teco + "/statement-names",
+                                "{\"names\":[{\"matchText\":\"TECO\"},"
+                                        + "{\"matchText\":\"PEOPLES GAS\"}]}");
+        assertThat(named.status()).as(named.body()).isEqualTo(200);
+        JsonNode read = read(home.owner().get("/api/rules/overview")).get("bills");
+        String tecoId = null;
+        String gasId = null;
+        for (JsonNode name : read) {
+            if (name.get("matchText").asString().equals("TECO")) {
+                tecoId = name.get("id").asString();
+            } else {
+                gasId = name.get("id").asString();
+            }
+        }
+        // Another member's "Match to a bill" lands after the page read the names.
+        ApiResponse added =
+                home.member()
+                        .post(
+                                "/api/bills/" + teco + "/statement-names",
+                                "{\"matchText\":\"TECO ENERGY\",\"matchKind\":\"EXACT\"}");
+        assertThat(added.status()).as(added.body()).isEqualTo(201);
+
+        ApiResponse edited =
+                home.owner()
+                        .patch(
+                                "/api/bills/" + teco + "/statement-names/" + tecoId,
+                                "{\"matchText\":\"TECO PEOPLES\",\"matchKind\":\"STARTS_WITH\"}");
+        ApiResponse removed =
+                home.owner().delete("/api/bills/" + teco + "/statement-names/" + gasId);
+        ApiResponse again = home.owner().delete("/api/bills/" + teco + "/statement-names/" + gasId);
+        ApiResponse viewer =
+                home.viewer().delete("/api/bills/" + teco + "/statement-names/" + tecoId);
+
+        assertThat(edited.status()).as(edited.body()).isEqualTo(200);
+        assertThat(edited.stringField("matchKind")).isEqualTo("STARTS_WITH");
+        assertThat(removed.status()).as(removed.body()).isEqualTo(204);
+        assertThat(again.status()).isEqualTo(404);
+        assertThat(viewer.status()).isEqualTo(403);
+        assertThat(
+                        jdbc.queryForList(
+                                "SELECT match_kind || ' ' || match_text FROM bill_statement_names"
+                                        + " WHERE bill_id = ? ORDER BY match_text",
+                                String.class,
+                                teco))
+                .containsExactly("EXACT TECO ENERGY", "STARTS_WITH TECO PEOPLES");
+    }
+
+    @Test
+    void a_name_edit_refuses_a_bad_text_and_a_name_of_another_bill() {
+        Household home = seedHousehold();
+        UUID teco = bill(home.owner(), "TECO", "65.00", "");
+        UUID gas = bill(home.owner(), "Gas", "40.00", "");
+        home.owner()
+                .put(
+                        "/api/bills/" + teco + "/statement-names",
+                        "{\"names\":[{\"matchText\":\"TECO\"}]}");
+        String id =
+                jdbc.queryForObject(
+                        "SELECT id::text FROM bill_statement_names WHERE bill_id = ?",
+                        String.class,
+                        teco);
+
+        ApiResponse blank =
+                home.owner()
+                        .patch(
+                                "/api/bills/" + teco + "/statement-names/" + id,
+                                "{\"matchText\":\"  \"}");
+        ApiResponse missing =
+                home.owner().patch("/api/bills/" + teco + "/statement-names/" + id, "{}");
+        ApiResponse wrongBill =
+                home.owner()
+                        .patch(
+                                "/api/bills/" + gas + "/statement-names/" + id,
+                                "{\"matchText\":\"X\"}");
+        ApiResponse wrongBillDelete =
+                home.owner().delete("/api/bills/" + gas + "/statement-names/" + id);
+
+        assertThat(blank.status()).isEqualTo(400);
+        assertThat(missing.status()).isEqualTo(400);
+        assertThat(wrongBill.status()).isEqualTo(404);
+        assertThat(wrongBillDelete.status()).isEqualTo(404);
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT match_text FROM bill_statement_names WHERE id = ?::uuid",
+                                String.class,
+                                id))
+                .isEqualTo("TECO");
+    }
+
+    @Test
     void a_varying_bill_shows_its_range_and_the_debt_it_can_pay_down() {
         Household home = seedHousehold();
         UUID car =
@@ -223,6 +363,9 @@ class RuleOverviewIT extends ApiTestBase {
         assertThat(name.get("amountFrom").asString()).isEqualTo("275.0000");
         assertThat(name.get("amountTo").asString()).isEqualTo("325.0000");
         assertThat(name.get("debtName").asString()).isEqualTo("Honda");
+        assertThat(name.get("paysACard").asBoolean())
+                .as("an installment loan kept by hand: a name marks it")
+                .isFalse();
         assertThat(name.get("matchKind").asString()).isEqualTo("STARTS_WITH");
         assertThat(name.get("accountId").isNull()).isTrue();
     }

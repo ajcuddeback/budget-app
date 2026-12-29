@@ -59,6 +59,7 @@
   "more.yourMoney": "Your money",
   "more.questions": "{count} questions",
   "more.questionOne": "1 question",
+  "billMatch.field.unknownKind": "This bill has a name this app can't read. Update the app to change its names.",
   "more.rules": "{count} rules",
   "more.ruleOne": "1 rule",
   "more.thisServer": "This server",

@@ -55,6 +55,7 @@ const TECO: BillRule = {
   amountTo: '80.0000',
   currency: 'USD',
   debtName: null,
+  paysACard: false,
   remembered: false,
   recent: { count: 0, latest: null },
 };
@@ -120,7 +121,7 @@ describe('RulesPage', () => {
     undo: vi.fn(),
   };
 
-  const statementNames = { list: vi.fn(), replace: vi.fn() };
+  const statementNames = { list: vi.fn(), replace: vi.fn(), editOne: vi.fn(), removeOne: vi.fn() };
   const bankPairs = { forget: vi.fn() };
 
   async function render(
@@ -226,23 +227,9 @@ describe('RulesPage', () => {
     expect(items[1].textContent).toContain('Remembered from a payment.');
   });
 
-  it("edits a bill rule through the bill's own names, keeping the others", async () => {
+  it('edits one bill rule through its own route, sending no other name', async () => {
     const fixture = await render('OWNER', overviewOf([], [TECO]));
-    statementNames.list.mockReturnValue(
-      of({
-        names: [
-          { id: 'n0', matchKind: 'EXACT', matchText: 'TECO', accountId: null, accountName: null },
-          {
-            id: 'n1',
-            matchKind: 'CONTAINS',
-            matchText: 'TECO PEOPLES',
-            accountId: 'a1',
-            accountName: 'Checking',
-          },
-        ],
-      }),
-    );
-    statementNames.replace.mockReturnValue(of({ names: [] }));
+    statementNames.editOne.mockReturnValue(of({ ...TECO, matchText: 'TECO GAS' }));
     rules.overview.mockReturnValue(of(overviewOf([], [TECO])));
 
     buttonNamed(root(fixture).querySelectorAll<HTMLElement>('.rule')[0], /Edit/).click();
@@ -253,42 +240,43 @@ describe('RulesPage', () => {
     buttonNamed(root(fixture).querySelector<HTMLElement>('dialog')!, /Save/).click();
     await settle(fixture);
 
-    expect(statementNames.replace).toHaveBeenCalledWith('b1', [
-      { matchKind: 'EXACT', matchText: 'TECO', accountId: null },
-      { matchKind: 'CONTAINS', matchText: 'TECO GAS', accountId: 'a1' },
-    ]);
+    expect(statementNames.editOne).toHaveBeenCalledWith('b1', 'n1', {
+      matchKind: 'CONTAINS',
+      matchText: 'TECO GAS',
+      accountId: 'a1',
+    });
+    expect(statementNames.list).not.toHaveBeenCalled();
+    expect(statementNames.replace).not.toHaveBeenCalled();
     expect(root(fixture).textContent).toContain('Name saved.');
   });
 
-  it('deletes a bill rule after asking, and only that name', async () => {
+  it('deletes one bill rule after asking, through its own route', async () => {
     const fixture = await render('OWNER', overviewOf([], [TECO]));
-    statementNames.list.mockReturnValue(
-      of({
-        names: [
-          { id: 'n0', matchKind: 'EXACT', matchText: 'TECO', accountId: null, accountName: null },
-          {
-            id: 'n1',
-            matchKind: 'CONTAINS',
-            matchText: 'TECO PEOPLES',
-            accountId: 'a1',
-            accountName: 'Checking',
-          },
-        ],
-      }),
-    );
-    statementNames.replace.mockReturnValue(of({ names: [] }));
+    statementNames.removeOne.mockReturnValue(of(undefined));
 
     buttonNamed(root(fixture).querySelectorAll<HTMLElement>('.rule')[0], /Delete/).click();
     await settle(fixture);
-    expect(statementNames.replace).not.toHaveBeenCalled();
+    expect(statementNames.removeOne).not.toHaveBeenCalled();
     expect(root(fixture).textContent).toContain('Delete this name?');
 
     buttonNamed(root(fixture).querySelector<HTMLElement>('dialog')!, /Delete/).click();
     await settle(fixture);
 
-    expect(statementNames.replace).toHaveBeenCalledWith('b1', [
-      { matchKind: 'EXACT', matchText: 'TECO', accountId: null },
-    ]);
+    expect(statementNames.removeOne).toHaveBeenCalledWith('b1', 'n1');
+    expect(statementNames.replace).not.toHaveBeenCalled();
+    expect(root(fixture).textContent).toContain('Name deleted.');
+  });
+
+  it('says a card payment marks a card bill, and never that a name records it', async () => {
+    const fixture = await render(
+      'OWNER',
+      overviewOf([], [{ ...CAR, paysACard: true, billName: 'Amex', debtName: 'Amex' }]),
+    );
+    const item = root(fixture).querySelector<HTMLElement>('.rule')!;
+
+    expect(item.textContent).toContain('A card payment marks this bill, not this name.');
+    expect(item.textContent).not.toContain("Records the row as the bill's payment.");
+    expect(item.textContent).not.toContain('paying it down');
   });
 
   it('takes back a remembered bank-row answer with Ask again', async () => {

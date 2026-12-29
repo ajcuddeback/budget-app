@@ -5992,6 +5992,10 @@
   "@billMatch_field_text": {
     "description": "Web en.json \"billMatch.field.text\"."
   },
+  "billMatch_field_unknownKind": "This bill has a name this app can't read. Update the app to change its names.",
+  "@billMatch_field_unknownKind": {
+    "description": "Mobile only (l10n/mobile.en.json \"billMatch.field.unknownKind\")."
+  },
   "billMatch_held_detail": "Recording it pays {debt} down. Your accounts don't change.",
   "@billMatch_held_detail": {
     "description": "Web en.json \"billMatch.held.detail\".",
@@ -24392,6 +24396,10 @@
         "type": "String"
       }
     }
+  },
+  "rules_bill_byCard": "A card payment marks this bill, not this name.",
+  "@rules_bill_byCard": {
+    "description": "Web en.json \"rules.bill.byCard\"."
   },
   "rules_bill_editLede": "Rows that match it mark {bill} paid, when the amount fits.",
   "@rules_bill_editLede": {

@@ -1675,7 +1675,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
     // ---- statement names (#163) ---------------------------------------------------------------
     if (
       /^\/api\/(bill-matches|statement-names)(\/|$)/.test(url.pathname) ||
-      /^\/api\/bills\/[^/]+\/statement-names$/.test(url.pathname)
+      /^\/api\/bills\/[^/]+\/statement-names(\/[^/]+)?$/.test(url.pathname)
     ) {
       if (billMatchesMode === 'unsupported') {
         return json(
@@ -1719,6 +1719,27 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       if (at === 'POST /api/statement-names/preview')
         return json(route, 200, DEMO_STATEMENT_PREVIEW);
       const named = /^\/api\/bills\/([^/]+)\/statement-names$/.exec(url.pathname);
+      // One name changed or removed alone (#196, the Rules page); the bill's others untouched.
+      const oneName = /^\/api\/bills\/([^/]+)\/statement-names\/([^/]+)$/.exec(url.pathname);
+      if (oneName) {
+        const [, billId, nameId] = oneName;
+        const names = statementNames[billId] ?? [];
+        if (!names.some((one) => one['id'] === nameId)) {
+          return problem(route, DEMO_PROBLEMS.notFound);
+        }
+        if (method === 'DELETE') {
+          statementNames[billId] = names.filter((one) => one['id'] !== nameId);
+          return route.fulfill({ status: 204 });
+        }
+        const changed = {
+          id: `${nameId}-edited`,
+          accountId: null,
+          accountName: null,
+          ...(body as Record<string, unknown>),
+        };
+        statementNames[billId] = names.map((one) => (one['id'] === nameId ? changed : one));
+        return json(route, 200, changed);
+      }
       if (named && method === 'GET') {
         return json(route, 200, { names: statementNames[named[1]] ?? [] });
       }

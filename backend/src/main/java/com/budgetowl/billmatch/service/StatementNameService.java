@@ -204,6 +204,90 @@ public class StatementNameService {
         return views(householdId, names.findForBill(householdId, billId));
     }
 
+    /**
+     * Changes one name and nothing else of the bill's (the Rules page, #196). A changed name is a
+     * plain one from then on, as the bill form makes it: a copy a charge rule kept goes, and takes
+     * that charge rule with it. A change to what another of the bill's names already says folds
+     * into that one.
+     *
+     * @throws com.budgetowl.common.ForbiddenException for a {@code VIEWER}, before any lookup
+     * @throws NotFoundException for a bill, name or account not this household's
+     * @throws InvalidRequestException {@code validation-failed} for a bad text
+     */
+    @Transactional
+    public NameView edit(UUID actorId, UUID billId, UUID nameId, NameInput input) {
+        HouseholdMember member = memberships.requireWriteAccess(actorId);
+        UUID householdId = member.household().id();
+        List<BillStatementName> existing = lockedNames(householdId, billId);
+        BillStatementName name = one(existing, nameId);
+        Terms terms = terms(householdId, input);
+        if (Terms.of(name).equals(terms)) {
+            return views(householdId, List.of(name)).getFirst();
+        }
+        BillStatementName same =
+                existing.stream()
+                        .filter(each -> !each.id().equals(nameId))
+                        .filter(each -> Terms.of(each).equals(terms))
+                        .findFirst()
+                        .orElse(null);
+        remove(householdId, name);
+        BillStatementName kept =
+                same != null
+                        ? same
+                        : save(
+                                BillStatementName.of(
+                                        householdId,
+                                        billId,
+                                        terms.kind(),
+                                        terms.text(),
+                                        terms.accountId(),
+                                        actorId));
+        log.info(
+                "bill statement name changed householdId={} billId={} nameId={} nowId={}"
+                        + " byUserId={}",
+                householdId,
+                billId,
+                nameId,
+                kept.id(),
+                actorId);
+        return views(householdId, List.of(kept)).getFirst();
+    }
+
+    /**
+     * Removes one name and nothing else of the bill's (the Rules page, #196). A copy a charge rule
+     * kept takes that charge rule with it, as removing it in the bill form does.
+     *
+     * @throws com.budgetowl.common.ForbiddenException for a {@code VIEWER}, before any lookup
+     * @throws NotFoundException for a bill or name not this household's
+     */
+    @Transactional
+    public void delete(UUID actorId, UUID billId, UUID nameId) {
+        HouseholdMember member = memberships.requireWriteAccess(actorId);
+        UUID householdId = member.household().id();
+        BillStatementName name = one(lockedNames(householdId, billId), nameId);
+        remove(householdId, name);
+        log.info(
+                "bill statement name removed householdId={} billId={} nameId={} byUserId={}",
+                householdId,
+                billId,
+                nameId,
+                actorId);
+    }
+
+    /** The bill's names, with the bill locked as {@link #replace} locks it. */
+    private List<BillStatementName> lockedNames(UUID householdId, UUID billId) {
+        bills.findByIdAndHouseholdIdForUpdate(billId, householdId)
+                .orElseThrow(() -> new NotFoundException("no such bill"));
+        return names.findForBill(householdId, billId);
+    }
+
+    private static BillStatementName one(List<BillStatementName> names, UUID nameId) {
+        return names.stream()
+                .filter(each -> each.id().equals(nameId))
+                .findFirst()
+                .orElseThrow(() -> new NotFoundException("no such statement name"));
+    }
+
     /** What {@link #add} did: the name, and what was decided about the row it was made from. */
     public record Added(NameView name, BillMatchDecider.Result decided) {}
 

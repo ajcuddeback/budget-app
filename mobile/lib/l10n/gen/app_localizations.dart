@@ -6728,6 +6728,12 @@ abstract class AppLocalizations {
   /// **'Name on the statement'**
   String get billMatch_field_text;
 
+  /// Mobile only (l10n/mobile.en.json "billMatch.field.unknownKind").
+  ///
+  /// In en, this message translates to:
+  /// **'This bill has a name this app can\'t read. Update the app to change its names.'**
+  String get billMatch_field_unknownKind;
+
   /// Web en.json "billMatch.held.detail".
   ///
   /// In en, this message translates to:
@@ -25884,6 +25890,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Amounts from {from} to {to}'**
   String rules_between(String from, String to);
+
+  /// Web en.json "rules.bill.byCard".
+  ///
+  /// In en, this message translates to:
+  /// **'A card payment marks this bill, not this name.'**
+  String get rules_bill_byCard;
 
   /// Web en.json "rules.bill.editLede".
   ///

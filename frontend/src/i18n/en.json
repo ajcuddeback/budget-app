@@ -587,6 +587,7 @@
   "rules.bill.pays": "Pays {bill}: {amount}",
   "rules.bill.paysRange": "Pays {bill}: {from} to {to}",
   "rules.bill.records": "Records the row as the bill's payment.",
+  "rules.bill.byCard": "A card payment marks this bill, not this name.",
   "rules.bill.paysDown": "Can log the payment on {debt} too, paying it down.",
   "rules.bill.remembered": "Remembered from a payment.",
   "rules.bill.inactive": "The bill isn't active, so this marks nothing paid.",
