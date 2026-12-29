@@ -25816,14 +25816,18 @@
   "@transactions_panel_transferBox": {
     "description": "Web en.json \"transactions.panel.transferBox\"."
   },
-  "transactions_panel_waitingHow": "Budget Owl pairs it on its own when the payment leaving your bank account syncs. If nothing matches within 5 days, it asks you on {date}.",
-  "@transactions_panel_waitingHow": {
-    "description": "Web en.json \"transactions.panel.waitingHow\".",
+  "transactions_panel_waitingAsk": "If nothing matches within 5 days, it asks you on {date}.",
+  "@transactions_panel_waitingAsk": {
+    "description": "Web en.json \"transactions.panel.waitingAsk\".",
     "placeholders": {
       "date": {
         "type": "String"
       }
     }
+  },
+  "transactions_panel_waitingHow": "Budget Owl pairs it on its own when the payment leaving your bank account syncs.",
+  "@transactions_panel_waitingHow": {
+    "description": "Web en.json \"transactions.panel.waitingHow\"."
   },
   "transactions_panel_whatWasIt": "What was it?",
   "@transactions_panel_whatWasIt": {

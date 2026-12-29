@@ -390,7 +390,9 @@ describe('DetailPanelComponent: where the row came from', () => {
     );
     const day = TestBed.inject(I18nService).formatDate('2026-11-18');
 
-    expect(root.querySelector('[data-testid="waiting-how"]')?.textContent?.trim()).toBe(
+    expect(
+      root.querySelector('[data-testid="waiting-how"]')?.textContent?.replace(/\s+/g, ' ').trim(),
+    ).toBe(
       'Budget Owl pairs it on its own when the payment leaving your bank account syncs. ' +
         `If nothing matches within 5 days, it asks you on ${day}.`,
     );

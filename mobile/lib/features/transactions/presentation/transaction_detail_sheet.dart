@@ -221,7 +221,9 @@ class _TransactionDetailSheetState extends ConsumerState<TransactionDetailSheet>
         Text(syncedFromText(context, widget.account?.bank, ref.watch(clockProvider)())),
         if (pending) Text(l.transactions_panel_stillPending),
         if (widget.waitingAskFrom case final CalendarDate day)
-          Text(l.transactions_panel_waitingHow(context.date(day))),
+          Text(
+            '${l.transactions_panel_waitingHow} ${l.transactions_panel_waitingAsk(context.date(day))}',
+          ),
       ] else ...[
         Text(l.transactions_panel_byHand),
         if (pending) ...[

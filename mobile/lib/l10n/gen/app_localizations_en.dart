@@ -16776,9 +16776,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transactions_panel_transferBox => 'Money moved between your own accounts.';
 
   @override
-  String transactions_panel_waitingHow(String date) {
-    return 'Budget Owl pairs it on its own when the payment leaving your bank account syncs. If nothing matches within 5 days, it asks you on $date.';
+  String transactions_panel_waitingAsk(String date) {
+    return 'If nothing matches within 5 days, it asks you on $date.';
   }
+
+  @override
+  String get transactions_panel_waitingHow =>
+      'Budget Owl pairs it on its own when the payment leaving your bank account syncs.';
 
   @override
   String get transactions_panel_whatWasIt => 'What was it?';

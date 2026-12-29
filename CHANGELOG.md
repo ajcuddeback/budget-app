@@ -11,7 +11,7 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
-- **Transactions says when your banks last synced**, and which bank is behind if one is. A transaction from your bank names the bank it came from, and a card payment waiting for its other half says what it's waiting for.
+- **Transactions says when your banks last synced**, and a transaction from your bank names its bank and says what it's waiting for.
 
 ## [0.9.0] - 2026-12-29
 

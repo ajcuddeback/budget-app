@@ -27601,11 +27601,17 @@ abstract class AppLocalizations {
   /// **'Money moved between your own accounts.'**
   String get transactions_panel_transferBox;
 
+  /// Web en.json "transactions.panel.waitingAsk".
+  ///
+  /// In en, this message translates to:
+  /// **'If nothing matches within 5 days, it asks you on {date}.'**
+  String transactions_panel_waitingAsk(String date);
+
   /// Web en.json "transactions.panel.waitingHow".
   ///
   /// In en, this message translates to:
-  /// **'Budget Owl pairs it on its own when the payment leaving your bank account syncs. If nothing matches within 5 days, it asks you on {date}.'**
-  String transactions_panel_waitingHow(String date);
+  /// **'Budget Owl pairs it on its own when the payment leaving your bank account syncs.'**
+  String get transactions_panel_waitingHow;
 
   /// Web en.json "transactions.panel.whatWasIt".
   ///
