@@ -365,7 +365,17 @@
           @if (canRemember()) {
             <label class="checkbox">
               <input type="checkbox" formControlName="planRemember" />
-              {{ 'planLink.remember' | t: { payee: form.controls.payeeName.value.trim() } }}
+              @if (chosenBill(); as bill) {
+                {{
+                  'planLink.rememberAmount'
+                    | t
+                      : {
+                          payee: form.controls.payeeName.value.trim(),
+                          amount: (bill.expectedAmount | money: currency()),
+                          account: accountName(),
+                        }
+                }}
+              }
             </label>
             <p class="field-hint">
               {{ 'planLink.rememberHint' | t: { payee: form.controls.payeeName.value.trim() } }}
@@ -375,7 +385,7 @@
             @if (chosenBill()?.existingPayment; as logged) {
               <p>
                 {{
-                  'planLink.alreadyLogged'
+                  (logged.mayBe ? 'planLink.mayBeLogged' : 'planLink.alreadyLogged')
                     | t
                       : {
                           amount: (logged.amount | money: currency()),

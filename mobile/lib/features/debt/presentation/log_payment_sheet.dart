@@ -104,6 +104,14 @@ class _LogPaymentSheetState extends ConsumerState<LogPaymentSheet> {
       : const [];
   bool _previewUnavailable = false;
 
+  /// The bill dates still open near a payment typed by hand when two or more are (0.8.3): its
+  /// bill date is decided once, as it is logged, so the sheet asks which. Never of a planned extra.
+  List<CalendarDate> get _datesNear =>
+      _linked && _extra != null ? const [] : _preview?.billDatesNear ?? const [];
+
+  /// The dates the sheet asks between: the month's still due, else the open ones near it.
+  List<CalendarDate> get _askedDates => _billDates.length > 1 ? _billDates : _datesNear;
+
   /// What the debt's bill already recorded that month, when this payment is typed by hand (#176):
   /// not counted toward the planned extra and not the bank's row.
   PaidByItsBill? get _paidByItsBill =>
@@ -293,7 +301,7 @@ class _LogPaymentSheetState extends ConsumerState<LogPaymentSheet> {
               billDueDate:
                   _possibleDue != null && _askedAbout == _possibleDue && _isThatPayment == true
                   ? _possibleDue
-                  : _billDates.length > 1
+                  : _askedDates.length > 1 && _askedDates.contains(_billDate)
                   ? _billDate
                   : null,
               confirmSecondPayment: alreadyPaid,
@@ -517,24 +525,33 @@ class _LogPaymentSheetState extends ConsumerState<LogPaymentSheet> {
             contentPadding: EdgeInsetsDirectional.zero,
             controlAffinity: ListTileControlAffinity.leading,
             title: Text(l.debt_payment_takeFrom(account.name)),
+            // Said plainly (0.8.2): ticked, a new payment leaves the account, so one the bank
+            // already shows would leave it twice.
+            subtitle: Text(l.debt_payment_takeFromHint(account.name)),
             onChanged: _busy ? null : (on) => setState(() => _takeOut = on ?? false),
           ),
-        if (_billDates case [final only])
-          Text(
-            l.debt_payment_billAnswered(context.date(only)),
-            style: Theme.of(context).textTheme.bodySmall,
-          )
-        else if (_billDates.length > 1)
+        // Two dates it may pay (the month's still due, or the open ones near it, 0.8.3): the
+        // person says which, since the claim is decided now and never again.
+        if (_askedDates.length > 1)
           DropdownButtonFormField<CalendarDate?>(
-            initialValue: _billDates.contains(_billDate) ? _billDate : null,
+            initialValue: _askedDates.contains(_billDate) ? _billDate : null,
             isExpanded: true,
-            decoration: InputDecoration(labelText: l.debt_payment_billDate),
+            decoration: InputDecoration(
+              labelText: _billDates.length > 1
+                  ? l.debt_payment_billDate
+                  : l.debt_payment_whichBillDate,
+            ),
             items: [
               DropdownMenuItem<CalendarDate?>(child: Text(l.debt_payment_billDateNone)),
-              for (final day in _billDates)
+              for (final day in _askedDates)
                 DropdownMenuItem<CalendarDate?>(value: day, child: Text(context.date(day))),
             ],
             onChanged: _busy ? null : (day) => setState(() => _billDate = day),
+          )
+        else if (_billDates case [final only])
+          Text(
+            l.debt_payment_billAnswered(context.date(only)),
+            style: Theme.of(context).textTheme.bodySmall,
           ),
         fieldGap,
         TextFormField(

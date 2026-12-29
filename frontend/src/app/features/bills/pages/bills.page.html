@@ -831,7 +831,14 @@
                     <span class="occurrence-date">{{ occurrence.dueDate | dateOnly }}</span>
 
                     <span class="occurrence-status">
-                      <span class="tag tag-neutral">{{ statusKey(occurrence.status) | t }}</span>
+                      @if (skippedBeforeStart(occurrence)) {
+                        <!-- One plain chip (0.8.2): "Skipped", "Recorded before it starts ·
+                             kept", "You recorded this" and "not counted this month" said the
+                             same thing four ways. -->
+                        <span class="tag tag-neutral">{{ 'bills.beforeStartSkipped' | t }}</span>
+                      } @else {
+                        <span class="tag tag-neutral">{{ statusKey(occurrence.status) | t }}</span>
+                      }
                       @if (occurrence.overdue) {
                         <span class="tag">{{ 'bills.overdue' | t }}</span>
                       }
@@ -842,7 +849,9 @@
                         <!-- Ticked before Mark paid recorded or linked a payment (#115). -->
                         <span class="tag tag-neutral">{{ 'bills.paidNoTransaction' | t }}</span>
                       }
-                      @if (occurrence.beforeStart && bill.startDate) {
+                      @if (
+                        occurrence.beforeStart && bill.startDate && !skippedBeforeStart(occurrence)
+                      ) {
                         <!-- A start date never removes a record; it says so instead. -->
                         <span class="tag tag-neutral">{{
                           'bills.beforeStart' | t: { date: (bill.startDate | dateOnly) }
@@ -854,7 +863,7 @@
                           'bills.afterEnd' | t: { date: (bill.endDate | dateOnly) }
                         }}</span>
                       }
-                      @if (occurrence.recorded) {
+                      @if (occurrence.recorded && !skippedBeforeStart(occurrence)) {
                         <!-- A figure somebody asserted is never shown as one the app inferred. -->
                         <span class="tag tag-neutral">{{
                           sourceKey(occurrence.statusSource) | t
@@ -888,7 +897,7 @@
                           [class.is-discounted]="occurrence.status === 'SKIPPED'"
                           >{{ theFigure(occurrence) | money: bill.currency }}</span
                         >
-                        @if (occurrence.status === 'SKIPPED') {
+                        @if (occurrence.status === 'SKIPPED' && !skippedBeforeStart(occurrence)) {
                           <span class="pair-label">{{ 'bills.notCounted' | t }}</span>
                         }
                       </span>

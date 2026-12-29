@@ -6503,8 +6503,14 @@ abstract class AppLocalizations {
   /// Web en.json "bills.beforeStart".
   ///
   /// In en, this message translates to:
-  /// **'Recorded before it starts on {date} · kept'**
+  /// **'From before this bill started on {date} · still counted'**
   String bills_beforeStart(String date);
+
+  /// Web en.json "bills.beforeStartSkipped".
+  ///
+  /// In en, this message translates to:
+  /// **'Before this bill started · not counted'**
+  String get bills_beforeStartSkipped;
 
   /// Web en.json "bills.billPaidFromHint".
   ///
@@ -10031,7 +10037,7 @@ abstract class AppLocalizations {
   /// Web en.json "checkIn.charge.remember".
   ///
   /// In en, this message translates to:
-  /// **'Remember: this payee in this account pays this bill'**
+  /// **'Remember: this payee\'s charges of this amount, in this account, pay this bill'**
   String get checkIn_charge_remember;
 
   /// Web en.json "checkIn.charge.whichBill".
@@ -13379,7 +13385,7 @@ abstract class AppLocalizations {
   /// Web en.json "debt.payment.paidFromHint".
   ///
   /// In en, this message translates to:
-  /// **'Which account the money left. Nothing is recorded there; used to match a charge later.'**
+  /// **'Only notes where the money left. Nothing new is recorded in that account.'**
   String get debt_payment_paidFromHint;
 
   /// Web en.json "debt.payment.preview".
@@ -13418,6 +13424,12 @@ abstract class AppLocalizations {
   /// **'Take it out of {account}'**
   String debt_payment_takeFrom(String account);
 
+  /// Web en.json "debt.payment.takeFromHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Records this payment leaving {account}. Untick it if your bank already shows it.'**
+  String debt_payment_takeFromHint(String account);
+
   /// Web en.json "debt.payment.takenFrom".
   ///
   /// In en, this message translates to:
@@ -13441,6 +13453,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{amount} — what is scheduled'**
   String debt_payment_useScheduled(String amount);
+
+  /// Web en.json "debt.payment.whichBillDate".
+  ///
+  /// In en, this message translates to:
+  /// **'Which bill date is this for?'**
+  String get debt_payment_whichBillDate;
 
   /// Web en.json "debt.progress".
   ///
@@ -21691,6 +21709,12 @@ abstract class AppLocalizations {
   /// **'Amount differs'**
   String get planLink_amountDiffers;
 
+  /// Web en.json "planLink.amountNote".
+  ///
+  /// In en, this message translates to:
+  /// **'This records {paid} paid, not the {budgeted} budgeted. The bill stays as it is.'**
+  String planLink_amountNote(String paid, String budgeted);
+
   /// Web en.json "planLink.billLede".
   ///
   /// In en, this message translates to:
@@ -21721,6 +21745,18 @@ abstract class AppLocalizations {
   /// **'Linked. The bill is marked paid.'**
   String get planLink_doneBill;
 
+  /// Web en.json "planLink.doneBillAlreadyLogged".
+  ///
+  /// In en, this message translates to:
+  /// **'Linked. The bill is marked paid; the loan already has this payment.'**
+  String get planLink_doneBillAlreadyLogged;
+
+  /// Web en.json "planLink.doneBillAsked".
+  ///
+  /// In en, this message translates to:
+  /// **'Linked. The bill is marked paid. We\'ll ask you in Needs you about the loan.'**
+  String get planLink_doneBillAsked;
+
   /// Web en.json "planLink.doneBillDebt".
   ///
   /// In en, this message translates to:
@@ -21744,6 +21780,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{date}, {amount} planned'**
   String planLink_expectedOn(String date, String amount);
+
+  /// Web en.json "planLink.fewerDates".
+  ///
+  /// In en, this message translates to:
+  /// **'Only the nearest dates'**
+  String get planLink_fewerDates;
 
   /// Web en.json "planLink.incomeLede".
   ///
@@ -21799,6 +21841,12 @@ abstract class AppLocalizations {
   /// **'Counted in your plan'**
   String get planLink_linkedTitle;
 
+  /// Web en.json "planLink.mayBeLogged".
+  ///
+  /// In en, this message translates to:
+  /// **'This may already be on the loan: {amount} on {date}. We\'ll ask you in Needs you.'**
+  String planLink_mayBeLogged(String amount, String date);
+
   /// Web en.json "planLink.none".
   ///
   /// In en, this message translates to:
@@ -21840,6 +21888,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{action}: {payee}'**
   String planLink_openFor(String action, String payee);
+
+  /// Web en.json "planLink.otherDates".
+  ///
+  /// In en, this message translates to:
+  /// **'Another date'**
+  String get planLink_otherDates;
 
   /// Web en.json "planLink.overdue".
   ///
@@ -21883,10 +21937,16 @@ abstract class AppLocalizations {
   /// **'Remember this for {payee}'**
   String planLink_remember(String payee);
 
+  /// Web en.json "planLink.rememberAmount".
+  ///
+  /// In en, this message translates to:
+  /// **'Remember: {payee} charges of about {amount} to {account} pay this bill'**
+  String planLink_rememberAmount(String payee, String amount, String account);
+
   /// Web en.json "planLink.rememberHint".
   ///
   /// In en, this message translates to:
-  /// **'Next time {payee} is charged to this account, this bill is marked paid on its own.'**
+  /// **'Another amount from {payee} is asked about in Needs you, never marked paid.'**
   String planLink_rememberHint(String payee);
 
   /// Web en.json "planLink.suggestedName".
@@ -24673,6 +24733,18 @@ abstract class AppLocalizations {
   /// **'Transaction recorded and linked.'**
   String get transactions_createdLinked;
 
+  /// Web en.json "transactions.createdLinkedAlreadyLogged".
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction recorded and linked. The loan already has this payment.'**
+  String get transactions_createdLinkedAlreadyLogged;
+
+  /// Web en.json "transactions.createdLinkedAsked".
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction recorded and linked. We\'ll ask you in Needs you about the loan.'**
+  String get transactions_createdLinkedAsked;
+
   /// Web en.json "transactions.date".
   ///
   /// In en, this message translates to:
@@ -25344,6 +25416,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Transaction saved and linked.'**
   String get transactions_updatedLinked;
+
+  /// Web en.json "transactions.updatedLinkedAlreadyLogged".
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction saved and linked. The loan already has this payment.'**
+  String get transactions_updatedLinkedAlreadyLogged;
+
+  /// Web en.json "transactions.updatedLinkedAsked".
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction saved and linked. We\'ll ask you in Needs you about the loan.'**
+  String get transactions_updatedLinkedAsked;
 
   /// Web en.json "transfers.accountsFixed".
   ///

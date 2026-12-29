@@ -1530,20 +1530,26 @@ class _OccurrenceRow extends StatelessWidget {
             spacing: SpaceTokens.s2,
             runSpacing: SpaceTokens.s1,
             children: [
-              Tag(context.message(o.status.messageKey)),
+              // One plain chip for a date skipped before the bill started (0.8.2): "Skipped",
+              // "Recorded before it starts · kept", "You recorded this" and "not counted this
+              // month" said the same thing four ways.
+              if (o.skippedBeforeStart)
+                Tag(l.bills_beforeStartSkipped)
+              else
+                Tag(context.message(o.status.messageKey)),
               if (o.overdue) Tag(l.bills_overdue, strong: true),
               if (o.surprising) Tag(l.bills_surprising, strong: true),
               // A start date never removes a record; it says so instead.
-              if (o.beforeStart && bill.startDate != null)
+              if (o.beforeStart && bill.startDate != null && !o.skippedBeforeStart)
                 Tag(l.bills_beforeStart(context.date(bill.startDate!))),
               // An end date never removes a record either (#85).
               if (o.afterEnd && bill.endDate != null)
                 Tag(l.bills_afterEnd(context.date(bill.endDate!))),
               // A figure somebody asserted is never shown as one the app inferred.
-              if (o.recorded) Tag(context.message(o.sourceKey)),
+              if (o.recorded && !o.skippedBeforeStart) Tag(context.message(o.sourceKey)),
               // Paid and nothing records it (#115): said plainly, with a way to link one.
               if (o.paidWithoutTransaction) Tag(l.bills_paidNoTransaction, strong: true),
-              if (skipped)
+              if (skipped && !o.skippedBeforeStart)
                 Text(l.bills_notCounted, style: text.bodySmall?.copyWith(color: c.muted)),
             ],
           ),

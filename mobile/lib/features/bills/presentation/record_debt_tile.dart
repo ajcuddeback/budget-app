@@ -1,9 +1,21 @@
 import 'package:budget_owl/core/l10n/l10n.dart';
 import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
-import 'package:budget_owl/features/transactions/domain/plan_link.dart' show ExistingPayment;
+import 'package:budget_owl/features/transactions/domain/plan_link.dart'
+    show ExistingPayment, PlanLinked;
+import 'package:budget_owl/l10n/gen/app_localizations.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:material_ui/material_ui.dart';
+
+/// What a link of a bill's date said, from what the server did on the loan (0.8.2), never from the
+/// box as it was sent: an older server that says nothing reads as nothing recorded.
+String linkedNotice(AppLocalizations l, PlanLinked linked) => linked.debtPaymentRecorded
+    ? l.planLink_doneBillDebt
+    : linked.alreadyLogged
+    ? l.planLink_doneBillAlreadyLogged
+    : linked.asked
+    ? l.planLink_doneBillAsked
+    : l.bills_useTransactionDone;
 
 /// "Also record this against {debt}" (#127): shown on every flow that marks a bill's occurrence
 /// paid, for a bill that pays a debt, and **nowhere else**.
@@ -57,7 +69,9 @@ class RecordDebtTile extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         CardNote(
-          l.planLink_alreadyLogged(context.money(already.amount), context.date(already.date)),
+          already.mayBe
+              ? l.planLink_mayBeLogged(context.money(already.amount), context.date(already.date))
+              : l.planLink_alreadyLogged(context.money(already.amount), context.date(already.date)),
         ),
         tile,
       ],

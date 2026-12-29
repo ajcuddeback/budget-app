@@ -732,9 +732,17 @@ export class TransactionsPage {
     this.dialogError.set(null);
     try {
       if (target.transaction === null) {
-        await firstValueFrom(this.service.create(buildTransactionCreate(form)));
+        const created = await firstValueFrom(this.service.create(buildTransactionCreate(form)));
         this.lastAccount.remember('transaction', form.accountId);
-        this.notice.set(form.planLink ? 'transactions.createdLinked' : 'transactions.created');
+        this.notice.set(
+          !form.planLink
+            ? 'transactions.created'
+            : skippedOnTheLoan(created) === 'ALREADY_LOGGED'
+              ? 'transactions.createdLinkedAlreadyLogged'
+              : skippedOnTheLoan(created) === 'ASKED'
+                ? 'transactions.createdLinkedAsked'
+                : 'transactions.createdLinked',
+        );
       } else {
         const original = target.transaction;
         const patch = buildTransactionPatch(original, form);
@@ -749,8 +757,9 @@ export class TransactionsPage {
         if (moveChanges && current !== null) {
           await firstValueFrom(this.moves.unfile(original.id));
         }
+        let saved: Transaction | null = null;
         if (!patchIsEmpty(patch)) {
-          await firstValueFrom(this.service.update(original.id, patch));
+          saved = await firstValueFrom(this.service.update(original.id, patch));
         }
         if (moveChanges && wanted !== null) {
           await firstValueFrom(this.moves.file(original.id, wanted));
@@ -759,7 +768,11 @@ export class TransactionsPage {
           moveChanges && wanted !== null
             ? 'moves.filed'
             : form.planLink
-              ? 'transactions.updatedLinked'
+              ? skippedOnTheLoan(saved) === 'ALREADY_LOGGED'
+                ? 'transactions.updatedLinkedAlreadyLogged'
+                : skippedOnTheLoan(saved) === 'ASKED'
+                  ? 'transactions.updatedLinkedAsked'
+                  : 'transactions.updatedLinked'
               : 'transactions.updated',
         );
       }
@@ -896,7 +909,11 @@ export class TransactionsPage {
           ? 'planLink.doneIncome'
           : linked.debtPaymentRecorded
             ? 'planLink.doneBillDebt'
-            : 'planLink.doneBill',
+            : linked.debtPaymentSkipped === 'ALREADY_LOGGED'
+              ? 'planLink.doneBillAlreadyLogged'
+              : linked.debtPaymentSkipped === 'ASKED'
+                ? 'planLink.doneBillAsked'
+                : 'planLink.doneBill',
       );
       await this.reloadLedger();
     } catch (thrown) {
@@ -1375,4 +1392,12 @@ export function newestNew(rows: readonly Transaction[]): string | null {
     }
   }
   return newest;
+}
+
+/**
+ * Why the save's link logged nothing on the loan: `ALREADY_LOGGED`, the loan already had this
+ * payment (0.8.2); `ASKED`, it may have, and Needs you asks (0.8.3). Null from an older server.
+ */
+function skippedOnTheLoan(saved: Transaction | null | undefined): string | null {
+  return saved?.planLink?.debtPaymentSkipped ?? null;
 }

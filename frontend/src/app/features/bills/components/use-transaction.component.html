@@ -24,10 +24,10 @@
 
     <!-- Above the rows: choosing one sends it, so the answer is given first. -->
     @if (debtName(); as debt) {
-      @if (existingPayment(); as logged) {
+      @if (logged(); as logged) {
         <p>
           {{
-            'planLink.alreadyLogged'
+            (logged.mayBe ? 'planLink.mayBeLogged' : 'planLink.alreadyLogged')
               | t: { amount: (logged.amount | money: currency()), date: (logged.date | dateOnly) }
           }}
         </p>
@@ -36,7 +36,7 @@
         <input
           type="checkbox"
           [checked]="recordDebt()"
-          (change)="recordDebt.set($any($event.target).checked)"
+          (change)="setRecordDebt($any($event.target).checked)"
         />
         {{ 'bills.markPaid.recordDebt' | t: { debt } }}
       </label>
@@ -56,6 +56,20 @@
               <span class="field-hint">
                 {{ transaction.date | dateOnly }} · {{ transaction.accountName }}
               </span>
+              @if (debtName() && transaction.existingPayment; as already) {
+                @if (already !== logged()) {
+                  <span class="field-hint">
+                    {{
+                      (already.mayBe ? 'planLink.mayBeLogged' : 'planLink.alreadyLogged')
+                        | t
+                          : {
+                              amount: (already.amount | money: currency()),
+                              date: (already.date | dateOnly),
+                            }
+                    }}
+                  </span>
+                }
+              }
             </span>
             <span class="use-transaction-amount">
               {{ transaction.amount | money: transaction.currency }}

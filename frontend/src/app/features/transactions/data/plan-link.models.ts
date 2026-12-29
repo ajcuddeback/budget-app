@@ -4,6 +4,8 @@
  * Amounts are strings and stay strings (ADR-0006).
  */
 
+import { knownOnTheLoan } from '../../../core/debt-box';
+
 export type PlanLinkKind = 'BILL' | 'INCOME' | 'NONE';
 
 /** Why a transaction cannot be attached: set only with `kind: 'NONE'`. */
@@ -55,6 +57,11 @@ export interface BillCandidate {
 export interface ExistingPayment {
   amount: string;
   date: string;
+  /**
+   * True when it only may be this row's payment and the server asks in Needs you (0.8.3): the box
+   * starts as with nothing logged and ticking it is not a second payment. Absent otherwise.
+   */
+  mayBe?: boolean;
 }
 
 /** An expected paycheck the deposit could settle. */
@@ -87,7 +94,14 @@ export interface PlanCandidates {
 
 /** Exactly one target. `rememberRule` belongs to a bill and needs a payee on the transaction. */
 export type AttachRequest =
-  | { billId: string; dueDate: string; rememberRule?: boolean; recordDebtPayment?: boolean }
+  | {
+      billId: string;
+      dueDate: string;
+      rememberRule?: boolean;
+      recordDebtPayment?: boolean;
+      /** The box ticked past "already logged": a second payment on the loan is meant (0.8.2). */
+      secondDebtPayment?: boolean;
+    }
   | { incomeSourceId: string; payDate: string };
 
 export interface PlanLink {
@@ -104,6 +118,12 @@ export interface PlanLink {
   statusSource: string | null;
   ruleRemembered: boolean;
   debtPaymentRecorded: boolean;
+  /**
+   * Why no payment was logged on the loan when one was asked for or certain: `ALREADY_LOGGED`, a
+   * payment on the loan already answers this real payment (0.8.2); `ASKED`, one may, and Needs you
+   * asks (0.8.3). Absent from an older server.
+   */
+  debtPaymentSkipped?: 'ALREADY_LOGGED' | 'ASKED' | null;
 }
 
 /** One unowned money-out transaction near a bill's due date. */
@@ -120,6 +140,11 @@ export interface TransactionCandidate {
   daysFromDue: number;
   /** The one row a charge rule or the payee's name points at. Absent from an older server. */
   suggestedBy?: SuggestedBy | null;
+  /**
+   * With a debt prompt (0.8.2): the payment already on the loan that answers this row's real
+   * payment, so linking it records none. Absent from an older server, and when none does.
+   */
+  existingPayment?: ExistingPayment | null;
 }
 
 /** The row to offer first: the one the server flagged, never one guessed here. */
@@ -180,11 +205,41 @@ export function buildAttach(
       billId: bill.billId,
       dueDate: bill.dueDate,
       ...(rememberRule ? { rememberRule: true } : {}),
-      ...(recordDebtPayment && bill.debtPrompt ? { recordDebtPayment: true } : {}),
+      // Said either way when the box is offered (0.8.2): absent now means "pay the loan down when
+      // that is certain", so an unticked box sends false rather than nothing.
+      ...(bill.debtPrompt ? { recordDebtPayment } : {}),
+      // Ticked past the "already logged" note: the person says it is another payment (0.8.2).
+      ...(bill.debtPrompt && recordDebtPayment && knownOnTheLoan(bill.existingPayment)
+        ? { secondDebtPayment: true }
+        : {}),
     };
   }
   const income = candidates.income.find((one) => incomeChoiceKey(one) === key);
   return income ? { incomeSourceId: income.incomeSourceId, payDate: income.payDate } : null;
+}
+
+/**
+ * The date each bill is offered on first (0.8.2): the server lists the dates nearest the
+ * transaction first, so a bill's first candidate is the open date nearest the payment (the earlier
+ * of two as near, so an overdue date before it wins over one two weeks ahead). The rest are
+ * {@link otherBillDates}, behind "Another date". The Tesla loan's $886.79 on Dec 25 was linked to
+ * Jan 7 from a list that offered Dec 24, Jan 7 and Jan 21 as equals.
+ */
+export function nearestBillDates(bills: readonly BillCandidate[]): BillCandidate[] {
+  const seen = new Set<string>();
+  return bills.filter((bill) => {
+    if (seen.has(bill.billId)) {
+      return false;
+    }
+    seen.add(bill.billId);
+    return true;
+  });
+}
+
+/** Every bill date {@link nearestBillDates} leaves out, in the server's order. */
+export function otherBillDates(bills: readonly BillCandidate[]): BillCandidate[] {
+  const first = new Set(nearestBillDates(bills));
+  return bills.filter((bill) => !first.has(bill));
 }
 
 /** What the entry form asks `GET /api/plan-candidates` about a transaction not yet saved (#115). */

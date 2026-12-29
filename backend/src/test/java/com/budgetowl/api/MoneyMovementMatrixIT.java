@@ -53,6 +53,8 @@ class MoneyMovementMatrixIT extends ApiTestBase {
     @Autowired private NetWorthHistoryJob history;
     @Autowired private BillAutoMark autoMark;
     @Autowired private com.budgetowl.bankpair.service.BankPairService pairs;
+    @Autowired private com.budgetowl.debt.service.BillClaims claims;
+    @Autowired private com.budgetowl.debt.persistence.DebtRepository debts;
 
     private Rich world;
 
@@ -71,11 +73,87 @@ class MoneyMovementMatrixIT extends ApiTestBase {
         world.build();
     }
 
+    /**
+     * What a row does to the mortgage, worked out by hand from what the row does and written out
+     * here, never read from the code under test (round 3 on 6645e877): how many payments it adds to
+     * the loan and what they add up to. A row not named adds none. The balance then moves the same
+     * way.
+     */
+    record LoanChange(int payments, String paid) {}
+
+    static final Map<String, LoanChange> MORTGAGE =
+            Map.ofEntries(
+                    // The matcher marks the date paid, and the loan is paid by itself (#176).
+                    Map.entry(
+                            "a typed row named like the mortgage bill marks it paid",
+                            new LoanChange(1, "1800.00")),
+                    Map.entry(
+                            "a synced row named like the mortgage bill marks it paid",
+                            new LoanChange(1, "1800.00")),
+                    // "No, this is another one": the bank's payment is logged.
+                    Map.entry(
+                            "an early hand payment, then the bank's row: answered No",
+                            new LoanChange(1, "1800.00")),
+                    Map.entry(
+                            "a held bank payment nothing claims: Record it, Yes",
+                            new LoanChange(1, "1800.00")),
+                    // A fill is only filled: the person's tick decided the loan.
+                    Map.entry(
+                            "a typed row fills a bill already ticked paid by hand",
+                            new LoanChange(0, "0")),
+                    Map.entry(
+                            "Needs you's Mark paid on an out-of-range row",
+                            new LoanChange(1, "1750.00")),
+                    // The payment is rebuilt at the new amount: still one, $50 more.
+                    Map.entry(
+                            "the same bill marked paid again at a corrected amount",
+                            new LoanChange(0, "50.00")),
+                    Map.entry(
+                            "the row a bill's Mark paid recorded, edited in Transactions",
+                            new LoanChange(0, "50.00")),
+                    // Logged on the loan, then the bill un-paid: the person's payment stays.
+                    Map.entry(
+                            "a person's own payment survives its bill being un-paid",
+                            new LoanChange(1, "1800.00")),
+                    Map.entry(
+                            "a logged mortgage payment's amount corrected",
+                            new LoanChange(0, "100.00")),
+                    Map.entry(
+                            "Mark paid, Paid from checking, the debt box ticked",
+                            new LoanChange(1, "1800.00")),
+                    Map.entry(
+                            "a typed row matched to the mortgage bill, debt box ticked",
+                            new LoanChange(1, "1800.00")),
+                    // The typed payment claims this month's date, which the row's own date claims:
+                    // the same real payment, so nothing more.
+                    Map.entry(
+                            "a payment typed on the mortgage, then its bank row linked to next"
+                                    + " month's date, the box left out",
+                            new LoanChange(0, "0")),
+                    // The bank's row the same day at the tick's amount may be the tick's money:
+                    // held, and Needs you asks (round 4 on ba28a2a2), so nothing is added.
+                    Map.entry(
+                            "the mortgage ticked paid with the debt box, then its bank row linked"
+                                    + " to next month's date, the box ticked",
+                            new LoanChange(0, "0")),
+                    Map.entry(
+                            "a typed row linked to the mortgage bill from Transactions, the debt"
+                                    + " box left out as the phone sent it",
+                            new LoanChange(1, "1800.00")),
+                    Map.entry(
+                            "a typed row linked to the mortgage bill from Transactions, the debt"
+                                    + " box said no",
+                            new LoanChange(0, "0")),
+                    Map.entry(
+                            "Log a payment on the mortgage, taken out of checking",
+                            new LoanChange(1, "1800.00")));
+
     @ParameterizedTest(name = "{0}")
     @MethodSource("actions")
     void every_consumer_sees_it_and_undo_restores_it(MoneyAction action) {
         action.prepare().run(world);
         Map<Consumer, Map<String, String>> before = snapshot();
+        LoanState loanBefore = mortgage();
 
         Map<Consumer, Map<String, String>> identitiesBefore = identities();
         Undo undo = action.perform().run(world);
@@ -91,6 +169,8 @@ class MoneyMovementMatrixIT extends ApiTestBase {
             }
         }
         assertThat(failures).as("what each consumer saw after: " + action).isEmpty();
+        theMortgageAsWorkedOut(action, loanBefore);
+        loansFollowTheirBills(action);
 
         undo.run(world);
         Map<Consumer, Map<String, String>> undone = snapshot();
@@ -119,6 +199,160 @@ class MoneyMovementMatrixIT extends ApiTestBase {
             }
         }
         assertThat(replaced).as("what undo replaced: " + action).isEmpty();
+    }
+
+    /**
+     * The invariant behind the Tesla loan (0.8.2, ADR-0086's amendment), after every row: never two
+     * payments on the loan for one bill date or one bank row. Never none is the oracle's ({@link
+     * #theMortgageAsWorkedOut}), which reads only what the row added.
+     */
+    private record LoanState(int payments, java.math.BigDecimal paid, java.math.BigDecimal owed) {}
+
+    private LoanState mortgage() {
+        Map<String, Object> found =
+                jdbc.queryForMap(
+                        "SELECT count(*) AS n, coalesce(sum(amount), 0) AS paid FROM debt_payments"
+                                + " WHERE debt_id = ?",
+                        world.id("Mortgage"));
+        return new LoanState(
+                ((Number) found.get("n")).intValue(),
+                (java.math.BigDecimal) found.get("paid"),
+                new java.math.BigDecimal(
+                        world.owner()
+                                .get("/api/debts/" + world.id("Mortgage"))
+                                .stringField("balance")));
+    }
+
+    /**
+     * Never none and never two, against the oracle above: the payments the row added to the loan,
+     * their sum, and the balance that follows from them. Reads only the ledger, never the rule.
+     */
+    private void theMortgageAsWorkedOut(MoneyAction action, LoanState before) {
+        LoanChange expected = MORTGAGE.getOrDefault(action.name(), new LoanChange(0, "0"));
+        LoanState after = mortgage();
+        assertThat(after.payments() - before.payments())
+                .as("payments the row added to the mortgage, after: " + action)
+                .isEqualTo(expected.payments());
+        java.math.BigDecimal added = after.paid().subtract(before.paid());
+        assertThat(added)
+                .as("what they add up to, after: " + action)
+                .isEqualByComparingTo(expected.paid());
+        // Lower when more was paid, higher when less, the same when nothing changed: what of a
+        // payment is principal is the debt's own arithmetic, not the rule's.
+        assertThat(after.owed().compareTo(before.owed()))
+                .as("the mortgage balance, after: " + action)
+                .isEqualTo(-added.signum());
+    }
+
+    private void loansFollowTheirBills(MoneyAction action) {
+        assertThat(
+                        jdbc.queryForList(
+                                """
+                                SELECT bill_occurrence_id FROM debt_payments
+                                 WHERE household_id = ? AND bill_occurrence_id IS NOT NULL
+                                 GROUP BY bill_occurrence_id HAVING count(*) > 1
+                                """,
+                                world.householdId()))
+                .as("a bill date paid down twice, after: " + action)
+                .isEmpty();
+        // One bank row pays one date down, never two (the security review of e4fd48dc, L4).
+        assertThat(
+                        jdbc.queryForList(
+                                """
+                                SELECT plan_link_transaction_id FROM debt_payments
+                                 WHERE household_id = ? AND plan_link_transaction_id IS NOT NULL
+                                   AND bill_occurrence_id IS NOT NULL
+                                 GROUP BY plan_link_transaction_id
+                                HAVING count(DISTINCT bill_occurrence_id) > 1
+                                """,
+                                world.householdId()))
+                .as("one bank row paying down two bill dates, after: " + action)
+                .isEmpty();
+        assertThat(oneRealPaymentClaimedTwice())
+                .as("one real payment on the loan twice, after: " + action)
+                .isEmpty();
+    }
+
+    /**
+     * A payment typed on the loan and one a bank row's link logged that claim the same bill date:
+     * one real payment on the loan twice (L4; M1's row linked to a date it is not near, after the
+     * payment was typed). The row's own date says which date it pays, by {@code BillClaims}.
+     */
+    private List<String> oneRealPaymentClaimedTwice() {
+        UUID household = world.householdId();
+        Map<String, List<String>> claimed = new HashMap<>();
+        for (Map<String, Object> typed :
+                jdbc.queryForList(
+                        """
+                        SELECT debt_id, claimed_due_date FROM debt_payments
+                         WHERE household_id = ? AND bill_occurrence_id IS NULL
+                           AND plan_link_transaction_id IS NULL AND planned_extra_id IS NULL
+                           AND NOT extra_payment
+                        """,
+                        household)) {
+            // The claim stored as it was written (V100), never derived again: one with none
+            // claims no date.
+            Object stored = typed.get("claimed_due_date");
+            if (stored != null) {
+                claimed.computeIfAbsent(
+                                typed.get("debt_id") + " " + ((java.sql.Date) stored).toLocalDate(),
+                                key -> new ArrayList<>())
+                        .add("typed");
+            }
+        }
+        for (Map<String, Object> linked :
+                jdbc.queryForList(
+                        """
+                        SELECT p.debt_id, t.date, t.id AS row_id FROM debt_payments p
+                          JOIN transactions t ON t.id = p.plan_link_transaction_id
+                          JOIN bill_occurrences o ON o.id = p.bill_occurrence_id
+                         WHERE p.household_id = ? AND NOT p.recorded_transaction
+                           AND NOT o.recorded_transaction
+                        """,
+                        household)) {
+            // A row claims the date its own date claims, never one another row holds: a tick that
+            // recorded its own row is that row's real payment (round 3 on 6645e877).
+            UUID debtId = (UUID) linked.get("debt_id");
+            debts.findByIdAndHouseholdId(debtId, household)
+                    .flatMap(
+                            debt ->
+                                    claims.claimedDueForRow(
+                                            household,
+                                            debt,
+                                            ((java.sql.Date) linked.get("date")).toLocalDate(),
+                                            (UUID) linked.get("row_id")))
+                    .ifPresent(
+                            due ->
+                                    claimed.computeIfAbsent(
+                                                    debtId + " " + due, key -> new ArrayList<>())
+                                            .add("linked"));
+        }
+        // A tick with the debt box on (re-review of 75c911d6): tied to its date, naming no bank
+        // row, or the row the tick recorded itself.
+        for (Map<String, Object> ticked :
+                jdbc.queryForList(
+                        """
+                        SELECT p.debt_id, o.due_date FROM debt_payments p
+                          JOIN bill_occurrences o ON o.id = p.bill_occurrence_id
+                         WHERE p.household_id = ?
+                           AND (p.plan_link_transaction_id IS NULL OR o.recorded_transaction)
+                        """,
+                        household)) {
+            claimed.computeIfAbsent(
+                            ticked.get("debt_id")
+                                    + " "
+                                    + ((java.sql.Date) ticked.get("due_date")).toLocalDate(),
+                            key -> new ArrayList<>())
+                    .add("typed");
+        }
+        List<String> twice = new ArrayList<>();
+        claimed.forEach(
+                (date, kinds) -> {
+                    if (kinds.contains("typed") && kinds.contains("linked")) {
+                        twice.add(date);
+                    }
+                });
+        return twice;
     }
 
     /**

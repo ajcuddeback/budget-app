@@ -9,6 +9,7 @@ import com.budgetowl.debt.persistence.DebtRepository;
 import com.budgetowl.debt.service.BillClaims;
 import com.budgetowl.debt.service.DebtBox;
 import com.budgetowl.planlink.service.PlanLinkViews.ExistingPayment;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Currency;
 import java.util.List;
@@ -92,6 +93,62 @@ class PlanLinkDebts {
     Optional<Debt> paidByItsBill(UUID householdId, UUID billId, Currency base) {
         return payingDebtOf(householdId, billId, base)
                 .filter(debt -> claims.paysDownByItself(householdId, debt, base));
+    }
+
+    /**
+     * The one rule ({@link BillClaims#verdict}, ADR-0086 decision 10): what the loan already has
+     * for the real payment this row is.
+     */
+    BillClaims.Verdict verdict(
+            UUID householdId,
+            Debt debt,
+            UUID billId,
+            LocalDate dueDate,
+            LocalDate rowDate,
+            UUID rowId,
+            BigDecimal rowAmount) {
+        return claims.verdict(householdId, debt, billId, dueDate, rowDate, rowId, rowAmount);
+    }
+
+    /**
+     * What a candidate's {@code existingPayment} says (0.8.2): with no row, the payment typed on
+     * the debt that claims the date or may; for a row, the payment {@link #verdict} rests on,
+     * answered or asked. An answered one starts the box unticked with "already logged" beside it,
+     * and a person who ticks it anyway sends {@code secondDebtPayment}; an asked one, on a debt
+     * Needs you can ask about, is {@code mayBe} (round 5): "This may already be on the loan", and
+     * the server asks.
+     */
+    Optional<ExistingPayment> existingFor(
+            UUID householdId,
+            UUID debtId,
+            UUID billId,
+            LocalDate dueDate,
+            LocalDate rowDate,
+            UUID rowId,
+            BigDecimal rowAmount,
+            Currency currency) {
+        if (rowDate == null) {
+            return loggedOutsideBills(householdId, debtId, dueDate, currency);
+        }
+        Debt debt = debts.findByIdAndHouseholdId(debtId, householdId).orElse(null);
+        if (debt == null) {
+            return Optional.empty();
+        }
+        BillClaims.Verdict verdict =
+                verdict(householdId, debt, billId, dueDate, rowDate, rowId, rowAmount);
+        if (verdict.payment() == null) {
+            return Optional.empty();
+        }
+        boolean asked =
+                verdict.answer() == BillClaims.Answer.ASK
+                        && paidByItsBill(householdId, billId, currency)
+                                .filter(own -> own.id().equals(debt.id()))
+                                .isPresent();
+        return Optional.of(
+                new ExistingPayment(
+                        Money.of(verdict.payment().amount(), currency),
+                        verdict.payment().paidDate(),
+                        asked));
     }
 
     /** {@link BillClaims#heldForAHandPayment}. */

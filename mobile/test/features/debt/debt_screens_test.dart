@@ -265,6 +265,108 @@ void main() {
       expect(sent.single['recordTransaction'], isTrue);
     });
 
+    testWidgets('a payment typed by hand near two open bill dates asks which it is for (0.8.3)', (
+      tester,
+    ) async {
+      final p = await detail(tester);
+      final sent = <Map<String, Object?>>[];
+      p.server.intercept = (method, uri, body) {
+        if (method == 'POST' && uri.path == '/api/debts/deb-0001/payments/preview') {
+          return (
+            status: 200,
+            body: {
+              'currency': 'USD',
+              'interest': '10.0000',
+              'principal': '435.0000',
+              'balanceBefore': '5000.0000',
+              'balanceAfter': '4565.0000',
+              'billDatesNear': ['2026-08-21', '2026-08-14'],
+            },
+          );
+        }
+        if (method == 'POST' && uri.path == '/api/debts/deb-0001/payments') {
+          final b = body! as Map<String, Object?>;
+          sent.add(b);
+          return (
+            status: 201,
+            body: {
+              'id': 'pay-new',
+              'debtId': 'deb-0001',
+              'paidDate': b['paidDate'],
+              'currency': 'USD',
+              'amount': '445.0000',
+              'interest': '10.0000',
+              'principal': '435.0000',
+              'balanceAfter': '4565.0000',
+              'provenance': 'USER_LOGGED',
+              'recordedTransaction': false,
+              'version': 0,
+            },
+          );
+        }
+        return null;
+      };
+
+      await p.tap('Log a payment');
+      await settlePreview(tester);
+      expect(find.text('Which bill date is this for?'), findsOneWidget, reason: 'no money moves');
+      await tapVisible(tester, find.text('None of them'));
+      await tapVisible(tester, find.text('Aug 14, 2026').last);
+      await p.tap('Record it');
+
+      expect(sent.single['billDueDate'], '2026-08-14');
+    });
+
+    testWidgets('a payment typed by hand near one open bill date asks nothing (0.8.3)', (
+      tester,
+    ) async {
+      final p = await detail(tester);
+      final sent = <Map<String, Object?>>[];
+      p.server.intercept = (method, uri, body) {
+        if (method == 'POST' && uri.path == '/api/debts/deb-0001/payments/preview') {
+          return (
+            status: 200,
+            body: {
+              'currency': 'USD',
+              'interest': '10.0000',
+              'principal': '435.0000',
+              'balanceBefore': '5000.0000',
+              'balanceAfter': '4565.0000',
+              'billDatesNear': <String>[],
+            },
+          );
+        }
+        if (method == 'POST' && uri.path == '/api/debts/deb-0001/payments') {
+          final b = body! as Map<String, Object?>;
+          sent.add(b);
+          return (
+            status: 201,
+            body: {
+              'id': 'pay-new',
+              'debtId': 'deb-0001',
+              'paidDate': b['paidDate'],
+              'currency': 'USD',
+              'amount': '445.0000',
+              'interest': '10.0000',
+              'principal': '435.0000',
+              'balanceAfter': '4565.0000',
+              'provenance': 'USER_LOGGED',
+              'recordedTransaction': false,
+              'version': 0,
+            },
+          );
+        }
+        return null;
+      };
+
+      await p.tap('Log a payment');
+      await settlePreview(tester);
+      expect(find.text('Which bill date is this for?'), findsNothing);
+      await p.tap('Record it');
+
+      expect(sent.single.containsKey('billDueDate'), isFalse);
+    });
+
     testWidgets('a payment in a month its bill already paid says so and needs the person to say '
         'it is another (#176)', (tester) async {
       final p = await detail(tester);
@@ -400,12 +502,12 @@ void main() {
         expect(sent.single.containsKey('recordTransaction'), isFalse);
       });
 
-      testWidgets('the "nothing is recorded there" hint is hidden while the box is ticked', (
+      testWidgets('the "nothing new is recorded" hint is hidden while the box is ticked', (
         tester,
       ) async {
         final p = await detail(tester);
         answerPayment(p);
-        final hint = find.textContaining('Nothing is recorded there');
+        final hint = find.textContaining('Nothing new is recorded in that account');
 
         await p.tap('Log a payment');
         await settlePreview(tester);

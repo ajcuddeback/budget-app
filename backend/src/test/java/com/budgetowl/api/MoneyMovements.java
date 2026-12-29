@@ -423,6 +423,64 @@ public final class MoneyMovements {
                 .expect(Consumer.ENVELOPE, unchanged());
     }
 
+    /**
+     * A typed row linked to the mortgage bill by the hand attach, with the debt box as {@code
+     * debtBox} sends it: absent pays the loan down because the mortgage pays down by itself (an
+     * installment debt kept by hand), {@code false} leaves the loan and the bill says so.
+     */
+    private static MoneyAction linkedFromTransactions(
+            String name, String debtBox, boolean paysDown) {
+        Row row =
+                paysTheMortgageBill(
+                        row(name)
+                                .perform(
+                                        world -> {
+                                            UUID typed =
+                                                    world.typed("Checking", "-1800.00", "Halifax");
+                                            world.ok(
+                                                    world.owner()
+                                                            .post(
+                                                                    "/api/transactions/"
+                                                                            + typed
+                                                                            + "/plan-link",
+                                                                    "{\"billId\":\"%s\",\"dueDate\":\"%s\"%s}"
+                                                                            .formatted(
+                                                                                    world.id(
+                                                                                            "Mortgage bill"),
+                                                                                    world.due(),
+                                                                                    debtBox)));
+                                            return undo -> {
+                                                undo.ok(
+                                                        undo.owner()
+                                                                .delete(
+                                                                        "/api/transactions/"
+                                                                                + typed
+                                                                                + "/plan-link"),
+                                                        204);
+                                                deleteRow(undo, typed);
+                                            };
+                                        }));
+        row.expect(Consumer.ACCOUNT, moves(delta(CHECKING, "-1800")))
+                .expect(Consumer.BILL, moves(becomes(MORTGAGE_BILL, "PAID 1800.0000 linked")))
+                .expect(Consumer.BUDGET_LEFT, moves(delta("billsOutstanding", "-1800")))
+                .expect(Consumer.DEBT_PLAN_HISTORY, unchanged())
+                .expect(Consumer.REPORTS, moves(delta("uncategorisedOut", "1800")))
+                .expect(Consumer.CHECK_IN, moves(becomes("row.Halifax", "CATEGORIZE")))
+                .expect(Consumer.NEEDS_YOU, unchanged());
+        if (paysDown) {
+            row.expect(Consumer.DEBT, moves(lower(MORTGAGE), delta(MORTGAGE_PAYMENTS, "1")))
+                    .expect(Consumer.PLANNER, moves(lower("owed")))
+                    .expect(
+                            Consumer.NET_WORTH,
+                            moves(changes("netWorth"), lower("debts"), changes("history")));
+        } else {
+            row.expect(Consumer.DEBT, unchanged())
+                    .expect(Consumer.PLANNER, unchanged())
+                    .expect(Consumer.NET_WORTH, moves(changes("netWorth"), changes("history")));
+        }
+        return row.build();
+    }
+
     /** The rows. Built once; a row that leaves a consumer unstated fails here, at class load. */
     public static final List<MoneyAction> ACTIONS =
             List.of(
@@ -876,6 +934,169 @@ public final class MoneyMovements {
                             .expect(Consumer.CHECK_IN, moves(becomes("row.Halifax", "CATEGORIZE")))
                             .expect(Consumer.NEEDS_YOU, unchanged())
                             .build(),
+                    // 0.8.2, the Tesla loan: the phone's Transactions link sent no debt box at all,
+                    // and the loan never moved. The rows above only ever ticked it.
+                    // The security review of e4fd48dc, M1: the payment typed on the loan first,
+                    // then the bank's row linked from Transactions to next month's date with the
+                    // box left out. The loan must not be paid down a second time.
+                    paysTheMortgageBill(
+                                    row("a payment typed on the mortgage, then its bank row linked"
+                                                    + " to next month's date, the box left out")
+                                            .prepare(
+                                                    world -> {
+                                                        world.ok(
+                                                                world.owner()
+                                                                        .post(
+                                                                                "/api/debts/"
+                                                                                        + world.id(
+                                                                                                "Mortgage")
+                                                                                        + "/payments",
+                                                                                "{\"paidDate\":\"%s\",\"amount\":\"1800.00\"}"
+                                                                                        .formatted(
+                                                                                                world
+                                                                                                        .due())),
+                                                                201);
+                                                        return undo -> {};
+                                                    })
+                                            .perform(
+                                                    world -> {
+                                                        UUID typed =
+                                                                world.typed(
+                                                                        "Checking",
+                                                                        "-1800.00",
+                                                                        "Halifax");
+                                                        world.ok(
+                                                                world.owner()
+                                                                        .post(
+                                                                                "/api/transactions/"
+                                                                                        + typed
+                                                                                        + "/plan-link",
+                                                                                "{\"billId\":\"%s\",\"dueDate\":\"%s\"}"
+                                                                                        .formatted(
+                                                                                                world
+                                                                                                        .id(
+                                                                                                                "Mortgage bill"),
+                                                                                                java
+                                                                                                        .time
+                                                                                                        .LocalDate
+                                                                                                        .parse(
+                                                                                                                world
+                                                                                                                        .due())
+                                                                                                        .plusMonths(
+                                                                                                                1))));
+                                                        return undo -> {
+                                                            undo.ok(
+                                                                    undo.owner()
+                                                                            .delete(
+                                                                                    "/api/transactions/"
+                                                                                            + typed
+                                                                                            + "/plan-link"),
+                                                                    204);
+                                                            deleteRow(undo, typed);
+                                                        };
+                                                    }))
+                            .expect(Consumer.ACCOUNT, moves(delta(CHECKING, "-1800")))
+                            .expect(Consumer.DEBT, unchanged())
+                            .expect(Consumer.BILL, unchanged())
+                            .expect(Consumer.BUDGET_LEFT, unchanged())
+                            .expect(Consumer.PLANNER, unchanged())
+                            .expect(Consumer.DEBT_PLAN_HISTORY, unchanged())
+                            .expect(
+                                    Consumer.NET_WORTH,
+                                    moves(changes("netWorth"), changes("history")))
+                            .expect(Consumer.REPORTS, moves(delta("uncategorisedOut", "1800")))
+                            .expect(Consumer.CHECK_IN, moves(becomes("row.Halifax", "CATEGORIZE")))
+                            .expect(Consumer.NEEDS_YOU, unchanged())
+                            .build(),
+                    // The re-review of 75c911d6: this month's date ticked paid from checking with
+                    // the
+                    // debt box on, then the bank's row linked to next month's date with the box
+                    // ticked (a 0.8.2 phone's default). One real payment: the loan once.
+                    paysTheMortgageBill(
+                                    row("the mortgage ticked paid with the debt box, then its bank row"
+                                                    + " linked to next month's date, the box ticked")
+                                            .prepare(
+                                                    world -> {
+                                                        world.ok(
+                                                                world.owner()
+                                                                        .put(
+                                                                                "/api/bills/"
+                                                                                        + world.id(
+                                                                                                "Mortgage bill")
+                                                                                        + "/occurrences/"
+                                                                                        + world
+                                                                                                .due(),
+                                                                                "{\"status\":\"PAID\",\"paidFromAccountId\":\"%s\",\"requireTransaction\":true,\"recordDebtPayment\":true}"
+                                                                                        .formatted(
+                                                                                                world
+                                                                                                        .id(
+                                                                                                                "Checking"))));
+                                                        return undo -> {};
+                                                    })
+                                            .perform(
+                                                    world -> {
+                                                        UUID typed =
+                                                                world.typed(
+                                                                        "Checking",
+                                                                        "-1800.00",
+                                                                        "Halifax");
+                                                        world.ok(
+                                                                world.owner()
+                                                                        .post(
+                                                                                "/api/transactions/"
+                                                                                        + typed
+                                                                                        + "/plan-link",
+                                                                                "{\"billId\":\"%s\",\"dueDate\":\"%s\",\"recordDebtPayment\":true}"
+                                                                                        .formatted(
+                                                                                                world
+                                                                                                        .id(
+                                                                                                                "Mortgage bill"),
+                                                                                                java
+                                                                                                        .time
+                                                                                                        .LocalDate
+                                                                                                        .parse(
+                                                                                                                world
+                                                                                                                        .due())
+                                                                                                        .plusMonths(
+                                                                                                                1))));
+                                                        return undo -> {
+                                                            undo.ok(
+                                                                    undo.owner()
+                                                                            .delete(
+                                                                                    "/api/transactions/"
+                                                                                            + typed
+                                                                                            + "/plan-link"),
+                                                                    204);
+                                                            deleteRow(undo, typed);
+                                                        };
+                                                    }))
+                            .expect(Consumer.ACCOUNT, moves(delta(CHECKING, "-1800")))
+                            // Round 4 on ba28a2a2: the bank's row the same day, at the tick's
+                            // amount, may be the tick's own money. Pairing cannot merge a row a
+                            // debt payment names, so the link holds the pay-down back and Needs
+                            // you asks, the box ticked or not: nothing moves on the loan.
+                            .expect(Consumer.DEBT, unchanged())
+                            .expect(Consumer.BILL, unchanged())
+                            .expect(Consumer.BUDGET_LEFT, unchanged())
+                            .expect(Consumer.PLANNER, unchanged())
+                            .expect(Consumer.DEBT_PLAN_HISTORY, unchanged())
+                            .expect(
+                                    Consumer.NET_WORTH,
+                                    moves(changes("netWorth"), changes("history")))
+                            .expect(Consumer.REPORTS, moves(delta("uncategorisedOut", "1800")))
+                            .expect(Consumer.CHECK_IN, moves(becomes("row.Halifax", "CATEGORIZE")))
+                            .expect(Consumer.NEEDS_YOU, unchanged())
+                            .build(),
+                    linkedFromTransactions(
+                            "a typed row linked to the mortgage bill from Transactions, the debt"
+                                    + " box left out as the phone sent it",
+                            "",
+                            true),
+                    linkedFromTransactions(
+                            "a typed row linked to the mortgage bill from Transactions, the debt"
+                                    + " box said no",
+                            ",\"recordDebtPayment\":false",
+                            false),
                     paysTheMortgageBill(
                                     row("Log a payment on the mortgage, taken out of checking")
                                             .gap("G8")
@@ -1659,6 +1880,16 @@ public final class MoneyMovements {
         its.put(
                 "PlanLinkService#attachToBillPayingWhenCertain",
                 "PaidDownOnceIT, BillStatementNameIT");
+        // 0.8.2, the Tesla loan: the link as a client sends it (an absent debt box pays the loan
+        // down when certain), moving a payment to the date it belongs on, and recording the loan
+        // payment a paid date never made.
+        its.put(
+                "PlanLinkService#attachToBill(UUID, UUID, UUID, LocalDate, boolean, Boolean)",
+                "BankRowPaysItsLoanIT");
+        its.put(
+                "PlanLinkService#attachToBill(UUID, UUID, UUID, LocalDate, boolean, Boolean,"
+                        + " boolean)",
+                "BankRowPaysItsLoanIT: secondDebtPayment, and ALREADY_LOGGED (the one rule)");
         its.put("PlanLinkService#attachToIncome", "PlanLinkIT, IncomeDepositIT");
         its.put("PlanLinkService#detach", "PlanLinkIT, AutomaticBillPaymentIT");
         // #176, the review of 84ae9df9 (M2): taking back a claim the bank's row was held back for
@@ -1676,6 +1907,12 @@ public final class MoneyMovements {
         its.put(
                 "PlanLinkService#markBillPaidWithTransaction(UUID, UUID, LocalDate, UUID, boolean)",
                 "BillPaidDebtPaymentIT");
+        // 0.8.2, the review of 6645e877: the occurrence PUT's link with secondDebtPayment, and its
+        // answer saying what was done on the loan; BankRowPaysItsLoanIT asserts both balances.
+        its.put(
+                "PlanLinkService#markBillPaidWithTransaction(UUID, UUID, LocalDate, UUID, boolean,"
+                        + " boolean)",
+                "BankRowPaysItsLoanIT");
         its.put("PlanLinkService#recordOccurrence", "BillPaidDebtPaymentIT, BillPaidFromIT");
         its.put("PlanLinkedTransactions#create", "PlanLinkAtSaveIT");
         its.put("PlanLinkedTransactions#update", "PlanLinkAtSaveIT");

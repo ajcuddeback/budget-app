@@ -21,6 +21,7 @@ import {
   Validators,
 } from '@angular/forms';
 import { ApiError } from '../../../core/api-error';
+import { debtBoxTicked } from '../../../core/debt-box';
 import { addAmounts, compareAmounts, isUnsignedAmount, subtractAmounts } from '../../../core/money';
 import { DateOnlyPipe, MoneyPipe } from '../../../core/i18n/format.pipes';
 import { MessageKey } from '../../../core/i18n/messages';
@@ -293,6 +294,12 @@ export class TransactionDialogComponent {
   protected readonly currency = computed(() => {
     const accountId = this.formValue().accountId ?? '';
     return this.accounts().find((account) => account.id === accountId)?.currency ?? '';
+  });
+
+  /** The chosen account's name, for "Remember: {payee} charges of about {amount} to {account}". */
+  protected readonly accountName = computed(() => {
+    const accountId = this.formValue().accountId ?? '';
+    return this.accounts().find((account) => account.id === accountId)?.name ?? '';
   });
 
   /** What the person last typed into the payee box, debounced into a suggestion request. */
@@ -752,6 +759,20 @@ export class TransactionDialogComponent {
           }
         });
       }
+    });
+
+    effect(() => {
+      // The debt box starts as it does everywhere a bill is marked paid (ADR-0086, debt-box.ts),
+      // and follows the chosen bill until the person ticks or unticks it themselves (0.8.2).
+      const bill = this.chosenBill();
+      untracked(() => {
+        const box = this.form.controls.planRecordDebt;
+        if (!box.dirty) {
+          box.setValue(debtBoxTicked(!!bill?.debtPrompt, bill?.existingPayment ?? null), {
+            emitEvent: false,
+          });
+        }
+      });
     });
 
     effect(() => {

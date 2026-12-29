@@ -216,6 +216,9 @@ final class BillOccurrence {
     );
   }
 
+  /// Skipped before the bill started: one plain chip says all of it (0.8.2).
+  bool get skippedBeforeStart => status == OccurrenceStatus.skipped && beforeStart;
+
   /// Marked paid and nothing records it: "Paid, no transaction", with a way to link one. Never true
   /// for a payment a card payment's automatic match settled.
   final bool paidWithoutTransaction;

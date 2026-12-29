@@ -47,6 +47,10 @@ Use this when nothing comes in from your bank, so you type every payment yoursel
 
 6. Leave **Take it out of Everyday Checking** ticked.
 
+   The box says what it does: **Records this payment leaving Everyday Checking. Untick it if your
+   bank already shows it.** If the payment is already in **Transactions**, from your bank or typed
+   in, untick it, or the money is taken out twice.
+
 7. Select **Record it**.
 
    A banner says **Payment recorded**, with the split and the loan's new balance.

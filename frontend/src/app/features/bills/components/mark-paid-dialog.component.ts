@@ -1,4 +1,4 @@
-import { PaysCard, debtBoxTicked } from '../../../core/debt-box';
+import { PaysCard, debtBoxTicked, knownOnTheLoan } from '../../../core/debt-box';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -103,7 +103,13 @@ export class MarkPaidDialogComponent {
     bankRowsDeclined?: boolean;
   }>();
   /** The suggested transaction already recorded was kept: link it, record nothing. */
-  readonly recordedChosen = output<{ transactionId: string; recordDebtPayment: boolean }>();
+  /** `recordDebtPayment` is undefined when no debt box was shown (0.8.2: absent pays when certain). */
+  readonly recordedChosen = output<{
+    transactionId: string;
+    recordDebtPayment?: boolean;
+    /** Ticked past "already logged" (0.8.2): a second payment, on purpose. */
+    secondDebtPayment?: boolean;
+  }>();
   readonly useTransactionRequested = output<void>();
   /** Pay a card, for the card the bill pays. */
   readonly payCardRequested = output<PaysCard>();
@@ -193,7 +199,7 @@ export class MarkPaidDialogComponent {
       box.disable({ emitEvent: false });
     } else if (box.disabled) {
       box.enable({ emitEvent: false });
-      box.setValue(!this.debtLogged(), { emitEvent: false });
+      box.setValue(debtBoxTicked(true, this.debtLogged()), { emitEvent: false });
     }
   }
 
@@ -205,7 +211,14 @@ export class MarkPaidDialogComponent {
     if (this.usingRecorded() && recorded) {
       this.recordedChosen.emit({
         transactionId: recorded.row.id,
-        recordDebtPayment: this.debtAsked() !== null && this.form.controls.recordDebt.value,
+        ...(this.debtAsked() !== null
+          ? { recordDebtPayment: this.form.controls.recordDebt.value }
+          : {}),
+        ...(this.debtAsked() !== null &&
+        this.form.controls.recordDebt.value &&
+        knownOnTheLoan(this.debtLogged())
+          ? { secondDebtPayment: true }
+          : {}),
       });
       return;
     }

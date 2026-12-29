@@ -125,6 +125,35 @@
         }
       </fieldset>
 
+      @if (chosenBill(); as bill) {
+        @if (!bill.amountMatches) {
+          <!-- The actual amount is what is recorded; the bill's own amount is not touched. -->
+          <p class="field-hint">
+            {{
+              'planLink.amountNote'
+                | t
+                  : {
+                      paid: (paidSize() | money: transaction().currency),
+                      budgeted: (bill.expectedAmount | money: transaction().currency),
+                    }
+            }}
+          </p>
+        }
+      }
+
+      @if (otherDates().length > 0) {
+        <div>
+          <button
+            type="button"
+            class="btn btn-link"
+            [attr.aria-expanded]="otherDatesShown()"
+            (click)="otherDatesShown.set(!otherDatesShown())"
+          >
+            {{ (otherDatesShown() ? 'planLink.fewerDates' : 'planLink.otherDates') | t }}
+          </button>
+        </div>
+      }
+
       @if (candidates()?.truncated) {
         <p class="field-hint">{{ 'planLink.truncated' | t }}</p>
       }
@@ -137,7 +166,19 @@
               formControlName="remember"
               aria-describedby="plan-link-remember-hint"
             />
-            {{ 'planLink.remember' | t: { payee: payee() } }}
+            @if (chosenBill(); as bill) {
+              {{
+                'planLink.rememberAmount'
+                  | t
+                    : {
+                        payee: payee(),
+                        amount: (bill.expectedAmount | money: transaction().currency),
+                        account: transaction().accountName,
+                      }
+              }}
+            } @else {
+              {{ 'planLink.remember' | t: { payee: payee() } }}
+            }
           </label>
           <p class="field-hint" id="plan-link-remember-hint">
             {{ 'planLink.rememberHint' | t: { payee: payee() } }}
@@ -149,7 +190,7 @@
         @if (loggedAlready(); as logged) {
           <p>
             {{
-              'planLink.alreadyLogged'
+              (logged.mayBe ? 'planLink.mayBeLogged' : 'planLink.alreadyLogged')
                 | t
                   : {
                       amount: (logged.amount | money: transaction().currency),

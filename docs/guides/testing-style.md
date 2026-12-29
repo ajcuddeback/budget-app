@@ -322,8 +322,8 @@ What to know when you touch it:
 ## Running
 
 ```bash
-tools/verify.sh              # everything — this is the gate
-tools/verify.sh changed      # a fast inner loop: only what the diff from origin/main touches
+tools/verify.sh              # everything: the gate, which CI runs sharded
+tools/verify.sh changed      # what you run locally: only what the diff from origin/main touches
 mvn -f backend test          # backend unit + slice
 mvn -f backend verify        # + integration (needs Docker)
 mvn -f backend verify -DskipUnitTests -Dit.test=DebtIT,GoalIT    # named ITs only
@@ -331,7 +331,7 @@ mvn -f backend verify -Dit.forks=3   # the ITs in 3 JVMs, each with its own Post
 npm --prefix frontend test          # vitest
 ```
 
-### `tools/verify.sh changed` is an inner loop, not the gate
+### Locally `tools/verify.sh changed`; the gate runs in CI
 
 It runs the tests the diff from the merge-base with `origin/main` touches (`--base REF` for
 another branch), and prints each one with the reason it was picked (`tools/changed.sh`):
@@ -352,8 +352,13 @@ another branch), and prints each one with the reason it was picked (`tools/chang
 - Always: the repository, docs and user-guide checks every run does, which include the workflow,
   copy and changelog checks.
 
-It guesses from names, and a guess can miss a test the change breaks. CI runs everything on every
-pull request, and `tools/verify.sh` with no arguments is still what "done" means.
+It guesses from names, and a guess can miss a test the change breaks. That is why CI's run of the
+full `tools/verify.sh` is what "done" means. CI runs it on every pull request, sharded across
+about 25 jobs (about 20 minutes, against about 2½ hours on one machine). Work reaches CI through
+its release's pull request: open it as a draft early, and every push runs the gate. A session
+token can't dispatch the workflow; the owner can, from the Actions tab.
+Running the full gate locally is still allowed, for example with no network. It is just never
+worth queueing several agents behind one machine's verify lock for it.
 
 ### Several JVMs locally: `-Dit.forks`
 

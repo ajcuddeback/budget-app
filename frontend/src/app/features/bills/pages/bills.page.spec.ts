@@ -511,6 +511,44 @@ describe('BillsPage', () => {
     expect(headline?.classList.contains('is-short')).toBe(false);
   });
 
+  describe('the Tesla loan (0.8.2)', () => {
+    const LOAN: Bill = {
+      ...RENT,
+      id: 'tesla',
+      name: 'Tesla Loan',
+      expectedAmount: '441.9000',
+      debtId: 'd1',
+      debtName: 'Tesla Loan',
+      startDate: '2026-12-24',
+    };
+    it('says a date skipped before the bill started in one plain chip', async () => {
+      const fixture = await render({
+        bills: [
+          {
+            ...LOAN,
+            occurrences: [
+              due({
+                billId: 'tesla',
+                dueDate: '2026-12-10',
+                expectedAmount: '441.9000',
+                status: 'SKIPPED',
+                recorded: true,
+                version: 0,
+                beforeStart: true,
+              }),
+              due({ billId: 'tesla', dueDate: '2026-12-24', expectedAmount: '441.9000' }),
+            ],
+          },
+        ],
+        paidOpen: true,
+      });
+
+      expect(text(fixture)).toContain('Before this bill started · not counted');
+      expect(text(fixture)).not.toContain('Recorded before it starts');
+      expect(text(fixture)).not.toContain('not counted this month');
+    });
+  });
+
   describe('the note under a short month (#108)', () => {
     const note = (fixture: ComponentFixture<BillsPageComponent>) => root(fixture).textContent ?? '';
 
@@ -1324,6 +1362,42 @@ describe('BillsPage', () => {
         '2026-08-15',
         expect.objectContaining({ bankMatchToken: 'tok1' }),
       );
+    });
+
+    it("says the loan already had the bank's row when the server logged none (0.8.2)", async () => {
+      const fixture = await render({
+        bills: [{ ...RENT, ...REMEMBERED }],
+        accounts: [CURRENT],
+        bankRows: [
+          {
+            token: 'tok1',
+            transactionId: 'tx9',
+            date: '2026-08-14',
+            amount: '-1200.0000',
+            currency: 'GBP',
+            payeeName: 'Landlord Ltd',
+            note: null,
+          },
+        ],
+      });
+      planLinks.billTransactions.mockReturnValue(rows(LANDLORD));
+      bills.record.mockReturnValue(
+        of(
+          due({
+            status: 'PAID',
+            debtPaymentRecorded: false,
+            debtPaymentSkipped: 'ALREADY_LOGGED',
+          }),
+        ),
+      );
+
+      const dialog = await tap(fixture);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      await settle(fixture);
+      buttonNamed(dialog, /Record it/).click();
+      await settle(fixture);
+
+      expect(text(fixture)).toContain('the loan already has this payment');
     });
 
     it("keeps its own offer beside the bank's when the bank's row is another transaction", async () => {
@@ -2858,7 +2932,7 @@ describe('BillsPage', () => {
         debtId: 'd1',
         debtName: 'Car loan',
       });
-      bills.record.mockReturnValue(of(due({ status: 'PAID' })));
+      bills.record.mockReturnValue(of(due({ status: 'PAID', debtPaymentRecorded: true })));
       expect(text(fixture)).toContain('Also record this against Car loan');
       const box = root(fixture).querySelector<HTMLInputElement>('dialog input[type=checkbox]')!;
       expect(box.checked).toBe(true);
@@ -2875,6 +2949,62 @@ describe('BillsPage', () => {
       expect(text(fixture)).toContain('debt payment is recorded');
     });
 
+    it('says what the server did on the loan, never the box as it was sent (0.8.2)', async () => {
+      const fixture = await open([pick()], false, { ...RENT, debtId: 'd1', debtName: 'Car loan' });
+      bills.record.mockReturnValue(
+        of(
+          due({
+            status: 'PAID',
+            debtPaymentRecorded: false,
+            debtPaymentSkipped: 'ALREADY_LOGGED',
+          }),
+        ),
+      );
+
+      buttonNamed(root(fixture), /Use this one/).click();
+      await settle(fixture);
+
+      expect(bills.record.mock.calls[0][2]).toMatchObject({ recordDebtPayment: true });
+      expect(bills.record.mock.calls[0][2]).not.toHaveProperty('secondDebtPayment');
+      expect(text(fixture)).toContain('the loan already has this payment');
+      expect(text(fixture)).not.toContain('debt payment is recorded');
+    });
+
+    it('claims no debt payment when an older server says nothing about the loan', async () => {
+      const fixture = await open([pick()], false, { ...RENT, debtId: 'd1', debtName: 'Car loan' });
+      bills.record.mockReturnValue(of(due({ status: 'PAID' })));
+
+      buttonNamed(root(fixture), /Use this one/).click();
+      await settle(fixture);
+
+      expect(text(fixture)).toContain('The bill is marked paid');
+      expect(text(fixture)).not.toContain('debt payment is recorded');
+    });
+
+    it('starts the box unticked beside the row the loan already has, and ticking it sends a second', async () => {
+      const already = pick({
+        suggestedBy: 'NAME_MATCH',
+        existingPayment: { amount: '1200.0000', date: '2026-08-14' },
+      });
+      const fixture = await open([already], false, { ...RENT, debtId: 'd1', debtName: 'Car loan' });
+      bills.record.mockReturnValue(of(due({ status: 'PAID', debtPaymentRecorded: true })));
+      const box = root(fixture).querySelector<HTMLInputElement>('dialog input[type=checkbox]')!;
+
+      expect(box.checked).toBe(false);
+      expect(text(fixture)).toContain('is already logged for this debt');
+
+      box.click();
+      await settle(fixture);
+      buttonNamed(root(fixture), /Use this one/).click();
+      await settle(fixture);
+
+      expect(bills.record.mock.calls[0][2]).toMatchObject({
+        recordDebtPayment: true,
+        secondDebtPayment: true,
+      });
+      expect(text(fixture)).toContain('debt payment is recorded');
+    });
+
     it('leaves the debt alone when the box is unticked', async () => {
       const fixture = await open([pick()], false, { ...RENT, debtId: 'd1', debtName: 'Car loan' });
       bills.record.mockReturnValue(of(due({ status: 'PAID' })));
@@ -2885,7 +3015,8 @@ describe('BillsPage', () => {
       await settle(fixture);
 
       const sent = bills.record.mock.calls[0][2];
-      expect(sent.recordDebtPayment).toBeUndefined();
+      // Said out loud (0.8.2): an absent box now pays the loan down when that is certain.
+      expect(sent.recordDebtPayment).toBe(false);
     });
 
     it('says why when the transaction was taken meanwhile', async () => {

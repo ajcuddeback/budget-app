@@ -23,6 +23,7 @@ import com.budgetowl.common.InvalidRequestException;
 import com.budgetowl.common.Money;
 import com.budgetowl.common.NotFoundException;
 import com.budgetowl.debt.domain.Debt;
+import com.budgetowl.debt.service.BillClaims;
 import com.budgetowl.debt.service.DebtPaymentService;
 import com.budgetowl.debt.service.NewDebtPayment;
 import com.budgetowl.household.domain.Household;
@@ -34,6 +35,7 @@ import com.budgetowl.income.service.PaycheckView;
 import com.budgetowl.planlink.service.PlanLinkGate.Refusal;
 import com.budgetowl.planlink.service.PlanLinkViews.Attached;
 import com.budgetowl.planlink.service.PlanLinkViews.Kind;
+import com.budgetowl.planlink.service.PlanLinkViews.MarkedPaid;
 import com.budgetowl.transaction.domain.Transaction;
 import com.budgetowl.transaction.persistence.TransactionRepository;
 import com.budgetowl.transaction.service.OwnedChargeDeletion;
@@ -153,6 +155,73 @@ public class PlanLinkService implements OwnedChargeDeletion {
                 actorId, transactionId, billId, dueDate, rememberRule, recordDebtPayment, null);
     }
 
+    /** {@link #attachToBill(UUID, UUID, UUID, LocalDate, boolean, Boolean, boolean)}, no second. */
+    @Transactional
+    public Attached attachToBill(
+            UUID actorId,
+            UUID transactionId,
+            UUID billId,
+            LocalDate dueDate,
+            boolean rememberRule,
+            Boolean recordDebtPayment) {
+        return attachToBill(
+                actorId, transactionId, billId, dueDate, rememberRule, recordDebtPayment, false);
+    }
+
+    /**
+     * The hand attach as a client asks for it (ADR-0086, decision 10: one real payment pays the
+     * loan down at most once, and a payment that really went to the loan always pays it down).
+     *
+     * <ul>
+     *   <li>{@code false}: the person's no; nothing is logged on the loan.
+     *   <li>absent ({@code null}): logged when the debt pays down by itself ({@link
+     *       PlanLinkDebts#paidAutomatically}), whatever the distance from the row to the date;
+     *       never on a fill (the Bills sheet's path, where an older phone's unticked box sent
+     *       nothing).
+     *   <li>{@code true}: logged.
+     * </ul>
+     *
+     * Absent or {@code true}, by the one rule ({@link PlanLinkDebts#verdict}): a payment that
+     * answers the chosen date means nothing more is logged and the answer says {@code
+     * debtPaymentSkipped: ALREADY_LOGGED}; one that may be this real payment holds the pay-down
+     * back and Needs you asks. Only {@code true} with {@code secondPayment} (the person ticked the
+     * box past the "already logged" note) logs one all the same.
+     */
+    @Transactional
+    public Attached attachToBill(
+            UUID actorId,
+            UUID transactionId,
+            UUID billId,
+            LocalDate dueDate,
+            boolean rememberRule,
+            Boolean recordDebtPayment,
+            boolean secondPayment) {
+        Recording recording;
+        if (recordDebtPayment != null) {
+            recording = recordDebtPayment ? Recording.ALWAYS : Recording.NEVER;
+        } else {
+            // A date already paid with no transaction is only filled (ADR-0086), and filling is
+            // what the Bills sheet's "Use a transaction" sends here: an older phone that unticked
+            // its box there sent nothing, so absent stays never (0.8.2 review, M2).
+            UUID householdId = memberships.requireMembership(actorId).household().id();
+            boolean fill =
+                    occurrences
+                            .findOne(householdId, billId, dueDate)
+                            .filter(BillOccurrence::isPaidWithoutTransaction)
+                            .isPresent();
+            recording = fill ? Recording.NEVER : Recording.WHEN_CERTAIN;
+        }
+        return attachBill(
+                actorId,
+                transactionId,
+                billId,
+                dueDate,
+                rememberRule,
+                recording,
+                null,
+                secondPayment);
+    }
+
     /**
      * What of the debt payment an attach records counts toward a planned extra (#170): the question
      * "Count the extra $X toward December's planned extra?" answered Yes.
@@ -178,6 +247,48 @@ public class PlanLinkService implements OwnedChargeDeletion {
     @Transactional(readOnly = true)
     public Optional<Debt> debtPaidBy(UUID householdId, UUID billId, Currency base) {
         return debts.payingDebtOf(householdId, billId, base);
+    }
+
+    /** What a door outside this class does with the loan payment a linked row would log. */
+    public enum LinkedPayment {
+        /** Log it. */
+        PAY,
+        /** The loan already has this real payment: log nothing. */
+        ALREADY_ON_THE_LOAN,
+        /** It may already be on the loan: hold the pay-down back, and Needs you asks. */
+        ASK
+    }
+
+    /**
+     * The one rule (ADR-0086, decision 10), for a door outside this class that logs a bill date's
+     * debt payment for a linked row (a check-in's charge) or offers to (the extra question). Read
+     * in the caller's transaction.
+     */
+    @Transactional(readOnly = true)
+    public LinkedPayment linkedPayment(
+            UUID actorId,
+            UUID debtId,
+            UUID billId,
+            LocalDate dueDate,
+            LocalDate rowDate,
+            UUID rowId,
+            BigDecimal rowAmount) {
+        Household household = memberships.requireMembership(actorId).household();
+        Debt debt =
+                debts.linkedTo(household.id(), billId)
+                        .filter(found -> found.id().equals(debtId))
+                        .orElse(null);
+        if (debt == null) {
+            return LinkedPayment.PAY;
+        }
+        return switch (debts.verdict(
+                        household.id(), debt, billId, dueDate, rowDate, rowId, rowAmount)
+                .answer()) {
+            case ANSWERED -> LinkedPayment.ALREADY_ON_THE_LOAN;
+            case ASK ->
+                    asksInNeedsYou(household, billId, debt) ? LinkedPayment.ASK : LinkedPayment.PAY;
+            case NONE -> LinkedPayment.PAY;
+        };
     }
 
     /**
@@ -215,7 +326,8 @@ public class PlanLinkService implements OwnedChargeDeletion {
                 dueDate,
                 rememberRule,
                 recordDebtPayment ? Recording.ALWAYS : Recording.NEVER,
-                extra);
+                extra,
+                false);
     }
 
     /**
@@ -228,7 +340,42 @@ public class PlanLinkService implements OwnedChargeDeletion {
     public Attached attachToBillPayingWhenCertain(
             UUID actorId, UUID transactionId, UUID billId, LocalDate dueDate) {
         return attachBill(
-                actorId, transactionId, billId, dueDate, false, Recording.WHEN_CERTAIN, null);
+                actorId,
+                transactionId,
+                billId,
+                dueDate,
+                false,
+                Recording.WHEN_CERTAIN,
+                null,
+                false);
+    }
+
+    /** Whether a payment on the bill's debt answers this date (the rule's first answer). */
+    private boolean answeredOnTheLoan(Household household, UUID billId, LocalDate dueDate) {
+        return debts.linkedTo(household.id(), billId)
+                .map(
+                        debt ->
+                                debts.verdict(
+                                                        household.id(),
+                                                        debt,
+                                                        billId,
+                                                        dueDate,
+                                                        null,
+                                                        null,
+                                                        null)
+                                                .answer()
+                                        == BillClaims.Answer.ANSWERED)
+                .orElse(false);
+    }
+
+    /**
+     * Whether Needs you can ask about this debt's held date (PossibleClaimQuestions): only a debt
+     * its bill pays down by itself. Any other is paid on the person's tick, never held silently.
+     */
+    private boolean asksInNeedsYou(Household household, UUID billId, Debt debt) {
+        return debts.paidByItsBill(household.id(), billId, household.baseCurrency())
+                .filter(own -> own.id().equals(debt.id()))
+                .isPresent();
     }
 
     /** Whether an attach records a payment on the debt behind the bill. */
@@ -246,7 +393,8 @@ public class PlanLinkService implements OwnedChargeDeletion {
             LocalDate dueDate,
             boolean rememberRule,
             Recording recording,
-            PlannedExtraPart extra) {
+            PlannedExtraPart extra,
+            boolean secondPayment) {
         boolean recordDebtPayment = recording == Recording.ALWAYS;
         if (extra != null && !recordDebtPayment) {
             throw new IllegalArgumentException("a planned extra part needs a debt payment");
@@ -283,11 +431,7 @@ public class PlanLinkService implements OwnedChargeDeletion {
             }
         }
         // Needs you's Mark paid: the debt a payment of this bill pays down by itself, decided under
-        // its lock (#176 review, M2). When a payment logged by hand claims the date, or may, the
-        // pay-down is held back and the date says so (V95), exactly as an automatic mark holds it,
-        // so deleting that payment records the bank's and Needs you asks meanwhile (the review of
-        // 993b8a2f, N3: an escrow change takes a mortgage out of range, and this is its path).
-        Debt heldFor = null;
+        // its lock (#176 review, M2).
         if (recording == Recording.WHEN_CERTAIN) {
             Debt payable =
                     debts.paidByItsBill(household.id(), billId, household.baseCurrency())
@@ -301,10 +445,40 @@ public class PlanLinkService implements OwnedChargeDeletion {
                                 .filter(again -> again.id().equals(locked))
                                 .orElse(null);
             }
-            if (payable != null && debts.heldForAHandPayment(household.id(), payable, dueDate)) {
-                heldFor = payable;
-            } else {
-                debt = payable;
+            debt = payable;
+        } else if (debt != null) {
+            debtPayments.lockInOrder(actorId, List.of(debt.id()));
+        }
+        // One real payment pays the loan down at most once, and ambiguity is never silent
+        // (ADR-0086, decision 10): a payment that answers the chosen date means the bill is linked
+        // and nothing more is logged; one that may be this row's holds the pay-down back and Needs
+        // you asks. Unless the person says it is a second payment. Decided under the debt's lock.
+        // On Mark paid, a typed payment that answers the date holds it too, exactly as an
+        // automatic mark does (V95), so deleting that payment records the bank's (the review of
+        // 993b8a2f, N3: an escrow change takes a mortgage out of range, and this is its path).
+        String skipped = null;
+        Debt heldFor = null;
+        if (debt != null && !(recordDebtPayment && secondPayment)) {
+            BillClaims.Verdict verdict =
+                    debts.verdict(
+                            household.id(),
+                            debt,
+                            billId,
+                            dueDate,
+                            transaction.date(),
+                            transaction.id(),
+                            transaction.amount());
+            if (verdict.answer() == BillClaims.Answer.ANSWERED) {
+                if (recording == Recording.WHEN_CERTAIN) {
+                    heldFor = debt;
+                }
+                debt = null;
+                skipped = Attached.ALREADY_LOGGED;
+            } else if (verdict.answer() == BillClaims.Answer.ASK
+                    && asksInNeedsYou(household, billId, debt)) {
+                heldFor = debt;
+                debt = null;
+                skipped = Attached.ASKED;
             }
         }
         Money charge = Money.of(transaction.amount().negate(), household.baseCurrency());
@@ -398,7 +572,8 @@ public class PlanLinkService implements OwnedChargeDeletion {
                 charge,
                 occurrence.statusSource(),
                 rememberRule,
-                debtPaymentRecorded);
+                debtPaymentRecorded,
+                skipped);
     }
 
     /**
@@ -444,7 +619,8 @@ public class PlanLinkService implements OwnedChargeDeletion {
                 received.receivedAmount(),
                 null,
                 false,
-                false);
+                false,
+                null);
     }
 
     /**
@@ -460,7 +636,8 @@ public class PlanLinkService implements OwnedChargeDeletion {
                         target.billId(),
                         target.dueDate(),
                         target.rememberRule(),
-                        target.recordDebtPayment())
+                        target.recordDebtPayment(),
+                        target.secondDebtPayment())
                 : attachToIncome(actorId, transactionId, target.incomeSourceId(), target.payDate());
     }
 
@@ -493,6 +670,24 @@ public class PlanLinkService implements OwnedChargeDeletion {
             LocalDate dueDate,
             UUID transactionId,
             boolean recordDebtPayment) {
+        return markBillPaidWithTransaction(
+                        actorId, billId, dueDate, transactionId, recordDebtPayment, false)
+                .occurrence();
+    }
+
+    /**
+     * {@link #markBillPaidWithTransaction(UUID, UUID, LocalDate, UUID, boolean)} as the occurrence
+     * {@code PUT} asks for it (0.8.2): {@code secondPayment} is the plan-link attach's {@code
+     * secondDebtPayment}, and the answer says what was done on the loan, never what was asked.
+     */
+    @Transactional
+    public MarkedPaid markBillPaidWithTransaction(
+            UUID actorId,
+            UUID billId,
+            LocalDate dueDate,
+            UUID transactionId,
+            boolean recordDebtPayment,
+            boolean secondPayment) {
         UUID householdId = memberships.requireWriteAccess(actorId).household().id();
         boolean alreadyThis =
                 occurrences
@@ -500,11 +695,46 @@ public class PlanLinkService implements OwnedChargeDeletion {
                         .flatMap(row -> row.transactionId())
                         .filter(transactionId::equals)
                         .isPresent();
+        String skipped = null;
         if (!alreadyThis) {
-            attachToBill(actorId, transactionId, billId, dueDate, false, recordDebtPayment);
+            skipped =
+                    attachToBill(
+                                    actorId,
+                                    transactionId,
+                                    billId,
+                                    dueDate,
+                                    false,
+                                    recordDebtPayment,
+                                    secondPayment)
+                            .debtPaymentSkipped();
         }
         // Idempotent, as the PUT is: the occurrence already holds exactly this transaction.
-        return bills.recordedOccurrence(actorId, billId, dueDate);
+        return marked(householdId, actorId, billId, dueDate, skipped);
+    }
+
+    /** The occurrence as it stands, and whether a payment on the loan now answers it. */
+    private MarkedPaid marked(
+            UUID householdId, UUID actorId, UUID billId, LocalDate dueDate, String skipped) {
+        OccurrenceView view = bills.recordedOccurrence(actorId, billId, dueDate);
+        boolean recorded =
+                occurrences
+                        .findOne(householdId, billId, dueDate)
+                        .map(row -> debtPayments.answersOccurrence(householdId, row.id()))
+                        .orElse(false);
+        return new MarkedPaid(view, recorded, recorded ? null : skipped);
+    }
+
+    /**
+     * Whether a payment on the bill's loan answers this date (0.8.2): what the occurrence {@code
+     * PUT} tells the client, so a screen says what the server did. Any member may read.
+     */
+    @Transactional(readOnly = true)
+    public boolean debtPaymentAnswers(UUID actorId, UUID billId, LocalDate dueDate) {
+        UUID householdId = memberships.requireMembership(actorId).household().id();
+        return occurrences
+                .findOne(householdId, billId, dueDate)
+                .map(row -> debtPayments.answersOccurrence(householdId, row.id()))
+                .orElse(false);
     }
 
     /**
@@ -517,7 +747,7 @@ public class PlanLinkService implements OwnedChargeDeletion {
      * @throws ConflictException {@code bank-match-stale}
      */
     @Transactional
-    public OccurrenceView markBillPaidFromBankRow(
+    public MarkedPaid markBillPaidFromBankRow(
             UUID actorId,
             UUID billId,
             LocalDate dueDate,
@@ -526,7 +756,8 @@ public class PlanLinkService implements OwnedChargeDeletion {
             String actualAmount,
             LocalDate paidDate,
             LocalDate today,
-            boolean recordDebtPayment) {
+            boolean recordDebtPayment,
+            boolean secondPayment) {
         Household household = memberships.requireWriteAccess(actorId).household();
         // Another household's bill is a 404 before anything is claimed.
         billRows.findByIdAndHouseholdId(billId, household.id())
@@ -551,18 +782,26 @@ public class PlanLinkService implements OwnedChargeDeletion {
                         .findOne(household.id(), billId, dueDate)
                         .filter(held -> !held.recordedTransaction())
                         .filter(held -> held.transactionId().filter(named.id()::equals).isPresent())
-                        // Asking for a debt payment, or not, is part of what was asked.
+                        // Asking for a debt payment, or not, is part of what was asked; a repeat
+                        // of a yes the rule answered (already on the loan, or held for Needs
+                        // you) is the same answer (round 4 on ba28a2a2, item 5).
                         .filter(
                                 held ->
                                         debtPayments.answersOccurrence(household.id(), held.id())
-                                                == recordDebtPayment)
+                                                        == recordDebtPayment
+                                                || (recordDebtPayment
+                                                        && (held.debtPaymentHeld()
+                                                                || answeredOnTheLoan(
+                                                                        household, billId,
+                                                                        dueDate))))
                         .isPresent()) {
-            return bills.recordedOccurrence(actorId, billId, dueDate);
+            return marked(household.id(), actorId, billId, dueDate, null);
         }
         Transaction row =
                 bankRows.claimOne(
                         household.id(), bankMatchToken, account.id(), paid.amount().negate(), date);
-        return markBillPaidWithTransaction(actorId, billId, dueDate, row.id(), recordDebtPayment);
+        return markBillPaidWithTransaction(
+                actorId, billId, dueDate, row.id(), recordDebtPayment, secondPayment);
     }
 
     /**

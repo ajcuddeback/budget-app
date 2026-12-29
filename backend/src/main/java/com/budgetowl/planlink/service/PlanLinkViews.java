@@ -1,6 +1,7 @@
 package com.budgetowl.planlink.service;
 
 import com.budgetowl.bill.domain.StatusSource;
+import com.budgetowl.bill.service.OccurrenceView;
 import com.budgetowl.common.Money;
 import java.time.LocalDate;
 import java.util.List;
@@ -153,8 +154,19 @@ public final class PlanLinkViews {
         }
     }
 
-    /** A debt payment already logged that may be the one a bill is about to record. */
-    public record ExistingPayment(Money amount, LocalDate date) {
+    /**
+     * A debt payment already logged that may be the one a bill is about to record.
+     *
+     * @param mayBe true when it only <b>may</b> be this row's payment and Needs you would ask
+     *     (ADR-0086, decision 10's asked tier): a client then says "This may already be on the
+     *     loan" and leaves the box as it starts, so the server holds the date and asks, rather than
+     *     unticking it as though the payment were known to be on the loan
+     */
+    public record ExistingPayment(Money amount, LocalDate date, boolean mayBe) {
+
+        public ExistingPayment(Money amount, LocalDate date) {
+            this(amount, date, false);
+        }
 
         /** Redacted: an amount is somebody's money. */
         @Override
@@ -229,6 +241,8 @@ public final class PlanLinkViews {
      * One such transaction; {@code amount} is signed, as in the ledger.
      *
      * @param suggestedBy why this one looks like the payment, on at most one of the list; else null
+     * @param existingPayment with a debt prompt only: the payment on the loan that already answers
+     *     this row (0.8.2), else null
      */
     public record TransactionPick(
             UUID id,
@@ -238,11 +252,43 @@ public final class PlanLinkViews {
             Money amount,
             String payeeName,
             int daysFromDue,
-            SuggestedBy suggestedBy) {
+            SuggestedBy suggestedBy,
+            ExistingPayment existingPayment) {
 
         @Override
         public String toString() {
             return "TransactionPick[id=" + id + "]";
+        }
+
+        TransactionPick withExistingPayment(ExistingPayment existing) {
+            return new TransactionPick(
+                    id,
+                    accountId,
+                    accountName,
+                    date,
+                    amount,
+                    payeeName,
+                    daysFromDue,
+                    suggestedBy,
+                    existing);
+        }
+    }
+
+    /**
+     * The occurrence {@code PUT}'s link of a transaction (0.8.2), and what it did on the loan.
+     *
+     * @param debtPaymentRecorded a payment on the bill's loan answers the date now, this write's or
+     *     one already there: what a screen may say was recorded
+     * @param debtPaymentSkipped {@link Attached#ALREADY_LOGGED} when the link logged none because a
+     *     payment already on the loan answers this real payment, {@link Attached#ASKED} when one
+     *     may and Needs you asks; null otherwise
+     */
+    public record MarkedPaid(
+            OccurrenceView occurrence, boolean debtPaymentRecorded, String debtPaymentSkipped) {
+
+        @Override
+        public String toString() {
+            return "MarkedPaid[debtPaymentRecorded=" + debtPaymentRecorded + "]";
         }
     }
 
@@ -282,7 +328,17 @@ public final class PlanLinkViews {
             Money amount,
             StatusSource statusSource,
             boolean ruleRemembered,
-            boolean debtPaymentRecorded) {
+            boolean debtPaymentRecorded,
+            String debtPaymentSkipped) {
+
+        /** Why no payment was logged on the loan when one was asked for or certain (0.8.2). */
+        public static final String ALREADY_LOGGED = "ALREADY_LOGGED";
+
+        /**
+         * A payment already on the loan may be this one: nothing was logged, the date is held and
+         * Needs you asks (0.8.3). An older client reads it as no payment recorded, which is true.
+         */
+        public static final String ASKED = "ASKED";
 
         @Override
         public String toString() {

@@ -52,6 +52,13 @@ final class PlanLinkShape {
   /// Answers `PUT /api/bills/{id}/occurrences/{date}` and `PUT /api/income/{id}/paychecks/{date}`
   /// itself, recording the body in [puts]: Mark paid now sends flags the recordings predate (#115).
   final bool answerPuts;
+
+  /// What a `PUT` answers about the loan (0.8.2: `debtPaymentRecorded`, `debtPaymentSkipped`). An
+  /// older server says nothing, and the phone then claims nothing.
+  Map<String, Object?> putAnswer = const {};
+
+  /// What a save's link answers about the loan, as the saved row's `planLink` (0.8.2).
+  Map<String, Object?>? saveLink;
   final List<String> putRequests = [];
   final List<Map<String, Object?>> puts = [];
 
@@ -139,6 +146,7 @@ final class PlanLinkShape {
           'status': 'CLEARED',
           'transfer': false,
           'version': 1,
+          'planLink': ?saveLink,
         },
       );
     }
@@ -154,7 +162,7 @@ final class PlanLinkShape {
         refuseNext = null;
         return refused;
       }
-      return (status: 200, body: <String, Object?>{});
+      return (status: 200, body: <String, Object?>{...putAnswer});
     }
     final listing = deposits;
     if (listing != null &&
@@ -309,6 +317,7 @@ Map<String, Object?> pick(
   String accountName = 'Everyday Checking',
   int daysFromDue = 0,
   String? suggestedBy,
+  Map<String, Object?>? existingPayment,
 }) => {
   'id': id,
   'accountId': accountId,
@@ -319,6 +328,7 @@ Map<String, Object?> pick(
   'payeeName': payee,
   'daysFromDue': daysFromDue,
   'suggestedBy': suggestedBy,
+  'existingPayment': ?existingPayment,
 };
 
 /// What `GET /api/plan-candidates` answers for the entry form: no transaction behind it.

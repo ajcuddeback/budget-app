@@ -9,6 +9,7 @@ import 'package:budget_owl/features/transactions/data/plan_link_repository.dart'
 import 'package:budget_owl/features/transactions/domain/plan_link.dart';
 import 'package:budget_owl/features/transactions/presentation/plan_candidate_options.dart';
 import 'package:budget_owl/features/transactions/presentation/suggested_by_words.dart';
+import 'package:budget_owl/shared/debt_box.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -41,8 +42,12 @@ class PlanLinkField extends ConsumerStatefulWidget {
     required this.onChanged,
     this.prefill = false,
     this.onPending,
+    this.accountName,
     super.key,
   });
+
+  /// The chosen account's name, for "Remember: {payee} charges of about {amount} to {account}".
+  final String? accountName;
 
   /// Whether the server's suggestion may be chosen for the person: a new transaction, no envelope.
   final bool prefill;
@@ -177,6 +182,7 @@ class _PlanLinkFieldState extends ConsumerState<PlanLinkField> {
         _candidates = found;
         if (widget.prefill && !_touched) {
           _choice = found.suggestion?.key;
+          _recordDebt = _debtBoxFor(found, _choice);
         } else if (!found.offers(_choice)) {
           // A choice the new list does not offer is dropped, not carried to another bill.
           _choice = null;
@@ -207,9 +213,18 @@ class _PlanLinkFieldState extends ConsumerState<PlanLinkField> {
       _touched = true;
       _choice = key;
       _remember = false;
-      _recordDebt = false;
+      _recordDebt = _debtBoxFor(_candidates, key);
     });
     _report();
+  }
+
+  /// The debt box starts as it does everywhere a bill is marked paid (ADR-0086, debt_box.dart).
+  static bool _debtBoxFor(PlanCandidates? found, String? key) {
+    final bill = found?.billFor(key);
+    return debtBoxTicked(
+      offered: bill != null && bill.debtPrompt,
+      loggedThisMonth: bill?.existingPayment,
+    );
   }
 
   @override
@@ -341,6 +356,7 @@ class _PlanLinkFieldState extends ConsumerState<PlanLinkField> {
                 _report();
               },
               noneLabel: l.transactions_planNone,
+              accountName: widget.accountName,
             ),
           Text(l.transactions_planLater, style: text.bodySmall?.copyWith(color: c.muted)),
         ],

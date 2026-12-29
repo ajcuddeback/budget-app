@@ -5,6 +5,7 @@ import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/transactions/domain/plan_link.dart';
 import 'package:budget_owl/features/transactions/domain/transaction.dart';
 import 'package:budget_owl/features/transactions/presentation/plan_candidate_options.dart';
+import 'package:budget_owl/shared/debt_box.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:material_ui/material_ui.dart';
@@ -58,6 +59,7 @@ class _PlanLinkCardState extends State<PlanLinkCard> {
   void initState() {
     super.initState();
     _choice = widget.candidates?.suggestion?.key;
+    _recordDebt = _debtBoxFor(_choice);
   }
 
   @override
@@ -66,8 +68,19 @@ class _PlanLinkCardState extends State<PlanLinkCard> {
     if (!identical(old.candidates, widget.candidates)) {
       _choice = widget.candidates?.suggestion?.key;
       _remember = false;
-      _recordDebt = false;
+      _recordDebt = _debtBoxFor(_choice);
     }
+  }
+
+  /// The debt box starts as it does everywhere a bill is marked paid (ADR-0086, debt_box.dart):
+  /// ticked for a bill that pays a debt, unless a payment is already logged for that date. Before
+  /// 0.8.2 it started unticked here, and the Tesla loan's bank row never reached the loan.
+  bool _debtBoxFor(String? key) {
+    final bill = widget.candidates?.billFor(key);
+    return debtBoxTicked(
+      offered: bill != null && bill.debtPrompt,
+      loggedThisMonth: bill?.existingPayment,
+    );
   }
 
   Transaction get _t => widget.transaction;
@@ -165,8 +178,10 @@ class _PlanLinkCardState extends State<PlanLinkCard> {
             choice: _choice,
             onChoice: (key) => setState(() {
               _choice = key;
-              _recordDebt = false;
+              _recordDebt = _debtBoxFor(key);
             }),
+            paid: Money(_t.amount.amount.abs(), _t.amount.currency),
+            accountName: _t.accountName,
             outgoing: _outgoing,
             canRemember: _canRemember,
             payee: payee,

@@ -130,6 +130,22 @@ void main() {
       expect(find.text(l.transactions_created), findsOneWidget);
     });
 
+    testWidgets('says the loan already had the payment when the link logged none (0.8.2)', (
+      tester,
+    ) async {
+      final shape = electricity()
+        ..saveLink = {'debtPaymentRecorded': false, 'debtPaymentSkipped': 'ALREADY_LOGGED'};
+      await ledger(tester, shape);
+      await openForm(tester);
+      await fill(tester, payee: 'Corner Kitchen');
+      await tapInForm(tester, find.text(l.transactions_paysBill));
+      await tapInForm(tester, find.textContaining('Electricity ·'));
+      await save(tester);
+
+      expect(find.text(l.transactions_createdLinkedAlreadyLogged), findsOneWidget);
+      expect(find.text(l.transactions_created), findsNothing);
+    });
+
     testWidgets('"remember this payee" and the debt option are the existing ones', (tester) async {
       final shape = electricity(debt: 'Car loan');
       await ledger(tester, shape);
@@ -138,10 +154,19 @@ void main() {
       await tapInForm(tester, find.text(l.transactions_paysBill));
 
       // Nothing to remember or record until a bill is chosen.
-      expect(find.text(l.planLink_remember('Corner Kitchen')), findsNothing);
+      expect(find.textContaining('Remember'), findsNothing);
       await tapInForm(tester, find.textContaining('Electricity ·'));
-      await tapInForm(tester, find.text(l.planLink_remember('Corner Kitchen')));
-      await tapInForm(tester, find.text(l.planLink_recordDebt('Car loan')));
+      // What it will do, with the amount and the account (0.8.2).
+      await tapInForm(tester, find.textContaining('Remember: Corner Kitchen charges of about'));
+      // The debt box starts ticked, as everywhere a bill is marked paid (ADR-0086, 0.8.2).
+      expect(
+        tester
+            .widget<CheckboxListTile>(
+              find.widgetWithText(CheckboxListTile, l.planLink_recordDebt('Car loan')),
+            )
+            .value,
+        isTrue,
+      );
       await save(tester);
 
       expect(shape.saves.single['planLink'], {
@@ -221,7 +246,15 @@ void main() {
           billCandidate(),
         ],
       );
-      await tester.enterText(find.widgetWithText(TextFormField, 'Who it was with'), 'Gr');
+      final payee = find.widgetWithText(TextFormField, 'Who it was with');
+      await tester.scrollUntilVisible(
+        payee,
+        -200,
+        scrollable: find
+            .byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down)
+            .last,
+      );
+      await tester.enterText(payee, 'Gr');
       await tester.pump(const Duration(seconds: 1));
       await settle(tester);
 
@@ -293,7 +326,16 @@ void main() {
           billCandidate(suggested: true, suggestedBy: 'RULE_MATCH'),
         ],
       );
-      await tester.enterText(find.widgetWithText(TextFormField, 'Who it was with'), 'Gr');
+      // The remember line names the amount and the account now (0.8.2): longer, so scroll up.
+      final payee = find.widgetWithText(TextFormField, 'Who it was with');
+      await tester.scrollUntilVisible(
+        payee,
+        -200,
+        scrollable: find
+            .byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down)
+            .last,
+      );
+      await tester.enterText(payee, 'Gr');
       await tester.pump(const Duration(seconds: 1));
       await settle(tester);
       await save(tester);

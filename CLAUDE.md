@@ -77,7 +77,10 @@ than digging through git history.
    request or response bodies.
 6. **Tests ship with the change.** A feature without tests is not done. See
    `docs/guides/testing-style.md` for what "enough" means.
-7. **`tools/verify.sh` must pass before you say you're done.** Not "should pass" — run it.
+7. **The full `tools/verify.sh` must pass before you say you're done**, and CI is where it runs.
+   Locally, run `tools/verify.sh changed` (the tests your diff touches, plus the fast checks), then
+   push and read CI's result. CI shards the same gate across about 25 jobs, about 20 minutes. One
+   machine runs it in about 2½ hours. Not "should pass": a red, cancelled or never-run CI is not done.
 8. **Frontend changes are checked in a real browser.** Run `tools/ui-check.sh` and _read the
    screenshots_. A green test suite does not tell you the page renders correctly.
 9. **Nothing in the core may require a service we operate.** No mandatory internet access, no
@@ -127,17 +130,23 @@ than digging through git history.
   movement, or user data boundaries — including your own work.
 - Every change merged to main adds a line under CHANGELOG.md's Unreleased: one short, plain
   sentence a household member would understand, with no technical detail (`docs/guides/releasing.md`).
+- **Two failed rounds on the same problem means stop and ask the owner. Don't patch a third time.**
+  When a review or CI finds a new hole in the same fix twice, the next step is a short message to
+  the owner, not more code. Say what the problem is in plain words, what has been tried, the options,
+  and your recommendation, then wait for their call. Looping (fix, review finds more, fix again) burns
+  hours and tokens on a design the owner could settle in minutes (#190 took about 21 hours that way).
+  This binds every agent, and the session directing them, without exception.
 - **Ask when the security answer is unclear.** Guessing at a security control is worse than
   a question.
 
 ## Common commands
 
 ```bash
-tools/verify.sh              # full local gate: build, lint, test, both stacks
+tools/verify.sh              # the full gate; CI runs it sharded on every PR and on dispatch
 tools/verify.sh backend      # backend only
 tools/verify.sh frontend     # frontend only
-tools/verify.sh changed      # FAST INNER LOOP, not the gate: only the tests the diff touches, with
-                             # why. CI runs everything; done still means plain tools/verify.sh passes
+tools/verify.sh changed      # what you run locally: only the tests the diff touches, with why.
+                             # Then push; CI runs everything, and done means CI is green
 tools/dev-up.sh              # start Postgres (docker) for local dev
 tools/ui-check.sh            # drive the running UI, screenshot it, check a11y
 tools/ui-check.sh --selfcheck  # prove the UI harness works with no app present
