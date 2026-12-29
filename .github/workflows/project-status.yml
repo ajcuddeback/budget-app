@@ -20,8 +20,7 @@ on:
   issues:
     types: [labeled, unlabeled, closed, reopened]
 
-permissions:
-  issues: read
+permissions: {}
 
 concurrency:
   group: project-status-${{ github.event.issue.number }}
@@ -31,6 +30,8 @@ jobs:
   sync:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      issues: read
     steps:
       - name: Set the board's Status from the issue
         env:
