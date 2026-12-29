@@ -97,6 +97,8 @@ class _PlanLinkSectionState extends ConsumerState<PlanLinkSection> {
           ? l.planLink_doneBillDebt
           : linked.alreadyLogged
           ? l.planLink_doneBillAlreadyLogged
+          : linked.asked
+          ? l.planLink_doneBillAsked
           : l.planLink_doneBill;
       if (mounted) widget.onFinished(notice);
     } on AppError catch (error) {

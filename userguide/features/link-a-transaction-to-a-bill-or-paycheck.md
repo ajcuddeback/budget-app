@@ -53,7 +53,9 @@ You can do it while you record the transaction, or later from the row in your li
 4. If the bill pays a debt, such as a car payment, **Also record this against** the debt is
    already ticked. Leave it ticked. If this payment is already on the debt, the box starts
    unticked and says so, such as **$886.79 is already logged for this debt on Dec 25, 2026.** Tick
-   it only if this is a second, separate payment. Skip this step if there's no such box.
+   it only if this is a second, separate payment. If Budget Owl can't tell, it says **This may
+   already be on the loan** and leaves the box ticked: save, and **Needs you** asks you which it
+   is, without paying the loan down twice. Skip this step if there's no such box.
 
    ![The window for a payment to Ally Auto: Pays a bill is already set to Car payment, due Aug 5, 2026, $342.00, with Suggested: you linked this payee before, and Also record this against Car loan ticked and circled.](../images/link-a-transaction-to-a-bill-or-paycheck--debt.png)
 

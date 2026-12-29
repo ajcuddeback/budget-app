@@ -109,7 +109,7 @@ export interface BillOccurrence {
    */
   debtPaymentRecorded?: boolean;
   /** On a link's answer (0.8.2): the loan already had this payment, so none was logged. */
-  debtPaymentSkipped?: 'ALREADY_LOGGED' | null;
+  debtPaymentSkipped?: 'ALREADY_LOGGED' | 'ASKED' | null;
   /** `null` for a projected occurrence, which has no row to be stale against. */
   version: number | null;
 }

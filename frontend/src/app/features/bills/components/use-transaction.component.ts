@@ -1,4 +1,4 @@
-import { debtBoxDebt } from '../../../core/debt-box';
+import { debtBoxDebt, debtBoxTicked, knownOnTheLoan } from '../../../core/debt-box';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -76,8 +76,8 @@ export class UseTransactionComponent {
       this.transactions().find((one) => one.suggestedBy)?.existingPayment ??
       null,
   );
-  /** Unticked when a payment already logged may be this one. */
-  protected readonly recordDebt = linkedSignal(() => this.logged() === null);
+  /** Unticked when a payment already logged is this one; as with none when it only may be. */
+  protected readonly recordDebt = linkedSignal(() => debtBoxTicked(true, this.logged()));
   /** The person set the box themselves. */
   private readonly debtSet = signal(false);
 
@@ -94,7 +94,9 @@ export class UseTransactionComponent {
     const ticked = this.recordDebt();
     // A second payment only when the person ticked the box with "already logged" in view.
     const second =
-      ticked && (this.logged() !== null || (this.debtSet() && !!transaction.existingPayment));
+      ticked &&
+      (knownOnTheLoan(this.logged()) !== null ||
+        (this.debtSet() && knownOnTheLoan(transaction.existingPayment) !== null));
     this.chosen.emit({
       transaction,
       recordDebt: ticked,
