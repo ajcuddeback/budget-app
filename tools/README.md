@@ -9,6 +9,7 @@
 | `ui-check.sh` | Drive the running UI in a real browser, screenshot it for agent review, and check accessibility, console errors, and layout. See [`ui/README.md`](ui/README.md). |
 | `userguide-capture.sh` | Capture annotated screenshots for the customer-facing guide in `userguide/`. |
 | `userguide-check.sh` | Find user-guide screenshots that are missing, orphaned, or older than the UI they show. |
+| `migration-check.sh` | Every migration matches its line in the grow-only `db/migration-versions.txt`; `--add` records a new one. |
 | `userguide-nightly.sh` | The nightly recapture: every screenshot from `main`, keeping the manifest entries of unchanged images, then the list of what changed. |
 | `update-skills.sh` | Refresh the vendored third-party agent skills (Angular's) and show the diff to review. |
 | `promo.sh` | Make the promo video from the demo household's screens. See [`promo/README.md`](promo/README.md). |

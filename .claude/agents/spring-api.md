@@ -58,6 +58,7 @@ negotiable.
   before the code that uses it.
 - **Migrations are append-only.** Never edit one that has been merged — not to fix a typo, not
   to "clean up". Write a new one. If you're asked to edit a merged migration, refuse and explain.
+  Record a new migration with `tools/migration-check.sh --add` and commit the record with it.
 - **Migrations are additive and keep existing rows meaning what they meant** (non-negotiable 11).
   Backfill new columns from existing data, and prove the upgrade against the demo-shaped data in
   an `*UpgradeIT`, not only an empty database.

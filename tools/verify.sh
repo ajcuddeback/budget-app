@@ -167,6 +167,11 @@ fi
 run "workflows: actions pinned, signing secrets in one release-only job" tools/workflow-check.sh
 run "workflow rules refuse each sabotage (tools/workflow-check.sh --selfcheck)" tools/workflow-check.sh --selfcheck
 
+# A merged migration never changes or disappears (non-negotiables 4 and 11): every migration
+# against its line in the grow-only record backend/src/main/resources/db/migration-versions.txt.
+run "merged migrations unchanged and recorded (tools/migration-check.sh)" tools/migration-check.sh
+run "the migration record refuses an edit or a deletion (tools/migration-check.sh --selfcheck)" tools/migration-check.sh --selfcheck
+
 # The wording rule (design/README.md, "Copy"): no on-screen string over 90 characters unless it is a
 # `.help` text behind an ⓘ toggle, or on the commented allowlist in tools/copy-check.mjs.
 run "copy rule: no on-screen string over 90 characters (tools/copy-check.sh)" tools/copy-check.sh
