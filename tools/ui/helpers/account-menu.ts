@@ -1,4 +1,4 @@
-import type { Locator, Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 /**
  * An account's one "More actions" menu on the accounts page (0.8.0): Import, Edit, Correct
@@ -16,19 +16,21 @@ export function accountMenu(page: Page, account: string): Locator {
 export async function showAccountTab(page: Page, account: string): Promise<void> {
   // The list must be drawn first, or a row not found yet would read as "no tabs to switch".
   await page.getByRole('heading', { name: 'Accounts', level: 1 }).waitFor();
-  await page.locator('.row-title, section.empty').first().waitFor();
-  const row = page.locator('.row-title').filter({ hasText: account }).first();
-  if ((await row.count()) === 0 || (await row.isVisible())) {
-    return;
-  }
-  // Each tab's panel is drawn; try the tabs in order until the row is the one shown.
+  await page.locator('.row-title:visible, section.empty:visible').first().waitFor();
+  // The same name can sit in more than one panel (a card's account and its usage line), and the
+  // hidden panels are still in the page. So ask whether any of its rows is shown, never just the
+  // first one, which may be in a panel that is never opened.
+  const shown = page.locator('.row-title:visible').filter({ hasText: account });
+  if ((await page.locator('.row-title').filter({ hasText: account }).count()) === 0) return;
+  if ((await shown.count()) > 0) return;
   const tabs = page.getByRole('tab');
   for (let i = 0; i < (await tabs.count()); i++) {
-    await tabs.nth(i).click();
-    if (await row.isVisible()) {
-      return;
-    }
+    const tab = tabs.nth(i);
+    await tab.click();
+    await expect(tab).toHaveAttribute('aria-selected', 'true');
+    if ((await shown.count()) > 0) return;
   }
+  throw new Error(`No Accounts tab shows a row named ${account}`);
 }
 
 /** Opens [account]'s menu, so its items can be found by role and pressed. */
