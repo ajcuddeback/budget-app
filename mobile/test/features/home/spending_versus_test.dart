@@ -77,7 +77,7 @@ void main() {
     await pump(tester, report(now: '2400.0000', before: '1200.0000'));
 
     expect(find.byKey(const Key('spending-versus')), findsOneWidget);
-    expect(find.text('August 2026'), findsOneWidget);
+    expect(find.text('August'), findsOneWidget);
     expect(find.text('July 2026'), findsOneWidget);
     expect(width(tester, 'versus-last') / width(tester, 'versus-this'), closeTo(0.5, 0.01));
     // The sentences above carry both figures; the drawing is not read twice.

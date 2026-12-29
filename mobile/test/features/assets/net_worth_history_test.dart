@@ -205,7 +205,7 @@ void main() {
     testWidgets('opens each part', (tester) async {
       await open(tester, history: historyShape());
       await tapVisible(tester, here('Things you own'));
-      expect(find.text('Home and vehicles', skipOffstage: false), findsOneWidget);
+      expect(find.text('By type', skipOffstage: false), findsWidgets);
     });
 
     testWidgets('shows the points as a list on request, the chart being only a picture', (

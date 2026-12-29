@@ -48,7 +48,12 @@ class SpendingByCategoryView extends StatelessWidget {
             ),
           ),
         if (spendingVersus(group) case final versus?)
-          _Versus(versus: versus, month: month, lastMonth: period.shift(-1).long(locale)),
+          // This month by its name alone, as on the web, so it never repeats a page's month title.
+          _Versus(
+            versus: versus,
+            month: intl.DateFormat.MMMM(locale).format(DateTime.utc(period.year, period.month)),
+            lastMonth: period.shift(-1).long(locale),
+          ),
         if (rows.isNotEmpty) ...[
           const SizedBox(height: SpaceTokens.s2),
           Semantics(

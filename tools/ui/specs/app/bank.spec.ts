@@ -353,8 +353,11 @@ async function status184(page: Page, ui: Ui, tag: string) {
   await expect(
     page.getByText("Harbor Credit Union hasn't sent anything new since Aug 18, 2026."),
   ).toBeVisible();
-  await expect(page.getByText('And 2 more.')).toBeVisible();
   await check(ui, `bank-184-accounts-${tag}`);
+  // The Travel Card's 12 pending charges (ten listed, then "And 2 more") are on its own tab (0.9.1).
+  await page.getByRole('tab', { name: 'Credit cards' }).click();
+  await expect(page.getByText('And 2 more.')).toBeVisible();
+  await page.getByRole('tab', { name: 'Cash & savings' }).click();
 
   await page.getByRole('button', { name: /bank says \$2,485\.40/ }).click();
   await expect(page.getByText('Pending charges explain -$24.75.')).toBeVisible();
