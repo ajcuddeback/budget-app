@@ -234,6 +234,7 @@ void main() {
       }
       await pumpApp(tester, TestPhone(server: server)..signedIn('owner'));
       await tapVisible(tester, find.text('Accounts').last);
+      await showAccountsTab(tester, 'Credit cards');
       await tapVisible(tester, find.text('Travel Card •8820').last);
       await tapVisible(tester, find.text('Open the card').last);
       return server;

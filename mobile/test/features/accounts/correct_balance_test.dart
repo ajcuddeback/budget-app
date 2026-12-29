@@ -279,6 +279,7 @@ void main() {
     const card = '/api/accounts/acc-travel-card';
 
     Future<void> openCard(WidgetTester tester) async {
+      await showAccountsTab(tester, 'Credit cards');
       await tap(tester, 'Travel Card •8820');
       await tap(tester, l.accounts_correctBalance);
     }

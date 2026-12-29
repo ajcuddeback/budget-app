@@ -15,12 +15,21 @@ of them.
 
 1. Select **Accounts** in the menu on the left.
 
-   You'll see the **Accounts** screen. Your accounts are in up to three groups: **Linked to your
-   bank**, **Kept by hand** and **What you owe**.
+   You'll see the **Accounts** screen. Your accounts are sorted into tabs by type:
+   **Cash & savings** (current accounts, savings and cash), **Credit cards**, **Loans** and
+   **Investments**. Only the tabs you have something in are shown, and the first one is open.
+   Each row says whether it is linked to your bank or kept by hand.
+
+   - **Credit cards** shows what each card owes, how much of its limit is used, its due day and
+     its rate, with **Pay this card**.
+   - **Loans** shows each loan's balance, payment and rate, how much is paid off and when it will
+     be gone, with a link to the **Debt plan**.
+
+   Budget Owl remembers the tab you chose until you close the browser.
 
 2. Select **Add an account**.
 
-   ![The Accounts screen, with accounts grouped under Euro (EUR) and US Dollar (USD) and the Add an account button circled.](../images/add-an-account--accounts.png)
+   ![The Accounts screen on its Cash & savings tab, with the Credit cards and Loans tabs beside it and the Add an account button circled.](../images/add-an-account--accounts.png)
 
    If this is your first account, the screen says **No accounts yet** and the button sits under it.
    It does the same thing.
@@ -79,7 +88,7 @@ of them.
 
    The window closes and you'll see **Account added.**
 
-   ![The Accounts screen with the green message "Account added." and Metro Credit Card •3317 showing -$420.50 in the US Dollar group.](../images/add-an-account--added.png)
+   ![The Accounts screen on its Credit cards tab, with the green message "Account added." and Metro Credit Card •3317 showing -$420.50.](../images/add-an-account--added.png)
 
 ## What you'll see
 

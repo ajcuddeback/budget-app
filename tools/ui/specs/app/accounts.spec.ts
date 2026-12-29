@@ -63,6 +63,17 @@ async function noCrossCurrencyTotal(page: Page): Promise<void> {
   ).not.toMatch(/total/i);
 }
 
+/** A type tab's panel, by the tab that names it (0.9.1). */
+function panel(page: Page, name: string) {
+  return page.getByRole('tabpanel', { name });
+}
+
+/** Opens a type tab. */
+async function openTypeTab(page: Page, name: string): Promise<void> {
+  await page.getByRole('tab', { name }).click();
+  await expect(page.getByRole('tab', { name })).toHaveAttribute('aria-selected', 'true');
+}
+
 /** Below 64rem the page is one column, the currency card first and no owl note. */
 function isPhone(page: Page): boolean {
   return (page.viewportSize()?.width ?? 0) < 1024;
@@ -85,46 +96,68 @@ test.describe('accounts, as an owner', () => {
     ).toBeVisible();
     await expect(page.getByRole('button', { name: 'Add an account' })).toBeVisible();
 
-    // A server with no bank connections: nothing is linked, so every account is kept by hand.
-    await expect(page.getByRole('region', { name: 'Linked to your bank' })).toHaveCount(0);
-    const hand = page.getByRole('region', { name: 'Kept by hand' });
-    await expect(
-      hand.getByText("These don't link to a bank. Add spending as you go, or import a statement."),
-    ).toBeVisible();
-    await expect(hand.getByRole('listitem').filter({ hasText: /\$|€/ })).toHaveCount(4);
+    // The type tabs: only those that hold something, the first open (accounts.md, Tabs by type).
+    await expect(page.getByRole('tab')).toHaveText(['Cash & savings', 'Credit cards', 'Loans']);
+    await expect(page.getByRole('tab', { name: 'Cash & savings' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    await expect(page.getByRole('tab', { name: 'Investments' })).toHaveCount(0);
 
+    // A server with no bank connections: nothing is linked, so every row says By hand.
+    const cash = panel(page, 'Cash & savings');
+    await expect(cash.getByText('Current accounts, savings and cash.')).toBeVisible();
+    await expect(cash.getByRole('listitem').filter({ hasText: /\$|€/ })).toHaveCount(3);
     // Name and digits composed, type named in words, balance in the account's own currency.
-    await expect(hand.getByText('Everyday Checking •4417')).toBeVisible();
-    await expect(hand.getByText('Current account', { exact: true })).toBeVisible();
-    await expect(hand.getByText('Credit card · you owe $318.44')).toBeVisible();
-    await expect(hand.getByText('-$318.44')).toBeVisible();
-    await expect(hand.getByText('Savings · in EUR, kept apart from USD totals')).toBeVisible();
-    await expect(hand.getByText('€1,200.00')).toBeVisible();
-    // The date each one last moved, where it has a row; plain By hand where it has none.
-    await expect(hand.getByText(/^By hand · August 20(, 2026)?$/)).toBeVisible();
-    await expect(hand.getByText(/^By hand · August 9(, 2026)?$/)).toBeVisible();
-    await expect(hand.getByText('By hand', { exact: true })).toHaveCount(1);
-
-    // Every hand-kept account takes a row in the open: kept by hand is never second class.
-    await expect(hand.getByRole('link', { name: /^Add spending\s/ })).toHaveCount(4);
-
-    // Each row's one obvious action, as a pill, and the rest behind its menu.
-    await expect(hand.getByRole('link', { name: /Pay this card\s+Travel Card/ })).toBeVisible();
+    await expect(cash.getByText('Everyday Checking •4417')).toBeVisible();
+    await expect(cash.getByText('Current account', { exact: true })).toBeVisible();
+    await expect(cash.getByText('Savings · in EUR, kept apart from USD totals')).toBeVisible();
+    await expect(cash.getByText('€1,200.00')).toBeVisible();
+    await expect(cash.getByRole('link', { name: /^Add spending\s/ })).toHaveCount(3);
     await expect(
-      hand.getByRole('link', { name: /Import a statement\s+Everyday Checking/ }),
+      cash.getByRole('link', { name: /Import a statement\s+Everyday Checking/ }),
     ).toBeVisible();
     await expect(
-      hand.getByRole('button', { name: /Update the balance\s+Emergency Fund/ }),
+      cash.getByRole('button', { name: /Update the balance\s+Emergency Fund/ }),
     ).toBeVisible();
     await expect(accountMenu(page, 'Berlin Savings')).toBeVisible();
+    await expect(page.getByText('Travel Card •8820')).toBeHidden();
+    // The card's own tab once it is chosen: what it owes, its terms, and Pay this card.
+    // The By hand chips: dated where the account has a row, plain where it has none.
+    const chips = (scope: ReturnType<typeof panel>) => scope.getByText(/^By hand( · .+)?$/);
+    const cashChips = await chips(cash).allInnerTexts();
 
-    // What you owe: the debts, what each costs a month, and where its balance comes from.
-    const owed = page.getByRole('region', { name: 'What you owe' });
+    await ui.shot('accounts-list');
+
+    await openTypeTab(page, 'Credit cards');
+    const cards = panel(page, 'Credit cards');
+    await expect(cash).toBeHidden();
+    await expect(cards.getByText('Credit card · you owe $318.44')).toBeVisible();
+    await expect(cards.getByText('-$318.44')).toBeVisible();
+    await expect(cards.getByText('Due on day 28 · 22.9% APR')).toBeVisible();
+    await expect(cards.getByRole('link', { name: /Pay this card\s+Travel Card/ })).toBeVisible();
+    const cardChips = await chips(cards).allInnerTexts();
+    expect([...cashChips, ...cardChips].filter((chip) => chip === 'By hand')).toHaveLength(1);
+    expect([...cashChips, ...cardChips].join('|')).toMatch(/By hand · August 20(, 2026)?/);
+    expect([...cashChips, ...cardChips].join('|')).toMatch(/By hand · August 9(, 2026)?/);
+    await ui.shot('accounts-cards');
+
+    // Loans: the debts, what each costs a month, where its balance comes from, and the plan.
+    await openTypeTab(page, 'Loans');
+    const owed = panel(page, 'Loans');
     await expect(owed.getByRole('link', { name: 'Debt plan' })).toBeVisible();
     await expect(owed.getByRole('link', { name: 'Car loan', exact: true })).toBeVisible();
     await expect(owed.getByText('Ally · 6.4% · $342.00 a month')).toBeVisible();
     await expect(owed.getByText('$10,650.00')).toBeVisible();
     await expect(owed.getByText(/^By hand · /).first()).toBeVisible();
+    await ui.shot('accounts-loans');
+    expect(await ui.a11y('accounts, loans tab')).toBe(0);
+
+    // The choice is kept for the session: back on the page, Loans is still open.
+    await page.reload();
+    await expect(page.getByRole('tab', { name: 'Loans' })).toHaveAttribute('aria-selected', 'true');
+    await openTypeTab(page, 'Cash & savings');
+    const hand = cash;
 
     // The currency card: the server's figure for dollars, the euro account only named.
     const currency = page.getByRole('region', { name: 'Accounts in USD' });
@@ -165,7 +198,6 @@ test.describe('accounts, as an owner', () => {
 
     await noCrossCurrencyTotal(page);
 
-    await ui.shot('accounts-list');
     expect(await ui.a11y('accounts, populated list')).toBe(0);
     await ui.noOverflow();
     ui.noErrors();
@@ -173,8 +205,7 @@ test.describe('accounts, as an owner', () => {
 
   test('Add spending opens Add spending on that account', async ({ page, ui }) => {
     await page.goto('/accounts');
-    await page
-      .getByRole('region', { name: 'Kept by hand' })
+    await panel(page, 'Cash & savings')
       .getByRole('link', { name: /^Add spending\s+Emergency Fund/ })
       .click();
 
@@ -188,7 +219,8 @@ test.describe('accounts, as an owner', () => {
 
   test('a debt no bank sends is kept up in the open, from its own page', async ({ page, ui }) => {
     await page.goto('/accounts');
-    const owed = page.getByRole('region', { name: 'What you owe' });
+    await openTypeTab(page, 'Loans');
+    const owed = panel(page, 'Loans');
     await owed.getByRole('link', { name: /^Update the balance\s+Car loan/ }).click();
     await expect(page).toHaveURL(/\/debt-plan\//);
     ui.noErrors();
@@ -307,7 +339,7 @@ test.describe('accounts, as an owner', () => {
 
     await confirm.getByRole('button', { name: 'Archive' }).click();
     await expect(page.getByText('That account has been archived.')).toBeVisible();
-    const hand = page.getByRole('region', { name: 'Kept by hand' });
+    const hand = panel(page, 'Cash & savings');
     await expect(hand.getByText('Emergency Fund', { exact: true }).first()).toBeVisible();
     await expect(hand.getByText('Everyday Checking •4417')).toHaveCount(0);
     await ui.shot('accounts-after-archive');
@@ -364,10 +396,7 @@ test.describe('accounts, as an owner', () => {
     // Refused, so the row is still there: a failed write must not empty a list of money.
     // Scoped to the list, because the alert and the confirmation also name the account.
     await expect(
-      page
-        .getByRole('region', { name: 'Kept by hand' })
-        .getByRole('listitem')
-        .filter({ hasText: 'Berlin Savings' }),
+      panel(page, 'Cash & savings').getByRole('listitem').filter({ hasText: 'Berlin Savings' }),
     ).toHaveCount(1);
     await ui.shot('accounts-delete-refused');
     await ui.noOverflow();
@@ -521,7 +550,7 @@ test.describe('accounts, as a viewer', () => {
     await expect(
       page.getByRole('region', { name: 'Accounts in USD' }).getByText(USD_ACCOUNTS),
     ).toBeVisible();
-    await expect(page.getByRole('region', { name: 'What you owe' })).toBeVisible();
+    await expect(page.getByRole('tab', { name: 'Loans' })).toBeVisible();
 
     await expect(page.getByRole('button', { name: 'Add an account' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Check now' })).toHaveCount(0);
@@ -588,7 +617,8 @@ test.describe('accounts, linked to a bank', () => {
     await mockBank(page, { loanLinked: true });
     await page.goto('/accounts');
 
-    const linked = page.getByRole('region', { name: 'Linked to your bank' });
+    // Linked and kept by hand share a tab; the bank's line and Check now go with the linked ones.
+    const linked = panel(page, 'Cash & savings');
     await expect(
       linked.getByText('Updated about every 6 hours. Last check today at 6:00 AM.'),
     ).toBeVisible();
@@ -598,22 +628,24 @@ test.describe('accounts, linked to a bank', () => {
     await expect(
       linked.getByRole('button', { name: /Your bank says \$2,510\.15, which is \$30\.00 more\./ }),
     ).toBeVisible();
-    // A linked row's source is the time the bank last answered, not "By hand".
-    await expect(linked.getByText('By hand', { exact: true })).toHaveCount(0);
+    // A linked row's source is the time the bank last answered; the hand-kept one says By hand.
+    const checking = linked.getByRole('listitem').filter({ hasText: 'Everyday Checking' });
+    await expect(checking.getByText(/^By hand/)).toHaveCount(0);
+    const berlin = linked.getByRole('listitem').filter({ hasText: 'Berlin Savings' });
+    await expect(berlin.getByText(/^By hand/)).toBeVisible();
+    await ui.shot('accounts-linked');
 
-    const hand = page.getByRole('region', { name: 'Kept by hand' });
-    await expect(hand.getByText('Everyday Checking •4417')).toHaveCount(0);
-    await expect(hand.getByText('Travel Card •8820')).toBeVisible();
-
-    const owed = page.getByRole('region', { name: 'What you owe' });
-    const car = owed.getByRole('listitem').filter({ hasText: 'Car loan' });
+    await openTypeTab(page, 'Loans');
+    const car = panel(page, 'Loans').getByRole('listitem').filter({ hasText: 'Car loan' });
     await expect(car.getByText('Bank', { exact: true })).toBeVisible();
-    const visa = owed.getByRole('listitem').filter({ hasText: 'Visa' });
+    // A card debt with no card account behind it is on Credit cards, and keeps its Estimate.
+    await openTypeTab(page, 'Credit cards');
+    await expect(panel(page, 'Credit cards').getByText('Travel Card •8820')).toBeVisible();
+    const visa = panel(page, 'Credit cards').getByRole('listitem').filter({ hasText: 'Visa' });
     await expect(visa.getByText('Estimate', { exact: true })).toBeVisible();
     await expect(visa.getByText(/^By hand · /)).toBeVisible();
 
     await noCrossCurrencyTotal(page);
-    await ui.shot('accounts-linked');
     expect(await ui.a11y('accounts, linked to a bank')).toBe(0);
     await ui.noOverflow();
     ui.noErrors();
@@ -627,7 +659,9 @@ test.describe('accounts, linked to a bank', () => {
     await mockBank(page, {});
     await page.goto('/accounts');
 
-    await expect(page.getByRole('region', { name: 'Linked to your bank' })).toBeVisible();
+    await expect(
+      panel(page, 'Cash & savings').getByText(/^Updated about every 6 hours\./),
+    ).toBeVisible();
     await expect(page.getByText('Matches your bank')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Check now' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Add an account' })).toHaveCount(0);
@@ -676,7 +710,7 @@ test.describe('accounts, in the dark theme', () => {
     await page.goto('/accounts');
     await expect(page.getByText('Everyday Checking •4417')).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-    await expect(page.getByRole('region', { name: 'Linked to your bank' })).toBeVisible();
+    await expect(page.getByRole('tablist', { name: 'Accounts by type' })).toBeVisible();
 
     await page.getByRole('button', { name: 'Show 1 archived' }).click();
     await expect(page.getByText('Old Joint Account •0041')).toBeVisible();

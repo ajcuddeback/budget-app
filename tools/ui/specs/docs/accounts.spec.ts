@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 import { DEMO_ACCOUNTS, DEMO_PROBLEMS } from '../../fixtures/demo-data.js';
 import { expect, test } from '../../helpers/doc-capture.js';
 import { mockApi } from '../../helpers/mock-api.js';
-import { openAccountMenu } from '../../helpers/account-menu.js';
+import { openAccountMenu, showAccountTab } from '../../helpers/account-menu.js';
 
 /**
  * Screens for the slice 3 guides: add-an-account and archive-or-delete-an-account.
@@ -39,7 +39,7 @@ test('@doc the accounts screen, and adding one', async ({ page, doc }) => {
     doc.guide('add-an-account');
     await page.goto('/accounts');
     await expect(page.getByRole('heading', { name: 'Accounts', level: 1 })).toBeVisible();
-    await doc.capture('accounts', 'The Accounts screen: accounts grouped by currency, each group with its own subtotal and its types listed beneath.', {
+    await doc.capture('accounts', 'The Accounts screen on its Cash & savings tab, with the Credit cards and Loans tabs beside it and the Add an account button circled.', {
         fullPage: true,
         highlight: page.getByRole('button', { name: 'Add an account' }),
         step: 2,
@@ -73,8 +73,9 @@ test('@doc the accounts screen, and adding one', async ({ page, doc }) => {
 
     await dialog.getByRole('button', { name: 'Save account' }).click();
     await expect(page.getByText('Account added.')).toBeVisible();
+    await showAccountTab(page, 'Metro Credit Card');
     await expect(page.getByText('Metro Credit Card •3317')).toBeVisible();
-    await doc.capture('added', 'The Accounts screen after adding the card: "Account added." and the new row in the US Dollar group.', {
+    await doc.capture('added', 'The Accounts screen after adding the card: "Account added." and the new card on the Credit cards tab.', {
         fullPage: true,
     });
 });
@@ -99,7 +100,7 @@ test('@doc a household whose accounts are all in one currency', async ({ page, d
     await serveAccounts(page, DEMO_ACCOUNTS.filter((one) => one.currency === 'USD'));
     await page.goto('/accounts');
     await expect(page.getByRole('heading', { name: 'Accounts', level: 1 })).toBeVisible();
-    await doc.capture('one-currency', 'The Accounts screen for a household with one currency: three accounts under their type headings, no currency headings and no subtotal.', {
+    await doc.capture('one-currency', 'The Accounts screen for a household with one currency: the Cash & savings tab, with no currency headings and no subtotal.', {
         fullPage: true,
     });
 });

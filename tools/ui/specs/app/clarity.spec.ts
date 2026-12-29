@@ -93,13 +93,10 @@ test.describe('figures from the bank', () => {
     await ui.shot('clarity-banks');
 
     await page.goto('/accounts');
-    // The redesign (accounts.md, Redesign (A)) says it once per group rather than on every row.
-    await expect(
-      page
-        .getByRole('region', { name: 'Kept by hand' })
-        .getByText("These don't link to a bank. Add spending as you go, or import a statement."),
-    ).toBeVisible();
-    const linked = page.getByRole('region', { name: 'Linked to your bank' });
+    // The type tabs (0.9.1): a row kept by hand says so on its chip; the bank's line is said
+    // once, on the tab that holds linked accounts.
+    const linked = page.getByRole('tabpanel', { name: 'Cash & savings' });
+    await expect(linked.getByText(/^By hand/).first()).toBeVisible();
     await expect(linked.getByText(/Last check today at/)).toBeVisible();
     await expect(linked.getByText(/Next check around /)).toBeVisible();
     await ui.shot('clarity-accounts');
@@ -122,7 +119,7 @@ test.describe('in the dark theme', () => {
     await mockBank(page, {});
     await page.goto('/accounts');
     await expect(
-      page.getByRole('region', { name: 'Linked to your bank' }).getByText(/Last check today at/),
+      page.getByRole('tabpanel', { name: 'Cash & savings' }).getByText(/Last check today at/),
     ).toBeVisible();
     await ui.shot('clarity-accounts-dark');
     expect(await ui.a11y('accounts, dark')).toBe(0);

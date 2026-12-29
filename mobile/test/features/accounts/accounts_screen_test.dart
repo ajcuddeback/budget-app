@@ -75,6 +75,10 @@ void main() {
 
   Future<void> tap(WidgetTester tester, String text) => tapVisible(tester, find.text(text).last);
 
+  /// Opens a type tab by its label (the tab, not the panel heading under it).
+  Future<void> showTab(WidgetTester tester, String label) =>
+      tapVisible(tester, find.text(label).first);
+
   Future<void> dismissSheet(WidgetTester tester) async {
     await tester.tapAt(const Offset(20, 20));
     await settle(tester);
@@ -92,21 +96,25 @@ void main() {
 
     expect(find.text('€1,200.00'), findsOneWidget);
     expect(find.text(r'$4,755.35'), findsOneWidget);
-    expect(find.text('\u2212\u2060\$256.44'), findsOneWidget);
-    expect(find.text('Travel Card •8820'), findsOneWidget);
     expect(find.textContaining('Subtotal'), findsNothing);
     // The old per-currency and per-type headings are gone: the currency card replaces them.
     expect(find.text('EUR'), findsNothing);
     expect(find.text('CURRENT ACCOUNTS'), findsNothing);
     expect(find.text('CREDIT CARDS'), findsNothing);
-    // Every account here is kept by hand, under that one heading, after the currency card.
-    expect(find.text(l.accounts_hand_heading), findsOneWidget);
-    expect(find.text(l.accounts_linked_heading), findsNothing);
-    expect(top(tester, 'Accounts in USD'), lessThan(top(tester, l.accounts_hand_heading)));
-    expect(top(tester, l.accounts_hand_heading), lessThan(top(tester, 'Berlin Savings')));
-    // An older server has no debts route: the group is left out, not an error.
-    expect(find.text(l.accounts_owed_heading), findsNothing);
+    // The type tabs, after the currency card: only those that hold something, the first open.
+    expect(find.text(l.accounts_tab_cash), findsNWidgets(2), reason: 'the tab and its heading');
+    expect(find.text(l.accounts_tab_cards), findsOneWidget);
+    expect(find.text(l.accounts_tab_investments), findsNothing);
+    expect(top(tester, 'Accounts in USD'), lessThan(top(tester, l.accounts_tab_cash)));
+    expect(top(tester, l.accounts_tab_cash), lessThan(top(tester, 'Berlin Savings')));
+    expect(find.text('Travel Card •8820'), findsNothing, reason: 'the card is on its own tab');
+    // An older server has no debts route: no Loans tab, and no error.
+    expect(find.text(l.accounts_tab_loans), findsNothing);
     expect(find.text(l.accounts_groupFailed), findsNothing);
+    await showTab(tester, l.accounts_tab_cards);
+    expect(find.text('\u2212\u2060\$256.44'), findsOneWidget);
+    expect(find.text('Travel Card •8820'), findsOneWidget);
+    expect(find.text('Berlin Savings'), findsNothing);
     // The archived ones are behind the toggle, not mixed in.
     expect(find.text('Gift Card'), findsNothing);
   });
@@ -225,19 +233,28 @@ void main() {
   ) async {
     await open(tester);
 
-    expect(find.text(r'Credit card · you owe $256.44'), findsOneWidget);
     expect(find.text('Savings · in EUR, kept apart from USD totals'), findsOneWidget);
     expect(find.text('Current account'), findsOneWidget);
     // Dated where the account has a row (lastActivityOn); plain By hand where it has none.
-    expect(find.text(l.accounts_hand_chip), findsNWidgets(2));
-    expect(find.text(l.accounts_owed_byHandOn('Aug 3')), findsOneWidget);
-    expect(find.text(l.accounts_owed_byHandOn('Aug 9')), findsOneWidget);
-    // Every hand-kept account takes a row in the open.
-    expect(find.text(l.accounts_hand_add), findsNWidgets(4));
-    // A card is paid and imported; checking is imported; savings is updated.
-    expect(find.text(l.accounts_hand_pay), findsOneWidget);
-    expect(find.text(l.accounts_hand_import), findsNWidgets(2));
+    int chips() =>
+        find.text(l.accounts_hand_chip).evaluate().length +
+        find.text(l.accounts_owed_byHandOn('Aug 3')).evaluate().length +
+        find.text(l.accounts_owed_byHandOn('Aug 9')).evaluate().length;
+    final cashChips = chips();
+    // Every hand-kept account takes a row in the open: checking is imported, savings updated.
+    expect(find.text(l.accounts_hand_add), findsNWidgets(3));
+    expect(find.text(l.accounts_hand_pay), findsNothing);
+    expect(find.text(l.accounts_hand_import), findsOneWidget);
     expect(find.text(l.accounts_hand_update), findsNWidgets(2));
+
+    // A card is paid and imported, and says its due day and rate.
+    await showTab(tester, l.accounts_tab_cards);
+    expect(find.text(r'Credit card · you owe $256.44'), findsOneWidget);
+    expect(find.text(l.accounts_hand_add), findsOneWidget);
+    expect(find.text(l.accounts_hand_pay), findsOneWidget);
+    expect(find.text(l.accounts_hand_import), findsOneWidget);
+    expect(find.text(l.accounts_hand_update), findsNothing);
+    expect(cashChips + chips(), 4);
   });
 
   testWidgets('Add spending opens the Add spending sheet on that account', (tester) async {
@@ -391,6 +408,7 @@ void main() {
           return (status: 200, body: {...travelCard, 'name': 'Travel Rewards'});
         },
       );
+      await showTab(tester, l.accounts_tab_cards);
       await tap(tester, 'Travel Card •8820');
       await tap(tester, 'Edit');
 
@@ -430,6 +448,7 @@ void main() {
   ) async {
     final (server, _) = await open(tester, state: 'account-added');
 
+    await showTab(tester, l.accounts_tab_cards);
     await tap(tester, 'Travel Card •8820');
     await tap(tester, 'Edit');
     await tester.enterText(field('Name'), 'Travel Rewards');
@@ -619,18 +638,13 @@ void main() {
     ) async {
       await linked(tester);
 
-      expect(find.text(l.accounts_linked_heading), findsOneWidget);
-      expect(find.text(l.accounts_linked_every), findsOneWidget);
+      // Linked and kept by hand share the tab; the bank's line says when it was last asked.
+      expect(find.textContaining(l.accounts_linked_every), findsOneWidget);
       expect(find.text('Current account · SoFi'), findsOneWidget);
       expect(find.text(r'Your bank says $3,650.00, which is $46.60 more.'), findsOneWidget);
       expect(find.text(l.accounts_linked_matches), findsNothing);
-      // The others are kept by hand, under their own heading, below.
-      expect(
-        top(tester, l.accounts_linked_heading),
-        lessThan(top(tester, l.accounts_hand_heading)),
-      );
-      // A hand chip is dated once the account has activity.
-      expect(find.textContaining(RegExp(r'^By hand($| · )')), findsNWidgets(3));
+      // A hand chip is dated once the account has activity: the two savings accounts here.
+      expect(find.textContaining(RegExp(r'^By hand($| · )')), findsNWidgets(2));
     });
 
     testWidgets('a bank with less says less', (tester) async {
@@ -671,8 +685,7 @@ void main() {
     testWidgets('a VIEWER reads the groups, with no Add, Check now or row actions', (tester) async {
       await linked(tester, who: 'viewer');
 
-      expect(find.text(l.accounts_linked_heading), findsOneWidget);
-      expect(find.text(l.accounts_hand_heading), findsOneWidget);
+      expect(find.textContaining(l.accounts_linked_every), findsOneWidget);
       expect(find.text('Add an account'), findsNothing);
       expect(find.text(l.accounts_linked_checkNow), findsNothing);
       expect(find.text(l.accounts_hand_pay), findsNothing);
@@ -711,24 +724,22 @@ void main() {
           ),
         );
 
-        expect(find.text(l.accounts_owed_heading), findsOneWidget);
+        // Loans: the installment debts, with the way to the Debt plan.
+        await showTab(tester, l.accounts_tab_loans);
         expect(find.text(l.accounts_owed_plan), findsOneWidget);
         expect(find.text(r'Ally · 6.4% · $342.00 a month'), findsOneWidget);
         expect(find.text(r'Nelnet · 4.5% · $118.00 a month'), findsOneWidget);
-        expect(find.text(r'Chase · 22.9% · $445.00 a month'), findsOneWidget);
         expect(find.text(r'$10,650.00'), findsOneWidget);
-        // The car loan is kept from the bank; the other two by hand, with the statement's day.
+        // The car loan is kept from the bank; the student loan by hand, with the statement's day.
         expect(find.text(l.accounts_owed_bank), findsOneWidget);
-        // Two debts' statement days, and two accounts' newest rows.
-        expect(find.textContaining('By hand · '), findsNWidgets(4));
+        expect(find.textContaining('By hand · '), findsOneWidget);
         expect(find.text(l.accounts_owed_estimate), findsNothing);
-        // The two debts no bank sends are kept up from their own page, said in the open; the
-        // bank's car loan is not. Savings and Berlin Savings carry the other two.
-        expect(find.text(l.accounts_hand_update), findsNWidgets(4));
-        expect(
-          top(tester, l.accounts_hand_heading),
-          lessThan(top(tester, l.accounts_owed_heading)),
-        );
+        // A debt no bank sends is kept up from its own page, said in the open; the bank's is not.
+        expect(find.text(l.accounts_hand_update), findsOneWidget);
+        // The Visa debt with no card behind it is a card: on Credit cards, by hand.
+        await showTab(tester, l.accounts_tab_cards);
+        expect(find.text(r'Chase · 22.9% · $445.00 a month'), findsOneWidget);
+        expect(find.text(l.accounts_owed_plan), findsNothing);
       },
     );
 
@@ -748,12 +759,13 @@ void main() {
         },
       );
 
-      // After the two savings accounts' own: Car loan, the first debt.
-      await tapVisible(tester, find.text(l.accounts_hand_update).at(2));
+      // Loans: Car loan, the first debt.
+      await showTab(tester, l.accounts_tab_loans);
+      await tapVisible(tester, find.text(l.accounts_hand_update).first);
 
       expect(opened, isNotEmpty);
       expect(opened.first, startsWith('/api/debts/deb-0002'));
-      expect(find.text(l.accounts_owed_heading), findsNothing);
+      expect(find.text(l.accounts_tab_loansLede), findsNothing);
     });
 
     testWidgets('a viewer is offered no Add spending and no Update the balance', (tester) async {
@@ -761,11 +773,14 @@ void main() {
 
       expect(find.text(l.accounts_hand_add), findsNothing);
       expect(find.text(l.accounts_hand_update), findsNothing);
+      await showTab(tester, l.accounts_tab_loans);
+      expect(find.text(l.accounts_hand_update), findsNothing);
     });
 
     testWidgets('an estimated balance keeps its Estimate chip', (tester) async {
       await open(tester, debts: debtsIn('debt-added'));
 
+      await showTab(tester, l.accounts_tab_cards);
       expect(find.text('Store card'), findsOneWidget);
       expect(find.text(l.accounts_owed_estimate), findsOneWidget);
     });
@@ -783,8 +798,10 @@ void main() {
         ),
       );
 
+      await showTab(tester, l.accounts_tab_cards);
       expect(find.text('Travel Card •8820'), findsOneWidget);
       expect(find.text('Visa'), findsNothing);
+      await showTab(tester, l.accounts_tab_loans);
       expect(find.text('Car loan'), findsOneWidget);
     });
 
@@ -798,11 +815,11 @@ void main() {
             : null,
       );
 
-      expect(find.text(l.accounts_owed_heading), findsOneWidget);
-      expect(find.text(l.accounts_groupFailed), findsOneWidget);
+      // Loans stays, to say it failed there; the accounts are untouched.
       expect(find.text('Accounts in USD'), findsOneWidget);
-      expect(find.text(l.accounts_hand_heading), findsOneWidget);
       expect(find.text(r'$4,755.35'), findsOneWidget);
+      await showTab(tester, l.accounts_tab_loans);
+      expect(find.text(l.accounts_groupFailed), findsOneWidget);
     });
   });
 

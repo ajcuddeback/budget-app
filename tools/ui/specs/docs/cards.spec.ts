@@ -1,4 +1,5 @@
 import { expect, test } from '../../helpers/doc-capture.js';
+import { showAccountTab } from '../../helpers/account-menu.js';
 
 /**
  * Screens for the pay-a-credit-card guide (docs/features/money-flow.md, "Card items").
@@ -19,7 +20,8 @@ test('@doc a card’s page, paying it, and logging interest', async ({ page, doc
     doc.guide('pay-a-credit-card');
     await page.goto('/accounts');
     await expect(page.getByRole('heading', { name: 'Accounts', level: 1 })).toBeVisible();
-    await doc.capture('accounts', 'The Accounts screen, where a card’s name opens its own page.', {
+    await showAccountTab(page, 'Travel Card');
+    await doc.capture('accounts', 'The Accounts screen’s Credit cards tab, where a card’s name opens its own page.', {
         highlight: page.getByRole('link', { name: 'Travel Card •8820' }),
         step: 1,
     });

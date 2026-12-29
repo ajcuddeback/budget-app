@@ -13,6 +13,7 @@ Future<TestPhone> _card(WidgetTester tester, Variant v, {String state = 'card'})
   final phone = TestPhone(server: FixtureServer.load('cards', state: state))..signedIn('owner');
   await pumpPhone(tester, v, phone);
   await tapText(tester, 'Accounts');
+  await showAccountsTab(tester, 'Credit cards');
   await tapText(tester, 'Travel Card •8820');
   await tapText(tester, 'Open the card');
   await revealIn(tester, find.text('Usage notes'));

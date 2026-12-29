@@ -64,6 +64,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'All optional. With a limit, the card\'s page shows how much of it you\'re using.';
 
   @override
+  String accounts_cards_apr(String apr) {
+    return '$apr% APR';
+  }
+
+  @override
+  String accounts_cards_dueOn(String day) {
+    return 'Due on day $day';
+  }
+
+  @override
   String get accounts_conflictBody =>
       'Nothing you typed has been saved. This is what the account says now:';
 
@@ -471,6 +481,33 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accounts_statementDay => 'Statement day';
+
+  @override
+  String get accounts_tab_cards => 'Credit cards';
+
+  @override
+  String get accounts_tab_cardsLede => 'What each card owes, against its limit.';
+
+  @override
+  String get accounts_tab_cash => 'Cash & savings';
+
+  @override
+  String get accounts_tab_cashLede => 'Current accounts, savings and cash.';
+
+  @override
+  String get accounts_tab_investments => 'Investments';
+
+  @override
+  String get accounts_tab_investmentsLede => 'Investment accounts, at the balance each one holds.';
+
+  @override
+  String get accounts_tab_label => 'Accounts by type';
+
+  @override
+  String get accounts_tab_loans => 'Loans';
+
+  @override
+  String get accounts_tab_loansLede => 'What you owe your lenders, and when each is paid off.';
 
   @override
   String get accounts_title => 'Accounts';

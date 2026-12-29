@@ -11,6 +11,8 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+- **Accounts are sorted into tabs by type**: Cash & savings, Credit cards, Loans and Investments, each showing what matters for that kind, like a card's limit and due day or a loan's payoff date.
+
 ## [0.9.0] - 2026-12-29
 
 ### What's new

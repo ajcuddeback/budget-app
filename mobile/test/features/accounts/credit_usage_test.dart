@@ -18,6 +18,7 @@ void main() {
     await pumpApp(tester, TestPhone(server: server)..signedIn(who));
     await tapVisible(tester, find.text('Accounts').last);
     if (!toCard) return server;
+    await showAccountsTab(tester, 'Credit cards');
     await tapVisible(tester, find.text('Travel Card •8820').last);
     if (who != 'viewer') await tapVisible(tester, find.text('Open the card').last);
     return server;
@@ -88,6 +89,7 @@ void main() {
 
   testWidgets('the accounts list shows a card’s usage under its name', (tester) async {
     await open(tester, toCard: false);
+    await showAccountsTab(tester, 'Credit cards');
 
     expect(find.text('6% used'), findsOneWidget);
     expect(find.text(r'$4,681.56 available'), findsOneWidget);
