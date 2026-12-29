@@ -11,6 +11,8 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+## [0.9.2] - 2026-12-29
+
 ### What's new
 
 - **One place for all your rules**, in More: what gets a category, which charges pay a bill, and bank answers, with what each matched lately. (#196)
