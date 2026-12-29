@@ -35,13 +35,29 @@ export const routes: Routes = [
           import('./features/transactions/transactions.routes').then((m) => m.TRANSACTIONS_ROUTES),
       },
       {
+        path: 'needs-you',
+        title: 'needsYou.title',
+        loadComponent: () =>
+          import('./features/needs-you/pages/needs-you.page').then((m) => m.NeedsYouPage),
+      },
+      {
         path: 'check-in',
         title: 'title.checkIn',
         loadChildren: () =>
           import('./features/check-in/check-in.routes').then((m) => m.CHECK_IN_ROUTES),
       },
-      // The page is called Budget; /bills stays, so bookmarks keep working.
-      { path: 'budget', pathMatch: 'full', redirectTo: 'bills' },
+      // Budget is a place (mobile-app.md, "Redesign (A)"): This month is /budget, its first tab.
+      // 0.8.0's /budget opened Bills & income; /envelopes is kept for links and bookmarks.
+      {
+        path: 'budget',
+        title: 'title.envelopes',
+        loadChildren: () =>
+          import('./features/envelopes/envelopes.routes').then((m) => m.ENVELOPES_ROUTES),
+      },
+      { path: 'envelopes', pathMatch: 'full', redirectTo: 'budget' },
+      // A place with tabs opens on its first.
+      { path: 'plans', pathMatch: 'full', redirectTo: 'goals' },
+      { path: 'settings', pathMatch: 'full', redirectTo: 'preferences' },
       {
         path: 'bills',
         title: 'title.bills',
@@ -73,12 +89,6 @@ export const routes: Routes = [
         title: 'title.netWorth',
         loadChildren: () =>
           import('./features/assets/assets.routes').then((m) => m.NET_WORTH_ROUTES),
-      },
-      {
-        path: 'envelopes',
-        title: 'title.envelopes',
-        loadChildren: () =>
-          import('./features/envelopes/envelopes.routes').then((m) => m.ENVELOPES_ROUTES),
       },
       {
         path: 'categories',

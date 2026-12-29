@@ -8,7 +8,6 @@ import {
   output,
 } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { NgTemplateOutlet } from '@angular/common';
 import { ApiError } from '../../../core/api-error';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { MessageKey } from '../../../core/i18n/messages';
@@ -39,7 +38,6 @@ const AMOUNT = /^\d{1,15}(\.\d{1,4})?$/;
   selector: 'app-envelope-dialog',
   imports: [
     ReactiveFormsModule,
-    NgTemplateOutlet,
     TranslatePipe,
     ModalDirective,
     FieldErrorComponent,
@@ -65,11 +63,6 @@ export class EnvelopeDialogComponent {
   readonly currency = input.required<string>();
   readonly busy = input(false);
   readonly error = input<ApiError | null>(null);
-  /**
-   * "Add envelope to this month": the amount first, then the name and category, the month fixed
-   * to `period`, and **Repeats every month** switched on.
-   */
-  readonly quick = input(false);
 
   readonly submitted = output<EnvelopeFormValue>();
   readonly closed = output<void>();
@@ -80,11 +73,7 @@ export class EnvelopeDialogComponent {
   /** An edit of one month of a repeat asks which months the change reaches. */
   protected readonly repeating = computed(() => this.envelope()?.repeats === true);
   protected readonly titleKey = computed<MessageKey>(() =>
-    this.editing()
-      ? 'envelopes.editTitle'
-      : this.quick()
-        ? 'envelopes.addToMonthTitle'
-        : 'envelopes.addTitle',
+    this.editing() ? 'envelopes.editTitle' : 'envelopes.addTitle',
   );
   protected readonly periodName = computed(() => this.i18n.formatMonth(this.period()));
   protected readonly choosableCategories = computed(() => pickableCategories(this.categories()));
@@ -116,7 +105,7 @@ export class EnvelopeDialogComponent {
               period: this.period(),
               amount: '',
               categoryId: '',
-              repeats: this.quick(),
+              repeats: false,
               applyTo: 'THIS_MONTH',
             },
       );

@@ -1,0 +1,24 @@
+<a class="link" routerLink="/preferences">{{ 'preferences.back' | t }}</a>
+<h1 class="page-title">{{ 'notifications.heading' | t }}</h1>
+<p class="page-lede">{{ 'notifications.lede' | t }}</p>
+
+@if (auth.membership()) {
+  <!-- A server a release behind has no notifications route; the card is then left out. -->
+  @if (notifications(); as current) {
+    <section class="card page-narrow" aria-label="{{ 'notifications.heading' | t }}">
+      <app-notification-settings
+        [settings]="current"
+        [busy]="busy()"
+        [error]="error()"
+        [notice]="notice()"
+        [testResult]="testResult()"
+        (destinationSaved)="saveDestination($event)"
+        (destinationRemoved)="removeDestination()"
+        (alertsSaved)="saveAlerts($event)"
+        (testRequested)="sendTest()"
+      />
+    </section>
+  }
+} @else {
+  <app-no-household />
+}

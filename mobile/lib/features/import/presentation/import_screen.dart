@@ -44,6 +44,11 @@ enum _Busy { preview, commit, undo }
 
 class _ImportScreenState extends ConsumerState<ImportScreen> {
   String? _accountId;
+
+  /// The `account` the screen was opened for (`/more/import?account=…`, the Accounts tab's *Import a
+  /// statement*), as the web's `?accountId=`. Applied once per new value; an id that is not an open
+  /// account chooses nothing.
+  String? _wanted;
   ChosenFile? _file;
   String? _fileProblem;
 
@@ -82,6 +87,18 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
   int? _undone;
 
   bool get _online => ref.read(reachabilityProvider).canWrite;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Not under the router (a test pumping the screen alone): nothing was asked for.
+    if (GoRouter.maybeOf(context) == null) return;
+    final wanted = GoRouterState.of(context).uri.queryParameters['account'];
+    if (wanted == null || wanted.isEmpty || wanted == _wanted) return;
+    _wanted = wanted;
+    _accountId = wanted;
+    _resetPreview();
+  }
 
   Account? _selected(List<Account> open) {
     for (final account in open) {
@@ -483,6 +500,8 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
       title: l.import_stepFile,
       children: [
         DropdownButtonFormField<String>(
+          // A new account asked for in the address starts the field over on it.
+          key: ValueKey(_wanted),
           initialValue: selected?.id,
           isExpanded: true,
           decoration: InputDecoration(labelText: l.import_account),
@@ -498,7 +517,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
         ),
         const SizedBox(height: SpaceTokens.s3),
         Text(l.import_file, style: text.titleSmall),
-        Text(l.import_fileHint, style: text.bodySmall?.copyWith(color: context.colors.muted)),
+        Text(l.import_fileHint, style: text.bodySmall?.copyWith(color: context.colors.ink2)),
         const SizedBox(height: SpaceTokens.s2),
         Align(
           alignment: AlignmentDirectional.centerStart,
@@ -559,7 +578,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
           ),
           Text(
             l.import_nothingWritten,
-            style: text.bodySmall?.copyWith(color: context.colors.muted),
+            style: text.bodySmall?.copyWith(color: context.colors.ink2),
           ),
           const OfflineNote(),
         ],
@@ -634,7 +653,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
             subtitle: Text(l.import_saveMappingHint),
           ),
         if (_outOfDate)
-          Text(l.import_outOfDate, style: text.bodyMedium?.copyWith(color: context.colors.muted)),
+          Text(l.import_outOfDate, style: text.bodyMedium?.copyWith(color: context.colors.ink2)),
         const SizedBox(height: SpaceTokens.s3),
         // The preview is the confirmation: the button says what it does, to which account, and
         // there is no second dialog.
@@ -686,8 +705,8 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
             if (batch.removable > 0)
               OutlinedButton(
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: context.colors.accentText,
-                  side: BorderSide(color: context.colors.accentText),
+                  foregroundColor: context.colors.negative,
+                  side: BorderSide(color: context.colors.negative),
                 ),
                 onPressed: _busy == null && _online ? () => _undo(batch) : null,
                 child: Text(l.import_undo),
@@ -712,7 +731,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
         if (history.isStale) StaleBanner(fetchedAt: history.fetchedAt!, error: history.error!),
         if (_done == null) ?_undoBlockedBanner(context),
         if (batches.isEmpty)
-          Text(l.import_historyEmpty, style: text.bodyMedium?.copyWith(color: context.colors.muted))
+          Text(l.import_historyEmpty, style: text.bodyMedium?.copyWith(color: context.colors.ink2))
         else
           for (final batch in batches)
             Padding(
@@ -741,7 +760,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
                             _count(batch.excluded),
                             _count(batch.unreadable),
                           ),
-                          style: text.bodySmall?.copyWith(color: context.colors.muted),
+                          style: text.bodySmall?.copyWith(color: context.colors.ink2),
                         ),
                       ],
                     ),
@@ -760,7 +779,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
                   else
                     Text(
                       l.import_historyNothingLeft,
-                      style: text.bodySmall?.copyWith(color: context.colors.muted),
+                      style: text.bodySmall?.copyWith(color: context.colors.ink2),
                     ),
                 ],
               ),
@@ -802,11 +821,11 @@ class _Section extends StatelessWidget {
                       ExcludeSemantics(
                         child: CircleAvatar(
                           radius: SpaceTokens.s3,
-                          backgroundColor: context.colors.primary,
-                          foregroundColor: context.colors.onPrimary,
+                          backgroundColor: context.colors.brand,
+                          foregroundColor: context.colors.onBrand,
                           child: Text(
                             NumberFormat.decimalPattern(context.localeName).format(number),
-                            style: text.labelLarge?.copyWith(color: context.colors.onPrimary),
+                            style: text.labelLarge?.copyWith(color: context.colors.onBrand),
                           ),
                         ),
                       ),

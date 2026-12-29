@@ -3,6 +3,16 @@ import { mockApi } from '../../helpers/mock-api.js';
 import { expect, test } from '../../helpers/ui-test.js';
 
 /**
+ * Redesign A: Paid shows the latest three until Show all, and "Paid from …" sits under the row's
+ * More. Opens both, so a paid row and its account link are on screen.
+ */
+async function openPaid(page: import('@playwright/test').Page): Promise<void> {
+  await expect(page.getByRole('heading', { name: 'Paid', exact: true })).toBeVisible();
+  const showAll = page.getByRole('button', { name: /^Show all/ });
+  if (await showAll.count()) await showAll.click();
+}
+
+/**
  * Pay a card: `docs/features/money-flow.md`, "Pay a card" (#66, ADR-0058), the web half.
  *
  * What these hold in place, so a later redesign cannot quietly drop it:
@@ -37,13 +47,16 @@ const dialog = (page: Page) => page.getByRole('dialog');
 async function reachCardQuestion(page: Page): Promise<void> {
   const phone = (page.viewportSize()?.width ?? 1280) < 640;
   if (phone) {
-    const bar = page.getByRole('progressbar');
-    for (const reached of ['2', '3']) {
+    // The stepper replaced the progress bar (#180): the current step's pill names where we are.
+    const current = page
+      .getByRole('navigation', { name: 'Steps' })
+      .locator('[aria-current="step"]');
+    for (const reached of ['Categorize', 'Bills']) {
       await page
         .getByRole('button', { name: /^Next:/ })
         .first()
         .click();
-      await expect(bar).toHaveAttribute('aria-valuenow', reached);
+      await expect(current).toContainText(reached);
     }
   }
   await expect(page.getByText('Did you pay Travel Card?')).toBeVisible();
@@ -239,7 +252,7 @@ test.describe('Pay a card, as an owner', () => {
 
   test('a bill a card payment paid says so, as an automatic match', async ({ page, ui }) => {
     await open(page, '/bills');
-    await page.getByRole('button', { name: /^Paid \(\d+\)/ }).click();
+    await openPaid(page);
 
     const row = page.locator('li.occurrence', { hasText: 'Paid by a card payment' });
     await expect(row).toHaveCount(1);
@@ -407,7 +420,7 @@ test.describe('Pay a card, in the dark theme', () => {
     expect(await ui.a11y('the check-in, in dark')).toBe(0);
 
     await page.goto('/bills');
-    await page.getByRole('button', { name: /^Paid \(\d+\)/ }).click();
+    await openPaid(page);
     await expect(page.getByText('Paid by a card payment · Aug 18')).toBeVisible();
     await ui.shot('pay-a-card-bill-row-dark');
     expect(await ui.a11y('Bills, in dark')).toBe(0);

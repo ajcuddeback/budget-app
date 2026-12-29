@@ -1,22 +1,24 @@
 import type { Page } from '@playwright/test';
 import { DEMO_ACCOUNTS, DEMO_PROBLEMS } from '../../fixtures/demo-data.js';
 import { mockApi } from '../../helpers/mock-api.js';
+import { mockBank } from '../../helpers/mock-bank.js';
 import { expect, test } from '../../helpers/ui-test.js';
 import { accountMenu, openAccountMenu } from '../../helpers/account-menu.js';
 
 /**
- * The accounts screen: `docs/features/accounts.md`, UI section.
+ * The accounts screen: `docs/features/accounts.md`, UI section and *Redesign (A), 0.9.0*.
  *
  * Three of these assertions are the feature's rules rather than UI taste, and are here so a
  * later redesign cannot quietly drop them:
  *
- * - **Grouped by currency, subtotalled per group, never totalled across** (ADR-0022). The
- *   `noCrossCurrencyTotal` helper below looks for the combined figure anywhere on the page,
- *   because the way this rule gets broken is somebody adding a "Total" row that looks tidy.
+ * - **Never totalled across currencies** (ADR-0022). The currency card shows the server's figure
+ *   for the base currency and only names the accounts in another one. `noCrossCurrencyTotal`
+ *   looks for the combined figure anywhere on the page, because the way this rule gets broken is
+ *   somebody adding a "Total" row that looks tidy.
  * - **The empty state is a first run, not a fault.** It is the state most users see first and
  *   the one nobody screenshots, so it is checked in both viewports and in the dark theme.
- * - **A VIEWER is offered nothing to click.** The server refuses them anyway; the UI's job is
- *   not to offer a button that is going to be refused.
+ * - **A VIEWER is offered nothing to write.** No Add, no Check now, no row pills, no menus. The
+ *   server refuses them anyway; the UI's job is not to offer a button that is going to be refused.
  */
 
 /** The first-run answer: the same page shape, with nothing in it. */
@@ -24,6 +26,9 @@ const NO_ACCOUNTS = { content: [], page: 0, size: 200, totalElements: 0, totalPa
 
 /** Every active balance added up regardless of currency — the figure that must never appear. */
 const FORBIDDEN_CROSS_CURRENCY_TOTAL = '9,481.71';
+
+/** The server's `accounts` figure from `GET /api/net-worth`: the USD accounts, and only those. */
+const USD_ACCOUNTS = '$8,281.71';
 
 /** Answer `GET /api/accounts` with something other than the fixtures, leaving the rest mocked. */
 async function serveAccounts(page: Page, body: unknown): Promise<void> {
@@ -44,14 +49,23 @@ async function serveAccounts(page: Page, body: unknown): Promise<void> {
  * Nothing on the page adds two currencies together.
  *
  * Checked two ways, because either on its own is weak: the combined figure must not be printed,
- * and no label may say "total" except the per-currency "Subtotal" that is allowed to.
+ * and nothing may be labelled a total, except a foreign account's own line saying it is kept
+ * apart from the base currency's totals.
  */
 async function noCrossCurrencyTotal(page: Page): Promise<void> {
   const shown = await page.getByRole('main').innerText();
   expect(shown, 'a cross-currency total is on the page').not.toContain(
     FORBIDDEN_CROSS_CURRENCY_TOTAL,
   );
-  expect(shown.replace(/Subtotal/g, ''), 'something is labelled as a total').not.toMatch(/total/i);
+  expect(
+    shown.replace(/kept apart from [A-Z]{3} totals/g, ''),
+    'something is labelled as a total',
+  ).not.toMatch(/total/i);
+}
+
+/** Below 64rem the page is one column, the currency card first and no owl note. */
+function isPhone(page: Page): boolean {
+  return (page.viewportSize()?.width ?? 0) < 1024;
 }
 
 test.describe('accounts, as an owner', () => {
@@ -59,34 +73,95 @@ test.describe('accounts, as an owner', () => {
     await mockApi(page, { session: 'owner' });
   });
 
-  test('groups the accounts by currency, subtotals each group, and totals nothing across them', async ({
+  test('groups the accounts by how they stay up to date, and totals nothing across currencies', async ({
     page,
     ui,
   }) => {
     await page.goto('/accounts');
 
     await expect(page.getByRole('heading', { name: 'Accounts', level: 1 })).toBeVisible();
-    const accounts = page.getByRole('region', { name: 'Your accounts' });
-
-    // Two currencies, so each gets its own heading and its own subtotal.
-    await expect(accounts.getByRole('heading', { name: 'Euro (EUR)', level: 3 })).toBeVisible();
     await expect(
-      accounts.getByRole('heading', { name: 'US Dollar (USD)', level: 3 }),
+      page.getByText('Where your money sits, and how each one stays up to date.'),
     ).toBeVisible();
-    await expect(accounts.getByText('€1,200.00').first()).toBeVisible();
-    await expect(accounts.getByText('$8,281.71')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Add an account' })).toBeVisible();
+
+    // A server with no bank connections: nothing is linked, so every account is kept by hand.
+    await expect(page.getByRole('region', { name: 'Linked to your bank' })).toHaveCount(0);
+    const hand = page.getByRole('region', { name: 'Kept by hand' });
+    await expect(
+      hand.getByText("These don't link to a bank. Add spending as you go, or import a statement."),
+    ).toBeVisible();
+    await expect(hand.getByRole('listitem').filter({ hasText: /\$|€/ })).toHaveCount(4);
 
     // Name and digits composed, type named in words, balance in the account's own currency.
-    await expect(accounts.getByText('Everyday Checking •4417')).toBeVisible();
-    await expect(accounts.getByRole('listitem').filter({ hasText: 'Emergency Fund' })).toHaveCount(
-      1,
-    );
-    await expect(accounts.getByRole('listitem')).toHaveCount(4);
-    await expect(accounts.getByText('Current account').first()).toBeVisible();
-    await expect(accounts.getByText('-$318.44')).toBeVisible();
+    await expect(hand.getByText('Everyday Checking •4417')).toBeVisible();
+    await expect(hand.getByText('Current account', { exact: true })).toBeVisible();
+    await expect(hand.getByText('Credit card · you owe $318.44')).toBeVisible();
+    await expect(hand.getByText('-$318.44')).toBeVisible();
+    await expect(hand.getByText('Savings · in EUR, kept apart from USD totals')).toBeVisible();
+    await expect(hand.getByText('€1,200.00')).toBeVisible();
+    // The date each one last moved, where it has a row; plain By hand where it has none.
+    await expect(hand.getByText(/^By hand · August 20(, 2026)?$/)).toBeVisible();
+    await expect(hand.getByText(/^By hand · August 9(, 2026)?$/)).toBeVisible();
+    await expect(hand.getByText('By hand', { exact: true })).toHaveCount(1);
+
+    // Every hand-kept account takes a row in the open: kept by hand is never second class.
+    await expect(hand.getByRole('link', { name: /^Add spending\s/ })).toHaveCount(4);
+
+    // Each row's one obvious action, as a pill, and the rest behind its menu.
+    await expect(hand.getByRole('link', { name: /Pay this card\s+Travel Card/ })).toBeVisible();
+    await expect(
+      hand.getByRole('link', { name: /Import a statement\s+Everyday Checking/ }),
+    ).toBeVisible();
+    await expect(
+      hand.getByRole('button', { name: /Update the balance\s+Emergency Fund/ }),
+    ).toBeVisible();
+    await expect(accountMenu(page, 'Berlin Savings')).toBeVisible();
+
+    // What you owe: the debts, what each costs a month, and where its balance comes from.
+    const owed = page.getByRole('region', { name: 'What you owe' });
+    await expect(owed.getByRole('link', { name: 'Debt plan' })).toBeVisible();
+    await expect(owed.getByRole('link', { name: 'Car loan', exact: true })).toBeVisible();
+    await expect(owed.getByText('Ally · 6.4% · $342.00 a month')).toBeVisible();
+    await expect(owed.getByText('$10,650.00')).toBeVisible();
+    await expect(owed.getByText(/^By hand · /).first()).toBeVisible();
+
+    // The currency card: the server's figure for dollars, the euro account only named.
+    const currency = page.getByRole('region', { name: 'Accounts in USD' });
+    await expect(currency.getByText(USD_ACCOUNTS)).toBeVisible();
+    await expect(currency.getByText('Across 3 accounts.')).toBeVisible();
+    await expect(
+      currency.getByText("Berlin Savings is in another currency, so it's kept apart."),
+    ).toBeVisible();
+    await expect(
+      currency.getByRole('link', { name: /Net worth, with what you own and owe/ }),
+    ).toHaveAttribute('href', '/net-worth');
+    // One card, for the base currency: a euro card beside it would invite adding the two.
+    await expect(page.getByRole('region', { name: /^Accounts in / })).toHaveCount(1);
+    // The old per-currency headings and subtotals are gone by design.
+    await expect(page.getByRole('heading', { name: 'Euro (EUR)' })).toHaveCount(0);
+    await expect(page.getByText(/Subtotal/)).toHaveCount(0);
+
+    // Two columns on a wide screen, the currency card on the right with the owl note under it;
+    // one column on a phone, the currency card first and no owl note.
+    const owl = page.getByRole('note').filter({ hasText: 'Linked or by hand?' });
+    const cardBox = (await currency.boundingBox())!;
+    const handBox = (await hand.boundingBox())!;
+    if (isPhone(page)) {
+      await expect(owl).toBeHidden();
+      expect(cardBox.y, 'the currency card comes first on a phone').toBeLessThan(handBox.y);
+    } else {
+      await expect(owl).toBeVisible();
+      expect(cardBox.x, 'the currency card sits right of the groups').toBeGreaterThan(
+        handBox.x + handBox.width - 1,
+      );
+      expect(handBox.width, 'the groups take about two thirds').toBeGreaterThan(
+        cardBox.width * 1.5,
+      );
+    }
 
     // The archived account is not among them until it is asked for.
-    await expect(accounts.getByText('Old Joint Account •0041')).toHaveCount(0);
+    await expect(page.getByText('Old Joint Account •0041')).toHaveCount(0);
 
     await noCrossCurrencyTotal(page);
 
@@ -96,18 +171,44 @@ test.describe('accounts, as an owner', () => {
     ui.noErrors();
   });
 
-  test('the empty state explains what an account is for and offers one thing to do', async ({
-    page,
-    ui,
-  }) => {
+  test('Add spending opens Add spending on that account', async ({ page, ui }) => {
+    await page.goto('/accounts');
+    await page
+      .getByRole('region', { name: 'Kept by hand' })
+      .getByRole('link', { name: /^Add spending\s+Emergency Fund/ })
+      .click();
+
+    const dialog = page.getByRole('dialog', { name: 'Add spending' });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByLabel('Paid with')).toHaveValue('acc-0002');
+    // ?do=add is dropped at once, so Back or a reload never opens the form again.
+    await expect(page).not.toHaveURL(/do=add/);
+    ui.noErrors();
+  });
+
+  test('a debt no bank sends is kept up in the open, from its own page', async ({ page, ui }) => {
+    await page.goto('/accounts');
+    const owed = page.getByRole('region', { name: 'What you owe' });
+    await owed.getByRole('link', { name: /^Update the balance\s+Car loan/ }).click();
+    await expect(page).toHaveURL(/\/debt-plan\//);
+    ui.noErrors();
+  });
+
+  test('the empty state is a first run: what to do, and one way to do it', async ({ page, ui }) => {
     await serveAccounts(page, NO_ACCOUNTS);
     await page.goto('/accounts');
 
-    await expect(page.getByText(/An account is a place money sits/)).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Add your first account' })).toBeVisible();
-    // A first run is not a fault: nothing here may be an alert or a zero-row table.
+    await expect(page.getByRole('heading', { name: 'No accounts yet' })).toBeVisible();
+    await expect(page.getByText('Add one by hand, or link your bank to fill it in.')).toBeVisible();
+    // One Add, in the empty card: the header's is not repeated above it.
+    await expect(page.getByRole('button', { name: 'Add an account' })).toHaveCount(1);
+    // This server has no bank connections, so linking one is not offered.
+    await expect(page.getByRole('link', { name: 'Link a bank' })).toHaveCount(0);
+    // A first run is not a fault: nothing here may be an alert or a zero-row list.
     await expect(page.getByRole('alert')).toHaveCount(0);
-    await expect(page.getByRole('listitem')).toHaveCount(0);
+    // In the page itself: the desktop sidebar is a list of places.
+    await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(0);
+    await noCrossCurrencyTotal(page);
 
     await ui.shot('accounts-empty');
     expect(await ui.a11y('accounts, empty')).toBe(0);
@@ -206,8 +307,9 @@ test.describe('accounts, as an owner', () => {
 
     await confirm.getByRole('button', { name: 'Archive' }).click();
     await expect(page.getByText('That account has been archived.')).toBeVisible();
-    const accounts = page.getByRole('region', { name: 'Your accounts' });
-    await expect(accounts.getByText('Everyday Checking •4417')).toHaveCount(0);
+    const hand = page.getByRole('region', { name: 'Kept by hand' });
+    await expect(hand.getByText('Emergency Fund', { exact: true }).first()).toBeVisible();
+    await expect(hand.getByText('Everyday Checking •4417')).toHaveCount(0);
     await ui.shot('accounts-after-archive');
     ui.noErrors();
   });
@@ -263,7 +365,7 @@ test.describe('accounts, as an owner', () => {
     // Scoped to the list, because the alert and the confirmation also name the account.
     await expect(
       page
-        .getByRole('region', { name: 'Your accounts' })
+        .getByRole('region', { name: 'Kept by hand' })
         .getByRole('listitem')
         .filter({ hasText: 'Berlin Savings' }),
     ).toHaveCount(1);
@@ -271,7 +373,7 @@ test.describe('accounts, as an owner', () => {
     await ui.noOverflow();
   });
 
-  test('reveals the archived accounts, muted, labelled, and with no subtotal of their own', async ({
+  test('reveals the archived accounts, muted, labelled, and counted in no figure', async ({
     page,
     ui,
   }) => {
@@ -283,18 +385,19 @@ test.describe('accounts, as an owner', () => {
     await toggle.click();
 
     await expect(archived.getByText('Old Joint Account •0041')).toBeVisible();
-    await expect(archived.getByText('Archived', { exact: true })).toBeVisible();
+    await expect(archived.getByText('Current account · Archived')).toBeVisible();
     // Still its own balance: archiving hides an account, it does not zero it.
     await expect(archived.getByText('$84.60')).toBeVisible();
     await expect(
       archived.getByRole('button', { name: /Bring back\s+Old Joint Account/ }),
     ).toBeVisible();
-    // Revealing them must not move a subtotal, so this section has no grouping heading.
-    await expect(archived.getByRole('heading', { level: 3 })).toHaveCount(0);
-    // And the active group's subtotal is untouched by the reveal.
-    await expect(
-      page.getByRole('region', { name: 'Your accounts' }).getByText('$8,281.71'),
-    ).toBeVisible();
+    // Revealing them moves no figure: the currency card still counts the three open dollar accounts.
+    const currency = page.getByRole('region', { name: 'Accounts in USD' });
+    await expect(currency.getByText(USD_ACCOUNTS)).toBeVisible();
+    await expect(currency.getByText('Across 3 accounts.')).toBeVisible();
+    // And it is not offered the open accounts' writes: no pills, only Bring back and Delete.
+    await expect(archived.getByRole('link', { name: /^Import a statement/ })).toHaveCount(0);
+    await expect(archived.locator('summary')).toHaveCount(0);
     await noCrossCurrencyTotal(page);
 
     await ui.shot('accounts-archived-shown');
@@ -316,6 +419,17 @@ test.describe('accounts, as an owner', () => {
     await openAccountMenu(page, 'Everyday Checking');
     await expect(page.getByRole('button', { name: /Delete\s+Everyday Checking/ })).toHaveCount(0);
     await expect(page.getByRole('button', { name: /Archive\s+Everyday Checking/ })).toBeVisible();
+    // The menu opens over the rows below rather than pushing them down.
+    // Measured against the heading, so a scroll to bring the menu into view does not count.
+    const heading = page.getByRole('heading', { name: 'Accounts', level: 1 });
+    const below = page.getByText('Travel Card •8820');
+    const gap = async () => (await below.boundingBox())!.y - (await heading.boundingBox())!.y;
+    const before = await gap();
+    await ui.shot('accounts-menu-open');
+    expect(await ui.a11y('accounts, menu open')).toBe(0);
+    await accountMenu(page, 'Everyday Checking').click();
+    await expect(page.getByRole('button', { name: /Archive\s+Everyday Checking/ })).toBeHidden();
+    expect(await gap(), 'opening the menu moved the rows').toBe(before);
     await openAccountMenu(page, 'Berlin Savings');
     await expect(page.getByRole('button', { name: /Delete\s+Berlin Savings/ })).toBeVisible();
     // One menu open at a time: opening Berlin's shut Everyday Checking's.
@@ -399,15 +513,22 @@ test.describe('accounts, as a viewer', () => {
     await mockApi(page, { session: 'viewer' });
   });
 
-  test('shows every balance and offers nothing to click', async ({ page, ui }) => {
+  test('shows every balance and offers nothing to write', async ({ page, ui }) => {
     await page.goto('/accounts');
 
     await expect(page.getByRole('heading', { name: 'Accounts', level: 1 })).toBeVisible();
     await expect(page.getByText('Everyday Checking •4417')).toBeVisible();
-    await expect(page.getByText('$8,281.71')).toBeVisible();
+    await expect(
+      page.getByRole('region', { name: 'Accounts in USD' }).getByText(USD_ACCOUNTS),
+    ).toBeVisible();
+    await expect(page.getByRole('region', { name: 'What you owe' })).toBeVisible();
 
     await expect(page.getByRole('button', { name: 'Add an account' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Check now' })).toHaveCount(0);
     await expect(page.locator('summary').filter({ hasText: 'More actions' })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: /^Pay this card/ })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: /^Import a statement/ })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /^Update the balance/ })).toHaveCount(0);
     await expect(page.getByRole('button', { name: /^Edit/ })).toHaveCount(0);
     await expect(page.getByRole('button', { name: /^Archive/ })).toHaveCount(0);
     await expect(page.getByRole('button', { name: /^Delete/ })).toHaveCount(0);
@@ -431,8 +552,10 @@ test.describe('accounts, as a viewer', () => {
     await serveAccounts(page, NO_ACCOUNTS);
     await page.goto('/accounts');
 
+    await expect(page.getByRole('heading', { name: 'No accounts yet' })).toBeVisible();
     await expect(page.getByText(/your role in this household is read-only/i)).toBeVisible();
     await expect(page.getByRole('button', { name: /^Add/ })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Link a bank' })).toHaveCount(0);
 
     await ui.shot('accounts-empty-viewer');
     expect(await ui.a11y('accounts, empty for a viewer')).toBe(0);
@@ -441,16 +564,119 @@ test.describe('accounts, as a viewer', () => {
   });
 });
 
+/**
+ * With bank connections on (`mock-bank.ts`): Everyday Checking and Emergency Fund are linked to
+ * Harbor Credit Union, and the Car loan is followed from the bank. The clock is the fixtures'.
+ */
+test.describe('accounts, linked to a bank', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-08-20T12:00:00Z'));
+  });
+
+  test('the three groups, each with its source, and Check now for the linked ones', async ({
+    page,
+    ui,
+  }) => {
+    await mockApi(page, {
+      session: 'owner',
+      // One debt's balance is ours, not the lender's: it keeps its Estimate chip.
+      adjustDebts: (debts) => {
+        const visa = debts.find((debt) => debt.name === 'Visa');
+        if (visa) visa.balanceSource = 'ESTIMATED';
+      },
+    });
+    await mockBank(page, { loanLinked: true });
+    await page.goto('/accounts');
+
+    const linked = page.getByRole('region', { name: 'Linked to your bank' });
+    await expect(
+      linked.getByText('Updated about every 6 hours. Last check today at 6:00 AM.'),
+    ).toBeVisible();
+    await expect(linked.getByRole('button', { name: 'Check now' })).toBeEnabled();
+    await expect(linked.getByText('Current account · Harbor Credit Union')).toBeVisible();
+    await expect(linked.getByText('Matches your bank')).toBeVisible();
+    await expect(
+      linked.getByRole('button', { name: /Your bank says \$2,510\.15, which is \$30\.00 more\./ }),
+    ).toBeVisible();
+    // A linked row's source is the time the bank last answered, not "By hand".
+    await expect(linked.getByText('By hand', { exact: true })).toHaveCount(0);
+
+    const hand = page.getByRole('region', { name: 'Kept by hand' });
+    await expect(hand.getByText('Everyday Checking •4417')).toHaveCount(0);
+    await expect(hand.getByText('Travel Card •8820')).toBeVisible();
+
+    const owed = page.getByRole('region', { name: 'What you owe' });
+    const car = owed.getByRole('listitem').filter({ hasText: 'Car loan' });
+    await expect(car.getByText('Bank', { exact: true })).toBeVisible();
+    const visa = owed.getByRole('listitem').filter({ hasText: 'Visa' });
+    await expect(visa.getByText('Estimate', { exact: true })).toBeVisible();
+    await expect(visa.getByText(/^By hand · /)).toBeVisible();
+
+    await noCrossCurrencyTotal(page);
+    await ui.shot('accounts-linked');
+    expect(await ui.a11y('accounts, linked to a bank')).toBe(0);
+    await ui.noOverflow();
+    ui.noErrors();
+  });
+
+  test('a viewer reads the linked accounts and is offered no Check now, pill or menu', async ({
+    page,
+    ui,
+  }) => {
+    await mockApi(page, { session: 'viewer' });
+    await mockBank(page, {});
+    await page.goto('/accounts');
+
+    await expect(page.getByRole('region', { name: 'Linked to your bank' })).toBeVisible();
+    await expect(page.getByText('Matches your bank')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Check now' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Add an account' })).toHaveCount(0);
+    await expect(page.locator('summary').filter({ hasText: 'More actions' })).toHaveCount(0);
+    await expect(
+      page.getByRole('link', { name: /^(Pay this card|Import a statement)/ }),
+    ).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /^Update the balance/ })).toHaveCount(0);
+
+    await ui.shot('accounts-linked-viewer');
+    expect(await ui.a11y('accounts, linked, viewer')).toBe(0);
+    await ui.noOverflow();
+    ui.noErrors();
+  });
+
+  test('a first run with bank connections on offers to link one', async ({ page, ui }) => {
+    await mockApi(page, { session: 'owner' });
+    await mockBank(page, { connection: 'none' });
+    await serveAccounts(page, NO_ACCOUNTS);
+    await page.goto('/accounts');
+
+    await expect(page.getByRole('heading', { name: 'No accounts yet' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Add an account' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Link a bank' })).toHaveAttribute(
+      'href',
+      '/bank-connections',
+    );
+    await expect(page.getByRole('alert')).toHaveCount(0);
+
+    await ui.shot('accounts-empty-bank');
+    expect(await ui.a11y('accounts, empty with bank')).toBe(0);
+    await ui.noOverflow();
+    ui.noErrors();
+  });
+});
+
 test.describe('accounts, in the dark theme', () => {
   test.beforeEach(async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-08-20T12:00:00Z'));
     await mockApi(page, { session: 'owner' });
     await page.addInitScript(() => localStorage.setItem('budget-owl.theme', 'dark'));
   });
 
-  test('the list, the groups and the archived rows stay legible', async ({ page, ui }) => {
+  test('the groups, the chips and the archived rows stay legible', async ({ page, ui }) => {
+    await mockBank(page, { loanLinked: true });
     await page.goto('/accounts');
     await expect(page.getByText('Everyday Checking •4417')).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect(page.getByRole('region', { name: 'Linked to your bank' })).toBeVisible();
 
     await page.getByRole('button', { name: 'Show 1 archived' }).click();
     await expect(page.getByText('Old Joint Account •0041')).toBeVisible();
@@ -482,7 +708,8 @@ test.describe('accounts, in the dark theme', () => {
     await serveAccounts(page, NO_ACCOUNTS);
     await page.goto('/accounts');
 
-    await expect(page.getByRole('button', { name: 'Add your first account' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'No accounts yet' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Add an account' })).toBeVisible();
     await ui.shot('accounts-empty-dark');
     expect(await ui.a11y('accounts, empty in dark')).toBe(0);
     await ui.noOverflow();

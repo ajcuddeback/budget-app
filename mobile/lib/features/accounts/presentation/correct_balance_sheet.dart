@@ -285,7 +285,7 @@ class _CorrectBalanceSheetState extends ConsumerState<CorrectBalanceSheet> {
                   const SizedBox(height: 4),
                   Text(
                     _later(context, figures.asOf, figures.balance),
-                    style: text.bodySmall?.copyWith(color: c.muted),
+                    style: text.bodySmall?.copyWith(color: c.ink2),
                   ),
                 ],
               ],

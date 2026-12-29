@@ -238,7 +238,11 @@ void main() {
       await tapCount(tester, l.tags_count('4'));
 
       final asked = server.served.skip(before).where((s) => s.startsWith('GET /api/transactions'));
-      expect(asked, ['GET /api/transactions?page=0&size=50&tagId=tag-1']);
+      // The tag's rows, and the Needs a category count the chip and owl note always say; never
+      // the month the ledger otherwise opens on.
+      expect(asked.where((s) => !s.endsWith('&uncategorised=true')), [
+        'GET /api/transactions?page=0&size=50&tagId=tag-1',
+      ]);
       expect(find.text(l.transactions_phone_tagChosen('vacation-2027')), findsOneWidget);
       expect(find.text('Harbour Hardware'), findsOneWidget);
       expect(find.textContaining(l.transactions_tagTotal('vacation-2027')), findsOneWidget);
@@ -264,7 +268,8 @@ void main() {
       await pumpApp(tester, TestPhone(server: server)..signedIn('owner'));
       await openTab(tester, 'Transactions');
       await tester.enterText(find.byType(TextField).first, 'coffee');
-      await tapVisible(tester, find.text('More').last);
+      // The tab, not the ledger's own More filter chip.
+      await openTab(tester, 'More');
       await tapVisible(tester, find.text('Categories').last);
 
       await tapCount(tester, l.tags_count('4'));

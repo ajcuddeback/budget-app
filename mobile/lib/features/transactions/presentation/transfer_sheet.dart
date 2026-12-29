@@ -183,7 +183,7 @@ class _TransferSheetState extends ConsumerState<TransferSheet> {
     final to = _find(_to);
     final error = _error;
     const gap = SizedBox(height: SpaceTokens.s4);
-    TextStyle? hint() => text.bodySmall?.copyWith(color: c.muted);
+    TextStyle? hint() => text.bodySmall?.copyWith(color: c.ink2);
 
     String? amountRule(String? value) =>
         parseAmountInput(value ?? '') is ValidAmount ? null : l.validation_positiveAmount;

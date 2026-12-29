@@ -13,7 +13,7 @@
 
 .holding-label {
   display: block;
-  color: var(--color-muted);
+  color: var(--ink-2);
 }
 
 .ranges {
@@ -33,7 +33,7 @@
 
 .detail {
   flex-basis: 100%;
-  border-block-start: 1px solid var(--color-divider);
+  border-block-start: 1px solid var(--line);
   padding-block-start: var(--space-3);
   margin-block-start: var(--space-2);
 }
@@ -49,5 +49,5 @@
 }
 
 .muted {
-  color: var(--color-muted);
+  color: var(--ink-2);
 }

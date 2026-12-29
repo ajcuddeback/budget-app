@@ -187,6 +187,16 @@ public class BillMatchInbox {
     }
 
     /**
+     * How many questions {@link #list} counts in {@code asksTotal}, by the same query, without
+     * building them: "Needs you"'s summary (0.9.0). Any member.
+     */
+    @Transactional(readOnly = true)
+    public int askCount(UUID actorId) {
+        UUID householdId = memberships.requireMembership(actorId).household().id();
+        return (int) Math.min(Integer.MAX_VALUE, outcomes.countOpenAsks(householdId));
+    }
+
+    /**
      * Unreviewed marks still standing, and questions about rows nothing has attached since, newest
      * row first. Any member.
      */

@@ -271,10 +271,35 @@ export interface Ledger {
    */
   tagTotal?: string | null;
   tagTotalCurrency?: string | null;
+  /**
+   * One per day on the page, newest first: every row the filters match on that day, on this page or
+   * another, so a day split across two pages says the same figure on both (0.9.0). The client never
+   * adds rows up. Absent from an older server, which is also how the client knows `source` and
+   * `payeeId` would be ignored there.
+   */
+  dayTotals?: readonly DayTotal[];
   page: number;
   size: number;
   totalElements: number;
   totalPages: number;
+}
+
+/**
+ * A day's total from the server. `total` is a signed decimal string (ADR-0006); `total` and
+ * `currency` are both `null` when the day's rows are in more than one currency, never converted.
+ */
+export interface DayTotal {
+  /** `YYYY-MM-DD`. */
+  date: string;
+  total: string | null;
+  currency: string | null;
+}
+
+/** Where a row came from: a bank sync (or adopted by one), or anything else. */
+export type LedgerSource = 'BANK' | 'HAND';
+
+export function isLedgerSource(value: string | null): value is LedgerSource {
+  return value === 'BANK' || value === 'HAND';
 }
 
 /** Every field optional; all absent is "everything, newest first". */
@@ -291,6 +316,10 @@ export interface LedgerQuery {
   search?: string;
   /** Only rows carrying this tag; the answer then carries `tagTotal`. */
   tagId?: string;
+  /** *From your bank* (`BANK`) or *Typed by hand* (`HAND`). */
+  source?: LedgerSource;
+  /** Only this payee's rows: the id each row carries as `payeeId`. */
+  payeeId?: string;
   /** Only the rows New to the caller from the bank (#184, rule 33d). */
   newFromBank?: boolean;
   page?: number;
@@ -354,4 +383,10 @@ export interface UpdateTransactionRequest {
   splits?: SplitLineRequest[] | null;
   /** Three-way: absent leaves the tags, `null` clears them, a list replaces them. */
   tags?: string[] | null;
+}
+
+/** `GET /api/transactions/payee-choices`: a payee the jump bar can open the ledger on. */
+export interface PayeeChoice {
+  id: string;
+  name: string;
 }

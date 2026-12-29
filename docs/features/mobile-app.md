@@ -200,26 +200,23 @@ The one new API route. Public, so the app can identify a server before anyone si
 
 ### Screens (parity with the web)
 
-Each screen follows its feature doc and the design's 390-wide artboards. Bottom navigation holds
-**Home, Transactions, Budget, Accounts, More**, and sign-in lands on Home (`dashboard.md`, Phone).
-*More* lists **Check-in** first (`/more/check-in`; Home's card is its everyday way in), then the
-rest in the web's order: Debt plan, Goals, Assets, Envelopes, Categories, Insights, Import,
-Household, Devices, Bank connections, Preferences, and Admin for an instance administrator, then About: this app's
-version (`lib/core/config/app_version.dart`) and, for the administrator only, the server's, read
-from `GET /api/admin/instance` — `/api/meta` names no build (ADR-0042).
-**Net worth** has a route (`/more/net-worth`) but no line under More (0.8.0, as on the web): Home's
-Net worth card and Assets' **Net worth** button open it (`Destination.listed`). **Bank connections**
-is listed only where bank connections are in use, the web's rule: the status call says the Admin
-switch is on (or an older server, which has no switch), the person accepted the notice, or a bank
-question is waiting (`BankStatus.listed`). Administrators reach the switch through Admin either way.
-**Import** stays under More on the phone: unlike the web, Transactions and Accounts have no Import
-button there, and a file shared to the app opens it.
+Each screen follows its feature doc. From 0.9.0 the shell is the redesign's (*Redesign (A)* below):
+the bottom bar holds **Home, Transactions, Budget, Accounts, More**, sign-in lands on Home, and Budget
+and Accounts carry their tabs. *More* lists every place the bar has no room for, in groups, then the
+pages reached from inside a place (Categories, Devices, Import, What's new, About), the server and
+Sign out. About shows this app's version (`lib/core/config/app_version.dart`) and, for the
+administrator only, the server's, read from `GET /api/admin/instance` — `/api/meta` names no build
+(ADR-0042). **Banks** is listed only where bank connections are in use, the web's rule: the status
+call says the Admin switch is on (or an older server, which has no switch), the person accepted the
+notice, or a bank question is waiting (`BankStatus.listed`). Administrators reach the switch through
+Admin either way. **Import** stays under More on the phone: unlike the web, Transactions and Accounts
+have no Import button there, and a file shared to the app opens it.
 
 | Area | Feature doc | Notes for mobile |
 |---|---|---|
 | Connect, sign in, setup, join | authentication-and-households | Connect screen is mobile-only |
 | Home | dashboard | Seven read-only cards, each through its own screen's provider and cached copy |
-| Transactions and transfers | transactions, transfers | Add sheet reachable from a floating button on Transactions; **Put in envelope** is in a row's actions, and a row's envelope and bill chips are labels, not links |
+| Transactions and transfers | transactions, transfers | Add sheet reachable from the shell's + button (Home, Transactions, Budget); **Put in envelope** is in a row's actions, and a row's envelope and bill chips are labels, not links |
 | Check-in | weekly-check-in | Already designed one step per screen |
 | Bills & income | bills-and-income | |
 | Accounts | accounts | |
@@ -465,7 +462,7 @@ drives the real API as the phone does and writes
 | Public writes | — | **Setup and accepting an invitation send the double-submit CSRF pair**, read from the `XSRF-TOKEN` cookie of a fresh `GET /api/setup/status` (`csrfForPublicWrite`) | Those two routes are public but CSRF-protected for the web. The phone has no cookie jar; it sends the pair it was just given and keeps nothing |
 | Session-ended notice | *"Your session ended. Sign in again."* | The web's `login.notice.expired`: *"Your session ended. Sign in again to continue."* | A mobile key may not fork a web text (the generator refuses) |
 | Signed out | — | A signed-out phone lands on **Connect** (its server shown, sign-in one tap away); only an ended session lands on **Sign in** with the notice | Setup and Join are reached from Connect too |
-| Type scale | Tokens from `design/` | **Constants in the token generator** (`TypeScaleTokens`) | The web's token sheet has no type-scale variables; the sizes are written once, in the generator, not in widgets |
+| Type scale | Tokens from `design/` | **Generated** (`TypeScaleTokens`, `WeightTokens`, `LeadingTokens`), at the phone's breakpoint | From 0.9.0 the sheet carries a scale (`--text-*`, direction A); before, the sizes were constants in the generator |
 | Fixture order | — | Same-date ledger rows keep the committed file's order; a regeneration that differs only by such a flip writes nothing | The API orders same-date rows by random id, so goldens drawn from the file would churn on every regeneration |
 | Revoking another device | "the screens that depend on it refresh" | Re-reads **only the devices list** | No household data changed |
 | Category path separator | The web's `transactions.categoryPath`, *"{parent} → {name}"* | Mobile strings **`transactions.categoryTrail`** and **`transfers.accountsTrail`** with **"›"** | The bundled Figtree has no U+2192, so the arrow drew as a box. "›" is in the font and mirrors in RTL |
@@ -887,7 +884,7 @@ way to record "offered, then refused". `DemoFixtureIT` changed **only** in six m
 | Recovery command | Web: its own line, wrapping | One line that never wraps and scrolls sideways with a visible bar | A hyphen a line break adds cannot be told from one in the filename |
 | OIDC secret field | Web: `maxlength` | No character counter | A counter would show the length of the secret typed |
 | Household switching | Asked for if the web has it | **None** | An instance holds exactly one household (ADR-0026) and the web has no switcher. `CachedResource` keys by household and session epoch; leaving ends the session and the wipe removes every cached copy |
-| Role change | — | No confirmation; a picker, as the web's `<select>` | Parity: the web confirms removal and leaving, not a role change. The server refuses what it must |
+| Role change | — | The chip's menu, then *"Make Grace a viewer?"* through `confirmAction`, as the web's `<select>` and `ConfirmDialog` | Parity: both clients confirm a role change, as they confirm removal and leaving (owner decision, 2026-12-27). The server refuses what it must |
 
 **Sabotage proofs** (each broken, tests run and seen to fail, restored with `git checkout`, `git
 diff` empty):
@@ -1061,8 +1058,8 @@ online-only through writers that are never queued:
   keep every answer (the answers live on the server), and the step header shows progress. Not
   started: the computed week, read-only, with **Start check-in** (`PUT /api/check-ins/{week}`, no
   body). Draft: every answer control (prepaid, leave it, skip, mark paid with the debt-plan prompt,
-  a category from a sheet with "Always file this payee here", attach to a bill from a sheet, "Yes,
-  map it" to the server's suggestion, not a bill, and the allocation radio group of goal, debt and
+  a category from its chip or a sheet, the step's "Remember these shops next time" switch, attach
+  to a bill from a sheet, "Yes, add it" to the server's suggestion, not a bill, and the allocation radio group of goal, debt and
   roll over). A replacement answer carries the answer's `version`. Completion sends
   `{version, basis}`. Discard asks first. The completed week shows its summary lines, each linking
   where the web's does. Refusals: `stale-version` (someone else answered first: said, and their
@@ -1105,8 +1102,9 @@ and error for each.
   `router.dart` is unchanged.
 - **Answers, start and discard re-read the check-in only.** Completion bumps `dataRevision` (it
   changes the budget); a draft answer changes nothing elsewhere until then, as on the web.
-- **Two strings are phone-only** because Figtree has no glyph for the web's "→" and "≈":
-  `checkIn.next.perDayPhone` and `checkIn.choice.goalMovesPhone`. Also phone-only:
+- **One string is phone-only** because the bundled body face (Nunito; Figtree before 0.9.0) has
+  no glyph for the web's "→": `checkIn.choice.goalMovesPhone` (the per-day line, *"About $68 a
+  day"*, no longer needs its own). Also phone-only: `checkIn.phone.listAnd`,
   `checkIn.backToCurrent`, `insights.monthRange`, `insights.shareFailed` (an export that could not
   be shared is the phone's failure, not the server's), `import.chooseFile`,
   `import.readFailedPhone` and `import.kilobytes`.
@@ -1264,3 +1262,140 @@ the debug APK whenever an Android SDK is present. **Not verified:** no device or
 the share sheet (the cloud machine has no KVM), and the Swift has not been compiled (no Xcode). By
 hand on a phone: share a CSV from a bank app cold and warm, a `file://` share from a test app, a 6 MB
 file, and on iOS each UTI.
+
+## Redesign (A), 0.9.0: the navigation shell and More (web and phone)
+
+Issue #180, ADR-0085 decision 3. Phase 1 of `../plans/redesign-a.md`. Mockups: the
+sidebar and bars on `../plans/redesign-a/home-*.png`, More on `more-phone-*.png`. Tokens from `design/tokens/warm.css`. This
+section covers **both clients**, because the shell is one model with two layouts. Every existing
+route keeps working; a renamed place redirects.
+
+### Places, tabs and routes
+
+| Place | Tabs (route) | Old route kept as |
+| --- | --- | --- |
+| **Home** | — (`/home`) | |
+| **Transactions** | — (`/transactions`); Import from its header (`/import`) | |
+| **Budget** | *This month* (`/budget`), *Bills & income* (`/bills`), *Insights* (`/insights`) | `/envelopes` → `/budget` (was: `/budget` → `/bills`) |
+| **Accounts** | *Accounts* (`/accounts`), *Things you own* (`/assets`), *Net worth* (`/net-worth`) | |
+| **Plans** | *Goals* (`/goals`), *Debt plan* (`/debt-plan`), *What if…* (`/planner`) | `/plans` → `/goals` |
+| *Every week* | **Check-in** (`/check-in`), **Needs you** (`/needs-you`) | `/bank-connections/questions` |
+| **Settings** | *Preferences* (`/preferences`), *Household* (`/household`), *Banks* (`/bank-connections`, where bank connections are in use), *Admin* (`/admin`, instance admins) | `/settings` → `/preferences` |
+
+Reached from a page rather than the shell: *Devices*, *Notifications*, *Calendar feed* and *What's
+new* (rows on Preferences); *Categories* and *Rules for new rows* (rows on Household); *System
+health* (Admin). Phone routes keep their `/more/…` paths and gain the same tabs.
+
+The tab strip sits under the page's `h1`: a `--surface-sunk` track, `--radius-pill`, each tab a link
+with `aria-current="page"` (separate routes, so not an ARIA tab widget), the current one on
+`--surface` with `--shadow-1` and `--weight-bold`. On a phone it scrolls sideways under the app bar.
+
+### Desktop (from 64 rem): the sidebar
+
+`--sidebar-w`, on `--bg` (no card), padding `--space-5`, full height, its own scroll.
+
+1. The logo mark (`design/logo/budget-owl-mark.svg`, 40 px, `--radius-sm`) and *"Budget Owl"*
+   (`--font-display`, `--text-heading`).
+2. The **jump bar** button (recommendation 4, owner can veto): *"Search or jump to…"* with `⌘K` (or
+   `Ctrl K`) at its end. Below.
+3. **Home** (`home`), **Transactions** (`receipt`), **Budget** (`jar`), **Accounts** (`bank`),
+   **Plans** (`flag`). Rows `--touch-lg` tall, `--radius-lg`, icon and label; the current place on
+   `--surface` with `--shadow-1`, `--brand` text and `--weight-bold`; hover `--surface-sunk`.
+4. *"Every week"* (`--text-small`, `--ink-3`), then **Check-in** with a badge (`--brand-soft`): the
+   due weekday, *"Sun"*, from `GET /api/check-ins/current`, hidden once the week is `COMPLETED`; and
+   **Needs you** with its count (`--accent-soft`, `--accent-ink`; `bank-connections.md`, *The count*),
+   hidden at zero.
+5. At the foot: the look switch, *"Dark look"* / *"Light look"* (`moon` / `sun`), which sets an
+   explicit theme (Preferences keeps *Match device*); **Settings** (`settings`); and the member: a
+   monogram avatar, `displayName` and the household's `name`, opening a menu with **Preferences**,
+   **Devices** and **Sign out**.
+
+### Phone, and the web below 64 rem
+
+- **App bar**: the logo mark and the place's name (`--font-display`, `--text-heading`); at the right
+  the **inbox** (`inbox` icon, the *Needs you* count as a badge, `aria-label` *"Needs you, 4"*) and the
+  member's avatar (Settings). On the web the jump bar has no phone form.
+- **Bottom bar**: a floating `--surface` pill, `--bottom-bar-h` tall, `--shadow-3`, inset `--space-3`
+  plus the safe area: **Home · Transactions · Budget · Accounts · More**, icon over label, labels
+  always shown; the current one has a `--brand-soft` pill behind its icon and a `--brand`,
+  `--weight-bold` label. Each item is at least 48 dp wide.
+- **The + button**: 56 dp, `--brand` with `--on-brand` `plus`, `--shadow-3`, bottom right above the
+  bar, on Home, Transactions and Budget. Opens *Add spending* (`transactions.md`, *Redesign (A)*).
+  Not drawn for a `VIEWER`. `aria-label` *"Add spending"*.
+
+### More
+
+`h1` *"More"*, then four grouped cards (`--radius-lg`), each row an icon, a label, one meta fact and a
+chevron, `--touch-lg` tall:
+
+- **Every week**: *Weekly check-in* · *"Due Sunday · 4 waiting"* (`/api/check-ins/current`); *Needs
+  you* · *"4 questions"* with the count badge.
+- **Plans**: *Goals*, *Debt plan*, *What if… planner*.
+- **Your money**: *Net worth*, *Things you own*, *Insights* (each also a tab of its place; listed here
+  so a phone reaches them in one tap).
+- **Settings**: *Preferences*; *Household* · *"3 people"*; *Banks* · *"Checked 6:00 AM"* (where bank
+  connections are in use, the existing listing rule); *Admin* · *"This server"* (instance admins).
+
+Then *About*: the app's version and, for an administrator, the server's (unchanged). The 0.8.0
+entries not listed here are reached as the table above says. The web has no More page: the sidebar
+holds the same places.
+
+### The jump bar (recommendation 4, owner can veto)
+
+Desktop web only. `⌘K` / `Ctrl K` / `/` (outside a text field) or the sidebar button opens a dialog
+(`--surface-raised`, `--radius-xl`, `--shadow-3`, 36 rem wide, `--scrim` behind) with one input and
+three result groups, filtered as you type:
+
+- **Jump to**: every place, tab and Settings page the member may open (a static list, role-aware).
+- **Do**: *Add spending*, *Move money*, *Pay a card*, *New envelope*, *Add a bill*, *Start check-in*
+  (hidden for a `VIEWER`).
+- **Payees**: `GET /api/transactions/payee-choices?typed=` (each payee's id and name, at most ten);
+  Enter opens Transactions on that payee by `?payeeId=`, so a payee's name is never in the address,
+  the browser's history or a server's log (0.9.0, phase 3's owner decision).
+
+An ARIA combobox with a listbox; ↑ ↓ move, Enter opens, Esc closes and returns focus. One read is
+added, `payee-choices` (additive). The phone gets none: everything it reaches is one tap away in the shell, and Transactions'
+search covers payees, so no feature exists only on the web.
+
+### Tests
+
+Web: `shell.spec.ts` covers every place and tab, the redirects, the badges, the look switch, the
+member menu, the + button's pages and its absence for a `VIEWER`, the jump bar's keyboard path.
+Phone: `destinations.dart` gains the tab model; widget tests for the bottom bar, the inbox badge and
+More's groups; goldens of the shell on Home, light and dark, and More. User guide:
+*use-budget-owl-on-your-phone* and every guide whose first step names a menu are recaptured.
+
+### As built (phase 1, 2026-12-27)
+
+- **Web:** `app.html`/`app.ts`/`app.css` hold the shell; `core/shell/places.ts` is the place and tab
+  model (`placeOf`, `tabsFor`), `shell-state.service.ts` the badges, `jump-bar.component.ts` the jump
+  bar, `page-action.ts` the `?do=` a page opens a form for (`add`, `move`, `pay-card` on Transactions,
+  `envelope` on Budget, `bill` on Bills & income). Below 64 rem, **More opens the sidebar's list as a
+  drawer**: the web has no More page, so the drawer is how a phone-width window reaches Plans, the
+  weekly places and Settings. The member menu's three entries are flat in the drawer.
+- **Phone:** `lib/core/routing/destinations.dart` (places, tabs, `placeOf`), `shell.dart` (app bar,
+  bottom bar, +, and `TabbedPage`, which each tab's route draws its strip with — never the shell,
+  see `docs/memory/gotchas.md`), `router.dart` (one branch per bar place; More's children), `more_screen.dart`
+  and a `NeedsYouScreen` at `/more/needs-you`, which gathers the question sections the Banks screen
+  has carried since 0.8.0. The count is `needsYouCountProvider`.
+- **The count, until phase 2:** the cards *Needs you* shows today — "Same one?", the matcher's
+  questions and asks, and every bill question (`GET /api/bank-connections/status`,
+  `/api/bank-pairs`, `/api/bill-matches`). Kinds 5 to 7 (kept by hand, *Looks like a bill*, needs a
+  category) join the count when phase 2 puts them on the page, so the badge never promises a card
+  the page does not have. On the web the page's stores report what they read, so an answer moves the
+  badge without a read of its own; the shell reads again when another place opens.
+- **The + button** opens *Add spending* on Transactions (`?do=add`) on both clients, from Home,
+  Transactions and Budget.
+- **The member's mark** is their initials on a circle in `--accent-soft`, on both clients, not the
+  shared monogram avatar: that one reads a name as a payee, and would give a member called *Gas* a
+  fuel pump. The phone's places use the design's icon set (`BoIcon`); its place tabs are the shared
+  `PlaceTabs` pill track, the web's `.place-tabs` nav. The phone's app bar has no logo mark: the
+  place names the screen, and the launcher icon is the mark. The web sidebar has no place icons.
+- **What if… keeps its tabs** with a scenario open (`/planner/:id`), since its list stays beside
+  the scenario; a goal or a debt is a page of its own and has none.
+- **The phone's bar** keeps the current item's label at `--weight-medium`, in `--brand` over the
+  `--brand-soft` pill: at `--weight-bold` *"Transactions"* wraps in a fifth of a 390-wide phone.
+- **Labels:** one name per place on both clients — *Check-in* (not *Weekly check-in*), *What if…*
+  for the planner, *Things you own* for assets, *Banks* for bank connections.
+- **Not built in phase 1:** More's *"3 people"* on Household and *"Checked 6:00 AM"* on Banks (each
+  needs a read More does not make yet); the check-in's *"4 waiting"*.

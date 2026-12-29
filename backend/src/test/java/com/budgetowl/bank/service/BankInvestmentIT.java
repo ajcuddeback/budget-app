@@ -35,7 +35,9 @@ class BankInvestmentIT extends BankTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
 
-    private static final String TODAY = LocalDate.now(ZoneOffset.UTC).toString();
+    private static String today() {
+        return LocalDate.now(ZoneOffset.UTC).toString();
+    }
 
     private static final String THEIR_HOUSEHOLD = "Hopper";
 
@@ -469,7 +471,8 @@ class BankInvestmentIT extends BankTestBase {
                                                     "/api/assets/" + linked.investment() + "/sale",
                                                     ("{\"amount\":\"12500.00\",\"date\":\"%s\","
                                                                     + "\"intoAccountId\":\"%s\"}")
-                                                            .formatted(TODAY, linked.checking())));
+                                                            .formatted(
+                                                                    today(), linked.checking())));
             awaitAccountWaiters(1);
             Future<ApiResponse> syncing =
                     pool.submit(() -> syncNow(household.owner(), linked.connection()));
@@ -509,7 +512,7 @@ class BankInvestmentIT extends BankTestBase {
                         .post(
                                 "/api/assets/" + linked.investment() + "/sale",
                                 "{\"amount\":\"12500.00\",\"date\":\"%s\",\"intoAccountId\":\"%s\"}"
-                                        .formatted(TODAY, linked.checking())));
+                                        .formatted(today(), linked.checking())));
         forgetQuota();
 
         ExecutorService pool = Executors.newFixedThreadPool(2);
@@ -736,6 +739,6 @@ class BankInvestmentIT extends BankTestBase {
                 .isEqualTo(403);
         ok(save(household.owner(), connection, invest("b1", "Brokerage")));
         assertThat(connection(household.viewer()).path("investments")).hasSize(1);
-        assertThat(TODAY).isNotBlank();
+        assertThat(today()).isNotBlank();
     }
 }

@@ -1595,6 +1595,60 @@ class DemoFixtureIT extends ApiTestBase {
     }
 
     /**
+     * "Needs you"'s summary counts exactly what the reads behind the page list, and each day
+     * header's total is that day's rows added up to the cent, on the demo household's own ledger
+     * (0.9.0, the redesign's API gaps 2 and 5). Not a fixture: the figures are checked against the
+     * application's own reads, so nothing here needs regenerating.
+     */
+    @Test
+    void needs_you_and_the_day_totals_agree_with_the_reads_on_the_demo_household() {
+        clock.moveTo(Instant.now());
+        Household household = seedDemoHousehold();
+        seedTheDemoLedger(household);
+        clock.moveTo(DEMO_TODAY);
+        ApiClient owner = household.owner();
+
+        JsonNode summary =
+                NeedsYouCounts.assertSummaryMatchesReads(
+                        household.viewer(),
+                        DEMO_TODAY.atZone(ZoneOffset.UTC).toLocalDate().toString());
+        assertThat(summary.get("uncategorised").asLong())
+                .as("the demo ledger has rows waiting for a category")
+                .isPositive();
+
+        Map<String, java.math.BigDecimal> byDay = new TreeMap<>();
+        int pages = 0;
+        for (int page = 0; ; page++) {
+            JsonNode found =
+                    MobileRecorder.JSON.readTree(
+                            owner.get("/api/transactions?size=200&page=" + page).body());
+            if (found.get("content").isEmpty()) {
+                break;
+            }
+            pages++;
+            for (JsonNode row : found.get("content")) {
+                byDay.merge(
+                        row.get("date").asString(),
+                        new java.math.BigDecimal(row.get("amount").asString()),
+                        java.math.BigDecimal::add);
+            }
+        }
+        assertThat(pages).isPositive();
+        // A small page splits days across pages; each still carries its whole day.
+        for (int page = 0; page < 4; page++) {
+            JsonNode found =
+                    MobileRecorder.JSON.readTree(
+                            owner.get("/api/transactions?size=7&page=" + page).body());
+            for (JsonNode day : found.get("dayTotals")) {
+                assertThat(day.get("currency").asString()).isEqualTo("USD");
+                assertThat(new java.math.BigDecimal(day.get("total").asString()))
+                        .as(day.get("date").asString())
+                        .isEqualByComparingTo(byDay.get(day.get("date").asString()));
+            }
+        }
+    }
+
+    /**
      * The two Insights states the demo household cannot have, from a household of their own so the
      * demo figures cannot be perturbed: nothing recorded at all, and money in two currencies.
      */
@@ -1609,7 +1663,7 @@ class DemoFixtureIT extends ApiTestBase {
                 household.owner(),
                 "EMPTY ",
                 List.of(REPORT_RANGES.get(0)),
-                List.of("2026-07"),
+                List.of("2026-07", "2026-08"),
                 generated);
 
         clock.moveTo(Instant.now());
@@ -1620,7 +1674,7 @@ class DemoFixtureIT extends ApiTestBase {
                 household.owner(),
                 "TWO_CURRENCIES ",
                 List.of(REPORT_RANGES.get(0)),
-                List.of("2026-07"),
+                List.of("2026-07", "2026-08"),
                 generated);
 
         compareOrWrite(
@@ -1780,6 +1834,53 @@ class DemoFixtureIT extends ApiTestBase {
 
     /** The ledger as the app asks for it: first page, the web's page size. */
     static final String LEDGER = "/api/transactions?page=0&size=50";
+
+    /** The month the phone's ledger opens on, on the demo day (transactions.md, Redesign (A)). */
+    static final String LEDGER_MONTH = "&from=2026-08-01&to=2026-08-31";
+
+    /**
+     * The redesigned ledger's first two reads: the whole month, and the Needs a category queue it
+     * counts on its own. Recorded in every state the phone opens the ledger in.
+     */
+    static void readTheRedesignedLedger(MobileRecorder record, Caller who) {
+        ApiResponse month = record.send(who, "GET", LEDGER + LEDGER_MONTH, null);
+        ApiResponse unfiled = record.send(who, "GET", LEDGER + "&uncategorised=true", null);
+        // A viewer's sheet offers no category chips, so it never asks for a payee's history.
+        if (!"viewer".equals(who.name())) {
+            readPayeeHistories(record, who, List.of(month, unfiled));
+        }
+    }
+
+    /** What the phone's detail sheet asks for a payee's category chips (transactions.md, 0.9.0). */
+    static String payeeHistory(String payeeId) {
+        return "/api/transactions?payeeId=" + payeeId + "&size=20";
+    }
+
+    /**
+     * The history of every payee on {@code pages}: the read the detail sheet's <i>What was it?</i>
+     * makes for the row it opens on, whichever row that is. Recorded in payee-name order, not the
+     * order the rows came in: rows on one date are ordered by their random ids, so "first
+     * appearance" changed from run to run and the committed file with it.
+     */
+    static void readPayeeHistories(MobileRecorder record, Caller who, List<ApiResponse> pages) {
+        java.util.Map<String, String> payees = new java.util.TreeMap<>();
+        for (ApiResponse page : pages) {
+            if (page.status() != 200) {
+                continue;
+            }
+            for (JsonNode row : MobileRecorder.JSON.readTree(page.body()).path("content")) {
+                JsonNode payee = row.get("payeeId");
+                if (payee != null && payee.isString()) {
+                    payees.putIfAbsent(
+                            row.path("payeeName").asString() + "\u0000" + payee.asString(),
+                            payee.asString());
+                }
+            }
+        }
+        for (String payee : payees.values()) {
+            record.send(who, "GET", payeeHistory(payee), null);
+        }
+    }
 
     static final String ACCOUNTS = "/api/accounts?includeArchived=true&page=0&size=200";
 
@@ -2006,7 +2107,12 @@ class DemoFixtureIT extends ApiTestBase {
                         "&uncategorised=true",
                         "&categoryId=" + demo.category("cat-0006"),
                         "&from=2026-08-01&to=2026-08-31",
-                        "&search=market")) {
+                        // Show July, under August: the month before is added to the one in view.
+                        "&from=2026-07-01&to=2026-08-31",
+                        "&search=market",
+                        // The From your bank and Typed by hand chips, on the month in view.
+                        LEDGER_MONTH + "&source=BANK",
+                        LEDGER_MONTH + "&source=HAND")) {
             record.send(owner, "GET", LEDGER + filter, null);
         }
         for (String typed : List.of("Co", "Gr", "Corner%20Kitchen")) {
@@ -2338,6 +2444,7 @@ class DemoFixtureIT extends ApiTestBase {
         record.send(owner, "GET", ACCOUNTS, null);
         record.send(owner, "GET", CATEGORIES, null);
         record.send(owner, "GET", LEDGER, null);
+        readTheRedesignedLedger(record, owner);
         readHomeOnTheDemoDay(record, owner, clock);
         Map<UUID, String> stable = new LinkedHashMap<>();
         stable.put(seededCategoryId("Groceries"), "cat-0006");
@@ -2389,7 +2496,26 @@ class DemoFixtureIT extends ApiTestBase {
         record.send(member, "GET", ACCOUNTS, null);
         record.send(member, "GET", CATEGORIES, null);
         record.send(member, "GET", LEDGER, null);
+        readTheRedesignedLedger(record, member);
         readHomeOnTheDemoDay(record, member, clock);
+
+        // ---- one account and nothing recorded yet: the phone ledger's "Nothing here yet". Last,
+        // so no state above sees the account.
+        clock.moveTo(DEMO_TODAY);
+        record.in("first-account");
+        record.send(
+                owner,
+                "POST",
+                "/api/accounts",
+                """
+                {"name":"Everyday Checking","type":"CHECKING","currency":"USD","openingBalance":"0.00"}
+                """);
+        record.send(owner, "GET", "/api/auth/me", null);
+        record.send(owner, "GET", ACCOUNTS, null);
+        record.send(owner, "GET", CATEGORIES, null);
+        record.send(owner, "GET", LEDGER, null);
+        readTheRedesignedLedger(record, owner);
+        readHomeOnTheDemoDay(record, owner, clock);
 
         compareOrWrite(
                 canonicaliseMobile(record.render("first run"), stable),
@@ -2442,6 +2568,9 @@ class DemoFixtureIT extends ApiTestBase {
         record.send(who, "GET", CATEGORIES, null);
         record.send(who, "GET", LEDGER, null);
         record.send(who, "GET", LEDGER + "&accountId=" + demo.account("acc-0001"), null);
+        record.send(
+                who, "GET", LEDGER + "&accountId=" + demo.account("acc-0001") + LEDGER_MONTH, null);
+        readTheRedesignedLedger(record, who);
         readHomeOnTheDemoDay(record, who, clock);
         // The Move money sheet reads which accounts carry a debt, for its note.
         record.send(who, "GET", "/api/debts?includeArchived=false", null);

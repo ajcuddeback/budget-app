@@ -61,7 +61,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : "2026-08-16"
       }, {
         "id" : "acc-everyday-checking",
         "name" : "Everyday Checking",
@@ -78,7 +79,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : "2026-08-20"
       }, {
         "id" : "acc-travel-card",
         "name" : "Travel Card",
@@ -95,7 +97,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : "2026-08-09"
       } ],
       "page" : 0,
       "size" : 200,
@@ -748,11 +751,11 @@
         "investment" : null,
         "debtPayment" : null
       }, {
-        "id" : "row-2026-07-16-emergency-fund-in-300",
-        "accountId" : "acc-emergency-fund",
-        "accountName" : "Emergency Fund",
+        "id" : "row-2026-07-16-everyday-checking-out-300",
+        "accountId" : "acc-everyday-checking",
+        "accountName" : "Everyday Checking",
         "date" : "2026-07-16",
-        "amount" : "300.0000",
+        "amount" : "-300.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
@@ -779,11 +782,11 @@
         "investment" : null,
         "debtPayment" : null
       }, {
-        "id" : "row-2026-07-16-everyday-checking-out-300",
-        "accountId" : "acc-everyday-checking",
-        "accountName" : "Everyday Checking",
+        "id" : "row-2026-07-16-emergency-fund-in-300",
+        "accountId" : "acc-emergency-fund",
+        "accountName" : "Emergency Fund",
         "date" : "2026-07-16",
-        "amount" : "-300.0000",
+        "amount" : "300.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
@@ -1248,17 +1251,17 @@
         "investment" : null,
         "debtPayment" : null
       }, {
-        "id" : "row-2026-06-01-everyday-checking-out-1450",
+        "id" : "row-2026-06-01-everyday-checking-in-3200",
         "accountId" : "acc-everyday-checking",
         "accountName" : "Everyday Checking",
         "date" : "2026-06-01",
-        "amount" : "-1450.0000",
+        "amount" : "3200.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
-        "categoryId" : "cat-rent",
-        "categoryName" : "Rent",
-        "categoryParentName" : "Bills",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -1279,17 +1282,17 @@
         "investment" : null,
         "debtPayment" : null
       }, {
-        "id" : "row-2026-06-01-everyday-checking-in-3200",
+        "id" : "row-2026-06-01-everyday-checking-out-1450",
         "accountId" : "acc-everyday-checking",
         "accountName" : "Everyday Checking",
         "date" : "2026-06-01",
-        "amount" : "3200.0000",
+        "amount" : "-1450.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
+        "categoryId" : "cat-rent",
+        "categoryName" : "Rent",
+        "categoryParentName" : "Bills",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -1510,17 +1513,17 @@
         "investment" : null,
         "debtPayment" : null
       }, {
-        "id" : "row-2026-05-01-everyday-checking-out-1450",
+        "id" : "row-2026-05-01-everyday-checking-in-3200",
         "accountId" : "acc-everyday-checking",
         "accountName" : "Everyday Checking",
         "date" : "2026-05-01",
-        "amount" : "-1450.0000",
+        "amount" : "3200.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
-        "categoryId" : "cat-rent",
-        "categoryName" : "Rent",
-        "categoryParentName" : "Bills",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -1541,17 +1544,17 @@
         "investment" : null,
         "debtPayment" : null
       }, {
-        "id" : "row-2026-05-01-everyday-checking-in-3200",
+        "id" : "row-2026-05-01-everyday-checking-out-1450",
         "accountId" : "acc-everyday-checking",
         "accountName" : "Everyday Checking",
         "date" : "2026-05-01",
-        "amount" : "3200.0000",
+        "amount" : "-1450.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
+        "categoryId" : "cat-rent",
+        "categoryName" : "Rent",
+        "categoryParentName" : "Bills",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -1803,17 +1806,17 @@
         "investment" : null,
         "debtPayment" : null
       }, {
-        "id" : "row-2026-04-01-everyday-checking-in-3200",
+        "id" : "row-2026-04-01-everyday-checking-out-1450",
         "accountId" : "acc-everyday-checking",
         "accountName" : "Everyday Checking",
         "date" : "2026-04-01",
-        "amount" : "3200.0000",
+        "amount" : "-1450.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
+        "categoryId" : "cat-rent",
+        "categoryName" : "Rent",
+        "categoryParentName" : "Bills",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -1834,17 +1837,17 @@
         "investment" : null,
         "debtPayment" : null
       }, {
-        "id" : "row-2026-04-01-everyday-checking-out-1450",
+        "id" : "row-2026-04-01-everyday-checking-in-3200",
         "accountId" : "acc-everyday-checking",
         "accountName" : "Everyday Checking",
         "date" : "2026-04-01",
-        "amount" : "-1450.0000",
+        "amount" : "3200.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
-        "categoryId" : "cat-rent",
-        "categoryName" : "Rent",
-        "categoryParentName" : "Bills",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -2010,7 +2013,601 @@
       "totalElements" : 108,
       "totalPages" : 3,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-20",
+        "total" : "-92.1500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-16",
+        "total" : "0.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-15",
+        "total" : "-128.3000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-12",
+        "total" : "-104.7500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-09",
+        "total" : "-41.2000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-05",
+        "total" : "-62.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-03",
+        "total" : "-86.4000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-01",
+        "total" : "1750.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-24",
+        "total" : "-33.1500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-17",
+        "total" : "-126.8500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-16",
+        "total" : "0.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-15",
+        "total" : "-101.3000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-11",
+        "total" : "-71.2000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-05",
+        "total" : "-62.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-03",
+        "total" : "-98.6000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-01",
+        "total" : "1750.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-06-26",
+        "total" : "-39.9500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-06-19",
+        "total" : "-119.3500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-06-15",
+        "total" : "-88.7500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-06-12",
+        "total" : "-52.4000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-06-06",
+        "total" : "-350.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-06-05",
+        "total" : "-62.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-06-04",
+        "total" : "-108.7500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-06-01",
+        "total" : "1750.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-05-22",
+        "total" : "-133.1000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-05-16",
+        "total" : "-67.8500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-05-15",
+        "total" : "-94.2000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-05-09",
+        "total" : "-1200.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-05-05",
+        "total" : "-177.4000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-05-01",
+        "total" : "1750.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-04-17",
+        "total" : "-129.6000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-04-16",
+        "total" : "0.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-04-15",
+        "total" : "-108.4500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-04-10",
+        "total" : "-44.3000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-04-05",
+        "total" : "-62.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-04-03",
+        "total" : "-101.2000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-04-01",
+        "total" : "1750.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-03-27",
+        "total" : "-58.2500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-03-20",
+        "total" : "-114.9500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-03-15",
+        "total" : "-132.6000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-03-13",
+        "total" : "-41.6000",
+        "currency" : "USD"
+      } ]
+    }
+  }, {
+    "state" : "demo",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&from=2026-08-01&to=2026-08-31",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "id" : "row-2026-08-20-everyday-checking-out-92.15",
+        "accountId" : "acc-everyday-checking",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-08-20",
+        "amount" : "-92.1500",
+        "currency" : "USD",
+        "payeeId" : null,
+        "payeeName" : null,
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "PENDING",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      }, {
+        "id" : "row-2026-08-16-emergency-fund-in-500",
+        "accountId" : "acc-emergency-fund",
+        "accountName" : "Emergency Fund",
+        "date" : "2026-08-16",
+        "amount" : "500.0000",
+        "currency" : "USD",
+        "payeeId" : null,
+        "payeeName" : null,
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : "gen-0003",
+        "transfer" : true,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      }, {
+        "id" : "row-2026-08-16-everyday-checking-out-500",
+        "accountId" : "acc-everyday-checking",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-08-16",
+        "amount" : "-500.0000",
+        "currency" : "USD",
+        "payeeId" : null,
+        "payeeName" : null,
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : "gen-0003",
+        "transfer" : true,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      }, {
+        "id" : "row-2026-08-15-everyday-checking-out-128.3",
+        "accountId" : "acc-everyday-checking",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-08-15",
+        "amount" : "-128.3000",
+        "currency" : "USD",
+        "payeeId" : null,
+        "payeeName" : null,
+        "categoryId" : "cat-utilities",
+        "categoryName" : "Utilities",
+        "categoryParentName" : "Bills",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      }, {
+        "id" : "row-2026-08-12-everyday-checking-out-104.75",
+        "accountId" : "acc-everyday-checking",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-08-12",
+        "amount" : "-104.7500",
+        "currency" : "USD",
+        "payeeId" : null,
+        "payeeName" : null,
+        "categoryId" : "cat-groceries",
+        "categoryName" : "Groceries",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      }, {
+        "id" : "row-2026-08-09-travel-card-out-41.2",
+        "accountId" : "acc-travel-card",
+        "accountName" : "Travel Card",
+        "date" : "2026-08-09",
+        "amount" : "-41.2000",
+        "currency" : "USD",
+        "payeeId" : null,
+        "payeeName" : null,
+        "categoryId" : "cat-eating-out",
+        "categoryName" : "Eating Out",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : {
+          "owed" : "41.2000",
+          "paid" : false,
+          "paidOn" : null,
+          "paidFromAccountId" : null,
+          "paidFromAccountName" : null,
+          "transferGroupId" : null
+        },
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      }, {
+        "id" : "row-2026-08-05-travel-card-out-62",
+        "accountId" : "acc-travel-card",
+        "accountName" : "Travel Card",
+        "date" : "2026-08-05",
+        "amount" : "-62.0000",
+        "currency" : "USD",
+        "payeeId" : null,
+        "payeeName" : null,
+        "categoryId" : "cat-transport",
+        "categoryName" : "Transport",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : {
+          "owed" : "62.0000",
+          "paid" : false,
+          "paidOn" : null,
+          "paidFromAccountId" : null,
+          "paidFromAccountName" : null,
+          "transferGroupId" : null
+        },
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      }, {
+        "id" : "row-2026-08-03-everyday-checking-out-86.4",
+        "accountId" : "acc-everyday-checking",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-08-03",
+        "amount" : "-86.4000",
+        "currency" : "USD",
+        "payeeId" : null,
+        "payeeName" : null,
+        "categoryId" : "cat-groceries",
+        "categoryName" : "Groceries",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      }, {
+        "id" : "row-2026-08-01-everyday-checking-out-1450",
+        "accountId" : "acc-everyday-checking",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-08-01",
+        "amount" : "-1450.0000",
+        "currency" : "USD",
+        "payeeId" : null,
+        "payeeName" : null,
+        "categoryId" : "cat-rent",
+        "categoryName" : "Rent",
+        "categoryParentName" : "Bills",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      }, {
+        "id" : "row-2026-08-01-everyday-checking-in-3200",
+        "accountId" : "acc-everyday-checking",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-08-01",
+        "amount" : "3200.0000",
+        "currency" : "USD",
+        "payeeId" : null,
+        "payeeName" : null,
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      } ],
+      "pageTotal" : "1235.2000",
+      "pageTotalCurrency" : "USD",
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 10,
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-20",
+        "total" : "-92.1500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-16",
+        "total" : "0.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-15",
+        "total" : "-128.3000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-12",
+        "total" : "-104.7500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-09",
+        "total" : "-41.2000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-05",
+        "total" : "-62.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-03",
+        "total" : "-86.4000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-01",
+        "total" : "1750.0000",
+        "currency" : "USD"
+      } ]
+    }
+  }, {
+    "state" : "demo",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&uncategorised=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "id" : "row-2026-08-20-everyday-checking-out-92.15",
+        "accountId" : "acc-everyday-checking",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-08-20",
+        "amount" : "-92.1500",
+        "currency" : "USD",
+        "payeeId" : null,
+        "payeeName" : null,
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "PENDING",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      } ],
+      "pageTotal" : "-92.1500",
+      "pageTotalCurrency" : "USD",
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 1,
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-20",
+        "total" : "-92.1500",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "demo",
@@ -3031,7 +3628,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : "2026-08-16"
       }, {
         "id" : "acc-everyday-checking",
         "name" : "Everyday Checking",
@@ -3048,7 +3646,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : "2026-08-20"
       }, {
         "id" : "acc-travel-card",
         "name" : "Travel Card",
@@ -3065,7 +3664,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : "2026-08-09"
       } ],
       "page" : 0,
       "size" : 200,
@@ -3718,11 +4318,11 @@
         "investment" : null,
         "debtPayment" : null
       }, {
-        "id" : "row-2026-07-16-emergency-fund-in-300",
-        "accountId" : "acc-emergency-fund",
-        "accountName" : "Emergency Fund",
+        "id" : "row-2026-07-16-everyday-checking-out-300",
+        "accountId" : "acc-everyday-checking",
+        "accountName" : "Everyday Checking",
         "date" : "2026-07-16",
-        "amount" : "300.0000",
+        "amount" : "-300.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
@@ -3749,11 +4349,11 @@
         "investment" : null,
         "debtPayment" : null
       }, {
-        "id" : "row-2026-07-16-everyday-checking-out-300",
-        "accountId" : "acc-everyday-checking",
-        "accountName" : "Everyday Checking",
+        "id" : "row-2026-07-16-emergency-fund-in-300",
+        "accountId" : "acc-emergency-fund",
+        "accountName" : "Emergency Fund",
         "date" : "2026-07-16",
-        "amount" : "-300.0000",
+        "amount" : "300.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
@@ -4218,17 +4818,17 @@
         "investment" : null,
         "debtPayment" : null
       }, {
-        "id" : "row-2026-06-01-everyday-checking-out-1450",
+        "id" : "row-2026-06-01-everyday-checking-in-3200",
         "accountId" : "acc-everyday-checking",
         "accountName" : "Everyday Checking",
         "date" : "2026-06-01",
-        "amount" : "-1450.0000",
+        "amount" : "3200.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
-        "categoryId" : "cat-rent",
-        "categoryName" : "Rent",
-        "categoryParentName" : "Bills",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -4249,17 +4849,17 @@
         "investment" : null,
         "debtPayment" : null
       }, {
-        "id" : "row-2026-06-01-everyday-checking-in-3200",
+        "id" : "row-2026-06-01-everyday-checking-out-1450",
         "accountId" : "acc-everyday-checking",
         "accountName" : "Everyday Checking",
         "date" : "2026-06-01",
-        "amount" : "3200.0000",
+        "amount" : "-1450.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
+        "categoryId" : "cat-rent",
+        "categoryName" : "Rent",
+        "categoryParentName" : "Bills",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -4480,17 +5080,17 @@
         "investment" : null,
         "debtPayment" : null
       }, {
-        "id" : "row-2026-05-01-everyday-checking-out-1450",
+        "id" : "row-2026-05-01-everyday-checking-in-3200",
         "accountId" : "acc-everyday-checking",
         "accountName" : "Everyday Checking",
         "date" : "2026-05-01",
-        "amount" : "-1450.0000",
+        "amount" : "3200.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
-        "categoryId" : "cat-rent",
-        "categoryName" : "Rent",
-        "categoryParentName" : "Bills",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -4511,17 +5111,17 @@
         "investment" : null,
         "debtPayment" : null
       }, {
-        "id" : "row-2026-05-01-everyday-checking-in-3200",
+        "id" : "row-2026-05-01-everyday-checking-out-1450",
         "accountId" : "acc-everyday-checking",
         "accountName" : "Everyday Checking",
         "date" : "2026-05-01",
-        "amount" : "3200.0000",
+        "amount" : "-1450.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
+        "categoryId" : "cat-rent",
+        "categoryName" : "Rent",
+        "categoryParentName" : "Bills",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -4773,17 +5373,17 @@
         "investment" : null,
         "debtPayment" : null
       }, {
-        "id" : "row-2026-04-01-everyday-checking-in-3200",
+        "id" : "row-2026-04-01-everyday-checking-out-1450",
         "accountId" : "acc-everyday-checking",
         "accountName" : "Everyday Checking",
         "date" : "2026-04-01",
-        "amount" : "3200.0000",
+        "amount" : "-1450.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
+        "categoryId" : "cat-rent",
+        "categoryName" : "Rent",
+        "categoryParentName" : "Bills",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -4804,17 +5404,17 @@
         "investment" : null,
         "debtPayment" : null
       }, {
-        "id" : "row-2026-04-01-everyday-checking-out-1450",
+        "id" : "row-2026-04-01-everyday-checking-in-3200",
         "accountId" : "acc-everyday-checking",
         "accountName" : "Everyday Checking",
         "date" : "2026-04-01",
-        "amount" : "-1450.0000",
+        "amount" : "3200.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
-        "categoryId" : "cat-rent",
-        "categoryName" : "Rent",
-        "categoryParentName" : "Bills",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -4980,7 +5580,601 @@
       "totalElements" : 108,
       "totalPages" : 3,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-20",
+        "total" : "-92.1500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-16",
+        "total" : "0.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-15",
+        "total" : "-128.3000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-12",
+        "total" : "-104.7500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-09",
+        "total" : "-41.2000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-05",
+        "total" : "-62.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-03",
+        "total" : "-86.4000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-01",
+        "total" : "1750.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-24",
+        "total" : "-33.1500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-17",
+        "total" : "-126.8500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-16",
+        "total" : "0.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-15",
+        "total" : "-101.3000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-11",
+        "total" : "-71.2000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-05",
+        "total" : "-62.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-03",
+        "total" : "-98.6000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-01",
+        "total" : "1750.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-06-26",
+        "total" : "-39.9500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-06-19",
+        "total" : "-119.3500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-06-15",
+        "total" : "-88.7500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-06-12",
+        "total" : "-52.4000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-06-06",
+        "total" : "-350.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-06-05",
+        "total" : "-62.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-06-04",
+        "total" : "-108.7500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-06-01",
+        "total" : "1750.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-05-22",
+        "total" : "-133.1000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-05-16",
+        "total" : "-67.8500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-05-15",
+        "total" : "-94.2000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-05-09",
+        "total" : "-1200.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-05-05",
+        "total" : "-177.4000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-05-01",
+        "total" : "1750.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-04-17",
+        "total" : "-129.6000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-04-16",
+        "total" : "0.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-04-15",
+        "total" : "-108.4500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-04-10",
+        "total" : "-44.3000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-04-05",
+        "total" : "-62.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-04-03",
+        "total" : "-101.2000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-04-01",
+        "total" : "1750.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-03-27",
+        "total" : "-58.2500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-03-20",
+        "total" : "-114.9500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-03-15",
+        "total" : "-132.6000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-03-13",
+        "total" : "-41.6000",
+        "currency" : "USD"
+      } ]
+    }
+  }, {
+    "state" : "viewer",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&from=2026-08-01&to=2026-08-31",
+    "auth" : "viewer",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "id" : "row-2026-08-20-everyday-checking-out-92.15",
+        "accountId" : "acc-everyday-checking",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-08-20",
+        "amount" : "-92.1500",
+        "currency" : "USD",
+        "payeeId" : null,
+        "payeeName" : null,
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "PENDING",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      }, {
+        "id" : "row-2026-08-16-emergency-fund-in-500",
+        "accountId" : "acc-emergency-fund",
+        "accountName" : "Emergency Fund",
+        "date" : "2026-08-16",
+        "amount" : "500.0000",
+        "currency" : "USD",
+        "payeeId" : null,
+        "payeeName" : null,
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : "gen-0003",
+        "transfer" : true,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      }, {
+        "id" : "row-2026-08-16-everyday-checking-out-500",
+        "accountId" : "acc-everyday-checking",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-08-16",
+        "amount" : "-500.0000",
+        "currency" : "USD",
+        "payeeId" : null,
+        "payeeName" : null,
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : "gen-0003",
+        "transfer" : true,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      }, {
+        "id" : "row-2026-08-15-everyday-checking-out-128.3",
+        "accountId" : "acc-everyday-checking",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-08-15",
+        "amount" : "-128.3000",
+        "currency" : "USD",
+        "payeeId" : null,
+        "payeeName" : null,
+        "categoryId" : "cat-utilities",
+        "categoryName" : "Utilities",
+        "categoryParentName" : "Bills",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      }, {
+        "id" : "row-2026-08-12-everyday-checking-out-104.75",
+        "accountId" : "acc-everyday-checking",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-08-12",
+        "amount" : "-104.7500",
+        "currency" : "USD",
+        "payeeId" : null,
+        "payeeName" : null,
+        "categoryId" : "cat-groceries",
+        "categoryName" : "Groceries",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      }, {
+        "id" : "row-2026-08-09-travel-card-out-41.2",
+        "accountId" : "acc-travel-card",
+        "accountName" : "Travel Card",
+        "date" : "2026-08-09",
+        "amount" : "-41.2000",
+        "currency" : "USD",
+        "payeeId" : null,
+        "payeeName" : null,
+        "categoryId" : "cat-eating-out",
+        "categoryName" : "Eating Out",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : {
+          "owed" : "41.2000",
+          "paid" : false,
+          "paidOn" : null,
+          "paidFromAccountId" : null,
+          "paidFromAccountName" : null,
+          "transferGroupId" : null
+        },
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      }, {
+        "id" : "row-2026-08-05-travel-card-out-62",
+        "accountId" : "acc-travel-card",
+        "accountName" : "Travel Card",
+        "date" : "2026-08-05",
+        "amount" : "-62.0000",
+        "currency" : "USD",
+        "payeeId" : null,
+        "payeeName" : null,
+        "categoryId" : "cat-transport",
+        "categoryName" : "Transport",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : {
+          "owed" : "62.0000",
+          "paid" : false,
+          "paidOn" : null,
+          "paidFromAccountId" : null,
+          "paidFromAccountName" : null,
+          "transferGroupId" : null
+        },
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      }, {
+        "id" : "row-2026-08-03-everyday-checking-out-86.4",
+        "accountId" : "acc-everyday-checking",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-08-03",
+        "amount" : "-86.4000",
+        "currency" : "USD",
+        "payeeId" : null,
+        "payeeName" : null,
+        "categoryId" : "cat-groceries",
+        "categoryName" : "Groceries",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      }, {
+        "id" : "row-2026-08-01-everyday-checking-out-1450",
+        "accountId" : "acc-everyday-checking",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-08-01",
+        "amount" : "-1450.0000",
+        "currency" : "USD",
+        "payeeId" : null,
+        "payeeName" : null,
+        "categoryId" : "cat-rent",
+        "categoryName" : "Rent",
+        "categoryParentName" : "Bills",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      }, {
+        "id" : "row-2026-08-01-everyday-checking-in-3200",
+        "accountId" : "acc-everyday-checking",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-08-01",
+        "amount" : "3200.0000",
+        "currency" : "USD",
+        "payeeId" : null,
+        "payeeName" : null,
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      } ],
+      "pageTotal" : "1235.2000",
+      "pageTotalCurrency" : "USD",
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 10,
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-20",
+        "total" : "-92.1500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-16",
+        "total" : "0.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-15",
+        "total" : "-128.3000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-12",
+        "total" : "-104.7500",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-09",
+        "total" : "-41.2000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-05",
+        "total" : "-62.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-03",
+        "total" : "-86.4000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-08-01",
+        "total" : "1750.0000",
+        "currency" : "USD"
+      } ]
+    }
+  }, {
+    "state" : "viewer",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&uncategorised=true",
+    "auth" : "viewer",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "id" : "row-2026-08-20-everyday-checking-out-92.15",
+        "accountId" : "acc-everyday-checking",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-08-20",
+        "amount" : "-92.1500",
+        "currency" : "USD",
+        "payeeId" : null,
+        "payeeName" : null,
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "PENDING",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "balanceCorrection" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null,
+        "income" : null,
+        "planLink" : null,
+        "splits" : [ ],
+        "tags" : [ ],
+        "investment" : null,
+        "debtPayment" : null
+      } ],
+      "pageTotal" : "-92.1500",
+      "pageTotalCurrency" : "USD",
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 1,
+      "totalPages" : 1,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-08-20",
+        "total" : "-92.1500",
+        "currency" : "USD"
+      } ]
     }
   }, {
     "state" : "viewer",

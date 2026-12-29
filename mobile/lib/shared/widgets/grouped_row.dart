@@ -69,7 +69,7 @@ class GroupedRow extends StatelessWidget {
         Text(
           title,
           textDirection: titleDirection,
-          style: text.titleMedium?.copyWith(color: muted ? c.muted : null),
+          style: text.titleMedium?.copyWith(color: muted ? c.ink2 : null),
         ),
         ...lines,
       ],
@@ -103,7 +103,7 @@ class GroupedRow extends StatelessWidget {
         bottom: 1,
       ),
       child: Material(
-        color: c.card,
+        color: c.surface,
         borderRadius: shape,
         child: InkWell(
           borderRadius: shape,
@@ -113,7 +113,7 @@ class GroupedRow extends StatelessWidget {
             child: Container(
               decoration: indent
                   ? BoxDecoration(
-                      border: BorderDirectional(start: BorderSide(color: c.divider, width: 3)),
+                      border: BorderDirectional(start: BorderSide(color: c.line, width: 3)),
                     )
                   : null,
               padding: const EdgeInsetsDirectional.symmetric(
@@ -152,7 +152,7 @@ class RowLine extends StatelessWidget {
     text,
     textDirection: textDirection,
     style: Theme.of(context).textTheme.bodySmall
-        ?.copyWith(color: emphasis ? context.colors.accentText : context.colors.muted),
+        ?.copyWith(color: emphasis ? context.colors.brand : context.colors.ink2),
   );
 }
 
@@ -271,11 +271,11 @@ Future<T?> showRowActions<T>(
               enabled: online,
               leading: Icon(
                 action.icon,
-                color: action.danger ? sheetContext.colors.accentText : null,
+                color: action.danger ? sheetContext.colors.negative : null,
               ),
               title: Text(
                 action.label,
-                style: action.danger ? TextStyle(color: sheetContext.colors.accentText) : null,
+                style: action.danger ? TextStyle(color: sheetContext.colors.negative) : null,
               ),
               onTap: () => Navigator.of(sheetContext).pop(action.value),
             ),

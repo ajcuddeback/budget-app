@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.budgetowl.api.ApiClient;
 import com.budgetowl.api.ApiResponse;
+import com.budgetowl.api.NeedsYouCounts;
 import com.budgetowl.billmatch.service.BillAutoMark;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
@@ -26,10 +27,17 @@ import org.springframework.beans.factory.annotation.Autowired;
  */
 class BankBillMatchIT extends BankTestBase {
 
-    private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
-    private static final LocalDate DUE =
-            TODAY.getDayOfMonth() <= 28 ? TODAY : TODAY.withDayOfMonth(28);
-    private static final int DAYS_AGO = (int) ChronoUnit.DAYS.between(DUE, TODAY);
+    private static LocalDate today() {
+        return LocalDate.now(ZoneOffset.UTC);
+    }
+
+    private static LocalDate due() {
+        return today().getDayOfMonth() <= 28 ? today() : today().withDayOfMonth(28);
+    }
+
+    private static int daysAgo() {
+        return (int) ChronoUnit.DAYS.between(due(), today());
+    }
 
     @Autowired private BillAutoMark autoMark;
 
@@ -41,7 +49,7 @@ class BankBillMatchIT extends BankTestBase {
                         {"name":"TECO","expectedAmount":"%s",
                          "schedule":{"kind":"MONTHLY","dayOfMonth":%d}%s}
                         """
-                                .formatted(amount, DUE.getDayOfMonth(), extra));
+                                .formatted(amount, due().getDayOfMonth(), extra));
         assertThat(made.status()).as(made.body()).isEqualTo(201);
         UUID bill = UUID.fromString(made.stringField("id"));
         ApiResponse named =
@@ -58,7 +66,7 @@ class BankBillMatchIT extends BankTestBase {
                         "SELECT status, transaction_id, status_source, recorded_transaction"
                                 + " FROM bill_occurrences WHERE bill_id = ? AND due_date = ?",
                         bill,
-                        DUE);
+                        due());
         return found.isEmpty() ? Map.of("status", "DUE") : found.getFirst();
     }
 
@@ -67,7 +75,7 @@ class BankBillMatchIT extends BankTestBase {
         Household home = seedHousehold();
         UUID checking = createAccount(home.owner(), "Checking", null);
         UUID teco = tecoBill(home.owner(), "65.00", ",\"paidFromAccountId\":\"" + checking + "\"");
-        bank("b1", "Everyday").row("t1", daysAgo(DAYS_AGO), "-65.00", "TECO PEOPLES GAS");
+        bank("b1", "Everyday").row("t1", daysAgo(daysAgo()), "-65.00", "TECO PEOPLES GAS");
 
         connectAndLink(home.owner(), "b1", checking);
 
@@ -102,7 +110,7 @@ class BankBillMatchIT extends BankTestBase {
         UUID checking = createAccount(home.owner(), "Checking", null);
         UUID teco =
                 tecoBill(home.owner(), "70.00", ",\"amountVaries\":true,\"tolerance\":\"10.00\"");
-        bank("b1", "Everyday").row("t1", daysAgo(DAYS_AGO), "-142.10", "TECO");
+        bank("b1", "Everyday").row("t1", daysAgo(daysAgo()), "-142.10", "TECO");
 
         connectAndLink(home.owner(), "b1", checking);
 
@@ -111,6 +119,8 @@ class BankBillMatchIT extends BankTestBase {
         assertThat(inbox.body())
                 .contains("\"reason\":\"OUT_OF_RANGE\"")
                 .contains("\"asksTotal\":1");
+        assertThat(NeedsYouCounts.assertSummaryMatchesReads(home.viewer()).get("billAsks").asLong())
+                .isEqualTo(1);
         assertThat(accountBalance(home.owner(), checking)).isEqualByComparingTo("-42.10");
     }
 
@@ -119,7 +129,7 @@ class BankBillMatchIT extends BankTestBase {
         Household home = seedHousehold();
         UUID checking = createAccount(home.owner(), "Checking", null);
         UUID teco = tecoBill(home.owner(), "65.00", "");
-        bank("b1", "Everyday").row("t1", daysAgo(DAYS_AGO), "-65.00", "TECO");
+        bank("b1", "Everyday").row("t1", daysAgo(daysAgo()), "-65.00", "TECO");
         connectAndLink(home.owner(), "b1", checking);
         UUID row =
                 jdbc.queryForObject(
@@ -178,7 +188,7 @@ class BankBillMatchIT extends BankTestBase {
         Household home = seedHousehold();
         UUID checking = createAccount(home.owner(), "Checking", null);
         UUID teco = tecoBill(home.owner(), "65.00", "");
-        bank("b1", "Everyday").row("t1", daysAgo(DAYS_AGO), "-65.00", "TECO");
+        bank("b1", "Everyday").row("t1", daysAgo(daysAgo()), "-65.00", "TECO");
         UUID connection = connectAndLink(home.owner(), "b1", checking);
         String id =
                 ok(home.owner().get("/api/bill-matches"))

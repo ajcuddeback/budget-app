@@ -5,7 +5,8 @@ import {
   DEMO_IMPORT_PREVIEW_OTHER_ACCOUNT,
   DEMO_PAIRING_LEDGER,
 } from '../../fixtures/demo-data.js';
-import { mockApi } from '../../helpers/mock-api.js';
+import { ledgerRow, openLedger, openRow } from '../../helpers/ledger.js';
+import { type ApiCall, mockApi } from '../../helpers/mock-api.js';
 import { expect, test } from '../../helpers/ui-test.js';
 import { openAccountMenu } from '../../helpers/account-menu.js';
 
@@ -51,8 +52,8 @@ test.describe('importing a statement, as an owner', () => {
   });
 
   test('is reached from the ledger and from each account', async ({ page, ui }) => {
-    await page.goto('/transactions');
-    await expect(page.getByRole('link', { name: 'Import a statement' })).toBeVisible();
+    await openLedger(page);
+    await expect(page.getByRole('link', { name: 'Import a file' })).toBeVisible();
 
     await page.goto('/accounts');
     await openAccountMenu(page, 'Emergency Fund');
@@ -227,8 +228,9 @@ test.describe('importing a statement, as a viewer', () => {
   });
 
   test('says plainly that viewers cannot import, and offers no way in', async ({ page, ui }) => {
-    await page.goto('/transactions');
-    await expect(page.getByRole('link', { name: 'Import a statement' })).toHaveCount(0);
+    await openLedger(page);
+    await expect(ledgerRow(page, 'Greenfield Market').first()).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Import a file' })).toHaveCount(0);
 
     await page.goto('/import');
     await expect(
@@ -267,19 +269,20 @@ test.describe('importing a statement, in the dark theme', () => {
 });
 
 test.describe('import: pairing two rows into a transfer', () => {
+  let calls: ApiCall[];
   test.beforeEach(async ({ page }) => {
-    await mockApi(page, { session: 'owner' });
+    calls = await mockApi(page, { session: 'owner' });
   });
 
   test('preselects nothing and says what pairing costs before the button', async ({ page, ui }) => {
-    const calls = await mockApi(page, { session: 'owner' });
     await page.route(
       (url) => url.pathname === '/api/transactions',
       (route) => route.fulfill({ status: 200, json: DEMO_PAIRING_LEDGER }),
     );
-    await page.goto('/transactions');
-    const row = page.locator('.ledger-row').filter({ hasText: 'ONLINE TRANSFER TO SAVINGS' });
-    await row.getByRole('button', { name: 'This is a transfer…' }).click();
+    await openLedger(page);
+    // "This is a transfer…" is at the foot of the row's detail panel.
+    const panel = await openRow(page, 'ONLINE TRANSFER TO SAVINGS');
+    await panel.getByRole('button', { name: 'This is a transfer…' }).click();
 
     const dialog = page.getByRole('dialog', { name: /Pair this with the other half/ });
     await expect(dialog).toBeVisible();
@@ -312,26 +315,34 @@ test.describe('import: pairing two rows into a transfer', () => {
     page,
     ui,
   }) => {
-    await page.goto('/transactions');
-    const leg = page.locator('.ledger-row').filter({ hasText: 'Between your accounts' }).first();
-    await leg.getByRole('button', { name: 'Split into two rows' }).click();
+    await openLedger(page);
+    // Split into two rows is in the transfer's panel, beside Edit and Delete.
+    const panel = await openRow(page, 'Moved to Emergency Fund');
+    await panel.getByRole('button', { name: 'Split into two rows' }).click();
 
     const dialog = page.getByRole('dialog', { name: 'Split this transfer into two rows?' });
     await expect(dialog).toContainText('lose category and payee');
     await ui.shot('import-split-confirm');
     expect(await ui.a11y('the split confirmation')).toBe(0);
 
+    expect(calls.some((call) => call.path.endsWith('/split'))).toBe(false);
     await dialog.getByRole('button', { name: 'Split' }).click();
     await expect(page.getByText('Split into two rows. Both need a category.')).toBeVisible();
+    // Addressed by the pair's group id (rule 12), as a pair is written as one.
+    expect(
+      calls.some((call) => call.method === 'POST' && call.path === '/api/transfers/tgr-0001/split'),
+    ).toBe(true);
     ui.noErrors();
   });
 
   test('offers a viewer neither pairing nor splitting', async ({ page }) => {
     await mockApi(page, { session: 'viewer' });
-    await page.goto('/transactions');
-    await expect(page.locator('.ledger-row').first()).toBeVisible();
+    await openLedger(page);
 
+    await openRow(page, 'Greenfield Market, minus $92.15');
     await expect(page.getByRole('button', { name: 'This is a transfer…' })).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await openRow(page, 'Moved to Emergency Fund');
     await expect(page.getByRole('button', { name: 'Split into two rows' })).toHaveCount(0);
   });
 });

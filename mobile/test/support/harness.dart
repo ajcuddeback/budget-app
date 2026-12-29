@@ -7,6 +7,7 @@ import 'package:budget_owl/core/config/environment.dart';
 import 'package:budget_owl/core/http/http_adapter.dart';
 import 'package:budget_owl/core/platform/reminders.dart';
 import 'package:budget_owl/core/platform/sensitive_clipboard.dart';
+import 'package:budget_owl/core/routing/router.dart';
 import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/core/storage/install_marker.dart';
 import 'package:budget_owl/core/storage/secure_store.dart';
@@ -399,5 +400,23 @@ Future<void> revealIn(WidgetTester tester, Finder finder) async {
 /// there as a person would.
 Future<void> openTab(WidgetTester tester, String label) async {
   await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text(label)));
+  await settle(tester);
+}
+
+/// Closes the sheet on top, a bottom sheet or a full-screen one, as its close button or a swipe
+/// down would. Not a tap at a fixed point: the shell's own controls can sit there.
+Future<void> closeSheet(WidgetTester tester) async {
+  final bottom = find.byType(BottomSheet);
+  final top = bottom.evaluate().isNotEmpty ? bottom.last : find.byType(Scaffold).last;
+  Navigator.of(tester.element(top)).pop();
+  await settle(tester);
+}
+
+/// Opens Bills & income, Budget's second tab (0.9.0's places), as its own address: going through
+/// This month first would read the envelopes, which a bills fixture does not record.
+Future<void> openBillsTab(WidgetTester tester) async {
+  ProviderScope.containerOf(tester.element(find.byType(MaterialApp)))
+      .read(routerProvider)
+      .go('/bills');
   await settle(tester);
 }

@@ -3,12 +3,13 @@ import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/bills_finders.dart';
 import '../support/fixture_server.dart';
 import '../support/harness.dart';
+import '../support/ledger.dart';
 import '../support/pay_a_card_shape.dart';
 import '../support/planned_extras_shape.dart';
 import 'golden_harness.dart';
-import 'plans_golden_helpers.dart' show below;
 
 /// **Pay a card** (#66, docs/features/money-flow.md): the sheet with one card and with a lump sum,
 /// what Transactions says after it, the card's page with its new figures, the check-in's *"Did you
@@ -64,7 +65,7 @@ Future<TestPhone> _ledger(
 
 Future<TestPhone> _sheetOpen(WidgetTester tester, Variant v) async {
   final phone = await _ledger(tester, v);
-  await tapText(tester, 'Pay a card');
+  await moreAction(tester, 'Pay a card');
   return phone;
 }
 
@@ -74,7 +75,12 @@ Future<void> _chooseFrom(WidgetTester tester) async {
 }
 
 final List<Scenario> scenarios = [
-  const Scenario('transactions-pay-a-card', bothThemes, _ledger),
+  // Pay a card lives in the ledger's ⋯ menu, with Move money and Import a file.
+  Scenario('transactions-pay-a-card', bothThemes, (tester, v) async {
+    final phone = await _ledger(tester, v);
+    await openMoreMenu(tester);
+    return phone;
+  }),
 
   const Scenario('pay-a-card', _sheet, _sheetOpen),
 
@@ -111,7 +117,7 @@ final List<Scenario> scenarios = [
     final phone = TestPhone(server: server)..signedIn('owner');
     await pumpPhone(tester, v, phone);
     await openTab(tester, 'Transactions');
-    await tapText(tester, 'Pay a card');
+    await moreAction(tester, 'Pay a card');
     await _chooseFrom(tester);
     await tapVisible(tester, find.widgetWithText(FilledButton, 'Record payment'));
     return phone;
@@ -146,7 +152,7 @@ final List<Scenario> scenarios = [
     final phone = TestPhone(server: server)..signedIn('owner');
     await pumpPhone(tester, v, phone);
     await openTab(tester, 'Transactions');
-    await tapText(tester, 'Pay a card');
+    await moreAction(tester, 'Pay a card');
     await settle(tester);
     await tapVisible(tester, find.byType(CheckboxListTile));
     await revealIn(tester, find.text('How much of this payment counts toward it'));
@@ -275,7 +281,7 @@ final List<Scenario> scenarios = [
     await pumpPhone(tester, v, phone);
     await tapText(tester, 'More');
     await tapText(tester, 'Debt plan');
-    await tapVisible(tester, below(tester, find.text('Open'), 'RUNG 1'));
+    await tapVisible(tester, find.byKey(const ValueKey('rung-open-1')));
     await tapText(tester, 'Payments');
     await revealIn(tester, find.textContaining('From a card payment'));
     // In the middle of the screen, not on its top edge.
@@ -310,8 +316,8 @@ final List<Scenario> scenarios = [
       };
     final phone = TestPhone(server: server)..signedIn('owner');
     await pumpPhone(tester, v, phone);
-    await tapText(tester, 'Budget');
-    await tapVisible(tester, find.textContaining('Paid ('));
+    await openBillsTab(tester);
+    await showAllPaid(tester);
     await revealIn(tester, find.textContaining('Paid by a card payment').first);
     await tester.drag(find.byType(Scrollable).last, const Offset(0, 260));
     await settle(tester);

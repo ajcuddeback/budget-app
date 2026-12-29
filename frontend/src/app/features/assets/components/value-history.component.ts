@@ -147,7 +147,7 @@ interface Panel {
     }
 
     .panel-change {
-      color: var(--color-muted);
+      color: var(--ink-2);
       font-variant-numeric: tabular-nums;
     }
   `,

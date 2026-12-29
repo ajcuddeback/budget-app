@@ -1,5 +1,6 @@
 import type { AccountBank } from '../../accounts/data/account.models';
 import { CheckSaid } from './bank-check';
+import type { BankLink } from './bank.models';
 
 /**
  * The one status line under a linked account's bank figures (rule 33g, #184). The first that
@@ -85,4 +86,27 @@ export function bankStatus(bank: AccountBank, f: StatusFormatters): BankStatus {
     };
   }
   return { kind: 'none' };
+}
+
+/**
+ * A linked account's line on Banks (rule 33f, #184): the stale-bank notice when the bank has gone
+ * quiet, else its pending charges, else nothing. Rows, the New count and Sync from are the
+ * account's own business, on Accounts and the card page.
+ */
+export function linkStatusLines(
+  link: Pick<BankLink, 'bankName' | 'quietSince' | 'pendingRows'>,
+  f: StatusFormatters,
+): readonly CheckSaid[] {
+  if (link.quietSince) {
+    return quietLines(link.bankName, link.quietSince, f);
+  }
+  const pending = link.pendingRows ?? 0;
+  if (pending > 0) {
+    return [
+      pending === 1
+        ? { key: 'bank.status.pendingOne' }
+        : { key: 'bank.status.pendingMany', params: { count: pending } },
+    ];
+  }
+  return [];
 }

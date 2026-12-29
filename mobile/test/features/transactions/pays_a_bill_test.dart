@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../support/fixture_server.dart';
 import '../../support/harness.dart';
+import '../../support/ledger.dart';
 import '../../support/plan_link_shape.dart';
 
 /// "Pays a bill" and "Paycheck" on the entry form, and "Already recorded?" before a new save
@@ -29,19 +30,25 @@ void main() {
     return server;
   }
 
+  /// Add spending, paid with Everyday Checking.
   Future<void> openForm(WidgetTester tester) async {
-    await tester.ensureVisible(find.text('Everyday Checking •4417'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Everyday Checking •4417'));
-    await settle(tester);
-    await tester.tap(find.text('Record a transaction'));
-    await settle(tester);
+    await addSpending(tester);
+    await payWith(tester, 'Everyday Checking');
+  }
+
+  /// The payee field: *Where?* for money out, *From?* for money in, and *Who it was with* on an edit.
+  Finder payeeField() {
+    for (final label in [l.transactions_add_where, l.transactions_add_from, l.transactions_payee]) {
+      final field = find.widgetWithText(TextFormField, label);
+      if (field.evaluate().isNotEmpty) return field;
+    }
+    throw StateError('no payee field on the form');
   }
 
   Future<void> fill(WidgetTester tester, {String amount = '4.50', String? payee}) async {
-    await tester.enterText(find.widgetWithText(TextFormField, 'Amount'), amount);
+    await tester.enterText(find.widgetWithText(TextFormField, l.transactions_add_howMuch), amount);
     if (payee != null) {
-      await tester.enterText(find.widgetWithText(TextFormField, 'Who it was with'), payee);
+      await tester.enterText(payeeField(), payee);
     }
     // Past the field's own debounce, so the question has been asked and answered.
     await tester.pump(const Duration(seconds: 1));
@@ -246,15 +253,7 @@ void main() {
           billCandidate(),
         ],
       );
-      final payee = find.widgetWithText(TextFormField, 'Who it was with');
-      await tester.scrollUntilVisible(
-        payee,
-        -200,
-        scrollable: find
-            .byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down)
-            .last,
-      );
-      await tester.enterText(payee, 'Gr');
+      await tester.enterText(payeeField(), 'Gr');
       await tester.pump(const Duration(seconds: 1));
       await settle(tester);
 
@@ -282,7 +281,7 @@ void main() {
           billCandidate(),
         ],
       );
-      await tester.enterText(find.widgetWithText(TextFormField, 'Who it was with'), 'Gr');
+      await tester.enterText(payeeField(), 'Gr');
       await tester.pump(const Duration(seconds: 1));
       await settle(tester);
       expect(find.text(l.planLink_suggestedRule), findsOneWidget);
@@ -302,7 +301,7 @@ void main() {
       // The reason belongs to a choice made for the person, and this one is theirs.
       expect(find.text(l.planLink_suggestedName), findsOneWidget, reason: 'the row tag only');
 
-      await tester.enterText(find.widgetWithText(TextFormField, 'Who it was with'), 'Co');
+      await tester.enterText(payeeField(), 'Co');
       await tester.pump(const Duration(seconds: 1));
       await settle(tester);
       await save(tester);
@@ -326,16 +325,7 @@ void main() {
           billCandidate(suggested: true, suggestedBy: 'RULE_MATCH'),
         ],
       );
-      // The remember line names the amount and the account now (0.8.2): longer, so scroll up.
-      final payee = find.widgetWithText(TextFormField, 'Who it was with');
-      await tester.scrollUntilVisible(
-        payee,
-        -200,
-        scrollable: find
-            .byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down)
-            .last,
-      );
-      await tester.enterText(payee, 'Gr');
+      await tester.enterText(payeeField(), 'Gr');
       await tester.pump(const Duration(seconds: 1));
       await settle(tester);
       await save(tester);
@@ -350,22 +340,21 @@ void main() {
       final phone = TestPhone(server: server)..signedIn('owner');
       await pumpApp(tester, phone);
       await openTab(tester, 'Transactions');
-      await tapVisible(tester, find.text(l.transactions_add).last);
+      await addSpending(tester);
       await tester.pump(const Duration(seconds: 1));
       await settle(tester);
 
-      await tapVisible(tester, find.text(l.transactions_noEnvelope).last);
-      await revealIn(tester, find.text('Eating Out').last);
-      await tester.tap(find.text('Eating Out').last);
-      await settle(tester);
+      // Which envelope? is a chip per envelope, with what it has left, then None.
+      await tapVisible(tester, find.textContaining('Eating Out ·'));
       expect(find.text(l.transactions_paysBill), findsNothing);
 
       // The server would now suggest a bill; the person puts the envelope back to none.
       shape.form = formQuestion(bills: [billCandidate(suggested: true, suggestedBy: 'RULE_MATCH')]);
-      await tester.enterText(find.widgetWithText(TextFormField, l.transactions_amount), '9.75');
-      await tapVisible(tester, find.text('Eating Out').last);
-      await revealIn(tester, find.text(l.transactions_noEnvelope).last);
-      await tester.tap(find.text(l.transactions_noEnvelope).last);
+      await tester.enterText(
+        find.widgetWithText(TextFormField, l.transactions_add_howMuch),
+        '9.75',
+      );
+      await tapVisible(tester, find.widgetWithText(ChoiceChip, l.transactions_add_none));
       await tester.pump(const Duration(seconds: 1));
       await settle(tester);
 
@@ -402,7 +391,7 @@ void main() {
       await fill(tester);
       final before = shape.formQueries.length;
 
-      await tester.enterText(find.widgetWithText(TextFormField, 'Who it was with'), 'Co');
+      await tester.enterText(payeeField(), 'Co');
       await tester.pump(const Duration(milliseconds: 100));
       // Still inside the wait: nothing asked yet.
       expect(shape.formQueries.length, before);
@@ -507,7 +496,7 @@ void main() {
       expect(first, greaterThan(0));
 
       // Still asked on the next change: a not-found is no proof the route is missing.
-      await tester.enterText(find.widgetWithText(TextFormField, 'Who it was with'), 'Gr');
+      await tester.enterText(payeeField(), 'Gr');
       await tester.pump(const Duration(seconds: 1));
       await settle(tester);
       expect(calls, greaterThan(first));
@@ -566,9 +555,7 @@ void main() {
     ) async {
       final shape = electricity();
       await ledger(tester, shape);
-      await tapVisible(tester, find.text('Greenfield Market').first);
-      await tapVisible(tester, find.text(l.common_edit));
-      await settle(tester);
+      await editRow(tester, 'Greenfield Market');
       await tester.pump(const Duration(seconds: 1));
       await settle(tester);
 
@@ -589,9 +576,7 @@ void main() {
     testWidgets('editing: a suggestion is never chosen for the person', (tester) async {
       final shape = electricity(suggestedBy: 'RULE_MATCH');
       await ledger(tester, shape);
-      await tapVisible(tester, find.text('Greenfield Market').first);
-      await tapVisible(tester, find.text(l.common_edit));
-      await settle(tester);
+      await editRow(tester, 'Greenfield Market');
       await tester.pump(const Duration(seconds: 1));
       await settle(tester);
 
@@ -607,7 +592,8 @@ void main() {
       final phone = TestPhone(server: server)..signedIn('viewer');
       await pumpApp(tester, phone);
       await openTab(tester, 'Transactions');
-      expect(find.text('Record a transaction'), findsNothing);
+      expect(find.text(l.transactions_addSpending), findsNothing);
+      expect(find.byTooltip(l.shell_addSpending), findsNothing);
       expect(shape.formQueries, isEmpty);
     });
   });

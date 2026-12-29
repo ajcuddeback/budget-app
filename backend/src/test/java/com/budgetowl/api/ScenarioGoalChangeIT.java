@@ -22,7 +22,9 @@ import tools.jackson.databind.JsonNode;
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
 class ScenarioGoalChangeIT extends PlannerTestBase {
 
-    private static final YearMonth NEXT = NOW.plusMonths(1);
+    private static YearMonth next() {
+        return now().plusMonths(1);
+    }
 
     @Test
     void a_new_amount_from_next_month_moves_the_set_aside_and_left_in_those_months_only() {
@@ -30,14 +32,15 @@ class ScenarioGoalChangeIT extends PlannerTestBase {
         seedPlan(owner);
         UUID japan = goal(owner, "Japan");
         UUID scenario = scenario(owner, "Save more");
-        change(owner, scenario, "EDIT", "GOAL", japan, edit(NEXT, "200.00"));
+        change(owner, scenario, "EDIT", "GOAL", japan, edit(next(), "200.00"));
 
-        JsonNode thisMonth = comparison(owner, scenario, NOW);
+        JsonNode thisMonth = comparison(owner, scenario, now());
         assertThat(thisMonth.get("scenario").get("goalsSetAside").asString()).isEqualTo("110.0000");
         assertThat(thisMonth.get("difference").get("goalsSetAside").asString()).isEqualTo("0.0000");
         assertThat(thisMonth.get("difference").get("left").asString()).isEqualTo("0.0000");
 
-        for (YearMonth month : new YearMonth[] {NEXT, NOW.plusMonths(3), NOW.plusMonths(12)}) {
+        for (YearMonth month :
+                new YearMonth[] {next(), now().plusMonths(3), now().plusMonths(12)}) {
             JsonNode compared = comparison(owner, scenario, month);
             assertThat(compared.get("real").get("goalsSetAside").asString()).isEqualTo("110.0000");
             assertThat(compared.get("scenario").get("goalsSetAside").asString())
@@ -59,9 +62,9 @@ class ScenarioGoalChangeIT extends PlannerTestBase {
         seedPlan(owner);
         UUID japan = goal(owner, "Japan");
         UUID scenario = scenario(owner, "Save less");
-        change(owner, scenario, "EDIT", "GOAL", japan, edit(NEXT, "50.00"));
+        change(owner, scenario, "EDIT", "GOAL", japan, edit(next(), "50.00"));
 
-        JsonNode compared = comparison(owner, scenario, NEXT);
+        JsonNode compared = comparison(owner, scenario, next());
 
         assertThat(compared.get("scenario").get("goalsSetAside").asString()).isEqualTo("50.0000");
         assertThat(compared.get("difference").get("left").asString()).isEqualTo("60.0000");
@@ -73,15 +76,15 @@ class ScenarioGoalChangeIT extends PlannerTestBase {
         seedPlan(owner);
         UUID japan = goal(owner, "Japan");
         UUID scenario = scenario(owner, "Pause Japan");
-        change(owner, scenario, "EDIT", "GOAL", japan, edit(NOW.plusMonths(2), "0"));
+        change(owner, scenario, "EDIT", "GOAL", japan, edit(now().plusMonths(2), "0"));
 
-        JsonNode before = comparison(owner, scenario, NEXT);
+        JsonNode before = comparison(owner, scenario, next());
         assertThat(before.get("scenario").get("goalsSetAside").asString()).isEqualTo("110.0000");
         JsonNode beforeLine = line(before.get("goals"), "Japan");
         assertThat(beforeLine.get("mark").asString()).isEqualTo("EDITED");
         assertThat(beforeLine.get("pausedFrom").isNull()).isTrue();
 
-        for (YearMonth month : new YearMonth[] {NOW.plusMonths(2), NOW.plusMonths(9)}) {
+        for (YearMonth month : new YearMonth[] {now().plusMonths(2), now().plusMonths(9)}) {
             JsonNode compared = comparison(owner, scenario, month);
             assertThat(compared.get("scenario").get("goalsSetAside").asString())
                     .isEqualTo("0.0000");
@@ -90,7 +93,7 @@ class ScenarioGoalChangeIT extends PlannerTestBase {
             JsonNode line = line(compared.get("goals"), "Japan");
             assertThat(line.get("real").asString()).isEqualTo("110.0000");
             assertThat(line.get("scenario").asString()).isEqualTo("0.0000");
-            assertThat(line.get("pausedFrom").asString()).isEqualTo(NOW.plusMonths(2).toString());
+            assertThat(line.get("pausedFrom").asString()).isEqualTo(now().plusMonths(2).toString());
         }
     }
 
@@ -110,9 +113,9 @@ class ScenarioGoalChangeIT extends PlannerTestBase {
                         "g");
         assertThat(owner.post("/api/goals/" + old + "/archive", "{}").status()).isEqualTo(200);
         UUID scenario = scenario(owner, "Japan only");
-        change(owner, scenario, "EDIT", "GOAL", japan, edit(NEXT, "200.00"));
+        change(owner, scenario, "EDIT", "GOAL", japan, edit(next(), "200.00"));
 
-        JsonNode goals = comparison(owner, scenario, NEXT).get("goals");
+        JsonNode goals = comparison(owner, scenario, next()).get("goals");
 
         assertThat(goals).hasSize(2);
         JsonNode roof = line(goals, "Roof");
@@ -127,11 +130,11 @@ class ScenarioGoalChangeIT extends PlannerTestBase {
         ApiClient owner = seedHousehold().owner();
         seedPlan(owner);
         UUID japan = goal(owner, "Japan");
-        assertThat(setPlan(owner, japan, NOW.plusMonths(3), "300.00").status()).isEqualTo(200);
+        assertThat(setPlan(owner, japan, now().plusMonths(3), "300.00").status()).isEqualTo(200);
         UUID scenario = scenario(owner, "From next month");
-        change(owner, scenario, "EDIT", "GOAL", japan, edit(NEXT, "50.00"));
+        change(owner, scenario, "EDIT", "GOAL", japan, edit(next(), "50.00"));
 
-        JsonNode later = comparison(owner, scenario, NOW.plusMonths(4));
+        JsonNode later = comparison(owner, scenario, now().plusMonths(4));
 
         // Real follows its own step of 300 from month 3; the scenario's step replaces it.
         assertThat(later.get("real").get("goalsSetAside").asString()).isEqualTo("300.0000");
@@ -145,22 +148,22 @@ class ScenarioGoalChangeIT extends PlannerTestBase {
         UUID japan = goal(owner, "Japan");
         String stepsBefore = owner.get("/api/goals/" + japan + "/contribution-plan").body();
         String goalBefore = owner.get("/api/goals/" + japan).bodyWithoutCorrelationId();
-        String summaryBefore = summary(owner, NEXT).toString();
+        String summaryBefore = summary(owner, next()).toString();
         UUID scenario = scenario(owner, "Look, don't touch");
-        change(owner, scenario, "EDIT", "GOAL", japan, edit(NOW, "0"));
+        change(owner, scenario, "EDIT", "GOAL", japan, edit(now(), "0"));
 
-        JsonNode compared = comparison(owner, scenario, NEXT);
+        JsonNode compared = comparison(owner, scenario, next());
 
         for (String figure : FIGURES) {
             assertThat(compared.get("real").get(figure).asString())
                     .as(figure)
-                    .isEqualTo(summary(owner, NEXT).get(figure).asString());
+                    .isEqualTo(summary(owner, next()).get(figure).asString());
         }
         assertThat(owner.get("/api/goals/" + japan + "/contribution-plan").body())
                 .isEqualTo(stepsBefore);
         assertThat(owner.get("/api/goals/" + japan).bodyWithoutCorrelationId())
                 .isEqualTo(goalBefore);
-        assertThat(summary(owner, NEXT).toString()).isEqualTo(summaryBefore);
+        assertThat(summary(owner, next()).toString()).isEqualTo(summaryBefore);
     }
 
     // ------------------------------------------------------------------------------ refusals
@@ -180,7 +183,7 @@ class ScenarioGoalChangeIT extends PlannerTestBase {
                         "GOAL",
                         null,
                         "{\"name\":\"Boat\",\"fromPeriod\":\"%s\",\"monthlyAmount\":\"10\"}"
-                                .formatted(NEXT));
+                                .formatted(next()));
         ApiResponse remove = addChange(owner, scenario, "REMOVE", "GOAL", japan, "{}");
 
         assertThat(add.status()).isEqualTo(400);
@@ -199,21 +202,21 @@ class ScenarioGoalChangeIT extends PlannerTestBase {
         for (String payload :
                 new String[] {
                     "{}",
-                    "{\"fromPeriod\":\"%s\"}".formatted(NEXT),
+                    "{\"fromPeriod\":\"%s\"}".formatted(next()),
                     "{\"monthlyAmount\":\"10.00\"}",
                     // An amount is a string, never a number (ADR-0006).
-                    "{\"fromPeriod\":\"%s\",\"monthlyAmount\":10}".formatted(NEXT),
-                    "{\"fromPeriod\":\"%s\",\"monthlyAmount\":\"-5\"}".formatted(NEXT),
+                    "{\"fromPeriod\":\"%s\",\"monthlyAmount\":10}".formatted(next()),
+                    "{\"fromPeriod\":\"%s\",\"monthlyAmount\":\"-5\"}".formatted(next()),
                     // A dollar has two decimal places; the real write refuses a third.
-                    "{\"fromPeriod\":\"%s\",\"monthlyAmount\":\"10.005\"}".formatted(NEXT),
+                    "{\"fromPeriod\":\"%s\",\"monthlyAmount\":\"10.005\"}".formatted(next()),
                     "{\"fromPeriod\":\"%s\",\"monthlyAmount\":\"1000000000000000000\"}"
-                            .formatted(NEXT),
-                    "{\"fromPeriod\":\"%s-01\",\"monthlyAmount\":\"10\"}".formatted(NEXT),
+                            .formatted(next()),
+                    "{\"fromPeriod\":\"%s-01\",\"monthlyAmount\":\"10\"}".formatted(next()),
                     "{\"fromPeriod\":\"soon\",\"monthlyAmount\":\"10\"}",
                     // Parses, and no client can read it back: outside the live calendar range.
                     "{\"fromPeriod\":\"+10000-01\",\"monthlyAmount\":\"10\"}",
                     "{\"fromPeriod\":\"-0001-01\",\"monthlyAmount\":\"10\"}",
-                    "{\"fromPeriod\":\"%s\",\"monthlyAmount\":\"10\",\"extra\":1}".formatted(NEXT)
+                    "{\"fromPeriod\":\"%s\",\"monthlyAmount\":\"10\",\"extra\":1}".formatted(next())
                 }) {
             ApiResponse refused = addChange(owner, scenario, "EDIT", "GOAL", japan, payload);
             assertThat(refused.status()).as(payload).isEqualTo(400);
@@ -228,9 +231,9 @@ class ScenarioGoalChangeIT extends PlannerTestBase {
         seedPlan(owner);
         UUID japan = goal(owner, "Japan");
         UUID scenario = scenario(owner, "Once");
-        UUID first = change(owner, scenario, "EDIT", "GOAL", japan, edit(NEXT, "200"));
+        UUID first = change(owner, scenario, "EDIT", "GOAL", japan, edit(next(), "200"));
 
-        ApiResponse second = addChange(owner, scenario, "EDIT", "GOAL", japan, edit(NEXT, "10"));
+        ApiResponse second = addChange(owner, scenario, "EDIT", "GOAL", japan, edit(next(), "10"));
 
         assertThat(second.status()).isEqualTo(409);
         assertThat(second.body()).contains("scenario-change-exists").contains(first.toString());
@@ -245,12 +248,12 @@ class ScenarioGoalChangeIT extends PlannerTestBase {
         // One household per instance (ADR-0026), so another household's goal is an id that
         // resolves to nothing here, exactly as the planner's other targets are tested.
         ApiResponse refused =
-                addChange(owner, scenario, "EDIT", "GOAL", UUID.randomUUID(), edit(NEXT, "10"));
+                addChange(owner, scenario, "EDIT", "GOAL", UUID.randomUUID(), edit(next(), "10"));
 
         assertThat(refused.status()).isEqualTo(404);
         // An id of another kind in this household is not a goal either.
         ApiResponse billId =
-                addChange(owner, scenario, "EDIT", "GOAL", plan.rent(), edit(NEXT, "10"));
+                addChange(owner, scenario, "EDIT", "GOAL", plan.rent(), edit(next(), "10"));
         assertThat(billId.status()).isEqualTo(404);
         assertThat(ok(owner.get("/api/scenarios/" + scenario)).get("changeCount").asInt()).isZero();
     }
@@ -261,11 +264,12 @@ class ScenarioGoalChangeIT extends PlannerTestBase {
         seedPlan(household.owner());
         UUID japan = goal(household.owner(), "Japan");
         UUID scenario = scenario(household.owner(), "Look");
-        UUID change = change(household.owner(), scenario, "EDIT", "GOAL", japan, edit(NEXT, "200"));
+        UUID change =
+                change(household.owner(), scenario, "EDIT", "GOAL", japan, edit(next(), "200"));
         ApiClient phone = mobile(VIEWER_EMAIL, VIEWER_SECRET, "viewer phone");
 
         assertThat(
-                        comparison(household.viewer(), scenario, NEXT)
+                        comparison(household.viewer(), scenario, next())
                                 .get("goals")
                                 .get(0)
                                 .get("name")
@@ -278,7 +282,7 @@ class ScenarioGoalChangeIT extends PlannerTestBase {
                                         "EDIT",
                                         "GOAL",
                                         japan,
-                                        edit(NOW.plusMonths(2), "1"))
+                                        edit(now().plusMonths(2), "1"))
                                 .status())
                 .isEqualTo(403);
         assertThat(
@@ -288,7 +292,7 @@ class ScenarioGoalChangeIT extends PlannerTestBase {
                                         "EDIT",
                                         "GOAL",
                                         japan,
-                                        edit(NOW.plusMonths(2), "1"))
+                                        edit(now().plusMonths(2), "1"))
                                 .status())
                 .isEqualTo(403);
         long version = goalVersion(household.owner(), japan);
@@ -308,13 +312,13 @@ class ScenarioGoalChangeIT extends PlannerTestBase {
         seedPlan(owner);
         UUID japan = goal(owner, "Japan");
         UUID scenario = scenario(owner, "Do it");
-        UUID change = change(owner, scenario, "EDIT", "GOAL", japan, edit(NEXT, "200.00"));
+        UUID change = change(owner, scenario, "EDIT", "GOAL", japan, edit(next(), "200.00"));
         String wanted =
-                comparison(owner, scenario, NOW.plusMonths(3))
+                comparison(owner, scenario, now().plusMonths(3))
                         .get("scenario")
                         .get("goalsSetAside")
                         .asString();
-        assertThat(summary(owner, NEXT).get("goalsSetAside").asString()).isEqualTo("110.0000");
+        assertThat(summary(owner, next()).get("goalsSetAside").asString()).isEqualTo("110.0000");
 
         JsonNode applied = ok(apply(owner, scenario, change, goalVersion(owner, japan)));
 
@@ -323,11 +327,11 @@ class ScenarioGoalChangeIT extends PlannerTestBase {
         assertThat(applied.get("scenario").get("changeCount").asInt()).isZero();
         JsonNode steps = ok(owner.get("/api/goals/" + japan + "/contribution-plan")).get("content");
         assertThat(steps).hasSize(2);
-        assertThat(steps.get(1).get("fromPeriod").asString()).isEqualTo(NEXT.toString());
+        assertThat(steps.get(1).get("fromPeriod").asString()).isEqualTo(next().toString());
         assertThat(steps.get(1).get("monthlyAmount").asString()).isEqualTo("200.0000");
-        assertThat(summary(owner, NOW).get("goalsSetAside").asString()).isEqualTo("110.0000");
-        assertThat(summary(owner, NEXT).get("goalsSetAside").asString()).isEqualTo("200.0000");
-        assertThat(summary(owner, NOW.plusMonths(3)).get("goalsSetAside").asString())
+        assertThat(summary(owner, now()).get("goalsSetAside").asString()).isEqualTo("110.0000");
+        assertThat(summary(owner, next()).get("goalsSetAside").asString()).isEqualTo("200.0000");
+        assertThat(summary(owner, now().plusMonths(3)).get("goalsSetAside").asString())
                 .isEqualTo(wanted);
     }
 
@@ -337,12 +341,12 @@ class ScenarioGoalChangeIT extends PlannerTestBase {
         seedPlan(owner);
         UUID japan = goal(owner, "Japan");
         UUID scenario = scenario(owner, "Pause");
-        UUID change = change(owner, scenario, "EDIT", "GOAL", japan, edit(NEXT, "0"));
+        UUID change = change(owner, scenario, "EDIT", "GOAL", japan, edit(next(), "0"));
 
         ok(apply(owner, scenario, change, goalVersion(owner, japan)));
 
-        assertThat(summary(owner, NEXT).get("goalsSetAside").asString()).isEqualTo("0.0000");
-        assertThat(summary(owner, NOW).get("goalsSetAside").asString()).isEqualTo("110.0000");
+        assertThat(summary(owner, next()).get("goalsSetAside").asString()).isEqualTo("0.0000");
+        assertThat(summary(owner, now()).get("goalsSetAside").asString()).isEqualTo("110.0000");
     }
 
     @Test
@@ -352,7 +356,7 @@ class ScenarioGoalChangeIT extends PlannerTestBase {
         UUID japan = goal(owner, "Japan");
         UUID scenario = scenario(owner, "Last month");
         UUID change =
-                change(owner, scenario, "EDIT", "GOAL", japan, edit(NOW.minusMonths(1), "500"));
+                change(owner, scenario, "EDIT", "GOAL", japan, edit(now().minusMonths(1), "500"));
         String stepsBefore = owner.get("/api/goals/" + japan + "/contribution-plan").body();
 
         ApiResponse refused = apply(owner, scenario, change, goalVersion(owner, japan));
@@ -372,15 +376,15 @@ class ScenarioGoalChangeIT extends PlannerTestBase {
         seedPlan(owner);
         UUID japan = goal(owner, "Japan");
         UUID scenario = scenario(owner, "Stale");
-        UUID change = change(owner, scenario, "EDIT", "GOAL", japan, edit(NEXT, "200"));
+        UUID change = change(owner, scenario, "EDIT", "GOAL", japan, edit(next(), "200"));
         long made = goalVersion(owner, japan);
-        assertThat(setPlan(owner, japan, NOW.plusMonths(5), "90.00").status()).isEqualTo(200);
+        assertThat(setPlan(owner, japan, now().plusMonths(5), "90.00").status()).isEqualTo(200);
 
         JsonNode shown = ok(owner.get("/api/scenarios/" + scenario)).get("changes").get(0);
         assertThat(shown.get("status").asString()).isEqualTo("TARGET_CHANGED");
         // Still applied: the scenario's amount wins from its month.
         assertThat(
-                        comparison(owner, scenario, NEXT)
+                        comparison(owner, scenario, next())
                                 .get("scenario")
                                 .get("goalsSetAside")
                                 .asString())
@@ -405,13 +409,13 @@ class ScenarioGoalChangeIT extends PlannerTestBase {
                                 "{\"name\":\"Roof\",\"targetAmount\":\"9000\",\"monthlyContribution\":\"75\"}"),
                         "a goal");
         UUID scenario = scenario(owner, "Then archived");
-        UUID change = change(owner, scenario, "EDIT", "GOAL", japan, edit(NEXT, "200"));
+        UUID change = change(owner, scenario, "EDIT", "GOAL", japan, edit(next(), "200"));
         assertThat(owner.post("/api/goals/" + japan + "/archive", "{}").status()).isEqualTo(200);
 
         JsonNode shown = ok(owner.get("/api/scenarios/" + scenario));
         assertThat(shown.get("needsLookCount").asInt()).isEqualTo(1);
         assertThat(shown.get("changes").get(0).get("status").asString()).isEqualTo("TARGET_GONE");
-        JsonNode compared = comparison(owner, scenario, NEXT);
+        JsonNode compared = comparison(owner, scenario, next());
         // The archived goal is out of the plan on both sides, and its change is a stale line.
         assertThat(compared.get("difference").get("goalsSetAside").asString()).isEqualTo("0.0000");
         assertThat(line(compared.get("goals"), "Japan").get("mark").asString()).isEqualTo("STALE");
@@ -419,7 +423,7 @@ class ScenarioGoalChangeIT extends PlannerTestBase {
         assertThat(refused.status()).isEqualTo(422);
         assertThat(refused.body()).contains("scenario-change-not-applicable");
         // And a new change to an archived goal is the live goal-archived.
-        ApiResponse again = addChange(owner, scenario, "EDIT", "GOAL", japan, edit(NEXT, "5"));
+        ApiResponse again = addChange(owner, scenario, "EDIT", "GOAL", japan, edit(next(), "5"));
         assertThat(again.status()).isEqualTo(409);
         assertThat(again.body()).contains("goal-archived");
         // The goal that is still there is unaffected.
@@ -433,10 +437,10 @@ class ScenarioGoalChangeIT extends PlannerTestBase {
         seedPlan(owner);
         UUID japan = goal(owner, "Japan");
         UUID scenario = scenario(owner, "Then deleted");
-        UUID change = change(owner, scenario, "EDIT", "GOAL", japan, edit(NEXT, "200"));
+        UUID change = change(owner, scenario, "EDIT", "GOAL", japan, edit(next(), "200"));
         assertThat(owner.delete("/api/goals/" + japan).status()).isEqualTo(204);
 
-        JsonNode compared = comparison(owner, scenario, NEXT);
+        JsonNode compared = comparison(owner, scenario, next());
 
         assertThat(compared.get("changes").get(0).get("status").asString())
                 .isEqualTo("TARGET_GONE");

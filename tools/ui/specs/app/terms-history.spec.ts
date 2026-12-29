@@ -12,7 +12,7 @@ import { expect, test } from '../../helpers/ui-test.js';
  * - **"From when?" is asked only when something dated changed**, and the date goes in the request
  *   only then. The server answers 400 to a date with nothing to date.
  * - **The history says only what changed**, newest first, with the first row as the start.
- * - **A VIEWER reads the history and has no form and no Remove.**
+ * - **A VIEWER reads the history and has no form and no Remove.** Each is under the row's More.
  * - **A server a release behind (404) draws no history**, and nothing else on the screen breaks.
  *
  * Phone (`bil-0003`) has one past amount change, Rent a scheduled one; the answered mortgage
@@ -51,10 +51,17 @@ async function serveMortgagePayments(page: Page): Promise<void> {
   );
 }
 
-/** August 2026, with the folded Paid line open: Phone and Rent are both settled that month. */
+/**
+ * August 2026, with every paid row shown: Phone and Rent are both settled that month, and Paid
+ * shows the latest three until Show all (Redesign A).
+ */
 async function openBills(page: Page): Promise<void> {
   await page.goto('/bills?period=2026-08');
-  await page.getByRole('button', { name: /^Paid \(/ }).click();
+  await expect(page.getByRole('region', { name: 'Paid', exact: true })).toBeVisible();
+  const showAll = page.getByRole('button', { name: /^Show all/ });
+  if (await showAll.isVisible()) {
+    await showAll.click();
+  }
 }
 
 const billsRegion = (page: Page) => page.getByRole('region', { name: 'Your bills' });
@@ -63,6 +70,17 @@ const billNamed = (page: Page, name: string) =>
     .getByRole('listitem')
     .filter({ has: page.getByText(name, { exact: true }) })
     .first();
+
+/** Opens a bill row's More, where its facts and its own controls are (Redesign A). */
+async function openMore(page: Page, name: string): Promise<void> {
+  await billNamed(page, name).locator('summary').filter({ hasText: `More for ${name}` }).click();
+}
+
+/** Opens the bill's form from Edit, under its row's More. */
+async function editBill(page: Page, name: string): Promise<void> {
+  await openMore(page, name);
+  await billNamed(page, name).getByRole('button', { name: 'Edit', exact: true }).click();
+}
 
 /** Scrolls the open dialog to its end, so a full-page capture shows what is at the bottom of it. */
 async function scrollDialogToEnd(page: Page): Promise<void> {
@@ -77,7 +95,7 @@ test.describe('a bill whose amount changes from a date, as an owner', () => {
   test('asks from when only once the amount has changed', async ({ page, ui }) => {
     const calls = await mockApi(page, { session: 'owner', scheduledTerms: true });
     await openBills(page);
-    await billNamed(page, 'Phone').getByRole('button', { name: 'Edit' }).click();
+    await editBill(page, 'Phone');
     const dialog = page.getByRole('dialog');
 
     // Nothing dated has changed, so nothing is asked.
@@ -110,7 +128,7 @@ test.describe('a bill whose amount changes from a date, as an owner', () => {
   test('sends no date for an edit that changes nothing a bill dates', async ({ page }) => {
     const calls = await mockApi(page, { session: 'owner', scheduledTerms: true });
     await openBills(page);
-    await billNamed(page, 'Phone').getByRole('button', { name: 'Edit' }).click();
+    await editBill(page, 'Phone');
     const dialog = page.getByRole('dialog');
 
     await dialog.getByLabel('Name').fill('Mobile phone');
@@ -128,7 +146,7 @@ test.describe('a bill whose amount changes from a date, as an owner', () => {
   }) => {
     const calls = await mockApi(page, { session: 'owner', scheduledTerms: true });
     await openBills(page);
-    await billNamed(page, 'Phone').getByRole('button', { name: 'Edit' }).click();
+    await editBill(page, 'Phone');
     const dialog = page.getByRole('dialog');
 
     const history = dialog.getByRole('list', { name: 'Amount history' });
@@ -164,7 +182,10 @@ test.describe('a bill whose amount changes from a date, as an owner', () => {
   test('says a change is already scheduled, small, under the bill', async ({ page, ui }) => {
     await openBills(page);
 
-    await expect(billNamed(page, 'Rent')).toContainText('Changes from Jan 1, 2027');
+    // A bill's facts are under its row's More (Redesign A), the scheduled change among them.
+    await openMore(page, 'Rent');
+    await expect(billNamed(page, 'Rent').getByText('Changes from Jan 1, 2027')).toBeVisible();
+    await openMore(page, 'Phone');
     await expect(billNamed(page, 'Phone')).not.toContainText('Changes from');
 
     await ui.shot('terms-bill-changes-from');
@@ -179,6 +200,7 @@ test.describe('a bill whose amount changes from a date, as a viewer', () => {
     await mockApi(page, { session: 'viewer', scheduledTerms: true });
     await openBills(page);
 
+    await openMore(page, 'Phone');
     await billNamed(page, 'Phone')
       .getByRole('button', { name: /Amount history/ })
       .click();
@@ -200,7 +222,7 @@ test.describe('a server a release behind', () => {
   test('draws no history and leaves the bill dialog alone', async ({ page, ui }) => {
     await mockApi(page, { session: 'owner', termsHistory: 'unsupported' });
     await openBills(page);
-    await billNamed(page, 'Phone').getByRole('button', { name: 'Edit' }).click();
+    await editBill(page, 'Phone');
     const dialog = page.getByRole('dialog');
 
     await expect(dialog.getByLabel('Amount', { exact: true })).toBeVisible();
@@ -336,7 +358,7 @@ test.describe('the history, in the dark theme', () => {
   test('the bill dialog reads correctly in the dark', async ({ page, ui }) => {
     await openBills(page);
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-    await billNamed(page, 'Phone').getByRole('button', { name: 'Edit' }).click();
+    await editBill(page, 'Phone');
     await page.getByRole('dialog').getByLabel('Amount', { exact: true }).fill('130');
     await scrollDialogToEnd(page);
 

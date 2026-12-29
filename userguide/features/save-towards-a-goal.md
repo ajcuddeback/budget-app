@@ -12,17 +12,25 @@ every goal and every figure, but can't change anything.
 
 ## Steps
 
-1. Select **More** in the menu across the top, then **Goals**.
+1. Select **Plans** in the menu on the left, then **Goals**.
 
-   ![The Goals page: New laptop, Japan and Emergency fund, each with a bar, how much is saved of the target, and a sentence saying when it gets there.](../images/save-towards-a-goal--list.png)
+   ![The Goals page: New laptop, Japan and Emergency fund as cards, each with how much is saved of the target, a bar, and a line saying what it takes.](../images/save-towards-a-goal--list.png)
 
-   Each goal shows a bar, what you've saved of what it needs, and a sentence saying when you get
-   there if you keep to its plan. **Japan, November 2027** reads _"$890.00 of $3,500.00"_. A goal
-   you've already reached says **Reached.**
+   Each goal is a card. Under its name is its target month and the account it's kept in, for
+   example _"Target November 2027 · kept in Everyday Checking"_. Then what you've saved of what
+   it needs, such as **$890.00** _"of $3,500.00"_, a bar, and a line or two:
 
-2. Select **Add a goal**.
+   - _"$174.00 a month gets you there."_ and _"You're setting aside $175.00."_ for a goal with a
+     month.
+   - _"At $135.00 a month, about June 2028."_ for a goal with no month.
+   - _"You made it."_ for a goal you've reached.
 
-   ![The Add a goal button at the top right of the Goals page.](../images/save-towards-a-goal--add-button.png)
+   A label beside the name says how it's going: **On track**, **Behind by 4 months**, **Overdue**
+   or **Reached**. It compares the month you'll get there with the month you picked.
+
+2. Select **New goal**.
+
+   ![The New goal button at the top right of the Goals page.](../images/save-towards-a-goal--add-button.png)
 
    The **Add a goal** window opens.
 
@@ -60,15 +68,17 @@ every goal and every figure, but can't change anything.
 
 Do this when you move money towards a goal at your bank.
 
-1. On the **Goals** page, select **Open →** on the goal.
+1. On the **Goals** page, select **Set money aside** on the goal's card.
+
+   You can also select the goal's name to open its page, and select **Set money aside** there.
 
    ![The Emergency fund page: how far along it is, the account it is kept in, the plan, and the history with a withdrawal for a vet bill.](../images/save-towards-a-goal--detail.png)
 
    The goal's page has three cards: **How far along**, **The plan** and **History**.
 
-2. Select **Set money aside**.
-
    ![The Set money aside button under the goal's name.](../images/save-towards-a-goal--set-aside-button.png)
+
+2. The **Set money aside** window opens.
 
 3. Check the **Amount**.
 
@@ -97,6 +107,10 @@ Do this when you move money towards a goal at your bank.
 
    You'll see **Money set aside.** The bar and the figures move to match.
 
+The **Goals** page says this once under the cards: _"Setting money aside moves it."_ When the
+money comes from an account, it records a transfer into the goal's account, and undoing it removes
+only that.
+
 In **History**, money set aside from another account says **From** and the account's name. Remove
 it there and the transfer recorded with it is deleted too, so both accounts go back to what they
 were. Change or delete that transfer under **Transactions** and the goal follows it.
@@ -104,11 +118,11 @@ were. Change or delete that transfer under **Transactions** and the goal follows
 Nothing set aside is counted twice: **What's left** takes off the goal's monthly amount, or what
 you've set aside this month if that's more, never both.
 
-## Take money out
+## Take some out
 
 Sometimes you need some of it back, such as for a vet bill out of your emergency fund.
 
-1. On the goal's page, select **Take money out**.
+1. On the goal's card, or on its page, select **Take some out**.
 
 2. Enter the **Amount** as a plain number, with no minus sign.
 
@@ -165,13 +179,15 @@ page. It counts in full whether or not you've set it aside yet. See
 
 ## Put a goal away, or delete it
 
-At the foot of a goal's page, **Archive** puts the goal away without losing anything. Its history
-stays. It stops being part of the month's plan, so what's left to spend goes up.
+Once you've reached a goal, its card offers **Mark as done**. Select it, then **Mark as done**
+again to confirm. At the foot of any goal's page, **Archive** does the same thing. Either way the
+goal is put away without losing anything. Its history stays. It stops being part of the month's
+plan, so what's left to spend goes up.
 
-![The Archived goals section, shown under the list, with the Wedding gift goal and the note that an archived goal is no longer part of the month's plan.](../images/save-towards-a-goal--archived.png)
+![The Finished goals section, shown under the cards, with the Wedding gift goal and the note that it is no longer part of the month's plan.](../images/save-towards-a-goal--archived.png)
 
-Archived goals sit under **Show archived goals** at the foot of the **Goals** page. Open one and
-select **Restore** to bring it back.
+Finished goals sit under **Show 1 finished goal** (or however many there are) at the foot of the
+**Goals** page. Select one's name to open it, and select **Restore** to bring it back.
 
 **Delete** removes the goal, its plan and everything recorded against it, permanently. None of your
 transactions are touched. To keep the history, archive it instead.

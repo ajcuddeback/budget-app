@@ -32,7 +32,9 @@ import org.junit.jupiter.api.Test;
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
 class DebtLimitsIT extends ApiTestBase {
 
-    private static final String TODAY = LocalDate.now(ZoneOffset.UTC).toString();
+    private static String today() {
+        return LocalDate.now(ZoneOffset.UTC).toString();
+    }
 
     // ------------------------------------------------------------------ the per-household cap
 
@@ -51,7 +53,7 @@ class DebtLimitsIT extends ApiTestBase {
                                 {"name":"One too many","kind":"CREDIT_CARD","balance":"100.0000",
                                  "balanceDate":"%s","apr":"1.000","minimumPayment":"10.0000"}
                                 """
-                                        .formatted(TODAY));
+                                        .formatted(today()));
 
         // Without the cap this test creates the debt, and the GET below is the amplification the
         // control exists to stop: two strategies × every debt × up to 600 months, from one cheap
@@ -78,7 +80,7 @@ class DebtLimitsIT extends ApiTestBase {
                                 {"name":"One too many","kind":"CREDIT_CARD","balance":"100.0000",
                                  "balanceDate":"%s","apr":"1.000","minimumPayment":"10.0000"}
                                 """
-                                        .formatted(TODAY));
+                                        .formatted(today()));
 
         // A caller that could archive its way past the cap would have exactly the amplification
         // the cap exists to prevent — the rows are still there to be projected the moment anything
@@ -368,7 +370,7 @@ class DebtLimitsIT extends ApiTestBase {
                         .owner()
                         .post(
                                 "/api/debts/" + debt + "/balance",
-                                "{\"balance\":\"5000.0000\",\"balanceDate\":\"" + TODAY + "\"}");
+                                "{\"balance\":\"5000.0000\",\"balanceDate\":\"" + today() + "\"}");
         assertThat(first.status()).isEqualTo(200);
 
         ApiResponse pastTheCap =
@@ -376,7 +378,7 @@ class DebtLimitsIT extends ApiTestBase {
                         .owner()
                         .post(
                                 "/api/debts/" + debt + "/balance",
-                                "{\"balance\":\"4900.0000\",\"balanceDate\":\"" + TODAY + "\"}");
+                                "{\"balance\":\"4900.0000\",\"balanceDate\":\"" + today() + "\"}");
 
         assertThat(pastTheCap.status()).isEqualTo(409);
         assertThat(
@@ -402,7 +404,7 @@ class DebtLimitsIT extends ApiTestBase {
                                 "{\"balance\":\""
                                         + derived
                                         + "\",\"balanceDate\":\""
-                                        + TODAY
+                                        + today()
                                         + "\"}");
 
         // It writes no row, so the cap must not refuse it: a debt at the cap would otherwise be

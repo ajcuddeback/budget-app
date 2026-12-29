@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../goldens/plans_golden_helpers.dart' show below;
 import '../../support/fixture_server.dart';
 import '../../support/harness.dart';
+import '../bills_finders.dart';
 import '../plans_harness.dart';
 
 /// Where a card payment shows up beyond the card itself (docs/features/money-flow.md, "Pay a
@@ -224,7 +225,7 @@ void main() {
           await p.tap('Debt plan');
         },
       );
-      await tapVisible(tester, below(tester, find.text('Open'), 'RUNG 1'));
+      await tapVisible(tester, find.byKey(const ValueKey('rung-open-1')));
       await p.tap('Payments');
       return p;
     }
@@ -278,8 +279,8 @@ void main() {
         };
       },
       on: (p) async {
-        await p.tap('Budget');
-        await tapVisible(tester, find.textContaining('Paid ('));
+        await p.openBills();
+        await showAllPaid(tester);
       },
     );
 
@@ -289,7 +290,12 @@ void main() {
       await bills(tester, marked: true);
 
       expect(find.text('Paid by a card payment · Aug 3, 2026'), findsWidgets);
-      expect(find.text('Matched automatically'), findsWidgets);
+      // The auto-match tag is among the row's facts, in its More.
+      await tapVisible(
+        tester,
+        below(tester, find.text('More'), 'Paid by a card payment · Aug 3, 2026'),
+      );
+      expect(find.text('Matched automatically'), findsOneWidget);
     });
 
     testWidgets('a server a release behind draws no such line', (tester) async {

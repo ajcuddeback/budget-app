@@ -1,12 +1,24 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
-import { firstValueFrom } from 'rxjs';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  afterNextRender,
+  computed,
+  inject,
+  Injector,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { firstValueFrom, map } from 'rxjs';
 import { ApiError, asApiError } from '../../../core/api-error';
 import { AuthService } from '../../../core/auth.service';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { MessageKey } from '../../../core/i18n/messages';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { currentDate, currentPeriod } from '../../../core/period';
+import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog.component';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
 import { NoHouseholdComponent } from '../../../shared/components/no-household.component';
 import { scheduleSaid } from '../../bills/data/schedule-text';
@@ -17,6 +29,8 @@ import { ComparisonFiguresComponent } from '../components/comparison-figures.com
 import { ComparisonLinesComponent, LineEvent } from '../components/comparison-lines.component';
 import { ComparisonRunComponent } from '../components/comparison-run.component';
 import { ScenarioNameDialogComponent } from '../components/scenario-name-dialog.component';
+import { SideBySideComponent } from '../components/side-by-side.component';
+import { PlannerListStore } from '../data/planner-list.store';
 import {
   ChangeFormValue,
   addBase,
@@ -37,6 +51,7 @@ import {
   ComparisonLine,
   ComparisonRun,
   MAX_CHANGES,
+  MAX_SCENARIOS,
   RealItem,
   Scenario,
   ScenarioChange,
@@ -69,6 +84,9 @@ interface ApplyTarget {
   canConfirm: boolean;
 }
 
+/** The longest name a scenario keeps; a duplicate's suggested name is cut to it. */
+const NAME_MAX_LENGTH = 80;
+
 /** The debt plan's extra is one line with no id of its own. */
 const DEBT_PLAN_LINE = 'debt-plan';
 
@@ -96,6 +114,8 @@ const DEBT_PLAN_LINE = 'debt-plan';
     ChangeDialogComponent,
     ApplyDialogComponent,
     ScenarioNameDialogComponent,
+    ConfirmDialogComponent,
+    SideBySideComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './scenario.page.html',
@@ -106,7 +126,12 @@ export class ScenarioPage {
   private readonly real = inject(RealItemsService);
   private readonly auth = inject(AuthService);
   private readonly i18n = inject(I18nService);
-  private readonly id = inject(ActivatedRoute).snapshot.paramMap.get('id') ?? '';
+  private readonly list = inject(PlannerListStore);
+  private readonly router = inject(Router);
+  private readonly host = inject(ElementRef<HTMLElement>);
+  private readonly injector = inject(Injector);
+  /** Set from the URL; the page is reused when another scenario opens beside the list. */
+  private id = '';
 
   protected readonly loading = signal(true);
   protected readonly loadError = signal<ApiError | null>(null);
@@ -183,7 +208,6 @@ export class ScenarioPage {
   protected readonly changeBusy = signal(false);
   protected readonly changeError = signal<ApiError | null>(null);
   protected readonly nothingChanged = signal(false);
-  protected readonly renaming = signal(false);
   protected readonly actionError = signal<ApiError | null>(null);
   protected readonly notice = signal<string | null>(null);
 
@@ -195,11 +219,70 @@ export class ScenarioPage {
   private latest = 0;
   private latestRun = 0;
 
+  /** Whether *Every figure for {month}* is open: **Add a change** opens it. */
+  protected readonly allOpen = signal(false);
+  protected readonly naming = signal<'rename' | 'duplicate' | null>(null);
+  protected readonly deleting = signal(false);
+  protected readonly atLimit = computed(() => this.list.scenarios().length >= MAX_SCENARIOS);
+  protected readonly namingStart = computed(() => {
+    const name = this.scenario()?.name ?? '';
+    return this.naming() === 'duplicate'
+      ? this.i18n.t('planner.duplicate.name', { name }).slice(0, NAME_MAX_LENGTH)
+      : name;
+  });
+
   constructor() {
-    void this.load();
+    inject(ActivatedRoute)
+      .paramMap.pipe(
+        map((params) => params.get('id') ?? ''),
+        takeUntilDestroyed(inject(DestroyRef)),
+      )
+      .subscribe((id) => {
+        if (id !== this.id) {
+          this.id = id;
+          this.reset();
+          void this.load();
+        }
+      });
+  }
+
+  /** Forgets the scenario on screen before another one is read. */
+  private reset(): void {
+    this.loading.set(true);
+    this.notFound.set(false);
+    this.scenario.set(null);
+    this.comparison.set(null);
+    this.comparisonError.set(null);
+    this.run.set(null);
+    this.runError.set(null);
+    this.notice.set(null);
+    this.actionError.set(null);
+    this.allOpen.set(false);
+    this.deleting.set(false);
+    this.naming.set(null);
+    this.applying.set(null);
+    this.changeTarget.set(null);
+  }
+
+  /** **Add a change**: every item of the month is where a change is made, so open them. */
+  protected showAll(): void {
+    this.allOpen.set(true);
+    afterNextRender(
+      () => {
+        const summary = this.host.nativeElement.querySelector('#all-figures') as HTMLElement | null;
+        summary?.scrollIntoView?.({ block: 'start' });
+        summary?.focus();
+      },
+      { injector: this.injector },
+    );
+  }
+
+  protected allToggled(event: Event): void {
+    this.allOpen.set((event.target as HTMLDetailsElement).open);
   }
 
   protected async load(): Promise<void> {
+    const id = this.id;
     this.loading.set(true);
     this.loadError.set(null);
     await this.auth.ensureLoaded();
@@ -210,14 +293,21 @@ export class ScenarioPage {
     }
     try {
       const [scenario, comparison] = await Promise.all([
-        firstValueFrom(this.service.get(this.id)),
-        firstValueFrom(this.service.comparison(this.id, this.month())),
+        firstValueFrom(this.service.get(id)),
+        firstValueFrom(this.service.comparison(id, this.month())),
       ]);
+      // Another scenario was picked while this one was read: its own load() fills the page.
+      if (id !== this.id) {
+        return;
+      }
       this.scenario.set(scenario);
       this.comparison.set(comparison);
       this.comparisonError.set(null);
       void this.refreshRun();
     } catch (thrown) {
+      if (id !== this.id) {
+        return;
+      }
       const error = asApiError(thrown);
       if (error.status === 403) {
         this.noHousehold.set(true);
@@ -227,13 +317,15 @@ export class ScenarioPage {
         this.loadError.set(error);
       }
     } finally {
-      this.loading.set(false);
+      if (id === this.id) {
+        this.loading.set(false);
+      }
     }
   }
 
-  /** Re-reads the month and the 12 months after a change. */
+  /** Re-reads the month, the 12 months and the list's counts after a change. */
   protected async refresh(): Promise<void> {
-    await Promise.all([this.refreshMonth(), this.refreshRun()]);
+    await Promise.all([this.refreshMonth(), this.refreshRun(), this.list.load()]);
   }
 
   /** A failure leaves the last good run on screen. */
@@ -285,25 +377,64 @@ export class ScenarioPage {
   // ------------------------------------------------------------------------------ rename
 
   protected openRename(): void {
-    this.actionError.set(null);
-    this.changeError.set(null);
-    this.renaming.set(true);
+    this.openNaming('rename');
   }
 
-  protected async rename(name: string): Promise<void> {
+  protected openDuplicate(): void {
+    this.openNaming('duplicate');
+  }
+
+  private openNaming(mode: 'rename' | 'duplicate'): void {
+    this.actionError.set(null);
+    this.changeError.set(null);
+    this.naming.set(mode);
+  }
+
+  protected async submitName(name: string): Promise<void> {
     const scenario = this.scenario();
-    if (!scenario) {
+    const mode = this.naming();
+    if (!scenario || !mode) {
       return;
     }
     this.changeBusy.set(true);
     this.changeError.set(null);
     try {
-      this.scenario.set(
-        await firstValueFrom(this.service.rename(this.id, { name, version: scenario.version })),
-      );
-      this.renaming.set(false);
+      if (mode === 'rename') {
+        this.scenario.set(
+          await firstValueFrom(
+            this.service.rename(scenario.id, { name, version: scenario.version }),
+          ),
+        );
+        this.list.notice.set('planner.rename.done');
+      } else {
+        const made = await firstValueFrom(this.service.create({ name, copyOf: scenario.id }));
+        this.list.notice.set('planner.duplicate.done');
+        await this.router.navigate(['/planner', made.id]);
+      }
+      this.naming.set(null);
+      await this.list.load();
     } catch (thrown) {
       this.changeError.set(asApiError(thrown));
+    } finally {
+      this.changeBusy.set(false);
+    }
+  }
+
+  protected async confirmDelete(): Promise<void> {
+    const scenario = this.scenario();
+    if (!scenario) {
+      return;
+    }
+    this.changeBusy.set(true);
+    try {
+      await firstValueFrom(this.service.remove(scenario.id));
+      this.deleting.set(false);
+      this.list.notice.set('planner.delete.done');
+      await this.list.load();
+      await this.router.navigate(['/planner']);
+    } catch (thrown) {
+      this.deleting.set(false);
+      this.actionError.set(asApiError(thrown));
     } finally {
       this.changeBusy.set(false);
     }
@@ -424,13 +555,15 @@ export class ScenarioPage {
       }
       return;
     }
+    // Read once: a route switch between the two writes must not land the second elsewhere (#186).
+    const scenarioId = this.id;
     await this.write(async () => {
       if (existing) {
         // One change per item: taking the earlier one out first lets the removal stand alone.
-        await firstValueFrom(this.service.removeChange(this.id, existing.id));
+        await firstValueFrom(this.service.removeChange(scenarioId, existing.id));
       }
       await firstValueFrom(
-        this.service.addChange(this.id, {
+        this.service.addChange(scenarioId, {
           kind: 'REMOVE',
           targetType: type,
           targetId: line.id,
@@ -461,19 +594,25 @@ export class ScenarioPage {
     this.nothingChanged.set(false);
     this.changeBusy.set(true);
     this.changeError.set(null);
+    // Read once: a route switch between the two writes must not land the second elsewhere (#186).
+    const scenarioId = this.id;
     try {
       const { existing } = target;
       if (existing && target.kind !== 'REMOVE') {
         // A date the change had and the form now leaves empty is cleared out loud (#85).
         await firstValueFrom(
-          this.service.replaceChange(this.id, existing.id, clearingDates(payload, existing, form)),
+          this.service.replaceChange(
+            scenarioId,
+            existing.id,
+            clearingDates(payload, existing, form),
+          ),
         );
       } else {
         if (existing) {
-          await firstValueFrom(this.service.removeChange(this.id, existing.id));
+          await firstValueFrom(this.service.removeChange(scenarioId, existing.id));
         }
         await firstValueFrom(
-          this.service.addChange(this.id, {
+          this.service.addChange(scenarioId, {
             kind: target.kind,
             targetType: target.targetType,
             ...(target.targetType !== 'DEBT_PLAN' && target.targetId !== null

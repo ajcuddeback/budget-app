@@ -9,6 +9,7 @@ import '../household/helpers.dart';
 void main() {
   testWidgets('adds a host on the home network by sending the whole new list', (tester) async {
     final (server, _) = await openFromMore(tester, 'Admin');
+    await openOptionalFeatures(tester);
     final sent = <Object?>[];
     server.intercept = (method, uri, body) {
       if (method == 'PATCH' && uri.path == '/api/admin/settings') {

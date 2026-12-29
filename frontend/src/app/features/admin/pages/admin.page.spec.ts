@@ -22,6 +22,7 @@ import {
   UpdateSettingsRequest,
 } from '../data/admin.models';
 import { AdminService } from '../data/admin.service';
+import { SystemHealth } from '../data/health.models';
 import { AdminPage } from './admin.page';
 
 /** Not a credential: a fixture string, typed into the form to prove where it goes. */
@@ -98,7 +99,16 @@ describe('AdminPage', () => {
     updateSettings: vi.fn(),
     accounts: vi.fn(),
     timeZones: vi.fn(),
+    health: vi.fn(),
   };
+
+  /** Only what the tiles read; the rest of the report belongs to System health's own tests. */
+  const healthWith = (warnings: number, backupAt: string | null, state = 'RECORDED') =>
+    ({
+      version: '0.9.0',
+      warnings: Array.from({ length: warnings }, () => ({ code: 'BACKUP_STALE', job: null })),
+      backup: { state, finishedAt: backupAt },
+    }) as unknown as SystemHealth;
 
   async function render(
     options: {
@@ -109,6 +119,7 @@ describe('AdminPage', () => {
       loadFails?: boolean;
       /** What a save made while the page loads is answered with. */
       update?: Observable<InstanceSettings>;
+      health?: Observable<SystemHealth>;
     } = {},
   ): Promise<ComponentFixture<AdminPage>> {
     auth = fakeAuth(options.user ?? OWNER);
@@ -125,6 +136,7 @@ describe('AdminPage', () => {
     );
     admin.settings.mockReturnValue(of(options.settings ?? FRESH));
     admin.timeZones.mockReturnValue(of({ content: ZONES }));
+    admin.health.mockReturnValue(options.health ?? of(healthWith(0, '2026-12-27T03:00:00Z')));
     admin.accounts.mockReturnValue(
       of({
         content: [...(options.accounts ?? [ADMIN_ACCOUNT, PARTNER])],
@@ -198,14 +210,181 @@ describe('AdminPage', () => {
     expect(text(fixture)).not.toMatch(/[$£€¥]/);
   });
 
-  it('links to System health without reading it, so opening the console costs nothing', async () => {
-    const fixture = await render();
+  describe('status tiles', () => {
+    const tiles = (fixture: ComponentFixture<AdminPage>): string[] =>
+      [...root(fixture).querySelectorAll('app-admin-tiles li')].map((tile) =>
+        [...tile.querySelectorAll('.tile-text > span')]
+          .map((line) => line.textContent?.trim())
+          .join(' '),
+      );
 
-    const link = [...root(fixture).querySelectorAll('a')].find(
-      (a) => a.textContent?.trim() === 'Open System health',
-    );
-    expect(link?.getAttribute('href')).toMatch(/health$/);
-    expect(Object.keys(admin)).not.toContain('health');
+    it('say the server is healthy, when it was backed up, and which version runs', async () => {
+      const fixture = await render();
+
+      expect(tiles(fixture)).toEqual([
+        'Healthy System health',
+        expect.stringMatching(/^Last backup 27 Dec 2026/),
+        'Version 0.9.0',
+      ]);
+      const link = root(fixture).querySelector('app-admin-tiles a');
+      expect(link?.getAttribute('href')).toMatch(/health$/);
+    });
+
+    it('count what needs a look, and say when there is no backup yet', async () => {
+      const fixture = await render({ health: of(healthWith(2, null, 'NONE')) });
+
+      expect(tiles(fixture)[0]).toBe('2 things to look at System health');
+      expect(tiles(fixture)[1]).toBe('Last backup No backup yet');
+      expect(root(fixture).querySelector('.tile-hint.is-negative')).not.toBeNull();
+    });
+
+    it('say one thing in the singular, and do not mistake an unreadable record for none', async () => {
+      const fixture = await render({ health: of(healthWith(1, null, 'UNREADABLE')) });
+
+      expect(tiles(fixture)[0]).toBe('1 thing to look at System health');
+      expect(tiles(fixture)[1]).toBe("Last backup Couldn't check");
+    });
+
+    it('keep the console working when the health check fails, still linking to it', async () => {
+      const fixture = await render({ health: throwError(() => apiError(500, 'internal-error')) });
+
+      expect(tiles(fixture)).toEqual([
+        "Couldn't check System health",
+        "Last backup Couldn't check",
+        'Version 0.9.0',
+      ]);
+      expect(root(fixture).querySelector('[role=alert]')).toBeNull();
+      expect(text(fixture)).toContain('Optional features');
+    });
+
+    it('never claim to be up to date: knowing would mean asking a server we run', async () => {
+      const fixture = await render();
+
+      expect(text(fixture)).not.toMatch(/up to date/i);
+    });
+  });
+
+  describe('optional features fold', () => {
+    const SOME_ON = {
+      ...FRESH,
+      bankConnectionsEnabled: true,
+      metalPricesEnabled: true,
+      metalPricesSource: 'x',
+      securityPricesEnabled: false,
+      securityPricesSource: 'x',
+      housePriceIndexEnabled: false,
+      housePriceIndexSource: 'x',
+      vinLookupEnabled: false,
+      vinLookupSource: 'x',
+      notificationsEnabled: false,
+      calendarFeedsEnabled: true,
+    } as InstanceSettings;
+
+    const toggle = (fixture: ComponentFixture<AdminPage>) =>
+      root(fixture).querySelector('button[aria-controls=admin-features-list]') as HTMLButtonElement;
+    const list = (fixture: ComponentFixture<AdminPage>) =>
+      root(fixture).querySelector('#admin-features-list') as HTMLElement;
+
+    it('starts folded, saying how many are on, with the switches hidden', async () => {
+      const fixture = await render({ settings: SOME_ON });
+
+      expect(toggle(fixture).textContent?.replace(/\s+/g, ' ').trim()).toBe(
+        'Optional features (3 on)',
+      );
+      expect(toggle(fixture).getAttribute('aria-expanded')).toBe('false');
+      expect(list(fixture).hidden).toBe(true);
+      expect(text(fixture)).toContain('All off by default. Each says what it sends.');
+    });
+
+    it('names the card after its heading, and the heading is the button', async () => {
+      const fixture = await render({ settings: SOME_ON });
+      const card = root(fixture).querySelector('[aria-labelledby=admin-features-heading]');
+
+      expect(card?.querySelector('h2 > button')).toBe(toggle(fixture));
+      expect(toggle(fixture).id).toBe('admin-features-heading');
+    });
+
+    it('opens and folds again, and says so to a screen reader', async () => {
+      const fixture = await render({ settings: SOME_ON });
+
+      toggle(fixture).click();
+      await settle(fixture);
+      expect(toggle(fixture).getAttribute('aria-expanded')).toBe('true');
+      expect(list(fixture).hidden).toBe(false);
+
+      toggle(fixture).click();
+      await settle(fixture);
+      expect(toggle(fixture).getAttribute('aria-expanded')).toBe('false');
+      expect(list(fixture).hidden).toBe(true);
+    });
+
+    it('says all off when none is on', async () => {
+      const fixture = await render({
+        settings: {
+          ...SOME_ON,
+          bankConnectionsEnabled: false,
+          metalPricesEnabled: false,
+          calendarFeedsEnabled: false,
+        },
+      });
+
+      expect(toggle(fixture).textContent?.replace(/\s+/g, ' ').trim()).toBe(
+        'Optional features (all off)',
+      );
+    });
+
+    it('counts none on for an older server that sends no switches', async () => {
+      const fixture = await render({ settings: FRESH });
+
+      expect(toggle(fixture).textContent).toContain('(all off)');
+    });
+
+    it('writes nothing by opening or folding', async () => {
+      const fixture = await render({ settings: SOME_ON });
+
+      toggle(fixture).click();
+      await settle(fixture);
+      toggle(fixture).click();
+      await settle(fixture);
+
+      expect(admin.updateSettings).not.toHaveBeenCalled();
+    });
+  });
+
+  it('says what each optional feature sends, in one line under its name', async () => {
+    const fixture = await render({
+      settings: {
+        ...FRESH,
+        bankConnectionsEnabled: false,
+        metalPricesEnabled: false,
+        metalPricesSource: 'x',
+        securityPricesEnabled: false,
+        securityPricesSource: 'x',
+        housePriceIndexEnabled: false,
+        housePriceIndexSource: 'x',
+        vinLookupEnabled: false,
+        vinLookupSource: 'x',
+        notificationsEnabled: false,
+        calendarFeedsEnabled: false,
+      } as InstanceSettings,
+    });
+    const rows = [
+      ...root(fixture).querySelectorAll('[aria-labelledby=admin-features-heading] .subsection'),
+    ].map((row) => [
+      row.querySelector('h3')?.textContent?.trim(),
+      row.querySelector('.setting-hint')?.textContent?.trim(),
+    ]);
+
+    expect(text(fixture)).toContain('All off by default. Each says what it sends.');
+    expect(rows).toEqual([
+      ['Bank connections', "SimpleFIN, with each household's own account."],
+      ['Live metal prices', 'Sends only the metal names.'],
+      ['Investment prices', 'Sends only the ticker symbols.'],
+      ['House price index', 'Downloads a public file. Sends nothing about you.'],
+      ['VIN lookup', "Sends only the VIN, to the US government's decoder."],
+      ['Notifications', 'Each member chooses where theirs go.'],
+      ['Calendar links', "A private link for each member's calendar app."],
+    ]);
   });
 
   it('says when setup has no recorded date rather than showing an empty fact', async () => {
@@ -494,15 +673,21 @@ describe('AdminPage', () => {
   it('lists who can sign in, read-only, and marks the one administrator', async () => {
     const fixture = await render();
 
-    const rows = Array.from(root(fixture).querySelectorAll<HTMLElement>('.rows .row'));
+    const columns = [...root(fixture).querySelectorAll('table thead th')].map((th) =>
+      th.textContent?.trim(),
+    );
+    expect(columns).toEqual(['Name', 'Email', 'Joined']);
+    const rows = Array.from(root(fixture).querySelectorAll<HTMLElement>('table tbody tr'));
     expect(rows).toHaveLength(2);
     expect(rows[0].textContent).toContain('Alex Rivera');
-    expect(rows[0].textContent).toContain('Administrator');
-    expect(rows[0].textContent).toContain('You');
+    expect(rows[0].textContent).toContain('Instance admin');
+    expect(rows[0].textContent).toContain('(you)');
     expect(rows[0].textContent).toContain('Active');
     expect(rows[1].textContent).toContain('Sam Rivera');
     expect(rows[1].textContent).toContain('Disabled');
-    expect(rows[1].textContent).not.toContain('Administrator');
+    expect(rows[1].textContent).not.toContain('Instance admin');
+    expect(text(fixture)).toContain('Admins manage accounts, never household money.');
+    expect(root(fixture).querySelector('table')?.textContent).not.toMatch(/Household|Last seen/);
     // Read-only in this slice: no row offers an action.
     for (const row of rows) {
       expect(row.querySelector('button')).toBeNull();
@@ -532,14 +717,15 @@ describe('AdminPage', () => {
     expect(text(fixture)).toContain('0.9.0');
   });
 
-  it('asks each of the three read endpoints once, and writes nothing on arrival', async () => {
+  it('asks each of its four read endpoints once, and writes nothing on arrival', async () => {
     const fixture = await render();
 
     expect(admin.instance).toHaveBeenCalledTimes(1);
     expect(admin.settings).toHaveBeenCalledTimes(1);
     expect(admin.accounts).toHaveBeenCalledTimes(1);
+    expect(admin.health).toHaveBeenCalledTimes(1);
     expect(admin.updateSettings).not.toHaveBeenCalled();
-    expect(text(fixture)).toContain('Signing in');
+    expect(text(fixture)).toContain('Sign-ups and sign-in');
   });
 
   describe('time zone', () => {
@@ -795,7 +981,7 @@ describe('AdminPage', () => {
 
       expect(text(fixture)).toContain('Off. This server sends no VIN anywhere.');
       expect(text(fixture)).toContain(
-        'Only when a member taps Look up, your server sends the VIN to vpic.nhtsa.dot.gov.',
+        'Only when a member taps Fill in from the VIN, your server sends the VIN to vpic.nhtsa.dot.gov.',
       );
       expect(text(fixture)).toContain('Only the VIN is sent.');
     });

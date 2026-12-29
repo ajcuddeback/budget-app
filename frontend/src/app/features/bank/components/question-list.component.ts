@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import { DateOnlyPipe, MoneyPipe } from '../../../core/i18n/format.pipes';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { MessageKey } from '../../../core/i18n/messages';
@@ -95,7 +95,9 @@ let nextId = 0;
                   type="button"
                   class="btn btn-primary btn-small"
                   [disabled]="busyId() !== null"
-                  [attr.aria-describedby]="'bank-question-' + question.id"
+                  [attr.aria-describedby]="
+                    'bank-question-' + question.id + ' bank-question-note-' + question.id
+                  "
                   (click)="answered.emit({ question, answer: 'SAME' })"
                 >
                   {{ (question.bankRowId ? 'bank.answer.after.SAME' : 'bank.answer.SAME') | t }}
@@ -111,19 +113,49 @@ let nextId = 0;
                 {{ (question.bankRowId ? 'bank.answer.after.NEW' : 'bank.answer.NEW') | t }}
               </button>
               @if (!question.bankRowId || question.match) {
-                <button
-                  type="button"
-                  class="btn btn-secondary btn-small"
-                  [disabled]="busyId() !== null"
-                  [attr.aria-describedby]="
-                    'bank-question-' + question.id + (question.bankRowId ? '' : ' ' + hintId)
-                  "
-                  (click)="answered.emit({ question, answer: 'SKIP' })"
-                >
-                  {{ (question.bankRowId ? 'bank.answer.after.SKIP' : 'bank.answer.SKIP') | t }}
-                </button>
+                @if (skipping() === question.id) {
+                  <!-- Skip is for good, so it is asked once more before it is sent. -->
+                  <span
+                    class="cluster"
+                    role="group"
+                    [attr.aria-label]="'bank.question.skipAsk' | t"
+                  >
+                    <button
+                      type="button"
+                      class="btn btn-secondary btn-small"
+                      [disabled]="busyId() !== null"
+                      (click)="answered.emit({ question, answer: 'SKIP' })"
+                    >
+                      {{ 'bank.question.skipConfirm' | t }}
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-ghost btn-small"
+                      (click)="skipping.set(null)"
+                    >
+                      {{ 'common.cancel' | t }}
+                    </button>
+                  </span>
+                } @else {
+                  <button
+                    type="button"
+                    class="btn btn-ghost btn-small"
+                    [disabled]="busyId() !== null"
+                    [attr.aria-describedby]="
+                      'bank-question-' + question.id + (question.bankRowId ? '' : ' ' + hintId)
+                    "
+                    (click)="skipping.set(question.id)"
+                  >
+                    {{ (question.bankRowId ? 'bank.answer.after.SKIP' : 'bank.answer.SKIP') | t }}
+                  </button>
+                }
               }
             </div>
+            @if (question.match?.sameOffered) {
+              <p class="small muted note" [id]="'bank-question-note-' + question.id">
+                {{ 'needsYou.note.sameOne' | t }}
+              </p>
+            }
           }
         </li>
       }
@@ -140,7 +172,7 @@ let nextId = 0;
       flex-direction: column;
       gap: var(--space-3);
       padding-block: var(--space-4);
-      border-block-end: 1px solid var(--color-divider);
+      border-block-end: 1px solid var(--line);
     }
     .question:last-child {
       border-block-end: 0;
@@ -153,7 +185,7 @@ let nextId = 0;
     }
     .side {
       padding: var(--space-2) var(--space-3);
-      border: 1px solid var(--color-divider);
+      border: 1px solid var(--line);
       border-radius: var(--radius-sm);
     }
     .side-line {
@@ -176,6 +208,9 @@ let nextId = 0;
       font-variant-numeric: tabular-nums;
       font-weight: 700;
     }
+    .note {
+      margin: 0;
+    }
     .amount-change {
       margin: 0;
       font-weight: 600;
@@ -190,6 +225,9 @@ export class BankQuestionListComponent {
   readonly busyId = input<string | null>(null);
 
   readonly answered = output<Answered>();
+
+  /** The question whose Skip is waiting for its second tap. */
+  protected readonly skipping = signal<string | null>(null);
 
   /** The Skip hint is about held rows; a row already in the ledger is removed, in its words. */
   protected readonly anyHeld = computed(() => this.questions().some((one) => !one.bankRowId));

@@ -138,13 +138,13 @@ let nextId = 0;
   styles: `
     .more summary {
       cursor: pointer;
-      color: var(--color-accent-text);
+      color: var(--brand);
       padding-block: var(--space-2);
     }
     .name {
       margin: 0;
       padding: var(--space-3);
-      border: 1px solid var(--color-divider);
+      border: 1px solid var(--line);
       border-radius: var(--radius-sm);
     }
   `,

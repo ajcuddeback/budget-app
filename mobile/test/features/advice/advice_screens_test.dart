@@ -51,7 +51,7 @@ void main() {
         prepare: (server) {
           if (advice != null) server.advice = adviceAnswer(advice);
         },
-        on: (p) => p.tap('Budget'),
+        on: (p) => p.openBills(),
       );
 
   group('the Budget tab', () {
@@ -191,6 +191,27 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Pay Travel Card', skipOffstage: false), findsOneWidget);
+      expect(find.text('Dismiss', skipOffstage: false), findsNothing);
+    });
+    testWidgets("warns that card spending is past what's left while the month is not over plan", (
+      tester,
+    ) async {
+      // The demo month has $25.90 still free: the hero says covered, and Over by says nothing.
+      // The tip is the one warning before the month goes over, so Home keeps it (redesign-a.md,
+      // decision 10).
+      final server = FixtureServer.load('demo', state: 'demo')
+        ..advice = adviceAnswer({
+          'overBy': null,
+          'tips': [cardSpendingTip(cardId: 'acc-0003', cardName: 'Travel Card')],
+        });
+      await pumpApp(tester, TestPhone(server: server)..signedIn('owner'));
+      expect(
+        find.text(
+          r"Your card spending outside your plan ($250.00) is more than what's left ($50.00).",
+          skipOffstage: false,
+        ),
+        findsOneWidget,
+      );
       expect(find.text('Dismiss', skipOffstage: false), findsNothing);
     });
   });

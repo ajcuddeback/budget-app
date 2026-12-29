@@ -25,8 +25,13 @@ import tools.jackson.databind.JsonNode;
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
 class DebtPayoffMonthsIT extends PlannerTestBase {
 
-    private static final String LOAN_PAYOFF = NOW.plusMonths(2).toString();
-    private static final String CARD_PAYOFF = NOW.plusMonths(11).toString();
+    private static String loanPayoff() {
+        return now().plusMonths(2).toString();
+    }
+
+    private static String cardPayoff() {
+        return now().plusMonths(11).toString();
+    }
 
     private record Debts(UUID bill, UUID loan, UUID card) {}
 
@@ -36,17 +41,17 @@ class DebtPayoffMonthsIT extends PlannerTestBase {
         ApiClient owner = household.owner();
         Debts debts = seed(owner, "100.00");
 
-        assertThat(payoff(owner, "", debts.loan())).isEqualTo(LOAN_PAYOFF);
-        assertThat(payoff(owner, "", debts.card())).isEqualTo(CARD_PAYOFF);
+        assertThat(payoff(owner, "", debts.loan())).isEqualTo(loanPayoff());
+        assertThat(payoff(owner, "", debts.card())).isEqualTo(cardPayoff());
 
         // The payoff month still counts the loan through its bill.
-        JsonNode paidOffMonth = summary(owner, NOW.plusMonths(2));
+        JsonNode paidOffMonth = summary(owner, now().plusMonths(2));
         assertThat(paidOffMonth.get("debtPayments").asString()).isEqualTo("400.0000");
         assertThat(paidOffMonth.get("billsExcludingDebts").asString()).isEqualTo("0.0000");
         assertThat(paidOffMonth.get("debtPlanExtra").asString()).isEqualTo("100.0000");
 
         // The month after: no loan, no bill, and its $100 rolls on to the card in the plan's part.
-        JsonNode after = summary(owner, NOW.plusMonths(3));
+        JsonNode after = summary(owner, now().plusMonths(3));
         assertThat(after.get("debtPayments").asString()).isEqualTo("400.0000");
         assertThat(after.get("debtPlanExtra").asString()).isEqualTo("200.0000");
         assertThat(after.get("bills").asString()).isEqualTo("0.0000");
@@ -58,9 +63,9 @@ class DebtPayoffMonthsIT extends PlannerTestBase {
                 .isEqualTo("PAID_OFF_BY_PLAN");
 
         // The card's payoff month still pays it; the month after, the plan has nothing left to pay.
-        assertThat(summary(owner, NOW.plusMonths(11)).get("debtPayments").asString())
+        assertThat(summary(owner, now().plusMonths(11)).get("debtPayments").asString())
                 .isEqualTo("400.0000");
-        JsonNode debtFree = summary(owner, NOW.plusMonths(12));
+        JsonNode debtFree = summary(owner, now().plusMonths(12));
         assertThat(debtFree.get("debtPayments").asString()).isEqualTo("0.0000");
         assertThat(debtFree.get("debtPlanExtra").isNull()).isTrue();
         assertThat(money(debtFree, "left").subtract(money(paidOffMonth, "left")))
@@ -74,7 +79,7 @@ class DebtPayoffMonthsIT extends PlannerTestBase {
         Debts debts = seed(owner, "100.00");
 
         for (int ahead = 0; ahead <= 2; ahead++) {
-            JsonNode month = summary(owner, NOW.plusMonths(ahead));
+            JsonNode month = summary(owner, now().plusMonths(ahead));
             assertThat(ids(month.get("breakdown").get("debtPayments").get("items")))
                     .as("month %d", ahead)
                     .containsExactlyInAnyOrder(debts.loan().toString(), debts.card().toString());
@@ -95,24 +100,24 @@ class DebtPayoffMonthsIT extends PlannerTestBase {
         // what-if.
         String loanFaster = payoff(owner, "?extraAmount=300.00", debts.loan());
         String cardFaster = payoff(owner, "?extraAmount=300.00", debts.card());
-        assertThat(loanFaster).isEqualTo(NOW.plusMonths(1).toString());
-        assertThat(cardFaster).isEqualTo(NOW.plusMonths(7).toString());
+        assertThat(loanFaster).isEqualTo(now().plusMonths(1).toString());
+        assertThat(cardFaster).isEqualTo(now().plusMonths(7).toString());
 
         // Each month's real column is the real summary; the scenario drops the loan a month sooner.
         for (int ahead = 0; ahead <= 13; ahead++) {
-            JsonNode compared = comparison(owner, scenario, NOW.plusMonths(ahead));
-            JsonNode real = summary(owner, NOW.plusMonths(ahead));
+            JsonNode compared = comparison(owner, scenario, now().plusMonths(ahead));
+            JsonNode real = summary(owner, now().plusMonths(ahead));
             for (String figure : FIGURES) {
                 assertThat(compared.get("real").get(figure).asString())
                         .as("%s in month %d", figure, ahead)
                         .isEqualTo(real.get(figure).asString());
             }
         }
-        JsonNode month2 = comparison(owner, scenario, NOW.plusMonths(1));
+        JsonNode month2 = comparison(owner, scenario, now().plusMonths(1));
         assertThat(billLine(month2, debts.bill()).get("scenario").asString()).isEqualTo("100.0000");
         assertThat(month2.get("note").isNull()).isTrue();
 
-        JsonNode month3 = comparison(owner, scenario, NOW.plusMonths(2));
+        JsonNode month3 = comparison(owner, scenario, now().plusMonths(2));
         assertThat(billLine(month3, debts.bill()).get("real").asString()).isEqualTo("100.0000");
         assertThat(billLine(month3, debts.bill()).get("scenario").asString()).isEqualTo("0.0000");
         assertThat(month3.get("scenario").get("debtPayments").asString()).isEqualTo("600.0000");
@@ -121,12 +126,12 @@ class DebtPayoffMonthsIT extends PlannerTestBase {
 
         // The scenario is debt-free after month 8; the real plan still pays until month 12.
         assertThat(
-                        comparison(owner, scenario, NOW.plusMonths(7))
+                        comparison(owner, scenario, now().plusMonths(7))
                                 .get("scenario")
                                 .get("debtPayments")
                                 .asString())
                 .isEqualTo("600.0000");
-        JsonNode month9 = comparison(owner, scenario, NOW.plusMonths(8));
+        JsonNode month9 = comparison(owner, scenario, now().plusMonths(8));
         assertThat(month9.get("scenario").get("debtPayments").asString()).isEqualTo("0.0000");
         assertThat(month9.get("real").get("debtPayments").asString()).isEqualTo("400.0000");
         assertThat(month9.get("difference").get("left").asString()).isEqualTo("400.0000");
@@ -147,8 +152,8 @@ class DebtPayoffMonthsIT extends PlannerTestBase {
         assertThat(run.get("months")).hasSize(12);
         for (int i = 0; i < 12; i++) {
             JsonNode month = run.get("months").get(i);
-            JsonNode compared = comparison(owner, scenario, NOW.plusMonths(i + 1));
-            assertThat(month.get("month").asString()).isEqualTo(NOW.plusMonths(i + 1).toString());
+            JsonNode compared = comparison(owner, scenario, now().plusMonths(i + 1));
+            assertThat(month.get("month").asString()).isEqualTo(now().plusMonths(i + 1).toString());
             for (String side : new String[] {"real", "scenario", "difference"}) {
                 for (String figure : FIGURES) {
                     assertThat(month.get(side).get(figure).asString())
@@ -157,9 +162,9 @@ class DebtPayoffMonthsIT extends PlannerTestBase {
                 }
             }
         }
-        assertThat(run.get("realDebtFree").asString()).isEqualTo(CARD_PAYOFF);
+        assertThat(run.get("realDebtFree").asString()).isEqualTo(cardPayoff());
         assertThat(run.get("scenarioDebtFree").asString())
-                .isEqualTo(NOW.plusMonths(7).toString())
+                .isEqualTo(now().plusMonths(7).toString())
                 .isEqualTo(
                         ok(owner.get("/api/debt-plan/projection?extraAmount=300.00"))
                                 .get("currencies")
@@ -196,15 +201,15 @@ class DebtPayoffMonthsIT extends PlannerTestBase {
                 owner.post(
                         "/api/debt-plan/planned-extras",
                         "{\"debtId\":\"%s\",\"month\":\"%s\",\"amount\":\"200.00\"}"
-                                .formatted(debts.loan(), NOW.plusMonths(1)));
+                                .formatted(debts.loan(), now().plusMonths(1)));
         assertThat(planned.status()).as(planned.body()).isEqualTo(201);
 
         // $200 + $200 planned in month 2 clears the loan's last $400 there.
-        assertThat(payoff(owner, "", debts.loan())).isEqualTo(NOW.plusMonths(1).toString());
-        JsonNode payoffMonth = summary(owner, NOW.plusMonths(1));
+        assertThat(payoff(owner, "", debts.loan())).isEqualTo(now().plusMonths(1).toString());
+        JsonNode payoffMonth = summary(owner, now().plusMonths(1));
         assertThat(ids(payoffMonth.get("breakdown").get("debtPayments").get("items")))
                 .contains(debts.loan().toString());
-        JsonNode after = summary(owner, NOW.plusMonths(2));
+        JsonNode after = summary(owner, now().plusMonths(2));
         assertThat(ids(after.get("breakdown").get("debtPayments").get("items")))
                 .containsExactly(debts.card().toString());
         assertThat(after.get("debtPlanExtra").asString()).isEqualTo("200.0000");
@@ -218,12 +223,12 @@ class DebtPayoffMonthsIT extends PlannerTestBase {
 
         // $300 a month of minimums: the loan clears in month 6, then the card takes all $300.
         String loanPayoff = payoff(owner, "", debts.loan());
-        assertThat(loanPayoff).isEqualTo(NOW.plusMonths(5).toString());
-        JsonNode after = summary(owner, NOW.plusMonths(6));
+        assertThat(loanPayoff).isEqualTo(now().plusMonths(5).toString());
+        JsonNode after = summary(owner, now().plusMonths(6));
         assertThat(after.get("debtPayments").asString()).isEqualTo("300.0000");
         assertThat(after.get("debtPlanExtra").asString()).isEqualTo("100.0000");
         assertThat(after.get("left").asString())
-                .isEqualTo(summary(owner, NOW.plusMonths(5)).get("left").asString());
+                .isEqualTo(summary(owner, now().plusMonths(5)).get("left").asString());
     }
 
     @Test
@@ -235,14 +240,14 @@ class DebtPayoffMonthsIT extends PlannerTestBase {
                 owner.post(
                         "/api/bills",
                         "{\"name\":\"Gym\",\"expectedAmount\":\"40.00\",\"schedule\":%s,\"endDate\":\"%s\"}"
-                                .formatted(MONTHLY_1, NOW.plusMonths(1).atEndOfMonth()));
+                                .formatted(MONTHLY_1, now().plusMonths(1).atEndOfMonth()));
         UUID gymId = created(gym, "the gym");
         UUID scenario = scenario(owner, "As it is");
 
-        JsonNode last = comparison(owner, scenario, NOW.plusMonths(1));
+        JsonNode last = comparison(owner, scenario, now().plusMonths(1));
         assertThat(billLine(last, gymId).get("real").asString()).isEqualTo("40.0000");
         assertThat(billLine(last, gymId).get("scenario").asString()).isEqualTo("40.0000");
-        JsonNode ended = comparison(owner, scenario, NOW.plusMonths(2));
+        JsonNode ended = comparison(owner, scenario, now().plusMonths(2));
         assertThat(billLine(ended, gymId).get("real").asString()).isEqualTo("0.0000");
         assertThat(billLine(ended, gymId).get("scenario").asString()).isEqualTo("0.0000");
     }

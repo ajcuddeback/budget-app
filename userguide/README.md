@@ -65,7 +65,7 @@ account to seeing your first month's budget.
 | [Link your bank accounts](features/link-your-bank-accounts.md) | Match each bank account to yours, or make a new one; the Sync from date; savings vaults |
 | [Track a loan from your bank](features/track-a-loan-from-your-bank.md) | Link a loan at your bank to its debt, so the balance follows the bank |
 | [Keep a loan your bank can't sync](features/keep-a-loan-your-bank-cant-sync.md) | Accounts your bank can't sync: keep a mortgage or loan by hand, pay it from checking so both balances move, and never record it twice |
-| [Sync your bank and check balances](features/sync-your-bank-and-check-balances.md) | Sync now and its limits, what comes in, what's new or pending at the bank, and when your balance differs from the bank's |
+| [Sync your bank and check balances](features/sync-your-bank-and-check-balances.md) | Check now and its limits, what comes in, what's new or pending at the bank, and when your balance differs from the bank's |
 | [Record a payment your bank has already brought in](features/use-the-banks-row.md) | Use the bank's row when you mark a bill or paycheck, pay a debt or card, or move goal money |
 | [Answer "Same one?" questions from your bank](features/answer-bank-questions.md) | What to do when the bank sends something that looks like what you already entered, or you record something the bank already brought in |
 | [Pause, reconnect or disconnect your bank](features/pause-reconnect-or-disconnect-your-bank.md) | Resume after a restore, swap the setup token, remove the bank, delete a linked account |
@@ -82,8 +82,8 @@ account to seeing your first month's budget.
 | [Save towards a goal](features/save-towards-a-goal.md)                          | Add a goal, set money aside or take it out, and why your savings account and the goal can differ                 |
 | [Change what you set aside each month](features/change-what-you-set-aside.md)   | Put more or less towards a goal from this month or next, and what that does to what's left                       |
 | [Track what you own](features/track-what-you-own.md)                            | Add your home, car, gold or silver at a value, link it to its loan, and see your equity                          |
-| [See your metals over time](features/see-your-metals-over-time.md) | The Metals tab: a chart for each metal in its own colour, each metal folded into one row, and the range and table |
-| [Keep the value of your home or car over time](features/keep-the-value-of-your-home-or-car-over-time.md) | The tabs on Assets, Value over time, and a Value history page to add a past value or delete one |
+| [See your metals over time](features/see-your-metals-over-time.md) | The Precious metals group: a card for each holding, a chart for each metal in its own colour, and the range and table |
+| [Keep the value of your home or car over time](features/keep-the-value-of-your-home-or-car-over-time.md) | Open a thing's Value history from its card, see its value over time, add a past value or delete one |
 | [Follow house prices for your home](features/follow-house-prices-for-your-home.md) | Let a home's value follow house prices in its state or city, from what you paid, and type a value to stop |
 | [Estimate your car's value](features/estimate-your-cars-value.md) | Fill in your car's details, look up its VIN, and let Budget Owl estimate what it's worth now |
 | [Move money to and from an investment](features/move-money-to-and-from-an-investment.md) | File money sent to a brokerage or retirement account, or taken back out, so it is not spending or income; add or take out money on the investment |

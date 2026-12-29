@@ -8,7 +8,7 @@ turn it on.
 ## Before you start
 
 This is for whoever runs your Budget Owl server: you need to be its **administrator**, the one
-account that sees **Admin** under **More** in the menu. See
+account that sees **Admin** in **Settings**. See
 [See who can sign in to your server](see-who-can-sign-in.md).
 
 Your server needs to be able to reach the internet. Nothing else does: the web page and the phone
@@ -29,17 +29,22 @@ Read this before you turn it on. The **Live metal prices** section in **Admin** 
 
 ## Steps
 
-1. Select **More** in the menu across the top, then **Admin**.
+1. Select **Settings** in the menu on the left, then select the **Admin** tab.
 
-   The **Administration** screen opens.
+   Admin opens.
 
-2. Find **Live metal prices**, inside **This instance**.
+2. Select **Optional features**.
+
+   The list opens. Its heading says how many optional features are on, for example
+   **Optional features (all off)**.
+
+3. Find **Live metal prices**.
 
    It reads _"Off. This server looks nothing up."_
 
    ![The Live metal prices part of Admin, switched off, saying exactly what the server would send and to which address.](../images/turn-on-live-metal-prices--off.png)
 
-3. Select **Turn on live metal prices**.
+4. Select **Turn on live metal prices**.
 
    You'll see _"Live metal prices are on. The first prices arrive within a few minutes."_ and the
    section now reads _"On. This server looks up metal prices."_
@@ -49,7 +54,8 @@ Read this before you turn it on. The **Live metal prices** section in **Admin** 
 ## What you'll see
 
 Within a few minutes, metal holdings that follow the live price show a value and a line like
-_"Spot $2,341.10/oz, 3 hours ago"_ on the **Assets** page. Prices are in US dollars per troy ounce.
+_"Live price · 9:12 AM"_ on their cards on **Things you own**. Prices are in US dollars per troy
+ounce.
 
 ## Turn it off
 

@@ -2,8 +2,8 @@ import { expect, test } from '../../helpers/doc-capture.js';
 import { mockApi } from '../../helpers/mock-api.js';
 
 /**
- * Screens for the guide keep-the-value-of-your-home-or-car-over-time (#101, #102): the tabs on the
- * Assets page, Value over time, and a Value history page. `withHome` adds the Maple Street house to
+ * Screens for the guide keep-the-value-of-your-home-or-car-over-time (#102, #180): the groups on
+ * Things you own, and a Value history page. `withHome` adds the Maple Street house to
  * the demo's car (`ast-0001`) and guitar (`ast-0004`); each has several dated values
  * (`fixtures/asset-values.ts`). Adding and deleting run against the mock's own store.
  */
@@ -12,34 +12,32 @@ test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
 });
 
-test('@doc the tabs and Value over time', async ({ page, doc }) => {
+test('@doc the groups on Things you own', async ({ page, doc }) => {
   doc.guide('keep-the-value-of-your-home-or-car-over-time');
   await mockApi(page, { session: 'owner', withHome: true });
   await page.goto('/assets');
-  const tabs = page.getByRole('tablist');
-  await expect(tabs).toBeVisible();
-  await doc.capture('tabs', 'The Assets page with a tab for each kind you hold: Metals, Property, Vehicles and Other.', {
-    highlight: tabs,
+  const homes = page.locator('section.group').first();
+  await expect(homes.getByRole('link', { name: 'Maple Street house', exact: true })).toBeVisible();
+  await doc.capture('tabs', 'Things you own: the Home and vehicles group, with a card for the Maple Street house and one for the Subaru Outback.', {
+    highlight: homes,
     step: 1,
   });
 
-  await page.getByRole('tab', { name: 'Vehicles' }).click();
-  await expect(page.getByRole('tab', { name: 'Vehicles' })).toHaveAttribute('aria-selected', 'true');
-  await expect(page.getByTestId('tab-total')).toBeVisible();
+  const car = page.getByTestId('asset-ast-0001');
   await doc.capture(
     'vehicles',
-    'The Vehicles tab: the total, Value over time with a stepped line for the Subaru Outback, and the Subaru below with Value history, Sell, Edit and Delete.',
-    { fullPage: true },
+    'The Subaru Outback’s card: its name opens its Value history; under it, Your value · Aug 15 and $16,500.00.',
+    { focus: car },
   );
 });
 
 test('@doc a Value history page', async ({ page, doc }) => {
   doc.guide('keep-the-value-of-your-home-or-car-over-time');
   await mockApi(page, { session: 'owner', withHome: true });
-  await page.goto('/assets?tab=other');
-  const link = page.getByRole('link', { name: /Value history\s+1968 Gibson guitar/ });
+  await page.goto('/assets');
+  const link = page.getByRole('link', { name: '1968 Gibson guitar', exact: true });
   await expect(link).toBeVisible();
-  await doc.capture('link', 'The Other tab: the 1968 Gibson guitar with its Value history button.', {
+  await doc.capture('link', 'Everything else: the 1968 Gibson guitar’s card, whose name opens its Value history.', {
     highlight: link,
     step: 1,
   });

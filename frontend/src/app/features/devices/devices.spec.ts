@@ -171,7 +171,9 @@ describe('DevicesPage', () => {
 
   it('lists browsers in words a person recognises, marks this one, and calls a phone by its own name', async () => {
     const fixture = await render();
-    const rows = Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('.rows > li'));
+    const rows = Array.from<HTMLElement>(
+      fixture.nativeElement.querySelectorAll('.settings-rows > li'),
+    );
 
     expect(rows).toHaveLength(3);
     expect(rows[0].textContent).toContain('Chrome on Linux');
@@ -196,13 +198,13 @@ describe('DevicesPage', () => {
 
     (
       fixture.nativeElement
-        .querySelectorAll('.rows > li')[1]
+        .querySelectorAll('.settings-rows > li')[1]
         .querySelector('button') as HTMLButtonElement
     ).click();
     await settle(fixture);
 
     expect(service.revoke).toHaveBeenCalledWith('s-mac');
-    expect(fixture.nativeElement.querySelectorAll('.rows > li')).toHaveLength(2);
+    expect(fixture.nativeElement.querySelectorAll('.settings-rows > li')).toHaveLength(2);
     expect(fixture.nativeElement.textContent).toContain('That device has been signed out.');
     expect(fixture.nativeElement.querySelector('dialog')).toBeNull();
   });
@@ -213,7 +215,7 @@ describe('DevicesPage', () => {
 
     (
       fixture.nativeElement
-        .querySelectorAll('.rows > li')[0]
+        .querySelectorAll('.settings-rows > li')[0]
         .querySelector('button') as HTMLButtonElement
     ).click();
     await settle(fixture);
@@ -222,7 +224,7 @@ describe('DevicesPage', () => {
     );
     expect(service.revoke).not.toHaveBeenCalled();
 
-    fixture.nativeElement.querySelector('dialog .btn-danger').click();
+    fixture.nativeElement.querySelector('dialog .btn-primary').click();
     await settle(fixture);
 
     expect(service.revoke).toHaveBeenCalledWith('s-here');
@@ -233,7 +235,7 @@ describe('DevicesPage', () => {
     const fixture = await render();
     (
       fixture.nativeElement
-        .querySelectorAll('.rows > li')[0]
+        .querySelectorAll('.settings-rows > li')[0]
         .querySelector('button') as HTMLButtonElement
     ).click();
     await settle(fixture);
@@ -251,7 +253,7 @@ describe('DevicesPage', () => {
 
     (
       fixture.nativeElement
-        .querySelectorAll('.rows > li')[1]
+        .querySelectorAll('.settings-rows > li')[1]
         .querySelector('button') as HTMLButtonElement
     ).click();
     await settle(fixture);
@@ -259,7 +261,7 @@ describe('DevicesPage', () => {
     expect(fixture.nativeElement.querySelector('[role=alert]').textContent).toContain(
       'could not be found',
     );
-    expect(fixture.nativeElement.querySelectorAll('.rows > li')).toHaveLength(3);
+    expect(fixture.nativeElement.querySelectorAll('.settings-rows > li')).toHaveLength(3);
   });
 
   it('shows a failure to load, and retries', async () => {
@@ -272,7 +274,7 @@ describe('DevicesPage', () => {
     buttonNamed(fixture.nativeElement, 'Try again').click();
     await settle(fixture);
 
-    expect(fixture.nativeElement.querySelectorAll('.rows > li')).toHaveLength(3);
+    expect(fixture.nativeElement.querySelectorAll('.settings-rows > li')).toHaveLength(3);
   });
 
   describe('household devices', () => {
@@ -300,7 +302,9 @@ describe('DevicesPage', () => {
       const fixture = await render(OWNER, HOUSEHOLD);
       service.revokeForMember.mockReturnValue(of(undefined));
 
-      section(fixture.nativeElement)!.querySelector<HTMLButtonElement>('.rows button')!.click();
+      section(fixture.nativeElement)!
+        .querySelector<HTMLButtonElement>('.settings-rows button')!
+        .click();
       await settle(fixture);
 
       expect(service.revokeForMember).toHaveBeenCalledWith('t-sam-phone');
@@ -315,7 +319,9 @@ describe('DevicesPage', () => {
       const fixture = await render(OWNER, HOUSEHOLD);
       service.revokeForMember.mockReturnValue(throwError(() => apiError(404, 'not-found')));
 
-      section(fixture.nativeElement)!.querySelector<HTMLButtonElement>('.rows button')!.click();
+      section(fixture.nativeElement)!
+        .querySelector<HTMLButtonElement>('.settings-rows button')!
+        .click();
       await settle(fixture);
 
       const household = section(fixture.nativeElement)!;
@@ -342,7 +348,7 @@ describe('DevicesPage', () => {
 
         expect(section(fixture.nativeElement)).toBeNull();
         expect(service.listHousehold).not.toHaveBeenCalled();
-        expect(fixture.nativeElement.querySelectorAll('.rows > li')).toHaveLength(3);
+        expect(fixture.nativeElement.querySelectorAll('.settings-rows > li')).toHaveLength(3);
       },
     );
   });

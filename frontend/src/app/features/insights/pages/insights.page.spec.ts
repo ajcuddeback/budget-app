@@ -24,58 +24,50 @@ import { InsightsPage } from './insights.page';
 function month(period: string, overrides: Partial<MonthFigures> = {}): MonthFigures {
   return {
     period,
-    income: '5240.0000',
-    spending: '4334.0000',
+    income: '3159.0900',
+    spending: '2080.4400',
     uncategorisedIn: '0.0000',
     uncategorisedOut: '0.0000',
-    kept: '906.0000',
+    kept: '1078.6500',
     complete: true,
     ...overrides,
   };
 }
 
-const GBP: CurrencyIncomeAndSpending = {
-  currency: 'GBP',
+const USD: CurrencyIncomeAndSpending = {
+  currency: 'USD',
   months: [
-    month('2026-06', { income: '5240.0000', spending: '3830.0000', kept: '1410.0000' }),
-    month('2026-07', { spending: '-50.0000', kept: '5290.0000', uncategorisedOut: '54.8000' }),
-    month('2026-08', {
-      income: '5610.0000',
-      spending: '200.0000',
-      kept: '5410.0000',
-      complete: false,
-    }),
+    month('2026-06'),
+    month('2026-07', { spending: '-50.0000', kept: '3209.0900' }),
+    month('2026-08', { income: '220.0000', spending: '1872.6500', complete: false }),
   ],
   totals: {
-    income: '16090.0000',
-    spending: '3980.0000',
+    income: '6538.1800',
+    spending: '3903.0900',
     uncategorisedIn: '0.0000',
-    uncategorisedOut: '54.8000',
-    kept: '12055.2000',
+    uncategorisedOut: '0.0000',
+    kept: '2635.0900',
   },
   // Deliberately not the mean of the months above: the page shows the server's figure and never
   // computes its own.
-  averageKept: '906.0000',
-  bestMonth: { period: '2026-06', kept: '1410.0000' },
-  completeMonths: 2,
+  averageKept: '1078.6500',
+  bestMonth: { period: '2026-07', kept: '3209.0900' },
+  completeMonths: 11,
   uncategorisedCount: 3,
   transactionCount: 41,
 };
 
 const EUR: CurrencyIncomeAndSpending = {
-  ...GBP,
+  ...USD,
   currency: 'EUR',
-  months: GBP.months.map((m) => ({ ...m, income: '777.0000' })),
   averageKept: '12.0000',
-  bestMonth: { period: '2026-07', kept: '33.0000' },
-  uncategorisedCount: 0,
 };
 
 const INCOME: IncomeAndSpending = {
-  from: '2026-06',
+  from: '2025-09',
   to: '2026-08',
-  baseCurrency: 'GBP',
-  currencies: [GBP],
+  baseCurrency: 'USD',
+  currencies: [USD],
 };
 
 function category(name: string, overrides: Partial<CategorySpending> = {}): CategorySpending {
@@ -86,46 +78,64 @@ function category(name: string, overrides: Partial<CategorySpending> = {}): Cate
     spending: '100.0000',
     comparedSpending: '100.0000',
     change: '0.0000',
-    share: '0.1000',
+    share: '0.0500',
     direct: '100.0000',
     children: [],
     ...overrides,
   };
 }
 
-const WHERE: SpendingByCategory = {
+/** August so far, against all of July. */
+const AUGUST: SpendingByCategory = {
+  from: '2026-08',
+  to: '2026-08',
+  comparedFrom: '2026-07',
+  comparedTo: '2026-07',
+  complete: false,
+  baseCurrency: 'USD',
+  currencies: [
+    {
+      currency: 'USD',
+      spending: '1872.6500',
+      comparedSpending: '1943.1000',
+      categories: [
+        // The share is the server's own: 83% because it said "0.8300".
+        category('Bills', {
+          spending: '1548.3000',
+          share: '0.8300',
+          children: [category('Rent', { spending: '1200.0000' })],
+        }),
+        category('Groceries', { spending: '191.1500', share: '0.1000' }),
+        category('Transport', { spending: '92.0000' }),
+        category('Eating Out', { spending: '41.2000', share: '0.0200' }),
+        category('Shopping', { spending: '-50.0000', change: null, share: null }),
+        category('Archived thing', { archived: true }),
+        category('Seventh'),
+      ],
+      uncategorised: { spending: '92.1500', count: 3 },
+    },
+  ],
+};
+
+/** July, complete, against June. */
+const JULY: SpendingByCategory = {
   from: '2026-07',
   to: '2026-07',
   comparedFrom: '2026-06',
   comparedTo: '2026-06',
   complete: true,
-  baseCurrency: 'GBP',
+  baseCurrency: 'USD',
   currencies: [
     {
-      currency: 'GBP',
-      spending: '3131.0000',
-      comparedSpending: '3070.5000',
+      currency: 'USD',
+      spending: '1780.6500',
+      comparedSpending: '1802.8500',
       categories: [
-        // change is the server's own: 612 against 527.60 is 0.15996…, and the page shows 16%
-        // because the server said "0.1600" — not because it divided anything.
-        category('Groceries', {
-          spending: '612.0000',
-          comparedSpending: '527.6000',
-          change: '0.1600',
-          share: '0.1955',
-        }),
-        category('Bills', {
-          spending: '1450.0000',
-          change: '-0.2200',
-          children: [category('Rent', { spending: '1450.0000', change: '0.0000' })],
-        }),
-        category('Hobbies', { comparedSpending: '0.0000', change: null }),
-        category('Eating Out'),
-        category('Shopping', { spending: '-50.0000', change: null, share: null }),
-        category('Archived thing', { archived: true }),
-        category('Seventh'),
+        category('Groceries', { spending: '191.1500', comparedSpending: '225.7500' }),
+        category('Eating Out', { spending: '41.2000', comparedSpending: '28.8000' }),
+        category('Bills', { spending: '1548.3000', comparedSpending: '1548.3000' }),
       ],
-      uncategorised: { spending: '54.8000', count: 3 },
+      uncategorised: { spending: '0.0000', count: 0 },
     },
   ],
 };
@@ -138,7 +148,7 @@ describe('InsightsPage', () => {
   };
 
   beforeEach(() => {
-    // The device's own date decides the ranges: 20 August 2026, local time.
+    // The device's own date decides the months: 20 August 2026, local time.
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date(2026, 7, 20, 12));
   });
@@ -151,7 +161,8 @@ describe('InsightsPage', () => {
     options: {
       role?: HouseholdRole;
       income?: IncomeAndSpending;
-      where?: SpendingByCategory;
+      august?: SpendingByCategory;
+      july?: SpendingByCategory;
       failWith?: ApiError;
       /** The household's tags (#96); none unless given. */
       tags?: readonly Tag[];
@@ -159,7 +170,7 @@ describe('InsightsPage', () => {
   ): Promise<ComponentFixture<InsightsPage>> {
     const auth = fakeAuth({
       ...OWNER,
-      household: { ...OWNER_MEMBERSHIP, baseCurrency: 'GBP', role: options.role ?? 'OWNER' },
+      household: { ...OWNER_MEMBERSHIP, baseCurrency: 'USD', role: options.role ?? 'OWNER' },
     });
     reports = {
       incomeAndSpending: vi
@@ -167,7 +178,9 @@ describe('InsightsPage', () => {
         .mockReturnValue(
           options.failWith ? throwError(() => options.failWith) : of(options.income ?? INCOME),
         ),
-      spendingByCategory: vi.fn().mockReturnValue(of(options.where ?? WHERE)),
+      spendingByCategory: vi.fn((from: string) =>
+        of(from === '2026-07' ? (options.july ?? JULY) : (options.august ?? AUGUST)),
+      ),
       csv: vi.fn(),
     };
     TestBed.configureTestingModule({
@@ -185,7 +198,7 @@ describe('InsightsPage', () => {
         },
       ],
     });
-    await TestBed.inject(I18nService).use('en-GB');
+    await TestBed.inject(I18nService).use('en-US');
     const fixture = TestBed.createComponent(InsightsPage);
     await settle(fixture);
     return fixture;
@@ -206,197 +219,199 @@ describe('InsightsPage', () => {
     return found;
   }
 
-  it('builds both requests from the device date: the last twelve months, and last month', async () => {
+  it('asks for the last twelve months, this month, and the last complete month', async () => {
     await render();
 
     expect(reports.incomeAndSpending).toHaveBeenCalledWith('2025-09', '2026-08', undefined);
+    expect(reports.spendingByCategory).toHaveBeenCalledWith('2026-08', '2026-08', undefined);
     expect(reports.spendingByCategory).toHaveBeenCalledWith('2026-07', '2026-07', undefined);
+    expect(reports.spendingByCategory).toHaveBeenCalledTimes(2);
   });
 
-  it('shows both cards', async () => {
+  it('says what the page is, with the two ranges', async () => {
     const fixture = await render();
 
+    expect(root(fixture).querySelector('h1')?.textContent).toContain('Insights');
+    expect(text(fixture)).toContain('How your money moved over time.');
+    expect(buttonNamed(root(fixture), /^12 months$/).getAttribute('aria-pressed')).toBe('true');
+    expect(buttonNamed(root(fixture), /^6 months$/).getAttribute('aria-pressed')).toBe('false');
     const headings = Array.from(root(fixture).querySelectorAll('h2')).map((h) =>
       squash(h.textContent ?? ''),
     );
-    expect(headings).toEqual(['Income vs spending', 'Where July 2026 went']);
+    expect(headings).toEqual([
+      'Coming in and going out',
+      'Where August went',
+      'Compared with June',
+    ]);
   });
 
-  it('says the server’s average and best month, and how many months it covers', async () => {
+  it('shows two tiles, each the server’s figure, and no average it was not sent', async () => {
     const fixture = await render();
 
-    expect(squash(text(fixture))).toContain('Avg kept £906.00/mo');
-    expect(squash(text(fixture))).toContain(
-      'Kept £906.00 a month on average over 2 complete months. Best: June 2026, £1,410.00.',
+    const tiles = Array.from(root(fixture).querySelectorAll('.tile')).map((tile) =>
+      squash(tile.textContent ?? ''),
     );
+    expect(tiles).toEqual([
+      'Kept a month, on average $1,078.65 Over 11 full months',
+      'August so far $1,872.65 July: $1,943.10 in all',
+    ]);
+    expect(text(fixture)).not.toContain('Average spent a month');
+    expect(text(fixture)).not.toContain('Average coming in');
   });
 
-  it('shows no insight at all, rather than £0, when no month is complete', async () => {
+  it('adds the two average tiles once the server sends them (API gap 9)', async () => {
     const fixture = await render({
       income: {
         ...INCOME,
-        currencies: [{ ...GBP, averageKept: null, bestMonth: null, completeMonths: 0 }],
+        currencies: [{ ...USD, averageSpending: '2080.4400', averageIncome: '3159.0900' }],
       },
     });
 
-    expect(text(fixture)).not.toContain('Avg kept');
-    expect(text(fixture)).not.toContain('Kept an average');
+    const tiles = Array.from(root(fixture).querySelectorAll('.tile .tile-label')).map((label) =>
+      squash(label.textContent ?? ''),
+    );
+    expect(tiles).toEqual([
+      'Average spent a month',
+      'Average coming in',
+      'Kept a month, on average',
+      'August so far',
+    ]);
+    expect(text(fixture)).toContain('$2,080.44');
+    expect(text(fixture)).toContain('$3,159.09');
   });
 
-  it('has a real table behind the chart with the same figures as the chart’s sentences', async () => {
+  it('shows no kept tile, rather than $0, when no month is complete', async () => {
+    const fixture = await render({
+      income: {
+        ...INCOME,
+        currencies: [{ ...USD, averageKept: null, bestMonth: null, completeMonths: 0 }],
+      },
+    });
+
+    expect(text(fixture)).not.toContain('Kept a month, on average');
+    expect(text(fixture)).toContain('August so far');
+  });
+
+  it('draws a bar pair a month as a picture, hatching the unfinished month and saying so', async () => {
     const fixture = await render();
 
-    const description = squash(
-      root(fixture).querySelector('#insights-income-chart-description')?.textContent ?? '',
+    const bars = root(fixture).querySelector('app-income-bars .bars')!;
+    expect(bars.getAttribute('aria-hidden')).toBe('true');
+    expect(bars.querySelectorAll('.month')).toHaveLength(3);
+    expect(bars.querySelectorAll('.month.unfinished')).toHaveLength(1);
+    expect(bars.querySelector('.month.unfinished .label')?.textContent).toContain('Aug');
+    expect(squash(root(fixture).querySelector('.legend')?.textContent ?? '')).toBe(
+      "Coming in Going out August isn't finished yet.",
     );
-    expect(description).toContain('Income: £5,240.00 in June 2026, to £5,610.00 in August 2026.');
-    expect(description).toContain('Spending: £3,830.00 in June 2026, to £200.00 in August 2026.');
+  });
 
+  it('has a real table behind the bars, and says negative spending is drawn at zero', async () => {
+    const fixture = await render();
+
+    expect(root(fixture).querySelector('summary')?.textContent).toContain('Show as a table');
     const table = root(fixture).querySelector('table')!;
-    expect(table.querySelector('caption')?.textContent).toContain('in GBP');
-    const columns = Array.from(table.querySelectorAll('thead th')).map((th) =>
-      th.getAttribute('scope'),
+    expect(table.querySelector('caption')?.textContent).toContain('in USD');
+    const july = Array.from(table.querySelectorAll('tbody tr'))[1];
+    expect(Array.from(july.children).map((cell) => squash(cell.textContent ?? ''))).toEqual([
+      'July 2026',
+      '$3,159.09',
+      '-$50.00',
+      '$0.00',
+      '$0.00',
+      '$3,209.09',
+    ]);
+    expect(squash(table.querySelector('tbody')?.textContent ?? '')).toContain(
+      'August 2026 (so far)',
     );
-    expect(columns.every((scope) => scope === 'col')).toBe(true);
-    const rows = Array.from(table.querySelectorAll('tbody tr'));
-    expect(rows).toHaveLength(3);
-    expect(rows[0].querySelector('th[scope="row"]')?.textContent).toContain('June 2026');
-    expect(rows[0].textContent).toContain('£5,240.00');
-    expect(rows[2].textContent).toContain('£5,610.00');
-    expect(rows[2].querySelector('th')?.textContent).toContain('August 2026 (so far)');
+    expect(text(fixture)).toContain('Months where refunds beat spending are drawn at zero.');
   });
 
-  it('shows negative spending as negative in the table, and says the chart holds it at zero', async () => {
+  it('lists where this month went with the server’s share, and none for a non-positive row', async () => {
     const fixture = await render();
 
-    const july = Array.from(root(fixture).querySelectorAll('tbody tr'))[1];
-    expect(july.textContent).toContain('-£50.00');
-    expect(text(fixture)).toContain('drawn at zero');
+    const first = squash(root(fixture).querySelector('.category')?.textContent ?? '');
+    expect(first).toContain('Bills 83% $1,548.30');
+    const shopping = Array.from(root(fixture).querySelectorAll('.category')).find((row) =>
+      row.textContent?.includes('Shopping'),
+    )!;
+    expect(shopping.querySelector('.share')).toBeNull();
+    expect(shopping.querySelector('.share-track')).toBeNull();
   });
 
-  it('draws income and spending as peers that differ by dash as well as colour', async () => {
+  it('links what needs a category to Transactions', async () => {
     const fixture = await render();
 
-    const [income, spending] = Array.from(root(fixture).querySelectorAll('polyline'));
-    expect(income.classList).toContain('tone-accent-2');
-    expect(income.classList).not.toContain('is-compared');
-    expect(spending.classList).toContain('tone-accent');
-    expect(spending.classList).toContain('is-compared');
+    const link = Array.from(root(fixture).querySelectorAll('a')).find((a) =>
+      a.textContent?.includes('needs a category'),
+    )!;
+    expect(squash(link.textContent ?? '')).toBe('$92.15 needs a category');
+    expect(link.getAttribute('href')).toBe('/transactions?filter=uncategorised');
   });
 
-  it('says what moved in words: up, down, flat and new', async () => {
+  it('puts rows past the sixth behind "Show all", and opens a parent to its children', async () => {
     const fixture = await render();
 
-    const rows = Array.from(root(fixture).querySelectorAll('.categories > li')).map((li) =>
-      squash(li.querySelector('.category-line')?.textContent ?? ''),
-    );
-    expect(rows[0]).toBe('Groceries £612.00 up 16%');
-    expect(rows[1]).toBe('Bills £1,450.00 down 22%');
-    expect(rows[2]).toBe('Hobbies £100.00 new');
-    expect(rows[3]).toBe('Eating Out £100.00 flat');
-  });
-
-  it('shows a refund-heavy category’s spending as negative, with no direction to claim', async () => {
-    const fixture = await render();
-
-    const shopping = Array.from(root(fixture).querySelectorAll('.category-line')).find((line) =>
-      line.textContent?.includes('Shopping'),
-    );
-    expect(squash(shopping?.textContent ?? '')).toBe('Shopping -£50.00');
-  });
-
-  it('puts rows past the sixth behind "Show all"', async () => {
-    const fixture = await render();
-
-    expect(text(fixture)).not.toContain('Seventh');
-    const showAll = buttonNamed(root(fixture), /Show all 7 categories/);
-    expect(showAll.getAttribute('aria-expanded')).toBe('false');
-
-    showAll.click();
+    expect(root(fixture).querySelectorAll('.categories > .category')).toHaveLength(6);
+    buttonNamed(root(fixture), /Show all 7 categories/).click();
     await settle(fixture);
+    expect(root(fixture).querySelectorAll('.categories > .category')).toHaveLength(7);
 
-    expect(text(fixture)).toContain('Seventh');
-  });
-
-  it('opens a parent to its children', async () => {
-    const fixture = await render();
-
-    expect(root(fixture).querySelector('.children')).toBeNull();
     buttonNamed(root(fixture), /Show what's in Bills/).click();
     await settle(fixture);
-
-    expect(squash(root(fixture).querySelector('.children')?.textContent ?? '')).toBe(
-      'Rent £1,450.00 flat',
-    );
+    expect(text(fixture)).toContain('Rent');
   });
 
-  it('marks an archived category as archived in text', async () => {
+  it('compares the last complete month with the one before: less, more and the same', async () => {
     const fixture = await render();
 
-    expect(text(fixture)).toContain('Archived');
+    const rows = Array.from(root(fixture).querySelectorAll('.compared')).map((row) =>
+      squash(row.textContent ?? ''),
+    );
+    expect(rows).toEqual([
+      'Groceries $34.60 less than June $191.15',
+      'Eating Out $12.40 more than June $41.20',
+      'Bills Same as June $1,548.30',
+    ]);
   });
 
-  it('points at the "Needs a category" queue, with the server’s own uncategorised figures', async () => {
-    const fixture = await render();
+  it('never compares the month in progress, even if a report for it came back', async () => {
+    const fixture = await render({ july: { ...AUGUST } });
 
-    expect(squash(text(fixture))).toContain(
-      "3 transactions need a category, so £54.80 isn't counted as income or spending.",
-    );
-    const links = Array.from(root(fixture).querySelectorAll<HTMLAnchorElement>('a')).filter((a) =>
-      a.textContent?.includes('Give them a category'),
-    );
-    expect(links.length).toBeGreaterThan(0);
-    expect(links[0].getAttribute('href')).toBe('/transactions?filter=uncategorised');
+    expect(text(fixture)).not.toContain('Compared with');
+    expect(root(fixture).querySelector('.compared')).toBeNull();
   });
 
-  it('shows the empty state, not a flat line and a zero average, when nothing was recorded', async () => {
+  it('never compares a month the server still counts as open', async () => {
+    const fixture = await render({ july: { ...JULY, complete: false } });
+
+    expect(text(fixture)).not.toContain('Compared with');
+  });
+
+  it('shows one sentence, and no tiles or bars, when nothing was recorded', async () => {
     const fixture = await render({
-      income: {
-        ...INCOME,
-        currencies: [
-          {
-            ...GBP,
-            months: GBP.months.map((m) =>
-              month(m.period, { income: '0.0000', spending: '0.0000', kept: '0.0000' }),
-            ),
-            averageKept: '0.0000',
-            transactionCount: 0,
-            uncategorisedCount: 0,
-          },
-        ],
-      },
+      income: { ...INCOME, currencies: [{ ...USD, transactionCount: 0 }] },
     });
 
-    expect(squash(text(fixture))).toContain(
-      'Nothing recorded between June 2026 and August 2026 yet.',
-    );
-    expect(root(fixture).querySelector('svg')).toBeNull();
-    expect(root(fixture).querySelector('table')).toBeNull();
-    expect(text(fixture)).not.toContain('£0.00');
-  });
-
-  it('says that amounts logged straight into an envelope do not appear here', async () => {
-    const fixture = await render({
-      income: { ...INCOME, currencies: [{ ...GBP, transactionCount: 0 }] },
-    });
-
-    expect(text(fixture)).toContain("Amounts logged straight into an envelope aren't included.");
+    expect(squash(text(fixture))).toContain('Nothing to show yet. Insights fill in after a month.');
+    expect(root(fixture).querySelector('.tile')).toBeNull();
+    expect(root(fixture).querySelector('app-income-bars')).toBeNull();
   });
 
   it('offers a currency switcher when there are several, and never a combined figure', async () => {
-    const fixture = await render({ income: { ...INCOME, currencies: [GBP, EUR] } });
+    const fixture = await render({ income: { ...INCOME, currencies: [USD, EUR] } });
 
-    const gbp = buttonNamed(root(fixture), /^GBP$/);
-    expect(gbp.getAttribute('aria-pressed')).toBe('true');
-    expect(text(fixture)).toContain('£906.00');
+    expect(buttonNamed(root(fixture), /^USD$/).getAttribute('aria-pressed')).toBe('true');
+    expect(text(fixture)).toContain('$1,078.65');
 
     buttonNamed(root(fixture), /^EUR$/).click();
     await settle(fixture);
 
     expect(buttonNamed(root(fixture), /^EUR$/).getAttribute('aria-pressed')).toBe('true');
     expect(text(fixture)).toContain('€12.00');
-    expect(text(fixture)).toContain('€777.00');
-    expect(text(fixture)).not.toContain('£906.00');
+    expect(text(fixture)).not.toContain('$1,078.65');
+    // Neither month report has EUR rows: no tile, list or comparison borrows the dollars.
+    expect(text(fixture)).not.toContain('August so far');
+    expect(text(fixture)).not.toContain('Compared with');
   });
 
   it('offers no switcher for one currency', async () => {
@@ -407,39 +422,14 @@ describe('InsightsPage', () => {
     ).toBeNull();
   });
 
-  it('re-asks report 1 with a new range when a chip is pressed, and saves nothing', async () => {
+  it('asks report 1 again for six months, and saves nothing', async () => {
     const fixture = await render();
 
-    const three = buttonNamed(root(fixture), /Last 3 months/);
-    expect(three.getAttribute('aria-pressed')).toBe('false');
-    three.click();
+    buttonNamed(root(fixture), /^6 months$/).click();
     await settle(fixture);
 
-    expect(reports.incomeAndSpending).toHaveBeenLastCalledWith('2026-06', '2026-08', undefined);
-    expect(buttonNamed(root(fixture), /Last 3 months/).getAttribute('aria-pressed')).toBe('true');
-  });
-
-  it('steps "where it went" back a month, and never past the current one', async () => {
-    const fixture = await render();
-
-    buttonNamed(root(fixture), /Previous month/).click();
-    await settle(fixture);
-    expect(reports.spendingByCategory).toHaveBeenLastCalledWith('2026-06', '2026-06', undefined);
-
-    buttonNamed(root(fixture), /Next month/).click();
-    await settle(fixture);
-    buttonNamed(root(fixture), /Next month/).click();
-    await settle(fixture);
-    expect(reports.spendingByCategory).toHaveBeenLastCalledWith('2026-08', '2026-08', undefined);
-    expect(buttonNamed(root(fixture), /Next month/).hasAttribute('disabled')).toBe(true);
-  });
-
-  it('says "so far" for the month in progress', async () => {
-    const fixture = await render({
-      where: { ...WHERE, from: '2026-08', to: '2026-08', complete: false },
-    });
-
-    expect(text(fixture)).toContain('has gone so far');
+    expect(reports.incomeAndSpending).toHaveBeenLastCalledWith('2026-03', '2026-08', undefined);
+    expect(buttonNamed(root(fixture), /^6 months$/).getAttribute('aria-pressed')).toBe('true');
   });
 
   it('shows a VIEWER everything an OWNER sees', async () => {
@@ -469,10 +459,18 @@ describe('InsightsPage', () => {
 
     buttonNamed(root(fixture), /Download CSV of income and spending/).click();
     await settle(fixture);
+    buttonNamed(root(fixture), /Download CSV of where August went/).click();
+    await settle(fixture);
 
     expect(reports.csv).toHaveBeenCalledWith(
       'income-and-spending',
-      '2026-06',
+      '2025-09',
+      '2026-08',
+      undefined,
+    );
+    expect(reports.csv).toHaveBeenCalledWith(
+      'spending-by-category',
+      '2026-08',
       '2026-08',
       undefined,
     );
@@ -492,6 +490,7 @@ describe('InsightsPage', () => {
 
     expect(buttonNamed(root(fixture), /Try again/)).toBeTruthy();
   });
+
   describe('Tag (#96)', () => {
     const VACATION: Tag = { id: 'g1', name: 'Vacation', transactionCount: 4 };
 
@@ -508,27 +507,28 @@ describe('InsightsPage', () => {
       expect(root(fixture).querySelector('#insights-tag')).toBeNull();
     });
 
-    it('asks both reports again with the tag, and says only its rows count', async () => {
+    it('asks every report again with the tag, and says only its rows count', async () => {
       const fixture = await render({ tags: [VACATION] });
 
       await chooseTag(fixture, 'g1');
 
       expect(reports.incomeAndSpending).toHaveBeenLastCalledWith('2025-09', '2026-08', 'g1');
+      expect(reports.spendingByCategory).toHaveBeenCalledWith('2026-08', '2026-08', 'g1');
       expect(reports.spendingByCategory).toHaveBeenLastCalledWith('2026-07', '2026-07', 'g1');
       expect(text(fixture)).toContain('Only transactions tagged Vacation.');
       expect(text(fixture)).toContain('Showing transactions tagged Vacation.');
     });
 
-    it('keeps the tag as the range and the month change, and drops it for All transactions', async () => {
+    it('keeps the tag as the range changes, and drops it for All transactions', async () => {
       const fixture = await render({ tags: [VACATION] });
       await chooseTag(fixture, 'g1');
 
-      buttonNamed(root(fixture), /^Last 3 months$/).click();
+      buttonNamed(root(fixture), /^6 months$/).click();
       await settle(fixture);
-      expect(reports.incomeAndSpending).toHaveBeenLastCalledWith('2026-06', '2026-08', 'g1');
+      expect(reports.incomeAndSpending).toHaveBeenLastCalledWith('2026-03', '2026-08', 'g1');
 
       await chooseTag(fixture, '');
-      expect(reports.incomeAndSpending).toHaveBeenLastCalledWith('2026-06', '2026-08', undefined);
+      expect(reports.incomeAndSpending).toHaveBeenLastCalledWith('2026-03', '2026-08', undefined);
       expect(reports.spendingByCategory).toHaveBeenLastCalledWith('2026-07', '2026-07', undefined);
       expect(text(fixture)).not.toContain('Only transactions tagged');
     });

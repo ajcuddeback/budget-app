@@ -52,7 +52,9 @@ class AssetSaleUpgradeIT {
     private static final UUID SOVEREIGNS = UUID.fromString("00000000-0000-0000-0000-0000000000c5");
     private static final UUID EMPTIED = UUID.fromString("00000000-0000-0000-0000-0000000000c6");
 
-    private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
+    private static LocalDate today() {
+        return LocalDate.now(ZoneOffset.UTC);
+    }
 
     private static final UUID BARS_OPENING =
             UUID.fromString("00000000-0000-0000-0000-0000000000e1");
@@ -72,16 +74,16 @@ class AssetSaleUpgradeIT {
             owner.setAutoCommit(false);
             UpgradeDatabase.household(owner, OWNER, "ada@example.com", DEMO, "Demo");
             asset(owner, HOME, "Home", "PROPERTY", "MANUAL", null, null);
-            value(owner, HOME, "380000.00", TODAY.minusDays(400));
-            value(owner, HOME, "410000.00", TODAY.minusDays(30));
+            value(owner, HOME, "380000.00", today().minusDays(400));
+            value(owner, HOME, "410000.00", today().minusDays(30));
             asset(owner, CAR, "Subaru", "VEHICLE", "MANUAL", null, null);
-            value(owner, CAR, "16500.00", TODAY.minusDays(15));
+            value(owner, CAR, "16500.00", today().minusDays(15));
             // 15 troy ounces: the opening entry of 10, a purchase of 8, and a sale of 3.
             asset(owner, BARS, "Silver bars", "PRECIOUS_METAL", "MANUAL", "SILVER", "15.000000");
-            value(owner, BARS, "570.00", TODAY.minusDays(10));
-            entry(owner, BARS_OPENING, BARS, "BOUGHT", TODAY.minusDays(500), "10", 1);
-            entry(owner, BARS_BOUGHT, BARS, "BOUGHT", TODAY.minusDays(100), "8", 2);
-            entry(owner, BARS_SOLD, BARS, "SOLD", TODAY.minusDays(50), "3", 3);
+            value(owner, BARS, "570.00", today().minusDays(10));
+            entry(owner, BARS_OPENING, BARS, "BOUGHT", today().minusDays(500), "10", 1);
+            entry(owner, BARS_BOUGHT, BARS, "BOUGHT", today().minusDays(100), "8", 2);
+            entry(owner, BARS_SOLD, BARS, "SOLD", today().minusDays(50), "3", 3);
             asset(
                     owner,
                     SOVEREIGNS,
@@ -90,12 +92,12 @@ class AssetSaleUpgradeIT {
                     "LIVE_PRICE",
                     "GOLD",
                     "20.000000");
-            entry(owner, SOVEREIGNS_OPENING, SOVEREIGNS, "BOUGHT", TODAY.minusDays(500), "20", 1);
+            entry(owner, SOVEREIGNS_OPENING, SOVEREIGNS, "BOUGHT", today().minusDays(500), "20", 1);
             // Sold down to nothing under 0.6.0: it keeps its typed value, as it always showed.
             asset(owner, EMPTIED, "Old coins", "PRECIOUS_METAL", "MANUAL", "GOLD", "0.000000");
-            value(owner, EMPTIED, "1200.00", TODAY.minusDays(20));
-            entry(owner, EMPTIED_OPENING, EMPTIED, "BOUGHT", TODAY.minusDays(400), "2", 1);
-            entry(owner, EMPTIED_SOLD, EMPTIED, "SOLD", TODAY.minusDays(40), "2", 2);
+            value(owner, EMPTIED, "1200.00", today().minusDays(20));
+            entry(owner, EMPTIED_OPENING, EMPTIED, "BOUGHT", today().minusDays(400), "2", 1);
+            entry(owner, EMPTIED_SOLD, EMPTIED, "SOLD", today().minusDays(40), "2", 2);
             owner.commit();
         } catch (SQLException e) {
             throw new IllegalStateException("could not seed the V58 database", e);
@@ -112,7 +114,7 @@ class AssetSaleUpgradeIT {
             String quantity)
             throws SQLException {
         OffsetDateTime created =
-                OffsetDateTime.of(TODAY.minusDays(500), LocalTime.NOON, ZoneOffset.UTC);
+                OffsetDateTime.of(today().minusDays(500), LocalTime.NOON, ZoneOffset.UTC);
         UpgradeDatabase.update(
                 owner,
                 "INSERT INTO assets (id, household_id, name, kind, currency, valuation, metal,"
@@ -165,7 +167,7 @@ class AssetSaleUpgradeIT {
                 day,
                 quantity,
                 OffsetDateTime.of(
-                        TODAY.minusDays(500), LocalTime.NOON.plusMinutes(order), ZoneOffset.UTC));
+                        today().minusDays(500), LocalTime.NOON.plusMinutes(order), ZoneOffset.UTC));
     }
 
     @Autowired private AssetService assets;
@@ -241,7 +243,7 @@ class AssetSaleUpgradeIT {
         AssetView emptied = assets.get(OWNER, EMPTIED);
 
         assertThat(home.value().amount()).isEqualByComparingTo("410000");
-        assertThat(home.valueAsOf()).isEqualTo(TODAY.minusDays(30));
+        assertThat(home.valueAsOf()).isEqualTo(today().minusDays(30));
         assertThat(car.value().amount()).isEqualByComparingTo("16500");
         assertThat(bars.value().amount()).isEqualByComparingTo("570");
         assertThat(bars.quantity()).isEqualByComparingTo("15");

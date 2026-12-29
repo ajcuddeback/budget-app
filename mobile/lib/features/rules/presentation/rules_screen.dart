@@ -238,7 +238,7 @@ class _RulesScreenState extends ConsumerState<RulesScreen> {
                     _clear();
                     _error = writesOffNow(context, ref);
                   }),
-            style: online ? null : TextButton.styleFrom(foregroundColor: c.muted),
+            style: online ? null : TextButton.styleFrom(foregroundColor: c.ink2),
             icon: const Icon(Icons.add),
             label: Text(l.rules_add),
           ),

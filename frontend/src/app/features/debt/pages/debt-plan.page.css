@@ -1,96 +1,449 @@
-/* Every colour, space and radius here is a design token (design/README.md).
- *
- * Font sizes and weights are literals with a reason, not oversights: the token sheet carries
- * families and a heading weight and nothing else. `var(--weight-bold)` does not exist, and a CSS
- * variable that does not exist fails *silently* to the inherited value — it lints clean and
- * renders wrong. `features/admin/components/signing-in-form.component.css` sets the precedent.
- */
+/* Every colour, size, space and radius here is a design token (design/README.md, Direction A). */
 
-/* ---- the header strip -------------------------------------------------------------------- */
+/* ---- the header -------------------------------------------------------------------------- */
 
-.header-strip {
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.page-head .page-lede {
+  margin-block-end: 0;
+}
+
+.head-actions {
+  gap: var(--space-2);
+}
+
+/* ---- the plan card ----------------------------------------------------------------------- */
+
+.plan-kicker {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-small);
+  color: var(--ink-2);
+}
+
+.plan-sentence {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-display);
+  font-size: var(--text-display);
+  font-weight: var(--weight-display);
+  line-height: var(--leading-tight);
+  color: var(--ink);
+}
+
+.plan-sentence.is-below {
+  color: var(--negative);
+}
+
+.plan-togo {
+  margin: 0 0 var(--space-5);
+  max-inline-size: 48ch;
+  font-size: var(--text-body-lg);
+  line-height: var(--leading-body);
+  color: var(--ink-2);
+  font-variant-numeric: var(--numeric);
+}
+
+.plan-note {
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-small);
+  color: var(--ink-2);
+}
+
+.plan-figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-8);
+  margin: 0;
+}
+
+.plan-figure dt {
+  font-size: var(--text-small);
+  color: var(--ink-2);
+}
+
+.plan-figure dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.figure-amount {
+  font-size: var(--text-body-lg);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: var(--numeric);
+}
+
+/* ---- two columns from desktop ------------------------------------------------------------ */
+
+.plan-grid {
+  display: grid;
+  gap: var(--space-5);
+  align-items: start;
+}
+
+@media (min-width: 64rem) {
+  .plan-grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 3fr);
+  }
+}
+
+.plan-main,
+.plan-side {
+  gap: var(--space-5);
+}
+
+.section-head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  margin: 0;
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-  color: var(--color-text);
-}
-
-.header-figure {
-  margin: 0;
-  font-variant-numeric: tabular-nums;
-  /* 600, not a var: there is no weight token. See the note at the top. */
-  font-weight: 600;
-}
-
-/* The amount sits where it is reported, so the figure and the control that changes it are one
-   thing rather than two places to look. */
-.amount-form {
-  align-items: flex-end;
-  gap: var(--space-2);
-}
-
-.amount-form .field {
-  margin: 0;
-  min-inline-size: 10rem;
-}
-
-/* ---- the strategy ------------------------------------------------------------------------ */
-
-.strategy {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
   margin-block-end: var(--space-3);
+}
+
+.section-head .card-title {
+  margin-block-end: 0;
+}
+
+/* ---- a segmented control: the range, and the order ---------------------------------------- */
+
+.segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-block-end: var(--space-3);
+  padding: var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--surface-sunk);
+}
+
+.section-head .segmented {
+  margin-block-end: 0;
+}
+
+.segment {
+  min-block-size: var(--touch);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+  transition: background var(--dur-base) var(--ease-out);
+}
+
+.segment[aria-pressed='true'] {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-1);
+}
+
+.segment:disabled {
+  cursor: progress;
 }
 
 .strategy-static {
   margin: 0 0 var(--space-3);
-  font-weight: 600;
+  font-weight: var(--weight-medium);
 }
 
-/* ---- the chart's headline ---------------------------------------------------------------- */
+/* ---- Balance to zero's table ------------------------------------------------------------- */
 
-.headline {
-  margin: var(--space-4) 0 0;
-  font-size: 1.25rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
+.table-scroll {
+  overflow-x: auto;
+  margin-block-start: var(--space-2);
 }
 
-/* ---- the two comparison cards ------------------------------------------------------------ */
+.chart-table,
+.paid-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: var(--numeric);
+}
 
-/*
- * Side by side at every width — the canvas resolves that much explicitly ("Strategy comparison
- * follows the side-by-side structure"), so this wraps to a stack only when two columns would be
- * narrower than the figures in them.
- */
+.chart-table th,
+.chart-table td,
+.paid-table th,
+.paid-table td {
+  padding: var(--space-2) var(--space-2) var(--space-2) 0;
+  border-block-end: 1px solid var(--line);
+  text-align: start;
+  font-weight: var(--weight-regular);
+}
+
+.chart-table thead th,
+.paid-table thead th {
+  color: var(--ink-2);
+  font-weight: var(--weight-medium);
+}
+
+.chart-table .numeric,
+.paid-table .numeric {
+  text-align: end;
+}
+
+/* ---- Your debts, in order ---------------------------------------------------------------- */
+
+.rungs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.rung {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-3) var(--space-4);
+  padding-block: var(--space-4);
+  border-block-end: 1px solid var(--line);
+}
+
+.rung:last-child {
+  border-block-end: 0;
+}
+
+.rung-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--avatar-sm);
+  block-size: var(--avatar-sm);
+  border-radius: var(--radius-pill);
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: var(--numeric);
+}
+
+.rung-body {
+  min-inline-size: 0;
+}
+
+.rung-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-1);
+  font-family: var(--font-body);
+  font-size: var(--text-body-lg);
+  font-weight: var(--weight-bold);
+}
+
+.rung-name {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.rung-name:hover {
+  text-decoration: underline;
+}
+
+.rung-meta {
+  margin: 0;
+  font-size: var(--text-small);
+  color: var(--ink-2);
+  font-variant-numeric: var(--numeric);
+}
+
+.rung-meta.is-warning {
+  color: var(--warning);
+}
+
+.bar {
+  display: block;
+  max-inline-size: 18rem;
+  block-size: var(--bar-h);
+  margin-block-start: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--bar-track);
+  overflow: hidden;
+}
+
+.bar-fill {
+  display: block;
+  block-size: 100%;
+  border-radius: inherit;
+  background: var(--jar-fill);
+}
+
+/* Under the name on a phone; at the row's end once there is room. */
+.rung-end {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+@media (min-width: 48rem) {
+  /* The actions take at most half the row and wrap: under My order a rung has four, and an
+     unbounded column squeezed the name and its facts to a letter a line. */
+  .rung {
+    grid-template-columns: auto minmax(0, 1fr) fit-content(50%);
+  }
+
+  .rung-end {
+    grid-column: 3;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: flex-start;
+  }
+}
+
+.rung-balance {
+  font-weight: var(--weight-bold);
+  font-variant-numeric: var(--numeric);
+}
+
+.rung-actions {
+  gap: var(--space-1);
+  justify-content: flex-end;
+}
+
+.footer-line {
+  margin-block-start: var(--space-3);
+}
+
+/* ---- Planned extras ---------------------------------------------------------------------- */
+
+.extras {
+  display: grid;
+  gap: var(--space-3);
+  list-style: none;
+  margin: 0 0 var(--space-3);
+  padding: 0;
+}
+
+.extra {
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--brand-softer);
+}
+
+.extra-monthly {
+  background: var(--surface-sunk);
+}
+
+.extra p {
+  margin: 0;
+}
+
+.extra-title {
+  font-weight: var(--weight-bold);
+  font-variant-numeric: var(--numeric);
+}
+
+.extra-meta {
+  font-size: var(--text-small);
+  color: var(--ink-2);
+}
+
+.extra .extra-asks {
+  margin-block-start: var(--space-2);
+  font-size: var(--text-small);
+  color: var(--ink);
+}
+
+.extra-actions {
+  gap: var(--space-1);
+  margin-block-start: var(--space-3);
+}
+
+.amount-form {
+  margin-block-start: var(--space-3);
+}
+
+.amount-form .field {
+  margin-block-end: var(--space-2);
+}
+
+/* ---- Interest ---------------------------------------------------------------------------- */
+
+.interest {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+}
+
+.interest-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.interest-row dt {
+  color: var(--ink-2);
+}
+
+.interest-row:last-child dt {
+  color: var(--ink);
+  font-weight: var(--weight-bold);
+}
+
+.interest-row dd {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.figure-main {
+  font-weight: var(--weight-bold);
+  font-variant-numeric: var(--numeric);
+}
+
+/* ---- More about this plan ---------------------------------------------------------------- */
+
+.more-summary {
+  min-block-size: var(--touch);
+  display: flex;
+  align-items: center;
+  font-family: var(--font-display);
+  font-size: var(--text-heading);
+  font-weight: var(--weight-display);
+  cursor: pointer;
+}
+
+.more-body {
+  margin-block-start: var(--space-4);
+}
+
+.more-title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-body-lg);
+}
+
 .compare {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-  gap: var(--space-4);
+  gap: var(--space-3);
   list-style: none;
-  margin: 0 0 var(--space-4);
+  margin: 0 0 var(--space-3);
   padding: 0;
 }
 
 .compare-card {
   padding: var(--space-4);
-  border: 1px solid var(--color-divider);
   border-radius: var(--radius-md);
+  background: var(--surface-sunk);
 }
 
-/* The selection is marked by the tag in its heading as well as by the border: a 2px edge on its
-   own is colour-and-shape with nothing a screen reader can hear. */
+/* Selected is said in words by its chip; the edge only repeats it. */
 .compare-card.is-selected {
-  border-color: var(--color-accent-text);
-  border-width: 2px;
-  padding: calc(var(--space-4) - 1px);
+  box-shadow: inset 0 0 0 2px var(--brand);
 }
 
 .compare-name {
@@ -99,290 +452,22 @@
   align-items: center;
   gap: var(--space-2);
   margin: 0 0 var(--space-2);
-  font-size: 1.125rem;
+  font-size: var(--text-body-lg);
 }
 
 .compare-rationale,
 .compare-note {
   margin: 0 0 var(--space-2);
-  font-size: 0.875rem;
-  color: var(--color-muted);
+  font-size: var(--text-small);
+  color: var(--ink-2);
 }
 
 .compare-figure {
   margin: 0 0 var(--space-2);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-medium);
+  font-variant-numeric: var(--numeric);
 }
 
-.comparison {
-  margin: 0 0 var(--space-3);
-  max-inline-size: 60ch;
-}
-
-/* ---- the two structures ------------------------------------------------------------------ */
-
-/*
- * The same debts, twice: a table where it fits and the ladder where it does not (decision 5).
- * Hidden with `display: none` rather than `visibility` or an off-screen class, deliberately — a
- * screen reader skips `display: none` entirely, so only one of the two is ever in the
- * accessibility tree and nobody hears the ladder read out after the table.
- *
- * A container query on the card, not a media query on the viewport: the question is whether eight
- * columns fit the card, and the card is capped by the page's column at every desktop width. The
- * threshold is the table's own width with no short value wrapped; below it the ladder is what
- * reads, at a tablet width as much as on a phone.
- */
-.debt-list {
-  container: debt-list / inline-size;
-}
-
-.only-wide {
-  display: none;
-}
-
-/* 53rem: the table's min-content width with Move up / Move down in it was measured at 839px. The
-   page's 60rem column leaves the card 854px, so a desktop gets the table at every width. */
-@container debt-list (min-width: 53rem) {
-  .only-wide {
-    display: block;
-  }
-
-  .only-narrow {
-    display: none;
-  }
-}
-
-/* A bar and "42% paid": the full figures are the detail page's. The bar is aria-hidden, and the
-   words beside it are its accessible equivalent. */
-.progress-bar {
-  display: block;
-  block-size: var(--space-2);
-  border-radius: var(--radius-sm);
-  background: var(--color-goal-track);
-  overflow: hidden;
-}
-
-.progress-fill {
-  display: block;
-  block-size: 100%;
-  border-radius: inherit;
-  background: var(--color-accent-2);
-}
-
-.table-scroll {
-  /* Insurance for a very long servicer name at a narrow desktop width. The ladder is what a
-     phone gets, so this is not the mobile answer. */
-  overflow-x: auto;
-}
-
-.debt-table {
-  inline-size: 100%;
-  border-collapse: collapse;
-  text-align: start;
-  /* 0.9375rem, not a token: there is no type scale (see the note at the top). Eight columns of
-     figures at body size do not fit a 1440px card, and a table that scrolls sideways is a table
-     nobody reads the right-hand end of. */
-  font-size: 0.9375rem;
-}
-
-.debt-table th,
-.debt-table td {
-  padding: var(--space-3) var(--space-2) var(--space-3) 0;
-  border-block-end: 1px solid var(--color-divider);
-  text-align: start;
-  vertical-align: top;
-}
-
-.debt-table thead th {
-  color: var(--color-muted);
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.debt-table tbody tr:last-child th,
-.debt-table tbody tr:last-child td {
-  border-block-end: 0;
-}
-
-/*
- * Money and rates line up so they can be scanned down the column, which is the whole reason the
- * desktop view is a table rather than the ladder. Only the figure itself refuses to wrap: the
- * note under it ("Confirmed 1 Sept 2026") is a sentence, and holding that on one line made the
- * balance column four times the width of the name beside it.
- */
-.debt-table .numeric {
-  text-align: end;
-  font-variant-numeric: tabular-nums;
-}
-
-.debt-table .numeric .figure-main {
-  white-space: nowrap;
-}
-
-/*
- * Short values hold one line: "Confirmed Aug 20, 2026", "42% paid", "January 2028", "on
- * minimums". Each of them wrapped to two or three lines when every cell shared the width evenly.
- * What is left to wrap is sentences — an estimate's note, "Does not clear", the paying rule — and
- * the cells that carry them keep enough width that a sentence wraps into lines rather than words.
- */
-.debt-table .progress,
-.debt-table .clears-month,
-.debt-table td .row-sub {
-  white-space: nowrap;
-}
-
-.debt-table .clears-month {
-  display: block;
-}
-
-.debt-table .balance .row-sub.is-estimated {
-  white-space: normal;
-  min-inline-size: 9rem;
-}
-
-.debt-table .paying {
-  min-inline-size: 10rem;
-}
-
-.debt-table .progress .progress-bar {
-  margin-block: var(--space-2) var(--space-1);
-}
-
-/*
- * The name column needs room, and needs ordinary word breaks.
- *
- * `.row-title` and `.row-sub` are shared classes that break anywhere, which is right in a list
- * row that owns its full width and wrong in a table cell competing with seven others: without
- * this, "Visa" rendered as four stacked letters.
- */
-.debt-table .debt-name {
-  min-inline-size: 9rem;
-  font-weight: 400;
-}
-
-.debt-table .debt-name .row-title,
-.debt-table .debt-name .row-sub,
-.debt-table .numeric .row-sub {
-  display: block;
-  overflow-wrap: normal;
-  word-break: normal;
-}
-
-.debt-table .figure-main {
-  display: block;
-  font-weight: 600;
-}
-
-/* The tag sits under the rate rather than beside it: in the cell it widened the column by its
-   own width on every row, including the rows that do not carry one. */
-.debt-table .numeric .tag {
-  margin-block-start: var(--space-1);
-}
-
-/* On a div inside the cell, not on the cell: `display: flex` on a <td> takes it out of the table's
-   layout, and its bottom border stopped lining up with the rest of the row. */
-.debt-table .row-actions {
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-1);
-}
-
-/* The ghost button has no fill, so its inline padding only knocked "Edit terms" out of line with
-   the "Open" link above it. Its hit area is the row's own height either way.
-   `nowrap` because the column is the narrowest on the table and both labels were wrapping — "Edit
-   terms" split mid-phrase, which reads as two controls rather than one. */
-.debt-table .row-actions .btn,
-.debt-table .row-actions .link {
-  padding-inline: 0;
-  white-space: nowrap;
-}
-
-.is-estimated {
-  color: var(--color-accent-text);
-}
-
-.ladder {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.rung-card {
-  padding: var(--space-4) 0;
-  border-block-end: 1px solid var(--color-divider);
-}
-
-.rung-card:last-child {
-  border-block-end: 0;
-}
-
-.rung-number {
-  margin: 0;
-  font-size: 0.8125rem;
-  color: var(--color-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-
-.rung-name {
-  margin: 0 0 var(--space-1);
-  font-size: 1.125rem;
-}
-
-.rung-card p {
-  margin: 0 0 var(--space-1);
-}
-
-.rung-balance .figure-main {
-  font-size: 1.25rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-.rung-balance .row-sub {
-  display: block;
-}
-
-/* The allocation rule said in words, which is the point of the ladder: a table conveys it only
-   through two numbers in a cell. */
-.rung-paying {
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-.rung-card .progress {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.rung-card .progress-bar {
-  inline-size: 6rem;
-}
-
-.rung-card .row-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3);
-  margin-block-start: var(--space-2);
-}
-
-/* ---- the footer line --------------------------------------------------------------------- */
-
-.footer-line {
-  margin: 0;
-  color: var(--color-muted);
-  max-inline-size: 70ch;
-}
-
-.footer-line,
-.card-note {
-  font-variant-numeric: tabular-nums;
-}
-
-/* By type: one line per kind of debt, its month the figure to read. */
 .type-groups {
   display: grid;
   gap: var(--space-3);
@@ -396,7 +481,7 @@
   grid-template-columns: minmax(0, 1fr) auto;
   gap: var(--space-1) var(--space-3);
   padding-block-end: var(--space-3);
-  border-block-end: 1px solid var(--color-divider);
+  border-block-end: 1px solid var(--line);
 }
 
 .type-group .row-sub {
@@ -404,11 +489,10 @@
 }
 
 .type-when {
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-medium);
+  font-variant-numeric: var(--numeric);
 }
 
-/* Before and after: two small charts side by side where there is room, stacked where not. */
 .before-after {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
@@ -418,101 +502,13 @@
 
 .before-after-title {
   margin: 0 0 var(--space-2);
-  font-size: 0.9375rem;
-}
-
-/* The roll-over line is a sentence; held to one line it pushed the table past the card. */
-.debt-table .paying .row-sub {
-  display: block;
-  white-space: normal;
-  margin-block-start: var(--space-1);
-}
-
-/* The 1 year | All switch sits above the chart, as on the net worth page. */
-.ranges {
-  margin-block-end: var(--space-3);
-}
-
-/* What was paid each month: two columns, so it is the same table on a phone. */
-.paid-title {
-  margin: var(--space-4) 0 var(--space-2);
-  font-size: 0.9375rem;
-}
-
-.paid-table {
-  inline-size: 100%;
-  max-inline-size: 28rem;
-  border-collapse: collapse;
-  font-size: 0.9375rem;
-}
-
-.paid-table th,
-.paid-table td {
-  padding: var(--space-2) var(--space-2) var(--space-2) 0;
-  border-block-end: 1px solid var(--color-divider);
-  text-align: start;
-  font-weight: 400;
-}
-
-.paid-table thead th {
-  color: var(--color-muted);
-  font-weight: 600;
-}
-
-.paid-table .numeric {
-  text-align: end;
-  padding-inline-end: 0;
-  font-variant-numeric: tabular-nums;
+  font-size: var(--text-body);
 }
 
 .paid-toggle {
   margin-block-start: var(--space-3);
 }
 
-.paid-table .row-sub {
-  display: block;
-}
-
-/* Upcoming planned extras (#68): a month, what it is for, and the amount. */
-.upcoming {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  max-inline-size: 36rem;
-}
-
-.upcoming-row {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding: var(--space-2) 0;
-  border-block-end: 1px solid var(--color-divider);
-}
-
-.upcoming-main {
-  display: flex;
-  flex-direction: column;
-  min-inline-size: 0;
-}
-
-.upcoming-figure {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: var(--space-1);
-  text-align: end;
-  white-space: nowrap;
-}
-
-.upcoming-figure .figure-main {
-  font-size: 1.125rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-.upcoming-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  justify-content: flex-end;
+.card-note {
+  font-variant-numeric: var(--numeric);
 }

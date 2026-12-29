@@ -29,22 +29,21 @@ const SAM: Member = {
 };
 
 describe('HouseholdFormComponent', () => {
-  async function render(canEdit: boolean) {
+  async function render() {
     TestBed.configureTestingModule({ providers });
     const fixture = TestBed.createComponent(HouseholdFormComponent);
     fixture.componentRef.setInput('household', {
       id: 'h',
       name: 'Rivera Household',
       baseCurrency: 'USD',
-      role: canEdit ? 'OWNER' : 'MEMBER',
+      role: 'OWNER',
     });
-    fixture.componentRef.setInput('canEdit', canEdit);
     await settle(fixture);
     return fixture;
   }
 
   it('shows the current values and lets an owner save a trimmed, upper-cased change', async () => {
-    const fixture = await render(true);
+    const fixture = await render();
     const saved = vi.fn();
     fixture.componentInstance.saved.subscribe(saved);
     expect((fixture.nativeElement.querySelector('#household-name') as HTMLInputElement).value).toBe(
@@ -58,7 +57,7 @@ describe('HouseholdFormComponent', () => {
   });
 
   it('will not save a blank name', async () => {
-    const fixture = await render(true);
+    const fixture = await render();
     const saved = vi.fn();
     fixture.componentInstance.saved.subscribe(saved);
 
@@ -70,20 +69,21 @@ describe('HouseholdFormComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('This field is required.');
   });
 
-  it('is read-only for anyone who is not an owner, with no save button', async () => {
-    const fixture = await render(false);
+  it('reports a cancel without saving', async () => {
+    const fixture = await render();
+    const saved = vi.fn();
+    const cancelled = vi.fn();
+    fixture.componentInstance.saved.subscribe(saved);
+    fixture.componentInstance.cancelled.subscribe(cancelled);
 
-    expect(
-      (fixture.nativeElement.querySelector('#household-name') as HTMLInputElement).disabled,
-    ).toBe(true);
-    expect(fixture.nativeElement.querySelector('button')).toBeNull();
-    expect(fixture.nativeElement.textContent).toContain('Only an owner can change these.');
-    fixture.componentInstance.form.enable();
-    fixture.nativeElement.querySelector('form').dispatchEvent(new Event('submit'));
+    buttonNamed(fixture.nativeElement, 'Cancel').click();
+
+    expect(cancelled).toHaveBeenCalled();
+    expect(saved).not.toHaveBeenCalled();
   });
 
   it('ignores a second submit while saving', async () => {
-    const fixture = await render(true);
+    const fixture = await render();
     fixture.componentRef.setInput('busy', true);
     const saved = vi.fn();
     fixture.componentInstance.saved.subscribe(saved);
@@ -102,6 +102,7 @@ describe('MemberListComponent', () => {
     const fixture = TestBed.createComponent(MemberListComponent);
     fixture.componentRef.setInput('members', options.members ?? [ALEX, SAM]);
     fixture.componentRef.setInput('myMembershipId', options.me);
+    fixture.componentRef.setInput('baseCurrency', 'USD');
     fixture.componentRef.setInput('isOwner', options.isOwner);
     await settle(fixture);
     return fixture;
@@ -112,9 +113,28 @@ describe('MemberListComponent', () => {
     const rows = fixture.nativeElement.querySelectorAll('li');
 
     expect(rows).toHaveLength(2);
-    expect(rows[1].textContent).toContain('You');
-    expect(rows[0].textContent).toContain('alex@example.test');
+    expect(rows[1].textContent).toContain('Sam (you)');
+    expect(rows[0].textContent).toContain('alex@example.test · joined Jun 1, 2026');
     expect(rows[0].textContent).toContain('Owner');
+  });
+
+  it('says what a member sees only where it differs from the household', async () => {
+    const fixture = await render({
+      isOwner: false,
+      me: 'm1',
+      members: [
+        ALEX,
+        { ...SAM, displayCurrency: 'EUR', locale: 'de-DE' },
+        { ...SAM, id: 'm3', displayName: 'Jordan', displayCurrency: 'USD' },
+        { ...SAM, id: 'm4', displayName: 'Riley', displayCurrency: 'GBP' },
+      ],
+    });
+    const rows = fixture.nativeElement.querySelectorAll('li');
+
+    expect(rows[0].textContent).not.toContain('Sees');
+    expect(rows[1].textContent).toContain('Sees Euro, in Deutsch');
+    expect(rows[2].textContent).not.toContain('Sees');
+    expect(rows[3].textContent).toContain('Sees British Pound');
   });
 
   it('gives an owner a labelled role control for others, none for themselves, and a remove button', async () => {

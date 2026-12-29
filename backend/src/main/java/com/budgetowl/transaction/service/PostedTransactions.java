@@ -3,8 +3,11 @@ package com.budgetowl.transaction.service;
 import com.budgetowl.account.service.AccountTransactions;
 import com.budgetowl.card.persistence.CardCashBackRepository;
 import com.budgetowl.common.Money;
+import com.budgetowl.transaction.persistence.AccountLastActivity;
 import com.budgetowl.transaction.persistence.AccountTotal;
 import com.budgetowl.transaction.persistence.TransactionRepository;
+import java.time.Clock;
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.Currency;
 import java.util.HashMap;
@@ -33,11 +36,13 @@ public class PostedTransactions implements AccountTransactions {
 
     private final TransactionRepository transactions;
     private final CardCashBackRepository cashBacks;
+    private final Clock clock;
 
     public PostedTransactions(
-            TransactionRepository transactions, CardCashBackRepository cashBacks) {
+            TransactionRepository transactions, CardCashBackRepository cashBacks, Clock clock) {
         this.transactions = transactions;
         this.cashBacks = cashBacks;
+        this.clock = clock;
     }
 
     @Override
@@ -70,6 +75,21 @@ public class PostedTransactions implements AccountTransactions {
             return Set.of();
         }
         return Set.copyOf(transactions.accountIdsWithHistory(householdId, accountIds));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<UUID, LocalDate> lastActivityByAccount(
+            UUID householdId, Collection<UUID> accountIds) {
+        if (accountIds.isEmpty()) {
+            return Map.of();
+        }
+        Map<UUID, LocalDate> newest = new HashMap<>();
+        for (AccountLastActivity row :
+                transactions.lastActivityByAccount(householdId, accountIds, LocalDate.now(clock))) {
+            newest.put(row.accountId(), row.lastOn());
+        }
+        return newest;
     }
 
     @Override

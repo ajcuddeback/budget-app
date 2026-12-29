@@ -24,8 +24,13 @@ class BillPaidFromIT extends ApiTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
 
-    private static final String TODAY = LocalDate.now(ZoneOffset.UTC).toString();
-    private static final String THIS_MONTH = YearMonth.now(ZoneOffset.UTC).toString();
+    private static String today() {
+        return LocalDate.now(ZoneOffset.UTC).toString();
+    }
+
+    private static String thisMonth() {
+        return YearMonth.now(ZoneOffset.UTC).toString();
+    }
 
     @Test
     void a_bill_names_its_card_and_the_page_groups_by_it() {
@@ -192,7 +197,7 @@ class BillPaidFromIT extends ApiTestBase {
     }
 
     private UUID bill(ApiClient client, String name, String amount, UUID paidFrom) {
-        int day = LocalDate.parse(TODAY).getDayOfMonth();
+        int day = LocalDate.parse(today()).getDayOfMonth();
         ApiResponse response =
                 client.post(
                         "/api/bills",
@@ -214,11 +219,11 @@ class BillPaidFromIT extends ApiTestBase {
     }
 
     private JsonNode page(ApiClient client) {
-        return JSON.readTree(client.get("/api/bills?period=" + THIS_MONTH).body());
+        return JSON.readTree(client.get("/api/bills?period=" + thisMonth()).body());
     }
 
     private ApiResponse summary(ApiClient client) {
-        return client.get("/api/periods/" + THIS_MONTH + "/summary");
+        return client.get("/api/periods/" + thisMonth() + "/summary");
     }
 
     private static JsonNode billNamed(JsonNode page, String name) {

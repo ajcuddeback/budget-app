@@ -397,7 +397,7 @@ class _EntryRow extends StatelessWidget {
     return Container(
       padding: const EdgeInsetsDirectional.symmetric(vertical: SpaceTokens.s2),
       decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: context.colors.divider)),
+        border: Border(bottom: BorderSide(color: context.colors.line)),
       ),
       child: Row(
         children: [
@@ -407,7 +407,7 @@ class _EntryRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text('$kind $quantity', style: text.bodyLarge),
-                  Text(day, style: text.bodySmall?.copyWith(color: context.colors.muted)),
+                  Text(day, style: text.bodySmall?.copyWith(color: context.colors.ink2)),
                 ],
               ),
             ),

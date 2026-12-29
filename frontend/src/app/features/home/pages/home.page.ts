@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, ResourceRef, computed, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ResourceRef,
+  computed,
+  effect,
+  inject,
+  untracked,
+} from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { catchError, forkJoin, map, of } from 'rxjs';
@@ -9,36 +17,49 @@ import { currentDate, shiftDate, shiftPeriod } from '../../../core/period';
 import { NoHouseholdComponent } from '../../../shared/components/no-household.component';
 import { AccountsService } from '../../accounts/data/accounts.service';
 import { AssetsService } from '../../assets/data/assets.service';
-import { NetWorthHistoryService } from '../../assets/data/net-worth-history.service';
+import { BankService } from '../../bank/data/bank.service';
+import { BankQuestionsStore } from '../../bank/data/bank-questions.store';
+import { bankListed } from '../../bank/data/bank.models';
+import { BillMatchesStore } from '../../bills/data/bill-matches.store';
 import { BillsService } from '../../bills/data/bills.service';
+import { IncomeService } from '../../bills/data/income.service';
 import { PeriodSummaryService } from '../../bills/data/summary.service';
-import { HomeBankLinesComponent } from '../../bank/components/home-bank-lines.component';
 import { CheckInPromptComponent } from '../../check-in/components/check-in-prompt.component';
 import { DebtPlanService } from '../../debt/data/debt-plan.service';
+import { EnvelopePage } from '../../envelopes/data/envelope.models';
 import { EnvelopesService } from '../../envelopes/data/envelopes.service';
 import { GoalsService } from '../../goals/data/goals.service';
 import { ReportsService } from '../../insights/data/reports.service';
-import { AccountsCardComponent } from '../components/accounts-card.component';
-import { COMING_UP_DAYS, ComingUpCardComponent } from '../components/coming-up-card.component';
-import { DebtCardComponent } from '../components/debt-card.component';
-import { EnvelopesCardComponent } from '../components/envelopes-card.component';
-import { GoalsCardComponent } from '../components/goals-card.component';
-import { CardState, HomeCardComponent } from '../components/home-card.component';
-import { SpendingCardComponent } from '../components/spending-card.component';
-import { NetWorthCardComponent } from '../components/net-worth-card.component';
-import { WhatsLeftCardComponent } from '../components/whats-left-card.component';
+import { HandledFooterComponent } from '../../needs-you/components/handled-footer.component';
+import { NeedsYouListComponent } from '../../needs-you/components/needs-you-list.component';
+import { NeedsYouStore } from '../../needs-you/data/needs-you.store';
 import { WhatsNewNoticeComponent } from '../../whats-new/components/whats-new-notice.component';
 import { AdviceService } from '../../advice/data/advice.service';
 import { knownTips } from '../../advice/data/advice.models';
 import { MoneyTipsComponent } from '../../advice/components/money-tips.component';
 import { OverByComponent } from '../../advice/components/over-by.component';
+import { AccountsCardComponent } from '../components/accounts-card.component';
+import { COMING_UP_DAYS, ComingUpCardComponent } from '../components/coming-up-card.component';
+import { EnvelopesCardComponent } from '../components/envelopes-card.component';
+import { GoalsDebtCardComponent } from '../components/goals-debt-card.component';
+import { HeroComponent } from '../../../shared/components/hero.component';
+import { HomeHeroComponent } from '../components/hero.component';
+import { CardState, HomeCardComponent } from '../components/home-card.component';
+import { MatchedLineComponent } from '../components/matched-line.component';
+import { SpendingCardComponent } from '../../../shared/components/spending-card.component';
+import { HomeWelcomeComponent, SetupSteps, stepsDone } from '../components/welcome.component';
+import { firstName } from '../data/hero';
+
+/** Home's *Needs you* shows the first three; the page lists the rest. */
+const NEEDS_YOU_ON_HOME = 3;
 
 /**
- * Home (`docs/features/dashboard.md`): one window onto each page that already exists.
+ * Home (`docs/features/dashboard.md`, *Redesign (A)*): how the month is going, and what needs you.
  *
- * **Writes nothing** but hiding the bank's "matched" line, which a `VIEWER` is not offered. **Each card reads one existing
- * endpoint** — the same one its own page reads — in parallel, and loads, fails and retries on its
- * own. No card adds up another card's figures. The month is the device's own.
+ * **Each card reads one existing endpoint**, the one its own page reads, in parallel, and loads,
+ * fails and retries on its own. No card adds up another's figures. The month is the device's own.
+ * Home writes only through *Needs you*'s answers (ADR-0085), which call the same endpoints as that
+ * page; after one lands, the hero and Coming up read again. A `VIEWER` sees no answer.
  */
 @Component({
   selector: 'app-home-page',
@@ -46,21 +67,24 @@ import { OverByComponent } from '../../advice/components/over-by.component';
     AccountsCardComponent,
     CheckInPromptComponent,
     ComingUpCardComponent,
-    DebtCardComponent,
     EnvelopesCardComponent,
-    GoalsCardComponent,
-    HomeBankLinesComponent,
+    GoalsDebtCardComponent,
+    HandledFooterComponent,
+    HeroComponent,
     HomeCardComponent,
+    HomeHeroComponent,
+    HomeWelcomeComponent,
+    MatchedLineComponent,
     MoneyTipsComponent,
-    NetWorthCardComponent,
+    NeedsYouListComponent,
     NoHouseholdComponent,
     OverByComponent,
     RouterLink,
     SpendingCardComponent,
     TranslatePipe,
-    WhatsLeftCardComponent,
     WhatsNewNoticeComponent,
   ],
+  providers: [NeedsYouStore, BankQuestionsStore, BillMatchesStore],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './home.page.html',
   styleUrl: './home.page.css',
@@ -70,40 +94,37 @@ export class HomePage {
   private readonly auth = inject(AuthService);
   private readonly summaryService = inject(PeriodSummaryService);
   private readonly billsService = inject(BillsService);
+  private readonly incomeService = inject(IncomeService);
   private readonly envelopesService = inject(EnvelopesService);
   private readonly accountsService = inject(AccountsService);
   private readonly goalsService = inject(GoalsService);
   private readonly debtPlanService = inject(DebtPlanService);
   private readonly assetsService = inject(AssetsService);
   private readonly reportsService = inject(ReportsService);
-  private readonly historyService = inject(NetWorthHistoryService);
   private readonly adviceService = inject(AdviceService);
+  private readonly bankService = inject(BankService);
+  protected readonly needsYou = inject(NeedsYouStore);
 
-  private readonly now = new Date();
+  protected readonly now = new Date();
   protected readonly today = currentDate(this.now);
   private readonly period = this.today.slice(0, 7);
 
   protected readonly household = computed(() => this.auth.membership() !== null);
-  /** The quick actions open a write; a `VIEWER` is not offered them. */
   protected readonly canWrite = computed(() => {
     const role = this.auth.membership()?.role;
     return role === 'OWNER' || role === 'MEMBER';
   });
+  protected readonly name = computed(() => firstName(this.auth.user()?.displayName ?? ''));
   /** Every read waits on a household: with none, nothing is asked and the invitation shows. */
   private readonly ask = computed(() => (this.household() ? this.period : undefined));
 
-  protected readonly monthName = computed(() => this.i18n.formatMonth(this.period));
+  protected readonly monthName = computed(() =>
+    this.i18n.formatMonthName(Number(this.period.slice(5))),
+  );
   protected readonly lastMonthName = computed(() =>
     this.i18n.formatMonth(shiftPeriod(this.period, -1)),
   );
-  protected readonly heading = computed(() => {
-    const [year, month] = this.period.split('-').map(Number);
-    return this.i18n.t('home.heading', {
-      month: this.monthName(),
-      day: this.now.getDate(),
-      days: new Date(year, month, 0).getDate(),
-    });
-  });
+  protected readonly limit = NEEDS_YOU_ON_HOME;
 
   protected readonly summary = rxResource({
     params: this.ask,
@@ -113,14 +134,26 @@ export class HomePage {
   /** This month's bills, and next month's too when the two weeks ahead reach into it. */
   protected readonly bills = rxResource({
     params: this.ask,
-    stream: ({ params }) => {
-      const next = shiftPeriod(params, 1);
-      const reachesNext = shiftDate(this.today, COMING_UP_DAYS - 1).startsWith(next);
-      return forkJoin([
+    stream: ({ params }) =>
+      forkJoin([
         this.billsService.list(params, false),
-        reachesNext ? this.billsService.list(next, false) : of(null),
-      ]).pipe(map(([now, later]) => [...now.content, ...(later?.content ?? [])]));
-    },
+        this.reachesNext(params) ? this.billsService.list(shiftPeriod(params, 1), false) : of(null),
+      ]).pipe(map(([now, later]) => [...now.content, ...(later?.content ?? [])])),
+  });
+
+  /** Paychecks to come in the same window. A failure leaves Coming up with its bills only. */
+  protected readonly income = rxResource({
+    params: this.ask,
+    stream: ({ params }) =>
+      forkJoin([
+        this.incomeService.list(params, false),
+        this.reachesNext(params)
+          ? this.incomeService.list(shiftPeriod(params, 1), false)
+          : of(null),
+      ]).pipe(
+        map(([now, later]) => [...now.content, ...(later?.content ?? [])]),
+        catchError(() => of([])),
+      ),
   });
 
   protected readonly envelopes = rxResource({
@@ -158,10 +191,29 @@ export class HomePage {
     stream: ({ params }) => this.adviceService.get(params).pipe(catchError(() => of(null))),
   });
 
-  /** The tips this client can say. Home writes nothing, so they are not dismissed here. */
   protected readonly tips = computed(() =>
     this.advice.hasValue() ? knownTips(this.advice.value()?.tips ?? []) : [],
   );
+
+  /** Net worth is shown once the household has an asset; a failed read shows nothing. */
+  protected readonly netWorth = rxResource({
+    params: this.ask,
+    stream: () => this.assetsService.netWorth().pipe(catchError(() => of(null))),
+  });
+  protected readonly worth = computed(() => {
+    const worth = this.netWorth.hasValue() ? this.netWorth.value() : null;
+    return worth && worth.assetCount > 0 ? worth : null;
+  });
+
+  /** Whether first run offers **Link a bank**: the menus' own rule. */
+  protected readonly bankStatus = rxResource({
+    params: this.ask,
+    stream: () => this.bankService.status().pipe(catchError(() => of(null))),
+  });
+  protected readonly banksListed = computed(() => {
+    const status = this.bankStatus.hasValue() ? this.bankStatus.value() : null;
+    return status !== null && bankListed(status);
+  });
 
   protected readonly summaryState = computed(() => cardState(this.summary));
   protected readonly spendingState = computed(() => cardState(this.spending));
@@ -171,33 +223,69 @@ export class HomePage {
   protected readonly goalsState = computed(() => cardState(this.goals));
   protected readonly debtState = computed(() => cardState(this.debt));
 
-  protected readonly netWorth = rxResource({
-    params: this.ask,
-    stream: () => this.assetsService.netWorth(),
-  });
-
-  /**
-   * Net worth is shown once the household has an asset, and never while unknown: a household that
-   * records no assets sees Home as it was, and a failed read does not add a card that says so.
-   */
-  protected readonly netWorthShown = computed(
-    () => this.netWorth.hasValue() && this.netWorth.value().assetCount > 0,
+  /** No open account yet: the welcome replaces the cards. */
+  protected readonly firstRun = computed(
+    () => this.accounts.hasValue() && this.accounts.value().content.every((one) => one.archived),
   );
 
-  /**
-   * The last year, for the card's sparkline. Asked only when the card shows, and any failure —
-   * a server a release behind (404) included — leaves the sparkline out without a word: the card's
-   * figures do not depend on it.
-   */
-  protected readonly history = rxResource({
-    params: () => (this.netWorthShown() ? true : undefined),
-    stream: () => this.historyService.history('1y'),
+  protected readonly steps = computed<SetupSteps>(() => ({
+    accounts: !this.firstRun() && this.accounts.hasValue(),
+    plan:
+      (this.bills.hasValue() && this.bills.value().length > 0) ||
+      (this.income.hasValue() && this.income.value().length > 0),
+    envelopes:
+      this.envelopes.hasValue() && this.envelopes.value().content.some((one) => !one.archived),
+  }));
+
+  /** "Set-up: 1 of 3 done" while the first step is done and another is not. */
+  protected readonly setup = computed(() => {
+    const steps = this.steps();
+    const done = stepsDone(steps);
+    if (!steps.accounts || done === 3 || !this.canWrite()) {
+      return null;
+    }
+    return steps.plan ? { done, to: '/budget' } : { done, to: '/bills' };
   });
 
-  /** A household with no debts has nothing for this card to say, so it is not shown. */
-  protected readonly debtShown = computed(
-    () => !this.debt.hasValue() || this.debt.value().debtCount > 0,
+  protected readonly needsYouShown = computed(
+    () => this.needsYou.count() > 0 || this.needsYou.banksInUse() || this.needsYou.saying(),
   );
+
+  constructor() {
+    void this.auth.ensureLoaded().then(() => {
+      if (this.household()) {
+        void this.needsYou.load();
+      }
+    });
+    // An answer moved money or settled a bill: Home says what is true now.
+    let first = true;
+    effect(() => {
+      this.needsYou.answered();
+      if (first) {
+        first = false;
+        return;
+      }
+      untracked(() => {
+        this.summary.reload();
+        this.bills.reload();
+        this.accounts.reload();
+        this.envelopes.reload();
+        this.spending.reload();
+      });
+    });
+  }
+
+  protected envelopeCount(page: EnvelopePage): number {
+    return this.openCount(page.content);
+  }
+
+  protected openCount(rows: readonly { archived: boolean }[]): number {
+    return rows.filter((one) => !one.archived).length;
+  }
+
+  private reachesNext(period: string): boolean {
+    return shiftDate(this.today, COMING_UP_DAYS - 1).startsWith(shiftPeriod(period, 1));
+  }
 }
 
 function cardState(resource: ResourceRef<unknown>): CardState {

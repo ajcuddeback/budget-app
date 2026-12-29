@@ -39,8 +39,14 @@ class CardExtraIT extends ApiTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
 
-    private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
-    private static final String MONTH = YearMonth.from(TODAY).toString();
+    private static LocalDate today() {
+        return LocalDate.now(ZoneOffset.UTC);
+    }
+
+    private static String month() {
+        return YearMonth.from(today()).toString();
+    }
+
     private static final String BASE = "/api/debt-plan/planned-extras";
 
     @Autowired private PlatformTransactionManager transactionManager;
@@ -89,7 +95,7 @@ class CardExtraIT extends ApiTestBase {
         assertThat(paid.status()).as(paid.body()).isEqualTo(201);
         JsonNode counted = json(paid).get("payments").get(0).get("plannedExtra");
         assertThat(counted.get("plannedExtraId").asString()).isEqualTo(visa.extra().toString());
-        assertThat(counted.get("month").asString()).isEqualTo(MONTH);
+        assertThat(counted.get("month").asString()).isEqualTo(month());
         assertThat(counted.get("part").asString()).isEqualTo("1400.0000");
 
         JsonNode row = row(owner, visa.extra());
@@ -270,7 +276,7 @@ class CardExtraIT extends ApiTestBase {
         assertThat(ask.get("transferGroupId").asString()).isEqualTo(transfer.toString());
         assertThat(ask.get("cardName").asString()).isEqualTo("Visa");
         assertThat(ask.get("amount").asString()).isEqualTo("1400.0000");
-        assertThat(ask.get("countExtra").get("month").asString()).isEqualTo(MONTH);
+        assertThat(ask.get("countExtra").get("month").asString()).isEqualTo(month());
         assertThat(ask.get("countExtra").get("amount").asString())
                 .as("the payment less the month's minimum")
                 .isEqualTo("1350.0000");
@@ -498,7 +504,7 @@ class CardExtraIT extends ApiTestBase {
                         {"fromAccountId":"%s","date":"%s","cards":[{"accountId":"%s",
                          "amount":"450.00","plannedExtraId":"%s","plannedExtraPart":"400.00"}]}
                         """
-                                .formatted(checking, TODAY, card, extra));
+                                .formatted(checking, today(), card, extra));
 
         assertThat(paid.status()).as(paid.body()).isEqualTo(201);
         JsonNode payment = json(paid).get("payments").get(0);
@@ -669,7 +675,7 @@ class CardExtraIT extends ApiTestBase {
 
         jdbc.update(
                 "UPDATE transactions SET date = ? WHERE transfer_group_id = ?::uuid",
-                TODAY.minusMonths(1),
+                today().minusMonths(1),
                 transfer);
 
         assertThat(count("card_payment_extras")).isZero();
@@ -683,7 +689,7 @@ class CardExtraIT extends ApiTestBase {
         Card visa = cardInThePlan("1400.00");
         ApiClient owner = visa.home().owner();
         UUID other = account(owner, "Store card", "CREDIT_CARD", "-9000.00");
-        LocalDate older = TODAY.getDayOfMonth() > 1 ? TODAY.minusDays(1) : TODAY;
+        LocalDate older = today().getDayOfMonth() > 1 ? today().minusDays(1) : today();
         UUID real = handPair(owner, visa, "1400.00", older);
         UUID household =
                 jdbc.queryForObject(
@@ -692,7 +698,7 @@ class CardExtraIT extends ApiTestBase {
                 .executeWithoutResult(
                         status -> {
                             for (int i = 0; i < 55; i++) {
-                                insertPair(household, visa.checking(), other, "10.0000", TODAY);
+                                insertPair(household, visa.checking(), other, "10.0000", today());
                             }
                         });
 
@@ -882,7 +888,7 @@ class CardExtraIT extends ApiTestBase {
                                             + " 50.0000, 2000.0000, ?, 'CONFIRMED', ?, true)",
                                     debt,
                                     household,
-                                    TODAY,
+                                    today(),
                                     card);
                             jdbc.update(
                                     "INSERT INTO debt_planned_extras (id, household_id, debt_id,"
@@ -890,9 +896,9 @@ class CardExtraIT extends ApiTestBase {
                                     extra,
                                     household,
                                     debt,
-                                    YearMonth.from(TODAY).atDay(1));
-                            groups[0] = insertPair(household, checking, card, "400.0000", TODAY);
-                            groups[1] = insertPair(household, checking, card, "600.0000", TODAY);
+                                    YearMonth.from(today()).atDay(1));
+                            groups[0] = insertPair(household, checking, card, "400.0000", today());
+                            groups[1] = insertPair(household, checking, card, "600.0000", today());
                             jdbc.update(
                                     "INSERT INTO card_payment_extras (id, household_id,"
                                             + " transaction_id, debt_id, planned_extra_id, part)"
@@ -929,7 +935,7 @@ class CardExtraIT extends ApiTestBase {
                         {"name":"Store card","kind":"CREDIT_CARD","balance":"%s","balanceDate":"%s",
                          "apr":"20.000","minimumPayment":"50.00","accountId":"%s"}
                         """
-                                .formatted(balance, TODAY.minusDays(20), card));
+                                .formatted(balance, today().minusDays(20), card));
         assertThat(response.status()).as(response.body()).isEqualTo(201);
         return UUID.fromString(response.stringField("id"));
     }
@@ -939,7 +945,7 @@ class CardExtraIT extends ApiTestBase {
                 client.post(
                         BASE,
                         "{\"month\":\"%s\",\"amount\":\"%s\",\"debtId\":\"%s\"}"
-                                .formatted(MONTH, amount, debt));
+                                .formatted(month(), amount, debt));
         assertThat(created.status()).as(created.body()).isEqualTo(201);
         return UUID.fromString(created.stringField("id"));
     }
@@ -948,12 +954,12 @@ class CardExtraIT extends ApiTestBase {
         return client.post(
                 "/api/card-payments",
                 "{\"fromAccountId\":\"%s\",\"date\":\"%s\",\"cards\":[{\"accountId\":\"%s\",\"amount\":\"%s\"%s}]}"
-                        .formatted(card.checking(), TODAY, card.card(), amount, extra));
+                        .formatted(card.checking(), today(), card.card(), amount, extra));
     }
 
     /** Two typed rows, paired by hand into a card payment: one that Pay a card did not make. */
     private UUID handPair(ApiClient client, Card card, String amount) {
-        return handPair(client, card, amount, TODAY);
+        return handPair(client, card, amount, today());
     }
 
     private UUID handPair(ApiClient client, Card card, String amount, LocalDate on) {
@@ -1041,7 +1047,7 @@ class CardExtraIT extends ApiTestBase {
                                             + " amount) VALUES (?, ?, ?, 100.0000)",
                                     extra,
                                     household,
-                                    YearMonth.from(TODAY).atDay(1));
+                                    YearMonth.from(today()).atDay(1));
                         });
         return extra;
     }

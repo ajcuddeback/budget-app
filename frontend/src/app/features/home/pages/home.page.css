@@ -1,20 +1,50 @@
-.quick-actions {
-  gap: var(--space-2);
+/*
+ * Full width: the hero, then its lines. Then two columns, about 3 : 2, from the tablet width.
+ * The source order is the reading order at every width (dashboard.md), so no card is moved with
+ * CSS order: what you see is what a keyboard or a screen reader reaches next.
+ */
+.home {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  max-inline-size: var(--content-max);
 }
 
-/*
- * Narrow: one column, which is the cards' own order. From the debt plan's breakpoint: two.
- * The source order is the reading order at every width (dashboard.md), so no card is moved
- * with CSS order: what you see is what a keyboard or a screen reader reaches next.
- */
+.setup-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--surface-sunk);
+}
+
 .columns {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-5);
   align-items: start;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-inline-size: 0;
+}
+
+.badge {
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-size: var(--text-small);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: var(--numeric);
 }
 
 @media (min-width: 48rem) {
   .columns {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
   }
 }

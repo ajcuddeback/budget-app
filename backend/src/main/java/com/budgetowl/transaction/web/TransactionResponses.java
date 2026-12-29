@@ -4,6 +4,7 @@ import com.budgetowl.planlink.web.PlanLinkResponses.PlanLinkResponse;
 import com.budgetowl.tag.service.TagView;
 import com.budgetowl.transaction.domain.CardCharge;
 import com.budgetowl.transaction.domain.TransactionStatus;
+import com.budgetowl.transaction.service.TransactionPage;
 import com.budgetowl.transaction.service.TransactionView;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import java.math.BigDecimal;
@@ -238,6 +239,9 @@ public final class TransactionResponses {
         }
     }
 
+    /** A payee the jump bar can open the ledger on, by id (0.9.0). */
+    public record PayeeChoice(UUID id, String name) {}
+
     /** A tag on a row (#96). */
     public record TagChip(UUID id, String name) {
 
@@ -458,6 +462,29 @@ public final class TransactionResponses {
     }
 
     /**
+     * One day header's figure (0.9.0): every row the ledger's filters match on {@code date}, on
+     * this page or another, summed. {@code total} and {@code currency} are both null when that
+     * day's rows are in more than one currency — never a converted figure (ADR-0022).
+     */
+    public record DayTotalResponse(LocalDate date, BigDecimal total, String currency) {
+
+        static DayTotalResponse of(TransactionPage.DayTotal day) {
+            return day.total() == null
+                    ? new DayTotalResponse(day.date(), null, null)
+                    : new DayTotalResponse(
+                            day.date(),
+                            day.total().amount(),
+                            day.total().currency().getCurrencyCode());
+        }
+
+        /** Redacted: an amount is somebody's money. */
+        @Override
+        public String toString() {
+            return "DayTotalResponse[date=" + date + "]";
+        }
+    }
+
+    /**
      * A page of the ledger with its own total.
      *
      * <p>Not {@code PageResponse} because the ledger carries one extra field, {@code pageTotal},
@@ -467,6 +494,8 @@ public final class TransactionResponses {
      *
      * @param pageTotal the sum of this page's amounts as a string, or null when the page mixes
      *     currencies — never a converted figure
+     * @param dayTotals one per day on this page, newest first (0.9.0); see {@link
+     *     DayTotalResponse}. Empty for an empty page
      */
     public record LedgerResponse(
             List<TransactionResponse> content,
@@ -477,7 +506,8 @@ public final class TransactionResponses {
             long totalElements,
             int totalPages,
             BigDecimal tagTotal,
-            String tagTotalCurrency) {
+            String tagTotalCurrency,
+            List<DayTotalResponse> dayTotals) {
 
         /**
          * Redacted, like every other DTO in this slice. A generated {@code toString} would print

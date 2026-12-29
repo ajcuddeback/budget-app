@@ -17,13 +17,17 @@ test('@doc statement names: the bill form, Home and Needs you', async ({ page, d
   await mockApi(page, { session: 'owner', billMatches: 'demo' });
 
   await page.goto('/bills?period=2026-08');
-  await page.getByRole('button', { name: /^Paid \(/ }).click();
+  // Paid shows the latest three until Show all, and Edit is under the row's More (Redesign A).
+  await expect(page.getByRole('region', { name: 'Paid', exact: true })).toBeVisible();
+  const showAll = page.getByRole('button', { name: /^Show all/ });
+  if (await showAll.isVisible()) await showAll.click();
   const phone = page
     .getByRole('region', { name: 'Your bills' })
     .getByRole('listitem')
     .filter({ has: page.getByText('Phone', { exact: true }) })
     .first();
-  await phone.getByRole('button', { name: 'Edit' }).click();
+  await phone.locator('summary').filter({ hasText: 'More for Phone' }).click();
+  await phone.getByRole('button', { name: 'Edit', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Edit bill' });
   const field = dialog.getByLabel('How it shows on your statement');
   await expect(dialog.getByText('Matches 3 recent rows, like METRO MOBILE 0715')).toBeVisible();
@@ -52,11 +56,11 @@ test('@doc statement names: the bill form, Home and Needs you', async ({ page, d
   );
 
   await page.getByRole('link', { name: 'Review' }).click();
-  const review = page.getByRole('region', { name: 'Matched from your bank' });
+  const review = page.getByRole('region', { name: 'Done for you' });
   await expect(review.getByText('Marked Rent paid')).toBeVisible();
   await doc.capture(
     'review',
-    'Matched from your bank on Needs you: Rent, $1,450.00 from Everyday Checking on Aug 3, and Cleaner, $40.00 on Aug 18, each with Undo.',
+    'Done for you on Needs you: Rent, $1,450.00 from Everyday Checking on Aug 3, and Cleaner, $40.00 on Aug 18, each with Undo.',
     { focus: review },
   );
 

@@ -15,21 +15,12 @@
     </div>
   } @else if (week(); as week) {
     <header class="check-in-head">
-      <p class="eyebrow wide-only">
-        {{ 'checkIn.eyebrow' | t: { week: number(), range: rangeOf(week) } }}
-      </p>
-      <p class="eyebrow narrow-only">{{ 'checkIn.eyebrowShort' | t: { week: number() } }}</p>
-      <div class="cluster title-row">
-        <h1 class="page-title">{{ 'checkIn.title' | t: { week: number() } }}</h1>
-        <span class="tag" [class.tag-neutral]="status() !== 'DRAFT'">
-          {{ statusChipKey() | t }}
-        </span>
-      </div>
-      @if (status() !== 'COMPLETED') {
-        <p class="page-lede">
-          {{ 'checkIn.progress' | t: { answered: progress().answered, shown: progress().shown } }}
-        </p>
-        <p class="card-note">{{ 'checkIn.keptAsYouGo' | t }}</p>
+      <p class="eyebrow">{{ 'checkIn.eyebrow' | t: { week: number(), range: rangeOf(week) } }}</p>
+      @if (status() === 'COMPLETED') {
+        <h1 class="page-title">{{ 'checkIn.doneForWeek' | t: { week: number() } }}</h1>
+      } @else {
+        <h1 class="page-title">{{ 'checkIn.title' | t }}</h1>
+        <p class="page-lede">{{ 'checkIn.savedAsYouGo' | t }}</p>
       }
     </header>
 
@@ -78,8 +69,7 @@
         <ng-container [ngTemplateOutlet]="bankCard" />
       }
       <!-- What it wrote, each line linking to where that record lives and is corrected. -->
-      <section class="card" aria-labelledby="completed-heading">
-        <h2 class="card-title" id="completed-heading">{{ 'checkIn.completed' | t }}</h2>
+      <section class="card">
         @if (week.completedAt) {
           <p class="card-note">
             {{
@@ -130,54 +120,69 @@
         <ng-container [ngTemplateOutlet]="bankCard" />
       }
 
-      <!-- Desktop: a chip per shown step, each linking to its section. -->
-      <nav class="step-chips wide-only" [attr.aria-label]="'checkIn.stepsLabel' | t">
-        @for (step of steps(); track step.step; let i = $index) {
-          <a class="step-chip" [class.is-done]="step.answered" [href]="'#' + stepId(step)">
-            @if (step.answered) {
-              {{ 'checkIn.chipDone' | t: { number: i + 1 } }}
-            } @else {
-              {{ 'checkIn.chipName' | t: { number: i + 1, name: (stepName(step) | t) } }}
+      <!-- One pill per shown step. On a phone it replaces the progress bar and picks the screen. -->
+      @if (steps().length > 0) {
+        <nav class="stepper" [attr.aria-label]="'checkIn.stepsLabel' | t">
+          <ol class="step-pills">
+            @for (step of steps(); track step.step; let i = $index) {
+              <li>
+                <a
+                  class="step-pill"
+                  [class.is-done]="step.answered"
+                  [class.is-current]="i === screen()"
+                  [attr.aria-current]="i === screen() ? 'step' : null"
+                  [href]="'#' + stepId(step)"
+                  (click)="screen.set(i)"
+                >
+                  <span class="pill-mark" aria-hidden="true">
+                    @if (step.answered) {
+                      <app-icon name="check" />
+                    } @else {
+                      {{ i + 1 }}
+                    }
+                  </span>
+                  {{ stepName(step) | t }}
+                  @if (step.answered) {
+                    <span class="visually-hidden">{{ 'checkIn.stepDone' | t }}</span>
+                  }
+                </a>
+              </li>
             }
-          </a>
-        }
-      </nav>
+          </ol>
+          <p class="stepper-line">{{ stepperLine().key | t: stepperLine().params }}</p>
+        </nav>
+      }
 
-      <!-- Phone: a progress bar over the shown steps. Never the only thing saying where you are. -->
-      <div class="narrow-only progress-wrap">
-        <div
-          class="progress"
-          role="progressbar"
-          [attr.aria-label]="'checkIn.stepsLabel' | t"
-          [attr.aria-valuemin]="1"
-          [attr.aria-valuemax]="steps().length"
-          [attr.aria-valuenow]="screen() + 1"
-          [attr.aria-valuetext]="
-            'checkIn.progressBar' | t: { current: screen() + 1, total: steps().length }
-          "
-        >
-          @for (step of steps(); track step.step; let i = $index) {
-            <span class="progress-segment" [class.is-filled]="i <= screen()"></span>
-          }
-        </div>
-      </div>
+      @if (nothingToDo()) {
+        <app-owl-note mood="sleepy" tone="brand" [title]="'checkIn.nothingNew' | t" />
+      }
 
       @for (step of steps(); track step.step; let i = $index; let last = $last) {
         @let said = heading(step);
-        @let status = statusOf(step);
         <section
           class="card step"
           [class.is-current]="i === screen()"
           [id]="stepId(step)"
           [attr.aria-labelledby]="stepId(step) + '-heading'"
         >
-          <div class="cluster section-head">
+          <div class="section-head">
+            <span class="step-number" [class.is-done]="step.answered" aria-hidden="true">
+              @if (step.answered) {
+                <app-icon name="check" />
+              } @else {
+                {{ i + 1 }}
+              }
+            </span>
             <h2 class="card-title" [id]="stepId(step) + '-heading'">
-              {{ 'checkIn.stepNumbered' | t: { number: i + 1, name: (stepName(step) | t) } }}
+              {{ said.key | t: said.params }}
             </h2>
-            <span class="tag tag-neutral">{{ status.key | t: status.params }}</span>
+            @if (step.step === 'WHATS_NEW') {
+              @let status = statusOf(step);
+              <app-chip [tone]="step.answered ? 'positive' : 'accent'">{{
+                status.key | t: status.params
+              }}</app-chip>
+            }
           </div>
-          <p class="step-heading">{{ said.key | t: said.params }}</p>
 
           @switch (step.step) {
             @case ('WHATS_NEW') {
@@ -187,48 +192,39 @@
               @if (bankShown()) {
                 <ng-container [ngTemplateOutlet]="bankQuestions" />
               }
-              <ul class="rows items">
+              <ul class="inbox">
                 @for (item of step.items; track item.itemKey) {
                   @let reason = reasonOf(item);
                   @let staleSaid = staleOf(item);
+                  @let note = noteOf(item);
                   <li
+                    app-inbox-item
+                    [title]="cardTitleOf(item)"
+                    [detail]="reason ? (reason.key | t: reason.params) : null"
+                    [amount]="cardAmountOf(item)"
                     class="item"
                     [id]="itemId(item.itemKey)"
                     [class.is-stale]="staleSaid !== null"
                   >
-                    <p class="item-kind">
-                      {{
+                    @if (item.payeeName) {
+                      <app-avatar inboxLead [name]="item.payeeName" size="sm" />
+                    }
+                    <p class="cluster card-kind">
+                      <app-chip tone="accent">{{
                         (item.kind === 'UNUSUAL_CHARGE'
                           ? 'checkIn.odd.heading'
                           : 'checkIn.overdue.heading'
                         ) | t
-                      }}
+                      }}</app-chip>
+                      <span class="row-sub">
+                        @if (item.date) {
+                          {{ item.date | dateOnly }}
+                        }
+                        @if (accountOf(item); as account) {
+                          · {{ account.key | t: account.params }}
+                        }
+                      </span>
                     </p>
-                    <div class="item-line">
-                      <div class="row-main">
-                        @if (item.payeeName) {
-                          <span class="row-title" dir="auto">{{ item.payeeName }}</span>
-                        } @else if (item.billName) {
-                          <span class="row-title">{{ item.billName }}</span>
-                        }
-                        <span class="row-sub">
-                          @if (item.date) {
-                            {{ item.date | dateOnly }}
-                          }
-                          @if (accountOf(item); as account) {
-                            · {{ account.key | t: account.params }}
-                          }
-                        </span>
-                        @if (reason) {
-                          <span class="row-sub">{{ reason.key | t: reason.params }}</span>
-                        }
-                      </div>
-                      @if (chargeAmount(item); as amount) {
-                        <span class="item-amount">{{
-                          amount.amount | money: amount.currency
-                        }}</span>
-                      }
-                    </div>
                     @if (item.kind === 'UNUSUAL_CHARGE') {
                       @let offer = prepaidOf(item);
                       <p class="item-question">{{ offer.key | t: offer.params }}</p>
@@ -238,37 +234,20 @@
                     }
                     @if (editable()) {
                       @if (item.debtPrompt && item.kind === 'OVERDUE_BILL') {
-                        @if (item.debtPrompt.existingPayment; as logged) {
-                          <p>
-                            {{
-                              'planLink.alreadyLogged'
-                                | t
-                                  : {
-                                      amount:
-                                        (logged.amount.amount | money: logged.amount.currency),
-                                      date: (logged.date | dateOnly),
-                                    }
-                            }}
-                          </p>
-                        }
-                        <label class="checkbox">
-                          <input
-                            type="checkbox"
-                            [checked]="prompted(item)"
-                            [disabled]="busy() !== null"
-                            (change)="togglePrompt(item, $any($event.target).checked)"
-                          />
-                          {{ 'checkIn.recordAgainst' | t: { debt: item.debtPrompt.debtName } }}
-                        </label>
+                        <ng-container
+                          [ngTemplateOutlet]="debtBox"
+                          [ngTemplateOutletContext]="{ $implicit: item }"
+                        />
                       }
                       <div class="cluster choices">
                         @if (item.kind === 'UNUSUAL_CHARGE') {
                           @if (item.multiple) {
                             <button
                               type="button"
-                              class="btn btn-secondary btn-small"
+                              class="btn btn-primary btn-small"
                               [class.is-chosen]="chose(item, 'PREPAID')"
                               [attr.aria-pressed]="chose(item, 'PREPAID')"
+                              [attr.aria-describedby]="note ? noteId(item) : null"
                               [disabled]="busy() !== null"
                               (click)="prepaid(item)"
                             >
@@ -278,9 +257,10 @@
                         } @else {
                           <button
                             type="button"
-                            class="btn btn-secondary btn-small"
+                            class="btn btn-primary btn-small"
                             [class.is-chosen]="chose(item, 'MARK_PAID')"
                             [attr.aria-pressed]="chose(item, 'MARK_PAID')"
+                            [attr.aria-describedby]="note ? noteId(item) : null"
                             [disabled]="busy() !== null"
                             (click)="markPaid(item)"
                           >
@@ -299,7 +279,7 @@
                         }
                         <button
                           type="button"
-                          class="btn btn-secondary btn-small"
+                          class="btn btn-ghost btn-small"
                           [class.is-chosen]="chose(item, 'LEAVE')"
                           [attr.aria-pressed]="chose(item, 'LEAVE')"
                           [disabled]="busy() !== null"
@@ -308,111 +288,18 @@
                           {{ 'checkIn.leaveIt' | t }}
                         </button>
                       </div>
-                      @if (markPaidSaid(item); as said) {
-                        <p class="row-sub">{{ said.key | t: said.params }}</p>
-                      }
                       @if (markPaidFor() === item.itemKey) {
-                        <!-- Money moved, so it is recorded or linked: never a bare tick (#115). -->
-                        <div class="stack mark-paid-panel">
-                          @if (markPaidAccounts(item).length > 0) {
-                            <div class="field">
-                              <label [for]="'paid-from-' + item.itemKey">{{
-                                'bills.paidFrom' | t
-                              }}</label>
-                              <select
-                                [id]="'paid-from-' + item.itemKey"
-                                class="input"
-                                [value]="markPaidAccountId()"
-                                (change)="pickMarkPaidAccount($any($event.target).value)"
-                              >
-                                <option value="" [selected]="markPaidAccountId() === ''" disabled>
-                                  {{ 'bills.paidFromChoose' | t }}
-                                </option>
-                                @for (account of markPaidAccounts(item); track account.id) {
-                                  <option
-                                    [value]="account.id"
-                                    [selected]="markPaidAccountId() === account.id"
-                                  >
-                                    {{ account.name }}
-                                  </option>
-                                }
-                              </select>
-                            </div>
-                            <div>
-                              <button
-                                type="button"
-                                class="btn btn-primary btn-small"
-                                [disabled]="busy() !== null || markPaidAccountId() === ''"
-                                (click)="markPaidFrom(item)"
-                              >
-                                {{ 'bills.recordIt' | t }}
-                              </button>
-                            </div>
-                          } @else {
-                            <p class="field-hint" role="status">
-                              {{ 'bills.addAccountToRecord' | t }}
-                              <a class="link" routerLink="/accounts">{{
-                                'bills.addAnAccount' | t
-                              }}</a>
-                            </p>
-                          }
-                          <div>
-                            <button
-                              type="button"
-                              class="btn btn-secondary btn-small"
-                              [disabled]="busy() !== null"
-                              [attr.aria-expanded]="markPaidRowsFor() === item.itemKey"
-                              (click)="showMarkPaidRows(item)"
-                            >
-                              {{ 'bills.useTransaction' | t }}
-                            </button>
-                          </div>
-                          @if (markPaidRowsFor() === item.itemKey) {
-                            @if (markPaidRowsLoading()) {
-                              <p role="status">{{ 'common.loading' | t }}</p>
-                            } @else if (markPaidRows().length === 0) {
-                              <p class="field-hint">{{ 'bills.useTransactionNone' | t }}</p>
-                            } @else {
-                              <ul class="mark-paid-rows">
-                                @for (row of markPaidRows(); track row.id) {
-                                  <li class="cluster mark-paid-row">
-                                    <span>
-                                      <bdi dir="auto">{{ row.payeeName ?? row.accountName }}</bdi>
-                                      <span class="row-sub">
-                                        {{ row.date | dateOnly }} · {{ row.accountName }}
-                                      </span>
-                                    </span>
-                                    <span>{{ row.amount | money: row.currency }}</span>
-                                    <button
-                                      type="button"
-                                      class="btn btn-secondary btn-small"
-                                      [disabled]="busy() !== null"
-                                      [attr.aria-label]="
-                                        'bills.useTransactionUseFor'
-                                          | t
-                                            : {
-                                                payee: row.payeeName ?? row.accountName,
-                                                date: (row.date | dateOnly),
-                                                name: item.billName ?? '',
-                                              }
-                                      "
-                                      (click)="markPaidWith(item, row)"
-                                    >
-                                      {{ 'bills.useTransactionUse' | t }}
-                                    </button>
-                                  </li>
-                                }
-                              </ul>
-                            }
-                          }
-                        </div>
+                        <ng-container
+                          [ngTemplateOutlet]="markPaidPanel"
+                          [ngTemplateOutletContext]="{ $implicit: item }"
+                        />
                       }
-                    } @else if (item.answer) {
-                      <p class="row-sub">
-                        {{
-                          'checkIn.chosen' | t: { choice: (choiceNameKey(item.answer.choice) | t) }
-                        }}
-                      </p>
+                    }
+                    @if (note) {
+                      <p class="note" [id]="noteId(item)">{{ note.key | t: note.params }}</p>
+                    }
+                    @if (youSaidOf(item); as youSaid) {
+                      <p class="row-sub">{{ youSaid.key | t: youSaid.params }}</p>
                     }
                     @if (answeredByOf(item); as by) {
                       <p class="row-sub">{{ by.key | t: by.params }}</p>
@@ -425,6 +312,7 @@
               }
               @if (step.income?.length) {
                 <h3 class="group-title">{{ 'checkIn.whatsNew.forYourInfo' | t }}</h3>
+                <p class="card-note">{{ 'checkIn.whatsNew.justSoYouKnow' | t }}</p>
                 @for (line of step.income; track line.incomeSourceId + line.expectedDate) {
                   <div class="info-card">
                     <p class="info-title">
@@ -460,17 +348,25 @@
             }
 
             @case ('CATEGORIZE') {
-              <p class="card-note">{{ placedOf(step).key | t: placedOf(step).params }}</p>
-              <ul class="rows items">
+              <p class="card-note">{{ 'checkIn.categorize.lede' | t }}</p>
+              <ul class="rows charges">
                 @for (item of step.items; track item.itemKey) {
                   @let staleSaid = staleOf(item);
                   @let replaces = replacesRuleOf(item);
+                  @let chips = categoryChipsOf(item);
                   <li
-                    class="item"
+                    class="charge"
                     [id]="itemId(item.itemKey)"
                     [class.is-stale]="staleSaid !== null"
                   >
                     <div class="item-line">
+                      @if (item.payeeName) {
+                        <app-avatar
+                          [name]="item.payeeName"
+                          [category]="chosenCategoryName(item)"
+                          size="sm"
+                        />
+                      }
                       <div class="row-main">
                         <span class="row-title" dir="auto">{{ item.payeeName ?? '—' }}</span>
                         <span class="row-sub">
@@ -489,14 +385,56 @@
                       }
                     </div>
                     @if (byRule(item)) {
-                      <span class="tag tag-neutral rule-tag">{{ 'checkIn.yourRule' | t }}</span>
+                      <app-chip tone="brand" class="rule-chip">{{
+                        'checkIn.yourRule' | t
+                      }}</app-chip>
                     }
                     @if (staleSaid) {
                       <p class="field-error">{{ staleSaid.key | t }}</p>
                     }
                     @if (editable()) {
-                      <div class="cluster category-pick">
-                        <div class="field">
+                      <div class="cluster choices">
+                        @for (chip of chips; track chip.id) {
+                          @let picked = chip.id === chosenCategoryOf(item);
+                          <button
+                            type="button"
+                            class="chip"
+                            [class.is-chosen]="picked"
+                            [attr.aria-pressed]="picked"
+                            [disabled]="busy() !== null"
+                            (click)="chooseCategory(item, chip.id)"
+                          >
+                            @if (picked) {
+                              <app-icon name="check" />
+                            }
+                            {{ chip.name }}
+                          </button>
+                        }
+                        @if (chips.length > 0) {
+                          <button
+                            type="button"
+                            class="chip"
+                            [attr.aria-expanded]="otherOpen(item)"
+                            [attr.aria-controls]="itemId(item.itemKey) + '-category'"
+                            [disabled]="busy() !== null"
+                            (click)="toggleOther(item)"
+                          >
+                            {{ 'checkIn.categorize.other' | t }}
+                          </button>
+                        }
+                        <button
+                          type="button"
+                          class="btn btn-ghost btn-small"
+                          [class.is-chosen]="chose(item, 'LEAVE')"
+                          [attr.aria-pressed]="chose(item, 'LEAVE')"
+                          [disabled]="busy() !== null"
+                          (click)="leave(item)"
+                        >
+                          {{ 'checkIn.leaveIt' | t }}
+                        </button>
+                      </div>
+                      @if (chips.length === 0 || otherOpen(item)) {
+                        <div class="field category-pick">
                           <label class="visually-hidden" [for]="itemId(item.itemKey) + '-category'">
                             {{ 'checkIn.categorize.category' | t }}
                           </label>
@@ -520,27 +458,6 @@
                             }
                           </select>
                         </div>
-                        <button
-                          type="button"
-                          class="btn btn-secondary btn-small"
-                          [class.is-chosen]="chose(item, 'LEAVE')"
-                          [attr.aria-pressed]="chose(item, 'LEAVE')"
-                          [disabled]="busy() !== null"
-                          (click)="leave(item)"
-                        >
-                          {{ 'checkIn.leaveIt' | t }}
-                        </button>
-                      </div>
-                      @if (item.payeeName) {
-                        <label class="checkbox">
-                          <input
-                            type="checkbox"
-                            [checked]="item.answer?.remember ?? false"
-                            [disabled]="busy() !== null || chosenCategoryOf(item) === ''"
-                            (change)="toggleRemember(item, $any($event.target).checked)"
-                          />
-                          {{ 'checkIn.categorize.always' | t }}
-                        </label>
                       }
                       @if (replaces) {
                         <p class="field-hint">{{ replaces.key | t: replaces.params }}</p>
@@ -562,6 +479,24 @@
                   </li>
                 }
               </ul>
+              @if (editable() && remembersShops(step)) {
+                <label class="switch">
+                  <input
+                    type="checkbox"
+                    role="switch"
+                    aria-describedby="remember-shops-hint"
+                    [checked]="rememberShops()"
+                    [disabled]="busy() !== null"
+                    (change)="setRememberShops($any($event.target).checked)"
+                  />
+                  {{ 'checkIn.categorize.rememberShops' | t }}
+                </label>
+                <!-- What it reaches (redesign-a.md, owner decisions): this check-in's shops, and
+                     only the rows that come in after. -->
+                <p class="field-hint" id="remember-shops-hint">
+                  {{ 'checkIn.categorize.rememberShopsHint' | t }}
+                </p>
+              }
               @if ((step.more ?? 0) > 0) {
                 <p class="card-note">
                   {{ 'checkIn.categorize.more' | t: { count: step.more ?? 0 } }}
@@ -571,45 +506,48 @@
                 </p>
               }
               @if (spentOf(step); as spent) {
-                <div class="info-card">
-                  <p class="info-title">{{ 'checkIn.weekInOneLine' | t }}</p>
-                  <p class="row-sub">{{ spent.key | t: spent.params }}</p>
-                </div>
+                <p class="week-line">{{ spent.key | t: spent.params }}</p>
+              }
+              @if (surplusLine(); as against) {
+                <p class="week-line" [class.is-negative]="against.over">
+                  {{ against.said.key | t: against.said.params }}
+                </p>
               }
             }
 
             @case ('BILLS') {
-              <ul class="rows items">
+              <ul class="inbox">
                 @for (item of step.items; track item.itemKey) {
                   @let reason = reasonOf(item);
                   @let staleSaid = staleOf(item);
                   @let pick = pickOf(item);
+                  @let note = noteOf(item);
+                  @let suggests =
+                    item.reason !== 'RULE_MATCH' &&
+                    (item.suggestedBillId || item.reason === 'RULE_OUTSIDE_TOLERANCE');
                   <li
+                    app-inbox-item
+                    [title]="cardTitleOf(item)"
+                    [detail]="
+                      (item.question ? 'checkIn.bills.mapHeading' : 'checkIn.bills.matchedHeading')
+                        | t
+                    "
+                    [amount]="cardAmountOf(item)"
                     class="item"
                     [id]="itemId(item.itemKey)"
                     [class.is-stale]="staleSaid !== null"
                   >
-                    @if (item.question) {
-                      <p class="item-kind">{{ 'checkIn.bills.mapHeading' | t }}</p>
+                    @if (item.payeeName) {
+                      <app-avatar inboxLead [name]="item.payeeName" size="sm" />
                     }
-                    <div class="item-line">
-                      <div class="row-main">
-                        <span class="row-title" dir="auto">{{ item.payeeName ?? '—' }}</span>
-                        <span class="row-sub">
-                          @if (item.date) {
-                            {{ item.date | dateOnly }}
-                          }
-                          @if (accountOf(item); as account) {
-                            · {{ account.key | t: account.params }}
-                          }
-                        </span>
-                      </div>
-                      @if (chargeAmount(item); as amount) {
-                        <span class="item-amount">{{
-                          amount.amount | money: amount.currency
-                        }}</span>
+                    <p class="row-sub">
+                      @if (item.date) {
+                        {{ item.date | dateOnly }}
                       }
-                    </div>
+                      @if (accountOf(item); as account) {
+                        · {{ account.key | t: account.params }}
+                      }
+                    </p>
                     @if (reason) {
                       <p class="item-question">{{ reason.key | t: reason.params }}</p>
                     }
@@ -621,39 +559,19 @@
                     }
                     @if (editable()) {
                       @if (item.debtPrompt) {
-                        @if (item.debtPrompt.existingPayment; as logged) {
-                          <p>
-                            {{
-                              'planLink.alreadyLogged'
-                                | t
-                                  : {
-                                      amount:
-                                        (logged.amount.amount | money: logged.amount.currency),
-                                      date: (logged.date | dateOnly),
-                                    }
-                            }}
-                          </p>
-                        }
-                        <label class="checkbox">
-                          <input
-                            type="checkbox"
-                            [checked]="prompted(item)"
-                            [disabled]="busy() !== null"
-                            (change)="togglePrompt(item, $any($event.target).checked)"
-                          />
-                          {{ 'checkIn.recordAgainst' | t: { debt: item.debtPrompt.debtName } }}
-                        </label>
+                        <ng-container
+                          [ngTemplateOutlet]="debtBox"
+                          [ngTemplateOutletContext]="{ $implicit: item }"
+                        />
                       }
                       <div class="cluster choices">
-                        @if (
-                          item.reason !== 'RULE_MATCH' &&
-                          (item.suggestedBillId || item.reason === 'RULE_OUTSIDE_TOLERANCE')
-                        ) {
+                        @if (suggests) {
                           <button
                             type="button"
-                            class="btn btn-secondary btn-small"
+                            class="btn btn-primary btn-small"
                             [class.is-chosen]="chose(item, 'ATTACH')"
                             [attr.aria-pressed]="chose(item, 'ATTACH')"
+                            [attr.aria-describedby]="note ? noteId(item) : null"
                             [disabled]="busy() !== null"
                             (click)="attachSuggested(item)"
                           >
@@ -677,7 +595,7 @@
                         </button>
                         <button
                           type="button"
-                          class="btn btn-secondary btn-small"
+                          class="btn btn-ghost btn-small"
                           [class.is-chosen]="chose(item, 'NOT_A_BILL')"
                           [attr.aria-pressed]="chose(item, 'NOT_A_BILL')"
                           [disabled]="busy() !== null"
@@ -688,7 +606,7 @@
                         @if (!item.question) {
                           <button
                             type="button"
-                            class="btn btn-secondary btn-small"
+                            class="btn btn-ghost btn-small"
                             [class.is-chosen]="chose(item, 'LEAVE')"
                             [attr.aria-pressed]="chose(item, 'LEAVE')"
                             [disabled]="busy() !== null"
@@ -760,12 +678,12 @@
                           </div>
                         </div>
                       }
-                    } @else if (item.answer && item.answer.choice !== 'ATTACH') {
-                      <p class="row-sub">
-                        {{
-                          'checkIn.chosen' | t: { choice: (choiceNameKey(item.answer.choice) | t) }
-                        }}
-                      </p>
+                    }
+                    @if (note) {
+                      <p class="note" [id]="noteId(item)">{{ note.key | t: note.params }}</p>
+                    }
+                    @if (youSaidOf(item); as youSaid) {
+                      <p class="row-sub">{{ youSaid.key | t: youSaid.params }}</p>
                     }
                     @if (answeredByOf(item); as by) {
                       <p class="row-sub">{{ by.key | t: by.params }}</p>
@@ -775,43 +693,34 @@
               </ul>
 
               @if ((step.bills ?? []).length > 0) {
-                <table class="bill-table">
-                  <caption class="visually-hidden">
-                    {{
-                      'checkIn.bills.heading' | t
-                    }}
-                  </caption>
-                  <thead>
-                    <tr>
-                      <th scope="col">{{ 'checkIn.bills.bill' | t }}</th>
-                      <th scope="col">{{ 'checkIn.bills.date' | t }}</th>
-                      <th scope="col">{{ 'checkIn.bills.status' | t }}</th>
-                      <th scope="col" class="numeric">{{ 'checkIn.bills.amount' | t }}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    @for (line of step.bills ?? []; track line.billId + line.dueDate) {
-                      @let lineStatus = occurrenceStatusOf(line);
-                      <tr [class.is-overdue]="line.overdue">
-                        <td>
-                          {{ line.billName }}
-                          @if (isOneTime(line.billId)) {
-                            <span class="tag tag-neutral">{{ 'bills.kind.ONE_TIME' | t }}</span>
-                          }
-                          @if (line.payAtUrl) {
-                            <br />
-                            <app-pay-link [url]="line.payAtUrl" [host]="line.payAtHost" />
-                          }
-                        </td>
-                        <td>{{ line.dueDate | dateOnly }}</td>
-                        <td>{{ lineStatus.key | t: lineStatus.params }}</td>
-                        <td class="numeric">
-                          {{ line.amount.amount | money: line.amount.currency }}
-                        </td>
-                      </tr>
-                    }
-                  </tbody>
-                </table>
+                <ul class="rows bill-rows">
+                  @for (line of step.bills ?? []; track line.billId + line.dueDate) {
+                    @let lineStatus = occurrenceStatusOf(line);
+                    @let block = dateBlock(line.dueDate);
+                    <li class="bill-row" [class.is-overdue]="line.overdue">
+                      <span class="date-block" aria-hidden="true">
+                        <span class="date-day">{{ block.day }}</span>
+                        <span class="date-month">{{ block.month }}</span>
+                      </span>
+                      <span class="row-main">
+                        <span class="row-title">{{ line.billName }}</span>
+                        <span class="visually-hidden">{{ line.dueDate | dateOnly }}</span>
+                        @if (isOneTime(line.billId)) {
+                          <span class="tag tag-neutral">{{ 'bills.kind.ONE_TIME' | t }}</span>
+                        }
+                        @if (line.payAtUrl) {
+                          <app-pay-link [url]="line.payAtUrl" [host]="line.payAtHost" />
+                        }
+                      </span>
+                      <app-chip [tone]="billTone(line)">{{
+                        lineStatus.key | t: lineStatus.params
+                      }}</app-chip>
+                      <span class="item-amount">
+                        {{ line.amount.amount | money: line.amount.currency }}
+                      </span>
+                    </li>
+                  }
+                </ul>
               }
               @for (due of cardQuestions(); track due.accountId) {
                 <!-- "Did you pay Amex?" (#66): a question to pay, never one the week waits on. -->
@@ -859,17 +768,16 @@
                 </section>
               }
               @if (step.stillToPay; as still) {
-                <div class="info-card cluster still-to-pay">
-                  <span class="info-title">{{ 'checkIn.bills.stillToPay' | t }}</span>
-                  <span class="item-amount">{{ still.amount | money: still.currency }}</span>
-                </div>
+                <p class="week-line">
+                  {{
+                    'checkIn.bills.stillToPayLine'
+                      | t: { amount: (still.amount | money: still.currency) }
+                  }}
+                </p>
               }
             }
 
             @case ('NEXT_WEEK') {
-              @if (targetLine(step); as target) {
-                <p class="card-note">{{ target.key | t: target.params }}</p>
-              }
               @if (offersAllocation(step)) {
                 @let allocation = allocationItem(step);
                 @let allocationStale = allocation ? staleOf(allocation) : null;
@@ -878,7 +786,7 @@
                   [id]="allocation ? itemId(allocation.itemKey) : null"
                   [class.is-stale]="allocationStale !== null"
                 >
-                  <legend class="field-label">{{ 'checkIn.next.where' | t }}</legend>
+                  <legend class="allocation-legend">{{ 'checkIn.next.where' | t }}</legend>
                   @if (!step.figures?.surplusAllocatable) {
                     <p class="field-hint">{{ 'checkIn.next.short' | t }}</p>
                   }
@@ -927,54 +835,69 @@
                 </fieldset>
               }
 
-              @if (figureOf(step); as figure) {
-                <div class="next-figure" aria-live="polite">
-                  <p class="info-title">{{ 'checkIn.next.youCanSpend' | t }}</p>
-                  <p class="figure-amount" [class.is-negative]="negative(figure.amount)">
-                    {{ figure.amount.amount | money: figure.amount.currency }}
-                  </p>
-                  <p class="row-sub">
-                    {{
-                      'checkIn.next.perDay'
-                        | t: { amount: (figure.perDay.amount | money: figure.perDay.currency) }
-                    }}
-                  </p>
-                  @if (negative(figure.amount)) {
-                    <p class="field-hint">{{ 'checkIn.next.negative' | t }}</p>
-                  }
-                </div>
-              }
-              @if (dueNextWeekOf(step); as due) {
-                <p class="card-note">{{ due.key | t: due.params }}</p>
-              }
-              @if (streakOf(step); as streak) {
-                <p class="card-note">{{ streak.key | t: streak.params }}</p>
-              }
-              @if (editable()) {
-                <div class="cluster finish">
-                  <button
-                    type="button"
-                    class="btn btn-primary"
-                    [disabled]="busy() !== null"
-                    (click)="finish()"
-                  >
-                    @if (busy() === 'finish') {
-                      {{ 'checkIn.finishing' | t }}
-                    } @else {
-                      <span class="wide-only">{{ 'checkIn.finish' | t }}</span>
-                      <span class="narrow-only">{{ 'checkIn.finishMobile' | t }}</span>
+              <div class="next-card">
+                @if (figureOf(step); as figure) {
+                  <div class="next-figure" aria-live="polite">
+                    <p class="next-label">{{ 'checkIn.next.youCanSpend' | t }}</p>
+                    <p class="figure-amount" [class.is-negative]="negative(figure.amount)">
+                      {{ figure.amount.amount | money: figure.amount.currency }}
+                    </p>
+                    <p class="row-sub">
+                      {{
+                        'checkIn.next.perDay'
+                          | t: { amount: (figure.perDay.amount | money: figure.perDay.currency) }
+                      }}
+                    </p>
+                    @if (negative(figure.amount)) {
+                      <p class="field-hint">{{ 'checkIn.next.negative' | t }}</p>
                     }
-                  </button>
-                  <button
-                    type="button"
-                    class="btn btn-ghost"
-                    [disabled]="busy() !== null"
-                    (click)="askToDiscard()"
-                  >
-                    {{ 'checkIn.discard' | t }}
-                  </button>
-                </div>
-              }
+                  </div>
+                }
+                @if (dueNextWeekOf(step); as due) {
+                  <p class="row-sub">{{ due.key | t: due.params }}</p>
+                }
+                @if (streakOf(step); as streak) {
+                  @if (nothingToDo()) {
+                    <p class="streak">{{ streak.key | t: streak.params }}</p>
+                  } @else {
+                    <app-owl-note
+                      mood="happy"
+                      tone="brand"
+                      [title]="streak.key | t: streak.params"
+                    />
+                  }
+                }
+                @if (editable()) {
+                  <div class="finish">
+                    <button
+                      type="button"
+                      class="btn btn-primary"
+                      [disabled]="busy() !== null"
+                      (click)="finish()"
+                    >
+                      @if (busy() === 'finish') {
+                        {{ 'checkIn.finishing' | t }}
+                      } @else {
+                        {{ 'checkIn.finish' | t }}
+                      }
+                    </button>
+                    <p class="row-sub">
+                      {{
+                        'checkIn.progress'
+                          | t: { answered: progress().answered, shown: progress().shown }
+                      }}
+                    </p>
+                    <button
+                      type="button"
+                      class="btn btn-ghost btn-small"
+                      [disabled]="busy() !== null"
+                      (click)="askToDiscard()"
+                    >
+                      {{ 'checkIn.discard' | t }}
+                    </button>
+                  </div>
+                }
+              </div>
             }
           }
 
@@ -1032,6 +955,119 @@
     (closed)="closeReceive()"
   />
 }
+
+<!-- The debt-plan prompt, part of the answer it is ticked with. -->
+<ng-template #debtBox let-item>
+  @if (item.debtPrompt.existingPayment; as logged) {
+    <p>
+      {{
+        'planLink.alreadyLogged'
+          | t
+            : {
+                amount: (logged.amount.amount | money: logged.amount.currency),
+                date: (logged.date | dateOnly),
+              }
+      }}
+    </p>
+  }
+  <label class="checkbox">
+    <input
+      type="checkbox"
+      [checked]="prompted(item)"
+      [disabled]="busy() !== null"
+      (change)="togglePrompt(item, $any($event.target).checked)"
+    />
+    {{ 'checkIn.recordAgainst' | t: { debt: item.debtPrompt.debtName } }}
+  </label>
+</ng-template>
+
+<!-- Money moved, so it is recorded or linked: never a bare tick (#115). -->
+<ng-template #markPaidPanel let-item>
+  <div class="stack mark-paid-panel">
+    @if (markPaidAccounts(item).length > 0) {
+      <div class="field">
+        <label [for]="'paid-from-' + item.itemKey">{{ 'bills.paidFrom' | t }}</label>
+        <select
+          [id]="'paid-from-' + item.itemKey"
+          class="input"
+          [value]="markPaidAccountId()"
+          (change)="pickMarkPaidAccount($any($event.target).value)"
+        >
+          <option value="" [selected]="markPaidAccountId() === ''" disabled>
+            {{ 'bills.paidFromChoose' | t }}
+          </option>
+          @for (account of markPaidAccounts(item); track account.id) {
+            <option [value]="account.id" [selected]="markPaidAccountId() === account.id">
+              {{ account.name }}
+            </option>
+          }
+        </select>
+      </div>
+      <div>
+        <button
+          type="button"
+          class="btn btn-primary btn-small"
+          [disabled]="busy() !== null || markPaidAccountId() === ''"
+          (click)="markPaidFrom(item)"
+        >
+          {{ 'bills.recordIt' | t }}
+        </button>
+      </div>
+    } @else {
+      <p class="field-hint" role="status">
+        {{ 'bills.addAccountToRecord' | t }}
+        <a class="link" routerLink="/accounts">{{ 'bills.addAnAccount' | t }}</a>
+      </p>
+    }
+    <div>
+      <button
+        type="button"
+        class="btn btn-secondary btn-small"
+        [disabled]="busy() !== null"
+        [attr.aria-expanded]="markPaidRowsFor() === item.itemKey"
+        (click)="showMarkPaidRows(item)"
+      >
+        {{ 'bills.useTransaction' | t }}
+      </button>
+    </div>
+    @if (markPaidRowsFor() === item.itemKey) {
+      @if (markPaidRowsLoading()) {
+        <p role="status">{{ 'common.loading' | t }}</p>
+      } @else if (markPaidRows().length === 0) {
+        <p class="field-hint">{{ 'bills.useTransactionNone' | t }}</p>
+      } @else {
+        <ul class="mark-paid-rows">
+          @for (row of markPaidRows(); track row.id) {
+            <li class="cluster mark-paid-row">
+              <span>
+                <bdi dir="auto">{{ row.payeeName ?? row.accountName }}</bdi>
+                <span class="row-sub"> {{ row.date | dateOnly }} · {{ row.accountName }} </span>
+              </span>
+              <span>{{ row.amount | money: row.currency }}</span>
+              <button
+                type="button"
+                class="btn btn-secondary btn-small"
+                [disabled]="busy() !== null"
+                [attr.aria-label]="
+                  'bills.useTransactionUseFor'
+                    | t
+                      : {
+                          payee: row.payeeName ?? row.accountName,
+                          date: (row.date | dateOnly),
+                          name: item.billName ?? '',
+                        }
+                "
+                (click)="markPaidWith(item, row)"
+              >
+                {{ 'bills.useTransactionUse' | t }}
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    }
+  </div>
+</ng-template>
 
 <ng-template #bankCard>
   <section class="card" aria-labelledby="check-in-bank-heading">

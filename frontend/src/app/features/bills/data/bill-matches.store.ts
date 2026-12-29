@@ -1,7 +1,8 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import { Observable, firstValueFrom } from 'rxjs';
 import { ApiError, asApiError, isOldServer } from '../../../core/api-error';
 import { I18nService } from '../../../core/i18n/i18n.service';
+import { ShellState } from '../../../core/shell/shell-state.service';
 import { TransfersService } from '../../transactions/data/transfers.service';
 import {
   BillAsk,
@@ -11,6 +12,7 @@ import {
   ClaimAsk,
   HeldAsk,
   StatementNamesService,
+  billQuestionCount,
 } from './statement-names';
 
 /**
@@ -55,8 +57,20 @@ export class BillMatchesStore {
   readonly busyId = signal<string | null>(null);
   /** What the last answer did, with its Undo; cleared by the next write. */
   readonly notice = signal<BillMatchNotice | null>(null);
+  /** Bumped by every answer that landed, so a page beside it can re-read what the answer moved. */
+  readonly answered = signal(0);
 
   readonly hasAnything = computed(() => this.asksTotal() > 0 || this.marked().length > 0);
+
+  constructor() {
+    // What this read and every answer leave open is the shell's count too: no read of its own.
+    const shell = inject(ShellState);
+    effect(() => {
+      if (this.loaded() && this.loadError() === null) {
+        shell.reportBillQuestions(this.asksTotal());
+      }
+    });
+  }
 
   async load(): Promise<void> {
     this.loadError.set(null);
@@ -67,13 +81,7 @@ export class BillMatchesStore {
       this.cardPaymentAsks.set(inbox.cardPaymentAsks ?? []);
       this.claimAsks.set(inbox.claimAsks ?? []);
       this.heldAsks.set(inbox.heldAsks ?? []);
-      this.asksTotal.set(
-        inbox.asksTotal +
-          (inbox.cardExtras?.length ?? 0) +
-          (inbox.cardPaymentAsks?.length ?? 0) +
-          (inbox.claimAsks?.length ?? 0) +
-          (inbox.heldAsks?.length ?? 0),
-      );
+      this.asksTotal.set(billQuestionCount(inbox));
       this.marked.set(inbox.marked);
       this.currency.set(inbox.currency);
     } catch (thrown) {
@@ -205,6 +213,7 @@ export class BillMatchesStore {
     this.notice.set(null);
     try {
       const answer = await firstValueFrom(call(), { defaultValue: null });
+      this.answered.update((count) => count + 1);
       if (said) {
         this.notice.set(said(answer));
       }

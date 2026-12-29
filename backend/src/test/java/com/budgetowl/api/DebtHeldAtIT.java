@@ -23,7 +23,9 @@ import org.junit.jupiter.api.Test;
         writers = {com.budgetowl.debt.service.DebtService.class})
 class DebtHeldAtIT extends ApiTestBase {
 
-    private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
+    private static LocalDate today() {
+        return LocalDate.now(ZoneOffset.UTC);
+    }
 
     @Test
     void an_older_phone_may_still_hold_a_debt_at_checking_and_it_stays_in_net_worth() {
@@ -94,6 +96,6 @@ class DebtHeldAtIT extends ApiTestBase {
                {"name":"Mortgage","kind":"INSTALLMENT","type":"MORTGAGE","balance":"200000.00",
                 "balanceDate":"%s","apr":"6","minimumPayment":"1800.00","accountId":%s}
                """
-                .formatted(TODAY, accountId == null ? "null" : "\"" + accountId + "\"");
+                .formatted(today(), accountId == null ? "null" : "\"" + accountId + "\"");
     }
 }

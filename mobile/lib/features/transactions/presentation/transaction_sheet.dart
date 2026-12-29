@@ -129,6 +129,38 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
 
   Transaction? get _editing => widget.editing;
 
+  /// "Change it anyway" was pressed. The lock is the screen's, never the server's: a synced row's
+  /// amount, date and account can still be changed, the person just has to mean it.
+  bool _unlocked = false;
+
+  /// Editing a row the bank wrote: its amount, date and account read as the bank's until unlocked.
+  bool get _locked => (_editing?.synced ?? false) && !_unlocked;
+
+  Future<void> _delete(Transaction row) async {
+    final l = context.l10n;
+    final confirmed = await confirmAction(
+      context,
+      heading: l.transactions_deleteHeading,
+      message: l.transactions_deleteMessage,
+      action: l.common_delete,
+      destructive: true,
+    );
+    if (!confirmed || !mounted) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await ref.read(transactionsWriterProvider).delete(row);
+      if (mounted) Navigator.of(context).pop(l.transactions_deleted);
+    } on AppError catch (error) {
+      if (error.status == 409) ref.read(dataRevisionProvider.notifier).bump();
+      if (mounted) setState(() => _error = writeFailureText(context, ref, error));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   /// Whether "Pays a bill" / "Paycheck" is offered: a new transaction, or an edit of an ordinary
   /// row nothing counts yet (a linked row has its own "See bill link"). The household's currency
   /// and the rest are the server's to say, and it answers with nothing to choose.
@@ -456,11 +488,314 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
     ];
     final error = _error;
     const gap = SizedBox(height: SpaceTokens.s4);
+    final outgoing = _direction == Direction.out;
+
+    final direction = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(l.transactions_direction, style: text.labelLarge),
+        const SizedBox(height: SpaceTokens.s2),
+        SegmentedButton<Direction>(
+          segments: [
+            ButtonSegment(value: Direction.out, label: Text(l.transactions_directionOut)),
+            ButtonSegment(value: Direction.into, label: Text(l.transactions_directionIn)),
+          ],
+          selected: {_direction},
+          showSelectedIcon: false,
+          onSelectionChanged: (s) => setState(() => _direction = s.first),
+        ),
+      ],
+    );
+
+    final amount = TextFormField(
+      controller: _amount,
+      // A row a debt payment only names (#170): its amount is the payment's (#176).
+      readOnly: _amountLockedBy != null,
+      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      autocorrect: false,
+      enableSuggestions: false,
+      onChanged: (_) => setState(() {}),
+      style: editing == null ? text.headlineSmall : null,
+      decoration: InputDecoration(
+        labelText: editing == null ? l.transactions_add_howMuch : l.transactions_amount,
+        helperText: switch (_amountLockedBy) {
+          final debt? => l.transactions_amountLockedByDebt(debt),
+          null => account == null ? null : l.transactions_amountHint(account.currency),
+        },
+        helperMaxLines: 2,
+      ),
+      validator: (value) => parseAmountInput(value ?? '', allowSign: true) is ValidAmount
+          ? null
+          : l.validation_amount,
+    );
+
+    final payee = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TextFormField(
+          controller: _payee,
+          maxLength: 80,
+          autocorrect: false,
+          onChanged: _payeeTyped,
+          decoration: InputDecoration(
+            labelText: editing != null
+                ? l.transactions_payee
+                : outgoing
+                ? l.transactions_add_where
+                : l.transactions_add_from,
+            helperText: l.transactions_payeeHint,
+          ),
+        ),
+        if (_suggestions.isNotEmpty)
+          Wrap(
+            spacing: SpaceTokens.s2,
+            children: [
+              for (final s in _suggestions)
+                ActionChip(
+                  label: Text(s),
+                  onPressed: () => setState(() {
+                    _payee.text = s;
+                    _suggestions = const [];
+                  }),
+                ),
+            ],
+          ),
+      ],
+    );
+
+    final remembered = ref.read(lastAccountProvider.notifier).pick(AccountAction.transaction, [
+      for (final a in _openAccounts) a.id,
+    ]);
+    final accountField = editing == null
+        ? DropdownButtonFormField<String>(
+            initialValue: _accountId,
+            isExpanded: true,
+            decoration: InputDecoration(
+              labelText: outgoing ? l.transactions_add_paidWith : l.transactions_add_into,
+              helperText: _accountId != null && _accountId == remembered
+                  ? l.transactions_add_lastUsed
+                  : null,
+            ),
+            items: [
+              for (final a in _openAccounts)
+                DropdownMenuItem(value: a.id, child: Text('${a.label} (${a.currency})')),
+            ],
+            onChanged: (value) => setState(() => _accountId = value),
+            validator: (value) => value == null ? l.validation_required : null,
+          )
+        : InputDecorator(
+            decoration: InputDecoration(
+              labelText: l.transactions_account,
+              helperText: l.transactions_accountFixedHint,
+            ),
+            child: Text(account?.label ?? editing.accountName),
+          );
+
+    final dateField = InkWell(
+      onTap: _pickDate,
+      child: InputDecorator(
+        decoration: InputDecoration(
+          labelText: editing == null ? l.transactions_add_when : l.transactions_date,
+          suffixIcon: const Icon(Icons.calendar_today_outlined),
+        ),
+        child: Text(context.date(_date)),
+      ),
+    );
+
+    // The bank's three facts, each with its padlock, and the quiet way past them.
+    Widget lockedLine(String label, String value) => Padding(
+      padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),
+      child: Row(
+        children: [
+          Icon(Icons.lock_outline, size: SizeTokens.chipIcon, color: c.ink3),
+          const SizedBox(width: SpaceTokens.s2),
+          Expanded(child: Text(l.transactions_edit_locked(label, value))),
+        ],
+      ),
+    );
+    final locked = DecoratedBox(
+      decoration: BoxDecoration(
+        color: c.bankSoft,
+        borderRadius: BorderRadius.circular(RadiusTokens.lg),
+      ),
+      child: Padding(
+        padding: const EdgeInsetsDirectional.all(SpaceTokens.s4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l.transactions_edit_syncedNote, style: text.bodyMedium),
+            lockedLine(l.transactions_amount, _amount.text),
+            lockedLine(l.transactions_date, context.date(_date)),
+            lockedLine(l.transactions_account, account?.label ?? editing?.accountName ?? ''),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton(
+                onPressed: () => setState(() => _unlocked = true),
+                child: Text(l.transactions_edit_changeAnyway),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    final category = lines != null
+        ? SplitEditor(
+            lines: lines,
+            categories: _choices(choosable),
+            remainder: _remainder,
+            currency: account?.currency,
+            onChanged: () => setState(() {}),
+            onAdd: () => setState(() => lines.add(SplitLineDraft(key: _nextLine++))),
+            onRemove: (line) => setState(() {
+              lines.remove(line);
+              line.dispose();
+            }),
+            onUnsplit: _unsplit,
+          )
+        : Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: _categoryField(context, choosable)),
+              if (offersSplit) ...[
+                const SizedBox(width: SpaceTokens.s2),
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),
+                  child: OutlinedButton.icon(
+                    onPressed: _split,
+                    icon: const Icon(Icons.call_split),
+                    label: Text(l.transactions_splitStart),
+                  ),
+                ),
+              ],
+            ],
+          );
+
+    final tags = splitsAndTags
+        ? Padding(
+            padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s4),
+            child: TagsField(
+              controller: _tagText,
+              chosen: _tags,
+              known: knownTags,
+              onChanged: (next) => setState(() => _tags = next),
+            ),
+          )
+        : null;
+
+    final offersEnvelope = envelopes.isNotEmpty && _planLink == null;
+    final chosenEnvelope = _envelopeIn(envelopes);
+    void chooseEnvelope(String? id) => setState(() {
+      _envelopeId = id;
+      _envelopeChosen = true;
+    });
+    final envelopeDropdown = offersEnvelope
+        ? Padding(
+            padding: const EdgeInsetsDirectional.only(bottom: SpaceTokens.s4),
+            child: DropdownButtonFormField<String?>(
+              key: ValueKey('envelope-$chosenEnvelope'),
+              initialValue: chosenEnvelope,
+              isExpanded: true,
+              decoration: InputDecoration(
+                labelText: l.transactions_envelope,
+                helperText: l.transactions_envelopeHint,
+                helperMaxLines: 6,
+              ),
+              items: [
+                DropdownMenuItem<String?>(child: Text(l.transactions_noEnvelope)),
+                for (final envelope in envelopes)
+                  DropdownMenuItem<String?>(value: envelope.id, child: Text(envelope.name)),
+              ],
+              onChanged: chooseEnvelope,
+            ),
+          )
+        : null;
+    // Adding: the envelopes as chips with what each has left, so the choice is one tap.
+    final envelopeChips = offersEnvelope
+        ? Padding(
+            padding: const EdgeInsetsDirectional.only(bottom: SpaceTokens.s4),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l.transactions_add_whichEnvelope, style: text.labelLarge),
+                const SizedBox(height: SpaceTokens.s2),
+                Wrap(
+                  spacing: SpaceTokens.s2,
+                  runSpacing: SpaceTokens.s2,
+                  children: [
+                    for (final envelope in envelopes)
+                      ChoiceChip(
+                        label: Text(
+                          l.transactions_add_envelopeLeft(
+                            envelope.name,
+                            context.money(envelope.remaining),
+                          ),
+                        ),
+                        selected: chosenEnvelope == envelope.id,
+                        onSelected: (_) => chooseEnvelope(envelope.id),
+                      ),
+                    ChoiceChip(
+                      label: Text(l.transactions_add_none),
+                      selected: chosenEnvelope == null,
+                      onSelected: (_) => chooseEnvelope(null),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          )
+        : null;
+
+    // One owner per transaction: a chosen envelope hides this, and a chosen bill hides the
+    // envelope above.
+    final planField = _offersPlanLink && chosenEnvelope == null
+        ? PlanLinkField(
+            // Stable across the envelope field coming and going above it, or the choice is lost.
+            key: const ValueKey('plan-link-field'),
+            date: _date,
+            outgoing: _outgoing,
+            accountId: _accountId,
+            currency: account?.currency,
+            accountName: account?.name,
+            amount: () => _amount.text,
+            payeeName: _payee.text,
+            prefill: _editing == null && !_envelopeChosen,
+            onChanged: (body) => setState(() => _planLink = body),
+            onPending: ({required pending}) => setState(() => _planPending = pending),
+          )
+        : null;
+
+    final note = TextFormField(
+      controller: _note,
+      maxLength: 500,
+      decoration: InputDecoration(
+        labelText: l.transactions_note,
+        helperText: l.transactions_noteHint,
+      ),
+    );
+
+    final status = <Widget>[
+      Text(l.transactions_statusLabel, style: text.labelLarge),
+      const SizedBox(height: SpaceTokens.s2),
+      SegmentedButton<TransactionStatus>(
+        segments: [
+          for (final s in TransactionStatus.settable)
+            ButtonSegment(value: s, label: Text(context.message(s.messageKey))),
+        ],
+        selected: {_status},
+        showSelectedIcon: false,
+        onSelectionChanged: (s) => setState(() => _status = s.first),
+      ),
+      Padding(
+        padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s1),
+        child: Text(l.transactions_statusHint, style: text.bodySmall?.copyWith(color: c.ink2)),
+      ),
+    ];
 
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          editing == null ? l.transactions_addTitle : l.transactions_editTitle,
+          editing == null ? l.transactions_addSpending : l.transactions_editTitle,
           maxLines: 2,
         ),
         leading: IconButton(
@@ -477,206 +812,59 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
             padding: const EdgeInsetsDirectional.all(SpaceTokens.s4),
             children: [
               if (error != null) ...[NoticeBanner(text: error), gap],
-              if (editing == null)
-                DropdownButtonFormField<String>(
-                  initialValue: _accountId,
-                  isExpanded: true,
-                  decoration: InputDecoration(labelText: l.transactions_account),
-                  items: [
-                    for (final a in _openAccounts)
-                      DropdownMenuItem(value: a.id, child: Text('${a.label} (${a.currency})')),
-                  ],
-                  onChanged: (value) => setState(() => _accountId = value),
-                  validator: (value) => value == null ? l.validation_required : null,
-                )
-              else
-                InputDecorator(
-                  decoration: InputDecoration(
-                    labelText: l.transactions_account,
-                    helperText: l.transactions_accountFixedHint,
-                  ),
-                  child: Text(account?.label ?? editing.accountName),
-                ),
-              gap,
-              InkWell(
-                onTap: _pickDate,
-                child: InputDecorator(
-                  decoration: InputDecoration(
-                    labelText: l.transactions_date,
-                    suffixIcon: const Icon(Icons.calendar_today_outlined),
-                  ),
-                  child: Text(context.date(_date)),
-                ),
-              ),
-              gap,
-              Text(l.transactions_direction, style: text.labelLarge),
-              const SizedBox(height: SpaceTokens.s2),
-              SegmentedButton<Direction>(
-                segments: [
-                  ButtonSegment(value: Direction.out, label: Text(l.transactions_directionOut)),
-                  ButtonSegment(value: Direction.into, label: Text(l.transactions_directionIn)),
-                ],
-                selected: {_direction},
-                showSelectedIcon: false,
-                onSelectionChanged: (s) => setState(() => _direction = s.first),
-              ),
-              gap,
-              TextFormField(
-                controller: _amount,
-                // A row a debt payment only names (#170): its amount is the payment's (#176).
-                readOnly: _amountLockedBy != null,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                autocorrect: false,
-                enableSuggestions: false,
-                onChanged: (_) => setState(() {}),
-                decoration: InputDecoration(
-                  labelText: l.transactions_amount,
-                  helperText: switch (_amountLockedBy) {
-                    final debt? => l.transactions_amountLockedByDebt(debt),
-                    null => account == null ? null : l.transactions_amountHint(account.currency),
-                  },
-                  helperMaxLines: 2,
-                ),
-                validator: (value) => parseAmountInput(value ?? '', allowSign: true) is ValidAmount
-                    ? null
-                    : l.validation_amount,
-              ),
-              gap,
-              TextFormField(
-                controller: _payee,
-                maxLength: 80,
-                autocorrect: false,
-                onChanged: _payeeTyped,
-                decoration: InputDecoration(
-                  labelText: l.transactions_payee,
-                  helperText: l.transactions_payeeHint,
-                ),
-              ),
-              if (_suggestions.isNotEmpty)
-                Wrap(
-                  spacing: SpaceTokens.s2,
-                  children: [
-                    for (final s in _suggestions)
-                      ActionChip(
-                        label: Text(s),
-                        onPressed: () => setState(() {
-                          _payee.text = s;
-                          _suggestions = const [];
-                        }),
-                      ),
-                  ],
-                ),
-              gap,
-              if (lines != null)
-                SplitEditor(
-                  lines: lines,
-                  categories: _choices(choosable),
-                  remainder: _remainder,
-                  currency: account?.currency,
-                  onChanged: () => setState(() {}),
-                  onAdd: () => setState(() => lines.add(SplitLineDraft(key: _nextLine++))),
-                  onRemove: (line) => setState(() {
-                    lines.remove(line);
-                    line.dispose();
-                  }),
-                  onUnsplit: _unsplit,
-                )
-              else
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(child: _categoryField(context, choosable)),
-                    if (offersSplit) ...[
-                      const SizedBox(width: SpaceTokens.s2),
-                      Padding(
-                        padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),
-                        child: OutlinedButton.icon(
-                          onPressed: _split,
-                          icon: const Icon(Icons.call_split),
-                          label: Text(l.transactions_splitStart),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              if (splitsAndTags) ...[
+              if (editing == null) ...[
+                // Add spending: how much and where first, the rest folded away (transactions.md).
+                direction,
                 gap,
-                TagsField(
-                  controller: _tagText,
-                  chosen: _tags,
-                  known: knownTags,
-                  onChanged: (next) => setState(() => _tags = next),
-                ),
-              ],
-              gap,
-              if (envelopes.isNotEmpty && _planLink == null) ...[
-                DropdownButtonFormField<String?>(
-                  key: ValueKey('envelope-${_envelopeIn(envelopes)}'),
-                  initialValue: _envelopeIn(envelopes),
-                  isExpanded: true,
-                  decoration: InputDecoration(
-                    labelText: l.transactions_envelope,
-                    helperText: l.transactions_envelopeHint,
-                    helperMaxLines: 6,
-                  ),
-                  items: [
-                    DropdownMenuItem<String?>(child: Text(l.transactions_noEnvelope)),
-                    for (final envelope in envelopes)
-                      DropdownMenuItem<String?>(value: envelope.id, child: Text(envelope.name)),
-                  ],
-                  onChanged: (value) => setState(() {
-                    _envelopeId = value;
-                    _envelopeChosen = true;
-                  }),
+                amount,
+                gap,
+                payee,
+                gap,
+                ?envelopeChips,
+                accountField,
+                gap,
+                dateField,
+                gap,
+                ?planField,
+                ExpansionTile(
+                  // No divider lines above and below the fold, open or shut.
+                  shape: const Border(),
+                  collapsedShape: const Border(),
+                  tilePadding: EdgeInsetsDirectional.zero,
+                  childrenPadding: EdgeInsetsDirectional.zero,
+                  expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+                  // Open when something in it was already chosen, so nothing is hidden.
+                  initiallyExpanded: lines != null || _tags.isNotEmpty || _categoryId != null,
+                  title: Text('+ ${l.transactions_add_more}', style: text.labelLarge),
+                  children: [gap, category, ?tags, gap, note, gap, ...status],
                 ),
                 gap,
-              ],
-              // One owner per transaction: a chosen envelope hides this, and a chosen bill hides
-              // the envelope above.
-              if (_offersPlanLink && _envelopeIn(envelopes) == null) ...[
-                PlanLinkField(
-                  // Stable across the envelope field coming and going above it, or the choice is lost.
-                  key: const ValueKey('plan-link-field'),
-                  date: _date,
-                  outgoing: _outgoing,
-                  accountId: _accountId,
-                  currency: account?.currency,
-                  accountName: account?.name,
-                  amount: () => _amount.text,
-                  payeeName: _payee.text,
-                  prefill: _editing == null && !_envelopeChosen,
-                  onChanged: (body) => setState(() => _planLink = body),
-                  onPending: ({required pending}) => setState(() => _planPending = pending),
-                ),
-              ],
-              TextFormField(
-                controller: _note,
-                maxLength: 500,
-                decoration: InputDecoration(
-                  labelText: l.transactions_note,
-                  helperText: l.transactions_noteHint,
-                ),
-              ),
-              gap,
-              Text(l.transactions_statusLabel, style: text.labelLarge),
-              const SizedBox(height: SpaceTokens.s2),
-              SegmentedButton<TransactionStatus>(
-                segments: [
-                  for (final s in TransactionStatus.settable)
-                    ButtonSegment(value: s, label: Text(context.message(s.messageKey))),
+              ] else ...[
+                if (_locked) ...[
+                  locked,
+                  gap,
+                ] else ...[
+                  accountField,
+                  gap,
+                  dateField,
+                  gap,
+                  direction,
+                  gap,
+                  amount,
+                  gap,
                 ],
-                selected: {_status},
-                showSelectedIcon: false,
-                onSelectionChanged: (s) => setState(() => _status = s.first),
-              ),
-              Padding(
-                padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s1),
-                child: Text(
-                  l.transactions_statusHint,
-                  style: text.bodySmall?.copyWith(color: c.muted),
-                ),
-              ),
-              gap,
+                payee,
+                gap,
+                category,
+                ?tags,
+                gap,
+                ?envelopeDropdown,
+                ?planField,
+                note,
+                gap,
+                ...status,
+                gap,
+              ],
               FilledButton(
                 onPressed: _busy || !online || _planPending || !_splitReady ? null : _save,
                 child: Text(_busy ? l.common_saving : l.common_save),
@@ -720,6 +908,17 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
                   debtsAllowed: row.canBeDebtPayment,
                   debtPayment: row.debtPayment,
                   enabled: !_busy,
+                ),
+              // Delete lives here now, out of the row: a correction and a transfer leg are
+              // removed from the detail sheet, where their own rules are said.
+              if (editing case final row? when !row.transfer && !row.balanceCorrection)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton(
+                    style: TextButton.styleFrom(foregroundColor: c.negative),
+                    onPressed: _busy || !online ? null : () => _delete(row),
+                    child: Text(l.common_delete),
+                  ),
                 ),
             ],
           ),

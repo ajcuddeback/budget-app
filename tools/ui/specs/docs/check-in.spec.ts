@@ -35,12 +35,12 @@ test('@doc the weekly check-in, start to finish', async ({ page, doc }) => {
   await expect(start).toBeVisible();
   await doc.capture(
     'not-started',
-    'Check-in for week 34, not started yet, with the Start check-in button.',
+    "Four small steps, then you're done: the check-in for week 34, not started yet, with the Start check-in button.",
     { highlight: start, step: 2 },
   );
 
   await start.click();
-  await expect(page.getByText('In progress')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Start check-in' })).toHaveCount(0);
   const whatsNew = page.locator('#step-whats-new');
   await page.getByRole('button', { name: 'Yes, prepaid' }).click();
   await expect(page.getByRole('button', { name: 'Yes, prepaid' })).toHaveAttribute(
@@ -67,8 +67,6 @@ test('@doc the weekly check-in, start to finish', async ({ page, doc }) => {
   const categorize = page.locator('#step-categorize');
   const blueBottle = page.locator('li', { hasText: 'SQ *BLUE BOTTLE' });
   await blueBottle.getByRole('combobox').selectOption({ label: 'Eating Out' });
-  await blueBottle.getByRole('checkbox', { name: 'Always file this payee here' }).check();
-  await expect(blueBottle.getByRole('checkbox')).toBeChecked();
   await page
     .locator('li', { hasText: 'Whole Foods' })
     .getByRole('combobox')
@@ -80,16 +78,16 @@ test('@doc the weekly check-in, start to finish', async ({ page, doc }) => {
   await expect(page.getByText('Spent $558.99 so far this week')).toBeVisible();
   await doc.capture(
     'categorize',
-    'Step 2, Categorize: three charges given a category, Always file this payee here ticked for SQ *BLUE BOTTLE, and the week in one line: spent $558.99 so far, with the repeating charge still to answer.',
+    'Step 2, Categorize: three charges each given a category by its chip or Other…, the Remember these shops next time switch, and you spent $558.99 so far this week, with the repeating charge still to answer.',
     { focus: categorize },
   );
 
   const bills = page.locator('#step-bills');
-  await page.getByRole('button', { name: 'Yes, map it' }).click();
+  await page.getByRole('button', { name: 'Yes, add it' }).click();
   await expect(page.getByText(/Attached to Internet/)).toBeVisible();
   await doc.capture(
     'bills',
-    'Step 3, Bills: a repeating $71.99 from COMCAST XFINITY mapped to the Internet bill, then the table of this month’s bills and $640.99 still to leave this month.',
+    'Step 3, Bills: a repeating $71.99 from COMCAST XFINITY added to the Internet bill, then this month’s bills, each with its date, and $640.99 still to pay this month.',
     { focus: bills },
   );
 
@@ -137,10 +135,10 @@ test('@doc the weekly check-in, start to finish', async ({ page, doc }) => {
   });
 
   await finish.click();
-  await expect(page.getByRole('heading', { name: 'Check-in done' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Done for week 34.' })).toBeVisible();
   await doc.capture(
     'done',
-    'Check-in done: filed 3 charges, remembered 1 payee, marked Gym prepaid, marked Internet paid and remembered the mapping, recorded $63.00 to Emergency fund, and next week $480.00.',
+    'Done for week 34: filed 3 charges, remembered 1 payee, marked Gym prepaid, marked Internet paid and remembered the mapping, recorded $63.00 to Emergency fund, and next week $480.00.',
     { fullPage: true },
   );
 });

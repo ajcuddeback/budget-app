@@ -1,9 +1,10 @@
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
-import { BehaviorSubject, of, throwError } from 'rxjs';
-import { describe, expect, it, vi } from 'vitest';
+import { By } from '@angular/platform-browser';
+import { provideRouter } from '@angular/router';
+import { of, throwError } from 'rxjs';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HouseholdRole } from '../../../core/auth.models';
 import { AuthService } from '../../../core/auth.service';
 import { I18nService } from '../../../core/i18n/i18n.service';
@@ -17,15 +18,15 @@ import {
   type,
 } from '../../../testing/helpers';
 import { currentDate } from '../../../core/period';
+import { IconComponent } from '../../../shared/components/icon.component';
 import { AccountsService } from '../../accounts/data/accounts.service';
 import { DebtsService } from '../../debt/data/debts.service';
-import { Asset, Sale } from '../data/asset.models';
+import { Asset, NetWorth, Sale } from '../data/asset.models';
 import { AssetsService } from '../data/assets.service';
 import { MetalHistoryService } from '../data/metal-history.service';
-import { ValueHistoryService } from '../data/value-history.service';
 import { AssetsPage } from './assets.page';
 
-export const HOME: Asset = {
+const HOME: Asset = {
   id: 'ast-0001',
   name: 'Home',
   kind: 'PROPERTY',
@@ -50,23 +51,19 @@ export const HOME: Asset = {
   version: 1,
 };
 
-export const COINS: Asset = {
+const COINS: Asset = {
   ...HOME,
   id: 'ast-0002',
   name: 'Sovereigns',
   kind: 'PRECIOUS_METAL',
   valuation: 'LIVE_PRICE',
-  value: '4292.1700',
+  value: '5511.5800',
   valueAsOf: null,
   metal: 'GOLD',
-  quantity: '62.200000',
+  quantity: '79.880000',
   unit: 'GRAM',
   purity: '0.9167',
-  price: {
-    price: '2341.1000',
-    currency: 'USD',
-    takenAt: new Date(Date.now() - 2 * 3600_000).toISOString(),
-  },
+  price: { price: '2341.1000', currency: 'USD', takenAt: '2026-12-27T09:00:00Z' },
   debtId: null,
   debtName: null,
   debtBalance: null,
@@ -75,7 +72,44 @@ export const COINS: Asset = {
   equityReason: 'no-debt',
 };
 
-const EMPTY_VALUES = { kind: 'PROPERTY', currency: 'USD', total: [], series: [] };
+const GUITAR: Asset = {
+  ...HOME,
+  id: 'ast-0003',
+  name: '1968 Gibson guitar',
+  kind: 'OTHER',
+  value: '4200.0000',
+  valueAsOf: '2026-07-12',
+  debtId: null,
+  debtName: null,
+  debtBalance: null,
+  debtCurrency: null,
+  equity: null,
+  equityReason: 'no-debt',
+};
+
+const FUND: Asset = {
+  ...GUITAR,
+  id: 'ast-0004',
+  name: 'Brokerage',
+  kind: 'INVESTMENT',
+  value: '12000.0000',
+  valueAsOf: '2026-08-20',
+  valueSource: 'BANK',
+  bankLinked: true,
+};
+
+const WORTH: NetWorth = {
+  currency: 'USD',
+  netWorth: '1.0000',
+  assets: '26783.4100',
+  accounts: '0.0000',
+  debts: '0.0000',
+  assetsByKind: [],
+  notInTotal: [],
+  trend: [],
+  assetCount: 2,
+};
+
 const EMPTY_HISTORY = { resolution: 'daily', livePrices: true, currency: 'USD', series: [] };
 
 describe('AssetsPage', () => {
@@ -88,13 +122,18 @@ describe('AssetsPage', () => {
     sell: vi.fn(),
     undoSale: vi.fn(),
     houseIndex: vi.fn(),
+    netWorth: vi.fn(),
   };
   const accountsService = { list: vi.fn() };
   const debtsService = { list: vi.fn() };
   const historyService = { history: vi.fn() };
-  const valueService = { kindHistory: vi.fn() };
-  let query: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
-  let navigate: ReturnType<typeof vi.spyOn>;
+
+  // A day is said without its year only in the year it is read.
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-27T12:00:00Z'));
+  });
+  afterEach(() => vi.useRealTimers());
 
   async function render(
     options: {
@@ -104,10 +143,8 @@ describe('AssetsPage', () => {
       role?: HouseholdRole;
       live?: boolean;
       history?: unknown;
-      open?: readonly string[];
-      /** The URL's `tab`. */
-      tab?: string;
-      values?: unknown;
+      /** What `GET /api/net-worth` answers, or an error. */
+      worth?: NetWorth | Error;
       /** What the house price index answers (#150); off by default. */
       houseIndex?: unknown;
       /** Every account the household has; one USD and one EUR account by default. */
@@ -119,7 +156,6 @@ describe('AssetsPage', () => {
       debtsService.list,
       accountsService.list,
       historyService.history,
-      valueService.kindHistory,
     ]) {
       fn.mockReset();
     }
@@ -135,6 +171,10 @@ describe('AssetsPage', () => {
       });
     assetsService.list.mockImplementation((status?: string) =>
       pageOf(status === 'SOLD' ? sold : assets),
+    );
+    const worth = options.worth ?? WORTH;
+    assetsService.netWorth.mockReturnValue(
+      worth instanceof Error ? throwError(() => worth) : of(worth),
     );
     const accounts = options.accounts ?? [
       { id: 'acc-1', name: 'Checking', currency: 'USD', archived: false },
@@ -169,11 +209,6 @@ describe('AssetsPage', () => {
         ? throwError(() => options.history)
         : of(options.history ?? EMPTY_HISTORY),
     );
-    valueService.kindHistory.mockReturnValue(
-      options.values instanceof Error
-        ? throwError(() => options.values)
-        : of(options.values ?? EMPTY_VALUES),
-    );
     debtsService.list.mockReturnValue(
       of({
         debts: [{ id: 'deb-0004', name: 'Mortgage', archived: false }],
@@ -185,11 +220,6 @@ describe('AssetsPage', () => {
       }),
     );
 
-    query = new BehaviorSubject(convertToParamMap(options.tab ? { tab: options.tab } : {}));
-    localStorage.clear();
-    for (const metal of options.open ?? []) {
-      localStorage.setItem('budget-owl.assets.metal-open.' + metal, '1');
-    }
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       providers: [
@@ -207,19 +237,8 @@ describe('AssetsPage', () => {
         { provide: DebtsService, useValue: debtsService },
         { provide: AccountsService, useValue: accountsService },
         { provide: MetalHistoryService, useValue: historyService },
-        { provide: ValueHistoryService, useValue: valueService },
-        {
-          provide: ActivatedRoute,
-          useValue: { queryParamMap: query } as unknown as ActivatedRoute,
-        },
       ],
     });
-    navigate = vi
-      .spyOn(TestBed.inject(Router), 'navigate')
-      .mockImplementation((_commands, extras) => {
-        query.next(convertToParamMap({ tab: String(extras?.queryParams?.['tab']) }));
-        return Promise.resolve(true);
-      });
     await TestBed.inject(I18nService).use('en-US');
     const fixture = TestBed.createComponent(AssetsPage);
     await settle(fixture);
@@ -229,6 +248,10 @@ describe('AssetsPage', () => {
   const root = (fixture: ComponentFixture<AssetsPage>): HTMLElement =>
     fixture.nativeElement as HTMLElement;
   const text = (fixture: ComponentFixture<AssetsPage>): string => root(fixture).textContent ?? '';
+  const words = (element: Element | null | undefined): string =>
+    element?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
+  const cardOf = (fixture: ComponentFixture<AssetsPage>, id: string): HTMLElement | null =>
+    root(fixture).querySelector<HTMLElement>(`[data-testid="asset-${id}"]`);
   const dialog = (fixture: ComponentFixture<AssetsPage>): HTMLElement => {
     const found = root(fixture).querySelector<HTMLElement>('dialog');
     if (!found) {
@@ -237,180 +260,141 @@ describe('AssetsPage', () => {
     return found;
   };
 
-  it('groups assets by kind and states each value, its date and its equity', async () => {
-    const fixture = await render({ tab: 'property' });
+  it('heads the page with what it is all worth, from the server’s net worth', async () => {
+    const fixture = await render();
 
-    expect(text(fixture)).toContain('Homes and property');
-    expect(text(fixture)).not.toContain('Precious metals');
-    expect(text(fixture)).toContain('$410,000.00');
-    expect(text(fixture)).toContain('Updated November 2026');
-    expect(text(fixture)).toContain('Equity $142,000.00 · owes $268,000.00 on Mortgage');
+    expect(words(root(fixture).querySelector('h1'))).toBe('Things you own');
+    expect(words(root(fixture).querySelector('[data-testid="assets-worth"]'))).toBe(
+      'Worth $26,783.41 today. It counts toward your net worth.',
+    );
+    expect(assetsService.netWorth).toHaveBeenCalledTimes(1);
   });
 
-  it('lists metal holdings under one heading per metal held, each with its total', async () => {
-    const silver: Asset = {
-      ...COINS,
-      id: 'ast-0003',
-      name: 'Bars',
-      metal: 'SILVER',
-      value: '700.0000',
-    };
-    const moreGold: Asset = { ...COINS, id: 'ast-0004', name: 'Krugerrand', value: '100.0000' };
-    const fixture = await render({ assets: [silver, COINS, HOME, moreGold], open: ['GOLD'] });
-    expect(root(fixture).querySelector('#assets-tab-metals')?.getAttribute('aria-selected')).toBe(
-      'true',
-    );
+  it('leaves the worth sentence out, and keeps the cards, when net worth cannot be read', async () => {
+    const fixture = await render({ worth: apiError(500, 'internal-error') });
 
-    const headings = Array.from(root(fixture).querySelectorAll('.metal-heading')).map((heading) =>
-      Array.from(heading.querySelectorAll('span:not([aria-hidden])')).map((part) =>
-        part.textContent?.replace(/\s+/g, ' ').trim(),
-      ),
-    );
-    expect(headings).toEqual([
-      ['Gold', '2 holdings', '$4,392.17'],
-      ['Silver', '1 holding', '$700.00'],
-    ]);
-    expect(text(fixture)).not.toContain('Platinum');
+    expect(root(fixture).querySelector('[data-testid="assets-worth"]')).toBeNull();
+    expect(cardOf(fixture, 'ast-0001')).not.toBeNull();
+    expect(root(fixture).querySelector('[role="alert"]')).toBeNull();
   });
 
-  describe('folding a metal', () => {
-    const SILVER: Asset = {
-      ...COINS,
-      id: 'ast-0003',
-      name: 'Bars',
-      metal: 'SILVER',
-      value: '700.0000',
-    };
-    const toggle = (fixture: ComponentFixture<AssetsPage>, name: string): HTMLButtonElement =>
-      Array.from(root(fixture).querySelectorAll<HTMLButtonElement>('.metal-toggle')).find((b) =>
-        b.textContent?.includes(name),
-      )!;
+  it('puts each asset in its group, in the fixed order, leaving out groups with nothing', async () => {
+    const fixture = await render({ assets: [GUITAR, COINS, HOME] });
 
-    it('starts folded: one row per metal with its count and total, no holdings', async () => {
-      const fixture = await render({ assets: [COINS, SILVER] });
+    const headings = [...root(fixture).querySelectorAll('.group-title')].map(words);
+    expect(headings).toEqual(['Home and vehicles', 'Precious metals', 'Everything else']);
+    const titles = [...root(fixture).querySelectorAll('h3')].map(words);
+    expect(titles).toEqual(['Home', 'Sovereigns', '1968 Gibson guitar']);
+  });
 
-      const gold = toggle(fixture, 'Gold');
-      expect(gold.getAttribute('aria-expanded')).toBe('false');
-      expect(gold.textContent).toContain('1 holding');
-      expect(gold.textContent).toContain('$4,292.17');
-      expect(text(fixture)).not.toContain('Sovereigns');
-      expect(text(fixture)).not.toContain('Bars');
+  it('gives a card its kind’s icon, its name as a link to its page, a meta line and its value', async () => {
+    const fixture = await render({ assets: [HOME, COINS, FUND] });
+    const home = cardOf(fixture, 'ast-0001');
+
+    const icons = fixture.debugElement
+      .queryAll(By.directive(IconComponent))
+      .filter((icon) => icon.nativeElement.closest('.asset-icon'))
+      .map((icon) => (icon.componentInstance as IconComponent).name());
+    expect(icons).toEqual(['house', 'coins', 'chart']);
+    expect(home?.querySelector('h3 a')?.getAttribute('href')).toBe('/assets/ast-0001/values');
+    expect(cardOf(fixture, 'ast-0002')?.querySelector('h3 a')?.getAttribute('href')).toBe(
+      '/assets/ast-0002/entries',
+    );
+    expect(cardOf(fixture, 'ast-0004')?.querySelector('h3 a')?.getAttribute('href')).toBe(
+      '/assets/ast-0004/holdings',
+    );
+    expect(words(home?.querySelector('.asset-meta'))).toBe('Home · tied to the Mortgage');
+    expect(words(cardOf(fixture, 'ast-0002')?.querySelector('.asset-meta'))).toBe(
+      '79.88 g of gold',
+    );
+    expect(words(home?.querySelector('.asset-value'))).toBe('$410,000.00');
+  });
+
+  describe('the source line, always in words', () => {
+    const source = (fixture: ComponentFixture<AssetsPage>, id: string) =>
+      words(cardOf(fixture, id)?.querySelector('[data-testid="source"] > span:last-child'));
+    const chip = (fixture: ComponentFixture<AssetsPage>, id: string) =>
+      cardOf(fixture, id)?.querySelector('app-chip') ?? null;
+
+    it('says a typed value is yours, and its day', async () => {
+      const fixture = await render({ assets: [HOME] });
+
+      expect(source(fixture, 'ast-0001')).toBe('Your value · Nov 2');
+      expect(chip(fixture, 'ast-0001')).toBeNull();
     });
 
-    it('opens and closes one metal at a time, and remembers it', async () => {
-      const fixture = await render({ assets: [COINS, SILVER] });
+    it('gives the year of a value from another year', async () => {
+      const fixture = await render({ assets: [{ ...HOME, valueAsOf: '2025-08-15' }] });
 
-      toggle(fixture, 'Gold').click();
-      await settle(fixture);
-      expect(toggle(fixture, 'Gold').getAttribute('aria-expanded')).toBe('true');
-      expect(toggle(fixture, 'Silver').getAttribute('aria-expanded')).toBe('false');
-      expect(text(fixture)).toContain('Sovereigns');
-      expect(text(fixture)).not.toContain('Bars');
-      expect(localStorage.getItem('budget-owl.assets.metal-open.GOLD')).toBe('1');
-
-      toggle(fixture, 'Gold').click();
-      await settle(fixture);
-      expect(text(fixture)).not.toContain('Sovereigns');
-      expect(localStorage.getItem('budget-owl.assets.metal-open.GOLD')).toBe('0');
+      expect(source(fixture, 'ast-0001')).toBe('Your value · Aug 15, 2025');
     });
 
-    it('is a real button, so Enter and Space work', async () => {
-      const fixture = await render({ assets: [COINS] });
-
-      expect(toggle(fixture, 'Gold').tagName).toBe('BUTTON');
-      expect(toggle(fixture, 'Gold').type).toBe('button');
-    });
-
-    it('opens the metals this device left open', async () => {
-      const fixture = await render({ assets: [COINS, SILVER], open: ['SILVER'] });
-
-      expect(toggle(fixture, 'Silver').getAttribute('aria-expanded')).toBe('true');
-      expect(toggle(fixture, 'Gold').getAttribute('aria-expanded')).toBe('false');
-      expect(text(fixture)).toContain('Bars');
-    });
-
-    it('works when storage throws, on read and on write', async () => {
-      const get = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
-        throw new Error('blocked');
-      });
-      const set = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
-        throw new Error('blocked');
-      });
-      try {
-        const fixture = await render({ assets: [COINS] });
-        expect(toggle(fixture, 'Gold').getAttribute('aria-expanded')).toBe('false');
-
-        toggle(fixture, 'Gold').click();
-        await settle(fixture);
-        expect(toggle(fixture, 'Gold').getAttribute('aria-expanded')).toBe('true');
-        expect(text(fixture)).toContain('Sovereigns');
-      } finally {
-        get.mockRestore();
-        set.mockRestore();
-      }
-    });
-
-    it('gives each metal its own colour on the row and on the chart line', async () => {
-      const history = {
-        resolution: 'daily',
-        livePrices: true,
-        currency: 'USD',
-        series: ['GOLD', 'SILVER'].map((metal) => ({
-          metal,
-          points: [
-            { at: '2026-11-03T20:00:00Z', value: '100.00' },
-            { at: '2026-12-03T20:00:00Z', value: '110.00' },
-          ],
-        })),
+    it('marks a car’s curve and a house price estimate with the Estimate chip', async () => {
+      const car: Asset = {
+        ...HOME,
+        id: 'ast-0009',
+        kind: 'VEHICLE',
+        valueSource: 'ESTIMATE',
+        valueAsOf: '2026-08-15',
       };
-      const fixture = await render({ assets: [COINS, SILVER], history });
+      const home: Asset = { ...HOME, valueSource: 'INDEX', estimate: 'HOUSE_PRICE_INDEX' };
+      const fixture = await render({ assets: [home, car] });
 
-      const swatches = Array.from(root(fixture).querySelectorAll<HTMLElement>('.metal-swatch')).map(
-        (swatch) => swatch.style.backgroundColor,
-      );
-      expect(swatches).toEqual(['var(--color-metal-gold)', 'var(--color-metal-silver)']);
-      const lines = Array.from(
-        root(fixture).querySelectorAll<SVGElement>('polyline.chart-line'),
-      ).map((line) => line.style.stroke);
-      expect(lines).toEqual(['var(--color-metal-gold)', 'var(--color-metal-silver)']);
-      const heads = Array.from(root(fixture).querySelectorAll<HTMLElement>('.panel-swatch')).map(
-        (swatch) => swatch.style.backgroundColor,
-      );
-      expect(heads).toEqual(['var(--color-metal-gold)', 'var(--color-metal-silver)']);
+      expect(source(fixture, 'ast-0009')).toBe('Estimate · Aug 15');
+      expect(words(chip(fixture, 'ast-0009'))).toBe('Estimate');
+      expect(source(fixture, 'ast-0001')).toBe('Estimate · Nov 2');
+      expect(chip(fixture, 'ast-0001')).not.toBeNull();
     });
 
-    it('keeps Add an asset for a writer and shows a viewer none', async () => {
-      const owner = await render({ assets: [COINS], open: ['GOLD'] });
-      expect(text(owner)).toContain('Add an asset');
-      expect(text(owner)).toContain('Edit');
+    it('says a live price and the time it was taken, and its day once a day old', async () => {
+      const fixture = await render({ assets: [COINS] });
+      expect(source(fixture, 'ast-0002')).toMatch(/^Live price · \d{1,2}:\d{2}\s?[AP]M$/);
+      expect(chip(fixture, 'ast-0002')).toBeNull();
 
-      const viewer = await render({ assets: [COINS], open: ['GOLD'], role: 'VIEWER' });
-      expect(text(viewer)).not.toContain('Add an asset');
-      expect(text(viewer)).not.toContain('Delete');
+      const old = await render({
+        assets: [{ ...COINS, price: { ...COINS.price!, takenAt: '2026-12-20T09:00:00Z' } }],
+      });
+      expect(source(old, 'ast-0002')).toBe('Live price · Dec 20');
+    });
+
+    it('says a bank’s figure came from the bank, and when the bank cannot be reached', async () => {
+      const failing: Asset = {
+        ...FUND,
+        bankCheck: { checkedAt: '2026-12-01T09:00:00Z', failing: true },
+      };
+      const fixture = await render({ assets: [failing] });
+
+      expect(source(fixture, 'ast-0004')).toBe('From your bank · Aug 20');
+      expect(text(fixture)).toContain('Dec 1, 2026');
+    });
+
+    it('says a live holding with no price has no value yet, rather than showing zero', async () => {
+      const fixture = await render({ assets: [{ ...COINS, value: null, price: null }] });
+
+      expect(source(fixture, 'ast-0002')).toContain('No spot price yet.');
+      expect(words(cardOf(fixture, 'ast-0002')?.querySelector('.asset-value'))).toBe(
+        'No value yet',
+      );
+      expect(text(fixture)).not.toContain('$0.00');
     });
   });
 
-  it('says when a spot price was taken, and what the holding is', async () => {
-    // Stamp the price now: COINS is built when the file loads, and a long run would age it.
-    const takenAt = new Date(Date.now() - 2 * 3600_000).toISOString();
-    const fixture = await render({
-      assets: [{ ...COINS, price: { ...COINS.price!, takenAt } }],
-      open: ['GOLD'],
-    });
+  it('says what a home still owes and what is yours outright, as the server worked out', async () => {
+    const fixture = await render({ assets: [HOME] });
 
-    expect(text(fixture)).toContain('Spot $2,341.10/oz, 2 hours ago');
-    expect(text(fixture)).toContain('62.2 g, purity 0.9167');
-    expect(text(fixture)).toContain('Gold');
+    const lines = [...(cardOf(fixture, 'ast-0001')?.querySelectorAll('.debt-line') ?? [])].map(
+      (line) => `${words(line.querySelector('dt'))} ${words(line.querySelector('dd'))}`,
+    );
+    expect(lines).toEqual(['Mortgage still owed -$268,000.00', 'Yours outright $142,000.00']);
   });
 
-  it('says a live holding with no price has no value, rather than showing zero', async () => {
+  it('says why there is no outright figure when the server has none', async () => {
     const fixture = await render({
-      assets: [{ ...COINS, value: null, price: null }],
-      open: ['GOLD'],
+      assets: [{ ...HOME, value: null, equity: null, equityReason: 'no-value' }],
     });
 
-    expect(text(fixture)).toContain('No value yet');
-    expect(text(fixture)).not.toContain('$0.00');
+    expect(text(fixture)).toContain("What's yours outright shows once this has a value.");
+    expect(text(fixture)).not.toContain('Yours outright $');
   });
 
   it('marks a value in another currency as left out of net worth', async () => {
@@ -419,18 +403,38 @@ describe('AssetsPage', () => {
     expect(text(fixture)).toContain('In EUR: shown here, not added to your net worth.');
   });
 
-  it('shows a viewer every figure and no control', async () => {
-    const fixture = await render({ role: 'VIEWER', tab: 'property' });
+  it('gives a writer each card’s actions: Update the value, I sold it and Delete', async () => {
+    const fixture = await render({ assets: [GUITAR] });
+
+    const actions = [
+      ...(cardOf(fixture, 'ast-0003')?.querySelectorAll('.asset-actions > *') ?? []),
+    ].map((el) => words(el).replace(' 1968 Gibson guitar', ''));
+    expect(actions).toEqual(['Update the value', 'I sold it', 'Delete']);
+  });
+
+  it('sends a metal’s I sold it to its Buy and sell page', async () => {
+    const fixture = await render({ assets: [COINS] });
+
+    const sold = [
+      ...(cardOf(fixture, 'ast-0002')?.querySelectorAll('.asset-actions a') ?? []),
+    ].find((a) => a.textContent?.includes('I sold it'));
+    expect(sold?.getAttribute('href')).toBe('/assets/ast-0002/entries');
+  });
+
+  it('shows a viewer every figure and no control but the chart’s range', async () => {
+    const fixture = await render({ role: 'VIEWER', assets: [HOME, COINS, GUITAR] });
 
     expect(text(fixture)).toContain('$410,000.00');
-    // The range switch is a reading control, not a write: every other button is.
+    expect(text(fixture)).toContain('Your value · Nov 2');
+    expect(root(fixture).querySelector('.asset-actions')).toBeNull();
+    expect(text(fixture)).not.toContain('Add something');
     const writes = [...root(fixture).querySelectorAll('button')].filter(
-      (button) =>
-        !button.closest('.ranges') &&
-        !button.classList.contains('metal-toggle') &&
-        button.getAttribute('role') !== 'tab',
+      (button) => !button.closest('app-metal-history'),
     );
     expect(writes).toHaveLength(0);
+    expect(cardOf(fixture, 'ast-0001')?.querySelector('h3 a')?.getAttribute('href')).toBe(
+      '/assets/ast-0001/values',
+    );
   });
 
   describe('metals over time', () => {
@@ -449,11 +453,14 @@ describe('AssetsPage', () => {
       ],
     };
 
-    it('asks for a month first, shows the chart under the holdings, and re-asks on a new range', async () => {
+    it('shows the chart in the Precious metals group, a month first, and re-asks on a new range', async () => {
       const fixture = await render({ assets: [HOME, COINS], history: HISTORY });
 
       expect(historyService.history).toHaveBeenLastCalledWith('1m');
-      expect(text(fixture)).toContain('Metals over time');
+      const chart = root(fixture).querySelector('app-metal-history');
+      expect(words(chart?.closest('section')?.querySelector('.group-title'))).toBe(
+        'Precious metals',
+      );
       expect(text(fixture)).toContain('+$92.17');
 
       buttonNamed(root(fixture), '1 year').click();
@@ -461,323 +468,54 @@ describe('AssetsPage', () => {
       expect(historyService.history).toHaveBeenLastCalledWith('1y');
     });
 
-    it('puts the chart before the metal holdings', async () => {
-      const fixture = await render({ assets: [HOME, COINS], history: HISTORY });
-
-      const chart = root(fixture).querySelector('app-metal-history');
-      const toggle = root(fixture).querySelector('.metal-toggle');
-      expect(chart).not.toBeNull();
-      expect(toggle).not.toBeNull();
-      expect(
-        chart!.compareDocumentPosition(toggle!) & Node.DOCUMENT_POSITION_FOLLOWING,
-      ).toBeTruthy();
-    });
-
     it('asks nothing and shows nothing when no metal is held', async () => {
       const fixture = await render({ assets: [HOME] });
 
       expect(historyService.history).not.toHaveBeenCalled();
-      expect(text(fixture)).not.toContain('Metals over time');
+      expect(root(fixture).querySelector('app-metal-history')).toBeNull();
     });
 
     it('hides the chart, without an error, on a server a release behind', async () => {
       const fixture = await render({ assets: [COINS], history: apiError(404, 'not-found') });
 
-      expect(text(fixture)).not.toContain('Metals over time');
+      expect(root(fixture).querySelector('app-metal-history')).toBeNull();
       expect(root(fixture).querySelector('[role="alert"]')).toBeNull();
     });
-
-    it('links each metal holding to its Buy and sell page, for a viewer too', async () => {
-      const fixture = await render({ assets: [HOME, COINS], role: 'VIEWER', open: ['GOLD'] });
-
-      const links = [...root(fixture).querySelectorAll('a')].filter((a) =>
-        a.textContent?.includes('Buy and sell'),
-      );
-      expect(links).toHaveLength(1);
-      expect(links[0].getAttribute('href')).toBe('/assets/ast-0002/entries');
-    });
   });
 
-  describe('tabs (#101)', () => {
-    const CAR: Asset = {
-      ...HOME,
-      id: 'ast-0005',
-      name: 'Subaru',
-      kind: 'VEHICLE',
-      value: '16500.0000',
-      debtId: null,
-      debtName: null,
-      debtBalance: null,
-      equity: null,
-      equityReason: 'no-debt',
-    };
-    const GUITAR: Asset = {
-      ...CAR,
-      id: 'ast-0006',
-      name: 'Guitar',
-      kind: 'OTHER',
-      value: '4200.0000',
-    };
-    const ALL = [GUITAR, CAR, HOME, COINS];
-
-    const tabLabels = (fixture: ComponentFixture<AssetsPage>): string[] =>
-      Array.from(root(fixture).querySelectorAll('[role="tab"]')).map((tab) =>
-        (tab.textContent ?? '').trim(),
-      );
-    const tabNamed = (fixture: ComponentFixture<AssetsPage>, name: string): HTMLElement =>
-      Array.from(root(fixture).querySelectorAll<HTMLElement>('[role="tab"]')).find(
-        (tab) => tab.textContent?.trim() === name,
-      )!;
-    const press = async (
-      fixture: ComponentFixture<AssetsPage>,
-      name: string,
-      key: string,
-    ): Promise<void> => {
-      tabNamed(fixture, name).dispatchEvent(
-        new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }),
-      );
-      await settle(fixture);
-    };
-    const selected = (fixture: ComponentFixture<AssetsPage>): string[] =>
-      Array.from(root(fixture).querySelectorAll('[role="tab"][aria-selected="true"]')).map((tab) =>
-        (tab.textContent ?? '').trim(),
-      );
-
-    it('has one tab per kind held, in the order Metals, Property, Vehicles, Other', async () => {
-      const fixture = await render({ assets: ALL });
-
-      expect(tabLabels(fixture)).toEqual(['Metals', 'Property', 'Vehicles', 'Other']);
-      expect(root(fixture).querySelector('[role="tablist"]')?.getAttribute('aria-label')).toBe(
-        'Kinds of asset',
-      );
-      expect(selected(fixture)).toEqual(['Metals']);
-    });
-
-    it('has no tab for a kind that is not held', async () => {
-      const fixture = await render({ assets: [CAR, HOME] });
-
-      expect(tabLabels(fixture)).toEqual(['Property', 'Vehicles']);
-    });
-
-    it('has no tabs at all when only one kind is held, and still shows its total and chart', async () => {
-      const fixture = await render({ assets: [HOME] });
-
-      expect(root(fixture).querySelector('[role="tablist"]')).toBeNull();
-      expect(root(fixture).querySelector('[role="tabpanel"]')).toBeNull();
-      expect(root(fixture).querySelector('[data-testid="tab-total"]')?.textContent).toContain(
-        '$410,000.00',
-      );
-      expect(valueService.kindHistory).toHaveBeenCalledWith('PROPERTY', '1m');
-      expect(text(fixture)).toContain('Value over time');
-    });
-
-    it('shows the open kind only: its total, then its chart, then its assets', async () => {
-      const fixture = await render({ assets: ALL, tab: 'vehicles' });
-
-      expect(selected(fixture)).toEqual(['Vehicles']);
-      expect(text(fixture)).toContain('Subaru');
-      expect(text(fixture)).not.toContain('Home');
-      expect(text(fixture)).not.toContain('Guitar');
-      const panel = root(fixture).querySelector('[role="tabpanel"]')!;
-      expect(panel.getAttribute('aria-labelledby')).toBe('assets-tab-vehicles');
-      const total = panel.querySelector('[data-testid="tab-total"]')!;
-      const chart = panel.querySelector('app-value-history')!;
-      const list = panel.querySelector('ul.rows')!;
-      expect(total.textContent).toContain('$16,500.00');
-      expect(total.compareDocumentPosition(chart) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-      expect(chart.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-      expect(valueService.kindHistory).toHaveBeenLastCalledWith('VEHICLE', '1m');
-      expect(historyService.history).not.toHaveBeenCalled();
-    });
-
-    it('opens the tab the URL names, and falls back to the first for one that is not held', async () => {
-      const named = await render({ assets: ALL, tab: 'other' });
-      expect(selected(named)).toEqual(['Other']);
-
-      const unheld = await render({ assets: [CAR, HOME], tab: 'metals' });
-      expect(selected(unheld)).toEqual(['Property']);
-
-      const nonsense = await render({ assets: ALL, tab: 'nonsense' });
-      expect(selected(nonsense)).toEqual(['Metals']);
-    });
-
-    it('puts the chosen tab in the URL, keeping the tab it replaces out of the page', async () => {
-      const fixture = await render({ assets: ALL });
-
-      tabNamed(fixture, 'Property').click();
-      await settle(fixture);
-
-      expect(navigate).toHaveBeenCalledWith([], {
-        queryParams: { tab: 'property' },
-        queryParamsHandling: 'merge',
-        replaceUrl: true,
-      });
-      expect(selected(fixture)).toEqual(['Property']);
-      expect(text(fixture)).toContain('Home');
-      expect(text(fixture)).not.toContain('Sovereigns');
-      expect(valueService.kindHistory).toHaveBeenLastCalledWith('PROPERTY', '1m');
-    });
-
-    it('keeps Add an asset in the page header on every tab', async () => {
-      const fixture = await render({ assets: ALL });
-
-      for (const name of ['Metals', 'Property', 'Vehicles', 'Other']) {
-        tabNamed(fixture, name).click();
-        await settle(fixture);
-        const header = root(fixture).querySelector('.section-head')!;
-        expect(header.textContent).toContain('Add an asset');
-      }
-    });
-
-    it('is a roving-tabindex tablist: only the open tab is in the tab order', async () => {
-      const fixture = await render({ assets: ALL, tab: 'property' });
-
-      const indexes = Array.from(root(fixture).querySelectorAll('[role="tab"]')).map((tab) =>
-        tab.getAttribute('tabindex'),
-      );
-      expect(indexes).toEqual(['-1', '0', '-1', '-1']);
-      expect(root(fixture).querySelector('[role="tabpanel"]')?.getAttribute('tabindex')).toBe('0');
-    });
-
-    it('moves with the arrow keys, wraps, and jumps with Home and End', async () => {
-      const fixture = await render({ assets: ALL });
-
-      await press(fixture, 'Metals', 'ArrowRight');
-      expect(selected(fixture)).toEqual(['Property']);
-      await press(fixture, 'Property', 'ArrowLeft');
-      expect(selected(fixture)).toEqual(['Metals']);
-      await press(fixture, 'Metals', 'ArrowLeft');
-      expect(selected(fixture)).toEqual(['Other']);
-      await press(fixture, 'Other', 'ArrowRight');
-      expect(selected(fixture)).toEqual(['Metals']);
-      await press(fixture, 'Metals', 'End');
-      expect(selected(fixture)).toEqual(['Other']);
-      await press(fixture, 'Other', 'Home');
-      expect(selected(fixture)).toEqual(['Metals']);
-      await press(fixture, 'Metals', 'a');
-      expect(selected(fixture)).toEqual(['Metals']);
-    });
-
-    it('links each non-metal asset to its value history, for a viewer too', async () => {
-      const fixture = await render({ assets: ALL, tab: 'property', role: 'VIEWER' });
-
-      const links = [...root(fixture).querySelectorAll('a')].filter((a) =>
-        a.textContent?.includes('Value history'),
-      );
-      expect(links).toHaveLength(1);
-      expect(links[0].getAttribute('href')).toBe('/assets/ast-0001/values');
-    });
-  });
-
-  describe('value over time (#102)', () => {
-    const SERIES = (id: string, name: string, points: { day: string; value: string }[]) => ({
-      assetId: id,
-      name,
-      kind: 'PROPERTY',
-      currency: 'USD',
-      points,
-    });
-    const HOME_LINE = SERIES('ast-0001', 'Home', [
-      { day: '2026-11-05', value: '395000.0000' },
-      { day: '2026-11-20', value: '410000.0000' },
-      { day: '2026-12-05', value: '410000.0000' },
-    ]);
-
-    it('draws a step line per asset: a point where the value changes, held until then', async () => {
-      const values = { kind: 'PROPERTY', currency: 'USD', total: [], series: [HOME_LINE] };
-      const fixture = await render({ assets: [HOME], values });
-
-      const line = root(fixture).querySelector<SVGPolylineElement>('polyline.chart-line')!;
-      const points = line.getAttribute('points')!.trim().split(/\s+/);
-      // Three server points become four: the value held at 395,000 up to the 20th, then the rise.
-      expect(points).toHaveLength(4);
-      const xs = points.map((point) => point.split(',')[0]);
-      const ys = points.map((point) => point.split(',')[1]);
-      expect(xs[1]).toBe(xs[2]);
-      expect(ys[0]).toBe(ys[1]);
-      expect(ys[2]).not.toBe(ys[1]);
-      expect(text(fixture)).toContain('+$15,000.00');
-      expect(text(fixture)).toContain('Home: $395,000.00 on');
-    });
-
-    it('draws one chart per asset, and a Total chart when more than one is in the total', async () => {
-      const second: Asset = { ...HOME, id: 'ast-0007', name: 'Cabin', debtId: null };
-      const values = {
-        kind: 'PROPERTY',
-        currency: 'USD',
-        total: [
-          { day: '2026-11-05', value: '500000.0000' },
-          { day: '2026-12-05', value: '560000.0000' },
-        ],
-        series: [
-          HOME_LINE,
-          SERIES('ast-0007', 'Cabin', [
-            { day: '2026-11-05', value: '105000.0000' },
-            { day: '2026-12-05', value: '150000.0000' },
-          ]),
-        ],
-      };
-      const fixture = await render({ assets: [HOME, second], values });
-
-      const names = Array.from(root(fixture).querySelectorAll('.panel-name')).map((name) =>
-        name.textContent?.trim(),
-      );
-      expect(names).toEqual(['Total', 'Home', 'Cabin']);
-      expect(root(fixture).querySelectorAll('polyline.chart-line')).toHaveLength(3);
-    });
-
-    it('asks again when the range changes', async () => {
-      const values = { kind: 'PROPERTY', currency: 'USD', total: [], series: [HOME_LINE] };
-      const fixture = await render({ assets: [HOME], values });
-
-      buttonNamed(root(fixture), '1 year').click();
-      await settle(fixture);
-
-      expect(valueService.kindHistory).toHaveBeenLastCalledWith('PROPERTY', '1y');
-    });
-
-    it('says an asset with one value so far has no line yet', async () => {
-      const values = {
-        kind: 'PROPERTY',
-        currency: 'USD',
-        total: [],
-        series: [SERIES('ast-0001', 'Home', [{ day: '2026-12-05', value: '410000.0000' }])],
-      };
-      const fixture = await render({ assets: [HOME], values });
-
-      expect(text(fixture)).toContain('One value so far.');
-      expect(root(fixture).querySelector('polyline.chart-line')).toBeNull();
-    });
-
-    it('hides the chart, without an error, on a server a release behind', async () => {
-      const fixture = await render({ assets: [HOME], values: apiError(404, 'not-found') });
-
-      expect(text(fixture)).not.toContain('Value over time');
-      expect(root(fixture).querySelector('[role="alert"]')).toBeNull();
-      expect(text(fixture)).toContain('Home');
-    });
-
-    it('says a failed read, and can try again, while the assets stay', async () => {
-      const fixture = await render({ assets: [HOME], values: apiError(500, 'internal') });
-
-      expect(root(fixture).querySelector('[role="alert"]')).not.toBeNull();
-      expect(buttonNamed(root(fixture), 'Try again')).toBeTruthy();
-      expect(text(fixture)).toContain('Home');
-    });
-  });
-
-  it('explains assets when there are none', async () => {
+  it('shows the empty state with Add something when nothing is owned', async () => {
     const fixture = await render({ assets: [] });
 
-    expect(text(fixture)).toContain('No assets yet');
-    expect(buttonNamed(root(fixture), 'Add an asset')).toBeTruthy();
+    expect(text(fixture)).toContain('Nothing here yet');
+    expect(text(fixture)).toContain("A home, a car, gold or anything you'd sell.");
+    expect(buttonNamed(root(fixture), 'Add something')).toBeTruthy();
+    expect(root(fixture).querySelectorAll('.group')).toHaveLength(0);
+    // The calm owl, once: the shared owl note.
+    expect(root(fixture).querySelectorAll('app-owl-note')).toHaveLength(1);
+  });
+
+  it('shows a viewer the empty state without Add something', async () => {
+    const fixture = await render({ assets: [], role: 'VIEWER' });
+
+    expect(text(fixture)).toContain('Nothing here yet');
+    expect(text(fixture)).not.toContain('Add something');
+  });
+
+  it('says a failed read and offers to try again', async () => {
+    const fixture = await render();
+    assetsService.list.mockReturnValue(throwError(() => apiError(500, 'internal-error')));
+    (fixture.componentInstance as unknown as { load(): Promise<void> }).load();
+    await settle(fixture);
+
+    expect(buttonNamed(root(fixture), 'Try again')).toBeTruthy();
+    expect(cardOf(fixture, 'ast-0001')).toBeNull();
   });
 
   it('adds a home with its value, date and the loan it secures', async () => {
     const fixture = await render({ assets: [] });
     assetsService.create.mockReturnValue(of(HOME));
 
-    buttonNamed(root(fixture), 'Add an asset').click();
+    buttonNamed(root(fixture), 'Add something').click();
     await settle(fixture);
     type(root(fixture), '#asset-name', 'Home');
     type(root(fixture), '#asset-value', '410000');
@@ -804,7 +542,7 @@ describe('AssetsPage', () => {
   it('does not offer a live price while live prices are switched off', async () => {
     const fixture = await render({ assets: [], live: false });
 
-    buttonNamed(root(fixture), 'Add an asset').click();
+    buttonNamed(root(fixture), 'Add something').click();
     await settle(fixture);
     const kind = root(fixture).querySelector<HTMLSelectElement>('#asset-kind');
     if (kind) {
@@ -820,7 +558,7 @@ describe('AssetsPage', () => {
   it('asks for the metal facts before saving a metal holding', async () => {
     const fixture = await render({ assets: [] });
 
-    buttonNamed(root(fixture), 'Add an asset').click();
+    buttonNamed(root(fixture), 'Add something').click();
     await settle(fixture);
     const kind = root(fixture).querySelector<HTMLSelectElement>('#asset-kind');
     if (kind) {
@@ -840,7 +578,7 @@ describe('AssetsPage', () => {
     const fixture = await render({ assets: [HOME] });
     assetsService.update.mockReturnValue(of(HOME));
 
-    buttonNamed(root(fixture), /Edit/).click();
+    buttonNamed(root(fixture), 'Update the value').click();
     await settle(fixture);
     type(root(fixture), '#asset-value', '415000');
     buttonNamed(dialog(fixture), 'Save').click();
@@ -851,20 +589,6 @@ describe('AssetsPage', () => {
       valueAsOf: '2026-11-02',
       version: 1,
     });
-  });
-
-  it('draws Value over time again after a save, so the chart shows the new value', async () => {
-    const fixture = await render({ assets: [HOME] });
-    assetsService.update.mockReturnValue(of(HOME));
-    const before = valueService.kindHistory.mock.calls.length;
-
-    buttonNamed(root(fixture), /Edit/).click();
-    await settle(fixture);
-    type(root(fixture), '#asset-value', '415000');
-    buttonNamed(dialog(fixture), 'Save').click();
-    await settle(fixture);
-
-    expect(valueService.kindHistory.mock.calls.length).toBeGreaterThan(before);
   });
 
   it('deletes an asset only after asking', async () => {
@@ -887,7 +611,7 @@ describe('AssetsPage', () => {
     const fixture = await render({ assets: [] });
     assetsService.create.mockReturnValue(throwError(() => apiError(409, 'asset-debt-taken')));
 
-    buttonNamed(root(fixture), 'Add an asset').click();
+    buttonNamed(root(fixture), 'Add something').click();
     await settle(fixture);
     type(root(fixture), '#asset-name', 'Cabin');
     type(root(fixture), '#asset-value', '1');
@@ -897,6 +621,7 @@ describe('AssetsPage', () => {
     expect(text(fixture)).toContain('That debt already secures another asset.');
     expect(root(fixture).querySelector('dialog')).not.toBeNull();
   });
+
   describe('sell and the Sold list (#103)', () => {
     const SOLD_HOME: Asset = {
       ...HOME,
@@ -950,10 +675,10 @@ describe('AssetsPage', () => {
       expect(assetsService.list).toHaveBeenCalledWith('SOLD');
     });
 
-    it('lists a sold asset under Sold with its date and amount, outside the active list', async () => {
-      const fixture = await render({ assets: [COINS, HOME], sold: [SOLD_HOME], tab: 'property' });
+    it('lists a sold asset under Sold with its date and amount, outside the groups', async () => {
+      const fixture = await render({ assets: [COINS, HOME], sold: [SOLD_HOME] });
 
-      const sold = root(fixture).querySelector('section[aria-labelledby="assets-sold-PROPERTY"]');
+      const sold = root(fixture).querySelector('section[aria-labelledby="assets-sold"]');
       expect(sold?.textContent).toContain('Old flat');
       expect(sold?.textContent).toContain('Sold Nov 20, 2026 for $250,000.00');
       // The name is the link to its value history, so the row has one button of its own (#105).
@@ -961,39 +686,24 @@ describe('AssetsPage', () => {
       expect(link?.getAttribute('href')).toBe('/assets/ast-0009/values');
       expect(link?.textContent?.replace(/\s+/g, ' ').trim()).toBe('Old flat Value history');
       expect([...(sold?.querySelectorAll('a, button') ?? [])]).toHaveLength(2);
-      const active = root(fixture).querySelector('section[aria-labelledby="assets-PROPERTY"]');
-      expect(active?.textContent).not.toContain('Old flat');
-      // Totals are of active assets only: the sold flat is not in the tab's total.
-      expect(root(fixture).querySelector('[data-testid="tab-total"]')?.textContent).toContain(
-        '$410,000.00',
-      );
+      expect(cardOf(fixture, 'ast-0009')).toBeNull();
     });
 
-    it('shows a metal holding sold to zero on the Metals tab, linking to its holding page', async () => {
-      const fixture = await render({ assets: [HOME], sold: [SOLD_COINS], tab: 'metals' });
-
-      const sold = root(fixture).querySelector(
-        'section[aria-labelledby="assets-sold-PRECIOUS_METAL"]',
-      );
-      expect(sold?.textContent).toContain('Old sovereigns');
-      const link = sold?.querySelector('a');
-      expect(link?.getAttribute('href')).toBe('/assets/ast-0008/entries');
-      // A metal's sale is undone in its history, not from here.
-      expect(sold?.querySelector('button')).toBeNull();
-    });
-
-    it('gives a kind that holds only sold assets its tab', async () => {
+    it('lists a metal holding sold to zero, linking to its holding page with no Undo', async () => {
       const fixture = await render({ assets: [HOME], sold: [SOLD_COINS] });
 
-      expect(text(fixture)).toContain('Metals');
-      expect(text(fixture)).toContain('Sold');
+      const sold = root(fixture).querySelector('section[aria-labelledby="assets-sold"]');
+      expect(sold?.textContent).toContain('Old sovereigns');
+      expect(sold?.querySelector('a')?.getAttribute('href')).toBe('/assets/ast-0008/entries');
+      // A metal's sale is undone in its history, not from here.
+      expect(sold?.querySelector('button')).toBeNull();
     });
 
     it('sells a whole home into an account and says what happened', async () => {
       const fixture = await render({ assets: [HOME] });
       assetsService.sell.mockReturnValue(of(sale()));
 
-      buttonNamed(root(fixture), /^\s*Sell/).click();
+      buttonNamed(root(fixture), 'I sold it').click();
       await settle(fixture);
       expect(root(fixture).querySelector('#holding-quantity')).toBeNull();
       type(root(fixture), '#holding-amount', '420000');
@@ -1017,7 +727,7 @@ describe('AssetsPage', () => {
       const fixture = await render({ assets: [HOME] });
       assetsService.sell.mockReturnValue(of(sale({ accountId: null, transactionId: null })));
 
-      buttonNamed(root(fixture), /^\s*Sell/).click();
+      buttonNamed(root(fixture), 'I sold it').click();
       await settle(fixture);
       // The one matching account is preselected; the person chooses No account.
       const select = root(fixture).querySelector<HTMLSelectElement>('#holding-account')!;
@@ -1042,7 +752,7 @@ describe('AssetsPage', () => {
       const fixture = await render({ assets: [HOME] });
       assetsService.sell.mockReturnValue(of(sale()));
 
-      buttonNamed(root(fixture), /^\s*Sell/).click();
+      buttonNamed(root(fixture), 'I sold it').click();
       await settle(fixture);
       const select = root(fixture).querySelector<HTMLSelectElement>('#holding-account')!;
       expect(select.value).toBe('acc-1');
@@ -1072,7 +782,7 @@ describe('AssetsPage', () => {
           { id: 'acc-3', name: 'Savings', currency: 'USD', archived: false },
         ],
       });
-      buttonNamed(root(two), /^\s*Sell/).click();
+      buttonNamed(root(two), 'I sold it').click();
       await settle(two);
       expect(root(two).querySelector<HTMLSelectElement>('#holding-account')!.value).toBe('');
       two.destroy();
@@ -1085,7 +795,7 @@ describe('AssetsPage', () => {
           { id: 'acc-2', name: 'Euro savings', currency: 'EUR', archived: false },
         ],
       });
-      buttonNamed(root(one), /^\s*Sell/).click();
+      buttonNamed(root(one), 'I sold it').click();
       await settle(one);
       expect(root(one).querySelector<HTMLSelectElement>('#holding-account')!.value).toBe('acc-1');
     });
@@ -1093,7 +803,7 @@ describe('AssetsPage', () => {
     it('puts the currency in the one bracket of the amount label (#105)', async () => {
       const fixture = await render({ assets: [HOME] });
 
-      buttonNamed(root(fixture), /^\s*Sell/).click();
+      buttonNamed(root(fixture), 'I sold it').click();
       await settle(fixture);
 
       const label = root(fixture).querySelector('label[for="holding-amount"]')?.textContent;
@@ -1108,7 +818,7 @@ describe('AssetsPage', () => {
         ),
       );
 
-      buttonNamed(root(fixture), /^\s*Sell/).click();
+      buttonNamed(root(fixture), 'I sold it').click();
       await settle(fixture);
       type(root(fixture), '#holding-amount', '420000');
       dialogButton(fixture, 'Sell')?.click();
@@ -1123,7 +833,7 @@ describe('AssetsPage', () => {
       const fixture = await render({ assets: [HOME] });
       assetsService.sell.mockReturnValue(throwError(() => apiError(409, 'asset-already-sold')));
 
-      buttonNamed(root(fixture), /^\s*Sell/).click();
+      buttonNamed(root(fixture), 'I sold it').click();
       await settle(fixture);
       type(root(fixture), '#holding-amount', '420000');
       dialogButton(fixture, 'Sell')?.click();
@@ -1133,7 +843,7 @@ describe('AssetsPage', () => {
     });
 
     it('undoes a whole sale after saying the money comes back out of the account', async () => {
-      const fixture = await render({ assets: [COINS], sold: [SOLD_HOME], tab: 'property' });
+      const fixture = await render({ assets: [COINS], sold: [SOLD_HOME] });
       assetsService.undoSale.mockReturnValue(of(undefined));
 
       buttonNamed(root(fixture), /Undo sale/).click();
@@ -1154,7 +864,7 @@ describe('AssetsPage', () => {
       ['record-busy', 'Someone else is changing this right now'],
       ['stale-version', 'Somebody else changed this'],
     ])('shows %s when the undo is refused', async (code, words) => {
-      const fixture = await render({ assets: [COINS], sold: [SOLD_HOME], tab: 'property' });
+      const fixture = await render({ assets: [COINS], sold: [SOLD_HOME] });
       assetsService.undoSale.mockReturnValue(throwError(() => apiError(409, code)));
 
       buttonNamed(root(fixture), /Undo sale/).click();
@@ -1170,7 +880,6 @@ describe('AssetsPage', () => {
       const fixture = await render({
         assets: [COINS],
         sold: [{ ...SOLD_HOME, soldAccountId: null, soldTransactionId: null }],
-        tab: 'property',
       });
 
       buttonNamed(root(fixture), /Undo sale/).click();
@@ -1186,19 +895,20 @@ describe('AssetsPage', () => {
         assets: [HOME, COINS],
         sold: [SOLD_HOME],
         role: 'VIEWER',
-        tab: 'property',
       });
 
       expect(text(fixture)).toContain('Old flat');
       const names = [...root(fixture).querySelectorAll('button')].map((b) => b.textContent ?? '');
-      expect(names.filter((name) => /Sell|Undo|Edit|Delete|Add an asset/.test(name))).toEqual([]);
+      expect(names.filter((name) => /sold|Undo|Update|Delete|Add something/.test(name))).toEqual(
+        [],
+      );
     });
 
     it('adds a metal holding with what was paid and the account it came From', async () => {
       const fixture = await render({ assets: [] });
       assetsService.create.mockReturnValue(of(COINS));
 
-      buttonNamed(root(fixture), 'Add an asset').click();
+      buttonNamed(root(fixture), 'Add something').click();
       await settle(fixture);
       const kind = root(fixture).querySelector<HTMLSelectElement>('#asset-kind')!;
       kind.value = 'PRECIOUS_METAL';
@@ -1232,7 +942,7 @@ describe('AssetsPage', () => {
     it('does not send an account for a purchase with no amount', async () => {
       const fixture = await render({ assets: [] });
 
-      buttonNamed(root(fixture), 'Add an asset').click();
+      buttonNamed(root(fixture), 'Add something').click();
       await settle(fixture);
       const kind = root(fixture).querySelector<HTMLSelectElement>('#asset-kind')!;
       kind.value = 'PRECIOUS_METAL';
@@ -1255,6 +965,7 @@ describe('AssetsPage', () => {
       expect(assetsService.create).not.toHaveBeenCalled();
     });
   });
+
   describe('a way in to an estimate (#173)', () => {
     const CAR: Asset = {
       ...HOME,
@@ -1293,54 +1004,58 @@ describe('AssetsPage', () => {
       states: [{ placeId: 'OH', name: 'Ohio' }],
       metros: [],
     };
-    const promptFor = (fixture: ComponentFixture<AssetsPage>, label: string) =>
-      [...root(fixture).querySelectorAll<HTMLElement>('.prompt')].find((el) =>
-        el.textContent?.includes(label),
-      );
+    const actionOf = (fixture: ComponentFixture<AssetsPage>, id: string, label: string) =>
+      [
+        ...(cardOf(fixture, id)?.querySelectorAll<HTMLElement>(
+          '.asset-actions a, .asset-actions button',
+        ) ?? []),
+      ].find((el) => el.textContent?.includes(label));
 
-    it("offers a car's estimate, opening its details with the estimate ticked", async () => {
+    it("offers a car's Estimate the value, opening its details with the estimate ticked", async () => {
       const fixture = await render({ assets: [CAR] });
 
-      const prompt = promptFor(fixture, 'Estimate its value from what you paid');
-      expect(prompt?.getAttribute('href')).toBe('/assets/ast-0009/values?details=estimate');
+      const action = actionOf(fixture, 'ast-0009', 'Estimate the value');
+      expect(action?.getAttribute('href')).toBe('/assets/ast-0009/values?details=estimate');
+      expect(actionOf(fixture, 'ast-0009', 'Follow house prices')).toBeUndefined();
     });
 
-    it('offers nothing for a car already estimated, or to a viewer', async () => {
-      let fixture = await render({ assets: [{ ...CAR, estimate: 'DEPRECIATION' }] });
-      expect(promptFor(fixture, 'Estimate its value')).toBeUndefined();
+    it('offers a viewer no estimate', async () => {
+      const fixture = await render({ assets: [CAR], role: 'VIEWER' });
 
-      fixture = await render({ assets: [CAR], role: 'VIEWER' });
-      expect(promptFor(fixture, 'Estimate its value')).toBeUndefined();
+      expect(actionOf(fixture, 'ast-0009', 'Estimate the value')).toBeUndefined();
     });
 
     it('offers house prices only once the index is on and downloaded', async () => {
       let fixture = await render({ assets: [{ ...HOME, estimate: null }] });
-      expect(promptFor(fixture, 'Follow house prices')).toBeUndefined();
+      expect(actionOf(fixture, 'ast-0001', 'Follow house prices')).toBeUndefined();
 
       fixture = await render({
         assets: [{ ...HOME, estimate: null }],
         houseIndex: { ...INDEX_ON, states: [] },
       });
-      expect(promptFor(fixture, 'Follow house prices')).toBeUndefined();
+      expect(actionOf(fixture, 'ast-0001', 'Follow house prices')).toBeUndefined();
 
       fixture = await render({
         assets: [{ ...HOME, estimate: 'HOUSE_PRICE_INDEX' }],
         houseIndex: INDEX_ON,
       });
-      expect(promptFor(fixture, 'Follow house prices')).toBeUndefined();
+      expect(actionOf(fixture, 'ast-0001', 'Follow house prices')).toBeUndefined();
 
       fixture = await render({
         assets: [{ ...HOME, estimate: null }],
         houseIndex: INDEX_ON,
         role: 'VIEWER',
       });
-      expect(promptFor(fixture, 'Follow house prices')).toBeUndefined();
+      expect(actionOf(fixture, 'ast-0001', 'Follow house prices')).toBeUndefined();
+
+      fixture = await render({ assets: [{ ...HOME, estimate: null }], houseIndex: INDEX_ON });
+      expect(actionOf(fixture, 'ast-0001', 'Follow house prices')).toBeDefined();
     });
 
-    it("opens the home's form with Follow house prices ticked, saying no address is sent", async () => {
+    it("opens the home's form with Follow house prices ticked, saying what is sent word for word", async () => {
       const fixture = await render({ assets: [{ ...HOME, estimate: null }], houseIndex: INDEX_ON });
 
-      promptFor(fixture, 'Follow house prices in your area')!.click();
+      actionOf(fixture, 'ast-0001', 'Follow house prices')!.click();
       await settle(fixture);
 
       const box = dialog(fixture).querySelector<HTMLInputElement>(
@@ -1348,13 +1063,15 @@ describe('AssetsPage', () => {
       )!;
       expect(box.checked).toBe(true);
       expect(dialog(fixture).querySelector('#asset-index-place')).not.toBeNull();
-      expect(dialog(fixture).textContent).toContain('Your address isn’t needed or sent.');
+      expect(
+        dialog(fixture).querySelector('[data-testid="index-sends"]')?.textContent?.trim(),
+      ).toBe('Downloads a public price index. Sends nothing about your home.');
     });
 
-    it("links a car's Edit to its details", async () => {
+    it("links a car's form to its details", async () => {
       const fixture = await render({ assets: [CAR] });
 
-      buttonNamed(root(fixture), /Edit\s+Civic/).click();
+      actionOf(fixture, 'ast-0009', 'Update the value')!.click();
       await settle(fixture);
 
       const link = [...dialog(fixture).querySelectorAll('a')].find((a) =>

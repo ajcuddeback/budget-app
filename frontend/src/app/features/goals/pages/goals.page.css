@@ -1,31 +1,169 @@
-.goal-list {
+.goal-group {
   display: grid;
-  gap: var(--space-6);
+  gap: var(--space-4);
+}
+
+.group-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-heading);
+  font-weight: var(--weight-display);
+}
+
+.goal-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-5);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.goal-item {
+/* Two columns from the tablet breakpoint (48rem): a constant, a custom property can't sit here. */
+@media (min-width: 48rem) {
+  .goal-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.goal-grid > li {
   display: grid;
+}
+
+.goal-card {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-2), var(--ring-card);
+}
+
+.goal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+}
+
+.goal-title {
+  display: grid;
+  flex: 1;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+
+.goal-name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-heading);
+  font-weight: var(--weight-display);
+  line-height: var(--leading-snug);
+  overflow-wrap: anywhere;
+}
+
+.goal-link {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.goal-link:hover {
+  color: var(--brand);
+  text-decoration: underline;
+}
+
+.goal-meta {
+  margin: 0;
+  font-size: var(--text-small);
+  color: var(--ink-3);
+}
+
+.goal-figure {
+  margin: 0;
+  color: var(--ink-2);
+  font-variant-numeric: var(--numeric);
+}
+
+.goal-saved {
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  font-weight: var(--weight-display);
+  color: var(--ink);
+}
+
+.goal-saved.is-negative {
+  color: var(--negative);
+}
+
+.goal-bar {
+  block-size: var(--bar-h);
+  border-radius: var(--radius-pill);
+  background: var(--bar-track);
+  overflow: hidden;
+}
+
+.goal-bar-fill {
+  block-size: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--jar-fill);
+  transition: inline-size var(--dur-slow) var(--ease-out);
+}
+
+.goal-line {
+  margin: 0;
+  color: var(--ink-2);
+  font-variant-numeric: var(--numeric);
+}
+
+.goal-actions {
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--space-2);
+  padding-block-start: var(--space-1);
 }
 
-.goal-item + .goal-item {
-  padding-block-start: var(--space-6);
-  border-block-start: 1px solid var(--color-divider);
+.goal-card.is-archived {
+  box-shadow: var(--ring-card);
+  background: var(--surface-sunk);
 }
 
-.goal-said {
+/* CLAUDE.md #13, said once for the page: a set-aside moves money. */
+.moves-note {
   display: grid;
   gap: var(--space-1);
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--info-soft);
+  color: var(--ink);
 }
 
-.goal-said .card-note {
+.moves-note p {
   margin: 0;
 }
 
-/* Retired goals are kept for their history, not for the month's plan: muted, as on accounts. */
-.is-archived {
-  color: var(--color-muted);
+.moves-heading {
+  font-weight: var(--weight-bold);
+  color: var(--info);
+}
+
+.moves-body {
+  color: var(--ink-2);
+}
+
+.empty {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: center;
+  text-align: center;
+}
+
+.empty > * {
+  margin: 0;
+}
+
+.empty-owl {
+  font-size: var(--owl-lg);
+}
+
+.goal-chip {
+  justify-self: start;
 }

@@ -1,164 +1,146 @@
-/* Every value here is a design token (design/README.md). */
+:host {
+  display: grid;
+  gap: var(--space-5);
+}
 
-.ledger {
-  list-style: none;
+.day-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--space-3);
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-body);
+  font-size: var(--text-small);
+  font-weight: var(--weight-bold);
+  color: var(--ink-2);
+}
+
+.day-title {
+  margin: 0;
+  font: inherit;
+  color: inherit;
+}
+
+.day-total {
+  margin: 0;
+  font-variant-numeric: var(--numeric);
+  white-space: nowrap;
+}
+
+.day-card {
   margin: 0;
   padding: 0;
+  list-style: none;
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-1), var(--ring-card);
+  overflow: hidden;
 }
 
-.ledger-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
+.day-card > li + li {
+  border-top: 1px solid var(--line);
+}
+
+.tl-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   gap: var(--space-3);
-  padding-block: var(--space-3);
+  align-items: center;
+  inline-size: 100%;
+  min-block-size: var(--touch-lg);
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: background var(--dur-base) var(--ease-out);
 }
 
-.ledger-row + .ledger-row {
-  border-block-start: 1px solid var(--color-divider);
+.tl-row:hover,
+.tl-row.is-selected {
+  background: var(--brand-softer);
 }
 
-.is-busy {
-  opacity: 0.6;
+.tl-row:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
 }
 
-.row-main {
-  min-width: 0;
-  flex: 1 1 auto;
-}
-
-.row-primary {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: var(--space-3);
-  margin: 0;
-}
-
-.row-payee {
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
-.unnamed {
-  font-weight: 400;
-  color: var(--color-muted);
-}
-
-.row-amount {
-  /* Tabular figures so a column of amounts lines up on the decimal point. */
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  font-weight: 600;
-}
-
-/* Colour is a reinforcement, never the only signal: the sign is in the formatted figure.
-   A transfer gets neither class — money moved between your own accounts is not income, and
-   colouring one leg as though it were is the sort of thing that makes a total look wrong. */
-.outgoing {
-  color: var(--color-text);
-}
-
-.incoming {
-  color: var(--color-accent-text);
-}
-
-.row-secondary {
-  margin-block: var(--space-1) 0;
-  color: var(--color-muted);
-}
-
-.row-sep {
-  margin-inline: var(--space-1);
-}
-
-.needs-category {
-  /* Marked up as well as coloured, so it survives a greyscale print and a colour-blind reader. */
-  color: var(--color-accent-2-text);
-  font-weight: 600;
-}
-
-.badge {
-  border: 1px solid var(--color-divider);
-  border-radius: var(--radius-sm);
-  padding-inline: var(--space-1);
-}
-
-.row-chips {
-  margin-block: var(--space-1) 0;
-  gap: var(--space-2);
-}
-
-.row-note {
-  margin-block: var(--space-1) 0;
-  color: var(--color-muted);
-  overflow-wrap: anywhere;
-}
-
-.row-actions {
-  gap: var(--space-2);
-  flex-wrap: wrap;
-  /* A FIXED width, not `0 0 auto`. The actions differ per row — an uncategorised one carries an
-     extra button — and with an auto width that pushed the main area about, so the amounts landed
-     at a different x on every row and stopped forming a column you could scan down. */
-  flex: 0 0 auto;
-  /* Wide enough for the usual set — Put in envelope, Edit, This is a transfer…, Delete — so that
-     rows with fewer buttons reserve the same space and every amount lands at the same x. A row
-     that also needs a category wraps its buttons inside this column rather than squeezing the
-     payee and amount into a sliver. */
-  width: 28rem;
-  justify-content: flex-end;
-}
-
-@media (max-width: 40rem) {
-  .ledger-row {
-    flex-direction: column;
-  }
-
-  .row-main {
-    width: 100%;
-  }
-
-  /* The reserved width is for lining amounts up in a wide row; stacked, it would only squeeze
-     the buttons. */
-  .row-actions {
-    width: auto;
-    min-width: 0;
-    justify-content: flex-start;
-  }
-}
-
-/* The note that stands where a transfer row's buttons would be. It sits inside the reserved
-   actions column, so it wraps there rather than pushing the amounts out of line. */
-.row-hint {
-  margin: 0;
-  color: var(--color-muted);
-  text-align: end;
-}
-
-@media (max-width: 40rem) {
-  .row-hint {
-    text-align: start;
-  }
-}
-
-/* A row's tags, after the payee: small, and wrapping rather than pushing the amount out. */
-.row-tags {
-  display: inline-flex;
-  flex-wrap: wrap;
+.tl-main {
+  display: grid;
   gap: var(--space-1);
-  margin-inline-start: var(--space-2);
-  vertical-align: middle;
-  font-weight: 400;
+  justify-items: start;
+  min-inline-size: 0;
 }
 
-.row-tag {
-  white-space: normal;
+.tl-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-2);
+}
+
+/* New from the bank (rule 33d): a small accent word beside the payee, never a second chip. */
+.tl-new {
+  font-size: var(--text-small);
+  font-weight: var(--weight-bold);
+  color: var(--accent-ink);
+}
+
+.tl-title {
+  font-size: var(--text-body-lg);
+  font-weight: var(--weight-medium);
   overflow-wrap: anywhere;
 }
 
-/* New from the bank (rule 33d): the accent outline of a tag, beside the payee. */
-.row-new {
-  margin-inline-start: var(--space-2);
-  vertical-align: middle;
+.tl-chip {
+  justify-self: start;
+}
+
+.tl-meta {
+  overflow: clip;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-4);
+  font-size: var(--text-small);
+  color: var(--ink-3);
+}
+
+/* The dot sits in the gap before a fact, so one that wraps to a new line starts past the clip
+   edge and its dot is not drawn: a line never begins with "·". */
+.tl-meta > span + span::before {
+  content: '·';
+  display: inline-block;
+  inline-size: var(--space-4);
+  margin-inline-start: calc(-1 * var(--space-4));
+  text-align: center;
+}
+
+.tl-tag {
+  padding: 0 var(--space-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+}
+
+.tl-figure {
+  display: grid;
+  justify-items: end;
+}
+
+.tl-amount {
+  font-variant-numeric: var(--numeric);
+  white-space: nowrap;
+}
+
+.tl-amount.is-in {
+  font-weight: var(--weight-bold);
+}
+
+.tl-moved {
+  font-size: var(--text-small);
+  color: var(--ink-3);
 }

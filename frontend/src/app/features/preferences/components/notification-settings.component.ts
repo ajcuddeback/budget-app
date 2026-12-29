@@ -81,7 +81,7 @@ export function failureKey(failure: DeliveryFailure): MessageKey {
       margin-block-start: var(--space-1);
     }
     .warning {
-      color: var(--color-text);
+      color: var(--ink);
     }
   `,
 })

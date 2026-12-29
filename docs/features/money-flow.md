@@ -91,7 +91,8 @@ Needs you's *"Record it on {debt}?"*, which takes the row, then the debt, as Yes
 The **Paid with / Paid from / From / Into** field remembers the last account used per kind of
 action, so the common case stays one tap. Leaving it empty records the plan item alone. The memory
 is **per person, on the device** (the web keeps it in the browser, the phone in a file of its own,
-each under the signed-in user's id; the phone's goes when that person signs out); it is never
+each under the signed-in user's id; both forget it when the session ends: sign-out, an expired or
+revoked session, a password change); it is never
 server state, so one member's habit is not another member's default.
 
 The account must be the household's (`404` otherwise), open (`409 account-archived`) and in the

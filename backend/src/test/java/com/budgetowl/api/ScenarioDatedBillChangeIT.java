@@ -29,12 +29,12 @@ class ScenarioDatedBillChangeIT extends PlannerTestBase {
                 "BILL",
                 plan.rent(),
                 "{\"expectedAmount\":\"1000.00\",\"effectiveFrom\":\"%s-01\"}"
-                        .formatted(NOW.plusMonths(3)));
+                        .formatted(now().plusMonths(3)));
 
-        assertThat(difference(owner, scenario, NOW.plusMonths(2))).isEqualTo("0.0000");
-        assertThat(difference(owner, scenario, NOW.plusMonths(3))).isEqualTo("-100.0000");
-        assertThat(difference(owner, scenario, NOW.plusMonths(4))).isEqualTo("-100.0000");
-        JsonNode line = line(comparison(owner, scenario, NOW.plusMonths(3)).get("bills"), "Rent");
+        assertThat(difference(owner, scenario, now().plusMonths(2))).isEqualTo("0.0000");
+        assertThat(difference(owner, scenario, now().plusMonths(3))).isEqualTo("-100.0000");
+        assertThat(difference(owner, scenario, now().plusMonths(4))).isEqualTo("-100.0000");
+        JsonNode line = line(comparison(owner, scenario, now().plusMonths(3)).get("bills"), "Rent");
         assertThat(line.get("real").asString()).isEqualTo("900.0000");
         assertThat(line.get("scenario").asString()).isEqualTo("1000.0000");
         assertThat(line.get("mark").asString()).isEqualTo("EDITED");
@@ -49,7 +49,7 @@ class ScenarioDatedBillChangeIT extends PlannerTestBase {
                 owner.patch(
                         "/api/bills/" + plan.rent(),
                         "{\"version\":0,\"expectedAmount\":\"950.00\",\"effectiveFrom\":\"%s-01\"}"
-                                .formatted(NOW.plusMonths(2)));
+                                .formatted(now().plusMonths(2)));
         assertThat(scheduled.status()).isEqualTo(200);
         UUID scenario = scenario(owner, "Rent up again");
         change(
@@ -59,14 +59,16 @@ class ScenarioDatedBillChangeIT extends PlannerTestBase {
                 "BILL",
                 plan.rent(),
                 "{\"expectedAmount\":\"1000.00\",\"effectiveFrom\":\"%s-01\"}"
-                        .formatted(NOW.plusMonths(4)));
+                        .formatted(now().plusMonths(4)));
 
-        JsonNode third = line(comparison(owner, scenario, NOW.plusMonths(3)).get("bills"), "Rent");
+        JsonNode third =
+                line(comparison(owner, scenario, now().plusMonths(3)).get("bills"), "Rent");
         assertThat(third.get("real").asString()).isEqualTo("950.0000");
         assertThat(third.get("scenario").asString())
                 .as("the real 950 from month two still holds before the scenario's date")
                 .isEqualTo("950.0000");
-        JsonNode fifth = line(comparison(owner, scenario, NOW.plusMonths(5)).get("bills"), "Rent");
+        JsonNode fifth =
+                line(comparison(owner, scenario, now().plusMonths(5)).get("bills"), "Rent");
         assertThat(fifth.get("scenario").asString()).isEqualTo("1000.0000");
     }
 
@@ -75,7 +77,7 @@ class ScenarioDatedBillChangeIT extends PlannerTestBase {
         ApiClient owner = seedHousehold().owner();
         Plan plan = seedPlan(owner);
         UUID scenario = scenario(owner, "Phone stops");
-        YearMonth last = NOW.plusMonths(2);
+        YearMonth last = now().plusMonths(2);
         change(
                 owner,
                 scenario,
@@ -105,10 +107,10 @@ class ScenarioDatedBillChangeIT extends PlannerTestBase {
                 null,
                 "{\"name\":\"Course\",\"expectedAmount\":\"80.00\",\"schedule\":"
                         + MONTHLY_15
-                        + ",\"endDate\":\"%s\"}".formatted(NOW.plusMonths(1).atEndOfMonth()));
+                        + ",\"endDate\":\"%s\"}".formatted(now().plusMonths(1).atEndOfMonth()));
 
-        assertThat(difference(owner, scenario, NOW.plusMonths(1))).isEqualTo("-80.0000");
-        assertThat(difference(owner, scenario, NOW.plusMonths(2))).isEqualTo("0.0000");
+        assertThat(difference(owner, scenario, now().plusMonths(1))).isEqualTo("-80.0000");
+        assertThat(difference(owner, scenario, now().plusMonths(2))).isEqualTo("0.0000");
     }
 
     @Test
@@ -124,7 +126,7 @@ class ScenarioDatedBillChangeIT extends PlannerTestBase {
                         "EDIT",
                         "BILL",
                         plan.rent(),
-                        "{\"effectiveFrom\":\"%s-01\"}".formatted(NOW.plusMonths(1)));
+                        "{\"effectiveFrom\":\"%s-01\"}".formatted(now().plusMonths(1)));
         assertThat(dateAlone.status()).isEqualTo(400);
         assertThat(dateAlone.body()).contains("payload");
 
@@ -136,7 +138,7 @@ class ScenarioDatedBillChangeIT extends PlannerTestBase {
                         "BILL",
                         plan.rent(),
                         "{\"startDate\":\"%s-01\",\"endDate\":\"%s-28\"}"
-                                .formatted(NOW.plusMonths(3), NOW.plusMonths(2)));
+                                .formatted(now().plusMonths(3), now().plusMonths(2)));
         assertThat(backwards.status()).isEqualTo(400);
     }
 
@@ -145,7 +147,7 @@ class ScenarioDatedBillChangeIT extends PlannerTestBase {
         ApiClient owner = seedHousehold().owner();
         Plan plan = seedPlan(owner);
         UUID scenario = scenario(owner, "Rent up, phone stops");
-        YearMonth from = NOW.plusMonths(3);
+        YearMonth from = now().plusMonths(3);
         UUID rentChange =
                 change(
                         owner,
@@ -206,7 +208,7 @@ class ScenarioDatedBillChangeIT extends PlannerTestBase {
         ApiClient owner = seedHousehold().owner();
         Plan plan = seedPlan(owner);
         UUID scenario = scenario(owner, "Rent up, then stops");
-        YearMonth from = NOW.plusMonths(3);
+        YearMonth from = now().plusMonths(3);
         UUID change =
                 change(
                         owner,
@@ -250,7 +252,7 @@ class ScenarioDatedBillChangeIT extends PlannerTestBase {
         ApiClient owner = seedHousehold().owner();
         Plan plan = seedPlan(owner);
         UUID scenario = scenario(owner, "Car payment by hand");
-        YearMonth last = NOW.plusMonths(2);
+        YearMonth last = now().plusMonths(2);
         change(
                 owner,
                 scenario,
@@ -281,7 +283,7 @@ class ScenarioDatedBillChangeIT extends PlannerTestBase {
                         "EDIT",
                         "BILL",
                         plan.phone(),
-                        "{\"endDate\":\"%s\"}".formatted(NOW.plusMonths(1).atEndOfMonth()));
+                        "{\"endDate\":\"%s\"}".formatted(now().plusMonths(1).atEndOfMonth()));
 
         assertThat(refused.status()).isEqualTo(403);
     }
@@ -299,7 +301,7 @@ class ScenarioDatedBillChangeIT extends PlannerTestBase {
     }
 
     private static long billVersion(ApiClient client, UUID bill) {
-        return ok(client.get("/api/bills/" + bill + "?period=" + NOW)).get("version").asLong();
+        return ok(client.get("/api/bills/" + bill + "?period=" + now())).get("version").asLong();
     }
 
     private static JsonNode changePayload(ApiClient client, UUID scenario, UUID change) {

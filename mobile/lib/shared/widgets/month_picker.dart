@@ -1,7 +1,9 @@
 import 'package:budget_owl/core/l10n/l10n.dart';
+import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
+import 'package:budget_owl/shared/widgets/bo_icon.dart';
 import 'package:budget_owl/shared/year_month.dart';
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' hide TextDirection;
 import 'package:material_ui/material_ui.dart';
 
 /// The earliest month the server accepts for a dated change of terms (ADR-0056).
@@ -74,4 +76,63 @@ Future<YearMonth?> pickTermsMonth(
       );
     },
   );
+}
+
+/// The month a screen is showing, with a step back and forward: a pill, two named buttons and the
+/// month between them in the display face. The month is a live region, so a screen reader hears the
+/// new month after a step. The screen owns the month and answers [onChanged]. The web's
+/// `app-month-switcher`.
+class MonthSwitcher extends StatelessWidget {
+  const MonthSwitcher({required this.month, required this.onChanged, super.key});
+
+  final YearMonth month;
+  final ValueChanged<YearMonth> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final l = context.l10n;
+    // The chevrons point the way the month moves, so they swap sides with the reading direction.
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: c.surface,
+        borderRadius: BorderRadius.circular(RadiusTokens.pill),
+      ),
+      child: Padding(
+        padding: const EdgeInsetsDirectional.all(SpaceTokens.s1),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: SpaceTokens.s1,
+          children: [
+            IconButton(
+              tooltip: l.common_previousMonth,
+              color: c.ink2,
+              onPressed: () => onChanged(month.shift(-1)),
+              icon: BoIcon(rtl ? BoIcons.chevR : BoIcons.chevL, size: TypeScaleTokens.bodyLg),
+            ),
+            Flexible(
+              child: Semantics(
+                liveRegion: true,
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.symmetric(horizontal: SpaceTokens.s2),
+                  child: Text(
+                    month.long(context.localeName),
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                ),
+              ),
+            ),
+            IconButton(
+              tooltip: l.common_nextMonth,
+              color: c.ink2,
+              onPressed: () => onChanged(month.shift(1)),
+              icon: BoIcon(rtl ? BoIcons.chevL : BoIcons.chevR, size: TypeScaleTokens.bodyLg),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }

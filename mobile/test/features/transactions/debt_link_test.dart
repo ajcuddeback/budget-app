@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../support/debt_link_shape.dart';
 import '../../support/fixture_server.dart';
 import '../../support/harness.dart';
+import '../../support/ledger.dart';
 
 /// "Match to a bill or debt" on a row (#170): a debt's payment linked to a row already in the
 /// ledger, writing nothing more. The debt and planned-extra routes are answered by hand; the ledger
@@ -31,11 +32,8 @@ void main() {
     return (server, shape.writes);
   }
 
-  /// The row's actions, then its form: "Match to a bill or debt" is on the form.
-  Future<void> editGreenfield(WidgetTester tester) async {
-    await tapVisible(tester, find.text('Greenfield Market').first);
-    await tapVisible(tester, find.text(l.common_edit));
-  }
+  /// The row's detail sheet, then its form: "Match to a bill or debt" is on the form.
+  Future<void> editGreenfield(WidgetTester tester) => editRow(tester, 'Greenfield Market');
 
   /// Scrolls the form's own list, under the sheet's header, until [finder] is on screen.
   Future<void> inForm(WidgetTester tester, Finder finder) async {
@@ -163,7 +161,8 @@ void main() {
 
   testWidgets('a linked row shows its debt, and Remove keeps the row', (tester) async {
     final (_, writes) = await open(tester, linked: true);
-    expect(find.text(l.transactions_fulfilsDebt('Car loan')), findsOneWidget);
+    // The row's one chip says what it paid.
+    expect(find.text(l.transactions_chip_paidDebt('Car loan')), findsOneWidget);
     await editGreenfield(tester);
 
     await inForm(tester, find.text(l.billMatch_row_linkedDebt('Car loan')));

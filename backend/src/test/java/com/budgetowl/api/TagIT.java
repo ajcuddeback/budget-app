@@ -32,9 +32,19 @@ import tools.jackson.databind.json.JsonMapper;
 class TagIT extends ApiTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
-    private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
-    private static final String DATE = TODAY.toString();
-    private static final String MONTH = YearMonth.from(TODAY).toString();
+
+    private static LocalDate today() {
+        return LocalDate.now(ZoneOffset.UTC);
+    }
+
+    private static String date() {
+        return today().toString();
+    }
+
+    private static String month() {
+        return YearMonth.from(today()).toString();
+    }
+
     private static final String THEIR_HOUSEHOLD = "Hopper";
 
     @Autowired private PlatformTransactionManager transactionManager;
@@ -52,8 +62,8 @@ class TagIT extends ApiTestBase {
     void naming_a_tag_creates_it_once_whatever_its_case_and_spacing() {
         Household household = seedHousehold();
         UUID account = createAccount(household.owner(), "Current", null);
-        UUID first = createTransaction(household.owner(), account, DATE, "-10.00", null);
-        UUID second = createTransaction(household.owner(), account, DATE, "-20.00", null);
+        UUID first = createTransaction(household.owner(), account, date(), "-10.00", null);
+        UUID second = createTransaction(household.owner(), account, date(), "-20.00", null);
 
         ApiResponse tagged =
                 tag(household.owner(), first, "\"Holiday 2026\"", "\"  holiday 2026 \"");
@@ -71,8 +81,8 @@ class TagIT extends ApiTestBase {
     void a_name_java_and_postgresql_lower_differently_still_finds_its_tag() {
         Household household = seedHousehold();
         UUID account = createAccount(household.owner(), "Current", null);
-        UUID first = createTransaction(household.owner(), account, DATE, "-10.00", null);
-        UUID second = createTransaction(household.owner(), account, DATE, "-20.00", null);
+        UUID first = createTransaction(household.owner(), account, date(), "-10.00", null);
+        UUID second = createTransaction(household.owner(), account, date(), "-20.00", null);
         tag(household.owner(), first, "\"ΟΔΟΣ\"");
 
         // Java lowers this final capital sigma to ς, PostgreSQL to σ, and the unique index is
@@ -94,7 +104,7 @@ class TagIT extends ApiTestBase {
                         .post(
                                 "/api/transactions",
                                 "{\"accountId\":\"%s\",\"date\":\"%s\",\"amount\":\"-10.00\",\"tags\":[\"Work\",\"Claimable\"]}"
-                                        .formatted(account, DATE));
+                                        .formatted(account, date()));
 
         assertThat(created.status()).as(created.body()).isEqualTo(201);
         assertThat(tagNames(JSON.readTree(created.body()))).containsExactly("Claimable", "Work");
@@ -104,7 +114,7 @@ class TagIT extends ApiTestBase {
     void an_empty_list_takes_every_tag_off_and_an_edit_that_does_not_mention_tags_keeps_them() {
         Household household = seedHousehold();
         UUID account = createAccount(household.owner(), "Current", null);
-        UUID row = createTransaction(household.owner(), account, DATE, "-10.00", null);
+        UUID row = createTransaction(household.owner(), account, date(), "-10.00", null);
         tag(household.owner(), row, "\"Work\"");
 
         ApiResponse noted =
@@ -132,7 +142,7 @@ class TagIT extends ApiTestBase {
     void tagging_moves_the_version_so_a_stale_edit_is_refused() {
         Household household = seedHousehold();
         UUID account = createAccount(household.owner(), "Current", null);
-        UUID row = createTransaction(household.owner(), account, DATE, "-10.00", null);
+        UUID row = createTransaction(household.owner(), account, date(), "-10.00", null);
         long seen = versionOf(household.owner(), row);
 
         tag(household.owner(), row, "\"Work\"");
@@ -151,7 +161,7 @@ class TagIT extends ApiTestBase {
     void a_bad_name_is_refused() {
         Household household = seedHousehold();
         UUID account = createAccount(household.owner(), "Current", null);
-        UUID row = createTransaction(household.owner(), account, DATE, "-10.00", null);
+        UUID row = createTransaction(household.owner(), account, date(), "-10.00", null);
 
         assertThat(tag(household.owner(), row, "\"   \"").status()).isEqualTo(400);
         assertThat(tag(household.owner(), row, "\"" + "x".repeat(41) + "\"").status())
@@ -166,7 +176,7 @@ class TagIT extends ApiTestBase {
     void ten_tags_on_one_transaction_is_the_most() {
         Household household = seedHousehold();
         UUID account = createAccount(household.owner(), "Current", null);
-        UUID row = createTransaction(household.owner(), account, DATE, "-10.00", null);
+        UUID row = createTransaction(household.owner(), account, date(), "-10.00", null);
 
         ApiResponse ten = tag(household.owner(), row, names(10));
         ApiResponse eleven = tag(household.owner(), row, names(11));
@@ -180,7 +190,7 @@ class TagIT extends ApiTestBase {
     void a_household_holds_two_hundred_tags_and_can_still_reuse_one() {
         Household household = seedHousehold();
         UUID account = createAccount(household.owner(), "Current", null);
-        UUID row = createTransaction(household.owner(), account, DATE, "-10.00", null);
+        UUID row = createTransaction(household.owner(), account, date(), "-10.00", null);
         UUID householdId = jdbc.queryForObject("SELECT id FROM households", UUID.class);
         for (int i = 0; i < 200; i++) {
             jdbc.update(
@@ -202,8 +212,8 @@ class TagIT extends ApiTestBase {
     void two_people_naming_the_same_new_tag_at_once_get_one_tag() throws Exception {
         Household household = seedHousehold();
         UUID account = createAccount(household.owner(), "Current", null);
-        UUID first = createTransaction(household.owner(), account, DATE, "-10.00", null);
-        UUID second = createTransaction(household.owner(), account, DATE, "-20.00", null);
+        UUID first = createTransaction(household.owner(), account, date(), "-10.00", null);
+        UUID second = createTransaction(household.owner(), account, date(), "-20.00", null);
         long firstVersion = versionOf(household.owner(), first);
         long secondVersion = versionOf(household.owner(), second);
         CountDownLatch go = new CountDownLatch(1);
@@ -248,8 +258,8 @@ class TagIT extends ApiTestBase {
     void two_people_each_adding_a_new_tag_at_the_cap_cannot_both_get_one() throws Exception {
         Household household = seedHousehold();
         UUID account = createAccount(household.owner(), "Current", null);
-        UUID first = createTransaction(household.owner(), account, DATE, "-10.00", null);
-        UUID second = createTransaction(household.owner(), account, DATE, "-20.00", null);
+        UUID first = createTransaction(household.owner(), account, date(), "-10.00", null);
+        UUID second = createTransaction(household.owner(), account, date(), "-20.00", null);
         UUID householdId = jdbc.queryForObject("SELECT id FROM households", UUID.class);
         for (int i = 0; i < 199; i++) {
             jdbc.update(
@@ -307,7 +317,7 @@ class TagIT extends ApiTestBase {
     void renaming_a_tag_renames_it_everywhere_and_refuses_a_name_already_taken() {
         Household household = seedHousehold();
         UUID account = createAccount(household.owner(), "Current", null);
-        UUID row = createTransaction(household.owner(), account, DATE, "-10.00", null);
+        UUID row = createTransaction(household.owner(), account, date(), "-10.00", null);
         tag(household.owner(), row, "\"Hols\"", "\"Work\"");
         UUID hols = tagId(household.owner(), "Hols");
 
@@ -330,13 +340,13 @@ class TagIT extends ApiTestBase {
     void merging_moves_every_row_onto_the_other_tag_without_doubling_up() {
         Household household = seedHousehold();
         UUID account = createAccount(household.owner(), "Current", null);
-        UUID both = createTransaction(household.owner(), account, DATE, "-10.00", null);
-        UUID onlyHols = createTransaction(household.owner(), account, DATE, "-20.00", null);
+        UUID both = createTransaction(household.owner(), account, date(), "-10.00", null);
+        UUID onlyHols = createTransaction(household.owner(), account, date(), "-20.00", null);
         tag(household.owner(), both, "\"Hols\"", "\"Holiday\"");
         tag(household.owner(), onlyHols, "\"Hols\"");
         UUID hols = tagId(household.owner(), "Hols");
         UUID holiday = tagId(household.owner(), "Holiday");
-        UUID untouched = createTransaction(household.owner(), account, DATE, "-5.00", null);
+        UUID untouched = createTransaction(household.owner(), account, date(), "-5.00", null);
         tag(household.owner(), untouched, "\"Holiday\"");
         long bothBefore = versionOf(household.owner(), both);
         long onlyHolsBefore = versionOf(household.owner(), onlyHols);
@@ -379,7 +389,7 @@ class TagIT extends ApiTestBase {
     void deleting_a_tag_takes_it_off_every_row_and_moves_no_money() {
         Household household = seedHousehold();
         UUID account = createAccount(household.owner(), "Current", null);
-        UUID row = createTransaction(household.owner(), account, DATE, "-10.00", null);
+        UUID row = createTransaction(household.owner(), account, date(), "-10.00", null);
         tag(household.owner(), row, "\"Work\"");
         long before = versionOf(household.owner(), row);
 
@@ -402,7 +412,7 @@ class TagIT extends ApiTestBase {
     void deleting_a_tagged_transaction_leaves_the_tag() {
         Household household = seedHousehold();
         UUID account = createAccount(household.owner(), "Current", null);
-        UUID row = createTransaction(household.owner(), account, DATE, "-10.00", null);
+        UUID row = createTransaction(household.owner(), account, date(), "-10.00", null);
         tag(household.owner(), row, "\"Work\"");
 
         assertThat(household.owner().delete("/api/transactions/" + row).status()).isEqualTo(204);
@@ -418,7 +428,7 @@ class TagIT extends ApiTestBase {
     void a_viewer_may_read_tags_but_never_change_them() {
         Household household = seedHousehold();
         UUID account = createAccount(household.owner(), "Current", null);
-        UUID row = createTransaction(household.owner(), account, DATE, "-10.00", null);
+        UUID row = createTransaction(household.owner(), account, date(), "-10.00", null);
         tag(household.owner(), row, "\"Work\"", "\"Home\"");
         UUID work = tagId(household.owner(), "Work");
         UUID home = tagId(household.owner(), "Home");
@@ -455,7 +465,7 @@ class TagIT extends ApiTestBase {
                 createTransaction(
                         household.owner(),
                         createAccount(household.owner(), "Current", null),
-                        DATE,
+                        date(),
                         "-10.00",
                         null);
         tag(household.owner(), ours, "\"Work\"");
@@ -488,7 +498,7 @@ class TagIT extends ApiTestBase {
                                 .owner()
                                 .get(
                                         "/api/reports/spending-by-category?from=%s&to=%s&tagId=%s"
-                                                .formatted(MONTH, MONTH, theirs))
+                                                .formatted(month(), month(), theirs))
                                 .status())
                 .isEqualTo(404);
         assertThat(
@@ -496,7 +506,7 @@ class TagIT extends ApiTestBase {
                                 .owner()
                                 .get(
                                         "/api/reports/income-and-spending?from=%s&to=%s&tagId=%s"
-                                                .formatted(MONTH, MONTH, theirs))
+                                                .formatted(month(), month(), theirs))
                                 .status())
                 .isEqualTo(404);
         for (String report : List.of("spending-by-category", "income-and-spending")) {
@@ -505,7 +515,7 @@ class TagIT extends ApiTestBase {
                                     .owner()
                                     .getAccepting(
                                             "/api/reports/%s?from=%s&to=%s&tagId=%s"
-                                                    .formatted(report, MONTH, MONTH, theirs),
+                                                    .formatted(report, month(), month(), theirs),
                                             "text/csv")
                                     .status())
                     .as(report + " as CSV")
@@ -523,12 +533,12 @@ class TagIT extends ApiTestBase {
         Household household = seedHousehold();
         UUID account = createAccount(household.owner(), "Current", null);
         for (int i = 0; i < 3; i++) {
-            UUID row = createTransaction(household.owner(), account, DATE, "-10.25", null);
+            UUID row = createTransaction(household.owner(), account, date(), "-10.25", null);
             tag(household.owner(), row, "\"Work\"");
         }
-        UUID refund = createTransaction(household.owner(), account, DATE, "5.00", null);
+        UUID refund = createTransaction(household.owner(), account, date(), "5.00", null);
         tag(household.owner(), refund, "\"Work\"");
-        createTransaction(household.owner(), account, DATE, "-99.00", null);
+        createTransaction(household.owner(), account, date(), "-99.00", null);
         UUID work = tagId(household.owner(), "Work");
 
         JsonNode page = read(household.owner().get("/api/transactions?tagId=" + work + "&size=2"));
@@ -554,11 +564,11 @@ class TagIT extends ApiTestBase {
         UUID euros = UUID.fromString(euroAccount.stringField("id"));
         tag(
                 household.owner(),
-                createTransaction(household.owner(), pounds, DATE, "-10.00", null),
+                createTransaction(household.owner(), pounds, date(), "-10.00", null),
                 "\"Trip\"");
         tag(
                 household.owner(),
-                createTransaction(household.owner(), euros, DATE, "-10.00", null),
+                createTransaction(household.owner(), euros, date(), "-10.00", null),
                 "\"Trip\"");
 
         JsonNode page =
@@ -581,10 +591,14 @@ class TagIT extends ApiTestBase {
         UUID account = createAccount(household.owner(), "Current", null);
         UUID tagged =
                 createTransaction(
-                        household.owner(), account, DATE, "-30.00", seededCategoryId("Groceries"));
+                        household.owner(),
+                        account,
+                        date(),
+                        "-30.00",
+                        seededCategoryId("Groceries"));
         tag(household.owner(), tagged, "\"Trip\"");
         createTransaction(
-                household.owner(), account, DATE, "-70.00", seededCategoryId("Groceries"));
+                household.owner(), account, date(), "-70.00", seededCategoryId("Groceries"));
         UUID trip = tagId(household.owner(), "Trip");
 
         JsonNode spending =
@@ -593,14 +607,14 @@ class TagIT extends ApiTestBase {
                                 .owner()
                                 .get(
                                         "/api/reports/spending-by-category?from=%s&to=%s&tagId=%s"
-                                                .formatted(MONTH, MONTH, trip)));
+                                                .formatted(month(), month(), trip)));
         JsonNode month =
                 read(
                         household
                                 .owner()
                                 .get(
                                         "/api/reports/income-and-spending?from=%s&to=%s&tagId=%s"
-                                                .formatted(MONTH, MONTH, trip)));
+                                                .formatted(month(), month(), trip)));
 
         assertThat(spending.get("currencies").get(0).get("spending").asString())
                 .isEqualTo("30.0000");

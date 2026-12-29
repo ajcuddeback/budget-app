@@ -31,7 +31,7 @@ class PlannerIsolationIT extends PlannerTestBase {
         ApiClient owner = seedHousehold().owner();
         Plan plan = seedPlan(owner);
         UUID side = created(owner.post("/api/income", income("Side", "100.00")), "income");
-        UUID misc = envelope(owner, "Misc", NOW.toString(), "50.00");
+        UUID misc = envelope(owner, "Misc", now().toString(), "50.00");
         List<String> stable = liveReads(owner);
         assertThat(liveReads(owner)).as("the reads are stable on their own").isEqualTo(stable);
 
@@ -45,14 +45,14 @@ class PlannerIsolationIT extends PlannerTestBase {
         ApiClient owner = seedHousehold().owner();
         Plan plan = seedPlan(owner);
         UUID side = created(owner.post("/api/income", income("Side", "100.00")), "income");
-        UUID misc = envelope(owner, "Misc", NOW.toString(), "50.00");
+        UUID misc = envelope(owner, "Misc", now().toString(), "50.00");
         // A repeating envelope: the live summary copies it into later months, and the planner must
         // count those copies without writing them.
         assertThat(
                         owner.post(
                                         "/api/envelopes",
                                         "{\"name\":\"Water\",\"period\":\"%s\",\"amount\":\"25.00\",\"repeats\":true}"
-                                                .formatted(NOW))
+                                                .formatted(now()))
                                 .status())
                 .isEqualTo(201);
         Map<String, String> before = tableHashes();
@@ -70,13 +70,13 @@ class PlannerIsolationIT extends PlannerTestBase {
                         owner.post(
                                         "/api/envelopes",
                                         "{\"name\":\"Water\",\"period\":\"%s\",\"amount\":\"25.00\",\"repeats\":true}"
-                                                .formatted(NOW))
+                                                .formatted(now()))
                                 .status())
                 .isEqualTo(201);
         UUID scenario = scenario(owner, "Nothing changed");
 
-        var compared = comparison(owner, scenario, NOW.plusMonths(1));
-        var live = summary(owner, NOW.plusMonths(1));
+        var compared = comparison(owner, scenario, now().plusMonths(1));
+        var live = summary(owner, now().plusMonths(1));
 
         assertThat(compared.get("scenario").get("envelopesAllocated").asString())
                 .isEqualTo(live.get("envelopesAllocated").asString());
@@ -97,7 +97,13 @@ class PlannerIsolationIT extends PlannerTestBase {
                                 + MONTHLY_15
                                 + "}");
         change(owner, scenario, "EDIT", "INCOME", plan.salary(), "{\"amount\":\"3000.00\"}");
-        change(owner, scenario, "REMOVE", "INCOME", side, "{\"endDate\":\"%s-28\"}".formatted(NOW));
+        change(
+                owner,
+                scenario,
+                "REMOVE",
+                "INCOME",
+                side,
+                "{\"endDate\":\"%s-28\"}".formatted(now()));
         change(
                 owner,
                 scenario,
@@ -114,7 +120,7 @@ class PlannerIsolationIT extends PlannerTestBase {
                 "ENVELOPE",
                 null,
                 "{\"name\":\"Holiday\",\"month\":\"%s\",\"amount\":\"250.00\"}"
-                        .formatted(NOW.plusMonths(1)));
+                        .formatted(now().plusMonths(1)));
         change(owner, scenario, "EDIT", "DEBT_PLAN", null, "{\"extraAmount\":\"300.00\"}");
         // A goal's plan from next month (#136): the live goal and its plan steps stay as they are
         // until apply, which this test never calls.
@@ -127,10 +133,10 @@ class PlannerIsolationIT extends PlannerTestBase {
                 "EDIT",
                 "GOAL",
                 japan,
-                "{\"fromPeriod\":\"%s\",\"monthlyAmount\":\"0\"}".formatted(NOW.plusMonths(1)));
+                "{\"fromPeriod\":\"%s\",\"monthlyAmount\":\"0\"}".formatted(now().plusMonths(1)));
 
         for (int ahead = 0; ahead <= 4; ahead++) {
-            comparison(owner, scenario, NOW.plusMonths(ahead));
+            comparison(owner, scenario, now().plusMonths(ahead));
         }
         ok(owner.get("/api/scenarios"));
         ok(owner.get("/api/scenarios/" + scenario));
@@ -140,7 +146,7 @@ class PlannerIsolationIT extends PlannerTestBase {
                                 "/api/scenarios",
                                 "{\"name\":\"Copy\",\"copyOf\":\"" + scenario + "\"}"),
                         "a copy");
-        comparison(owner, copy, NOW.plusMonths(2));
+        comparison(owner, copy, now().plusMonths(2));
         assertThat(owner.delete("/api/scenarios/" + scenario + "/changes/" + gym).status())
                 .isEqualTo(204);
         assertThat(owner.delete("/api/scenarios/" + copy).status()).isEqualTo(204);
@@ -150,19 +156,19 @@ class PlannerIsolationIT extends PlannerTestBase {
     private List<String> liveReads(ApiClient client) {
         List<String> reads = new ArrayList<>();
         for (int ahead = 0; ahead <= 4; ahead++) {
-            reads.add(client.get("/api/periods/" + NOW.plusMonths(ahead) + "/summary").body());
+            reads.add(client.get("/api/periods/" + now().plusMonths(ahead) + "/summary").body());
         }
         for (String path :
                 new String[] {
                     "/api/debt-plan",
                     "/api/debts",
-                    "/api/bills?period=" + NOW,
-                    "/api/income?period=" + NOW,
-                    "/api/envelopes?period=" + NOW,
+                    "/api/bills?period=" + now(),
+                    "/api/income?period=" + now(),
+                    "/api/envelopes?period=" + now(),
                     "/api/goals",
                     "/api/net-worth",
                     "/api/check-ins/current",
-                    "/api/reports/income-and-spending?from=" + NOW.minusMonths(1) + "&to=" + NOW
+                    "/api/reports/income-and-spending?from=" + now().minusMonths(1) + "&to=" + now()
                 }) {
             ApiResponse response = client.get(path);
             assertThat(response.status()).as(path).isEqualTo(200);

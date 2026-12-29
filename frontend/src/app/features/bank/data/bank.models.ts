@@ -85,6 +85,11 @@ export interface BankConnection {
    * off). Absent from an older server.
    */
   nextCheckAt?: string | null;
+  /**
+   * When the next scheduled check runs (API gap 1); `null` when none will. Absent from a server
+   * that does not send it, which then falls back to `nextCheckAt`.
+   */
+  nextSyncAt?: string | null;
 }
 
 /** Why the last call to SimpleFIN failed. A reason and SimpleFIN's HTTP status, nothing it wrote. */

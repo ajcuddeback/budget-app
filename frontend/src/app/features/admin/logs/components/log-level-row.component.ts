@@ -106,7 +106,7 @@ export interface LogLevelRowView {
       justify-content: space-between;
       gap: var(--space-2) var(--space-4);
       padding-block: var(--space-3);
-      border-block-end: 1px solid var(--color-divider);
+      border-block-end: 1px solid var(--line);
     }
 
     /* The block's own rule follows the last row; two lines there read as a gap in the list. */

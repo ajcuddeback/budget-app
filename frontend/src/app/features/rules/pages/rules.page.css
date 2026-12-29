@@ -16,7 +16,7 @@
 }
 
 .rule + .rule {
-  border-block-start: 1px solid var(--color-divider);
+  border-block-start: 1px solid var(--line);
 }
 
 .rule-main {
@@ -32,7 +32,7 @@
 }
 
 .rule-sub {
-  color: var(--color-muted);
+  color: var(--ink-2);
   overflow-wrap: anywhere;
 }
 

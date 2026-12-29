@@ -14,84 +14,86 @@
     }
 
     @if (!isCorrection()) {
-      <div class="field">
-        <label for="transaction-account">{{ 'transactions.account' | t }}</label>
-        <select
-          id="transaction-account"
-          class="input"
-          formControlName="accountId"
-          aria-describedby="transaction-account-error"
-        >
-          @for (account of accounts(); track account.id) {
-            <option [value]="account.id">{{ account.name }} ({{ account.currency }})</option>
-          }
-        </select>
-        @if (editing()) {
-          <!-- Said rather than hidden: the server does not accept an account change. -->
-          <p class="field-hint">{{ 'transactions.accountFixedHint' | t }}</p>
-        }
-        <app-field-error [control]="form.controls.accountId" errorId="transaction-account-error" />
-      </div>
-
-      <div class="field">
-        <label for="transaction-date">{{ 'transactions.date' | t }}</label>
-        <input
-          id="transaction-date"
-          class="input"
-          type="date"
-          formControlName="date"
-          aria-describedby="transaction-date-error"
-        />
-        <app-field-error [control]="form.controls.date" errorId="transaction-date-error" />
-      </div>
-
-      <fieldset class="field direction">
-        <legend class="field-label">{{ 'transactions.direction' | t }}</legend>
-        <!-- Radios rather than a select: two options, both worth seeing at once, and getting this
-             wrong records income as spending. Drawn as the app's two-way choice, from tokens. -->
-        <div class="two-way">
-          <label class="two-way-option" [class.is-chosen]="outgoing()">
-            <input type="radio" formControlName="direction" value="out" />
-            {{ 'transactions.directionOut' | t }}
-          </label>
-          <label class="two-way-option" [class.is-chosen]="!outgoing()">
-            <input type="radio" formControlName="direction" value="in" />
-            {{ 'transactions.directionIn' | t }}
-          </label>
+      @if (locked()) {
+        <div class="alert locked-note">
+          <p>{{ 'transactions.edit.syncedNote' | t }}</p>
+          <dl class="locked-facts">
+            <div>
+              <dt>{{ 'transactions.amount' | t }}</dt>
+              <dd>
+                <span class="lock" aria-hidden="true"></span
+                >{{ transaction()!.amount | money: transaction()!.currency }}
+              </dd>
+            </div>
+            <div>
+              <dt>{{ 'transactions.date' | t }}</dt>
+              <dd>
+                <span class="lock" aria-hidden="true"></span>{{ transaction()!.date | dateOnly }}
+              </dd>
+            </div>
+            <div>
+              <dt>{{ 'transactions.account' | t }}</dt>
+              <dd><span class="lock" aria-hidden="true"></span>{{ transaction()!.accountName }}</dd>
+            </div>
+          </dl>
+          <div>
+            <!-- A client rule only: the server still takes the change (owner decision 1). -->
+            <button type="button" class="btn btn-ghost btn-small" (click)="unlock()">
+              {{ 'transactions.edit.changeAnyway' | t }}
+            </button>
+          </div>
         </div>
-      </fieldset>
+      } @else {
+        <fieldset class="field direction">
+          <legend class="field-label">{{ 'transactions.direction' | t }}</legend>
+          <!-- Radios rather than a select: two options, both worth seeing at once, and getting this
+             wrong records income as spending. Drawn as the app's two-way choice, from tokens. -->
+          <div class="two-way">
+            <label class="two-way-option" [class.is-chosen]="outgoing()">
+              <input type="radio" formControlName="direction" value="out" />
+              {{ 'transactions.directionOut' | t }}
+            </label>
+            <label class="two-way-option" [class.is-chosen]="!outgoing()">
+              <input type="radio" formControlName="direction" value="in" />
+              {{ 'transactions.directionIn' | t }}
+            </label>
+          </div>
+        </fieldset>
 
+        <div class="field">
+          <label for="transaction-amount">{{
+            (editing() ? 'transactions.amount' : 'transactions.add.howMuch') | t
+          }}</label>
+          <!-- Deliberately type="text": a number input hands back a double (ADR-0006). -->
+          <input
+            id="transaction-amount"
+            type="text"
+            class="input"
+            [class.amount-big]="!editing()"
+            inputmode="decimal"
+            formControlName="amount"
+            autocomplete="off"
+            [readonly]="amountLockedBy() !== null"
+            aria-describedby="transaction-amount-currency transaction-amount-locked transaction-amount-error"
+            [attr.aria-invalid]="
+              form.controls.amount.invalid && form.controls.amount.touched ? 'true' : null
+            "
+          />
+          @if (currency()) {
+            <p class="field-hint" id="transaction-amount-currency">
+              {{ 'transactions.amountHint' | t: { currency: currency() } }}
+            </p>
+          }
+          @if (amountLockedBy(); as debt) {
+            <p class="field-hint" id="transaction-amount-locked">
+              {{ 'transactions.amountLockedByDebt' | t: { debt } }}
+            </p>
+          }
+          <app-field-error [control]="form.controls.amount" errorId="transaction-amount-error" />
+        </div>
+      }
       <div class="field">
-        <label for="transaction-amount">{{ 'transactions.amount' | t }}</label>
-        <!-- Deliberately type="text": a number input hands back a double (ADR-0006). -->
-        <input
-          id="transaction-amount"
-          type="text"
-          class="input"
-          inputmode="decimal"
-          formControlName="amount"
-          autocomplete="off"
-          [readonly]="amountLockedBy() !== null"
-          aria-describedby="transaction-amount-currency transaction-amount-locked transaction-amount-error"
-          [attr.aria-invalid]="
-            form.controls.amount.invalid && form.controls.amount.touched ? 'true' : null
-          "
-        />
-        @if (currency()) {
-          <p class="field-hint" id="transaction-amount-currency">
-            {{ 'transactions.amountHint' | t: { currency: currency() } }}
-          </p>
-        }
-        @if (amountLockedBy(); as debt) {
-          <p class="field-hint" id="transaction-amount-locked">
-            {{ 'transactions.amountLockedByDebt' | t: { debt } }}
-          </p>
-        }
-        <app-field-error [control]="form.controls.amount" errorId="transaction-amount-error" />
-      </div>
-
-      <div class="field">
-        <label for="transaction-payee">{{ 'transactions.payee' | t }}</label>
+        <label for="transaction-payee">{{ payeeLabel() | t }}</label>
         <input
           id="transaction-payee"
           type="text"
@@ -111,11 +113,181 @@
           }
         </datalist>
         <p class="field-hint" id="transaction-payee-hint">{{ 'transactions.payeeHint' | t }}</p>
+        @if (!editing() && recentPayees().length > 0) {
+          <div class="cluster pick-chips">
+            @for (name of recentPayees(); track name) {
+              <button type="button" class="pick-chip" (click)="pickPayee(name)">
+                <bdi dir="auto">{{ name }}</bdi>
+              </button>
+            }
+          </div>
+        }
       </div>
 
+      @if (offersEnvelope()) {
+        <fieldset class="field">
+          <legend class="field-label">{{ 'transactions.add.whichEnvelope' | t }}</legend>
+          <div class="cluster pick-chips">
+            @for (envelope of envelopes(); track envelope.id) {
+              <label class="pick-chip" [class.is-chosen]="formValue().envelopeId === envelope.id">
+                <input
+                  type="radio"
+                  class="visually-hidden"
+                  formControlName="envelopeId"
+                  [value]="envelope.id"
+                />
+                {{
+                  'transactions.add.envelopeLeft'
+                    | t
+                      : {
+                          name: envelope.name,
+                          amount: (envelope.remaining | money: envelope.currency),
+                        }
+                }}
+              </label>
+            }
+            <label class="pick-chip" [class.is-chosen]="(formValue().envelopeId ?? '') === ''">
+              <input type="radio" class="visually-hidden" formControlName="envelopeId" value="" />
+              {{ 'transactions.add.none' | t }}
+            </label>
+          </div>
+          <p class="field-hint">{{ 'transactions.envelopeHint' | t }}</p>
+        </fieldset>
+      }
+      @if (!locked()) {
+        <div class="field">
+          <label for="transaction-account">{{ accountLabel() | t }}</label>
+          <select
+            id="transaction-account"
+            class="input"
+            formControlName="accountId"
+            aria-describedby="transaction-account-error"
+          >
+            @for (account of accounts(); track account.id) {
+              <option [value]="account.id">{{ account.name }} ({{ account.currency }})</option>
+            }
+          </select>
+          @if (!editing() && defaultAccountId()) {
+            <p class="field-hint">{{ 'transactions.add.lastUsed' | t }}</p>
+          }
+          @if (editing()) {
+            <!-- Said rather than hidden: the server does not accept an account change. -->
+            <p class="field-hint">{{ 'transactions.accountFixedHint' | t }}</p>
+          }
+          <app-field-error
+            [control]="form.controls.accountId"
+            errorId="transaction-account-error"
+          />
+        </div>
+
+        <div class="field">
+          <label for="transaction-date">{{
+            (editing() ? 'transactions.date' : 'transactions.add.when') | t
+          }}</label>
+          <input
+            id="transaction-date"
+            class="input"
+            type="date"
+            formControlName="date"
+            aria-describedby="transaction-date-error"
+          />
+          <app-field-error [control]="form.controls.date" errorId="transaction-date-error" />
+        </div>
+      }
+      @if (editing()) {
+        <ng-container *ngTemplateOutlet="rest" />
+      } @else {
+        @if (suggestedLine(); as line) {
+          <p class="suggested-line">
+            {{ line.key | t: { name: line.name } }}
+            <button type="button" class="btn btn-ghost btn-small" (click)="changePlan()">
+              {{ 'transactions.add.change' | t }}
+            </button>
+          </p>
+        }
+        <details class="disclosure" [open]="disclosureOpen()">
+          <summary>+ {{ 'transactions.add.more' | t }}</summary>
+          <div class="stack">
+            <ng-container *ngTemplateOutlet="rest" />
+          </div>
+        </details>
+      }
+    } @else {
+      <div class="field">
+        <label for="transaction-note">{{ 'transactions.note' | t }}</label>
+        <input
+          id="transaction-note"
+          type="text"
+          class="input"
+          formControlName="note"
+          maxlength="500"
+          aria-describedby="transaction-note-error"
+          autocomplete="off"
+        />
+        <app-field-error [control]="form.controls.note" errorId="transaction-note-error" />
+      </div>
+    }
+
+    @if (transaction(); as row) {
+      @if (!row.transfer && !isCorrection() && isOutflow(row.amount) && matchable(row)) {
+        <!-- #163, #170: one button for a bill or a debt. A bill needs the payee (it saves the
+             name); a debt needs a row nothing else owns. -->
+        <app-match-to-bill
+          [transactionId]="row.id"
+          [payee]="row.payeeName"
+          [date]="row.date"
+          [amount]="row.amount"
+          [currency]="row.currency"
+          [debtsAllowed]="debtLinkable(row)"
+          [debtPayment]="row.debtPayment ?? null"
+          [disabled]="busy()"
+          (matched)="billMatched.emit()"
+        />
+      }
+    }
+
+    <div class="cluster dialog-actions">
+      <button
+        type="submit"
+        class="btn btn-primary"
+        [disabled]="busy() || saveHeld() || saveBlocked()"
+        [attr.aria-describedby]="splitting() ? 'split-remainder' : null"
+      >
+        {{ (busy() ? 'common.saving' : 'common.save') | t }}
+      </button>
+      <button type="button" class="btn btn-secondary" [disabled]="busy()" (click)="closed.emit()">
+        {{ 'common.cancel' | t }}
+      </button>
+      @if (transaction(); as row) {
+        @if (row.payeeName && !row.transfer && !isCorrection()) {
+          <button
+            type="button"
+            class="btn btn-ghost"
+            [disabled]="busy()"
+            (click)="ruleRequested.emit()"
+          >
+            {{ 'rules.fromRow' | t }}
+          </button>
+        }
+        @if (!row.transfer && !isCorrection()) {
+          <button
+            type="button"
+            class="btn btn-danger dialog-delete"
+            [disabled]="busy()"
+            (click)="deleteRequested.emit(row)"
+          >
+            {{ 'common.delete' | t }}
+          </button>
+        }
+      }
+    </div>
+
+    <!-- Category or split, tags, the plan link, note and status: Edit's fields after the money, and
+       Add spending's disclosure. -->
+    <ng-template #rest>
       @if (splitting()) {
         <!-- One purchase filed under several categories (#96). The account still moves once, by
-             the total; the lines only say where the money went. -->
+               the total; the lines only say where the money went. -->
         <fieldset class="field split" aria-describedby="split-remainder">
           <legend>{{ 'transactions.splitLegend' | t }}</legend>
           <p class="field-hint">{{ 'transactions.splitHint' | t }}</p>
@@ -230,7 +402,6 @@
           }
         </div>
       }
-
       <div class="field">
         <label for="transaction-tags">{{ 'transactions.tags' | t }}</label>
         @if (tags().length > 0) {
@@ -281,202 +452,140 @@
         </div>
       </div>
 
-      @if (offersEnvelope()) {
-        <div class="field">
-          <label for="transaction-envelope">{{ 'transactions.envelope' | t }}</label>
-          <select
-            id="transaction-envelope"
-            class="input"
-            formControlName="envelopeId"
-            aria-describedby="transaction-envelope-hint"
-          >
-            <option value="">{{ 'transactions.noEnvelope' | t }}</option>
-            @for (envelope of envelopes(); track envelope.id) {
-              <option [value]="envelope.id">{{ envelope.name }}</option>
-            }
-          </select>
-          <p class="field-hint" id="transaction-envelope-hint">
-            {{ 'transactions.envelopeHint' | t }}
-          </p>
-        </div>
-      }
-
-      @if (offersPlan()) {
-        <!-- Optional. Empty unless the server names a suggestion by a charge rule or the payee's
-             name, never by amount alone (#115). The list is the server's own, a week either side. -->
-        <div class="field">
-          <label for="transaction-plan">{{ planLabelKey() | t }}</label>
-          <select
-            id="transaction-plan"
-            class="input"
-            formControlName="planChoice"
-            aria-describedby="transaction-plan-hint transaction-plan-later"
-          >
-            @if (planEmpty()) {
-              <option value="">
-                {{
-                  (outgoing() ? 'transactions.planNoneNear' : 'transactions.planNoneNearIncome') | t
-                }}
-              </option>
-            } @else {
-              <option value="">{{ 'transactions.planNone' | t }}</option>
-            }
-            @if (outgoing()) {
-              @for (bill of planCandidates()?.bills ?? []; track billKey(bill)) {
-                <option [value]="billKey(bill)">
+      @if (!suggestedLine()) {
+        @if (offersPlan()) {
+          <!-- Optional. Empty unless the server names a suggestion by a charge rule or the payee's
+               name, never by amount alone (#115). The list is the server's own, a week either side. -->
+          <div class="field">
+            <label for="transaction-plan">{{ planLabelKey() | t }}</label>
+            <select
+              id="transaction-plan"
+              class="input"
+              formControlName="planChoice"
+              aria-describedby="transaction-plan-hint transaction-plan-later"
+            >
+              @if (planEmpty()) {
+                <option value="">
                   {{
-                    'transactions.planBillOption'
+                    (outgoing() ? 'transactions.planNoneNear' : 'transactions.planNoneNearIncome')
                       | t
-                        : {
-                            name: bill.billName,
-                            date: (bill.dueDate | dateOnly),
-                            amount: (bill.expectedAmount | money: currency()),
-                          }
                   }}
                 </option>
+              } @else {
+                <option value="">{{ 'transactions.planNone' | t }}</option>
               }
-            } @else {
-              @for (paycheck of planCandidates()?.income ?? []; track incomeKey(paycheck)) {
-                <option [value]="incomeKey(paycheck)">
-                  {{
-                    (paycheck.receivedWithoutDeposit
-                      ? 'transactions.planIncomeOptionReceived'
-                      : 'transactions.planIncomeOption'
-                    )
-                      | t
-                        : {
-                            name: paycheck.incomeSourceName,
-                            date: (paycheck.payDate | dateOnly),
-                            amount: (paycheck.plannedAmount | money: currency()),
-                          }
-                  }}
-                </option>
+              @if (outgoing()) {
+                @for (bill of planCandidates()?.bills ?? []; track billKey(bill)) {
+                  <option [value]="billKey(bill)">
+                    {{
+                      'transactions.planBillOption'
+                        | t
+                          : {
+                              name: bill.billName,
+                              date: (bill.dueDate | dateOnly),
+                              amount: (bill.expectedAmount | money: currency()),
+                            }
+                    }}
+                  </option>
+                }
+              } @else {
+                @for (paycheck of planCandidates()?.income ?? []; track incomeKey(paycheck)) {
+                  <option [value]="incomeKey(paycheck)">
+                    {{
+                      (paycheck.receivedWithoutDeposit
+                        ? 'transactions.planIncomeOptionReceived'
+                        : 'transactions.planIncomeOption'
+                      )
+                        | t
+                          : {
+                              name: paycheck.incomeSourceName,
+                              date: (paycheck.payDate | dateOnly),
+                              amount: (paycheck.plannedAmount | money: currency()),
+                            }
+                    }}
+                  </option>
+                }
               }
-            }
-          </select>
-          <p class="field-hint" id="transaction-plan-hint">
-            @if (prefillReasonKey(); as reason) {
-              {{ reason | t }}
-            } @else {
-              {{ (outgoing() ? 'transactions.planBillHint' : 'transactions.planIncomeHint') | t }}
-            }
-          </p>
-          <p class="field-hint" id="transaction-plan-later">{{ 'transactions.planLater' | t }}</p>
-          @if (canRemember()) {
-            <label class="checkbox">
-              <input type="checkbox" formControlName="planRemember" />
-              @if (chosenBill(); as bill) {
-                {{
-                  'planLink.rememberAmount'
-                    | t
-                      : {
-                          payee: form.controls.payeeName.value.trim(),
-                          amount: (bill.expectedAmount | money: currency()),
-                          account: accountName(),
-                        }
-                }}
+            </select>
+            <p class="field-hint" id="transaction-plan-hint">
+              @if (prefillReasonKey(); as reason) {
+                {{ reason | t }}
+              } @else {
+                {{ (outgoing() ? 'transactions.planBillHint' : 'transactions.planIncomeHint') | t }}
               }
-            </label>
-            <p class="field-hint">
-              {{ 'planLink.rememberHint' | t: { payee: form.controls.payeeName.value.trim() } }}
             </p>
-          }
-          @if (debtName(); as debt) {
-            @if (chosenBill()?.existingPayment; as logged) {
-              <p>
-                {{
-                  (logged.mayBe ? 'planLink.mayBeLogged' : 'planLink.alreadyLogged')
-                    | t
-                      : {
-                          amount: (logged.amount | money: currency()),
-                          date: (logged.date | dateOnly),
-                        }
-                }}
+            <p class="field-hint" id="transaction-plan-later">{{ 'transactions.planLater' | t }}</p>
+            @if (canRemember()) {
+              <label class="checkbox">
+                <input type="checkbox" formControlName="planRemember" />
+                @if (chosenBill(); as bill) {
+                  {{
+                    'planLink.rememberAmount'
+                      | t
+                        : {
+                            payee: form.controls.payeeName.value.trim(),
+                            amount: (bill.expectedAmount | money: currency()),
+                            account: accountName(),
+                          }
+                  }}
+                }
+              </label>
+              <p class="field-hint">
+                {{ 'planLink.rememberHint' | t: { payee: form.controls.payeeName.value.trim() } }}
               </p>
             }
-            <label class="checkbox">
-              <input type="checkbox" formControlName="planRecordDebt" />
-              {{ 'planLink.recordDebt' | t: { debt } }}
-            </label>
-          }
-        </div>
-      }
-    }
-
-    <div class="field">
-      <label for="transaction-note">{{ 'transactions.note' | t }}</label>
-      <input
-        id="transaction-note"
-        type="text"
-        class="input"
-        formControlName="note"
-        maxlength="500"
-        aria-describedby="transaction-note-error"
-        autocomplete="off"
-      />
-      <app-field-error [control]="form.controls.note" errorId="transaction-note-error" />
-    </div>
-
-    @if (!isCorrection()) {
-      <div class="field">
-        <label for="transaction-status">{{ 'transactions.statusLabel' | t }}</label>
-        <select
-          id="transaction-status"
-          class="input"
-          formControlName="status"
-          aria-describedby="transaction-status-hint"
-        >
-          @for (status of statuses; track status) {
-            <option [value]="status">{{ statusKey(status) | t }}</option>
-          }
-        </select>
-        <p class="field-hint" id="transaction-status-hint">{{ 'transactions.statusHint' | t }}</p>
-      </div>
-    }
-
-    @if (transaction(); as row) {
-      @if (!row.transfer && !isCorrection() && isOutflow(row.amount) && matchable(row)) {
-        <!-- #163, #170: one button for a bill or a debt. A bill needs the payee (it saves the
-             name); a debt needs a row nothing else owns. -->
-        <app-match-to-bill
-          [transactionId]="row.id"
-          [payee]="row.payeeName"
-          [date]="row.date"
-          [amount]="row.amount"
-          [currency]="row.currency"
-          [debtsAllowed]="debtLinkable(row)"
-          [debtPayment]="row.debtPayment ?? null"
-          [disabled]="busy()"
-          (matched)="billMatched.emit()"
-        />
-      }
-    }
-
-    <div class="cluster dialog-actions">
-      <button
-        type="submit"
-        class="btn btn-primary"
-        [disabled]="busy() || saveHeld() || saveBlocked()"
-        [attr.aria-describedby]="splitting() ? 'split-remainder' : null"
-      >
-        {{ (busy() ? 'common.saving' : 'common.save') | t }}
-      </button>
-      <button type="button" class="btn btn-secondary" [disabled]="busy()" (click)="closed.emit()">
-        {{ 'common.cancel' | t }}
-      </button>
-      @if (transaction(); as row) {
-        @if (row.payeeName && !row.transfer && !isCorrection()) {
-          <button
-            type="button"
-            class="btn btn-ghost"
-            [disabled]="busy()"
-            (click)="ruleRequested.emit()"
-          >
-            {{ 'rules.fromRow' | t }}
-          </button>
+            @if (debtName(); as debt) {
+              @if (chosenBill()?.existingPayment; as logged) {
+                <p>
+                  {{
+                    (logged.mayBe ? 'planLink.mayBeLogged' : 'planLink.alreadyLogged')
+                      | t
+                        : {
+                            amount: (logged.amount | money: currency()),
+                            date: (logged.date | dateOnly),
+                          }
+                  }}
+                </p>
+              }
+              <label class="checkbox">
+                <input type="checkbox" formControlName="planRecordDebt" />
+                {{ 'planLink.recordDebt' | t: { debt } }}
+              </label>
+            }
+          </div>
         }
       }
-    </div>
+      <div class="field">
+        <label for="transaction-note">{{ 'transactions.note' | t }}</label>
+        <input
+          id="transaction-note"
+          type="text"
+          class="input"
+          formControlName="note"
+          maxlength="500"
+          aria-describedby="transaction-note-error"
+          autocomplete="off"
+        />
+        <app-field-error [control]="form.controls.note" errorId="transaction-note-error" />
+      </div>
+
+      @if (!isCorrection()) {
+        <div class="field">
+          <label for="transaction-status">{{ 'transactions.statusLabel' | t }}</label>
+          <select
+            id="transaction-status"
+            class="input"
+            formControlName="status"
+            aria-describedby="transaction-status-hint"
+          >
+            @for (status of statuses; track status) {
+              <option [value]="status">{{ statusKey(status) | t }}</option>
+            }
+          </select>
+          <p class="field-hint" id="transaction-status-hint">{{ 'transactions.statusHint' | t }}</p>
+        </div>
+      }
+    </ng-template>
   </form>
 </dialog>
 

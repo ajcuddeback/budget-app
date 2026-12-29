@@ -46,7 +46,7 @@ class TermsHistoryList extends StatelessWidget {
             Container(
               padding: const EdgeInsetsDirectional.symmetric(vertical: SpaceTokens.s2),
               decoration: BoxDecoration(
-                border: Border(bottom: BorderSide(color: c.divider)),
+                border: Border(bottom: BorderSide(color: c.line)),
               ),
               child: Row(
                 children: [
@@ -58,7 +58,7 @@ class TermsHistoryList extends StatelessWidget {
                         if (row.changes.isNotEmpty)
                           Text(
                             row.changes.join(' · '),
-                            style: text.bodySmall?.copyWith(color: c.muted),
+                            style: text.bodySmall?.copyWith(color: c.ink2),
                           ),
                       ],
                     ),

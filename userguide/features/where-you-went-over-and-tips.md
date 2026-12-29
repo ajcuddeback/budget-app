@@ -18,7 +18,7 @@ you choose an account and save.
 
 ## See where you went over
 
-1. Select **Budget** in the menu across the top.
+1. Select **Budget** in the menu on the left, then **Bills & income**.
 
 2. Look under **What's left**.
 

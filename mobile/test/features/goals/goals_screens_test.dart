@@ -1,6 +1,7 @@
 import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/features/goals/data/goals_repository.dart';
 import 'package:budget_owl/features/goals/domain/requests.dart';
+import 'package:budget_owl/features/goals/presentation/goals_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -75,12 +76,47 @@ void main() {
       expect(p.writes, isEmpty);
     });
 
-    testWidgets('archived goals sit behind a toggle', (tester) async {
+    testWidgets('finished goals sit behind a toggle that counts them', (tester) async {
       await goals(tester);
 
       expect(find.text('Wedding gift', skipOffstage: false), findsNothing);
-      await tapVisible(tester, find.text('Show archived goals'));
-      expect(find.text('Archived goals'), findsOneWidget);
+      await tapVisible(tester, find.text('Show 1 finished goal'));
+      expect(find.text('Finished goals'), findsOneWidget);
+      expect(find.text('Wedding gift', skipOffstage: false), findsOneWidget);
+    });
+
+    testWidgets('each card says one fact a line, its chip from months, and its meta', (
+      tester,
+    ) async {
+      await goals(tester);
+
+      // Japan: projected December 2027 against November 2027.
+      expect(find.text('Behind by 1 month', skipOffstage: false), findsOneWidget);
+      expect(
+        find.text('Target November 2027 · not kept in an account', skipOffstage: false),
+        findsOne,
+      );
+      expect(find.text(r'$163.13 a month gets you there.', skipOffstage: false), findsOneWidget);
+      expect(find.text(r"You're setting aside $110.00.", skipOffstage: false), findsOneWidget);
+      // Emergency fund: no target month.
+      expect(find.text('No date · kept in Emergency Fund', skipOffstage: false), findsOneWidget);
+      expect(
+        find.text(r'At $200.00 a month, about August 2027.', skipOffstage: false),
+        findsOneWidget,
+      );
+      // New laptop: reached.
+      expect(find.text('You made it.', skipOffstage: false), findsOneWidget);
+      // Home, kept alive behind this tab, says Reached on its own Goals and debt card.
+      expect(
+        find.descendant(
+          of: find.byType(GoalsScreen),
+          matching: find.text('Reached', skipOffstage: false),
+          skipOffstage: false,
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Mark as done', skipOffstage: false), findsOneWidget);
+      expect(find.text('Setting money aside moves it.', skipOffstage: false), findsOneWidget);
     });
   });
 
@@ -88,11 +124,14 @@ void main() {
     testWidgets('sees every goal and figure and no write control', (tester) async {
       final p = await goals(tester, state: 'viewer', who: 'viewer');
 
-      expect(find.text('Add a goal', skipOffstage: false), findsNothing);
+      expect(find.text('New goal', skipOffstage: false), findsNothing);
+      for (final control in ['Set money aside', 'Take some out', 'Mark as done']) {
+        expect(find.text(control, skipOffstage: false), findsNothing, reason: 'list: $control');
+      }
       await tapVisible(tester, openGoal('Japan'));
       for (final control in [
         'Set money aside',
-        'Take money out',
+        'Take some out',
         'Edit',
         'Change',
         'Archive',
@@ -135,7 +174,7 @@ void main() {
     testWidgets('adding a goal previews it on the server, then adds it', (tester) async {
       final p = await goals(tester);
 
-      await p.tap('Add a goal');
+      await p.tap('New goal');
       await type(tester, 'What it is for', 'Bike');
       await type(tester, 'How much it needs', '900');
       await settlePreview(tester);
@@ -162,10 +201,69 @@ void main() {
       expect(find.text('Money set aside.'), findsOneWidget);
     });
 
+    testWidgets("setting money aside from a card sends the goal page's own body", (tester) async {
+      final p = await goals(tester, state: 'goal-added');
+
+      final card = find.ancestor(of: find.text('Japan'), matching: find.byType(Card));
+      await tapVisible(
+        tester,
+        find.descendant(of: card, matching: find.widgetWithText(FilledButton, 'Set money aside')),
+      );
+      expect(find.text('Set money aside for Japan'), findsOneWidget);
+      await p.tap('Set aside');
+
+      expect(p.writes, ['POST /api/goals/gol-0001/contributions']);
+      expect(p.server.state, 'set-aside');
+      expect(find.text('Money set aside.'), findsOneWidget);
+    });
+
+    testWidgets('a set-aside from a card From an account sends fromAccountId (#13)', (
+      tester,
+    ) async {
+      final p = await goals(tester, state: 'set-aside');
+      final sent = <Map<String, Object?>>[];
+      p.server.intercept = (method, uri, body) {
+        if (method != 'POST' || !uri.path.endsWith('/contributions')) return null;
+        sent.add(body! as Map<String, Object?>);
+        return (status: 201, body: <String, Object?>{});
+      };
+
+      final card = find.ancestor(of: find.text('Emergency fund'), matching: find.byType(Card));
+      await tapVisible(
+        tester,
+        find.descendant(of: card, matching: find.widgetWithText(FilledButton, 'Set money aside')),
+      );
+      await tapVisible(tester, find.textContaining('Not from an account').first);
+      await tapVisible(tester, find.textContaining('Everyday Checking').last);
+      await p.tap('Set aside');
+
+      // The server records the transfer into Emergency Fund with it; GoalFromAccountIT asserts
+      // both account balances move.
+      expect(sent.single['fromAccountId'], 'acc-0001');
+      expect(sent.single.containsKey('intoAccountId'), isFalse);
+    });
+
+    testWidgets('mark as done asks, then archives the reached goal', (tester) async {
+      final p = await goals(tester);
+      final sent = <String>[];
+      p.server.intercept = (method, uri, body) {
+        if (method != 'POST' || !uri.path.endsWith('/archive')) return null;
+        sent.add(uri.path);
+        return (status: 200, body: <String, Object?>{});
+      };
+
+      await p.tap('Mark as done');
+      expect(find.text('Mark New laptop as done?'), findsOneWidget);
+      expect(sent, isEmpty);
+      await tapVisible(tester, find.widgetWithText(FilledButton, 'Mark as done').last);
+
+      expect(sent, ['/api/goals/gol-0003/archive']);
+    });
+
     testWidgets('taking money out is its own direction, with a note', (tester) async {
       final p = await goalPage(tester, 'Emergency fund', state: 'set-aside');
 
-      await p.tap('Take money out');
+      await p.tap('Take some out');
       await type(tester, 'Amount', '50');
       await type(tester, 'Note (optional)', 'Vet');
       // The recording is of the body before #89; "Into" opens on the goal's account and would send
@@ -196,7 +294,7 @@ void main() {
         final p = await goalPage(tester, 'Emergency fund', state: 'set-aside');
         final sent = answerContribution(p);
 
-        await p.tap('Take money out');
+        await p.tap('Take some out');
         await type(tester, 'Amount', '50');
         expect(find.text('Into'), findsOneWidget);
         await p.tap('Take out');
@@ -210,7 +308,7 @@ void main() {
         final p = await goalPage(tester, 'Emergency fund', state: 'set-aside');
         final sent = answerContribution(p);
 
-        await p.tap('Take money out');
+        await p.tap('Take some out');
         await type(tester, 'Amount', '50');
         await tapVisible(tester, find.textContaining('Emergency Fund').first);
         await tapVisible(tester, find.text('Not into an account').last);
@@ -225,7 +323,7 @@ void main() {
         final p = await goalPage(tester, 'Japan', state: 'set-aside');
         final sent = answerContribution(p);
 
-        await p.tap('Take money out');
+        await p.tap('Take some out');
         await type(tester, 'Amount', '20');
         expect(find.text('Not into an account'), findsWidgets);
         await p.tap('Take out');
@@ -237,7 +335,7 @@ void main() {
       ) async {
         final p = await goalPage(tester, 'Emergency fund', state: 'set-aside');
 
-        await p.tap('Take money out');
+        await p.tap('Take some out');
 
         expect(find.textContaining('Recorded against the goal only'), findsOneWidget);
         expect(find.textContaining('Also records'), findsNothing);
@@ -248,7 +346,7 @@ void main() {
       ) async {
         final p = await goalPage(tester, 'Emergency fund', state: 'set-aside');
 
-        await p.tap('Take money out');
+        await p.tap('Take some out');
         await tapVisible(tester, find.textContaining('Emergency Fund').first);
         await tapVisible(tester, find.textContaining('Everyday Checking').last);
 
@@ -267,7 +365,7 @@ void main() {
       ) async {
         final p = await goalPage(tester, 'Japan', state: 'set-aside');
 
-        await p.tap('Take money out');
+        await p.tap('Take some out');
         await tapVisible(tester, find.text('Not into an account').first);
         await tapVisible(tester, find.textContaining('Everyday Checking').last);
 
@@ -370,7 +468,7 @@ void main() {
 
       expect(p.writes, ['DELETE /api/goals/gol-0005']);
       expect(p.server.state, 'deleted');
-      expect(find.text('Your goals'), findsOneWidget);
+      expect(find.text('Setting money aside moves it.', skipOffstage: false), findsOneWidget);
       expect(openGoal('Bike'), findsNothing);
       expect(
         p.server.served
@@ -431,7 +529,7 @@ void main() {
       await p.goOffline();
       final before = p.server.served.length;
 
-      await p.tap('Add a goal');
+      await p.tap('New goal');
 
       expect(find.text('What it is for'), findsNothing);
       expect(find.text(offlineSentence, skipOffstage: false), findsOneWidget);
@@ -443,7 +541,7 @@ void main() {
       await p.unconfirm();
       final before = p.server.served.length;
 
-      await p.tap('Take money out');
+      await p.tap('Take some out');
 
       expect(find.textContaining(unconfirmedSentence, skipOffstage: false), findsOneWidget);
       expect(find.text(offlineSentence, skipOffstage: false), findsNothing);

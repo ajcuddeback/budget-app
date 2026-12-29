@@ -41,7 +41,9 @@ class GoalDisclosureIT extends ApiTestBase {
     private static final String FROM_ACCOUNT = "321.87";
     private static final String TOWARD = "543.29";
 
-    private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
+    private static LocalDate today() {
+        return LocalDate.now(ZoneOffset.UTC);
+    }
 
     private final ListAppender<ILoggingEvent> captured = new ListAppender<>();
     private final Logger root = (Logger) LoggerFactory.getLogger(Logger.ROOT_LOGGER_NAME);
@@ -118,7 +120,7 @@ class GoalDisclosureIT extends ApiTestBase {
                                                 NAME,
                                                 TARGET,
                                                 START,
-                                                YearMonth.from(TODAY).plusMonths(12),
+                                                YearMonth.from(today()).plusMonths(12),
                                                 PLAN));
         if (created.status() != 201) {
             throw new AssertionError("could not create a goal: " + created.body());
@@ -140,7 +142,7 @@ class GoalDisclosureIT extends ApiTestBase {
         household
                 .owner()
                 .put(
-                        path + "/contribution-plan/" + YearMonth.from(TODAY).plusMonths(1),
+                        path + "/contribution-plan/" + YearMonth.from(today()).plusMonths(1),
                         "{\"monthlyAmount\":\"%s\",\"version\":%d}".formatted(PLAN, version));
         household
                 .owner()
@@ -157,12 +159,12 @@ class GoalDisclosureIT extends ApiTestBase {
                         .post(
                                 path + "/contributions",
                                 "{\"amount\":\"%s\",\"date\":\"%s\",\"note\":\"%s\"}"
-                                        .formatted(CONTRIBUTION, TODAY, NOTE));
+                                        .formatted(CONTRIBUTION, today(), NOTE));
         household
                 .owner()
                 .post(
                         path + "/contributions",
-                        "{\"amount\":\"%s\",\"date\":\"%s\"}".formatted(WITHDRAWAL, TODAY));
+                        "{\"amount\":\"%s\",\"date\":\"%s\"}".formatted(WITHDRAWAL, today()));
         household
                 .owner()
                 .patch(
@@ -176,7 +178,7 @@ class GoalDisclosureIT extends ApiTestBase {
                 .post(
                         path + "/contributions",
                         "{\"amount\":\"%s\",\"date\":\"%s\",\"fromAccountId\":\"%s\"}"
-                                .formatted(FROM_ACCOUNT, TODAY, checking));
+                                .formatted(FROM_ACCOUNT, today(), checking));
         household
                 .owner()
                 .post(
@@ -185,11 +187,11 @@ class GoalDisclosureIT extends ApiTestBase {
                         {"fromAccountId":"%s","toAccountId":"%s","date":"%s","amount":"%s",
                          "goalId":"%s"}
                         """
-                                .formatted(checking, savings, TODAY, TOWARD, goal));
+                                .formatted(checking, savings, today(), TOWARD, goal));
         household.owner().get("/api/transactions?accountId=" + savings);
         household.owner().get(path + "/contributions");
         household.owner().get(path + "/contribution-plan");
-        household.owner().get("/api/periods/" + YearMonth.from(TODAY) + "/summary");
+        household.owner().get("/api/periods/" + YearMonth.from(today()) + "/summary");
 
         // The refusals.
         household
@@ -197,7 +199,7 @@ class GoalDisclosureIT extends ApiTestBase {
                 .post(
                         path + "/contributions",
                         "{\"amount\":\"%s\",\"date\":\"%s\",\"note\":\"%s\"}"
-                                .formatted(CONTRIBUTION, TODAY, NOTE));
+                                .formatted(CONTRIBUTION, today(), NOTE));
         household.owner().get("/api/goals/" + UUID.randomUUID());
         household.owner().patch(path, "{\"name\":\"%s\",\"version\":0}".formatted(NAME));
         household.owner().post("/api/goals", "{\"name\":\"" + NAME + "\",\"targetAmount\":");

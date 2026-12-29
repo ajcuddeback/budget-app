@@ -11,58 +11,54 @@ you've already entered: [your assets](track-what-you-own.md), your accounts and 
 
 ## Steps
 
-1. On **Home**, find the **Net worth** card.
+1. On **Home**, find **Net worth**: the last line of the **Accounts** card.
 
-   ![The Net worth card on Home: $8,585.12, with assets, accounts and debts underneath.](../images/see-your-net-worth--home-card.png)
+   ![The Accounts card on Home, its last line Net worth $8,585.12.](../images/see-your-net-worth--home-card.png)
 
-   The small line under the figures is your net worth over the past year.
+   The line appears once you've added an asset.
 
-   The card appears once you've added an asset. Until then, go to **Assets** and select **Net
-   worth**.
-
-2. Select **Net worth** at the top of the card.
+2. Select **Net worth**.
 
    The **Net worth** page opens. It works the same way in the mobile app.
 
-   ![The Net worth page: net worth today with assets, accounts and debts, assets by kind, the Berlin Savings account not in the total, and net worth over time.](../images/see-your-net-worth--page.png)
+   ![The Net worth page: today's figure with where the line started and the line, then In your accounts, Things you own and What you owe, and a note that Berlin Savings isn't in the total.](../images/see-your-net-worth--page.png)
 
 ## What you'll see
 
-**Net worth today** is the figure, with its three parts underneath: **Assets** $26,783.41,
-**Accounts** $8,281.71 and **Debts** $26,480.00, which make $8,585.12.
+At the top is your net worth today, like _"Today, in US dollars"_ and **$8,585.12**. The mobile
+app names the currency by its code, like _"Today, in USD"_.
 
-- **Accounts** are the balances of your open accounts, cards included. An archived account isn't
-  counted.
-- **Debts** are what your debt plan says you owe, except a card that's already counted as an
+Under it, one sentence says where the line starts, like _"On January 22 it was $601.58."_, and
+then the line itself: how your net worth has moved, one point for each day.
+
+- Choose **3 months**, **Year** or **All** above it to change how far back the line goes. The
+  scale fits what you're looking at, so it doesn't always start at zero.
+- Select **Show as a table** to read your net worth at the end of each month.
+
+![The hero with the 3 months, Year and All switch above it, the line, and its month-end figures shown as a table.](../images/see-your-net-worth--trend.png)
+
+Below are the three parts. Select one to open its page.
+
+- **In your accounts**: the balances of your open accounts, cards included. An archived account
+  isn't counted.
+- **Things you own**: your assets, with how many of each kind, like _"1 vehicle, 2 metals and 1
+  other"_.
+- **What you owe**: what your debt plan says you owe, except a card that's already counted as an
   account. A debt you've paid off owes nothing.
 
-**Assets by kind** splits your assets into **Vehicles**, **Precious metals** and so on.
+Anything in a currency other than your household's has its own note, like _"Berlin Savings isn't
+in this total."_ Budget Owl never converts between currencies, so it's shown but not added.
 
-**Not in this total** lists anything in a currency other than your household's, in its own
-currency. Budget Owl never converts between currencies, so these are shown but not added.
-
-![The Not in this total card listing Berlin Savings in euros.](../images/see-your-net-worth--not-in-total.png)
-
-**Net worth over time** shows how your net worth has moved, one point for each day. Your
-accounts, debts and assets are all in it.
-
-- Choose **3 months**, **1 year** or **All** to change how far back the line goes. The scale
-  fits what you're looking at, so it doesn't always start at zero.
-- A sentence under the buttons says where the history begins, for example "History starts May
-  2026, when Car loan's balance was first recorded." Nothing earlier than that was recorded.
-- The table underneath gives your net worth at the end of each month.
-
-![Net worth over time: the 3 months, 1 year and All switch, a line rising from May to December 2026, the sentence saying when the history starts, and a table of month-end figures.](../images/see-your-net-worth--trend.png)
+![The note saying Berlin Savings isn't in this total, because it is in euros.](../images/see-your-net-worth--not-in-total.png)
 
 If your net worth has been below zero, a dashed line marked **$0.00** shows where zero is, so you
 can see when you crossed it. Figures below zero have a minus sign.
 
-![Net worth over time with a dashed $0.00 line: the line starts below it and rises above it, and the table shows minus figures for the first five months.](../images/see-your-net-worth--below-zero.png)
+![The line when net worth crossed zero: a dashed line labelled $0.00 separates the months below it from the months above it.](../images/see-your-net-worth--below-zero.png)
 
-In the mobile app, **Net worth over time** is on the same screen, and the card on **Home** has the
-same small line.
+In the mobile app, the card on **Home** has the same small line.
 
-![Net worth over time in the app: the switch, a line crossing the dashed $0.00 line, and month-end figures.](../images/see-your-net-worth--phone.png)
+![The Net worth page in the app: today's figure, where the line started, and the line.](../images/see-your-net-worth--phone.png)
 
 ![The Net worth card on the app's Home tab, with a small line of the past year and a dashed $0.00 line.](../images/see-your-net-worth--phone-home.png)
 
@@ -77,15 +73,15 @@ outside that.
 
 ## Things that can go wrong
 
-**There's no line, only a sentence.**
+**There's no line, only "The line starts tomorrow."**
 There isn't enough history yet. Once you have more than one day of figures, the line appears.
 
-**The history starts later than I expected.**
+**The line starts later than I expected.**
 Budget Owl can only go back to the first balance or value you recorded. Import older statements,
 or add transactions with earlier dates, and the history reaches further back.
 
 **My net worth leaves out an account or a home.**
-It's in another currency. Look under **Not in this total**.
+It's in another currency. Look for its note under the three parts.
 
 **My card's balance seems to be taken off twice.**
 It isn't: a card that's in your accounts and in your debt plan counts once, as an account.

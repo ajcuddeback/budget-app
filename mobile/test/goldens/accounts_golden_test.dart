@@ -1,30 +1,90 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../support/bank_shape.dart';
 import '../support/fixture_server.dart';
 import '../support/harness.dart';
 import 'golden_harness.dart';
 
-/// The Accounts tab, from `accounts.generated.json` (MobileAccountsFixtureIT): light and dark,
-/// right-to-left and text 2.0 for the screen, and its `VIEWER`, offline-stale and error states.
+/// The Accounts tab (accounts.md, *Redesign (A)*), from `accounts.generated.json`
+/// (MobileAccountsFixtureIT): light and dark, right-to-left and text 2.0 for the screen, and its
+/// `VIEWER`, offline-stale and error states; then, from the demo recording with a bank link
+/// (`bank_shape.dart`) and the debt recording's debts, the three groups together.
 /// `tools/mobile-check.sh` renders them; **read them**.
 void main() => runGoldens(scenarios);
 
 const List<Variant> _sheet = [light, dark, large];
+
+/// `/api/debts`, which the accounts recording predates: a server a release behind (404), unless a
+/// scenario hands over a recorded body.
+HistoryAnswer? Function(String, Uri, Object?) _debts([Object? body]) =>
+    (method, uri, _) => method == 'GET' && uri.path == '/api/debts'
+    ? (body == null
+          ? (status: 404, body: {'status': 404, 'code': 'request-rejected'})
+          : (status: 200, body: body))
+    : null;
+
+/// The debt plan's debts as DebtFixtureIT recorded them in [state].
+Object? _recordedDebts(String state) =>
+    fixtureBody('debt', state: state, path: '/api/debts?includeArchived=false');
 
 Future<TestPhone> _accounts(
   WidgetTester tester,
   Variant v, {
   String state = 'accounts',
   String who = 'owner',
+  HistoryAnswer? Function(String, Uri, Object?)? intercept,
 }) async {
   final phone = await signedInPhone(tester, v, file: 'accounts', state: state, who: who);
+  (phone.server as FixtureServer).intercept = intercept ?? _debts();
+  await tapText(tester, 'Accounts');
+  return phone;
+}
+
+/// The demo household with its checking account linked to SoFi (a gap of $46.60), the car loan
+/// kept from the bank, and the debt recording's debts — an estimate among them.
+Future<TestPhone> _allGroups(WidgetTester tester, Variant v, {String who = 'owner'}) async {
+  final server = FixtureServer.load('demo', state: 'demo')
+    ..bank = BankShape(
+      connections: [
+        {
+          ...connection(),
+          'loans': [
+            {
+              'id': 'lln-1',
+              'debtId': 'deb-0002',
+              'debtName': 'Car loan',
+              'bankName': 'SoFi',
+              'bankAccountName': 'Auto Loan',
+              'createdDebt': false,
+              'flag': null,
+              'bankBalance': '10650.0000',
+              'currency': 'USD',
+              'balanceAsOf': '2026-08-20T09:00:00Z',
+            },
+          ],
+        },
+      ],
+    ).call
+    ..transform = withBankOnChecking
+    ..intercept = (method, uri, body) =>
+        meAs(who, method, uri) ??
+        (uri.path.endsWith('/bank-gap') ? (status: 200, body: gapBody()) : null) ??
+        _debts(_recordedDebts('debt-added'))(method, uri, body);
+  final phone = await pumpPhone(tester, v, TestPhone(server: server)..signedIn('owner'));
   await tapText(tester, 'Accounts');
   return phone;
 }
 
 final List<Scenario> scenarios = [
   const Scenario('accounts', everyWay, _accounts),
+
+  // As wide as a tablet: the owl's pointer under the groups, which a phone leaves out.
+  Scenario('accounts-wide', const [tablet], (tester, v) async {
+    final phone = await _accounts(tester, v);
+    await revealIn(tester, find.text('Linked or by hand?'));
+    return phone;
+  }),
 
   Scenario('accounts-archived', bothThemes, (tester, v) async {
     final phone = await _accounts(tester, v);
@@ -35,6 +95,44 @@ final List<Scenario> scenarios = [
 
   Scenario('accounts-viewer', bothThemes, (tester, v) {
     return _accounts(tester, v, state: 'accounts-viewer', who: 'viewer');
+  }),
+
+  // The three groups: Linked (with the gap line), then Kept by hand.
+  const Scenario('accounts-linked', everyWay, _allGroups),
+
+  Scenario('accounts-linked-gap', bothThemes, (tester, v) async {
+    final phone = await _allGroups(tester, v);
+    await tester.tap(find.textContaining('Your bank says'));
+    await settle(tester);
+    return phone;
+  }),
+
+  // What you owe: from the bank, by hand, and an estimate that keeps its chip.
+  Scenario('accounts-owed', [light, dark, large], (tester, v) async {
+    final phone = await _allGroups(tester, v);
+    await revealIn(tester, find.text('Store card'));
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -200));
+    await settle(tester);
+    return phone;
+  }),
+
+  Scenario(
+    'accounts-linked-viewer',
+    bothThemes,
+    (tester, v) => _allGroups(tester, v, who: 'viewer'),
+  ),
+
+  // A debts read that fails says so in its own card; the rest of the screen stays.
+  Scenario('accounts-owed-failed', bothThemes, (tester, v) async {
+    final phone = await _accounts(
+      tester,
+      v,
+      intercept: (method, uri, body) => uri.path == '/api/debts'
+          ? (status: 500, body: <String, Object?>{'status': 500, 'code': 'internal-error'})
+          : null,
+    );
+    await revealIn(tester, find.text('What you owe'));
+    return phone;
   }),
 
   Scenario('accounts-offline-stale', bothThemes, (tester, v) async {
@@ -73,6 +171,13 @@ final List<Scenario> scenarios = [
     await tapText(tester, 'Add an account');
     await tester.enterText(find.widgetWithText(TextFormField, 'Name'), 'Metro Credit Card');
     await _chooseType(tester, 'Credit card');
+    // The sheet's list builds lazily: at double text size the field is past what is built, so
+    // scroll the sheet itself (the last Scrollable is a text field's own).
+    await tester.scrollUntilVisible(
+      find.widgetWithText(TextFormField, 'Owed when you started'),
+      200,
+      scrollable: find.ancestor(of: find.text('Currency'), matching: find.byType(Scrollable)).first,
+    );
     await revealIn(tester, find.widgetWithText(TextFormField, 'Owed when you started'));
     await tester.enterText(find.widgetWithText(TextFormField, 'Owed when you started'), '420.50');
     await settle(tester);
@@ -115,6 +220,6 @@ final List<Scenario> scenarios = [
 
 Future<void> _chooseType(WidgetTester tester, String type) async {
   await tapVisible(tester, find.text('Current account').last);
-  await tester.tap(find.text(type).last);
-  await settle(tester);
+  // At double text size the menu scrolls, and 0.9.0's taller lines put the type below its fold.
+  await tapVisible(tester, find.text(type).last);
 }

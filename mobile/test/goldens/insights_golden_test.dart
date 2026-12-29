@@ -1,4 +1,5 @@
 import 'package:budget_owl/features/insights/data/reports_repository.dart';
+import 'package:budget_owl/shared/widgets/bo_icon.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -19,9 +20,8 @@ Future<TestPhone> _insights(
   String who = 'owner',
 }) async {
   final phone = await signedInPhone(tester, v, state: state, who: who, file: file);
-  await tester.tap(find.byIcon(Icons.more_horiz));
-  await settle(tester);
-  await tapVisible(tester, find.byIcon(Icons.insights_outlined));
+  await openTab(tester, 'More');
+  await tapVisible(tester, find.byWidgetPredicate((w) => w is BoIcon && w.icon == BoIcons.chart));
   return phone;
 }
 
@@ -35,15 +35,23 @@ final List<Scenario> scenarios = [
 
   Scenario('insights-where', bothThemes, (tester, v) async {
     final phone = await _insights(tester, v);
-    await revealIn(tester, find.textContaining('WENT'));
-    await _down(tester, find.textContaining('WENT'), 120);
+    await revealIn(tester, find.text('Where August went'));
+    await _down(tester, find.text('Where August went'), 120);
+    return phone;
+  }),
+
+  // The last complete month against the one before, in amounts.
+  Scenario('insights-compared', bothThemes, (tester, v) async {
+    final phone = await _insights(tester, v);
+    await revealIn(tester, find.text('Compared with June'));
+    await _down(tester, find.text('Compared with June'), 200);
     return phone;
   }),
 
   Scenario('insights-figures', bothThemes, (tester, v) async {
     final phone = await _insights(tester, v);
-    await tapVisible(tester, find.text('Show the figures'));
-    await _down(tester, find.text('Show the figures'), 300);
+    await tapVisible(tester, find.text('Show as a table'));
+    await _down(tester, find.text('Show as a table'), 300);
     return phone;
   }),
 
@@ -80,9 +88,8 @@ final List<Scenario> scenarios = [
       ..offlineAfter = 'GET /api/transactions';
     final phone = TestPhone(server: server)..signedIn('owner');
     await pumpPhone(tester, v, phone);
-    await tester.tap(find.byIcon(Icons.more_horiz));
-    await settle(tester);
-    await tapVisible(tester, find.byIcon(Icons.insights_outlined));
+    await openTab(tester, 'More');
+    await tapVisible(tester, find.byWidgetPredicate((w) => w is BoIcon && w.icon == BoIcons.chart));
     return phone;
   }),
 ];

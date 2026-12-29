@@ -197,7 +197,7 @@ void main() {
     for (final next in ['Next: categorize', 'Next: bills', 'Next: next week']) {
       await tapVisible(tester, find.text(next).last);
     }
-    await tapVisible(tester, find.text('Done for the week').last);
+    await tapVisible(tester, find.text('Finish check-in').last);
 
     expect(find.text(l.checkIn_stale_pay_the_card), findsOneWidget);
   });
@@ -226,7 +226,7 @@ void main() {
       await tapVisible(tester, find.text(next).last);
     }
 
-    await tapVisible(tester, find.text('Done for the week').last);
+    await tapVisible(tester, find.text('Finish check-in').last);
 
     expect(find.text(l.checkIn_stale_transaction_attached_elsewhere), findsOneWidget);
     expect(o.sent, hasLength(1));

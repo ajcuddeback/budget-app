@@ -93,7 +93,7 @@ const LINE: Readonly<Record<Metal, { role: ChartSeries['role'] }>> = {
     }
 
     .panel-change {
-      color: var(--color-muted);
+      color: var(--ink-2);
       font-variant-numeric: tabular-nums;
     }
 
@@ -107,12 +107,12 @@ const LINE: Readonly<Record<Metal, { role: ChartSeries['role'] }>> = {
     .history-table th,
     .history-table td {
       padding: var(--space-2) var(--space-3);
-      border-block-end: 1px solid var(--color-divider);
+      border-block-end: 1px solid var(--line);
       text-align: start;
     }
 
     .history-table thead th {
-      color: var(--color-muted);
+      color: var(--ink-2);
       font-weight: 600;
     }
 

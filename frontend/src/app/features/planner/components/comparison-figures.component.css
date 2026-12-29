@@ -18,11 +18,11 @@
 .figures td {
   padding: var(--space-2) var(--space-1);
   text-align: start;
-  border-block-end: 1px solid var(--color-divider);
+  border-block-end: 1px solid var(--line);
 }
 
 .figures thead th {
-  color: var(--color-muted);
+  color: var(--ink-2);
   font-weight: 600;
   font-size: 0.875rem;
 }
@@ -42,11 +42,11 @@ td.num:not(.diff) {
 
 .part th {
   padding-inline-start: var(--space-4);
-  color: var(--color-muted);
+  color: var(--ink-2);
 }
 
 .part td {
-  color: var(--color-muted);
+  color: var(--ink-2);
 }
 
 .headline th,
@@ -57,25 +57,25 @@ td.num:not(.diff) {
 
 /* A negative What's left is shown negative, in the accent text colour, as on Budget. */
 .negative {
-  color: var(--color-accent-text);
+  color: var(--negative);
 }
 
 /* A difference is highlighted by a tinted ground and a bar on its edge as well as by its words and
    sign, so it never rests on colour alone. */
 .figures .diff.tone-good,
 .figures .diff.tone-worse {
-  color: var(--color-text);
+  color: var(--ink);
 }
 
 .diff.tone-good {
-  background: color-mix(in srgb, var(--color-accent-2) 16%, transparent);
-  border-inline-end: 3px solid var(--color-accent-2);
+  background: var(--positive-soft);
+  border-inline-end: 3px solid var(--positive);
   font-weight: 600;
 }
 
 .diff.tone-worse {
-  background: color-mix(in srgb, var(--color-accent) 14%, transparent);
-  border-inline-end: 3px solid var(--color-accent);
+  background: var(--warning-soft);
+  border-inline-end: 3px solid var(--warning);
   font-weight: 600;
 }
 
@@ -93,7 +93,7 @@ td.num:not(.diff) {
   .figures tr {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    border-block-end: 1px solid var(--color-divider);
+    border-block-end: 1px solid var(--line);
   }
 
   .figures th,
@@ -109,11 +109,26 @@ td.num:not(.diff) {
   .figures td::before {
     content: attr(data-label);
     display: block;
-    color: var(--color-muted);
+    color: var(--ink-2);
     font-size: 0.75rem;
   }
 
   .figures td.num {
     text-align: start !important;
   }
+}
+
+/* "Show as a table": the table behind the chart. */
+.as-table > summary {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--touch);
+  inline-size: fit-content;
+  color: var(--brand);
+  font-weight: var(--weight-bold);
+  cursor: pointer;
+}
+
+.as-table[open] > summary {
+  margin-block-end: var(--space-3);
 }

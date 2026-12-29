@@ -1,5 +1,6 @@
 import 'package:budget_owl/core/l10n/l10n.dart';
 import 'package:budget_owl/core/session/session.dart';
+import 'package:budget_owl/features/connect/presentation/auth_card.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -13,7 +14,7 @@ class NoHouseholdScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    return Screen(
+    return AuthCard(
       title: l.noHousehold_title,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

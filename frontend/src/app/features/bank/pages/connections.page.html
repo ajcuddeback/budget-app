@@ -1,7 +1,14 @@
 <div class="stack">
-  <div>
-    <h1 class="page-title">{{ 'bank.title' | t }}</h1>
-    <p class="page-lede">{{ 'bank.lede' | t }}</p>
+  <div class="page-head">
+    <div>
+      <h1 class="page-title">{{ 'bank.title' | t }}</h1>
+      <p class="page-lede">{{ 'bank.lede' | t }}</p>
+    </div>
+    @if (canLinkAnother()) {
+      <button type="button" class="btn btn-primary" (click)="adding.set(true)">
+        {{ 'bank.linkAnother' | t }}
+      </button>
+    }
   </div>
 
   @if (loading()) {
@@ -9,7 +16,7 @@
   } @else if (noHousehold()) {
     <app-no-household />
   } @else if (oldServer()) {
-    <p class="card-note">{{ 'bank.oldServer' | t }}</p>
+    <p class="note-info">{{ 'bank.oldServer' | t }}</p>
   } @else if (loadError(); as failure) {
     <app-error-alert [error]="failure" />
     <div>
@@ -26,11 +33,11 @@
 
     <!-- Off, or no key: one sentence, and only the administrator can change it (ADR-0077). -->
     @if (!server.configured) {
-      <p class="card" data-testid="bank-no-key">
+      <p class="note-info" data-testid="bank-no-key">
         {{ (isAdmin() ? 'bank.off.noKey' : 'bank.off.ask') | t }}
       </p>
     } @else if (!usable()) {
-      <p class="card" data-testid="bank-switched-off">
+      <p class="note-info" data-testid="bank-switched-off">
         {{ (isAdmin() ? 'bank.off.admin' : 'bank.off.ask') | t }}
       </p>
     }
@@ -63,9 +70,9 @@
       </section>
     }
 
-    @if (server.needsYou > 0 && connections().length === 0) {
+    @if (server.needsYou > 0) {
       <p>
-        <a class="link" routerLink="/bank-connections/questions">
+        <a class="link" routerLink="/needs-you">
           {{
             (server.needsYou === 1 ? 'bank.needsYouOne' : 'bank.needsYou')
               | t: { count: server.needsYou }
@@ -105,7 +112,7 @@
       </app-bank-connection-card>
     } @empty {
       @if (usable() && !isOwner()) {
-        <p class="card-note">{{ 'bank.noneForYou' | t }}</p>
+        <p class="note-info">{{ 'bank.noneForYou' | t }}</p>
       }
     }
 
@@ -121,14 +128,10 @@
             (cancelled)="adding.set(false)"
           />
         </section>
-      } @else {
-        <div>
-          <button type="button" class="btn btn-secondary" (click)="adding.set(true)">
-            {{ 'bank.addConnection' | t }}
-          </button>
-        </div>
       }
     }
+
+    <app-kept-by-hand [canWrite]="canWrite()" />
   }
 </div>
 

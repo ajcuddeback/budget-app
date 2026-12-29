@@ -374,7 +374,46 @@
       "totalElements" : 0,
       "totalPages" : 0,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ ]
+    }
+  }, {
+    "state" : "empty",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&from=2026-08-01&to=2026-08-31",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "pageTotal" : null,
+      "pageTotalCurrency" : null,
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ ]
+    }
+  }, {
+    "state" : "empty",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&uncategorised=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "pageTotal" : null,
+      "pageTotalCurrency" : null,
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ ]
     }
   }, {
     "state" : "empty",
@@ -997,7 +1036,46 @@
       "totalElements" : 0,
       "totalPages" : 0,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ ]
+    }
+  }, {
+    "state" : "member",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&from=2026-08-01&to=2026-08-31",
+    "auth" : "member",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "pageTotal" : null,
+      "pageTotalCurrency" : null,
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ ]
+    }
+  }, {
+    "state" : "member",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&uncategorised=true",
+    "auth" : "member",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "pageTotal" : null,
+      "pageTotalCurrency" : null,
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ ]
     }
   }, {
     "state" : "member",
@@ -1229,6 +1307,625 @@
     "method" : "GET",
     "path" : "/api/net-worth",
     "auth" : "member",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "0.0000",
+      "assets" : "0.0000",
+      "accounts" : "0.0000",
+      "debts" : "0.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
+    }
+  }, {
+    "state" : "first-account",
+    "method" : "POST",
+    "path" : "/api/accounts",
+    "auth" : "owner",
+    "request" : {
+      "name" : "Everyday Checking",
+      "type" : "CHECKING",
+      "currency" : "USD",
+      "openingBalance" : "0.00"
+    },
+    "status" : 201,
+    "body" : {
+      "id" : "gen-0029",
+      "name" : "Everyday Checking",
+      "lastFour" : null,
+      "type" : "CHECKING",
+      "currency" : "USD",
+      "openingBalance" : "0.0000",
+      "balance" : "0.0000",
+      "empty" : true,
+      "archived" : false,
+      "creditLimit" : null,
+      "statementDay" : null,
+      "dueDay" : null,
+      "apr" : null,
+      "createdAt" : "2026-08-20T12:00:00Z",
+      "updatedAt" : "2026-08-20T12:00:00Z",
+      "version" : 0,
+      "lastActivityOn" : null
+    }
+  }, {
+    "state" : "first-account",
+    "method" : "GET",
+    "path" : "/api/auth/me",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "id" : "gen-0001",
+      "email" : "ada@example.com",
+      "displayName" : "Ada",
+      "instanceAdmin" : true,
+      "household" : {
+        "householdId" : "gen-0002",
+        "name" : "Rivera Household",
+        "baseCurrency" : "USD",
+        "role" : "OWNER",
+        "membershipId" : "gen-0004",
+        "displayCurrency" : null,
+        "locale" : null
+      }
+    }
+  }, {
+    "state" : "first-account",
+    "method" : "GET",
+    "path" : "/api/accounts?includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "id" : "gen-0029",
+        "name" : "Everyday Checking",
+        "lastFour" : null,
+        "type" : "CHECKING",
+        "currency" : "USD",
+        "openingBalance" : "0.0000",
+        "balance" : "0.0000",
+        "empty" : true,
+        "archived" : false,
+        "creditLimit" : null,
+        "statementDay" : null,
+        "dueDay" : null,
+        "apr" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "lastActivityOn" : null
+      } ],
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 1,
+      "totalPages" : 1
+    }
+  }, {
+    "state" : "first-account",
+    "method" : "GET",
+    "path" : "/api/categories?includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "id" : "gen-0005",
+        "name" : "Bills",
+        "kind" : "EXPENSE",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "gen-0006",
+        "name" : "Car",
+        "kind" : "EXPENSE",
+        "parentId" : "gen-0007",
+        "parentName" : "Transport",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "gen-0008",
+        "name" : "Eating Out",
+        "kind" : "EXPENSE",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "gen-0009",
+        "name" : "Entertainment",
+        "kind" : "EXPENSE",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "gen-0010",
+        "name" : "Fuel",
+        "kind" : "EXPENSE",
+        "parentId" : "gen-0007",
+        "parentName" : "Transport",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-0006",
+        "name" : "Groceries",
+        "kind" : "EXPENSE",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "gen-0011",
+        "name" : "Health",
+        "kind" : "EXPENSE",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "gen-0012",
+        "name" : "Home",
+        "kind" : "EXPENSE",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "gen-0013",
+        "name" : "Insurance",
+        "kind" : "EXPENSE",
+        "parentId" : "gen-0005",
+        "parentName" : "Bills",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "gen-0014",
+        "name" : "Medical",
+        "kind" : "EXPENSE",
+        "parentId" : "gen-0011",
+        "parentName" : "Health",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "gen-0015",
+        "name" : "Other",
+        "kind" : "EXPENSE",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "gen-0016",
+        "name" : "Pharmacy",
+        "kind" : "EXPENSE",
+        "parentId" : "gen-0011",
+        "parentName" : "Health",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "gen-0017",
+        "name" : "Phone and internet",
+        "kind" : "EXPENSE",
+        "parentId" : "gen-0005",
+        "parentName" : "Bills",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "gen-0018",
+        "name" : "Rent or mortgage",
+        "kind" : "EXPENSE",
+        "parentId" : "gen-0005",
+        "parentName" : "Bills",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "gen-0019",
+        "name" : "Shopping",
+        "kind" : "EXPENSE",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "gen-0020",
+        "name" : "Subscriptions",
+        "kind" : "EXPENSE",
+        "parentId" : "gen-0005",
+        "parentName" : "Bills",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "gen-0021",
+        "name" : "Transit",
+        "kind" : "EXPENSE",
+        "parentId" : "gen-0007",
+        "parentName" : "Transport",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "gen-0007",
+        "name" : "Transport",
+        "kind" : "EXPENSE",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "gen-0022",
+        "name" : "Utilities",
+        "kind" : "EXPENSE",
+        "parentId" : "gen-0005",
+        "parentName" : "Bills",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "gen-0023",
+        "name" : "Income",
+        "kind" : "INCOME",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "gen-0024",
+        "name" : "Other income",
+        "kind" : "INCOME",
+        "parentId" : "gen-0023",
+        "parentName" : "Income",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "gen-0025",
+        "name" : "Salary",
+        "kind" : "INCOME",
+        "parentId" : "gen-0023",
+        "parentName" : "Income",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      } ],
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 22,
+      "totalPages" : 1
+    }
+  }, {
+    "state" : "first-account",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "pageTotal" : null,
+      "pageTotalCurrency" : null,
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ ]
+    }
+  }, {
+    "state" : "first-account",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&from=2026-08-01&to=2026-08-31",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "pageTotal" : null,
+      "pageTotalCurrency" : null,
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ ]
+    }
+  }, {
+    "state" : "first-account",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&uncategorised=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "pageTotal" : null,
+      "pageTotalCurrency" : null,
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ ]
+    }
+  }, {
+    "state" : "first-account",
+    "method" : "GET",
+    "path" : "/api/check-ins/current",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "week" : "2026-W34",
+      "weekStart" : "2026-08-17",
+      "weekEnd" : "2026-08-23",
+      "windowStart" : "2026-07-27",
+      "status" : "NOT_STARTED",
+      "version" : null,
+      "basis" : "0000000000000000000000000000000000000000000000000000000000000001",
+      "startedBy" : null,
+      "completedAt" : null,
+      "completedBy" : null,
+      "currency" : "USD",
+      "otherCurrencyRows" : 0,
+      "byRule" : {
+        "categorized" : 0,
+        "charges" : 0
+      },
+      "steps" : [ {
+        "step" : "NEXT_WEEK",
+        "answered" : true,
+        "questions" : 0,
+        "answeredCount" : 0,
+        "items" : [ ],
+        "income" : null,
+        "more" : null,
+        "weekSpending" : null,
+        "bills" : null,
+        "stillToPay" : null,
+        "billChoices" : null,
+        "figures" : {
+          "weekTarget" : null,
+          "weekSpending" : {
+            "amount" : "0.0000",
+            "currency" : "USD"
+          },
+          "surplus" : null,
+          "free" : {
+            "amount" : "0.0000",
+            "currency" : "USD"
+          },
+          "base" : {
+            "amount" : "0.0000",
+            "currency" : "USD"
+          },
+          "basePerDay" : {
+            "amount" : "0.0000",
+            "currency" : "USD"
+          },
+          "rolledOver" : null,
+          "rolledPerDay" : null,
+          "surplusAllocatable" : false,
+          "soFar" : true
+        },
+        "choices" : null,
+        "dueNextWeek" : [ ],
+        "streak" : {
+          "weeks" : 0,
+          "debtFreeFrom" : null,
+          "debtFreeTo" : null
+        },
+        "cardsDue" : null
+      } ],
+      "snapshot" : null,
+      "outcome" : [ ]
+    }
+  }, {
+    "state" : "first-account",
+    "method" : "GET",
+    "path" : "/api/periods/2026-08/summary",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "period" : "2026-08",
+      "income" : "0.0000",
+      "bills" : "0.0000",
+      "billsOutstanding" : "0.0000",
+      "billsOverdue" : "0.0000",
+      "envelopesAllocated" : "0.0000",
+      "owed" : "0.0000",
+      "debtCount" : 0,
+      "debtMinimums" : "0.0000",
+      "debtMinimumsNotInBills" : "0.0000",
+      "goalsSetAside" : "0.0000",
+      "goalsCounted" : 0,
+      "debtPlanExtra" : null,
+      "debtPlanExtraExceedsLeft" : false,
+      "left" : "0.0000",
+      "currency" : "USD",
+      "committed" : "0.0000",
+      "billsExcludingDebts" : "0.0000",
+      "debtPayments" : "0.0000",
+      "overPlan" : "0.0000",
+      "notInPlan" : "0.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ],
+          "planExtra" : null,
+          "plannedExtras" : [ ]
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "overPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ]
+        },
+        "notInPlan" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "itemCount" : 0,
+          "truncated" : false,
+          "refunds" : "0.0000",
+          "goalWithdrawals" : "0.0000",
+          "notCounted" : [ ]
+        }
+      },
+      "movedToInvestments" : "0.0000"
+    }
+  }, {
+    "state" : "first-account",
+    "method" : "GET",
+    "path" : "/api/bills?period=2026-08&includeInactive=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "total" : "0.0000",
+      "outstanding" : "0.0000",
+      "overdue" : "0.0000",
+      "currency" : "USD",
+      "byAccount" : [ ]
+    }
+  }, {
+    "state" : "first-account",
+    "method" : "GET",
+    "path" : "/api/bills?period=2026-09&includeInactive=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "total" : "0.0000",
+      "outstanding" : "0.0000",
+      "overdue" : "0.0000",
+      "currency" : "USD",
+      "byAccount" : [ ]
+    }
+  }, {
+    "state" : "first-account",
+    "method" : "GET",
+    "path" : "/api/envelopes?period=2026-08&includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "totalAllocated" : "0.0000",
+      "totalSpent" : "0.0000",
+      "totalRemaining" : "0.0000",
+      "currency" : "USD",
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 0,
+      "totalPages" : 0,
+      "couldRepeat" : [ ]
+    }
+  }, {
+    "state" : "first-account",
+    "method" : "GET",
+    "path" : "/api/goals?includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "first-account",
+    "method" : "GET",
+    "path" : "/api/debt-plan",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "strategy" : "AVALANCHE",
+      "currency" : "USD",
+      "monthlyAmount" : "0.0000",
+      "extraAmount" : "0.0000",
+      "minimums" : "0.0000",
+      "freedAmount" : "0.0000",
+      "freedFrom" : [ ],
+      "debtCount" : 0,
+      "mixedCurrency" : false,
+      "currencies" : [ ],
+      "version" : 0,
+      "groups" : [ ],
+      "plannedExtras" : [ ]
+    }
+  }, {
+    "state" : "first-account",
+    "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
     "request" : null,
     "status" : 200,
     "body" : {

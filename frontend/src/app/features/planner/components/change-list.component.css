@@ -1,0 +1,52 @@
+/* Every value here is a design token (design/README.md). */
+
+.changes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.change {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-2) var(--space-3);
+  padding-block: var(--space-4);
+}
+
+.change + .change {
+  border-block-start: 1px solid var(--line);
+}
+
+.change-main {
+  display: grid;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+
+.change-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.change-name {
+  font-size: var(--text-body-lg);
+  font-weight: var(--weight-bold);
+}
+
+.change-line {
+  font-size: var(--text-small);
+  color: var(--ink-2);
+  font-variant-numeric: var(--numeric);
+}
+
+.change-actions {
+  grid-column: 2;
+  /* The ghost buttons' own inline padding lines their words up with the text above. */
+  margin-inline-start: calc(-1 * var(--space-4));
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}

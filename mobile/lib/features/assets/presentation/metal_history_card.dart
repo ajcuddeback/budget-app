@@ -235,7 +235,7 @@ class _Panel extends StatelessWidget {
                   Text(
                     _move(context, change, history.currency),
                     textDirection: context.amountDirection,
-                    style: text.bodyMedium?.copyWith(color: context.colors.muted),
+                    style: text.bodyMedium?.copyWith(color: context.colors.ink2),
                   ),
               ],
             ),
@@ -277,7 +277,7 @@ class _TableRow extends StatelessWidget {
     final c = context.colors;
     final base = Theme.of(context).textTheme.bodyMedium;
     final style = base?.copyWith(
-      color: header ? c.muted : null,
+      color: header ? c.ink2 : null,
       fontWeight: header || strong ? FontWeight.w700 : null,
       fontFeatures: const [FontFeature.tabularFigures()],
     );
@@ -285,7 +285,7 @@ class _TableRow extends StatelessWidget {
       flex: flex,
       child: Text(
         text,
-        style: dim ? style?.copyWith(color: c.muted) : style,
+        style: dim ? style?.copyWith(color: c.ink2) : style,
         textAlign: end ? TextAlign.end : TextAlign.start,
         // An amount reads in the language's direction, wherever the layout puts it.
         textDirection: end && !dim ? context.amountDirection : null,
@@ -295,7 +295,7 @@ class _TableRow extends StatelessWidget {
       child: Container(
         padding: const EdgeInsetsDirectional.symmetric(vertical: SpaceTokens.s2),
         decoration: BoxDecoration(
-          border: Border(bottom: BorderSide(color: c.divider)),
+          border: Border(bottom: BorderSide(color: c.line)),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,

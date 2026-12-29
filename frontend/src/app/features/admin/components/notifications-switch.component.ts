@@ -123,7 +123,7 @@ export const MAXIMUM_LAN_HOSTS = 10;
       padding-inline-start: var(--space-4);
     }
     .lan {
-      border-block-start: 1px solid var(--color-divider);
+      border-block-start: 1px solid var(--line);
       padding-block-start: var(--space-4);
     }
     .lan-title {

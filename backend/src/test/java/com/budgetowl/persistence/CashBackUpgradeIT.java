@@ -48,7 +48,9 @@ class CashBackUpgradeIT {
     private static final UUID REFUND = UUID.fromString("00000000-0000-0000-0000-0000000000e1");
     private static final UUID PAIR = UUID.fromString("00000000-0000-0000-0000-0000000000f1");
 
-    private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
+    private static LocalDate today() {
+        return LocalDate.now(ZoneOffset.UTC);
+    }
 
     static {
         POSTGRES.start();
@@ -107,7 +109,7 @@ class CashBackUpgradeIT {
                 id == null ? UUID.randomUUID() : id,
                 DEMO,
                 account,
-                TODAY.minusDays(daysAgo),
+                today().minusDays(daysAgo),
                 amount,
                 category,
                 transfer);
@@ -185,7 +187,7 @@ class CashBackUpgradeIT {
         BigDecimal before = accounts.get(OWNER, CARD).balance().amount();
 
         UUID recorded =
-                cashBack.record(OWNER, CARD, new NewCashBack("20.00", TODAY, null, null, null))
+                cashBack.record(OWNER, CARD, new NewCashBack("20.00", today(), null, null, null))
                         .id();
 
         assertThat(accounts.get(OWNER, CARD).balance().amount())

@@ -301,7 +301,46 @@
       "totalElements" : 0,
       "totalPages" : 0,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ ]
+    }
+  }, {
+    "state" : "empty",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&from=2026-08-01&to=2026-08-31",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "pageTotal" : null,
+      "pageTotalCurrency" : null,
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ ]
+    }
+  }, {
+    "state" : "empty",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&uncategorised=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "pageTotal" : null,
+      "pageTotalCurrency" : null,
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ ]
     }
   }, {
     "state" : "empty",
@@ -778,7 +817,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : "2026-07-22"
       }, {
         "id" : "acc-everyday-checking",
         "name" : "Everyday Checking",
@@ -795,7 +835,8 @@
         "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "lastActivityOn" : "2026-07-11"
       } ],
       "page" : 0,
       "size" : 200,
@@ -1331,7 +1372,82 @@
       "totalElements" : 9,
       "totalPages" : 1,
       "tagTotal" : null,
-      "tagTotalCurrency" : null
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ {
+        "date" : "2026-07-22",
+        "total" : "-37.5000",
+        "currency" : "EUR"
+      }, {
+        "date" : "2026-07-20",
+        "total" : "450.0000",
+        "currency" : "EUR"
+      }, {
+        "date" : "2026-07-11",
+        "total" : "-61.2000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-08",
+        "total" : "-84.3000",
+        "currency" : "EUR"
+      }, {
+        "date" : "2026-07-03",
+        "total" : "-198.6000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-07-01",
+        "total" : "3200.0000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-06-20",
+        "total" : "450.0000",
+        "currency" : "EUR"
+      }, {
+        "date" : "2026-06-04",
+        "total" : "-212.4000",
+        "currency" : "USD"
+      }, {
+        "date" : "2026-06-01",
+        "total" : "3200.0000",
+        "currency" : "USD"
+      } ]
+    }
+  }, {
+    "state" : "two-currencies",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&from=2026-08-01&to=2026-08-31",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "pageTotal" : null,
+      "pageTotalCurrency" : null,
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ ]
+    }
+  }, {
+    "state" : "two-currencies",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50&uncategorised=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "pageTotal" : null,
+      "pageTotalCurrency" : null,
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0,
+      "tagTotal" : null,
+      "tagTotalCurrency" : null,
+      "dayTotals" : [ ]
     }
   }, {
     "state" : "two-currencies",

@@ -42,8 +42,15 @@ import tools.jackson.databind.json.JsonMapper;
 class InvestmentMoveIT extends ApiTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
-    private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
-    private static final YearMonth MONTH = YearMonth.from(TODAY);
+
+    private static LocalDate today() {
+        return LocalDate.now(ZoneOffset.UTC);
+    }
+
+    private static YearMonth month() {
+        return YearMonth.from(today());
+    }
+
     private static final String THEIR_HOUSEHOLD = "Hopper";
 
     @Autowired private PlatformTransactionManager transactionManager;
@@ -62,7 +69,7 @@ class InvestmentMoveIT extends ApiTestBase {
         ApiClient owner = seedHousehold().owner();
         UUID checking = createAccount(owner, "Checking", null);
         UUID robo = manualInvestment(owner, "Robo", "1000.00");
-        UUID row = createTransaction(owner, checking, TODAY.toString(), "-500.00", null);
+        UUID row = createTransaction(owner, checking, today().toString(), "-500.00", null);
         assertThat(needsACategory(owner)).isEqualTo(1);
         JsonNode summaryBefore = summary(owner);
         JsonNode monthBefore = incomeAndSpending(owner);
@@ -110,7 +117,7 @@ class InvestmentMoveIT extends ApiTestBase {
         ApiClient owner = seedHousehold().owner();
         UUID checking = createAccount(owner, "Checking", null);
         UUID robo = manualInvestment(owner, "Robo", "1000.00");
-        UUID row = createTransaction(owner, checking, TODAY.toString(), "100.00", null);
+        UUID row = createTransaction(owner, checking, today().toString(), "100.00", null);
         JsonNode before = incomeAndSpending(owner);
 
         ApiResponse filed = file(owner, row, robo);
@@ -133,7 +140,7 @@ class InvestmentMoveIT extends ApiTestBase {
         UUID checking = createAccount(owner, "Checking", null);
         UUID robo = manualInvestment(owner, "Robo", "1000.00");
         UUID ira = manualInvestment(owner, "IRA", "1000.00");
-        UUID row = createTransaction(owner, checking, TODAY.toString(), "-50.00", null);
+        UUID row = createTransaction(owner, checking, today().toString(), "-50.00", null);
         ApiResponse first = file(owner, row, robo);
 
         ApiResponse again = file(owner, row, robo);
@@ -151,7 +158,7 @@ class InvestmentMoveIT extends ApiTestBase {
         ApiClient owner = seedHousehold().owner();
         UUID checking = createAccount(owner, "Checking", null);
         UUID dollars = investment(owner, "Brokerage", "MANUAL", "USD", "1000.00");
-        UUID row = createTransaction(owner, checking, TODAY.toString(), "-50.00", null);
+        UUID row = createTransaction(owner, checking, today().toString(), "-50.00", null);
 
         ApiResponse filed = file(owner, row, dollars);
         ApiResponse added = addMoney(owner, dollars, checking, "50.00", null);
@@ -179,7 +186,7 @@ class InvestmentMoveIT extends ApiTestBase {
                         """
                         {"fromAccountId":"%s","toAccountId":"%s","amount":"10.00","date":"%s"}
                         """
-                                .formatted(checking, savings, TODAY));
+                                .formatted(checking, savings, today()));
         assertThat(transfer.status()).as(transfer.body()).isEqualTo(201);
         UUID leg =
                 jdbc.queryForObject(
@@ -188,8 +195,8 @@ class InvestmentMoveIT extends ApiTestBase {
                         checking);
         assertThat(file(owner, leg, robo).status()).isEqualTo(409);
 
-        UUID filed = createTransaction(owner, checking, TODAY.toString(), "-20.00", null);
-        UUID other = createTransaction(owner, savings, TODAY.toString(), "20.00", null);
+        UUID filed = createTransaction(owner, checking, today().toString(), "-20.00", null);
+        UUID other = createTransaction(owner, savings, today().toString(), "20.00", null);
         assertThat(file(owner, filed, robo).status()).isEqualTo(200);
         ApiResponse paired =
                 owner.post(
@@ -206,7 +213,7 @@ class InvestmentMoveIT extends ApiTestBase {
     void add_money_writes_the_accounts_row_and_undo_removes_only_what_it_recorded() {
         ApiClient owner = seedHousehold().owner();
         UUID checking = createAccount(owner, "Checking", null);
-        UUID coffee = createTransaction(owner, checking, TODAY.toString(), "-4.00", null);
+        UUID coffee = createTransaction(owner, checking, today().toString(), "-4.00", null);
         UUID robo = manualInvestment(owner, "Robo", "1000.00");
 
         ApiResponse added = addMoney(owner, robo, checking, "60.00", "Monthly");
@@ -306,7 +313,7 @@ class InvestmentMoveIT extends ApiTestBase {
                         """
                         {"kind":"CONTRIBUTION","accountId":"%s","amount":"5.00","date":"%s"}
                         """
-                                .formatted(checking, TODAY.plusDays(3)));
+                                .formatted(checking, today().plusDays(3)));
         assertThat(future.status()).isEqualTo(400);
         ApiResponse zero = addMoney(owner, robo, checking, "0.00", null);
         assertThat(zero.status()).as(zero.body()).isEqualTo(400);
@@ -345,7 +352,7 @@ class InvestmentMoveIT extends ApiTestBase {
                 owner.post(
                         "/api/assets/" + isa + "/positions",
                         "{\"symbol\":\"VUSA\",\"type\":\"FUND\",\"quantity\":\"10\",\"date\":\"%s\",\"price\":\"80\"}"
-                                .formatted(TODAY.minusDays(5)));
+                                .formatted(today().minusDays(5)));
         assertThat(fund.status()).as(fund.body()).isEqualTo(201);
         assertThat(value(owner, isa)).isEqualTo("800.0000");
 
@@ -377,9 +384,11 @@ class InvestmentMoveIT extends ApiTestBase {
         UUID checking = createAccount(owner, "Checking", null);
         UUID robo = manualInvestment(owner, "Robo", "1000.00");
         UUID earlier =
-                createTransaction(owner, checking, TODAY.minusDays(2).toString(), "-100.00", null);
+                createTransaction(
+                        owner, checking, today().minusDays(2).toString(), "-100.00", null);
         UUID later =
-                createTransaction(owner, checking, TODAY.minusDays(1).toString(), "-200.00", null);
+                createTransaction(
+                        owner, checking, today().minusDays(1).toString(), "-200.00", null);
         file(owner, later, robo);
         file(owner, earlier, robo);
         assertThat(value(owner, robo)).isEqualTo("1300.0000");
@@ -393,12 +402,12 @@ class InvestmentMoveIT extends ApiTestBase {
     void a_backdated_typed_value_is_built_on_by_the_moves_after_it_and_net_worth_follows() {
         ApiClient owner = seedHousehold().owner();
         UUID checking = createAccount(owner, "Checking", null);
-        UUID robo = investment(owner, "Robo", "MANUAL", "GBP", "1000.00", TODAY.minusDays(20));
-        addMoney(owner, robo, checking, "100.00", null, TODAY.minusDays(10));
+        UUID robo = investment(owner, "Robo", "MANUAL", "GBP", "1000.00", today().minusDays(20));
+        addMoney(owner, robo, checking, "100.00", null, today().minusDays(10));
         assertThat(value(owner, robo)).isEqualTo("1100.0000");
         BigDecimal before = money(read(owner.get("/api/net-worth")), "assets");
 
-        typeValue(owner, robo, "1500.00", TODAY.minusDays(15));
+        typeValue(owner, robo, "1500.00", today().minusDays(15));
 
         assertThat(value(owner, robo))
                 .as("the 100 put in after the typed 1500 builds on it")
@@ -411,7 +420,7 @@ class InvestmentMoveIT extends ApiTestBase {
                         "SELECT id FROM asset_values WHERE asset_id = ? AND value_as_of = ?",
                         UUID.class,
                         robo,
-                        TODAY.minusDays(15));
+                        today().minusDays(15));
         assertThat(owner.delete("/api/assets/" + robo + "/value-entries/" + typed).status())
                 .isEqualTo(204);
         assertThat(value(owner, robo)).as("and back when it goes").isEqualTo("1100.0000");
@@ -425,7 +434,7 @@ class InvestmentMoveIT extends ApiTestBase {
         ApiClient owner = seedHousehold().owner();
         UUID checking = createAccount(owner, "Checking", null);
         UUID robo = manualInvestment(owner, "Robo", "1000.00");
-        UUID row = createTransaction(owner, checking, TODAY.toString(), "-50.00", null);
+        UUID row = createTransaction(owner, checking, today().toString(), "-50.00", null);
         file(owner, row, robo);
 
         ApiResponse edited =
@@ -454,15 +463,15 @@ class InvestmentMoveIT extends ApiTestBase {
     void the_investment_says_what_went_in_what_came_out_and_what_it_grew_by() {
         ApiClient owner = seedHousehold().owner();
         UUID checking = createAccount(owner, "Checking", null);
-        UUID robo = investment(owner, "Robo", "MANUAL", "GBP", "1000.00", TODAY.minusDays(20));
-        addMoney(owner, robo, checking, "500.00", null, TODAY.minusDays(10));
-        takeOut(owner, robo, checking, "100.00", TODAY.minusDays(8));
-        typeValue(owner, robo, "1450.00", TODAY.minusDays(1));
+        UUID robo = investment(owner, "Robo", "MANUAL", "GBP", "1000.00", today().minusDays(20));
+        addMoney(owner, robo, checking, "500.00", null, today().minusDays(10));
+        takeOut(owner, robo, checking, "100.00", today().minusDays(8));
+        typeValue(owner, robo, "1450.00", today().minusDays(1));
 
         JsonNode moves = movesOf(owner, robo, "1m");
 
-        assertThat(moves.get("from").asString()).isEqualTo(TODAY.minusDays(20).toString());
-        assertThat(moves.get("to").asString()).isEqualTo(TODAY.minusDays(1).toString());
+        assertThat(moves.get("from").asString()).isEqualTo(today().minusDays(20).toString());
+        assertThat(moves.get("to").asString()).isEqualTo(today().minusDays(1).toString());
         assertThat(moves.get("putIn").asString()).isEqualTo("500.0000");
         assertThat(moves.get("takenOut").asString()).isEqualTo("100.0000");
         assertThat(new BigDecimal(moves.get("growth").asString()))
@@ -471,7 +480,7 @@ class InvestmentMoveIT extends ApiTestBase {
         assertThat(moves.get("moves")).hasSize(2);
         assertThat(moves.get("count").asLong()).isEqualTo(2);
 
-        typeValue(owner, robo, "1300.00", TODAY);
+        typeValue(owner, robo, "1300.00", today());
         assertThat(new BigDecimal(movesOf(owner, robo, "1m").get("growth").asString()))
                 .as("a fall reads as negative growth")
                 .isEqualByComparingTo("-100");
@@ -489,29 +498,29 @@ class InvestmentMoveIT extends ApiTestBase {
                         {"name":"Home","kind":"PROPERTY","valuation":"MANUAL","value":"410000.00",
                          "valueAsOf":"%s","currency":"GBP"}
                         """
-                                .formatted(TODAY.minusDays(30)));
+                                .formatted(today().minusDays(30)));
         assertThat(home.status()).as(home.body()).isEqualTo(201);
         assertThat(owner.get("/api/assets/" + home.stringField("id") + "/moves").status())
                 .as("only an investment has money moved")
                 .isEqualTo(404);
 
-        UUID robo = investment(owner, "Robo", "MANUAL", "GBP", "1000.00", TODAY.minusDays(40));
-        addMoney(owner, robo, checking, "200.00", null, TODAY.minusDays(10));
+        UUID robo = investment(owner, "Robo", "MANUAL", "GBP", "1000.00", today().minusDays(40));
+        addMoney(owner, robo, checking, "200.00", null, today().minusDays(10));
 
         JsonNode all = movesOf(owner, robo, "all");
         assertThat(all.get("from").asString())
                 .as("all of it starts at the first value")
-                .isEqualTo(TODAY.minusDays(40).toString());
+                .isEqualTo(today().minusDays(40).toString());
         assertThat(all.get("to").asString())
                 .as("a typed investment is worth its latest entry, as of that day")
-                .isEqualTo(TODAY.minusDays(10).toString());
+                .isEqualTo(today().minusDays(10).toString());
         assertThat(all.get("putIn").asString())
                 .as("on its own day, inside the end value")
                 .isEqualTo("200.0000");
         JsonNode year = movesOf(owner, robo, "1y");
         assertThat(year.get("from").asString())
                 .as("a year back is before the first value")
-                .isEqualTo(TODAY.minusDays(40).toString());
+                .isEqualTo(today().minusDays(40).toString());
         JsonNode week = movesOf(owner, robo, "1w");
         assertThat(week.get("from").asString())
                 .as("a range starting after the last value starts at it")
@@ -523,7 +532,7 @@ class InvestmentMoveIT extends ApiTestBase {
         JsonNode empty = movesOf(owner, nothing, "all");
         assertThat(empty.get("from").asString())
                 .as("nothing held yet: it starts and ends today")
-                .isEqualTo(TODAY.toString());
+                .isEqualTo(today().toString());
         assertThat(empty.get("count").asLong()).isZero();
 
         UUID isa = investment(owner, "ISA", "HOLDINGS", "GBP", null);
@@ -531,16 +540,16 @@ class InvestmentMoveIT extends ApiTestBase {
                 owner.post(
                         "/api/assets/" + isa + "/positions",
                         "{\"symbol\":\"VUSA\",\"type\":\"FUND\",\"quantity\":\"10\",\"date\":\"%s\",\"price\":\"80\"}"
-                                .formatted(TODAY.minusDays(5)));
+                                .formatted(today().minusDays(5)));
         assertThat(fund.status()).as(fund.body()).isEqualTo(201);
-        addMoney(owner, isa, checking, "40.00", null, TODAY.minusDays(2));
+        addMoney(owner, isa, checking, "40.00", null, today().minusDays(2));
         JsonNode held = movesOf(owner, isa, "all");
         assertThat(held.get("from").asString())
                 .as("holdings start at the first one bought")
-                .isEqualTo(TODAY.minusDays(5).toString());
+                .isEqualTo(today().minusDays(5).toString());
         assertThat(held.get("to").asString())
                 .as("holdings are worth today")
-                .isEqualTo(TODAY.toString());
+                .isEqualTo(today().toString());
         assertThat(held.get("valueRule").asString()).isEqualTo("CASH_LINE");
         assertThat(new BigDecimal(held.get("growth").asString()))
                 .as("the cash it was given is not growth")
@@ -695,8 +704,8 @@ class InvestmentMoveIT extends ApiTestBase {
         UUID robo = manualInvestment(owner, "Robo", "1000.00");
         UUID sofi = manualInvestment(owner, "SoFi IRA", "8000.00");
         linkToABank(sofi);
-        UUID typed = createTransaction(owner, checking, TODAY.toString(), "-50.00", null);
-        UUID banked = createTransaction(owner, checking, TODAY.toString(), "-70.00", null);
+        UUID typed = createTransaction(owner, checking, today().toString(), "-50.00", null);
+        UUID banked = createTransaction(owner, checking, today().toString(), "-70.00", null);
         file(owner, typed, robo);
         file(owner, banked, sofi);
 
@@ -756,7 +765,7 @@ class InvestmentMoveIT extends ApiTestBase {
         ApiClient owner = household.owner();
         UUID checking = createAccount(owner, "Checking", null);
         UUID robo = manualInvestment(owner, "Robo", "1000.00");
-        UUID row = createTransaction(owner, checking, TODAY.toString(), "-10.00", null);
+        UUID row = createTransaction(owner, checking, today().toString(), "-10.00", null);
         ApiResponse added = addMoney(owner, robo, checking, "10.00", null);
         UUID move = UUID.fromString(added.stringField("id"));
         ApiClient viewer =
@@ -783,7 +792,7 @@ class InvestmentMoveIT extends ApiTestBase {
         ApiClient owner = seedHousehold().owner();
         UUID checking = createAccount(owner, "Checking", null);
         UUID robo = manualInvestment(owner, "Robo", "1000.00");
-        UUID row = createTransaction(owner, checking, TODAY.toString(), "-10.00", null);
+        UUID row = createTransaction(owner, checking, today().toString(), "-10.00", null);
 
         ApiResponse refused =
                 send(
@@ -814,7 +823,8 @@ class InvestmentMoveIT extends ApiTestBase {
         assertThat(addMoney(phone, robo, checking, "10.00", null).status()).isEqualTo(201);
         assertThat(balance(household.owner(), checking)).isEqualTo("80.0000");
         assertThat(browser().get("/api/assets/" + robo + "/moves").status()).isEqualTo(401);
-        UUID row = createTransaction(household.owner(), checking, TODAY.toString(), "-5.00", null);
+        UUID row =
+                createTransaction(household.owner(), checking, today().toString(), "-5.00", null);
         ApiResponse added = addMoney(household.owner(), robo, checking, "1.00", null);
         UUID move = UUID.fromString(added.stringField("id"));
         for (String write : List.of("FILE", "UNFILE", "ADD", "UNDO")) {
@@ -841,7 +851,7 @@ class InvestmentMoveIT extends ApiTestBase {
         ApiClient owner = seedHousehold().owner();
         UUID checking = createAccount(owner, "Checking", null);
         UUID robo = manualInvestment(owner, "Robo", "1000.00");
-        UUID row = createTransaction(owner, checking, TODAY.toString(), "-10.00", null);
+        UUID row = createTransaction(owner, checking, today().toString(), "-10.00", null);
         Theirs theirs = seedTheirs();
 
         assertThat(file(owner, row, theirs.asset()).status()).isEqualTo(404);
@@ -896,7 +906,7 @@ class InvestmentMoveIT extends ApiTestBase {
                 client.post(
                         "/api/transactions",
                         "{\"accountId\":\"%s\",\"date\":\"%s\",\"amount\":\"%s\",\"payeeName\":\"%s\"}"
-                                .formatted(account, TODAY, amount, payee));
+                                .formatted(account, today(), amount, payee));
         assertThat(created.status()).as(created.body()).isEqualTo(201);
     }
 
@@ -906,7 +916,7 @@ class InvestmentMoveIT extends ApiTestBase {
 
     private UUID investment(
             ApiClient client, String name, String valuation, String currency, String value) {
-        return investment(client, name, valuation, currency, value, TODAY.minusDays(30));
+        return investment(client, name, valuation, currency, value, today().minusDays(30));
     }
 
     private UUID investment(
@@ -968,7 +978,7 @@ class InvestmentMoveIT extends ApiTestBase {
     }
 
     private static String moveBody(String kind, UUID account, String amount, String note) {
-        return moveBody(kind, account, amount, note, TODAY);
+        return moveBody(kind, account, amount, note, today());
     }
 
     private static String moveBody(
@@ -1040,12 +1050,17 @@ class InvestmentMoveIT extends ApiTestBase {
     }
 
     private static JsonNode summary(ApiClient client) {
-        return read(client.get("/api/periods/" + MONTH + "/summary"));
+        return read(client.get("/api/periods/" + month() + "/summary"));
     }
 
     private static JsonNode incomeAndSpending(ApiClient client) {
         JsonNode report =
-                read(client.get("/api/reports/income-and-spending?from=" + MONTH + "&to=" + MONTH));
+                read(
+                        client.get(
+                                "/api/reports/income-and-spending?from="
+                                        + month()
+                                        + "&to="
+                                        + month()));
         JsonNode currencies = report.get("currencies");
         if (currencies.isEmpty()) {
             return JSON.readTree(

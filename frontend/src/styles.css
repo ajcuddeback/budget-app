@@ -2,6 +2,7 @@
 @import './assets/fonts/fonts.css';
 @import './styles/tokens.css';
 @import './styles/components.css';
+@import './styles/settings.css';
 
 *,
 *::before,
@@ -16,32 +17,41 @@ html {
 
 body {
   margin: 0;
-  background: var(--color-bg);
-  color: var(--color-text);
+  background: var(--bg);
+  color: var(--ink);
   font-family: var(--font-body);
-  font-size: 1rem;
-  line-height: 1.6;
+  font-size: var(--text-body);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-body);
   -webkit-font-smoothing: antialiased;
 }
 
+/* Fraunces, soft cut, for headings only: it is used from --text-heading up, never for a column of
+   money (its digits are proportional) and never for body text (design/README.md, Type). */
 h1,
 h2,
 h3 {
-  font-family: var(--font-heading);
-  font-weight: var(--font-heading-weight);
-  line-height: 1.1;
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+  font-variation-settings: var(--display-axes);
+  line-height: var(--leading-tight);
   letter-spacing: -0.01em;
   margin: 0;
 }
 
-/* Keyboard focus is themed, never the browser default (design/canvas/_ds/…/readme.md). */
+/* Keyboard focus is themed, never the browser default: a blue ring set off by a ground-coloured
+   gap, distinct from every fill and 3:1 or better on every ground (--focus-ring, design/README.md).
+   The transparent outline is kept for forced-colours mode, which drops box-shadow and paints the
+   outline in the system's highlight colour instead. */
 :focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid transparent;
   outline-offset: 2px;
+  box-shadow: var(--focus-ring);
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--color-accent) 30%, transparent);
+  background: var(--brand-soft);
+  color: var(--ink);
 }
 
 /* Layout uses logical properties so RTL works without a second stylesheet (ADR-0023). */

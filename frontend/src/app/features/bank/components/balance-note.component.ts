@@ -19,7 +19,7 @@ import { firstValueFrom } from 'rxjs';
 import { DateOnlyPipe, MoneyPipe } from '../../../core/i18n/format.pipes';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
-import { compareAmounts } from '../../../core/money';
+import { compareAmounts, magnitude } from '../../../core/money';
 import type { AccountBank } from '../../accounts/data/account.models';
 import { CheckSaid, bankLines } from '../data/bank-check';
 import { bankStatus } from '../data/bank-status';
@@ -33,7 +33,7 @@ const PENDING_SHOWN = 10;
 
 /**
  * What the bank says about a linked account (rules 32 and 32b). When it differs from Budget Owl,
- * one line says both figures: "Bank says … · Budget Owl says …". Opening it lists what was entered
+ * one line says both: "Your bank says …, which is … more.". Opening it lists what was entered
  * that no bank line matches yet, each a link to the row in Transactions, where its usual actions
  * are, and under them *Use the bank's balance*. Then, a line each, the day of the bank's balance and
  * when Budget Owl last reached the bank, or that it cannot now (#174). Then one status line (rule
@@ -58,11 +58,11 @@ const PENDING_SHOWN = 10;
           >
             <span>
               {{
-                'bank.gap.line'
+                gapKey()
                   | t
                     : {
                         bank: (bank().balance | money: currency()),
-                        ours: (bank().ledgerBalance | money: currency()),
+                        difference: (gapSize() | money: currency()),
                       }
               }}
             </span>
@@ -225,7 +225,7 @@ const PENDING_SHOWN = 10;
       }
       @if (bank().openQuestions > 0) {
         <p class="small">
-          <a class="link" routerLink="/bank-connections/questions">
+          <a class="link" routerLink="/needs-you">
             {{ (differs() ? 'bank.note.answerFirst' : 'bank.note.questions') | t }}
           </a>
         </p>
@@ -284,7 +284,12 @@ const PENDING_SHOWN = 10;
     </ng-template>
 
     <ng-template #notAtBankList let-found>
-      <p class="small muted">{{ 'bank.gap.notAtBank' | t }}</p>
+      <p class="small muted">
+        {{
+          (found.notAtBank.count === 1 ? 'bank.gap.notAtBankOne' : 'bank.gap.notAtBankCount')
+            | t: { count: found.notAtBank.count }
+        }}
+      </p>
       <ul class="entries">
         @for (entry of found.notAtBank.entries; track entry.transactionId) {
           <li>
@@ -319,25 +324,26 @@ const PENDING_SHOWN = 10;
       display: inline-flex;
       align-items: baseline;
       gap: var(--space-1);
-      min-block-size: 1.75rem;
-      padding: 0;
+      min-block-size: var(--touch);
+      padding: var(--space-2) var(--space-3);
       border: 0;
-      background: transparent;
-      color: var(--color-accent-text);
+      border-radius: var(--radius-md);
+      background: var(--surface-sunk);
+      color: var(--ink);
       font: inherit;
       font-weight: 600;
       text-align: start;
       cursor: pointer;
     }
     .gap-line:hover {
-      color: var(--color-accent-text-hover);
+      color: var(--brand-strong);
     }
     .gap {
       display: flex;
       flex-direction: column;
       gap: var(--space-1);
       padding-inline-start: var(--space-3);
-      border-inline-start: 2px solid var(--color-divider);
+      border-inline-start: 2px solid var(--line);
     }
     .gap[hidden] {
       display: none;
@@ -365,27 +371,27 @@ const PENDING_SHOWN = 10;
       gap: var(--space-1);
       margin-block-start: var(--space-1);
       padding-inline-start: var(--space-3);
-      border-inline-start: 2px dashed var(--color-divider);
-      color: var(--color-muted);
+      border-inline-start: 2px dashed var(--line);
+      color: var(--ink-2);
     }
     .pending-title {
       font-weight: 600;
     }
     .pending-entries .entry {
       padding-block: 0;
-      color: var(--color-muted);
+      color: var(--ink-2);
     }
     .warn {
       display: flex;
       flex-direction: column;
       gap: var(--space-1);
       padding: var(--space-2) var(--space-3);
-      border: 1px solid var(--color-divider);
+      border: 1px solid var(--line);
       border-radius: var(--radius-sm);
-      background: var(--color-surface);
+      background: var(--surface);
     }
     .warn:focus-visible {
-      outline: 2px solid var(--color-accent-text);
+      outline: 2px solid var(--brand);
       outline-offset: 2px;
     }
     .warn-actions {
@@ -404,6 +410,8 @@ export class BankBalanceNoteComponent {
   readonly name = input.required<string>();
   readonly canWrite = input(false);
   readonly busy = input(false);
+  /** The row already shows when the bank was last checked: only a failing check is said again. */
+  readonly checkShown = input(false);
 
   readonly correctRequested = output<void>();
 
@@ -523,12 +531,15 @@ export class BankBalanceNoteComponent {
     const bank = this.bank();
     const figureDay =
       bank.balance !== undefined && this.comparable() ? (bank.asOfDate ?? null) : null;
-    return bankLines(
+    const lines = bankLines(
       figureDay,
       { checkedAt: bank.lastSyncedAt ?? null, failing: bank.checkFailing ?? false },
       { date: (iso) => this.i18n.formatDate(iso), time: (iso) => this.i18n.formatTime(iso) },
       new Date(),
     );
+    return this.checkShown()
+      ? lines.filter((line) => !/^bank\.check\.(today|on|never)$/.test(line.key))
+      : lines;
   });
   /** Budget Owl's figure came with the bank's, so the two can be compared at all. */
   protected readonly comparable = computed(() => {
@@ -544,6 +555,14 @@ export class BankBalanceNoteComponent {
       compareAmounts(difference, '0') !== 0
     );
   });
+
+  /** Bank minus Budget Owl: more when the bank holds more. */
+  protected readonly gapKey = computed(() =>
+    compareAmounts(this.bank().difference ?? '0', '0') === 1
+      ? 'bank.gap.saysMore'
+      : 'bank.gap.saysLess',
+  );
+  protected readonly gapSize = computed(() => magnitude(this.bank().difference ?? '0'));
 
   /** Opens the reasons, reading them each time so they are never older than the line. */
   protected async toggle(): Promise<void> {

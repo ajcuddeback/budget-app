@@ -19,9 +19,16 @@ Budget Owl never pairs rows for you, and never suggests which rows go together. 
 
 1. Go to **Transactions**, and find one of the two rows.
 
-2. Select **This is a transfer…** on that row.
+2. Select that row.
 
-   ![Two rows at the top of the Transactions list: TRANSFER FROM CHK 4417, $300.00, Aug 19, 2026, Emergency Fund, and ONLINE TRANSFER TO SAVINGS, -$300.00, Aug 18, 2026, Everyday Checking, whose This is a transfer… button is circled.](../images/pair-two-rows-into-a-transfer--row-button.png)
+   Its details open: in a panel beside the list on a wide screen, or sliding up from the bottom on
+   a phone or a narrow window.
+
+3. Select **This is a transfer…** at the bottom of the details.
+
+   ![The details of ONLINE TRANSFER TO SAVINGS, -$300.00, Aug 18, 2026, Everyday Checking, with This is a transfer… at the bottom circled.](../images/pair-two-rows-into-a-transfer--row-button.png)
+
+   It isn't offered on a transaction you've split across categories.
 
    A window called **Pair this with the other half of a transfer** opens. **This row** shows the
    row you started from.
@@ -31,11 +38,13 @@ Budget Owl never pairs rows for you, and never suggests which rows go together. 
    **Rows to choose from** lists rows in your other accounts where the money went the other way,
    newest first. Nothing is ticked for you.
 
-3. If the list is long, narrow it with **Other account**, **From** and **To**.
+4. If the list is long, narrow it with **Other account**, **From** and **To**.
 
-4. Tick the other half of the transfer.
+5. Tick the other half of the transfer.
 
-5. Read the box above the buttons, then select **Pair these two rows**.
+6. Read the box above the buttons.
+
+7. Select **Pair these two rows**.
 
    ![The Emergency Fund row ticked; underneath, a box saying both rows will lose their category and payee and stop counting as income or spending; and Pair these two rows, circled, ready to select.](../images/pair-two-rows-into-a-transfer--chosen.png)
 
@@ -46,23 +55,29 @@ Budget Owl never pairs rows for you, and never suggests which rows go together. 
 
 ![The banner Paired into a transfer., as it appears above the list.](../images/pair-two-rows-into-a-transfer--paired.png)
 
-**Paired into a transfer.** appears above the list. The two rows now read **Transfer out** and
-**Transfer in**, with **Between your accounts** instead of a category and a **Transfer** badge —
-the same as a transfer you record with **Move money**. See
+**Paired into a transfer.** appears above the list. The two rows become one, named for where the
+money went, such as **Moved to Emergency Fund**, with **Between your accounts** instead of a
+category — the same as a transfer you record with **Move money**. See
 [Move money between your own accounts](move-money-between-accounts.md#what-youll-see).
 
-Each row keeps its own date. If you edit the transfer later and leave **Date** alone, both dates
-stay as they are; the window says what each half's date is when they differ.
+Each half keeps its own date. In the list, the one row sits under the later of the two days;
+narrow the list to one account to see that account's half on its own date. If you edit the
+transfer later and leave **Date** alone, both dates stay as they are; the window says what each
+half's date is when they differ.
 
 ## Split a transfer back into two rows
 
 If you paired the wrong rows, split them again.
 
-1. Select **Split into two rows** on either half of the transfer.
+1. Select the transfer in the list.
 
-   ![A transfer row with Edit, Split into two rows (circled) and Delete.](../images/pair-two-rows-into-a-transfer--split-button.png)
+   Its details open, with **Edit**, **Split into two rows** and **Delete**.
 
-2. Select **Split** in the **Split this transfer into two rows?** window.
+2. Select **Split into two rows**.
+
+   ![The details of a transfer, with Edit, Split into two rows (circled) and Delete.](../images/pair-two-rows-into-a-transfer--split-button.png)
+
+3. Select **Split** in the **Split this transfer into two rows?** window.
 
    ![The Split this transfer into two rows? window: both rows stay with their amounts and dates but come back with no category and no payee, and count as income and spending again. Cancel and Split buttons.](../images/pair-two-rows-into-a-transfer--split-confirm.png)
 

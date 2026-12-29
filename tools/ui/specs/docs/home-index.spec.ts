@@ -1,5 +1,6 @@
 import { expect, test } from '../../helpers/doc-capture.js';
 import { mockApi } from '../../helpers/mock-api.js';
+import { openOptionalFeatures } from '../../helpers/nav.js';
 
 /**
  * Screens for the guides turn-on-the-house-price-index and follow-house-prices-for-your-home
@@ -17,6 +18,7 @@ test('@doc the house price index switch', async ({ page, doc }) => {
   await mockApi(page, { session: 'owner' });
 
   await page.goto('/admin');
+  await openOptionalFeatures(page);
   const section = page.locator('section[aria-labelledby="admin-house-price-index-heading"]');
   await expect(section).toBeVisible();
   await doc.capture(
@@ -38,37 +40,37 @@ test('@doc a home following house prices', async ({ page, doc }) => {
   doc.guide('follow-house-prices-for-your-home');
   await mockApi(page, { session: 'owner', withHome: true, homeIndex: 'on' });
 
-  await page.goto('/assets?tab=property');
+  await page.goto('/assets');
   const prompt = page.getByRole('button', {
-    name: /Follow house prices in your area\s+Maple Street house/,
+    name: /^Follow house prices\s+Maple Street house/,
   });
   await expect(prompt).toBeVisible();
   await doc.capture(
     'before',
-    'The Property tab with the Maple Street house at $372,000.00, updated June 2025, and the line Follow house prices in your area under it.',
-    { highlight: prompt, step: 1 },
+    'The Maple Street house’s card on Things you own at $372,000.00, Your value · Jun 1, 2025, with Follow house prices among its actions.',
+    { focus: page.getByTestId('asset-ast-0005'), highlight: prompt, step: 1 },
   );
 
   await prompt.click();
   const dialog = page.getByRole('dialog', { name: 'Edit asset' });
   await expect(dialog.getByLabel('Follow house prices in your area')).toBeChecked();
-  await expect(dialog).toContainText('Your address isn’t needed or sent.');
+  await expect(dialog.getByTestId('index-sends')).toHaveText(
+    'Downloads a public price index. Sends nothing about your home.',
+  );
   await dialog.getByLabel('Place').selectOption({ label: 'Ohio' });
   await doc.capture(
     'form',
-    'Edit asset with Follow house prices in your area ticked, the note that your address isn’t needed or sent, Area set to State and Place set to Ohio.',
+    'Edit asset with Follow house prices in your area ticked, the note that it downloads a public price index and sends nothing about your home, Area set to State and Place set to Ohio.',
     { focus: dialog },
   );
 
   await dialog.getByRole('button', { name: 'Save' }).click();
   await expect(dialog).toBeHidden();
-  const estimate = page.getByText(
-    'Estimated from the FHFA house price index for Ohio, through 2026 Q3',
-  );
-  await expect(estimate).toBeVisible();
+  const estimate = page.getByTestId('asset-ast-0005').getByTestId('source');
+  await expect(estimate).toContainText('Estimate · ');
   await doc.capture(
     'following',
-    'The Maple Street house now at $388,686.18, estimated from the FHFA house price index for Ohio, through 2026 Q3.',
+    'The Maple Street house’s card now at $388,686.18, with the Estimate chip and Estimate · and the day of the figure.',
     { highlight: estimate },
   );
 });

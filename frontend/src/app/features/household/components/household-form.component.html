@@ -17,16 +17,15 @@
     fieldId="household-currency"
     [control]="form.controls.baseCurrency"
     [label]="'household.baseCurrency' | t"
-    [hint]="'household.baseCurrencyHint' | t"
+    [hint]="'household.baseCurrencyFieldHint' | t"
   />
 
-  @if (canEdit()) {
-    <div>
-      <button type="submit" class="btn btn-primary" [disabled]="busy()">
-        {{ (busy() ? 'common.saving' : 'common.save') | t }}
-      </button>
-    </div>
-  } @else {
-    <p class="field-hint">{{ 'household.ownerOnlyEdit' | t }}</p>
-  }
+  <div class="cluster">
+    <button type="submit" class="btn btn-primary" [disabled]="busy()">
+      {{ (busy() ? 'common.saving' : 'common.save') | t }}
+    </button>
+    <button type="button" class="btn btn-ghost" [disabled]="busy()" (click)="cancelled.emit()">
+      {{ 'common.cancel' | t }}
+    </button>
+  </div>
 </form>

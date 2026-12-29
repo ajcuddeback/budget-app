@@ -19,7 +19,9 @@ import org.junit.jupiter.api.Test;
         })
 class BillPaysOffDebtIT extends ApiTestBase {
 
-    private static final String TODAY = LocalDate.now(ZoneOffset.UTC).toString();
+    private static String today() {
+        return LocalDate.now(ZoneOffset.UTC).toString();
+    }
 
     private static final String CAR_PAYMENT =
             """
@@ -41,7 +43,7 @@ class BillPaysOffDebtIT extends ApiTestBase {
                                         ,"paysOffDebt":{"create":{"type":"CAR_LOAN",
                                          "balance":"18400.00","balanceDate":"%s","apr":"6.4"}}
                                         """
-                                                .formatted(TODAY)));
+                                                .formatted(today())));
 
         assertThat(created.status()).isEqualTo(201);
         assertThat(created.stringField("debtName")).isEqualTo("Car payment");
@@ -67,7 +69,7 @@ class BillPaysOffDebtIT extends ApiTestBase {
                                         ,"paysOffDebt":{"create":{"type":"CAR_LOAN",
                                          "balance":"0.00","balanceDate":"%s","apr":"6.4"}}
                                         """
-                                                .formatted(TODAY)));
+                                                .formatted(today())));
 
         assertThat(refused.status()).isEqualTo(422);
         assertThat(jdbc.queryForObject("SELECT count(*) FROM bills", Integer.class)).isZero();
@@ -140,7 +142,7 @@ class BillPaysOffDebtIT extends ApiTestBase {
                                         ,"paysOffDebt":{"debtId":"%s","create":{"type":"CAR_LOAN",
                                          "balance":"18400.00","balanceDate":"%s","apr":"6.4"}}
                                         """
-                                                .formatted(loan, TODAY)));
+                                                .formatted(loan, today())));
         ApiResponse neither =
                 household.owner().post("/api/bills", CAR_PAYMENT.formatted(",\"paysOffDebt\":{}"));
 
@@ -163,7 +165,7 @@ class BillPaysOffDebtIT extends ApiTestBase {
                                         ,"paysOffDebt":{"create":{"type":"CAR_LOAN",
                                          "balance":"18400.00","balanceDate":"%s","apr":"6.4"}}
                                         """
-                                                .formatted(TODAY)));
+                                                .formatted(today())));
 
         assertThat(refused.status()).isEqualTo(403);
     }

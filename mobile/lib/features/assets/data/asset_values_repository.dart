@@ -7,30 +7,6 @@ import 'package:budget_owl/features/assets/domain/asset_values.dart';
 import 'package:budget_owl/features/assets/domain/metal_history.dart' show MetalRange;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// `GET /api/assets/values/history?kind=&range=` — a kind's lines over time. A server a release
-/// behind answers 404, which the card reads as "nothing to show", not a failure.
-final class KindValueHistoryResource extends CachedResource<KindValueHistory> {
-  KindValueHistoryResource(this.args);
-
-  final ({String kind, MetalRange range}) args;
-
-  @override
-  String get path => '/api/assets/values/history';
-
-  @override
-  Map<String, String> get query => {'kind': args.kind, 'range': args.range.wire};
-
-  @override
-  KindValueHistory decode(JsonMap json) => KindValueHistory.fromJson(json);
-}
-
-final kindValueHistoryProvider = NotifierProvider.autoDispose
-    .family<
-      KindValueHistoryResource,
-      Snapshot<KindValueHistory>,
-      ({String kind, MetalRange range})
-    >(KindValueHistoryResource.new);
-
 /// `GET /api/assets/{id}/value-history?range=` — one asset's step line.
 final class AssetValueHistoryResource extends CachedResource<AssetValueSeries> {
   AssetValueHistoryResource(this.args);
@@ -103,16 +79,3 @@ final class ValueEntriesWriter {
 }
 
 final valueEntriesWriterProvider = Provider<ValueEntriesWriter>(ValueEntriesWriter.new);
-
-/// The tab last chosen on the Assets screen, a kind, kept in memory for the app's lifetime and never
-/// written anywhere (the debt page's tabs do the same).
-final class AssetsTabNotifier extends Notifier<String?> {
-  @override
-  String? build() => null;
-
-  String? get kind => state;
-
-  set kind(String? kind) => state = kind;
-}
-
-final assetsTabProvider = NotifierProvider<AssetsTabNotifier, String?>(AssetsTabNotifier.new);

@@ -1,4 +1,5 @@
 import { expect, test } from '../../helpers/doc-capture.js';
+import { formDialog, ledgerFilters, ledgerRow, openLedger, openRow } from '../../helpers/ledger.js';
 import { mockApi } from '../../helpers/mock-api.js';
 
 /**
@@ -143,48 +144,49 @@ test('@doc transfers: choosing the same account twice', async ({ page, doc }) =>
 test('@doc transfers: a transfer in the list, and changing one', async ({ page, doc }) => {
   doc.guide('move-money-between-accounts');
 
-  await page.goto('/transactions');
-  const transferRows = page.locator('.ledger-row').filter({ hasText: 'Between your accounts' });
-  await expect(transferRows).toHaveCount(2);
+  await openLedger(page);
+  const moved = ledgerRow(page, /^Moved to Emergency Fund/);
+  await expect(moved).toHaveCount(1);
   await doc.capture(
     'two-rows',
-    'The list showing the same transfer twice: Transfer in, $500.00 into Emergency Fund, and Transfer out, -$500.00 from Everyday Checking, both dated Aug 16, 2026 and both labelled Between your accounts with a Transfer badge.',
+    'The list showing one transfer as one row: Moved to Emergency Fund, $500.00 moved, with Everyday Checking → Emergency Fund and Between your accounts under it.',
     { fullPage: true },
-  );
-
-  await doc.capture(
-    'one-row',
-    'One transfer row close up: Transfer out, -$500.00, Aug 16, 2026, Everyday Checking, Between your accounts, Transfer, with the note Transfer to Emergency Fund and Edit and Delete buttons.',
-    { focus: transferRows.last() },
   );
 
   // The guide says filtering by one account leaves that account's half of the transfer. Asserted
   // rather than asserted-in-prose, so the sentence cannot quietly stop being true.
-  await page.getByLabel('Account', { exact: true }).selectOption({ label: 'Everyday Checking' });
-  await expect(transferRows).toHaveCount(1);
-  await expect(transferRows.first()).toContainText('Transfer out');
-  await page.getByRole('button', { name: 'Clear filters' }).click();
-  await expect(transferRows).toHaveCount(2);
+  const account = ledgerFilters(page).getByLabel('Account', { exact: true });
+  await account.selectOption({ label: 'Everyday Checking' });
+  const half = ledgerRow(page, /^Transfer out/);
+  await expect(half).toHaveCount(1);
+  await doc.capture(
+    'one-row',
+    'The list narrowed to Everyday Checking: one row reading Transfer out, -$500.00, with Between your accounts and the note "Transfer to Emergency Fund" under it.',
+    { focus: half },
+  );
+  await account.selectOption({ label: 'All accounts' });
+  await expect(moved).toHaveCount(1);
 
-  await transferRows.last().getByRole('button', { name: 'Edit' }).click();
-  const dialog = page.getByRole('dialog');
+  const panel = await openRow(page, /^Moved to Emergency Fund/);
+  await panel.getByRole('button', { name: 'Edit', exact: true }).click();
+  const dialog = formDialog(page);
   await expect(dialog.getByRole('heading', { name: 'Edit this transfer' })).toBeVisible();
   await doc.capture(
     'edit',
-    'The Edit this transfer window: the two accounts named as Everyday Checking to Emergency Fund with no lists to change them, then Amount that left, Date and Note.',
+    'The Edit this transfer window: Accounts reading "Everyday Checking → Emergency Fund" with no lists beside them, then Amount that left holding 500.00 and Date holding 08/16/2026.',
   );
 });
 
 test('@doc transfers: removing a transfer', async ({ page, doc }) => {
   doc.guide('move-money-between-accounts');
 
-  await page.goto('/transactions');
-  const row = page.locator('.ledger-row').filter({ hasText: 'Between your accounts' }).last();
-  await row.getByRole('button', { name: 'Delete' }).click();
-  await expect(page.getByRole('dialog')).toContainText(/Both halves/i);
+  await openLedger(page);
+  const panel = await openRow(page, /^Moved to Emergency Fund/);
+  await panel.getByRole('button', { name: 'Delete', exact: true }).click();
+  await expect(formDialog(page)).toContainText(/Both halves/i);
   await doc.capture(
     'delete-confirm',
-    'The Delete this transfer? window, saying both halves go and both account balances go back to what they were, and that it cannot be undone.',
+    'The Delete this transfer? window: "Both halves go, and both account balances go back to what they were. This can\'t be undone.", with Cancel and Delete buttons.',
   );
 });
 
@@ -192,14 +194,12 @@ test('@doc transfers: what a viewer sees', async ({ page, doc }) => {
   doc.guide('move-money-between-accounts');
 
   await mockApi(page, { session: 'viewer' });
-  await page.goto('/transactions');
-  await expect(
-    page.locator('.ledger-row').filter({ hasText: 'Between your accounts' }).first(),
-  ).toBeVisible();
+  await openLedger(page);
+  await expect(ledgerRow(page, /^Moved to Emergency Fund/)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Move money' })).toHaveCount(0);
   await doc.capture(
     'viewer',
-    'The Transactions screen as a viewer: the transfer rows are there with their amounts, and there is no Move money button and no buttons on any row.',
+    'The Transactions screen as a viewer: the transfer with its amount, and no Move money button.',
     { fullPage: true },
   );
 });

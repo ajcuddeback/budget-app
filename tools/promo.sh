@@ -8,6 +8,8 @@
 # Writes tools/promo/out/budget-owl-promo.mp4 (with music) and budget-owl-promo-silent.mp4.
 # Needs node, ffmpeg, python3 with numpy, and Flutter for the phone screens. See tools/promo/README.md.
 set -euo pipefail
+# Never let the flutter or dart tool report usage from this repo's scripts (ADR-0016).
+export FLUTTER_SUPPRESS_ANALYTICS=true DART_SUPPRESS_ANALYTICS=true
 cd "$(dirname "$0")/.."
 ROOT="$PWD"
 P="$ROOT/tools/promo"

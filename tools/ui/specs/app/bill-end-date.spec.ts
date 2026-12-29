@@ -11,7 +11,7 @@ import { expect, test } from '../../helpers/ui-test.js';
  * - **"Ends on" is on the bill form**, and sent only when it changed: an edit that leaves it says
  *   nothing, so it is never dropped. Emptying it removes it.
  * - **An end date before the start is said under the field**, before anything is sent.
- * - **A bill that ends says so on its row**, and once it has ended and has nothing in the month it
+ * - **A bill that ends says so on its row** (under the row's More), and once it has ended and has nothing in the month it
  *   moves to Ended bills, with Edit (to move or remove the end) and no Restore: it is not retired.
  * - **The Planner sends a bill amount with the date it applies from**, and an end date on its own.
  *
@@ -53,6 +53,25 @@ async function openBills(page: Page): Promise<void> {
 const billsRegion = (page: Page) => page.getByRole('region', { name: 'Your bills' });
 const dialog = (page: Page) => page.getByRole('dialog');
 
+/**
+ * Council tax's row this month (Redesign A: a row per occurrence). Its facts — the schedule, and
+ * "Ends …" — and its Edit are under the row's More, so they are read and pressed there.
+ */
+const councilRow = (page: Page) =>
+  billsRegion(page)
+    .getByRole('listitem')
+    .filter({ has: page.getByText('Council tax', { exact: true }) })
+    .first();
+
+async function openCouncilMore(page: Page) {
+  await councilRow(page).locator('summary').filter({ hasText: 'More for Council tax' }).click();
+}
+
+async function editCouncil(page: Page) {
+  await openCouncilMore(page);
+  await councilRow(page).getByRole('button', { name: 'Edit', exact: true }).click();
+}
+
 for (const theme of ['light', 'dark'] as const) {
   test.describe(`a bill end date, ${theme}`, () => {
     test.beforeEach(async ({ page }) => {
@@ -68,8 +87,9 @@ for (const theme of ['light', 'dark'] as const) {
       await withEnds(page);
       await openBills(page);
 
-      const council = billsRegion(page).locator('#bill-bil-0004');
-      await expect(council).toContainText('Ends Mar 31, 2027');
+      // "Ends …" is one of the bill's facts under its row's More.
+      await openCouncilMore(page);
+      await expect(councilRow(page).getByText('Ends Mar 31, 2027')).toBeVisible();
       await expect(billsRegion(page).getByRole('heading', { name: 'Ended bills' })).toBeVisible();
       const swim = billsRegion(page).locator('#bill-bil-0097');
       await expect(swim).toContainText('Ended Jun 30, 2026');
@@ -89,10 +109,7 @@ for (const theme of ['light', 'dark'] as const) {
     }) => {
       const calls = await withEnds(page);
       await openBills(page);
-      await billsRegion(page)
-        .locator('#bill-bil-0004')
-        .getByRole('button', { name: 'Edit', exact: true })
-        .click();
+      await editCouncil(page);
 
       const end = dialog(page).getByLabel('Ends on (optional)');
       await expect(end).toHaveValue('2027-03-31');
@@ -121,10 +138,7 @@ for (const theme of ['light', 'dark'] as const) {
     test('an edit that leaves the end date sends nothing about it', async ({ page }) => {
       const calls = await withEnds(page);
       await openBills(page);
-      await billsRegion(page)
-        .locator('#bill-bil-0004')
-        .getByRole('button', { name: 'Edit', exact: true })
-        .click();
+      await editCouncil(page);
       await dialog(page).getByLabel('Name').fill('Council tax band D');
       await dialog(page).getByRole('button', { name: 'Save' }).click();
 
@@ -158,6 +172,7 @@ for (const theme of ['light', 'dark'] as const) {
       await page.clock.setFixedTime(FROZEN);
       await page.goto('/planner/scn-0001');
 
+      await page.getByText(/^Every figure for /).click();
       await page.getByRole('button', { name: 'Edit Phone' }).click();
       await dialog(page).getByLabel('Amount', { exact: true }).fill('140');
       await dialog(page).getByLabel('Amount applies from').fill('2027-03-01');

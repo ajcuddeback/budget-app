@@ -68,7 +68,7 @@ class RecordedOffer extends StatelessWidget {
                 ),
                 subtitle: Text(
                   row.suggestedBy.tag(l),
-                  style: text.bodySmall?.copyWith(color: context.colors.muted),
+                  style: text.bodySmall?.copyWith(color: context.colors.ink2),
                 ),
               ),
               RadioListTile<bool>(

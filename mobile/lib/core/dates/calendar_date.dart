@@ -46,6 +46,16 @@ final class CalendarDate implements Comparable<CalendarDate> {
   /// "Thursday 20 August" / "Thursday, August 20", by locale — a ledger's day heading.
   String heading(String locale) => DateFormat.MMMMEEEEd(locale).format(_utc);
 
+  /// "Thursday, Aug 20" — the timeline's day heading, as the web draws it.
+  String dayHeading(String locale) =>
+      DateFormat.EEEE(locale).addPattern(DateFormat.MMMd(locale).pattern, ', ').format(_utc);
+
+  /// The date [days] later (earlier when negative), by the calendar.
+  CalendarDate addDays(int days) {
+    final moved = _utc.add(Duration(days: days));
+    return CalendarDate(moved.year, moved.month, moved.day);
+  }
+
   /// Midday local, for a platform date picker. Never used to compute a date back.
   DateTime get forPicker => DateTime(year, month, day, 12);
 

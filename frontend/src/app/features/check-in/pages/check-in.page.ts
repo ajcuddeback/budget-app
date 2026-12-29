@@ -19,6 +19,11 @@ import { MessageKey, MessageParams } from '../../../core/i18n/messages';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog.component';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
+import { AvatarComponent } from '../../../shared/components/avatar.component';
+import { ChipComponent, ChipTone } from '../../../shared/components/chip.component';
+import { IconComponent } from '../../../shared/components/icon.component';
+import { InboxItemComponent } from '../../../shared/components/inbox-item.component';
+import { OwlNoteComponent } from '../../../shared/components/owl-note.component';
 import { NoHouseholdComponent } from '../../../shared/components/no-household.component';
 import { PayLinkComponent } from '../../../shared/components/pay-link.component';
 import { Answered, BankQuestionListComponent } from '../../bank/components/question-list.component';
@@ -52,7 +57,6 @@ import { Category } from '../../categories/data/category.models';
 import {
   AnswerBody,
   AnswerChoice,
-  CheckInStatus,
   BillChoice,
   CardDue,
   Choice,
@@ -66,10 +70,12 @@ import {
 } from '../data/check-in.models';
 import { CheckInService, WEEK_PATTERN } from '../data/check-in.service';
 import {
+  CategoryChip,
   Formatters,
   Said,
   accountSaid,
   answeredBy,
+  categoryChips,
   choiceEffect,
   choiceLabel,
   chosenCategory,
@@ -81,6 +87,7 @@ import {
   magnitude,
   nextStepKey,
   nextWeekFigure,
+  nothingToAsk,
   occurrenceStatus,
   prepaidSaid,
   progress,
@@ -92,18 +99,13 @@ import {
   stepHeading,
   stepNameKey,
   stepStatus,
+  stepperSaid,
   streakSaid,
   summary,
+  surplusSaid,
   weekNumber,
-  weekResult,
   withVersion,
 } from '../data/check-in-text';
-
-const STATUS_CHIP: Readonly<Record<CheckInStatus, MessageKey>> = {
-  NOT_STARTED: 'checkIn.statusChip.NOT_STARTED',
-  DRAFT: 'checkIn.statusChip.DRAFT',
-  COMPLETED: 'checkIn.statusChip.COMPLETED',
-};
 
 const CHOICE_NAME: Readonly<Record<AnswerChoice, MessageKey>> = {
   MARK_PAID: 'checkIn.choiceName.MARK_PAID',
@@ -136,7 +138,7 @@ interface BillPick {
  *
  * - **One page on a wide screen, one step per screen on a phone.** Both are this template: the
  *   sections are always in the DOM in the same order with the same fields, and the stylesheet shows
- *   only the current one below 40rem, with a progress bar and a footer naming the next step. The
+ *   only the current one below 40rem, with the stepper and a footer naming the next step. The
  *   numbers cannot differ between viewports because there is only one copy of them.
  * - **Every answer saves as it is given**, one request each, and the server answers with the whole
  *   week. The figure at the bottom is replaced from that answer, never computed here, and sits in an
@@ -156,6 +158,11 @@ interface BillPick {
     MoneyPipe,
     DateOnlyPipe,
     ErrorAlertComponent,
+    InboxItemComponent,
+    AvatarComponent,
+    ChipComponent,
+    IconComponent,
+    OwlNoteComponent,
     NoHouseholdComponent,
     ConfirmDialogComponent,
     PaycheckDialogComponent,
@@ -247,6 +254,10 @@ export class CheckInPage {
   protected readonly picks = signal<Readonly<Record<string, BillPick>>>({});
   /** The debt-plan prompt's tick, per item, before the answer it belongs to is given. */
   private readonly prompts = signal<Readonly<Record<string, boolean>>>({});
+  /** Rows whose **Other…** picker is open. */
+  private readonly others = signal<ReadonlySet<string>>(new Set());
+  /** *Remember these shops next time*, once flipped here; until then read from the answers. */
+  private readonly rememberChoice = signal<boolean | null>(null);
 
   /** The week the route asked for, or `null` for "the current one". */
   private requested: string | null = null;
@@ -277,13 +288,38 @@ export class CheckInPage {
   );
 
   protected readonly status = computed(() => this.week()?.status ?? 'NOT_STARTED');
-  protected readonly statusChipKey = computed<MessageKey>(() => STATUS_CHIP[this.status()]);
   protected readonly editable = computed(() => this.canWrite() && this.status() === 'DRAFT');
   protected readonly number = computed(() => weekNumber(this.week()?.week ?? ''));
   protected readonly progress = computed(() => {
     const week = this.week();
     return week ? progress(week) : { answered: 0, shown: 0 };
   });
+
+  protected readonly stepperLine = computed<Said>(
+    () =>
+      stepperSaid(
+        this.steps(),
+        Math.min(this.screen(), this.steps().length - 1),
+        this.formatters,
+      ) ?? {
+        key: 'checkIn.stepsLabel',
+      },
+  );
+
+  /** Nothing asked anywhere, the bank's and the bills' questions included. */
+  protected readonly nothingToDo = computed(
+    () =>
+      this.status() !== 'COMPLETED' &&
+      nothingToAsk(this.steps(), this.bank.needsYou() + this.billMatches.asksTotal()),
+  );
+
+  /** *"$63.00 under your weekly figure."*, from step 4's figures, shown under step 2's spending. */
+  protected readonly surplusLine = computed(() =>
+    surplusSaid(
+      this.steps().find((step) => step.step === 'NEXT_WEEK')?.figures ?? null,
+      this.formatters,
+    ),
+  );
 
   protected readonly staleByKey = computed(() => {
     const byKey = new Map<string, string>();
@@ -320,6 +356,24 @@ export class CheckInPage {
       })),
   );
 
+  /** On when every row filed so far is remembered, or as last flipped on this page. */
+  protected readonly rememberShops = computed(() => {
+    const chosen = this.rememberChoice();
+    if (chosen !== null) {
+      return chosen;
+    }
+    const filed = this.filedRows();
+    return filed.length > 0 && filed.every((item) => item.answer?.remember === true);
+  });
+
+  /** Step 2's rows filed with a category, whose shop can be remembered. */
+  private filedRows(): Item[] {
+    const step = this.steps().find((candidate) => candidate.step === 'CATEGORIZE');
+    return (step?.items ?? []).filter(
+      (item) => item.payeeName !== null && item.answer?.choice === 'CATEGORY',
+    );
+  }
+
   protected readonly summaryLines = computed(() => {
     const week = this.week();
     return week && week.status === 'COMPLETED' ? summary(week, this.formatters) : [];
@@ -345,6 +399,7 @@ export class CheckInPage {
       .subscribe((params) => {
         this.requested = params.get('week');
         this.screen.set(0);
+        this.rememberChoice.set(null);
         this.stale.set([]);
         this.notice.set(null);
         this.draftOpen.set(null);
@@ -932,6 +987,60 @@ export class CheckInPage {
   }
 
   /**
+   * The card's note, under its answers: what the primary answer moves, in the server's names. A
+   * charge attached marks a bill paid and records no new money; *Mark paid* says the account the
+   * answer names, or that the account is still to choose.
+   */
+  protected noteOf(item: Item): Said | null {
+    switch (item.kind) {
+      case 'UNUSUAL_CHARGE':
+        return item.multiple !== null && item.billName !== null
+          ? { key: 'checkIn.note.attach', params: { bill: item.billName } }
+          : null;
+      case 'OVERDUE_BILL':
+        return this.markPaidSaid(item) ?? { key: 'checkIn.note.markPaid' };
+      case 'BILL_CHARGE':
+        return item.reason !== 'RULE_MATCH' && item.billName !== null
+          ? { key: 'checkIn.note.attach', params: { bill: item.billName } }
+          : null;
+      default:
+        return null;
+    }
+  }
+
+  /** The card's title: the payee from the bank file (the card isolates it), else the bill. */
+  protected cardTitleOf(item: Item): string {
+    return item.payeeName ?? item.billName ?? '—';
+  }
+
+  /** The charge's size at the card's right, as the server sent it. */
+  protected cardAmountOf(item: Item): string | null {
+    const amount = this.chargeAmount(item);
+    return amount ? this.formatters.money(amount) : null;
+  }
+
+  /** Paid on the positive chip, overdue on the negative, anything still due as a plain mark. */
+  protected billTone(line: OccurrenceLine): ChipTone {
+    if (line.status === 'PAID') {
+      return 'positive';
+    }
+    return line.overdue ? 'negative' : 'brand';
+  }
+
+  protected noteId(item: Item): string {
+    return this.itemId(item.itemKey) + '-note';
+  }
+
+  /** *"You said: Prepaid"*, once answered. An attach says where it went on its own line. */
+  protected youSaidOf(item: Item): Said | null {
+    const choice = item.answer?.choice;
+    if (choice === undefined || choice === 'ATTACH') {
+      return null;
+    }
+    return { key: 'checkIn.youSaid', params: { choice: this.i18n.t(CHOICE_NAME[choice]) } };
+  }
+
+  /**
    * The debt-plan prompt, part of the answer it is ticked with: ticked for a debt's bill unless a
    * payment is already logged that month, as Bills ticks it (#176).
    */
@@ -974,15 +1083,53 @@ export class CheckInPage {
     void this.answer(item, {
       choice: 'CATEGORY',
       categoryId,
-      remember: item.answer?.remember ?? false,
+      remember: item.payeeName !== null && this.rememberShops(),
     });
   }
 
-  protected toggleRemember(item: Item, remember: boolean): void {
-    const categoryId = chosenCategory(item);
-    if (categoryId !== null) {
-      void this.answer(item, { choice: 'CATEGORY', categoryId, remember });
+  /**
+   * The step's one switch: the existing *Always file … here*, given to each row filed so far, one
+   * answer at a time, each from the week the last one returned.
+   */
+  protected async setRememberShops(remember: boolean): Promise<void> {
+    this.rememberChoice.set(remember);
+    const keys = this.filedRows()
+      .filter((item) => item.answer?.remember !== remember)
+      .map((item) => item.itemKey);
+    for (const key of keys) {
+      const item = this.filedRows().find((candidate) => candidate.itemKey === key);
+      const categoryId = item ? chosenCategory(item) : null;
+      if (!item || categoryId === null) {
+        continue;
+      }
+      await this.answer(item, { choice: 'CATEGORY', categoryId, remember });
+      if (this.actionError() !== null) {
+        return;
+      }
     }
+  }
+
+  /** Whether step 2 offers the switch: some row names a shop to remember. */
+  protected remembersShops(step: Step): boolean {
+    return step.items.some((item) => item.payeeName !== null);
+  }
+
+  protected categoryChipsOf(item: Item): CategoryChip[] {
+    return categoryChips(item);
+  }
+
+  protected otherOpen(item: Item): boolean {
+    return this.others().has(item.itemKey);
+  }
+
+  protected toggleOther(item: Item): void {
+    this.others.update((open) => {
+      const next = new Set(open);
+      if (!next.delete(item.itemKey)) {
+        next.add(item.itemKey);
+      }
+      return next;
+    });
   }
 
   /** "Map it" or "Attach": the bill and date the server suggested. */
@@ -1138,10 +1285,6 @@ export class CheckInPage {
   }
 
   // ------------------------------------------------------------------------- template reads
-
-  protected choiceNameKey(choice: AnswerChoice): MessageKey {
-    return CHOICE_NAME[choice];
-  }
 
   protected attachedOf(item: Item): Said | null {
     const answer = item.answer;
@@ -1306,30 +1449,10 @@ export class CheckInPage {
     return isNegative(money);
   }
 
-  protected resultOf(step: Step): Said {
-    return weekResult(step.figures, this.formatters);
-  }
-
   protected spentOf(step: Step): Said | null {
     const spending = step.weekSpending ?? step.figures?.weekSpending ?? null;
     const soFar = this.steps().find((candidate) => candidate.figures)?.figures?.soFar ?? false;
     return spending ? spentSaid(spending, soFar, this.formatters) : null;
-  }
-
-  protected targetLine(step: Step): Said | null {
-    const figures = step.figures;
-    if (!figures) {
-      return null;
-    }
-    return figures.weekTarget
-      ? {
-          key: 'checkIn.next.target',
-          params: {
-            target: this.formatters.money(figures.weekTarget),
-            spent: this.formatters.money(figures.weekSpending),
-          },
-        }
-      : { key: 'checkIn.next.noTarget' };
   }
 
   protected dueNextWeekOf(step: Step): Said | null {
@@ -1344,12 +1467,12 @@ export class CheckInPage {
     return item.amount ? magnitude(item.amount) : null;
   }
 
-  protected placedOf(step: Step): Said {
-    const total = step.items.length;
-    const placed = step.items.filter(
-      (item) => item.answer !== null || item.preAnswer !== null,
-    ).length;
-    return { key: 'checkIn.categorize.placed', params: { placed, total } };
+  /** A bill row's date block: the day large, the month short, in the reader's locale. */
+  protected dateBlock(iso: string): { day: string; month: string } {
+    const date = new Date(`${iso}T00:00:00Z`);
+    const part = (options: Intl.DateTimeFormatOptions): string =>
+      new Intl.DateTimeFormat(this.i18n.locale(), { ...options, timeZone: 'UTC' }).format(date);
+    return { day: part({ day: 'numeric' }), month: part({ month: 'short' }) };
   }
 
   protected rangeOf(week: Week): string {

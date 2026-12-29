@@ -115,7 +115,7 @@ class _CommittedPartsState extends State<CommittedParts> {
 
   Widget _box(List<Widget> children) => DecoratedBox(
     decoration: BoxDecoration(
-      border: Border(top: BorderSide(color: context.colors.divider)),
+      border: Border(top: BorderSide(color: context.colors.line)),
     ),
     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
   );
@@ -123,7 +123,7 @@ class _CommittedPartsState extends State<CommittedParts> {
   Widget _spentPast(BuildContext context, OverPlanLine line) {
     final l = context.l10n;
     final s = widget.summary;
-    final muted = TextStyle(color: context.colors.muted);
+    final muted = TextStyle(color: context.colors.ink2);
     return _box([
       _header(context, _Part.overPlan, l.bills_committed_overPlan, line.amount),
       if (_open == _Part.overPlan)
@@ -154,7 +154,7 @@ class _CommittedPartsState extends State<CommittedParts> {
   Widget _spentOutside(BuildContext context, NotInPlanLine line) {
     final l = context.l10n;
     final s = widget.summary;
-    final muted = TextStyle(color: context.colors.muted);
+    final muted = TextStyle(color: context.colors.ink2);
     return _box([
       _header(context, _Part.notInPlan, l.bills_committed_notInPlan, line.amount),
       if (_open == _Part.notInPlan) ...[
@@ -201,7 +201,7 @@ class _CommittedPartsState extends State<CommittedParts> {
     final zero = sameAmount(line.amount, '0');
     return DecoratedBox(
       decoration: BoxDecoration(
-        border: Border(top: BorderSide(color: context.colors.divider)),
+        border: Border(top: BorderSide(color: context.colors.line)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -267,7 +267,7 @@ class _CommittedPartsState extends State<CommittedParts> {
                     if (committedExtraUncounted(planned))
                       Text(
                         l.bills_committed_plannedExtraNotCounted,
-                        style: TextStyle(color: context.colors.muted),
+                        style: TextStyle(color: context.colors.ink2),
                       ),
                   ],
                 ),
@@ -309,7 +309,7 @@ class _CommittedPartsState extends State<CommittedParts> {
 
   Iterable<Widget> _notCounted(BuildContext context, _Part key, List<NotCountedItem> items) sync* {
     final l = context.l10n;
-    final muted = TextStyle(color: context.colors.muted);
+    final muted = TextStyle(color: context.colors.ink2);
     for (final item in items) {
       final from = item.repeatsFrom;
       if (key == _Part.envelopes && from != null) {

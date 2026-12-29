@@ -13,9 +13,15 @@ import 'package:budget_owl/features/check_in/domain/check_in.dart';
 import 'package:budget_owl/features/check_in/domain/requests.dart';
 import 'package:budget_owl/features/check_in/presentation/check_in_text.dart';
 import 'package:budget_owl/l10n/gen/app_localizations.dart';
+import 'package:budget_owl/shared/widgets/bo_icon.dart';
+import 'package:budget_owl/shared/widgets/inbox.dart';
+import 'package:budget_owl/shared/widgets/owl_note.dart';
 import 'package:budget_owl/shared/widgets/pay_link.dart';
+import 'package:budget_owl/shared/widgets/payee_avatar.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
+import 'package:budget_owl/shared/widgets/status_chip.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// What a step may do. Every write goes back to the screen, which holds the one write in flight
@@ -35,9 +41,18 @@ abstract interface class CheckInActions {
 
   void togglePrompt(Item item, {required bool value});
 
+  /// Files [item] under the chip's category.
+  void chooseCategory(Item item, String categoryId);
+
+  /// *Other…*: the category sheet.
   void pickCategory(Item item);
 
-  void toggleRemember(Item item, {required bool value});
+  /// *Remember these shops next time*: on when every row filed so far is remembered, or as last
+  /// flipped on this screen.
+  bool get rememberShops;
+
+  /// Gives the existing *Always file … here* to every row filed so far.
+  void setRememberShops({required bool value});
 
   void pickBill(Item item);
 
@@ -90,6 +105,9 @@ class StepSection extends StatelessWidget {
     this.oneTime = const {},
     this.bankQuestions = false,
     this.billQuestions = 0,
+    this.surplus,
+    this.progress = '',
+    this.owl = true,
     super.key,
   });
 
@@ -110,6 +128,15 @@ class StepSection extends StatelessWidget {
   final List<BillChoice> billChoices;
   final CheckInActions actions;
 
+  /// Step 4's figures, for step 2's *"$63.00 under your weekly figure."*
+  final Figures? surplus;
+
+  /// "2 of 3 answered", beside Finish.
+  final String progress;
+
+  /// Whether the streak may be the owl's moment; not when the owl already says nothing is new.
+  final bool owl;
+
   int get _extra => step.step == StepName.whatsNew ? billQuestions : 0;
 
   @override
@@ -121,25 +148,24 @@ class StepSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Wrap(
-            spacing: SpaceTokens.s2,
-            runSpacing: SpaceTokens.s1,
-            crossAxisAlignment: WrapCrossAlignment.center,
+          Row(
             children: [
-              Semantics(
-                header: true,
-                child: Text(
-                  context.l10n.checkIn_stepNumbered(words.count(number), words.stepName(step.step)),
-                  style: text.labelLarge?.copyWith(color: context.colors.muted),
+              StepMark(number: number, done: step.answered),
+              const SizedBox(width: SpaceTokens.s3),
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text(words.heading(step, extra: _extra), style: text.titleLarge),
                 ),
               ),
-              Tag(words.stepStatus(step, extra: _extra)),
+              if (step.step == StepName.whatsNew) ...[
+                const SizedBox(width: SpaceTokens.s2),
+                StatusChip(
+                  tone: step.answered ? ChipTone.positive : ChipTone.accent,
+                  label: words.stepStatus(step, extra: _extra),
+                ),
+              ],
             ],
-          ),
-          const SizedBox(height: SpaceTokens.s2),
-          Semantics(
-            header: true,
-            child: Text(words.heading(step, extra: _extra), style: text.titleLarge),
           ),
           const SizedBox(height: SpaceTokens.s3),
           // The theme gives cards no margin, so the step spaces its parts.
@@ -176,6 +202,7 @@ class StepSection extends StatelessWidget {
           amount: item.amount,
           words: words,
           actions: actions,
+          note: _note(l, item),
           children: [
             if (words.reason(item) case final reason?) Muted(reason),
             if (item.kind == ItemKind.unusualCharge) Question(words.prepaid(item)),
@@ -185,15 +212,20 @@ class StepSection extends StatelessWidget {
               ChoiceRow([
                 if (item.kind == ItemKind.unusualCharge) ...[
                   if (item.multiple != null)
-                    _choice(item, l.checkIn_odd_yesPrepaid, AnswerChoice.prepaid, () {
-                      actions.answer(item, choiceOnly(AnswerChoice.prepaid));
-                    }),
+                    _choice(
+                      item,
+                      l.checkIn_odd_yesPrepaid,
+                      AnswerChoice.prepaid,
+                      () => actions.answer(item, choiceOnly(AnswerChoice.prepaid)),
+                      hint: _note(l, item),
+                    ),
                 ] else ...[
                   _choice(
                     item,
                     l.checkIn_overdue_markPaid,
                     AnswerChoice.markPaid,
                     () => actions.chooseHowPaid(item),
+                    hint: _note(l, item),
                   ),
                   _choice(item, l.checkIn_overdue_skip, AnswerChoice.skip, () {
                     actions.answer(item, choiceOnly(AnswerChoice.skip));
@@ -203,16 +235,17 @@ class StepSection extends StatelessWidget {
                   actions.answer(item, choiceOnly(AnswerChoice.leave));
                 }),
               ]),
-              if (item.answer?.choice == AnswerChoice.markPaid) Muted(_howPaid(l, item.answer!)),
-            ] else if (item.answer != null)
-              Muted(l.checkIn_chosen(words.choiceName(item.answer!.choice))),
+            ],
           ],
         ),
       // The bank's "Same one?" questions, answered at once, outside the draft (rule 25).
       // The matcher's questions (ADR-0082) and the bill questions (#163), in the same list.
       if (bankQuestions) const _NeedsYouSections(),
       if (step.items.isNotEmpty) Muted(l.checkIn_whatsNew_quiet),
-      if (income.isNotEmpty) GroupTitle(l.checkIn_whatsNew_forYourInfo),
+      if (income.isNotEmpty) ...[
+        GroupTitle(l.checkIn_whatsNew_forYourInfo),
+        Muted(l.checkIn_whatsNew_justSoYouKnow),
+      ],
       for (final line in income)
         InfoCard(
           title: line.received ? l.checkIn_income_heading : l.checkIn_income_headingNotYet,
@@ -234,10 +267,10 @@ class StepSection extends StatelessWidget {
 
   List<Widget> _categorize(BuildContext context, CheckInWords words) {
     final l = context.l10n;
-    final placed = step.items.where((i) => i.answer != null || i.preAnswer != null).length;
     final spending = step.weekSpending;
+    final against = words.surplus(surplus);
     return [
-      Muted(l.checkIn_categorize_placed(words.count(placed), words.count(step.items.length))),
+      Muted(l.checkIn_categorize_lede),
       for (final item in step.items)
         ItemCard(
           item: item,
@@ -250,21 +283,26 @@ class StepSection extends StatelessWidget {
           children: [
             if (actions.editable) ...[
               ChoiceRow([
-                _CategoryButton(item: item, actions: actions),
+                for (final chip in item.categoryChips)
+                  ChoiceChip(
+                    label: Text(chip.name),
+                    selected: item.chosenCategoryId == chip.id,
+                    // Tapping the chosen one again answers again: how a stale mark is cleared.
+                    onSelected: actions.enabled
+                        ? (_) => actions.chooseCategory(item, chip.id)
+                        : null,
+                  ),
+                if (item.categoryChips.isEmpty)
+                  _CategoryButton(item: item, actions: actions)
+                else
+                  ActionChip(
+                    label: Text(l.checkIn_categorize_other),
+                    onPressed: actions.enabled ? () => actions.pickCategory(item) : null,
+                  ),
                 _choice(item, l.checkIn_leaveIt, AnswerChoice.leave, () {
                   actions.answer(item, choiceOnly(AnswerChoice.leave));
                 }),
               ]),
-              if (item.payeeName != null)
-                CheckboxListTile(
-                  contentPadding: EdgeInsetsDirectional.zero,
-                  controlAffinity: ListTileControlAffinity.leading,
-                  value: item.answer?.remember ?? false,
-                  onChanged: actions.enabled && item.chosenCategoryId != null
-                      ? (value) => actions.toggleRemember(item, value: value ?? false)
-                      : null,
-                  title: Text(l.checkIn_categorize_always),
-                ),
               if (words.replacesRule(item) case final replaces?) Muted(replaces),
             ] else
               Muted(
@@ -274,6 +312,14 @@ class StepSection extends StatelessWidget {
                         : l.checkIn_categorize_choose),
               ),
           ],
+        ),
+      if (actions.editable && step.items.any((item) => item.payeeName != null))
+        SwitchListTile(
+          contentPadding: EdgeInsetsDirectional.zero,
+          value: actions.rememberShops,
+          onChanged: actions.enabled ? (value) => actions.setRememberShops(value: value) : null,
+          title: Text(l.checkIn_categorize_rememberShops),
+          subtitle: Text(l.checkIn_categorize_rememberShopsHint),
         ),
       if ((step.more ?? 0) > 0)
         Wrap(
@@ -286,10 +332,12 @@ class StepSection extends StatelessWidget {
             ),
           ],
         ),
-      if (spending != null)
-        InfoCard(
-          title: l.checkIn_weekInOneLine,
-          lines: [words.spent(spending, soFar: soFar)],
+      if (spending != null) Muted(words.spent(spending, soFar: soFar)),
+      if (against != null)
+        Text(
+          against.text,
+          style: Theme.of(context).textTheme.bodyMedium
+              ?.copyWith(color: against.over ? context.colors.negative : context.colors.ink2),
         ),
     ];
   }
@@ -298,16 +346,16 @@ class StepSection extends StatelessWidget {
 
   List<Widget> _bills(BuildContext context, CheckInWords words) {
     final l = context.l10n;
-    final text = Theme.of(context).textTheme;
     return [
       for (final item in step.items)
         ItemCard(
           item: item,
-          kindLabel: item.question ? l.checkIn_bills_mapHeading : null,
+          kindLabel: item.question ? l.checkIn_bills_mapHeading : l.checkIn_bills_matchedHeading,
           title: item.payeeName ?? '—',
           amount: item.amount,
           words: words,
           actions: actions,
+          note: _note(l, item),
           children: [
             if (words.reason(item) case final reason?) Question(reason),
             if (words.attachedTo(item) case final attached?) Muted(attached),
@@ -331,6 +379,7 @@ class StepSection extends StatelessWidget {
                         actions.answer(item, body);
                       }
                     },
+                    hint: _note(l, item),
                   ),
                 if (billChoices.isNotEmpty)
                   OutlinedButton(
@@ -345,8 +394,7 @@ class StepSection extends StatelessWidget {
                     actions.answer(item, choiceOnly(AnswerChoice.leave));
                   }),
               ]),
-            ] else if (item.answer != null && item.answer!.choice != AnswerChoice.attach)
-              Muted(l.checkIn_chosen(words.choiceName(item.answer!.choice))),
+            ],
           ],
         ),
       if ((step.bills ?? const []).isNotEmpty)
@@ -357,41 +405,7 @@ class StepSection extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 for (final line in step.bills!)
-                  Padding(
-                    padding: const EdgeInsetsDirectional.symmetric(
-                      horizontal: SpaceTokens.s4,
-                      vertical: SpaceTokens.s2,
-                    ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(line.billName, style: text.titleMedium),
-                              if (oneTime.contains(line.billId)) ...[
-                                const SizedBox(height: SpaceTokens.s1),
-                                Tag(l.bills_kind_ONE_TIME),
-                              ],
-                              Text(
-                                words.occurrence(line),
-                                style: text.bodySmall?.copyWith(
-                                  color: line.overdue
-                                      ? context.palette.needsCategory
-                                      : context.colors.muted,
-                                ),
-                              ),
-                              if (line.payAtUrl != null)
-                                PayLink(url: line.payAtUrl, host: line.payAtHost),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: SpaceTokens.s2),
-                        Amount(line.amount),
-                      ],
-                    ),
-                  ),
+                  _BillRow(line: line, oneTime: oneTime.contains(line.billId), words: words),
               ],
             ),
           ),
@@ -399,7 +413,7 @@ class StepSection extends StatelessWidget {
       for (final due in step.cardsDue ?? const <CardDue>[])
         if (!actions.notYet.contains(due.accountId)) _cardQuestion(context, due),
       if (step.stillToPay case final still?)
-        InfoCard(title: l.checkIn_bills_stillToPay, amount: still),
+        Muted(l.checkIn_bills_stillToPayLine(words.money(still))),
     ];
   }
 
@@ -449,6 +463,7 @@ class StepSection extends StatelessWidget {
   List<Widget> _nextWeek(BuildContext context, CheckInWords words) {
     final l = context.l10n;
     final text = Theme.of(context).textTheme;
+    final c = context.colors;
     final figures = step.figures;
     final allocation = step.allocation;
     final offers =
@@ -464,8 +479,9 @@ class StepSection extends StatelessWidget {
         : rolled && figures.rolledPerDay != null
         ? figures.rolledPerDay
         : figures.basePerDay;
+    final due = words.dueNextWeek(step.dueNextWeek ?? const []);
+    final streak = words.streak(step.streak);
     return [
-      if (words.targetLine(figures) case final target?) Muted(target),
       if (offers) ...[
         Semantics(header: true, child: Text(l.checkIn_next_where, style: text.titleMedium)),
         if (!figures.surplusAllocatable) Muted(l.checkIn_next_short),
@@ -504,52 +520,65 @@ class StepSection extends StatelessWidget {
         ),
         ?_from(context, _allocated(allocation, step.choices ?? const [])),
       ],
-      if (figure != null && perDay != null)
-        // Replaced from the server's answer after each save, never worked out here; announced
-        // when it changes.
-        Semantics(
-          liveRegion: true,
-          container: true,
-          child: Card(
-            child: Padding(
-              padding: const EdgeInsetsDirectional.all(SpaceTokens.s4),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    l.checkIn_next_youCanSpend.toUpperCase(),
-                    style: text.labelSmall?.copyWith(color: context.colors.muted),
+      Card(
+        color: c.surface,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.all(SpaceTokens.s5),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: SpaceTokens.s2,
+            children: [
+              if (figure != null && perDay != null)
+                // Replaced from the server's answer after each save, never worked out here;
+                // announced when it changes.
+                Semantics(
+                  liveRegion: true,
+                  container: true,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(l.checkIn_next_youCanSpend, style: text.titleMedium),
+                      Text(
+                        words.money(figure),
+                        textDirection: context.amountDirection,
+                        style: text.displaySmall?.copyWith(
+                          fontFamily: FontTokens.display,
+                          fontSize: TypeScaleTokens.hero,
+                          color: figure.isNegative ? c.negative : null,
+                        ),
+                      ),
+                      Text(
+                        l.checkIn_next_perDay(words.money(perDay)),
+                        style: text.bodyMedium?.copyWith(color: c.ink2),
+                      ),
+                      if (figure.isNegative) Muted(l.checkIn_next_negative),
+                    ],
                   ),
-                  const SizedBox(height: SpaceTokens.s1),
-                  Text(
-                    words.money(figure),
-                    textDirection: context.amountDirection,
-                    style: text.displaySmall?.copyWith(
-                      color: figure.isNegative ? context.palette.needsCategory : null,
-                    ),
-                  ),
-                  Text(
-                    l.checkIn_next_perDayPhone(words.money(perDay)),
-                    style: text.bodyMedium?.copyWith(color: context.colors.muted),
-                  ),
-                  if (figure.isNegative) Muted(l.checkIn_next_negative),
-                ],
-              ),
-            ),
+                ),
+              if (due != null) Muted(due),
+              if (streak != null && owl)
+                OwlNote(title: streak, mood: OwlMood.happy, tone: OwlNoteTone.brand)
+              else if (streak != null)
+                Text(streak, style: text.bodyMedium?.copyWith(fontWeight: FontWeight.bold)),
+              if (actions.editable) ...[
+                FilledButton(
+                  onPressed: actions.enabled ? actions.finish : null,
+                  child: Text(l.checkIn_finish),
+                ),
+                Text(
+                  progress,
+                  textAlign: TextAlign.center,
+                  style: text.bodySmall?.copyWith(color: c.ink2),
+                ),
+                TextButton(
+                  onPressed: actions.enabled ? actions.discard : null,
+                  child: Text(l.checkIn_discard),
+                ),
+              ],
+            ],
           ),
         ),
-      if (words.dueNextWeek(step.dueNextWeek ?? const []) case final due?) Muted(due),
-      if (words.streak(step.streak) case final streak?) Muted(streak),
-      if (actions.editable) ...[
-        FilledButton(
-          onPressed: actions.enabled ? actions.finish : null,
-          child: Text(l.checkIn_finishMobile),
-        ),
-        TextButton(
-          onPressed: actions.enabled ? actions.discard : null,
-          child: Text(l.checkIn_discard),
-        ),
-      ],
+      ),
     ];
   }
 
@@ -638,12 +667,33 @@ class StepSection extends StatelessWidget {
     );
   }
 
-  Widget _choice(Item item, String label, AnswerChoice choice, VoidCallback onPressed) =>
-      ChoiceButton(
-        label: label,
-        chosen: item.chosen == choice,
-        onPressed: actions.enabled ? onPressed : null,
-      );
+  /// The card's note: what the primary answer moves, in the server's names. An attached charge
+  /// marks a bill paid and records no new money; *Mark paid* names the account, or says it is
+  /// still to choose.
+  String? _note(AppLocalizations l, Item item) => switch (item.kind) {
+    ItemKind.unusualCharge when item.multiple != null && item.billName != null =>
+      l.checkIn_note_attach(item.billName!),
+    ItemKind.overdueBill =>
+      item.answer?.choice == AnswerChoice.markPaid
+          ? _howPaid(l, item.answer!)
+          : l.checkIn_note_markPaid,
+    ItemKind.billCharge when item.reason != ChargeReason.ruleMatch && item.billName != null =>
+      l.checkIn_note_attach(item.billName!),
+    _ => null,
+  };
+
+  Widget _choice(
+    Item item,
+    String label,
+    AnswerChoice choice,
+    VoidCallback onPressed, {
+    String? hint,
+  }) => ChoiceButton(
+    label: label,
+    chosen: item.chosen == choice,
+    hint: hint,
+    onPressed: actions.enabled ? onPressed : null,
+  );
 }
 
 /// "Choose a category", or the category chosen with a tick; opens the picker sheet.
@@ -664,8 +714,8 @@ class _CategoryButton extends StatelessWidget {
   }
 }
 
-/// One question's card: what kind it is, the payee or bill, date and account, the amount, then
-/// whatever the step adds.
+/// One question's card: the payee or bill, date and account, the amount, whatever the step adds,
+/// then the note and what was said. With a [kindLabel] it is the shared inbox card, titled by it.
 class ItemCard extends StatelessWidget {
   const ItemCard({
     required this.item,
@@ -677,11 +727,15 @@ class ItemCard extends StatelessWidget {
     this.amount,
     this.signed = false,
     this.tag,
+    this.note,
     super.key,
   });
 
   final Item item;
   final String? kindLabel;
+
+  /// One line under the answers: what the primary answer moves.
+  final String? note;
 
   /// A payee from a bank file: its own text, never inside a sentence.
   final String? title;
@@ -699,53 +753,81 @@ class ItemCard extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final stale = actions.staleFor(item);
     final by = words.answeredBy(item);
+    // Said on the inbox cards; a filed row's chosen chip already says it.
+    final said = kindLabel == null ? null : words.youSaid(item);
     final shown = amount == null
         ? null
         : signed
         ? amount!
         : Money(amount!.amount.abs(), amount!.currency);
+    final avatar = item.payeeName == null
+        ? null
+        : PayeeAvatar(
+            name: item.payeeName!,
+            category: item.chosenCategoryName,
+            size: AvatarSize.sm,
+          );
+    final rest = [
+      if (tag != null) _tagChip(tag!),
+      if (stale != null) StaleMark(stale),
+      ...children,
+      if (note != null)
+        Padding(
+          padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),
+          child: Text(note!, style: text.bodySmall?.copyWith(color: context.colors.ink3)),
+        ),
+      if (said != null) Muted(said),
+      if (by != null) Muted(by),
+    ];
+    if (kindLabel case final label?) {
+      return InboxItem(
+        title: title ?? '—',
+        detail: label,
+        amount: shown == null ? null : context.money(shown),
+        leading: avatar,
+        // The card is painted, not a Material: the answers' list tiles ink on their own.
+        child: Material(
+          type: MaterialType.transparency,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [Muted(words.itemLine(item)), ...rest],
+          ),
+        ),
+      );
+    }
+    final body = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (avatar != null) ...[avatar, const SizedBox(width: SpaceTokens.s3)],
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (title != null) Text(title!, style: text.titleMedium),
+                  Text(
+                    words.itemLine(item),
+                    style: text.bodySmall?.copyWith(color: context.colors.ink2),
+                  ),
+                ],
+              ),
+            ),
+            if (shown != null) ...[const SizedBox(width: SpaceTokens.s2), Amount(shown)],
+          ],
+        ),
+        ...rest,
+      ],
+    );
     return Card(
       shape: stale == null
           ? null
           : RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(RadiusTokens.md),
-              side: BorderSide(color: context.colors.accentText, width: 2),
+              side: BorderSide(color: context.colors.warning, width: 2),
             ),
-      child: Padding(
-        padding: const EdgeInsetsDirectional.all(SpaceTokens.s4),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (kindLabel != null)
-              Text(
-                kindLabel!.toUpperCase(),
-                style: text.labelSmall?.copyWith(color: context.colors.muted),
-              ),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (title != null) Text(title!, style: text.titleMedium),
-                      Text(
-                        words.itemLine(item),
-                        style: text.bodySmall?.copyWith(color: context.colors.muted),
-                      ),
-                    ],
-                  ),
-                ),
-                if (shown != null) ...[const SizedBox(width: SpaceTokens.s2), Amount(shown)],
-              ],
-            ),
-            if (tag != null) ...[const SizedBox(height: SpaceTokens.s1), Tag(tag!)],
-            if (stale != null) StaleMark(stale),
-            ...children,
-            if (by != null) Muted(by),
-          ],
-        ),
-      ),
+      child: Padding(padding: const EdgeInsetsDirectional.all(SpaceTokens.s4), child: body),
     );
   }
 }
@@ -753,19 +835,29 @@ class ItemCard extends StatelessWidget {
 /// A choice button that says when it is the one chosen, in words to a screen reader and with a
 /// tick on screen — never by colour alone.
 class ChoiceButton extends StatelessWidget {
-  const ChoiceButton({required this.label, required this.chosen, this.onPressed, super.key});
+  const ChoiceButton({
+    required this.label,
+    required this.chosen,
+    this.onPressed,
+    this.hint,
+    super.key,
+  });
 
   final String label;
   final bool chosen;
   final VoidCallback? onPressed;
 
+  /// The card's note, read with the button as the web ties it with `aria-describedby`.
+  final String? hint;
+
   @override
   Widget build(BuildContext context) => Semantics(
     selected: chosen,
+    hint: hint,
     child: chosen
         ? FilledButton.icon(
             onPressed: onPressed,
-            icon: const Icon(Icons.check, size: 18),
+            icon: const BoIcon(BoIcons.check, size: SizeTokens.chipIcon),
             label: Text(label),
           )
         : OutlinedButton(onPressed: onPressed, child: Text(label)),
@@ -815,7 +907,7 @@ class InfoCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(title, style: text.titleMedium),
-                  if (tag != null) ...[const SizedBox(height: SpaceTokens.s1), Tag(tag!)],
+                  if (tag != null) _tagChip(tag!),
                   for (final line in lines) Text(line, style: text.bodyMedium),
                   if (action != null) ...[const SizedBox(height: SpaceTokens.s2), action!],
                 ],
@@ -844,24 +936,112 @@ class Amount extends StatelessWidget {
   );
 }
 
-class Tag extends StatelessWidget {
-  const Tag(this.label, {super.key});
+/// A row's label (*Your rule*, *One-time*) under its title, as the shared chip.
+Widget _tagChip(String label) => Padding(
+  padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s1),
+  child: Align(
+    alignment: AlignmentDirectional.centerStart,
+    child: StatusChip(tone: ChipTone.brand, label: label),
+  ),
+);
 
-  final String label;
+/// A step's number in a circle, or a tick on the positive colour once it is answered.
+class StepMark extends StatelessWidget {
+  const StepMark({required this.number, required this.done, this.current = false, super.key});
+
+  final int number;
+  final bool done;
+
+  /// The stepper's pill on screen: the brand's colours.
+  final bool current;
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsetsDirectional.symmetric(
-      horizontal: SpaceTokens.s2,
-      vertical: SpaceTokens.s1,
-    ),
-    decoration: BoxDecoration(
-      color: context.colors.surface,
-      borderRadius: BorderRadius.circular(RadiusTokens.sm),
-      border: Border.all(color: context.colors.divider),
-    ),
-    child: Text(label, style: Theme.of(context).textTheme.labelMedium),
-  );
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final style = Theme.of(context).textTheme.labelMedium;
+    return ExcludeSemantics(
+      child: Container(
+        width: SpaceTokens.s8,
+        height: SpaceTokens.s8,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: done ? c.positive : (current ? c.onBrand : c.surface),
+          shape: BoxShape.circle,
+        ),
+        child: done
+            ? BoIcon(BoIcons.check, size: SizeTokens.chipIcon, color: c.onBrand)
+            : Text(
+                CheckInWords(context).count(number),
+                style: style?.copyWith(color: current ? c.brand : c.ink),
+              ),
+      ),
+    );
+  }
+}
+
+/// A bill row: the date block, the name, its status and amount.
+class _BillRow extends StatelessWidget {
+  const _BillRow({required this.line, required this.oneTime, required this.words});
+
+  final OccurrenceLine line;
+  final bool oneTime;
+  final CheckInWords words;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final c = context.colors;
+    final text = Theme.of(context).textTheme;
+    final when = DateTime.utc(line.dueDate.year, line.dueDate.month, line.dueDate.day);
+    return Padding(
+      padding: const EdgeInsetsDirectional.symmetric(
+        horizontal: SpaceTokens.s4,
+        vertical: SpaceTokens.s2,
+      ),
+      child: Row(
+        children: [
+          ExcludeSemantics(
+            child: Container(
+              constraints: const BoxConstraints(minWidth: SizeTokens.avatarMd),
+              padding: const EdgeInsetsDirectional.all(SpaceTokens.s1),
+              decoration: BoxDecoration(
+                color: c.surfaceSunk,
+                borderRadius: BorderRadius.circular(RadiusTokens.sm),
+              ),
+              child: Column(
+                children: [
+                  Text(DateFormat.d(words.locale).format(when), style: text.titleSmall),
+                  Text(
+                    DateFormat.MMM(words.locale).format(when),
+                    style: text.labelSmall?.copyWith(color: c.ink3),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: SpaceTokens.s3),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(line.billName, style: text.titleMedium),
+                if (oneTime) _tagChip(l.bills_kind_ONE_TIME),
+                Text(
+                  words.occurrence(line),
+                  style: text.bodySmall?.copyWith(
+                    color: line.overdue ? context.palette.needsCategory : c.ink2,
+                  ),
+                ),
+                if (line.payAtUrl != null) PayLink(url: line.payAtUrl, host: line.payAtHost),
+              ],
+            ),
+          ),
+          const SizedBox(width: SpaceTokens.s2),
+          Amount(line.amount),
+        ],
+      ),
+    );
+  }
 }
 
 /// A group's label inside a step: what needs an answer, apart from what is only to know.
@@ -875,7 +1055,7 @@ class GroupTitle extends StatelessWidget {
     header: true,
     child: Text(
       label.toUpperCase(),
-      style: Theme.of(context).textTheme.labelMedium?.copyWith(color: context.colors.muted),
+      style: Theme.of(context).textTheme.labelMedium?.copyWith(color: context.colors.ink2),
     ),
   );
 }
@@ -890,7 +1070,7 @@ class Muted extends StatelessWidget {
     padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s1),
     child: Text(
       text,
-      style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.colors.muted),
+      style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.colors.ink2),
     ),
   );
 }
@@ -919,13 +1099,12 @@ class StaleMark extends StatelessWidget {
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(Icons.error_outline, size: 18, color: context.colors.accentText),
+        Icon(Icons.error_outline, size: 18, color: context.colors.negative),
         const SizedBox(width: SpaceTokens.s1),
         Expanded(
           child: Text(
             text,
-            style: Theme.of(context).textTheme.bodyMedium
-                ?.copyWith(color: context.colors.accentText),
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.colors.negative),
           ),
         ),
       ],

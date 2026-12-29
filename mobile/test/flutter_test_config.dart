@@ -4,8 +4,8 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Runs before every test file: loads the app's real fonts, so goldens are drawn in Figtree and
-/// Caprasimo — the faces a member sees — rather than the test font's boxes. Material's icon font
+/// Runs before every test file: loads the app's real fonts, so goldens are drawn in Nunito and
+/// Fraunces — the faces a member sees — rather than the test font's boxes. Material's icon font
 /// comes from the same manifest.
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   TestWidgetsFlutterBinding.ensureInitialized();

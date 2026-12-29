@@ -1,12 +1,13 @@
 import { DEMO_CALENDAR_TOKEN } from '../../fixtures/demo-data.js';
 import { mockApi } from '../../helpers/mock-api.js';
 import { expect, test } from '../../helpers/ui-test.js';
+import { openOptionalFeatures } from '../../helpers/nav.js';
 
 /** Preferences → Calendar link, and Admin → Calendar links (#153, calendar-feed.md, ADR-0075). */
 test.describe('calendar link', () => {
   test('a member makes a link, sees it once, and copies it', async ({ page, ui }) => {
     const calls = await mockApi(page, { session: 'viewer' });
-    await page.goto('/preferences');
+    await page.goto('/preferences/calendar');
 
     const card = page.getByRole('region', { name: 'Calendar link' });
     await expect(card.getByText('Anyone who has the link can see what it shows')).toBeVisible();
@@ -38,7 +39,7 @@ test.describe('calendar link', () => {
         includeAmounts: true,
       },
     });
-    await page.goto('/preferences');
+    await page.goto('/preferences/calendar');
     const card = page.getByRole('region', { name: 'Calendar link' });
     await expect(card.getByText('Shown in titles')).toBeVisible();
     await card.scrollIntoViewIfNeeded();
@@ -58,7 +59,7 @@ test.describe('calendar link', () => {
 
   test('says when the administrator has not turned links on', async ({ page, ui }) => {
     await mockApi(page, { session: 'member', adminSettings: { calendarFeedsEnabled: false } });
-    await page.goto('/preferences');
+    await page.goto('/preferences/calendar');
 
     const card = page.getByRole('region', { name: 'Calendar link' });
     await expect(card.getByText('hasn’t turned calendar links on')).toBeVisible();
@@ -73,6 +74,7 @@ test.describe('calendar link', () => {
   }) => {
     const calls = await mockApi(page, { session: 'owner' });
     await page.goto('/admin');
+    await openOptionalFeatures(page);
 
     const section = page.getByRole('region', { name: 'Calendar links' });
     await expect(section.getByText('ends every link for good')).toBeVisible();

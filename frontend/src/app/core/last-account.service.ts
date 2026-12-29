@@ -1,5 +1,5 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { AuthService } from './auth.service';
+import { AuthService, LAST_ACCOUNT_PREFIX } from './auth.service';
 
 /** The kinds of action that remember their own account (docs/features/money-flow.md). */
 export type AccountAction =
@@ -8,14 +8,13 @@ export type AccountAction =
 /** What was chosen last: an account id, or `''` for "not from an account". */
 export type RememberedAccount = string;
 
-const PREFIX = 'budget-owl.last-account';
-
 /**
  * The account each person used last for each kind of action, so the common case stays one tap.
  *
  * **Per person, on this device.** Kept in this browser under the signed-in user's id, never on the
  * server: one member's habit is not another member's default, and a preference has no business
- * becoming household state that every member can read. It holds an account id and nothing else.
+ * becoming household state that every member can read. It holds an account id and nothing else,
+ * and is forgotten when the session ends (`forgetDeviceAnswers` in `auth.service.ts`).
  *
  * A remembered account is only a suggestion. Callers offer it when it is still one the person can
  * choose, and the server checks whatever is sent.
@@ -68,6 +67,6 @@ export class LastAccountService {
 
   private key(action: AccountAction): string | null {
     const userId = this.auth.user()?.id;
-    return userId ? `${PREFIX}.${userId}.${action}` : null;
+    return userId ? `${LAST_ACCOUNT_PREFIX}.${userId}.${action}` : null;
   }
 }

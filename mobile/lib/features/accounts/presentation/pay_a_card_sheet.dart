@@ -31,7 +31,11 @@ Future<String?> showPayACardSheet(
   BuildContext context, {
   String? cardId,
   bool countExtra = false,
-}) => openSheet(context, PayACardSheet(initialCardId: cardId, countExtra: countExtra));
+  String? pickedExtraId,
+}) => openSheet(
+  context,
+  PayACardSheet(initialCardId: cardId, countExtra: countExtra, pickedExtraId: pickedExtraId),
+);
 
 /// **Pay a card** (docs/features/money-flow.md, "Pay a card", #66): one account's money into one
 /// to five cards on one date, as the web's sheet does it.
@@ -51,12 +55,15 @@ Future<String?> showPayACardSheet(
 ///   the part pre-filled with what is left and capped at the payment. Offered and left off is sent
 ///   as `countExtra: false`, so Needs you does not ask about it later.
 class PayACardSheet extends ConsumerStatefulWidget {
-  const PayACardSheet({this.initialCardId, this.countExtra = false, super.key});
+  const PayACardSheet({this.initialCardId, this.countExtra = false, this.pickedExtraId, super.key});
 
   final String? initialCardId;
 
   /// Opened from *Pay extra*: the initial card's planned extra starts counted.
   final bool countExtra;
+
+  /// The planned extra whose *I've paid it* opened this, for the initial card (#186).
+  final String? pickedExtraId;
 
   @override
   ConsumerState<PayACardSheet> createState() => _PayACardSheetState();
@@ -156,8 +163,8 @@ class _PayACardSheetState extends ConsumerState<PayACardSheet> {
     final debtId = ref.watch(cardProvider(cardId)).data?.paysDebtId;
     if (debtId == null) return null;
     final rows = ref.watch(openPlannedExtrasProvider(_currentMonth())).data?.content;
-    final open = openExtrasFor([...?rows], debtId, _month);
-    return open.isEmpty ? null : open.first;
+    final picked = cardId == widget.initialCardId ? widget.pickedExtraId : null;
+    return chosenExtra([...?rows], debtId, _month, picked);
   }
 
   /// A planned extra appearing for a row (the sheet opening, the card or the date changing): from
@@ -503,7 +510,7 @@ class _RowFields extends StatelessWidget {
                 canBalance
                     ? l.cardPay_owes(context.money(Money(owed, account.currency)))
                     : l.cardPay_owesNothing,
-                style: text.bodySmall?.copyWith(color: c.muted),
+                style: text.bodySmall?.copyWith(color: c.ink2),
               ),
             ),
           const SizedBox(height: SpaceTokens.s2),

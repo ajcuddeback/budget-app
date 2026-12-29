@@ -1,3 +1,5 @@
+import 'dart:ui' show Tristate;
+
 import 'package:budget_owl/core/config/app_version.dart';
 import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/http/reachability.dart';
@@ -104,6 +106,69 @@ void main() {
     });
   });
 
+  group('optional features fold', () {
+    testWidgets('start folded under a heading that says how many are on', (tester) async {
+      final handle = tester.ensureSemantics();
+      final (server, _) = await openConsole(tester);
+      final heading = find.byType(FeaturesHeading);
+
+      await revealIn(tester, heading);
+      // The recorded console has every switch off.
+      expect(find.text('Optional features (all off)', findRichText: true), findsOneWidget);
+      expect(find.text('All off by default. Each says what it sends.'), findsOneWidget);
+      expect(featureSwitch('Live metal prices'), findsNothing);
+      var node = tester.getSemantics(heading);
+      expect(node.label, 'Optional features (all off)');
+      expect(node.getSemanticsData().flagsCollection.isButton, isTrue);
+      expect(node.getSemanticsData().flagsCollection.isHeader, isTrue);
+      expect(node.getSemanticsData().flagsCollection.isExpanded, Tristate.isFalse);
+
+      await tester.tap(heading);
+      await settle(tester);
+
+      await revealIn(tester, featureSwitch('Live metal prices'));
+      expect(featureSwitch('Live metal prices'), findsOneWidget);
+      node = tester.getSemantics(heading);
+      expect(node.getSemanticsData().flagsCollection.isExpanded, Tristate.isTrue);
+
+      await revealIn(tester, heading);
+      await tester.tap(heading);
+      await settle(tester);
+      expect(featureSwitch('Live metal prices'), findsNothing);
+      expect(writes(server), isEmpty, reason: 'folding writes nothing');
+      handle.dispose();
+    });
+
+    test('count the switches that are on, and none an older server does not send', () {
+      InstanceSettings settings(Map<String, Object?> features) => InstanceSettings.fromJson({
+        'registrationOpen': false,
+        'passwordLoginEnabled': true,
+        'passwordLoginLocked': true,
+        'oidcEnabled': false,
+        'oidcClientSecretSet': false,
+        'oidcProvisioningEnabled': false,
+        'version': 1,
+        ...features,
+      });
+
+      expect(optionalFeaturesOn(settings({})), 0);
+      expect(
+        optionalFeaturesOn(
+          settings({
+            'bankConnectionsEnabled': true,
+            'metalPricesEnabled': true,
+            'securityPricesEnabled': false,
+            'housePriceIndexEnabled': false,
+            'vinLookupEnabled': true,
+            'notificationsEnabled': false,
+            'calendarFeedsEnabled': true,
+          }),
+        ),
+        4,
+      );
+    });
+  });
+
   group('the console', () {
     testWidgets('shows the instance, the rules beside their switches, and who can sign in', (
       tester,
@@ -122,7 +187,7 @@ void main() {
       expect(switchFor('Offer sign-in with an email address and a password'), findsNothing);
       // The provider is off: none of its fields, and so no secret field at all.
       expect(find.widgetWithText(TextFormField, 'Client secret'), findsNothing);
-      await revealIn(tester, find.text('Administrator').last);
+      await revealIn(tester, find.text('Instance admin').last);
       expect(find.text('Active'), findsNWidgets(3));
       expect(writes(server), isEmpty);
     });
@@ -131,6 +196,7 @@ void main() {
       tester,
     ) async {
       final (server, _) = await openConsole(tester);
+      await openOptionalFeatures(tester);
 
       await revealIn(tester, find.text('Investment prices'));
       // Live metal prices say the same when off.
@@ -144,7 +210,7 @@ void main() {
         find.text('Needs your own free Tiingo API key in BUDGETOWL_SECURITY_PRICES_API_KEY.'),
         findsOneWidget,
       );
-      expect(find.text('Turn on investment prices'), findsNothing);
+      expect(featureSwitch('Investment prices'), findsNothing);
       expect(writes(server), isEmpty);
     });
 
@@ -152,6 +218,7 @@ void main() {
       'the house price index is off and says what is downloaded, and that nothing is sent',
       (tester) async {
         final (server, _) = await openConsole(tester);
+        await openOptionalFeatures(tester);
 
         await revealIn(tester, find.text('House price index'));
         expect(find.text('Off. This server downloads nothing.'), findsOneWidget);
@@ -166,7 +233,7 @@ void main() {
           findsOneWidget,
         );
         expect(find.text('www.fhfa.gov sees your server’s IP address.'), findsOneWidget);
-        expect(find.text('Turn on the house price index'), findsOneWidget);
+        expect(featureSwitch('House price index'), findsOneWidget);
         expect(writes(server), isEmpty);
       },
     );
@@ -174,17 +241,18 @@ void main() {
       tester,
     ) async {
       final (server, _) = await openConsole(tester);
+      await openOptionalFeatures(tester);
 
       await revealIn(tester, find.text('VIN lookup'));
       expect(find.text('Off. This server sends no VIN anywhere.'), findsOneWidget);
       expect(
         find.textContaining(
-          'Only when a member taps Look up, your server sends the VIN to vin-lookup.invalid',
+          'Only when a member taps Fill in from the VIN, your server sends the VIN to vin-lookup.invalid',
         ),
         findsOneWidget,
       );
       expect(find.textContaining('Only the VIN is sent.'), findsOneWidget);
-      await revealIn(tester, find.text('Turn on VIN lookup'));
+      await revealIn(tester, featureSwitch('VIN lookup'));
       expect(writes(server), isEmpty);
     });
 
@@ -193,7 +261,7 @@ void main() {
     ) async {
       final (server, _) = await openConsole(tester);
 
-      await tapVisible(tester, switchFor('Let anyone create an account'));
+      await tapVisible(tester, find.text('Anyone'));
       expect(find.textContaining('Saving now will open registration.'), findsOneWidget);
       await save(tester);
 
@@ -218,7 +286,7 @@ void main() {
       tester,
     ) async {
       final (server, _) = await openConsole(tester);
-      await tapVisible(tester, switchFor('Let anyone create an account'));
+      await tapVisible(tester, find.text('Anyone'));
       await save(tester);
       final body = recorded('registration-open', then: 'oidc-on');
 
@@ -312,7 +380,7 @@ void main() {
       expect(server.state, 'admin-conflict');
       expect(find.textContaining('Somebody else saved first'), findsOneWidget);
       // Names only — one of these fields is a secret.
-      expect(find.textContaining('•  Registration'), findsOneWidget);
+      expect(find.textContaining('•  New sign-ups'), findsOneWidget);
       expect(drawn('placeholder'), findsNothing);
       expect(
         tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Save')).onPressed,

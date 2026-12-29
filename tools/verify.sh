@@ -161,6 +161,29 @@ else
   pass "no webfont CDN references outside design/canvas/"
 fi
 
+# Nothing that builds Budget Owl reports usage anywhere (ADR-0016): every script here that runs
+# flutter or dart turns their analytics off, and the Angular CLI's is off in angular.json. CI sets
+# the same in its workflows' env.
+quiet_tools=$(git grep -lE '^[^#]*\b(flutter|dart) (test|run|pub|analyze|format|build|gen-l10n|--)' \
+  -- 'tools/*.sh' 'tools/**/*.sh' | while read -r script; do
+    grep -q 'FLUTTER_SUPPRESS_ANALYTICS=true' "$script" && grep -q 'DART_SUPPRESS_ANALYTICS=true' "$script" \
+      || echo "$script"
+  done)
+if [ -n "$quiet_tools" ] || ! node -e 'process.exit(require("./frontend/angular.json").cli.analytics === false ? 0 : 1)'; then
+  fail "no build tool reports usage (${quiet_tools:-angular.json cli.analytics})"
+else
+  pass "no build tool reports usage"
+fi
+
+# A test's "today" is read when the test runs, never once when its class loads: a suite that ran
+# across midnight UTC kept yesterday while the server moved on, and ten tests failed (#187).
+if git grep -nIE 'static final [A-Za-z<>, ]+ [A-Z_]+ = .*\.now\(' -- 'backend/src/test/java' \
+     2>/dev/null | grep -q .; then
+  fail "no test fixes the date when its class loads"
+else
+  pass "no test fixes the date when its class loads"
+fi
+
 # The workflows: every action pinned to a commit, and the Android release-signing secrets only in
 # release-apk.yml's one job, only on a published Release (issue #38, ADR-0048). The self-check
 # proves each rule refuses the mistake it is for.
@@ -172,12 +195,21 @@ run "workflow rules refuse each sabotage (tools/workflow-check.sh --selfcheck)" 
 run "copy rule: no on-screen string over 90 characters (tools/copy-check.sh)" tools/copy-check.sh
 run "copy rule refuses a long string (tools/copy-check.sh --selfcheck)" tools/copy-check.sh --selfcheck
 
+# Components read colour roles, never a ramp step: a ramp is right in one theme only
+# (design/README.md, "Direction A tokens"). Web CSS and the phone's RampTokens both.
+run "tokens: no component reads a ramp (tools/token-roles-check.sh)" tools/token-roles-check.sh
+run "ramp rule refuses a ramp read (tools/token-roles-check.sh --selfcheck)" tools/token-roles-check.sh --selfcheck
+
 # CI splits the slow suites across runners, and its aggregate jobs fail unless the pieces add back
 # up to the whole (tools/ci/shards.mjs). `verify.sh changed` picks tests from paths
 # (tools/changed.sh). Each self-check proves the rule refuses the mistake it exists for.
 run "every test lands in exactly one shard, and the guard refuses a lost one (tools/ci/shards.mjs --selfcheck)" \
   node tools/ci/shards.mjs --selfcheck
 run "changed paths map to the tests they touch (tools/changed.sh --selfcheck)" tools/changed.sh --selfcheck
+
+# The icons and the owl each client draws are copies of design/icons and design/owl, made by
+# tools/icons.mjs: the web's typed module and the phone's assets and enum (design/README.md).
+run "icons: both clients draw the design's current files (tools/icons.mjs --check)" node tools/icons.mjs --check
 
 # A dev server a UI run starts is stopped with its whole process group, so it frees the port and
 # the caller's lock (tools/dev-server.sh; a leaked one served another worktree's build, 2026-12-24).

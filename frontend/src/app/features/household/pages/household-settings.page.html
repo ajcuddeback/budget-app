@@ -1,65 +1,131 @@
-<div class="stack">
-  <div>
-    <h1 class="page-title">{{ 'household.title' | t }}</h1>
-    <p class="page-lede">{{ 'household.lede' | t }}</p>
-  </div>
-
-  @if (loading()) {
-    <p role="status">{{ 'common.loading' | t }}</p>
-  } @else if (noHousehold()) {
-    <app-no-household />
-  } @else if (loadError(); as failure) {
+@if (loading()) {
+  <h1 class="page-title">{{ 'settings.title' | t }}</h1>
+  <p role="status">{{ 'common.loading' | t }}</p>
+} @else if (noHousehold()) {
+  <h1 class="page-title">{{ 'settings.title' | t }}</h1>
+  <app-no-household />
+} @else if (loadError(); as failure) {
+  <h1 class="page-title">{{ 'settings.title' | t }}</h1>
+  <div class="stack">
     <app-error-alert [error]="failure" />
     <div>
       <button type="button" class="btn btn-secondary" (click)="load()">
         {{ 'common.retry' | t }}
       </button>
     </div>
-  } @else if (household(); as current) {
-    <section class="card" aria-labelledby="household-details-heading">
-      <h2 class="card-title" id="household-details-heading">
-        {{ 'household.detailsHeading' | t }}
-      </h2>
-      <div class="stack">
-        <app-error-alert [error]="saveError()" />
-        @if (saved()) {
-          <div class="alert alert-success" role="status">
-            <p>{{ 'household.saved' | t }}</p>
-          </div>
-        }
-        <app-household-form
-          [household]="current"
-          [canEdit]="isOwner()"
-          [busy]="saving()"
-          (saved)="save($event)"
-        />
-      </div>
-    </section>
+  </div>
+} @else if (household(); as current) {
+  <div class="cluster section-head">
+    <h1 class="page-title">{{ 'settings.title' | t }}</h1>
+    @if (isOwner()) {
+      <button type="button" class="btn btn-primary" (click)="openInvite()">
+        {{ 'members.invite' | t }}
+      </button>
+    }
+  </div>
+  <p class="page-lede">{{ current.name }} · {{ current.baseCurrency | currencyName }}</p>
 
+  <div class="settings-grid">
     <section class="card" aria-labelledby="members-heading">
       <div class="cluster section-head">
         <h2 class="card-title" id="members-heading">{{ 'members.heading' | t }}</h2>
-        @if (isOwner()) {
-          <button type="button" class="btn btn-primary" (click)="openInvite()">
-            {{ 'members.invite' | t }}
-          </button>
-        }
+        <span class="setting-hint">{{ peopleCountKey() | t: { count: members().length } }}</span>
       </div>
       <div class="stack">
         <app-error-alert [error]="membersError()" />
         <app-member-list
           [members]="members()"
           [myMembershipId]="myMembershipId()"
+          [baseCurrency]="current.baseCurrency"
           [isOwner]="isOwner()"
           [busy]="membersBusy()"
-          (roleChanged)="changeRole($event)"
+          (roleChanged)="askToChangeRole($event)"
           (removeRequested)="askToRemove($event)"
           (leaveRequested)="askToLeave($event)"
         />
       </div>
     </section>
-  }
-</div>
+
+    <div class="settings-column">
+      <section class="card" aria-labelledby="roles-heading">
+        <h2 class="card-title" id="roles-heading">{{ 'household.roles.heading' | t }}</h2>
+        <ul class="settings-rows">
+          @for (role of roles; track role) {
+            <li class="setting">
+              <span class="setting-label">{{ roleKey[role] | t }}</span>
+              <span>{{ roleFactKey[role] | t }}</span>
+            </li>
+          }
+        </ul>
+      </section>
+
+      <section class="card" aria-labelledby="household-details-heading">
+        <h2 class="card-title" id="household-details-heading">
+          {{ 'household.detailsHeading' | t }}
+        </h2>
+        <div class="stack">
+          <app-error-alert [error]="saveError()" />
+          @if (saved()) {
+            <div class="alert alert-success" role="status">
+              <p>{{ 'household.saved' | t }}</p>
+            </div>
+          }
+          @if (editing()) {
+            <app-household-form
+              [household]="current"
+              [busy]="saving()"
+              (saved)="save($event)"
+              (cancelled)="editing.set(false)"
+            />
+          } @else {
+            <ul class="settings-rows">
+              <li class="setting">
+                <span class="setting-text">
+                  <span class="setting-label">{{ 'household.name' | t }}</span>
+                  <span class="setting-hint">{{ current.name }}</span>
+                </span>
+                @if (isOwner()) {
+                  <button type="button" class="btn btn-secondary btn-small" (click)="edit()">
+                    {{ 'household.rename' | t }}
+                  </button>
+                }
+              </li>
+              <li class="setting">
+                <span class="setting-text">
+                  <span class="setting-label">{{ 'household.baseCurrency' | t }}</span>
+                  <span class="setting-hint">{{
+                    'household.baseCurrencyHint'
+                      | t: { currency: (current.baseCurrency | currencyName) }
+                  }}</span>
+                </span>
+                @if (isOwner()) {
+                  <button type="button" class="btn btn-secondary btn-small" (click)="edit()">
+                    {{ 'household.change' | t }}
+                  </button>
+                }
+              </li>
+              <li class="setting">
+                <a class="setting-text setting-link" routerLink="/categories">
+                  <span class="setting-label">{{ 'nav.categories' | t }}</span>
+                </a>
+                <app-icon name="chev-r" />
+              </li>
+              <li class="setting">
+                <a class="setting-text setting-link" routerLink="/rules">
+                  <span class="setting-label">{{ 'household.rulesLink' | t }}</span>
+                </a>
+                <app-icon name="chev-r" />
+              </li>
+            </ul>
+            @if (!isOwner()) {
+              <p class="field-hint">{{ 'household.ownerOnlyEdit' | t }}</p>
+            }
+          }
+        </div>
+      </section>
+    </div>
+  </div>
+}
 
 @if (inviting()) {
   <app-invite-dialog
@@ -80,6 +146,7 @@
     [heading]="text.heading"
     [message]="text.message"
     [confirmLabel]="text.action"
+    [tone]="text.tone"
     [busy]="membersBusy()"
     (confirmed)="confirmPending()"
     (cancelled)="cancelPending()"

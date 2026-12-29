@@ -294,7 +294,7 @@ class _GoalDetailScreenState extends ConsumerState<GoalDetailScreen> {
                         ? Tag(l.goals_archivedTag)
                         : g.reached
                         ? Tag(l.goals_reachedTag, strong: true)
-                        : Tag(l.goals_overdueTag, strong: true),
+                        : Tag(l.goals_overdueTag, negative: true),
                   ),
                 ),
               if (canWrite)
@@ -423,7 +423,7 @@ class _GoalDetailScreenState extends ConsumerState<GoalDetailScreen> {
                       Container(
                         padding: const EdgeInsetsDirectional.symmetric(vertical: SpaceTokens.s2),
                         decoration: BoxDecoration(
-                          border: Border(bottom: BorderSide(color: c.divider)),
+                          border: Border(bottom: BorderSide(color: c.line)),
                         ),
                         child: Row(
                           children: [
@@ -433,19 +433,16 @@ class _GoalDetailScreenState extends ConsumerState<GoalDetailScreen> {
                                 children: [
                                   Text(context.date(row.date), style: text.titleSmall),
                                   if (row.note != null)
-                                    Text(
-                                      row.note!,
-                                      style: text.bodySmall?.copyWith(color: c.muted),
-                                    ),
+                                    Text(row.note!, style: text.bodySmall?.copyWith(color: c.ink2)),
                                   if (row.fromAccountName case final String from)
                                     Text(
                                       l.moneyFlow_from(from),
-                                      style: text.bodySmall?.copyWith(color: c.muted),
+                                      style: text.bodySmall?.copyWith(color: c.ink2),
                                     ),
                                   if (row.intoAccountName case final String into)
                                     Text(
                                       l.goals_contribution_into(into),
-                                      style: text.bodySmall?.copyWith(color: c.muted),
+                                      style: text.bodySmall?.copyWith(color: c.ink2),
                                     ),
                                 ],
                               ),
@@ -460,7 +457,7 @@ class _GoalDetailScreenState extends ConsumerState<GoalDetailScreen> {
                             if (canWrite)
                               IconButton(
                                 tooltip: '${l.goals_detail_remove} ${context.date(row.date)}',
-                                icon: Icon(Icons.delete_outline, color: c.accentText),
+                                icon: Icon(Icons.delete_outline, color: c.negative),
                                 onPressed: _busy ? null : () => _remove(g, row),
                               ),
                           ],
@@ -510,8 +507,8 @@ class _GoalDetailScreenState extends ConsumerState<GoalDetailScreen> {
                         ),
                       OutlinedButton(
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: c.accentText,
-                          side: BorderSide(color: c.accentText),
+                          foregroundColor: c.negative,
+                          side: BorderSide(color: c.negative),
                         ),
                         onPressed: _busy ? null : () => _delete(g),
                         child: Text(l.goals_delete_action),

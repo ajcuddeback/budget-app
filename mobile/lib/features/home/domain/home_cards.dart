@@ -12,7 +12,7 @@ import 'package:budget_owl/shared/figures.dart';
 /// Coming up covers today and the thirteen days after it.
 const int comingUpDays = 14;
 const int comingUpLimit = 5;
-const int envelopeLimit = 3;
+const int envelopeLimit = 4;
 const int accountLimit = 6;
 const int goalLimit = 3;
 const int spendingLimit = 6;
@@ -28,26 +28,75 @@ int daysBetween(CalendarDate from, CalendarDate to) => DateTime.utc(
   to.day,
 ).difference(DateTime.utc(from.year, from.month, from.day)).inDays;
 
-/// One row of Coming up.
-typedef DueRow = ({Bill bill, BillOccurrence occurrence});
+/// One row of Coming up: a bill due, or a paycheck not yet received.
+sealed class ComingUpRow {
+  const ComingUpRow();
 
-/// `DUE` occurrences that are overdue or due from [today] to [comingUpEnd], overdue first, then by
-/// date, then by name; at most [comingUpLimit]. [pages] are this month's and, when the window
-/// crosses month end, next month's.
-List<DueRow> comingUp(Iterable<BillsPage> pages, CalendarDate today) {
+  CalendarDate get date;
+  String get name;
+  bool get overdue;
+}
+
+final class BillDue extends ComingUpRow {
+  const BillDue(this.bill, this.occurrence);
+
+  final Bill bill;
+  final BillOccurrence occurrence;
+
+  @override
+  CalendarDate get date => occurrence.dueDate;
+
+  @override
+  String get name => bill.name;
+
+  @override
+  bool get overdue => occurrence.overdue;
+}
+
+final class PaycheckDue extends ComingUpRow {
+  const PaycheckDue(this.source, this.paycheck);
+
+  final IncomeSource source;
+  final Paycheck paycheck;
+
+  @override
+  CalendarDate get date => paycheck.payDate;
+
+  @override
+  String get name => source.name;
+
+  @override
+  bool get overdue => false;
+}
+
+/// `DUE` bill occurrences overdue or due from [today] to [comingUpEnd], and paychecks not yet
+/// received dated in the same window: overdue first, then by date (a bill before a paycheck on the
+/// same day), then by name; at most [comingUpLimit]. [bills] and [income] are this month's and,
+/// when the window crosses month end, next month's.
+List<ComingUpRow> comingUp(
+  Iterable<BillsPage> bills,
+  CalendarDate today, {
+  Iterable<IncomeList> income = const [],
+}) {
   final end = comingUpEnd(today);
+  bool inWindow(CalendarDate d) => d.compareTo(today) >= 0 && d.compareTo(end) <= 0;
   final rows =
-      <DueRow>[
-        for (final page in pages)
+      <ComingUpRow>[
+        for (final page in bills)
           for (final bill in page.content)
             for (final o in bill.occurrences)
-              if (o.status == OccurrenceStatus.due &&
-                  (o.overdue || (o.dueDate.compareTo(today) >= 0 && o.dueDate.compareTo(end) <= 0)))
-                (bill: bill, occurrence: o),
+              if (o.status == OccurrenceStatus.due && (o.overdue || inWindow(o.dueDate)))
+                BillDue(bill, o),
+        for (final list in income)
+          for (final source in list.content)
+            for (final p in source.paychecks)
+              if (!p.received && inWindow(p.payDate)) PaycheckDue(source, p),
       ]..sort((a, b) {
-        if (a.occurrence.overdue != b.occurrence.overdue) return a.occurrence.overdue ? -1 : 1;
-        final byDate = a.occurrence.dueDate.compareTo(b.occurrence.dueDate);
-        return byDate != 0 ? byDate : a.bill.name.compareTo(b.bill.name);
+        if (a.overdue != b.overdue) return a.overdue ? -1 : 1;
+        final byDate = a.date.compareTo(b.date);
+        if (byDate != 0) return byDate;
+        if (a is BillDue != b is BillDue) return a is BillDue ? -1 : 1;
+        return a.name.compareTo(b.name);
       });
   return rows.take(comingUpLimit).toList();
 }
@@ -82,14 +131,48 @@ List<Goal> openGoals(GoalPage page) {
   return [...open.where((g) => !g.reached), ...open.where((g) => g.reached)];
 }
 
-/// Every term of the month is zero: nothing is planned yet.
-bool nothingPlanned(PeriodSummary s) => [
-  s.income,
-  s.bills,
-  s.envelopesAllocated,
-  s.debtMinimumsNotInBills,
-  s.goalsSetAside,
-].every((wire) => signOf(wire) == 0);
+/// What the hero's sentence says about What's left (dashboard.md, *Redesign (A)*).
+enum HeroCase { covered, planned, over, empty }
+
+/// From the summary alone: every term zero is [HeroCase.empty]; otherwise the sign of `left`.
+HeroCase heroCase(PeriodSummary s) {
+  final left = signOf(s.left) ?? 0;
+  if (left > 0) return HeroCase.covered;
+  if (left < 0) return HeroCase.over;
+  final terms = [s.income, s.bills, s.committed];
+  return terms.every((wire) => (signOf(wire) ?? 0) == 0) ? HeroCase.empty : HeroCase.planned;
+}
+
+enum Greeting { morning, afternoon, evening }
+
+/// Morning before 12:00, afternoon before 18:00, evening after, by the device clock.
+Greeting greetingAt(DateTime local) => local.hour < 12
+    ? Greeting.morning
+    : local.hour < 18
+    ? Greeting.afternoon
+    : Greeting.evening;
+
+/// The first word of a display name.
+String firstName(String displayName) => displayName.trim().split(RegExp(r'\s+')).first;
+
+/// Days after [today] in its month: 0 on the last day.
+int daysLeft(CalendarDate today) => DateTime.utc(today.year, today.month + 1, 0).day - today.day;
+
+/// The first-run steps, each done once its read is non-empty.
+typedef SetUp = ({bool accounts, bool plan, bool envelopes});
+
+SetUp setUpSteps({
+  required List<Account> openAccounts,
+  required IncomeList? income,
+  required BillsPage? bills,
+  required EnvelopePage? envelopes,
+}) => (
+  accounts: openAccounts.isNotEmpty,
+  plan: (income?.content.isNotEmpty ?? false) || (bills?.content.isNotEmpty ?? false),
+  envelopes: envelopes?.envelopes.isNotEmpty ?? false,
+);
+
+int stepsDone(SetUp steps) => [steps.accounts, steps.plan, steps.envelopes].where((d) => d).length;
 
 /// The group Spending by category shows: the base currency's, else the first. Never a sum of
 /// groups (ADR-0022).

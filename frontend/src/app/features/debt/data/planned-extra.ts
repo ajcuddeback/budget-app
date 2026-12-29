@@ -102,6 +102,20 @@ export function openExtrasFor(
 }
 
 /**
+ * The open planned extra a payment of `debtId` in `month` counts toward: the one the person picked
+ * (the row's *I've paid it*, #186) when it is still open there, else the first. `null` for none.
+ */
+export function chosenExtra(
+  rows: readonly PlannedExtra[],
+  debtId: string,
+  month: string,
+  picked: string | null,
+): PlannedExtra | null {
+  const open = openExtrasFor(rows, debtId, month);
+  return open.find((row) => row.id === picked) ?? open[0] ?? null;
+}
+
+/**
  * What to pre-fill as the part: what is left of the planned extra, capped at the payment. A payment
  * that is not yet a figure leaves the whole of what is left. Comparison only, never arithmetic.
  */

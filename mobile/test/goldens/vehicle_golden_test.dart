@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../support/asset_card_steps.dart';
 import '../support/fixture_server.dart';
 import '../support/harness.dart';
 import '../support/vehicle_shape.dart';
@@ -17,9 +18,8 @@ Future<TestPhone> _carScreen(WidgetTester tester, Variant v, {bool lookup = fals
   final phone = TestPhone(server: server)..signedIn('owner');
   final pumped = await pumpPhone(tester, v, phone);
   await tapText(tester, 'More');
-  await tapText(tester, 'Assets');
-  await tapVisible(tester, find.widgetWithText(Tab, 'Vehicles'));
-  await tapVisible(tester, find.widgetWithText(TextButton, 'Value history').first);
+  await tapText(tester, 'Things you own');
+  await openKind(tester, 'Vehicles');
   return pumped;
 }
 
@@ -32,17 +32,16 @@ Future<TestPhone> _sheet(WidgetTester tester, Variant v) async {
   return phone;
 }
 
-/// The Vehicles tab with a car not yet estimated: its row says so, one line that opens the sheet
-/// with the estimate ticked (#173).
+/// Things you own with a car not yet estimated: its card offers Estimate the value, which opens the
+/// sheet with the estimate ticked (#173).
 Future<TestPhone> _prompt(WidgetTester tester, Variant v) async {
   final server = FixtureServer.load('assets', state: 'plans');
   VehicleFake(estimated: false).installOn(server);
   final phone = TestPhone(server: server)..signedIn('owner');
   final pumped = await pumpPhone(tester, v, phone);
   await tapText(tester, 'More');
-  await tapText(tester, 'Assets');
-  await tapVisible(tester, find.widgetWithText(Tab, 'Vehicles'));
-  await revealIn(tester, find.text('Estimate its value from what you paid'));
+  await tapText(tester, 'Things you own');
+  await revealIn(tester, find.text('Estimate the value'));
   return pumped;
 }
 

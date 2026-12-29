@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.budgetowl.api.ApiClient;
 import com.budgetowl.api.ApiResponse;
 import com.budgetowl.api.CoversMoneyWrites;
+import com.budgetowl.api.NeedsYouCounts;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -27,7 +28,9 @@ class CardExtraBankIT extends BankTestBase {
     private static final JsonMapper JSON = JsonMapper.builder().build();
 
     /** A day back when it is still this month, so the planned extra can be for this month. */
-    private static final int BACK = LocalDate.now(ZoneOffset.UTC).getDayOfMonth() > 1 ? 1 : 0;
+    private static int back() {
+        return LocalDate.now(ZoneOffset.UTC).getDayOfMonth() > 1 ? 1 : 0;
+    }
 
     @Test
     void theBanksPairIsAskedAboutAndYesCountsAndStopCountingTakesItBack() {
@@ -46,7 +49,7 @@ class CardExtraBankIT extends BankTestBase {
                         "{\"minimumPayment\":\"50.00\",\"apr\":\"20.000\"}");
         assertThat(added.status()).as(added.body()).isEqualTo(201);
         UUID debt = UUID.fromString(added.stringField("id"));
-        String month = YearMonth.from(LocalDate.parse(day(BACK))).toString();
+        String month = YearMonth.from(LocalDate.parse(day(back()))).toString();
         ApiResponse planned =
                 owner.post(
                         "/api/debt-plan/planned-extras",
@@ -55,8 +58,8 @@ class CardExtraBankIT extends BankTestBase {
         assertThat(planned.status()).as(planned.body()).isEqualTo(201);
         UUID extra = UUID.fromString(planned.stringField("id"));
 
-        bank("c1", "Card").row("p1", daysAgo(BACK), "1400.00", "PAYMENT THANK YOU");
-        bank("b1", "Everyday").row("o1", daysAgo(BACK), "-1400.00", "VISA EPAYMENT");
+        bank("c1", "Card").row("p1", daysAgo(back()), "1400.00", "PAYMENT THANK YOU");
+        bank("b1", "Everyday").row("o1", daysAgo(back()), "-1400.00", "VISA EPAYMENT");
         forgetQuota();
         ok(syncNow(owner, connection));
         BigDecimal cardAfterThePayment = accountBalance(owner, card);
@@ -64,6 +67,8 @@ class CardExtraBankIT extends BankTestBase {
 
         JsonNode asks = cardExtras(owner);
         assertThat(asks).as("the bank paired it, so Needs you asks").hasSize(1);
+        assertThat(NeedsYouCounts.assertSummaryMatchesReads(owner).get("cardExtraAsks").asLong())
+                .isEqualTo(1);
         JsonNode ask = asks.get(0);
         assertThat(ask.get("countExtra").get("amount").asString())
                 .as("the payment less the month's minimum")

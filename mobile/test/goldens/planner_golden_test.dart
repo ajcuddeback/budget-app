@@ -26,11 +26,12 @@ Future<TestPhone> plannerPhone(
 }) async {
   final server = FixtureServer.load('planner', state: state);
   useRecordedIncome(server);
+  answerMembers(server);
   prepare?.call(server);
   final phone = TestPhone(server: server)..signedIn(who);
   await pumpPhone(tester, v, phone);
   await tapText(tester, 'More');
-  await tapText(tester, 'Planner');
+  await tapText(tester, 'What if…');
   return phone;
 }
 
@@ -40,14 +41,17 @@ Future<TestPhone> scenarioPhone(
   String state = 'bill-and-extra-added',
   String who = 'owner',
   bool month = false,
+  bool changes = false,
   String name = 'Raise in October',
   void Function(FixtureServer server)? prepare,
 }) async {
   final phone = await plannerPhone(tester, v, state: state, who: who, prepare: prepare);
   await tapText(tester, name);
+  // The Changes card sits under the month and the next 12 months.
+  if (changes) await scrollTo(tester, 'Changes');
   if (month) {
-    // On screen at the top already: a tap that scrolled it there would scroll the page too.
-    await tester.tap(find.text('Month'));
+    // Every figure for {month}: the month's full figures and every item.
+    await openAll(tester);
     await settle(tester);
   }
   return phone;
@@ -108,23 +112,34 @@ final List<Scenario> scenarios = [
     await pumpPhone(tester, v, phone);
     await tapText(tester, 'More');
     server.offline = true;
-    await tapText(tester, 'Planner');
+    await tapText(tester, 'What if…');
     return phone;
   }),
 
   const Scenario('scenario-changes', everyWay, scenarioPhone),
 
   Scenario('scenario-changes-needs-look', bothThemes, (tester, v) {
-    return scenarioPhone(tester, v, prepare: (s) => statuses(s, ['TARGET_CHANGED', 'TARGET_GONE']));
+    return scenarioPhone(
+      tester,
+      v,
+      changes: true,
+      prepare: (s) => statuses(s, ['TARGET_CHANGED', 'TARGET_GONE']),
+    );
   }),
 
   Scenario('scenario-changes-empty', bothThemes, (tester, v) {
-    return scenarioPhone(tester, v, state: 'scenario-made');
+    return scenarioPhone(tester, v, state: 'scenario-made', changes: true);
   }),
 
   Scenario('scenario-changes-viewer', bothThemes, (tester, v) {
-    return scenarioPhone(tester, v, state: 'raise-added', who: 'viewer');
+    return scenarioPhone(tester, v, state: 'raise-added', who: 'viewer', changes: true);
   }),
+
+  Scenario(
+    'scenario-changes-list',
+    everyWay,
+    (tester, v) => scenarioPhone(tester, v, changes: true),
+  ),
 
   Scenario('scenario-month', everyWay, (tester, v) => scenarioPhone(tester, v, month: true)),
 
@@ -199,6 +214,9 @@ final List<Scenario> scenarios = [
 
   Scenario('scenario-run-months', bothThemes, (tester, v) async {
     final phone = await scenarioPhone(tester, v);
+    await scrollTo(tester, 'Show as a table');
+    await tapVisible(tester, find.text('Show as a table'));
+    await settle(tester);
     await scrollTo(tester, 'January 2027');
     return phone;
   }),
@@ -210,7 +228,7 @@ final List<Scenario> scenarios = [
   }),
 
   Scenario('scenario-month-limited', bothThemes, (tester, v) async {
-    final phone = await scenarioPhone(tester, v, month: true);
+    final phone = await scenarioPhone(tester, v);
     final hand = Hand()
       ..on(
         'GET /api/scenarios/$_scenario/comparison',
@@ -231,13 +249,13 @@ final List<Scenario> scenarios = [
 
   Scenario('change-sheet', bothThemes, (tester, v) async {
     final phone = await scenarioPhone(tester, v, month: true);
-    await tapVisible(tester, named('Edit Salary'));
+    await tapVisible(tester, named('Edit Salary').first);
     return phone;
   }),
 
   Scenario('change-sheet-large', const [large], (tester, v) async {
     final phone = await scenarioPhone(tester, v, month: true);
-    await tapVisible(tester, named('Edit Salary'));
+    await tapVisible(tester, named('Edit Salary').first);
     return phone;
   }),
 
@@ -250,7 +268,7 @@ final List<Scenario> scenarios = [
   // A real bill changed from a date, and ending (#85): "Amount applies from" and "Ends on".
   Scenario('change-sheet-edit-bill-dated', bothThemes, (tester, v) async {
     final phone = await scenarioPhone(tester, v, month: true);
-    await tapVisible(tester, named('Edit Rent'));
+    await tapVisible(tester, named('Edit Rent').first);
     await tester.enterText(find.widgetWithText(TextFormField, 'Amount'), '1550');
     await settle(tester);
     await tester.drag(find.byType(Scrollable).last, const Offset(0, -400));
@@ -260,7 +278,7 @@ final List<Scenario> scenarios = [
 
   Scenario('change-sheet-retire', bothThemes, (tester, v) async {
     final phone = await scenarioPhone(tester, v, state: 'scenario-made', month: true);
-    await tapVisible(tester, named('Remove Salary from this scenario'));
+    await tapVisible(tester, named('Remove Salary from this scenario').first);
     return phone;
   }),
 
@@ -272,7 +290,13 @@ final List<Scenario> scenarios = [
 
   // Goals (#136): Japan lowered from October, Roof paused from November.
   Scenario('scenario-changes-goals', bothThemes, (tester, v) {
-    return scenarioPhone(tester, v, state: 'goal-changes-added', name: 'Save a little less');
+    return scenarioPhone(
+      tester,
+      v,
+      state: 'goal-changes-added',
+      name: 'Save a little less',
+      changes: true,
+    );
   }),
 
   Scenario('scenario-month-goals', bothThemes, (tester, v) async {
@@ -296,7 +320,7 @@ final List<Scenario> scenarios = [
       name: 'Save a little less',
       month: true,
     );
-    await tapVisible(tester, named('Edit Japan'));
+    await tapVisible(tester, named('Edit Japan').first);
     return phone;
   }),
 

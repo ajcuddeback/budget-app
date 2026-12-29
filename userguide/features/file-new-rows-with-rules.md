@@ -13,12 +13,12 @@ transactions you record by hand.
 ## Before you start
 
 - You need to be an **owner** or a **member** to add or change rules. A **viewer** can see them.
-- If you ticked **Always file this payee here** in a weekly check-in, those choices are already
-  rules.
+- If you turned on **Remember these shops next time** in a weekly check-in, those shops already
+  have rules.
 
 ## See your rules
 
-1. Select **More** in the menu across the top, then **Categories**, scroll to **Rules**, and select
+1. Select **Settings** in the menu on the left, then **Household**, then **Categories**, scroll to **Rules**, and select
    **Manage rules**.
 
    ![The Rules box at the foot of the Categories page, with its Manage rules button circled.](../images/file-new-rows-with-rules--categories-link.png)
@@ -59,7 +59,8 @@ the one used. Use **Move up** and **Move down** to change the order.
 
 ## Make a rule from a transaction
 
-1. Go to **Transactions** and select **Edit** on a row from the payee you want a rule for.
+1. Go to **Transactions**, select a row from the payee you want a rule for, then select **Split,
+   tags or a note**.
 
 2. Select **Create a rule**.
 

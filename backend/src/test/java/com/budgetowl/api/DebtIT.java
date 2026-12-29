@@ -47,7 +47,9 @@ import tools.jackson.databind.node.ObjectNode;
         })
 class DebtIT extends ApiTestBase {
 
-    private static final String TODAY = LocalDate.now(ZoneOffset.UTC).toString();
+    private static String today() {
+        return LocalDate.now(ZoneOffset.UTC).toString();
+    }
 
     @org.springframework.beans.factory.annotation.Autowired private PayoffPlanService plans;
 
@@ -66,7 +68,7 @@ class DebtIT extends ApiTestBase {
                                 {"name":"Visa","kind":"CREDIT_CARD","balance":"6180.0000",
                                  "balanceDate":"%s","apr":"22.900","minimumPayment":"118.0000"}
                                 """
-                                        .formatted(TODAY));
+                                        .formatted(today()));
 
         assertThat(created.status()).isEqualTo(201);
         assertThat(created.header("location")).isPresent();
@@ -244,7 +246,7 @@ class DebtIT extends ApiTestBase {
                                         name,
                                         kind,
                                         type == null ? "" : "\"type\":\"" + type + "\",",
-                                        TODAY));
+                                        today()));
     }
 
     private static ApiResponse patchKind(Household household, UUID debt, String kind) {
@@ -274,7 +276,7 @@ class DebtIT extends ApiTestBase {
                                          "balance":"6180.1234","balanceDate":"%s",
                                          "apr":"22.901","minimumPayment":"118.4400"}
                                         """
-                                                .formatted(TODAY))
+                                                .formatted(today()))
                                 .stringField("id"));
 
         ApiResponse read = household.owner().get("/api/debts/" + debt);
@@ -299,7 +301,7 @@ class DebtIT extends ApiTestBase {
                                 {"name":"Visa","kind":"CREDIT_CARD","balance":6180.00,
                                  "balanceDate":"%s","apr":"22.900","minimumPayment":"118.00"}
                                 """
-                                        .formatted(TODAY));
+                                        .formatted(today()));
         ApiResponse numericRate =
                 household
                         .owner()
@@ -309,7 +311,7 @@ class DebtIT extends ApiTestBase {
                                 {"name":"Visa","kind":"CREDIT_CARD","balance":"6180.00",
                                  "balanceDate":"%s","apr":22.9,"minimumPayment":"118.00"}
                                 """
-                                        .formatted(TODAY));
+                                        .formatted(today()));
 
         assertThat(numericBalance.status()).isEqualTo(400);
         assertThat(numericRate.status()).isEqualTo(400);
@@ -330,7 +332,7 @@ class DebtIT extends ApiTestBase {
                                  "balanceDate":"%s","apr":"6.400","minimumPayment":"342.0000",
                                  "payment":"342.0000","monthsLeft":36}
                                 """
-                                        .formatted(TODAY));
+                                        .formatted(today()));
 
         // One equation among four quantities has three degrees of freedom. The answer is never to
         // drop one of the three numbers somebody typed.
@@ -457,7 +459,7 @@ class DebtIT extends ApiTestBase {
                                 {"name":"Visa","kind":"CREDIT_CARD","balance":"6180.0000",
                                  "balanceDate":"%s","apr":"22.900","minimumPayment":"100.0000"}
                                 """
-                                        .formatted(TODAY));
+                                        .formatted(today()));
 
         assertThat(created.status()).isEqualTo(201);
         assertThat(created.stringField("projectionReason")).isEqualTo("never-clears");
@@ -481,7 +483,7 @@ class DebtIT extends ApiTestBase {
                                 {"name":"Settled","kind":"CREDIT_CARD","balance":"0.0000",
                                  "balanceDate":"%s","apr":"22.900","minimumPayment":"118.0000"}
                                 """
-                                        .formatted(TODAY));
+                                        .formatted(today()));
 
         // Distinct from a debt that has REACHED zero, which is how one is paid off.
         assertThat(refused.status()).isEqualTo(422);
@@ -501,7 +503,7 @@ class DebtIT extends ApiTestBase {
                                 {"name":"Nelnet","kind":"INSTALLMENT","balance":"20000.0000",
                                  "balanceDate":"%s","minimumPayment":"404.5800"}
                                 """
-                                        .formatted(TODAY));
+                                        .formatted(today()));
         ApiResponse accepted =
                 household
                         .owner()
@@ -512,7 +514,7 @@ class DebtIT extends ApiTestBase {
                                  "balanceDate":"%s","minimumPayment":"404.5800",
                                  "payment":"404.5800","monthsLeft":60}
                                 """
-                                        .formatted(TODAY));
+                                        .formatted(today()));
 
         assertThat(refused.status()).isEqualTo(400);
         assertThat(refused.body()).contains("\"field\":\"apr\"");
@@ -537,7 +539,7 @@ class DebtIT extends ApiTestBase {
                                  "balanceDate":"%s","minimumPayment":"342.0000",
                                  "payment":"342.0000","monthsLeft":36,"payoffMonth":"2029-04"}
                                 """
-                                        .formatted(TODAY));
+                                        .formatted(today()));
 
         // monthsLeft and payoffMonth are one unknown with two faces. Two stored answers to it can
         // disagree, which is why neither the row nor the request may hold both.
@@ -560,7 +562,7 @@ class DebtIT extends ApiTestBase {
                                 """
                                 {"paidDate":"%s","amount":"445.0000"}
                                 """
-                                        .formatted(TODAY));
+                                        .formatted(today()));
 
         assertThat(logged.status()).isEqualTo(201);
         // 6180 × 22.9 ÷ 1200 = 117.935 exactly, rounded half-even to the cent = 117.94. The
@@ -590,7 +592,7 @@ class DebtIT extends ApiTestBase {
                         """
                         {"paidDate":"%s","amount":"445.0000"}
                         """
-                                .formatted(TODAY));
+                                .formatted(today()));
 
         ApiResponse confirmed =
                 household
@@ -600,7 +602,7 @@ class DebtIT extends ApiTestBase {
                                 """
                                 {"balance":"5857.04","balanceDate":"%s"}
                                 """
-                                        .formatted(TODAY));
+                                        .formatted(today()));
 
         assertThat(confirmed.status()).isEqualTo(200);
         assertThat(confirmed.stringField("balance")).isEqualTo("5857.0400");
@@ -627,7 +629,7 @@ class DebtIT extends ApiTestBase {
     void deleting_the_linked_transaction_leaves_the_payment_and_does_not_move_the_balance() {
         Household household = seedHousehold();
         UUID account = createAccount(household.owner(), "Current", null);
-        UUID charge = createTransaction(household.owner(), account, TODAY, "-445.0000", null);
+        UUID charge = createTransaction(household.owner(), account, today(), "-445.0000", null);
         UUID debt = createDebt(household.owner(), "Visa", "6180.00", "22.900", "118.00", null);
         household
                 .owner()
@@ -636,7 +638,7 @@ class DebtIT extends ApiTestBase {
                         """
                         {"paidDate":"%s","amount":"445.0000","transactionId":"%s"}
                         """
-                                .formatted(TODAY, charge));
+                                .formatted(today(), charge));
 
         assertThat(household.owner().delete("/api/transactions/" + charge).status()).isEqualTo(204);
 
@@ -665,7 +667,7 @@ class DebtIT extends ApiTestBase {
                                 """
                                 {"paidDate":"%s","amount":"445.0000","paidFromAccountId":"%s"}
                                 """
-                                        .formatted(TODAY, checking));
+                                        .formatted(today(), checking));
 
         assertThat(logged.status()).isEqualTo(201);
         assertThat(logged.stringField("paidFromAccountId")).isEqualTo(checking.toString());
@@ -697,7 +699,7 @@ class DebtIT extends ApiTestBase {
                                 """
                                 {"paidDate":"%s","amount":"445.0000","paidFromAccountId":"%s"}
                                 """
-                                        .formatted(TODAY, foreign));
+                                        .formatted(today(), foreign));
 
         // 404, not 403: a 403 would confirm the row exists somewhere.
         assertThat(refused.status()).isEqualTo(404);
@@ -717,7 +719,7 @@ class DebtIT extends ApiTestBase {
                         """
                         {"paidDate":"%s","amount":"445.0000","paidFromAccountId":"%s"}
                         """
-                                .formatted(TODAY, checking));
+                                .formatted(today(), checking));
 
         // The account is empty — no ledger rows were written — so it can be deleted. The FK is
         // ON DELETE SET NULL in the COLUMN-LIST form; the bare form would try to null
@@ -747,7 +749,7 @@ class DebtIT extends ApiTestBase {
                                 """
                                 {"paidDate":"%s","amount":"445.0000","paidFromAccountId":"%s"}
                                 """
-                                        .formatted(TODAY, checking));
+                                        .formatted(today(), checking));
         UUID payment = UUID.fromString(logged.stringField("id"));
         String path = "/api/debts/" + debt + "/payments/" + payment;
 
@@ -868,7 +870,7 @@ class DebtIT extends ApiTestBase {
                                  "balanceDate":"%s","apr":"22.900","minimumPayment":"118.00",
                                  "payoffMonth":"2200-01"}
                                 """
-                                        .formatted(TODAY));
+                                        .formatted(today()));
 
         assertThat(created.status()).isEqualTo(422);
         assertThat(created.stringField("code")).isEqualTo("terms-unsolvable");
@@ -909,7 +911,7 @@ class DebtIT extends ApiTestBase {
                         """
                         {"paidDate":"%s","amount":"445.0000"}
                         """
-                                .formatted(TODAY));
+                                .formatted(today()));
         assertThat(
                         household
                                 .owner()
@@ -918,7 +920,7 @@ class DebtIT extends ApiTestBase {
                                         """
                                         {"balance":"5800.0000","balanceDate":"%s"}
                                         """
-                                                .formatted(TODAY))
+                                                .formatted(today()))
                                 .status())
                 .isEqualTo(200);
 
@@ -961,7 +963,7 @@ class DebtIT extends ApiTestBase {
                                 """
                                 {"paidDate":"%s","amount":"445.00"}
                                 """
-                                        .formatted(TODAY));
+                                        .formatted(today()));
 
         // The whole reason the preview is a server call rather than arithmetic in the browser:
         // the figure the household is shown before committing must be the figure it gets after.
@@ -1055,14 +1057,14 @@ class DebtIT extends ApiTestBase {
     void a_transaction_cannot_settle_two_debt_payments() {
         Household household = seedHousehold();
         UUID account = createAccount(household.owner(), "Current", null);
-        UUID charge = createTransaction(household.owner(), account, TODAY, "-445.0000", null);
+        UUID charge = createTransaction(household.owner(), account, today(), "-445.0000", null);
         UUID visa = createDebt(household.owner(), "Visa", "6180.00", "22.900", "118.00", null);
         UUID card = createDebt(household.owner(), "Store card", "900.00", "29.900", "40.00", null);
         String body =
                 """
                 {"paidDate":"%s","amount":"445.0000","transactionId":"%s"}
                 """
-                        .formatted(TODAY, charge);
+                        .formatted(today(), charge);
 
         assertThat(household.owner().post("/api/debts/" + visa + "/payments", body).status())
                 .isEqualTo(201);
@@ -1079,7 +1081,7 @@ class DebtIT extends ApiTestBase {
     void deleting_a_debt_takes_its_payments_and_no_transactions() {
         Household household = seedHousehold();
         UUID account = createAccount(household.owner(), "Current", null);
-        UUID charge = createTransaction(household.owner(), account, TODAY, "-445.0000", null);
+        UUID charge = createTransaction(household.owner(), account, today(), "-445.0000", null);
         UUID debt = createDebt(household.owner(), "Visa", "6180.00", "22.900", "118.00", null);
         household
                 .owner()
@@ -1088,7 +1090,7 @@ class DebtIT extends ApiTestBase {
                         """
                         {"paidDate":"%s","amount":"445.0000","transactionId":"%s"}
                         """
-                                .formatted(TODAY, charge));
+                                .formatted(today(), charge));
 
         assertThat(household.owner().delete("/api/debts/" + debt).status()).isEqualTo(204);
 
@@ -1111,7 +1113,7 @@ class DebtIT extends ApiTestBase {
                                 """
                                 {"paidDate":"%s","amount":"120.0000"}
                                 """
-                                        .formatted(TODAY));
+                                        .formatted(today()));
         ApiResponse again =
                 household
                         .owner()
@@ -1120,7 +1122,7 @@ class DebtIT extends ApiTestBase {
                                 """
                                 {"paidDate":"%s","amount":"10.0000"}
                                 """
-                                        .formatted(TODAY));
+                                        .formatted(today()));
 
         assertThat(cleared.status()).isEqualTo(201);
         // Overpaying is not clamped: the screen says the debt is overpaid by that much, because
@@ -1146,7 +1148,7 @@ class DebtIT extends ApiTestBase {
                                 """
                                 {"paidDate":"%s","amount":"445.0000"}
                                 """
-                                        .formatted(TODAY));
+                                        .formatted(today()));
         UUID payment = UUID.fromString(logged.stringField("id"));
 
         ApiResponse corrected =
@@ -1182,7 +1184,7 @@ class DebtIT extends ApiTestBase {
                                         """
                                         {"paidDate":"%s","amount":"445.0000"}
                                         """
-                                                .formatted(TODAY))
+                                                .formatted(today()))
                                 .stringField("id"));
 
         assertThat(household.owner().delete("/api/debts/" + debt + "/payments/" + payment).status())
@@ -1418,7 +1420,7 @@ class DebtIT extends ApiTestBase {
                                 """
                                 {"paidDate":"%s","amount":"%s"}
                                 """
-                                        .formatted(TODAY, clearing));
+                                        .formatted(today(), clearing));
         assertThat(paid.stringField("balanceAfter")).isEqualTo("0.0000");
 
         var after = CanvasWeek.json(household.owner().get("/api/debt-plan"));
@@ -1494,7 +1496,7 @@ class DebtIT extends ApiTestBase {
                         """
                         {"paidDate":"%s","amount":"100.0000"}
                         """
-                                .formatted(TODAY));
+                                .formatted(today()));
         ApiResponse settled = household.owner().get("/api/debt-plan");
         assertThat(settled.stringField("freedAmount")).isEqualTo("40.0000");
         assertThat(settled.stringField("monthlyAmount")).isEqualTo("482.0000");
@@ -1517,7 +1519,7 @@ class DebtIT extends ApiTestBase {
                         """
                         {"paidDate":"%s","amount":"100.0000"}
                         """
-                                .formatted(TODAY));
+                                .formatted(today()));
 
         ApiResponse noRow = household.owner().get("/api/debt-plan");
         assertThat(noRow.stringField("freedAmount"))
@@ -1573,7 +1575,7 @@ class DebtIT extends ApiTestBase {
                         {"extraAmount":"100.00","version":0}
                         """);
         // Three assumed $40 minimums clear $100: the estimate takes it to zero, unsettled.
-        LocalDate anchored = LocalDate.parse(TODAY).minusMonths(3);
+        LocalDate anchored = LocalDate.parse(today()).minusMonths(3);
         jdbc.update("UPDATE debts SET anchor_date = ? WHERE id = ?", anchored, store);
         ApiResponse estimated = household.owner().get("/api/debts/" + store);
         assertThat(estimated.stringField("balance")).isEqualTo("0.0000");
@@ -1619,10 +1621,10 @@ class DebtIT extends ApiTestBase {
                                 """
                                 {"paidDate":"%s","amount":"10.0000"}
                                 """
-                                        .formatted(TODAY));
+                                        .formatted(today()));
         // Anchor and payment four months back: $90 less three assumed $40 minimums is zero, so
         // the estimate cleared it a month ago, unsettled.
-        LocalDate back = LocalDate.parse(TODAY).minusMonths(4);
+        LocalDate back = LocalDate.parse(today()).minusMonths(4);
         jdbc.update("UPDATE debts SET anchor_date = ? WHERE id = ?", back, store);
         jdbc.update("UPDATE debt_payments SET paid_date = ? WHERE debt_id = ?", back, store);
         assertThat(household.owner().get("/api/debts/" + store).stringField("balance"))
@@ -1693,7 +1695,7 @@ class DebtIT extends ApiTestBase {
                         """
                         {"balance":"%s","balanceDate":"%s"}
                         """
-                                .formatted(balance, TODAY));
+                                .formatted(balance, today()));
     }
 
     @Test
@@ -2086,7 +2088,7 @@ class DebtIT extends ApiTestBase {
                         """
                         {"paidDate":"%s","amount":"445.0000"}
                         """
-                                .formatted(TODAY));
+                                .formatted(today()));
 
         assertThat(household.viewer().get("/api/debts").status()).isEqualTo(200);
         assertThat(household.viewer().get("/api/debts/" + debt).status()).isEqualTo(200);
@@ -2130,7 +2132,7 @@ class DebtIT extends ApiTestBase {
                                         """
                                         {"paidDate":"%s","amount":"445.0000"}
                                         """
-                                                .formatted(TODAY))
+                                                .formatted(today()))
                                 .status())
                 .as("CSRF does not apply to a bearer request; authorization still does")
                 .isEqualTo(201);
@@ -2141,7 +2143,7 @@ class DebtIT extends ApiTestBase {
                                         """
                                         {"paidDate":"%s","amount":"445.0000"}
                                         """
-                                                .formatted(TODAY))
+                                                .formatted(today()))
                                 .status())
                 .as("neither transport may skip a check the other applies (ADR-0018)")
                 .isEqualTo(403);
@@ -2209,7 +2211,7 @@ class DebtIT extends ApiTestBase {
                         """
                         {"paidDate":"%s","amount":"445.0000"}
                         """
-                                .formatted(TODAY));
+                                .formatted(today()));
 
         assertThat(household.owner().post("/api/debts/" + debt + "/archive", null).status())
                 .isEqualTo(200);
@@ -2246,7 +2248,7 @@ class DebtIT extends ApiTestBase {
                                          "minimumPayment":"342.0000",
                                          "originalBalance":"10650.0000"}
                                         """
-                                                .formatted(TODAY))
+                                                .formatted(today()))
                                 .stringField("id"));
 
         // Absent rather than 0%: a progress bar at zero on a revolving card is a claim nobody
@@ -2314,7 +2316,7 @@ class DebtIT extends ApiTestBase {
                                  "balanceDate":"%s","apr":"22.900","minimumPayment":"118.0000",
                                  "currency":"GBP","accountId":"%s"}
                                 """
-                                        .formatted(TODAY, euros));
+                                        .formatted(today(), euros));
         ApiResponse accepted =
                 household
                         .owner()
@@ -2325,7 +2327,7 @@ class DebtIT extends ApiTestBase {
                                  "balanceDate":"%s","apr":"22.900","minimumPayment":"118.0000",
                                  "accountId":"%s"}
                                 """
-                                        .formatted(TODAY, euros));
+                                        .formatted(today(), euros));
 
         // The account owns the currency of anything held at it, exactly as it does for a
         // transaction. Asking for a different one is refused rather than ignored.

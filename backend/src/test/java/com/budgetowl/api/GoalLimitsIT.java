@@ -23,7 +23,9 @@ import org.junit.jupiter.api.Test;
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
 class GoalLimitsIT extends ApiTestBase {
 
-    private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
+    private static LocalDate today() {
+        return LocalDate.now(ZoneOffset.UTC);
+    }
 
     @Test
     void past_the_goal_cap_a_new_goal_is_refused_and_nothing_is_written() {
@@ -68,7 +70,7 @@ class GoalLimitsIT extends ApiTestBase {
                         .owner()
                         .post(
                                 "/api/goals/" + goal + "/contributions",
-                                "{\"amount\":\"1\",\"date\":\"" + TODAY + "\"}");
+                                "{\"amount\":\"1\",\"date\":\"" + today() + "\"}");
 
         assertThat(refused.status()).isEqualTo(409);
         assertThat(refused.stringField("code")).isEqualTo("goal-limit-reached");

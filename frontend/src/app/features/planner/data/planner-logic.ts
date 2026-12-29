@@ -6,6 +6,7 @@ import { Schedule, ScheduleRequest } from '../../bills/data/schedule.models';
 import {
   ChangeKind,
   ChangePayload,
+  Comparison,
   Figures,
   MONTHS_AHEAD,
   RealItem,
@@ -355,4 +356,82 @@ export function stepInForce(
     }
   }
   return found === null ? '0' : found.monthlyAmount;
+}
+
+/** A value in a change's one line, formatted by the page in the household's own words. */
+export type LineValue = { money: string } | { month: string } | { date: string };
+
+/** A change's one line: *"$1,450.00 → $1,250.00 from October"*, *"$600.00 once, in September"*. */
+export interface ChangeLine {
+  key: MessageKey;
+  params: Readonly<Record<string, LineValue>>;
+}
+
+/** What the real plan has for a change's item in the month shown, from the comparison. */
+function realAmount(change: ScenarioChange, comparison: Comparison | null): string | null {
+  if (!comparison) {
+    return null;
+  }
+  if (change.targetType === 'DEBT_PLAN') {
+    return comparison.debtPlanExtra.real;
+  }
+  const lines =
+    change.targetType === 'BILL'
+      ? comparison.bills
+      : change.targetType === 'INCOME'
+        ? comparison.income
+        : change.targetType === 'ENVELOPE'
+          ? comparison.envelopes
+          : (comparison.goals ?? []);
+  return lines.find((line) => line.id === change.targetId)?.real ?? null;
+}
+
+/**
+ * One line from a change's own fields, and for an edit the real figure beside it. Nothing is
+ * worked out: both amounts are as the server sent them. `null` when the change sets no amount (a
+ * renamed bill), so the name and its chip say it all.
+ */
+export function changeLine(
+  change: ScenarioChange,
+  comparison: Comparison | null,
+): ChangeLine | null {
+  const { payload } = change;
+  if (change.kind === 'REMOVE') {
+    return change.targetType === 'INCOME' && payload.endDate
+      ? { key: 'planner.change.line.lastPay', params: { date: { date: payload.endDate } } }
+      : { key: 'planner.change.line.leftOut', params: {} };
+  }
+  if (pausesGoal(change) && payload.fromPeriod) {
+    return { key: 'planner.change.line.pause', params: { when: { month: payload.fromPeriod } } };
+  }
+  const amount = payloadAmount(payload);
+  if (amount === null) {
+    return null;
+  }
+  const from = payload.effectiveFrom ?? payload.startDate;
+  const when: Record<string, LineValue> | null =
+    change.targetType === 'ENVELOPE' && payload.month
+      ? { when: { month: payload.month } }
+      : change.targetType === 'GOAL' && payload.fromPeriod
+        ? { when: { month: payload.fromPeriod } }
+        : from
+          ? { when: { date: from } }
+          : null;
+  const within = change.targetType === 'ENVELOPE';
+  const real = change.kind === 'EDIT' ? realAmount(change, comparison) : null;
+  if (real !== null) {
+    const fromTo = { from: { money: real }, to: { money: amount } };
+    return when
+      ? {
+          key: within ? 'planner.change.line.fromToIn' : 'planner.change.line.fromToFrom',
+          params: { ...fromTo, ...when },
+        }
+      : { key: 'planner.change.line.fromTo', params: fromTo };
+  }
+  return when
+    ? {
+        key: within ? 'planner.change.line.amountIn' : 'planner.change.line.amountFrom',
+        params: { amount: { money: amount }, ...when },
+      }
+    : { key: 'planner.change.line.amount', params: { amount: { money: amount } } };
 }

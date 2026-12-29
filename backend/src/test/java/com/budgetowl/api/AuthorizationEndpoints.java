@@ -203,6 +203,9 @@ final class AuthorizationEndpoints {
                         "/api/income/" + any + "/paychecks/2099-03-15/deposit-candidates",
                         null),
                 new Endpoint("GET", "/api/transactions/payee-suggestions?typed=te", null),
+                new Endpoint("GET", "/api/transactions/payee-choices?typed=te", null),
+                // "Needs you"'s counts (0.9.0).
+                new Endpoint("GET", "/api/needs-you/summary", null),
                 new Endpoint("GET", "/api/envelopes?period=2026-08", null),
                 new Endpoint("GET", "/api/envelopes/periods", null),
                 new Endpoint(

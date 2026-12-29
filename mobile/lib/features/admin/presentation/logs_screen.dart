@@ -252,7 +252,7 @@ class _EntryRow extends StatelessWidget {
                   Text(logAreaName(l, entry.area), style: text.labelMedium),
                   Text(
                     logTime(context, entry.loggedAt),
-                    style: text.bodySmall?.copyWith(color: c.muted),
+                    style: text.bodySmall?.copyWith(color: c.ink2),
                   ),
                 ],
               ),
@@ -296,7 +296,7 @@ class _Pager extends ConsumerWidget {
           ),
           Text(
             l.logs_phone_pageOf(numbers.format(page.page + 1), numbers.format(page.totalPages)),
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.colors.muted),
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.colors.ink2),
           ),
           OutlinedButton(
             onPressed: page.hasOlder ? () => notifier.page(page.page + 1) : null,

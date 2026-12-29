@@ -101,18 +101,18 @@ test('@doc planned extras on the Budget page', async ({ page, doc }) => {
 test('@doc what the plan does with planned extras', async ({ page, doc }) => {
   doc.guide('plan-an-extra-payment');
   await open(page, '/debt-plan');
-  const list = page.getByRole('list', { name: 'Upcoming planned extras' });
+  const list = page.getByRole('list', { name: 'Planned extras' });
   await expect(list).toBeVisible();
   await list.scrollIntoViewIfNeeded();
   await doc.capture(
     'plan-upcoming',
-    'The Debt plan page with an Upcoming planned extras list: August 2026, November 2026 (Let the plan decide, Visa now) and December 2026.',
+    "The Planned extras card on the Debt plan page: $500.00 to Visa for August 2026, $200.00 of $500.00 paid, with I've paid it; $300.00 to Visa for November 2026, Let the plan decide; $2,000.00 to Visa for December 2026.",
     { highlight: list, step: 1 },
   );
   await doc.capture(
     'plan-upcoming-buttons',
-    'The Upcoming planned extras list on the Debt plan page: each row, including the Let the plan decide one, has an Edit and a Delete button at its right.',
-    { highlight: list.getByRole('button', { name: 'Edit the planned extra for November 2026' }), step: 1 },
+    'The Planned extras card on the Debt plan page. Each of August 2026, November 2026 (Let the plan decide) and December 2026 has a Change and a Delete button, with Change for November circled.',
+    { highlight: list.getByRole('button', { name: 'Change the planned extra for November 2026' }), step: 1 },
   );
   const payExtra = page.getByRole('link', { name: 'Pay extra on Visa' });
   await payExtra.scrollIntoViewIfNeeded();

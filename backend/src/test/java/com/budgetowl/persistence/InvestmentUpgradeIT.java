@@ -48,7 +48,9 @@ class InvestmentUpgradeIT {
     private static final UUID BARS = UUID.fromString("00000000-0000-0000-0000-0000000000c4");
     private static final UUID SOVEREIGNS = UUID.fromString("00000000-0000-0000-0000-0000000000c5");
 
-    private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
+    private static LocalDate today() {
+        return LocalDate.now(ZoneOffset.UTC);
+    }
 
     static {
         POSTGRES.start();
@@ -57,12 +59,12 @@ class InvestmentUpgradeIT {
             owner.setAutoCommit(false);
             UpgradeDatabase.household(owner, OWNER, "ada@example.com", DEMO, "Demo");
             asset(owner, HOME, "Home", "PROPERTY", "MANUAL", null, null);
-            value(owner, HOME, "380000.00", TODAY.minusDays(400));
-            value(owner, HOME, "410000.00", TODAY.minusDays(30));
+            value(owner, HOME, "380000.00", today().minusDays(400));
+            value(owner, HOME, "410000.00", today().minusDays(30));
             asset(owner, CAR, "Subaru", "VEHICLE", "MANUAL", null, null);
-            value(owner, CAR, "16500.00", TODAY.minusDays(15));
+            value(owner, CAR, "16500.00", today().minusDays(15));
             asset(owner, BARS, "Silver bars", "PRECIOUS_METAL", "MANUAL", "SILVER", "15.000000");
-            value(owner, BARS, "570.00", TODAY.minusDays(10));
+            value(owner, BARS, "570.00", today().minusDays(10));
             asset(
                     owner,
                     SOVEREIGNS,
@@ -87,7 +89,7 @@ class InvestmentUpgradeIT {
             String quantity)
             throws SQLException {
         OffsetDateTime created =
-                OffsetDateTime.of(TODAY.minusDays(500), LocalTime.NOON, ZoneOffset.UTC);
+                OffsetDateTime.of(today().minusDays(500), LocalTime.NOON, ZoneOffset.UTC);
         UpgradeDatabase.update(
                 owner,
                 "INSERT INTO assets (id, household_id, name, kind, currency, valuation, metal,"
@@ -140,7 +142,7 @@ class InvestmentUpgradeIT {
         AssetView sovereigns = assets.get(OWNER, SOVEREIGNS);
 
         assertThat(home.value().amount()).isEqualByComparingTo("410000");
-        assertThat(home.valueAsOf()).isEqualTo(TODAY.minusDays(30));
+        assertThat(home.valueAsOf()).isEqualTo(today().minusDays(30));
         assertThat(car.value().amount()).isEqualByComparingTo("16500");
         assertThat(bars.value().amount()).isEqualByComparingTo("570");
         assertThat(List.of(home, car, bars, sovereigns))

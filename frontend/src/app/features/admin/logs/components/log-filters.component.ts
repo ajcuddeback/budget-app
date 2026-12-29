@@ -98,7 +98,7 @@ export type LogFiltersForm = FormGroup<{
       align-self: flex-start;
       gap: var(--space-2) var(--space-3);
       padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4);
-      border: 1px solid var(--field-border);
+      border: 1px solid var(--line-strong);
       border-radius: 999px;
       font-weight: 600;
     }

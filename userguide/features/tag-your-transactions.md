@@ -18,13 +18,17 @@ balance. It only changes the label.
 
 1. Go to **Transactions**.
 
-2. Select **Record a transaction**, or **Edit** on one you've already recorded.
+2. Open the window you add tags in.
 
-   The window opens. **Tags** is under **Category**.
+   - For a new transaction, select **Add spending**, then **+ Category, note, tags or split**.
+   - For one you've already recorded, select it in the list, then **Split, tags or a note** in its
+     details. The **Edit transaction** window opens.
+
+   **Tags** is under **Category**.
 
 3. Type the tag's name in **Tags**.
 
-   ![The Tags box in the Record a transaction window: vacation-2027 already added as a chip, and "reimb" being typed for the next one.](../images/tag-your-transactions--field.png)
+   ![The Tags box in the Add spending window: vacation-2027 already added as a chip, and "reimb" being typed for the next one.](../images/tag-your-transactions--field.png)
 
    Tags you've used before are suggested as you type. Picking one keeps the spelling the same,
    which is what lets you find them all again later.
@@ -37,21 +41,27 @@ balance. It only changes the label.
 
 5. Select **Save**.
 
-   The window closes. In the list, the tags appear beside who it was with.
+   The window closes. In the list, the tags appear under who it was with. When you open the
+   transaction, **Split, tags or a note** says how many tags it has.
 
-   ![The City Transit transaction in the list, -$62.00 on the Travel Card, with its two tags, reimbursable and vacation-2027, beside its name.](../images/tag-your-transactions--ledger-rows.png)
+   ![The City Transit transaction in the list, -$62.00 on the Travel Card, with its two tags, reimbursable and vacation-2027, under its name.](../images/tag-your-transactions--ledger-rows.png)
 
 ## See everything with a tag, and its total
 
 1. Go to **Transactions**.
 
-2. Choose the tag in **Tag**, among the filters above the list.
+2. Select **More**, among the filters above the list.
+
+   More filters open.
+
+3. Choose the tag in **Tag**.
 
    ![The Transactions list narrowed to the two transactions tagged vacation-2027, with the total for that tag across all pages: -$103.20.](../images/tag-your-transactions--filter.png)
 
    The list narrows to the transactions with that tag. At the bottom, **Tagged vacation-2027, all
-   pages:** gives the total of every one of them, even ones on later pages. Money out shows a
-   minus sign, the same as in the list.
+   pages:** gives the total of every one of them in the dates shown, even ones you haven't
+   scrolled to yet. The list starts on this month, so to total a whole trip, set **From** and
+   **To** under **More** to cover it. Money out shows a minus sign, the same as in the list.
 
    To see everything again, choose **All tags**, or select **Clear filters**.
 
@@ -62,7 +72,7 @@ You can also see what a tag covers in **Insights** — see
 
 Tags are looked after on the **Categories** page.
 
-1. Select **More** in the menu across the top, then **Categories**, and scroll down to **Tags**.
+1. Select **Settings** in the menu on the left, then **Household**, then **Categories**, and scroll down to **Tags**.
 
    ![The Tags section of the Categories page: reimbursable on 1 transaction and vacation-2027 on 2, each with Rename, Merge into and Delete.](../images/tag-your-transactions--section.png)
 
@@ -101,8 +111,12 @@ first.
 **A name is still in the box when you select Save.** That's fine: Budget Owl adds it as a tag when
 it saves.
 
-**There's no Tag filter on Transactions, or no Tag choice on Insights.** Nobody in your household
-has tagged anything yet. They appear once there's a tag.
+**There's no Tag filter on Transactions, or no Tag choice on Insights.** On **Transactions**,
+**Tag** is under **More**. If it isn't there either, nobody in your household has tagged anything
+yet. It appears once there's a tag.
+
+**The tag total leaves out older transactions.** The list starts on this month. Change the month
+among the filters, or set your own dates under **More**, to include the rest.
 
 ## Related
 

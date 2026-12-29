@@ -1,0 +1,25 @@
+<nav [attr.aria-label]="'planner.heading' | t">
+  <ul class="scenario-list">
+    @for (row of rows(); track row.scenario.id) {
+      <li>
+        <a
+          class="scenario-row"
+          [class.is-open]="row.open"
+          [routerLink]="['/planner', row.scenario.id]"
+          [attr.aria-current]="row.open ? 'page' : null"
+        >
+          <span class="scenario-name">{{ row.scenario.name }}</span>
+          <span class="scenario-meta">
+            {{ row.meta.key | t: row.meta.params }}
+            @if (row.scenario.needsLookCount > 0) {
+              <app-chip tone="warning">{{
+                row.needsLookKey | t: { count: row.scenario.needsLookCount }
+              }}</app-chip>
+            }
+          </span>
+        </a>
+      </li>
+    }
+  </ul>
+</nav>
+<p class="list-note" role="note">{{ 'planner.listNote' | t }}</p>

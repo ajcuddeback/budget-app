@@ -164,7 +164,7 @@ describe('VehicleCardComponent', () => {
     expect(root(fixture).querySelector('button')).toBeNull();
   });
 
-  it('offers Look up only while the administrator has it on, and names where the VIN goes', async () => {
+  it('offers Fill in from the VIN only while the administrator has it on, saying what it sends', async () => {
     const off = await render({ lookup: { enabled: false, source: 'vpic.nhtsa.dot.gov' } });
     await edit(off);
     expect(root(off).querySelector('[data-testid="vin-lookup"]')).toBeNull();
@@ -172,8 +172,11 @@ describe('VehicleCardComponent', () => {
     const on = await render({ lookup: ON });
     await edit(on);
     expect(root(on).querySelector('[data-testid="vin-lookup"]')).not.toBeNull();
-    expect(root(on).querySelector('[data-testid="vin-lookup-note"]')?.textContent).toContain(
-      'Look up sends only the VIN to vpic.nhtsa.dot.gov',
+    expect(root(on).querySelector('[data-testid="vin-lookup"]')?.textContent?.trim()).toBe(
+      'Fill in from the VIN',
+    );
+    expect(root(on).querySelector('[data-testid="vin-lookup-note"]')?.textContent?.trim()).toBe(
+      "Sends only the VIN, to the US government's free decoder.",
     );
     // The saved VIN is never shown whole; the field starts empty and says how it ends.
     expect(root(on).querySelector<HTMLInputElement>('#vehicle-vin')!.value).toBe('');
@@ -185,7 +188,7 @@ describe('VehicleCardComponent', () => {
     await edit(fixture);
 
     type(root(fixture), '#vehicle-vin', '19XFC1F35ME00000O');
-    buttonNamed(root(fixture), 'Look up').click();
+    buttonNamed(root(fixture), 'Fill in from the VIN').click();
     await settle(fixture);
     expect(assets.lookUpVin).not.toHaveBeenCalled();
     expect(text(fixture)).toContain('A VIN is 17 letters and digits');
@@ -194,7 +197,7 @@ describe('VehicleCardComponent', () => {
       of({ modelYear: 2021, make: 'HONDA', model: 'Civic', trim: null }),
     );
     type(root(fixture), '#vehicle-vin', '19xfc1f35me000000');
-    buttonNamed(root(fixture), 'Look up').click();
+    buttonNamed(root(fixture), 'Fill in from the VIN').click();
     await settle(fixture);
 
     expect(assets.lookUpVin).toHaveBeenCalledWith('19xfc1f35me000000');
@@ -210,7 +213,7 @@ describe('VehicleCardComponent', () => {
     assets.lookUpVin.mockReturnValue(throwError(() => apiError(502, 'vin-lookup-unavailable')));
 
     type(root(fixture), '#vehicle-vin', '19XFC1F35ME000000');
-    buttonNamed(root(fixture), 'Look up').click();
+    buttonNamed(root(fixture), 'Fill in from the VIN').click();
     await settle(fixture);
 
     expect(text(fixture)).toContain('The VIN lookup didn’t answer');

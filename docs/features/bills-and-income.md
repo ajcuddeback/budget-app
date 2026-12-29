@@ -1,7 +1,8 @@
 # Feature: Bills and income
 
-> The page is called **Budget** on screen (the web menu, the page title, the phone's tab). The routes
-> `/bills`, and `/budget` as an alias on the web, are unchanged, and so are the i18n keys.
+> From 0.9.0 this page is the **Bills & income** tab of the **Budget** place (mobile-app.md,
+> *Redesign (A)*). Its route `/bills` is unchanged; `/budget` now opens *This month*, the envelopes,
+> the place's first tab. The page's title is *Bills & income* too (`bills.title`, `title.bills`).
 
 - **Slice:** 7
 - **Status:** Shipped. **Amended by slice 10** — `left` lost a fourth term — and **by slice 11**,
@@ -1631,8 +1632,8 @@ picker (previous / next) that every block follows at once:
    is correct, and is the thing people misread. It comes from
    `GET /api/periods/{period}/summary` rather than from adding the other blocks up, so the
    headline cannot disagree with them. **It is rendered negative when it is negative** — never
-   clamped — and a negative figure is coloured with `--color-accent-text`, because the olive
-   accent reads as success.
+   clamped — and a negative figure is coloured with `--negative` (`--color-accent-text` before
+   0.9.0), because the olive brand reads as success.
 2. **Income** — sources and the month's total. A source shows what arrives each time (a range for
    hourly pay), the month's figure, and **one row per paycheck**: a fortnightly wage lands two or
    three times, and that is the month the household has rather than a figure averaged flat. Each
@@ -1895,3 +1896,125 @@ older server every new field is simply absent and the request is as it was.
 - **Tests.** `bills/components/one-time.spec.ts` (form switching, date required, hourly hidden,
   request, sentence, planner payload, the three messages); UI check `tools/ui/specs/app/one-time.spec.ts`
   with the mock's `oneTime` option, both viewports and themes.
+
+## Redesign (A), 0.9.0
+
+Issue #180, ADR-0085. Phase 5 of `../plans/redesign-a.md` (0.9.x); the page moves into the Budget
+place in phase 1 as its second tab, *Bills & income*, unchanged until then. Mockup:
+`../plans/redesign-a/bills-desktop-light.png`. Tokens from `design/tokens/warm.css`. **No rule above
+changes.** What's left moves to Budget's *Still free* card (`envelopes.md`, *Redesign (A)*), so this
+tab is the list of what is due and what is coming in.
+
+### Layout
+
+Desktop: the month switcher and **Add a bill** in the place header; three figure tiles in a row;
+then two columns, about 3 : 2: **Still to pay** and **Paid** on the left, **Coming in** on the right.
+Phone: one column, tiles stacked in pairs.
+
+### Figure tiles
+
+From `GET /api/bills?period={M}` and `GET /api/income?period={M}` only.
+
+| Tile | Figure | Under it |
+| --- | --- | --- |
+| *Coming in* | income `total` | *"1 of 3 paychecks received"* (counted from `paychecks[].received`) |
+| *Bills this month* | bills `total` | *"5 of 9 paid"* (occurrences counted by `status`) |
+| *Still to pay* | `outstanding` | *"$186.00 overdue"* (`overdue`), left out at zero, in `--negative` with the alert icon |
+
+The mockup's *"$220.00 received so far"* and *"$1,693.10 paid"* are cut: each is a sum or a
+difference no field carries (`receivedTotal` and `paidTotal` are API gaps if the owner wants them).
+
+### Still to pay
+
+`h2` *"Still to pay"* and *"4 bills"*. A row per `DUE` occurrence, overdue first, then by date:
+a date block (day over month, *"10 / AUG"*, `--surface-sunk`, `--radius-md`), the bill's `name`,
+one meta fact (*"10 days late"* when `overdue`, from the date; else *"Every Friday · tomorrow"* from
+`schedule`; a debt's bill *"Pays the Car loan · from Everyday Checking"* from `debtName` and
+`paidFromAccountName`), the `expectedAmount`, and **Mark paid** (the existing sheet; not for a
+`VIEWER`). An overdue row has the *Overdue* chip. A bill question from *Needs you* about one of these
+bills sits under the list as the shared inbox card (`bank-connections.md`, *Redesign (A)*, kind 1).
+
+### Paid
+
+`h3` *"Paid"*, collapsed to the latest three with **Show all**. A row per `PAID` occurrence: the date
+block, `name`, *"Matched from your bank · Aug 3 · Everyday Checking"* when `statusSource` is
+`AUTO_MATCHED`, else *"You recorded this · Aug 7"*, the `actualAmount`, and a check chip
+(`--positive-soft`). Tap opens the occurrence (Undo paid, unchanged).
+
+### Not due this month
+
+Bills with no occurrence in `{M}`: *"Every year on April 30"* from `schedule`; a one-time bill not
+yet dated, *"No set date. Record it when it happens."* with **Record a payment**.
+
+### Coming in
+
+`h2` *"Coming in"* and **Add**. A row per paycheck of `GET /api/income?period={M}`: the source `name`,
+*"Received Aug 7"* (`received`, `receivedAmount` as the figure) or *"Expected tomorrow · Everyday
+Checking"* (`plannedAmount`, `accountName`) with **Received** (the existing Mark received sheet). The
+mockup's *"When the deposit arrives from your bank, it's ticked for you."* is cut: deposits are not
+matched by name.
+
+### Looks like a bill
+
+The existing suggestions (#98) show here as the shared inbox card (*Needs you*, kind 6) under Coming
+in, at most three, with **See all** opening *Needs you*.
+
+### States, phone, tests
+
+Empty month: *"Nothing planned for {Month} yet."*, **Add a bill** and **Add a paycheck**. Loading:
+tile and row shapes. Error: per section. `VIEWER`: no Add, Mark paid, Received or answers.
+`bills_screen.dart` takes the same sections and copy. Tests: tile figures equal the endpoints;
+the counts; ordering; `AUTO_MATCHED` wording; a `VIEWER` sees no buttons. Goldens light and dark.
+User guide: *add-a-bill*, *mark-a-bill-paid*, *add-your-income* are recaptured.
+
+### What was built (phase 5a)
+
+Web `features/bills/` and phone `features/bills/`, both from one ordering and counting rule
+(`data/bills-month.ts`, `domain/bills_month.dart`, the same test cases; no money arithmetic). The
+phone is one column in the same order, with each row's *More* as a sheet.
+Where it reads the sections above differently, and why:
+
+- **Skipped occurrences count in neither tile number**, as the server's `total` leaves them out.
+  They are listed under *Not due this month* with a *Skipped* chip, the amount struck through and
+  *"not counted this month"*.
+- **The tile counts run over every bill and source the server sends**, retired ones included,
+  because `total` does too. The row lists show active bills only; a retired bill with a payment
+  this month is the one case where the two differ.
+- **A card-payment match keeps its words**, *"Paid by a card payment · Aug 3"*, not *"Matched from
+  your bank"*: it was not matched from a bank.
+- **Every correction moves into the row's *More***: Paid a different amount, Paid from another
+  account, Use a transaction already recorded, Skip, Mark as due, Forget, Link a transaction, Edit,
+  Retire, Delete, Amount history, the check-in mappings, and the bill's facts (schedule, starts and
+  ends, paid from, category, *"Changes from…"*). Only **Mark paid**, **Received** and a bill's **Pay**
+  link sit in the open. Each endpoint and request body is unchanged.
+- **A source's *"Expected this month"* is a line in its paycheck's *More*.** Sources with no paycheck
+  this month are listed under *"No paycheck this month"*; retired sources sit collapsed.
+- **What's left, the money tips, Owed and Envelopes stay**, under one quiet heading *"How the month
+  adds up"* below the columns, until Budget's *Still free* card (phase 4) takes them.
+- **Each section reads and fails on its own** (bills, income, the month summary), each with **Try
+  again**. A 403 still means no household.
+- **The shared components carry the look**: the place header's month is
+  `app-month-switcher`, still inside the *Choose a month* navigation landmark; the status chips are
+  `app-chip`, in the phone's tones: *Overdue* `negative`, *Paid* `positive`, *Not what was budgeted*,
+  *Paid, no transaction* and *No deposit* `warning`, *Skipped* `info`, *Mapped* `bank`. Each *Looks
+  like a bill* suggestion is an `app-inbox-item` (kind 6): **Add it** (primary) and **Already have
+  it** (only while there is an active bill) as its two answers, then **Not a bill** as a text
+  button, with the *Which bill is it?* picker opening under them. The card's one line joins the
+  amount, cadence and next date with where it was seen. Every answer calls what it called before.
+  No payee avatars: the section above does not ask for them.
+- **On the phone, *See all* under Looks like a bill opens Needs you** (`/more/bank`), as the web's
+  opens `/bank-connections/questions`. Offline with no cached income, the *Coming in* tile is left
+  out and its section says why.
+- ***Needs you*'s bill question under Still to pay** (kind 1): a question from `GET
+  /api/bill-matches` `asks` is shown under the Still to pay rows when any of its choices names one
+  of those occurrences (bill and due date; `asksAbout` in `data/bills-month.ts` and
+  `domain/bills_month.dart`, the same test cases). It is the same card, answers and Undo as Needs
+  you (`app-bill-question-list` / `BillQuestionsSection` with `about:`), and the same endpoints:
+  **Mark paid** marks the bill paid with the bank's charge, which is already recorded, so no money
+  is recorded twice. The month is read again after an answer. Questions about other bills, and the
+  card and debt questions, stay on Needs you alone. A failed read, or an older server, leaves only
+  this card out.
+- **Kind 6's note**: each *Looks like a bill* card says *"Adding it plans $15.49 monthly. No money
+  moves."* (`bills.suggest.note`, the suggestion's amount and cadence words) under its answers, tied
+  to **Add it**; a `VIEWER`, who has no answers, has no note (CLAUDE.md #13).
+- **Not yet:** the screenshot recapture (one pass at the end of 0.9.0).

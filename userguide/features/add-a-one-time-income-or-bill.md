@@ -13,9 +13,11 @@ add or change one.
 
 ## Add a one-time income
 
-1. Select **Budget** in the menu across the top.
+1. Select **Budget** in the menu on the left, then **Bills & income**.
 
-2. Select **Add an income source**, at the top of **Income**.
+2. Select **Add**, at the top of **Coming in**.
+
+   The **Add an income source** window opens.
 
    ![The Add an income source button at the top of the Income card.](../images/add-a-one-time-income-or-bill--add-income-button.png)
 
@@ -41,13 +43,13 @@ add or change one.
 
 8. Select **Save**.
 
-   The window closes and the income appears in **Income**.
+   The window closes. In the month of its date, the income appears as a row under **Coming in**.
 
 ## Add a one-time bill
 
-1. Select **Budget** in the menu across the top.
+1. Select **Budget** in the menu on the left, then **Bills & income**.
 
-2. Select **Add a bill**, at the top of **Your bills**.
+2. Select **Add a bill**, at the top of the page, beside the month.
 
 3. Enter a **Name**, like **Car registration**, and the **Amount** you expect.
 
@@ -65,20 +67,21 @@ add or change one.
 
 7. Select **Save**.
 
-   The bill appears in **Your bills**.
+   In the month of its date, the bill appears as a row under **Still to pay**.
 
 ## What you'll see
 
-A one-time item carries a **One time** tag and a line that reads **Once, on** and its date. It
-shows **1 arrival this month** (income) or one row for its date (bill). In any other month, it
-isn't listed.
+A one-time item has one row, for its date: under **Coming in** for income, under **Still to pay**
+for a bill. A bill's row says **One time** and when it's due. Select **More** on either row to see
+**Once, on** and its date, and the **One time** tag; an income also shows **1 arrival this month**.
+In any other month, it isn't counted.
 
 ![The Tax refund in the Income card with a One time tag and the line Once, on its date.](../images/add-a-one-time-income-or-bill--income-row.png)
 
 ![The Vet visit in Your bills with a One time tag and the line Once, on its date.](../images/add-a-one-time-income-or-bill--bill-row.png)
 
-It counts in the figures for its own month: an income adds to **Income expected**, and a bill adds
-to **Bills this month**, so [what's left](see-whats-left-this-month.md) changes by that amount for
+It counts in the figures for its own month: an income adds to **Coming in** at the top of the page,
+and a bill adds to **Bills this month**, so [what's left](see-whats-left-this-month.md) changes by that amount for
 that month only.
 
 It also shows up in your [weekly check-in](do-your-weekly-check-in.md), with the same **One time**
@@ -89,8 +92,10 @@ tag, in the week its date falls in.
 ## Add more than one with the same name
 
 You can add several one-time incomes with the same name, such as a **Bonus** each quarter. Each one
-is its own item. In **Income**, a one-time item shows its date beside its name, so you can tell
-them apart: **Bonus · Dec 5, 2026** and **Bonus · Dec 20, 2026**.
+is its own item. Under **Coming in**, each paycheck row says **Expected** and its day, so you can
+tell them apart. Where a one-time source is listed by itself, under **No paycheck this month** or
+**Retired income sources**, its date is beside its name: **Bonus · Dec 5, 2026** and
+**Bonus · Dec 20, 2026**.
 
 ![The Income card with two one-time sources named Bonus: Bonus · Dec 5, 2026 for $300.00, circled, and Bonus · Dec 20, 2026 for $450.00. Each has a One time tag.](../images/add-a-one-time-income-or-bill--two-bonuses.png)
 
@@ -123,8 +128,9 @@ For income:
 
 4. Select **Received**.
 
-   The row says **Received** and **In Everyday Checking**, and the account's balance goes up by
-   the amount. **Undo** puts the paycheck back to the plan and takes the money out again.
+   The row says **Received** and the date, and the account's balance goes up by the amount. Its
+   **More** says **In Everyday Checking**, and has **Undo**, which puts the paycheck back to the plan
+   and takes the money out again.
 
    ![The Tax refund paycheck tagged Received, with In Everyday Checking and an Undo button.](../images/add-a-one-time-income-or-bill--received-row.png)
 
@@ -140,9 +146,10 @@ recorded. See [Mark a bill paid](mark-a-bill-paid.md).
 The [Planner](try-changes-in-the-planner.md) can add a one-time income or bill to a scenario. It's a
 way to see what a bonus would do to a month before it arrives. Your real budget doesn't change.
 
-1. Open a scenario in the **Planner**.
+1. Open a scenario in the **Planner** (**Plans**, then **What if…**).
 
-2. Select **Add income** in the **Income** list, or **Add a bill** in the **Bills** list.
+2. Select **Add a change**, then **Add income** in the **Income** list, or **Add a bill** in the
+   **Bills** list.
 
 3. Choose **One time** in **How often**, and choose the **Date**.
 
@@ -164,8 +171,9 @@ On the **Budget** tab, the item has the **One time** tag, and **Received** or **
 ## Things that can go wrong
 
 **It says "This one-time item is already received or paid. Undo that first."**
-You tried to change a one-time item that already has a payment or a paycheck on it. Select
-**Undo** on that row, then change the item.
+You tried to change a one-time item that already has a payment or a paycheck on it. Undo that
+first: for income, select **More** on the row, then **Undo**; for a bill, select **More** on its row
+under **Paid**, then **Forget**. Then change the item.
 
 **I added it but this month's figures didn't change.**
 A one-time item counts in the month of its **Date**. Check the month at the top of the page.

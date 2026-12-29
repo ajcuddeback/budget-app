@@ -47,8 +47,14 @@ import tools.jackson.databind.json.JsonMapper;
 class BillPaidDebtPaymentIT extends ImportApiTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
-    private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
-    private static final LocalDate DUE = YearMonth.from(TODAY).atDay(15);
+
+    private static LocalDate today() {
+        return LocalDate.now(ZoneOffset.UTC);
+    }
+
+    private static LocalDate due() {
+        return YearMonth.from(today()).atDay(15);
+    }
 
     @Autowired private PlatformTransactionManager transactionManager;
 
@@ -92,7 +98,7 @@ class BillPaidDebtPaymentIT extends ImportApiTestBase {
                 s.household
                         .owner()
                         .put(
-                                "/api/bills/" + s.bill + "/occurrences/" + DUE,
+                                "/api/bills/" + s.bill + "/occurrences/" + due(),
                                 "{\"status\":\"PAID\",\"actualAmount\":\"118.00\","
                                         + "\"paidFromAccountId\":\"%s\"}".formatted(s.checking));
 
@@ -131,7 +137,7 @@ class BillPaidDebtPaymentIT extends ImportApiTestBase {
                 s.household
                         .owner()
                         .put(
-                                "/api/bills/" + s.bill + "/occurrences/" + DUE,
+                                "/api/bills/" + s.bill + "/occurrences/" + due(),
                                 "{\"status\":\"PAID\",\"recordDebtPayment\":true}");
 
         assertThat(later.status()).as(later.body()).isEqualTo(200);
@@ -151,7 +157,7 @@ class BillPaidDebtPaymentIT extends ImportApiTestBase {
                 s.household
                         .owner()
                         .put(
-                                "/api/bills/" + s.bill + "/occurrences/" + DUE,
+                                "/api/bills/" + s.bill + "/occurrences/" + due(),
                                 "{\"status\":\"DUE\"}");
 
         assertThat(undone.status()).as(undone.body()).isEqualTo(200);
@@ -168,7 +174,7 @@ class BillPaidDebtPaymentIT extends ImportApiTestBase {
         assertThat(markPaid(s.household.owner(), s, true).status()).isEqualTo(200);
 
         ApiResponse forgotten =
-                s.household.owner().delete("/api/bills/" + s.bill + "/occurrences/" + DUE);
+                s.household.owner().delete("/api/bills/" + s.bill + "/occurrences/" + due());
 
         assertThat(forgotten.status()).as(forgotten.body()).isEqualTo(204);
         assertThat(count("debt_payments")).isZero();
@@ -211,7 +217,7 @@ class BillPaidDebtPaymentIT extends ImportApiTestBase {
                         .owner()
                         .post(
                                 "/api/debts/" + s.debt + "/payments",
-                                "{\"paidDate\":\"%s\",\"amount\":\"50.00\"}".formatted(TODAY));
+                                "{\"paidDate\":\"%s\",\"amount\":\"50.00\"}".formatted(today()));
         assertThat(byHand.status()).as(byHand.body()).isEqualTo(201);
         BigDecimal debtAfterHand = debtBalance(s);
         assertThat(attach(s, charge(s, "-118.00")).status()).isEqualTo(200);
@@ -231,7 +237,7 @@ class BillPaidDebtPaymentIT extends ImportApiTestBase {
         Theirs theirs = theirs();
 
         ApiResponse viewer = unpay(s.household.viewer(), s, how);
-        String path = "/api/bills/" + theirs.bill + "/occurrences/" + DUE;
+        String path = "/api/bills/" + theirs.bill + "/occurrences/" + due();
         ApiResponse elsewhere =
                 "DELETE".equals(how)
                         ? s.household.owner().delete(path)
@@ -273,7 +279,7 @@ class BillPaidDebtPaymentIT extends ImportApiTestBase {
                 s.household
                         .owner()
                         .put(
-                                "/api/bills/" + s.bill + "/occurrences/" + DUE,
+                                "/api/bills/" + s.bill + "/occurrences/" + due(),
                                 "{\"status\":\"PAID\",\"transactionId\":\"%s\",\"recordDebtPayment\":true}"
                                         .formatted(spent));
 
@@ -293,7 +299,7 @@ class BillPaidDebtPaymentIT extends ImportApiTestBase {
                 s.household
                         .owner()
                         .put(
-                                "/api/bills/" + s.otherBill + "/occurrences/" + DUE,
+                                "/api/bills/" + s.otherBill + "/occurrences/" + due(),
                                 "{\"status\":\"PAID\",\"paidFromAccountId\":\"%s\",\"recordDebtPayment\":true}"
                                         .formatted(s.checking));
 
@@ -311,13 +317,13 @@ class BillPaidDebtPaymentIT extends ImportApiTestBase {
                 s.household
                         .owner()
                         .put(
-                                "/api/bills/" + s.bill + "/occurrences/" + DUE,
+                                "/api/bills/" + s.bill + "/occurrences/" + due(),
                                 "{\"status\":\"PAID\",\"recordDebtPayment\":true}");
         ApiResponse notPaid =
                 s.household
                         .owner()
                         .put(
-                                "/api/bills/" + s.bill + "/occurrences/" + DUE,
+                                "/api/bills/" + s.bill + "/occurrences/" + due(),
                                 "{\"status\":\"SKIPPED\",\"recordDebtPayment\":true}");
 
         assertThat(bare.status()).as(bare.body()).isEqualTo(400);
@@ -335,14 +341,14 @@ class BillPaidDebtPaymentIT extends ImportApiTestBase {
                 s.household
                         .owner()
                         .put(
-                                "/api/bills/" + theirs + "/occurrences/" + DUE,
+                                "/api/bills/" + theirs + "/occurrences/" + due(),
                                 "{\"status\":\"PAID\",\"paidFromAccountId\":\"%s\",\"recordDebtPayment\":true}"
                                         .formatted(s.checking));
         ApiResponse without =
                 s.household
                         .owner()
                         .put(
-                                "/api/bills/" + theirs + "/occurrences/" + DUE,
+                                "/api/bills/" + theirs + "/occurrences/" + due(),
                                 "{\"status\":\"PAID\"}");
 
         assertThat(withFlag.status()).as(withFlag.body()).isEqualTo(404);
@@ -370,13 +376,17 @@ class BillPaidDebtPaymentIT extends ImportApiTestBase {
                 JSON.readTree(
                         s.household
                                 .owner()
-                                .get("/api/bills/" + s.bill + "?period=" + YearMonth.from(DUE))
+                                .get("/api/bills/" + s.bill + "?period=" + YearMonth.from(due()))
                                 .body());
         JsonNode plain =
                 JSON.readTree(
                         s.household
                                 .owner()
-                                .get("/api/bills/" + s.otherBill + "?period=" + YearMonth.from(DUE))
+                                .get(
+                                        "/api/bills/"
+                                                + s.otherBill
+                                                + "?period="
+                                                + YearMonth.from(due()))
                                 .body());
 
         assertThat(bill.get("debtId").asString()).isEqualTo(s.debt.toString());
@@ -394,7 +404,7 @@ class BillPaidDebtPaymentIT extends ImportApiTestBase {
                 s.household
                         .owner()
                         .put(
-                                "/api/bills/" + s.bill + "/occurrences/" + DUE,
+                                "/api/bills/" + s.bill + "/occurrences/" + due(),
                                 "{\"status\":\"PAID\",\"actualAmount\":\"118.00\",\"paidFromAccountId\":\"%s\",\"recordDebtPayment\":true}"
                                         .formatted(theirs.account));
 
@@ -413,7 +423,7 @@ class BillPaidDebtPaymentIT extends ImportApiTestBase {
                 s.household
                         .owner()
                         .put(
-                                "/api/bills/" + s.bill + "/occurrences/" + DUE,
+                                "/api/bills/" + s.bill + "/occurrences/" + due(),
                                 "{\"status\":\"PAID\",\"transactionId\":\"%s\",\"recordDebtPayment\":true}"
                                         .formatted(theirs.transaction));
 
@@ -432,10 +442,10 @@ class BillPaidDebtPaymentIT extends ImportApiTestBase {
                 s.household
                         .viewer()
                         .put(
-                                "/api/bills/" + s.bill + "/occurrences/" + DUE,
+                                "/api/bills/" + s.bill + "/occurrences/" + due(),
                                 "{\"status\":\"DUE\"}");
         ApiResponse forgotten =
-                s.household.viewer().delete("/api/bills/" + s.bill + "/occurrences/" + DUE);
+                s.household.viewer().delete("/api/bills/" + s.bill + "/occurrences/" + due());
 
         assertThat(due.status()).isEqualTo(403);
         assertThat(forgotten.status()).isEqualTo(403);
@@ -453,7 +463,7 @@ class BillPaidDebtPaymentIT extends ImportApiTestBase {
         ApiResponse marked = markPaid(phone, s, true);
         ApiResponse refused =
                 viewersPhone.put(
-                        "/api/bills/" + s.bill + "/occurrences/" + DUE, "{\"status\":\"DUE\"}");
+                        "/api/bills/" + s.bill + "/occurrences/" + due(), "{\"status\":\"DUE\"}");
 
         assertThat(marked.status()).as(marked.body()).isEqualTo(200);
         assertThat(refused.status()).isEqualTo(403);
@@ -461,7 +471,7 @@ class BillPaidDebtPaymentIT extends ImportApiTestBase {
         assertThat(accountBalance(s, s.checking))
                 .isEqualByComparingTo(accountBefore.subtract(new BigDecimal("118.00")));
         ApiResponse undone =
-                phone.put("/api/bills/" + s.bill + "/occurrences/" + DUE, "{\"status\":\"DUE\"}");
+                phone.put("/api/bills/" + s.bill + "/occurrences/" + due(), "{\"status\":\"DUE\"}");
         assertThat(undone.status()).as(undone.body()).isEqualTo(200);
         assertThat(count("debt_payments")).isZero();
         assertThat(accountBalance(s, s.checking)).isEqualByComparingTo(accountBefore);
@@ -492,7 +502,7 @@ class BillPaidDebtPaymentIT extends ImportApiTestBase {
                 s.household
                         .owner()
                         .put(
-                                "/api/bills/" + s.bill + "/occurrences/" + DUE,
+                                "/api/bills/" + s.bill + "/occurrences/" + due(),
                                 "{\"status\":\"PAID\",\"actualAmount\":\"118.00\",\"paidFromAccountId\":\"%s\",\"recordDebtPayment\":true}"
                                         .formatted(savings));
 
@@ -532,7 +542,7 @@ class BillPaidDebtPaymentIT extends ImportApiTestBase {
                         .post(
                                 "/api/transactions/" + spent + "/plan-link",
                                 "{\"billId\":\"%s\",\"dueDate\":\"%s\",\"recordDebtPayment\":true}"
-                                        .formatted(s.bill, DUE));
+                                        .formatted(s.bill, due()));
         assertThat(attached.status()).as(attached.body()).isEqualTo(200);
         BigDecimal debtWithPayment = debtBalance(s);
 
@@ -551,12 +561,23 @@ class BillPaidDebtPaymentIT extends ImportApiTestBase {
                         s.household
                                 .owner()
                                 .put(
-                                        "/api/bills/" + s.bill + "/occurrences/" + DUE,
+                                        "/api/bills/" + s.bill + "/occurrences/" + due(),
                                         "{\"status\":\"PAID\"}")
                                 .status())
                 .isEqualTo(200);
-        LocalDate logged = DUE.isAfter(TODAY) ? TODAY : DUE;
-        assertThat(logByHand(s, logged, "118.00", null).status()).isEqualTo(201);
+        LocalDate logged = due().isAfter(today()) ? today() : due();
+        // The date already shows paid, so the form asks which bill date this is ("Which bill date
+        // is this for?" near it, "Is this the {date} payment?" before it; ADR-0086 decision 14,
+        // round 7) and sends the answer. Left unanswered, the payment would stay undecided and the
+        // next date's Mark paid would ask too (BankRowPaysItsLoanIT, round 7).
+        ApiResponse typed =
+                s.household
+                        .owner()
+                        .post(
+                                "/api/debts/" + s.debt + "/payments",
+                                "{\"paidDate\":\"%s\",\"amount\":\"118.00\",\"billDueDate\":\"%s\"}"
+                                        .formatted(logged, due()));
+        assertThat(typed.status()).as(typed.body()).isEqualTo(201);
         BigDecimal debtLogged = debtBalance(s);
         UUID spent = charge(s, "-118.00");
 
@@ -568,7 +589,7 @@ class BillPaidDebtPaymentIT extends ImportApiTestBase {
                                         "/api/bills/"
                                                 + s.bill
                                                 + "/occurrences/"
-                                                + DUE
+                                                + due()
                                                 + "/transaction-candidates")
                                 .body());
         JsonNode offered =
@@ -583,7 +604,7 @@ class BillPaidDebtPaymentIT extends ImportApiTestBase {
         assertThat(picker.at("/existingPayment/date").asString()).isEqualTo(logged.toString());
         boolean seen = false;
         for (JsonNode each : offered.get("bills")) {
-            if (DUE.toString().equals(each.get("dueDate").asString())
+            if (due().toString().equals(each.get("dueDate").asString())
                     && s.bill.toString().equals(each.get("billId").asString())) {
                 seen = true;
                 assertThat(each.get("debtPrompt").asBoolean()).isTrue();
@@ -596,7 +617,7 @@ class BillPaidDebtPaymentIT extends ImportApiTestBase {
                 JSON.readTree(
                         s.household
                                 .owner()
-                                .get("/api/bills/" + s.bill + "?period=" + YearMonth.from(DUE))
+                                .get("/api/bills/" + s.bill + "?period=" + YearMonth.from(due()))
                                 .body());
         JsonNode otherMonth =
                 JSON.readTree(
@@ -606,7 +627,7 @@ class BillPaidDebtPaymentIT extends ImportApiTestBase {
                                         "/api/bills/"
                                                 + s.bill
                                                 + "?period="
-                                                + YearMonth.from(DUE).plusMonths(1))
+                                                + YearMonth.from(due()).plusMonths(1))
                                 .body());
         assertThat(bill.at("/existingPayment/amount").asString()).isEqualTo("118.0000");
         assertThat(otherMonth.has("existingPayment")).isFalse();
@@ -617,7 +638,7 @@ class BillPaidDebtPaymentIT extends ImportApiTestBase {
                         .post(
                                 "/api/transactions/" + spent + "/plan-link",
                                 "{\"billId\":\"%s\",\"dueDate\":\"%s\",\"recordDebtPayment\":false}"
-                                        .formatted(s.bill, DUE));
+                                        .formatted(s.bill, due()));
 
         assertThat(linked.status()).as(linked.body()).isEqualTo(200);
         assertThat(count("debt_payments")).isEqualTo(1);
@@ -631,7 +652,7 @@ class BillPaidDebtPaymentIT extends ImportApiTestBase {
         Setup s = setup();
         BigDecimal debtBefore = debtBalance(s);
         assertThat(markPaid(s.household.owner(), s, false).status()).isEqualTo(200);
-        assertThat(logByHand(s, TODAY, "118.00", occurrenceId(s)).status()).isEqualTo(201);
+        assertThat(logByHand(s, today(), "118.00", occurrenceId(s)).status()).isEqualTo(201);
         assertThat(debtBalance(s)).isLessThan(debtBefore);
 
         assertThat(unpay(s.household.owner(), s, how).status()).isIn(200, 204);
@@ -655,7 +676,7 @@ class BillPaidDebtPaymentIT extends ImportApiTestBase {
             // An older leftover: a payment answering a date that is not recorded as paid from.
             assertThat(markPaid(s.household.owner(), s, false).status()).isEqualTo(200);
             assertThat(unpay(s.household.owner(), s, "DUE").status()).isEqualTo(200);
-            assertThat(logByHand(s, TODAY, "118.00", occurrenceId(s)).status()).isEqualTo(201);
+            assertThat(logByHand(s, today(), "118.00", occurrenceId(s)).status()).isEqualTo(201);
             assertThat(markPaid(s.household.owner(), s, false).status()).isEqualTo(200);
             assertThat(paymentsNamingTheTransaction(s)).isEqualTo(1);
         }
@@ -665,7 +686,7 @@ class BillPaidDebtPaymentIT extends ImportApiTestBase {
                 s.household
                         .owner()
                         .put(
-                                "/api/bills/" + s.bill + "/occurrences/" + DUE,
+                                "/api/bills/" + s.bill + "/occurrences/" + due(),
                                 "{\"status\":\"PAID\",\"actualAmount\":\"200.00\",\"paidFromAccountId\":\"%s\"}"
                                         .formatted(s.checking));
 
@@ -703,7 +724,7 @@ class BillPaidDebtPaymentIT extends ImportApiTestBase {
                                 s.household
                                         .owner()
                                         .put(
-                                                "/api/bills/" + s.bill + "/occurrences/" + DUE,
+                                                "/api/bills/" + s.bill + "/occurrences/" + due(),
                                                 "{\"status\":\"DUE\"}"));
 
         assertThat(answers.get(0).status()).as(answers.get(0).body()).isEqualTo(200);
@@ -737,7 +758,7 @@ class BillPaidDebtPaymentIT extends ImportApiTestBase {
                                 s.household
                                         .owner()
                                         .put(
-                                                "/api/bills/" + s.bill + "/occurrences/" + DUE,
+                                                "/api/bills/" + s.bill + "/occurrences/" + due(),
                                                 "{\"status\":\"PAID\",\"actualAmount\":\"118.00\",\"paidFromAccountId\":\"%s\"}"
                                                         .formatted(savings)));
 
@@ -816,12 +837,12 @@ class BillPaidDebtPaymentIT extends ImportApiTestBase {
                 .post(
                         "/api/transactions/" + spent + "/plan-link",
                         "{\"billId\":\"%s\",\"dueDate\":\"%s\",\"recordDebtPayment\":true}"
-                                .formatted(s.bill, DUE));
+                                .formatted(s.bill, due()));
     }
 
     /** {@code DUE} or {@code SKIPPED} by the occurrence PUT, or {@code DELETE} of it. */
     private ApiResponse unpay(ApiClient client, Setup s, String how) {
-        String path = "/api/bills/" + s.bill + "/occurrences/" + DUE;
+        String path = "/api/bills/" + s.bill + "/occurrences/" + due();
         return "DELETE".equals(how)
                 ? client.delete(path)
                 : client.put(path, "{\"status\":\"%s\"}".formatted(how));
@@ -841,7 +862,7 @@ class BillPaidDebtPaymentIT extends ImportApiTestBase {
 
     private ApiResponse markPaid(ApiClient client, Setup s, boolean recordDebtPayment) {
         return client.put(
-                "/api/bills/" + s.bill + "/occurrences/" + DUE,
+                "/api/bills/" + s.bill + "/occurrences/" + due(),
                 "{\"status\":\"PAID\",\"actualAmount\":\"118.00\",\"paidFromAccountId\":\"%s\",\"recordDebtPayment\":%s}"
                         .formatted(s.checking, recordDebtPayment));
     }
@@ -878,7 +899,7 @@ class BillPaidDebtPaymentIT extends ImportApiTestBase {
                         .post(
                                 "/api/transactions",
                                 "{\"accountId\":\"%s\",\"date\":\"%s\",\"amount\":\"%s\",\"payeeName\":\"Visa\"}"
-                                        .formatted(s.checking, TODAY, amount));
+                                        .formatted(s.checking, today(), amount));
         assertThat(response.status()).as(response.body()).isEqualTo(201);
         return UUID.fromString(response.stringField("id"));
     }
@@ -948,7 +969,7 @@ class BillPaidDebtPaymentIT extends ImportApiTestBase {
                                     transaction,
                                     household,
                                     account,
-                                    TODAY);
+                                    today());
                         });
         return new Theirs(bill, account, transaction);
     }

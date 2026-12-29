@@ -4,6 +4,7 @@ import { MessageKey, MessageParams } from '../../../core/i18n/messages';
 import { Choice, Figures, Item, Money, Step, Week } from './check-in.models';
 import {
   Formatters,
+  categoryChips,
   choiceEffect,
   dueNextWeekSaid,
   incomeSaid,
@@ -12,14 +13,17 @@ import {
   isZero,
   magnitude,
   nextWeekFigure,
+  nothingToAsk,
   progress,
   sameAmount,
   shownSteps,
   staleItems,
   staleSaid,
   stepStatus,
+  stepperSaid,
   streakSaid,
   summary,
+  surplusSaid,
   weekNumber,
   weekResult,
   withVersion,
@@ -229,9 +233,11 @@ describe('step 4, in the server’s figures', () => {
       key: 'checkIn.choice.debtCarriesInterest',
       params: { debt: 'Visa •8823', interest: '$128.7000' },
     });
-    expect(
-      choiceEffect({ ...goal, choice: 'ROLL_OVER', goalId: null }, CANVAS, f)[0].params,
-    ).toEqual({ amount: '$543.0000' });
+    // Rolling over plans a figure and moves no money, and says so (CLAUDE.md #13).
+    expect(choiceEffect({ ...goal, choice: 'ROLL_OVER', goalId: null }, CANVAS, f)).toEqual([
+      { key: 'checkIn.choice.rollOver', params: { amount: '$543.0000' } },
+      { key: 'checkIn.choice.noMoneyMoves' },
+    ]);
   });
 
   it('shows a streak only from two weeks, and its months only when they differ', () => {
@@ -245,13 +251,91 @@ describe('step 4, in the server’s figures', () => {
     });
   });
 
-  it('lists the bills due next week through the locale’s list', () => {
+  it('counts and lists the bills due next week through the locale’s list', () => {
     expect(dueNextWeekSaid([], f)).toBeNull();
-    const said = dueNextWeekSaid(
-      [{ billId: 'b', billName: 'Car payment', dueDate: '2026-08-24' }],
-      f,
+    expect(
+      dueNextWeekSaid([{ billId: 'b', billName: 'Car payment', dueDate: '2026-08-24' }], f),
+    ).toEqual({ key: 'checkIn.next.dueNextWeekOne', params: { bills: 'Car payment' } });
+    expect(
+      dueNextWeekSaid(
+        [
+          { billId: 'c', billName: 'Cleaner', dueDate: '2026-08-25' },
+          { billId: 't', billName: 'Council tax', dueDate: '2026-08-27' },
+        ],
+        f,
+      ),
+    ).toEqual({
+      key: 'checkIn.next.dueNextWeek',
+      params: { count: 2, bills: 'Cleaner & Council tax' },
+    });
+  });
+
+  it('measures the week against its figure from the server’s surplus alone', () => {
+    expect(surplusSaid(null, f)).toBeNull();
+    expect(surplusSaid({ ...CANVAS, surplus: null }, f)).toBeNull();
+    expect(surplusSaid(CANVAS, f)).toEqual({
+      said: { key: 'checkIn.surplus.under', params: { amount: '$63.0000' } },
+      over: false,
+    });
+    // Not 550 − 487: whatever the server sent, by its sign and size.
+    expect(surplusSaid({ ...CANVAS, surplus: usd('-40.0000') }, f)).toEqual({
+      said: { key: 'checkIn.surplus.over', params: { amount: '$40.0000' } },
+      over: true,
+    });
+    expect(surplusSaid({ ...CANVAS, surplus: usd('0.0000') }, f)?.said.key).toBe(
+      'checkIn.surplus.onTarget',
     );
-    expect(String(said?.params?.['bills'])).toContain('Car payment');
+  });
+});
+
+describe('the stepper', () => {
+  const steps = [
+    step('WHATS_NEW', { answered: true, questions: 1, answeredCount: 1 }),
+    step('CATEGORIZE', { questions: 3 }),
+    step('NEXT_WEEK', { questions: 1 }),
+  ];
+
+  it('names the step on screen among those shown, and how many are done', () => {
+    expect(stepperSaid(steps, 1, f)).toEqual({
+      key: 'checkIn.stepper',
+      params: { current: 2, total: 3, name: 'checkIn.step.CATEGORIZE{}', done: 1 },
+    });
+    expect(stepperSaid([], 0, f)).toBeNull();
+  });
+
+  it('is nothing to ask only when no step and no other list has a question', () => {
+    expect(nothingToAsk([step('NEXT_WEEK')], 0)).toBe(true);
+    expect(nothingToAsk([step('NEXT_WEEK')], 1)).toBe(false);
+    expect(nothingToAsk(steps, 0)).toBe(false);
+  });
+});
+
+describe('category chips', () => {
+  const row = {
+    itemKey: 'cat.t',
+    ruleCategoryId: null,
+    ruleCategoryName: null,
+    preAnswer: null,
+    answer: null,
+  } as unknown as Item;
+
+  it('offers the chosen category, then the rule’s, never more than two and never a guess', () => {
+    expect(categoryChips(row)).toEqual([]);
+    const ruled = { ...row, ruleCategoryId: 'c1', ruleCategoryName: 'Dining' } as Item;
+    expect(categoryChips(ruled)).toEqual([{ id: 'c1', name: 'Dining' }]);
+    const chosen = {
+      ...ruled,
+      answer: { choice: 'CATEGORY', categoryId: 'c2', categoryName: 'Groceries' },
+    } as unknown as Item;
+    expect(categoryChips(chosen)).toEqual([
+      { id: 'c2', name: 'Groceries' },
+      { id: 'c1', name: 'Dining' },
+    ]);
+    const same = {
+      ...ruled,
+      answer: { choice: 'CATEGORY', categoryId: 'c1', categoryName: 'Dining' },
+    } as unknown as Item;
+    expect(categoryChips(same)).toEqual([{ id: 'c1', name: 'Dining' }]);
   });
 });
 

@@ -1,6 +1,5 @@
 import { mockApi } from '../../helpers/mock-api.js';
 import { expect, test } from '../../helpers/ui-test.js';
-import { openMore } from '../../helpers/nav.js';
 
 /**
  * The goals screens: `docs/features/goals.md`, UI section.
@@ -10,8 +9,9 @@ import { openMore } from '../../helpers/nav.js';
  * and pinning them here would make this spec a hand-written copy of arithmetic it does not do.
  * What it pins is what would otherwise render as a lie:
  *
- * - **"saved of target" is a sentence**, never the canvas's slash.
- * - **Every goal has its projection in words**, and none is blank.
+ * - **Each card says saved "of" target**, never the canvas's slash, with one fact a line.
+ * - **The status chip comes from comparing months**, and every goal has a line in words.
+ * - **Setting money aside moves it**: the page says so once, under the cards.
  * - **The starting amount is labelled** and a withdrawal says so in words.
  * - **A `VIEWER` has no write control at all** — absent, not disabled.
  * - **The bar's dark-mode track** is the thing most likely to be wrong, so the dark theme is
@@ -22,22 +22,36 @@ test.describe('goals, as an owner', () => {
     await mockApi(page, { session: 'owner' });
   });
 
-  test('lists each goal with its bar, its figure and its projection in words', async ({
+  test('lists each goal as a card: figure, bar, chip, one fact a line and its buttons', async ({
     page,
     ui,
   }) => {
     await page.goto('/goals');
 
     await expect(page.getByRole('heading', { level: 1, name: 'Goals' })).toBeVisible();
-    await expect(page.getByText('Japan, November 2027')).toBeVisible();
-    await expect(page.getByText(/\$890\.00 of \$3,500\.00/)).toBeVisible();
-    await expect(page.getByText(/a month gets you there by November 2027/)).toBeVisible();
-    await expect(page.getByText('Reached.')).toBeVisible();
-    // A slash reads as a ratio; the row says "of".
+    await expect(page.getByText("Things you're saving up for, together.")).toBeVisible();
+    await expect(page.getByRole('button', { name: 'New goal' })).toBeVisible();
+    const japan = page
+      .getByRole('listitem')
+      .filter({ has: page.getByRole('link', { name: 'Japan' }) });
+    await expect(japan.getByText(/^Target November 2027/)).toBeVisible();
+    await expect(japan.getByText(/of \$3,500\.00/)).toBeVisible();
+    await expect(japan.getByText(/a month gets you there\.$/)).toBeVisible();
+    await expect(japan.getByText(/^(On track|Behind by \d+ months?)$/)).toBeVisible();
+    await expect(japan.getByRole('button', { name: 'Set money aside' })).toBeVisible();
+    await expect(japan.getByRole('button', { name: 'Take some out' })).toBeVisible();
+    const laptop = page
+      .getByRole('listitem')
+      .filter({ has: page.getByRole('link', { name: 'New laptop' }) });
+    await expect(laptop.getByText('You made it.')).toBeVisible();
+    await expect(laptop.getByRole('button', { name: 'Mark as done' })).toBeVisible();
+    await expect(page.getByText('Setting money aside moves it.')).toBeVisible();
+    // A slash reads as a ratio; the card says "of".
     await expect(page.getByText(/\$890\.00 \/ \$3,500\.00/)).toHaveCount(0);
-    // The nav carries Goals at both viewports (decision 8), under More (#91).
-    await openMore(page);
-    await expect(page.getByRole('link', { name: 'Goals' })).toBeVisible();
+    // Goals is Plans' first tab at both viewports (decision 8).
+    await expect(
+      page.getByRole('navigation', { name: 'Plans pages' }).getByRole('link', { name: 'Goals' }),
+    ).toHaveAttribute('aria-current', 'page');
 
     await ui.shot('goals-list');
     expect(await ui.a11y('goals, the list')).toBe(0);
@@ -49,10 +63,10 @@ test.describe('goals, as an owner', () => {
     await page.goto('/goals');
     await expect(page.getByText('Wedding gift')).toHaveCount(0);
 
-    await page.getByRole('button', { name: 'Show archived goals' }).click();
+    await page.getByRole('button', { name: /^Show \d+ finished goals?$/ }).click();
 
-    await expect(page.getByRole('heading', { name: 'Archived goals' })).toBeVisible();
-    await expect(page.getByRole('link', { name: /Open.*Wedding gift/ })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Finished goals' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Wedding gift' })).toBeVisible();
     await ui.shot('goals-archived');
     expect(await ui.a11y('goals, archived shown')).toBe(0);
     ui.noErrors();
@@ -60,7 +74,7 @@ test.describe('goals, as an owner', () => {
 
   test('adds a goal with the server’s preview as the figures settle', async ({ page, ui }) => {
     await page.goto('/goals');
-    await page.getByRole('button', { name: 'Add a goal' }).first().click();
+    await page.getByRole('button', { name: 'New goal' }).click();
     const dialog = page.getByRole('dialog', { name: 'Add a goal' });
     await expect(dialog).toBeVisible();
 
@@ -75,6 +89,21 @@ test.describe('goals, as an owner', () => {
     await ui.shot('goals-add-dialog');
     expect(await ui.a11y('goals, the add dialog')).toBe(0);
     await ui.noOverflow();
+    ui.noErrors();
+  });
+
+  test('sets money aside from a card, with the goal page’s own dialog', async ({ page, ui }) => {
+    await page.goto('/goals');
+    const fund = page
+      .getByRole('listitem')
+      .filter({ has: page.getByRole('link', { name: 'Emergency fund' }) });
+    await fund.getByRole('button', { name: 'Set money aside' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Set money aside for Emergency fund' });
+
+    await dialog.getByLabel('From').selectOption({ label: 'Everyday Checking' });
+    await expect(dialog.getByText(/Also records the transfer into Emergency Fund/)).toBeVisible();
+    await dialog.getByRole('button', { name: 'Set aside' }).click();
+    await expect(page.getByText('Money set aside.')).toBeVisible();
     ui.noErrors();
   });
 
@@ -152,7 +181,7 @@ test.describe('goals, as an owner', () => {
 
   test('takes money out through its own dialog', async ({ page, ui }) => {
     await page.goto('/goals/gol-0002');
-    await page.getByRole('button', { name: 'Take money out' }).click();
+    await page.getByRole('button', { name: 'Take some out' }).click();
     const dialog = page.getByRole('dialog', { name: 'Take money out of Emergency fund' });
 
     await expect(dialog.getByLabel('Amount')).toHaveValue('');
@@ -217,12 +246,15 @@ test.describe('goals, as a viewer', () => {
 
   test('sees every figure and not one control', async ({ page, ui }) => {
     await page.goto('/goals');
-    await expect(page.getByText(/\$890\.00 of \$3,500\.00/)).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Add a goal' })).toHaveCount(0);
+    await expect(page.getByText(/of \$3,500\.00/)).toBeVisible();
+    await expect(page.getByRole('button', { name: 'New goal' })).toHaveCount(0);
+    for (const name of ['Set money aside', 'Take some out', 'Mark as done']) {
+      await expect(page.getByRole('button', { name })).toHaveCount(0);
+    }
 
     await page.goto('/goals/gol-0002');
     await expect(page.getByRole('heading', { name: 'History' })).toBeVisible();
-    for (const name of ['Set money aside', 'Take money out', 'Edit', 'Change', 'Archive']) {
+    for (const name of ['Set money aside', 'Take some out', 'Edit', 'Change', 'Archive']) {
       await expect(page.getByRole('button', { name })).toHaveCount(0);
     }
     await ui.shot('goal-detail-viewer');
@@ -240,7 +272,7 @@ test.describe('goals, in the dark theme', () => {
   test('the bars, their tracks and the figures stay legible', async ({ page, ui }) => {
     await page.goto('/goals');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-    await expect(page.getByText('Japan, November 2027')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Japan' })).toBeVisible();
     await ui.shot('goals-list-dark');
     expect(await ui.a11y('goals, list in dark')).toBe(0);
     await ui.noOverflow();

@@ -16,10 +16,18 @@ import org.junit.jupiter.api.Test;
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
 class UndoSettledTransactionIT extends PlannerTestBase {
 
-    private static final YearMonth MONTH = NOW.plusMonths(2);
-    private static final String DATE = MONTH.atDay(9).toString();
-    private static final String ONE_TIME =
-            "{\"kind\":\"ONE_TIME\",\"anchorDate\":\"" + DATE + "\"}";
+    private static YearMonth month() {
+        return now().plusMonths(2);
+    }
+
+    private static String date() {
+        return month().atDay(9).toString();
+    }
+
+    private static String oneTime() {
+        return "{\"kind\":\"ONE_TIME\",\"anchorDate\":\"" + date() + "\"}";
+    }
+
     private static final String CODE_BILL = "bill-payment-transaction-linked";
 
     @Test
@@ -28,11 +36,12 @@ class UndoSettledTransactionIT extends PlannerTestBase {
         ApiClient owner = household.owner();
         UUID checking = createAccount(owner, "Checking", null);
         UUID bill = bill(owner, "Rent", "100.00", "{\"kind\":\"MONTHLY\",\"dayOfMonth\":9}");
-        pay(owner, bill, MONTH.atDay(9).toString(), checking);
+        pay(owner, bill, month().atDay(9).toString(), checking);
         BigDecimal paidBalance = accountBalance(owner, checking);
         jdbc.update("UPDATE transactions SET status = 'RECONCILED'");
 
-        ApiResponse undone = owner.delete("/api/bills/" + bill + "/occurrences/" + MONTH.atDay(9));
+        ApiResponse undone =
+                owner.delete("/api/bills/" + bill + "/occurrences/" + month().atDay(9));
 
         assertThat(undone.status()).as(undone.body()).isEqualTo(409);
         assertThat(undone.body()).contains(CODE_BILL);
@@ -45,18 +54,19 @@ class UndoSettledTransactionIT extends PlannerTestBase {
         ApiClient owner = household.owner();
         UUID checking = createAccount(owner, "Checking", null);
         UUID bill = bill(owner, "Rent", "100.00", "{\"kind\":\"MONTHLY\",\"dayOfMonth\":9}");
-        pay(owner, bill, MONTH.atDay(9).toString(), checking);
+        pay(owner, bill, month().atDay(9).toString(), checking);
         BigDecimal paidBalance = accountBalance(owner, checking);
         jdbc.update("UPDATE transactions SET external_id = 'bank-line-1'");
 
-        ApiResponse undone = owner.delete("/api/bills/" + bill + "/occurrences/" + MONTH.atDay(9));
+        ApiResponse undone =
+                owner.delete("/api/bills/" + bill + "/occurrences/" + month().atDay(9));
 
         assertThat(undone.status()).as(undone.body()).isEqualTo(409);
         assertThat(undone.body()).contains(CODE_BILL);
         assertThat(accountBalance(owner, checking)).isEqualByComparingTo(paidBalance);
         // Once the bank's word is gone, the same undo works and puts the balance back.
         jdbc.update("UPDATE transactions SET external_id = NULL");
-        assertThat(owner.delete("/api/bills/" + bill + "/occurrences/" + MONTH.atDay(9)).status())
+        assertThat(owner.delete("/api/bills/" + bill + "/occurrences/" + month().atDay(9)).status())
                 .isEqualTo(204);
     }
 
@@ -65,12 +75,12 @@ class UndoSettledTransactionIT extends PlannerTestBase {
         Household household = seedHousehold();
         ApiClient owner = household.owner();
         UUID checking = createAccount(owner, "Checking", null);
-        UUID bill = bill(owner, "Registration", "180.00", ONE_TIME);
-        pay(owner, bill, DATE, checking);
+        UUID bill = bill(owner, "Registration", "180.00", oneTime());
+        pay(owner, bill, date(), checking);
         BigDecimal paidBalance = accountBalance(owner, checking);
         jdbc.update("UPDATE transactions SET external_id = 'bank-line-2'");
 
-        ApiResponse undone = owner.delete("/api/bills/" + bill + "/occurrences/" + DATE);
+        ApiResponse undone = owner.delete("/api/bills/" + bill + "/occurrences/" + date());
 
         assertThat(undone.status()).as(undone.body()).isEqualTo(409);
         assertThat(undone.body()).contains(CODE_BILL);
@@ -82,12 +92,12 @@ class UndoSettledTransactionIT extends PlannerTestBase {
         Household household = seedHousehold();
         ApiClient owner = household.owner();
         UUID checking = createAccount(owner, "Checking", null);
-        UUID groceries = envelope(owner, "Groceries", NOW.toString(), "400.00");
+        UUID groceries = envelope(owner, "Groceries", now().toString(), "400.00");
         ApiResponse logged =
                 owner.post(
                         "/api/envelopes/" + groceries + "/entries",
                         "{\"amount\":\"60.00\",\"date\":\"%s\",\"paidFromAccountId\":\"%s\"}"
-                                .formatted(NOW.atDay(1), checking));
+                                .formatted(now().atDay(1), checking));
         assertThat(logged.status()).as(logged.body()).isEqualTo(201);
         String entry = logged.stringField("id");
         BigDecimal spentBalance = accountBalance(owner, checking);
@@ -116,16 +126,16 @@ class UndoSettledTransactionIT extends PlannerTestBase {
                         owner.post(
                                 "/api/income",
                                 "{\"name\":\"Bonus\",\"amount\":\"500.00\",\"schedule\":%s,\"accountId\":\"%s\"}"
-                                        .formatted(ONE_TIME, checking)),
+                                        .formatted(oneTime(), checking)),
                         "income");
-        owner.put("/api/income/" + bonus + "/paychecks/" + DATE, "{\"recordDeposit\":true}");
-        String moved = "{\"kind\":\"ONE_TIME\",\"anchorDate\":\"" + MONTH.atDay(20) + "\"}";
+        owner.put("/api/income/" + bonus + "/paychecks/" + date(), "{\"recordDeposit\":true}");
+        String moved = "{\"kind\":\"ONE_TIME\",\"anchorDate\":\"" + month().atDay(20) + "\"}";
 
         ApiResponse refused = move(owner, "/api/income/" + bonus, moved);
 
         assertThat(refused.status()).as(refused.body()).isEqualTo(409);
         assertThat(refused.body()).contains("one-time-already-settled");
-        owner.delete("/api/income/" + bonus + "/paychecks/" + DATE);
+        owner.delete("/api/income/" + bonus + "/paychecks/" + date());
         assertThat(move(owner, "/api/income/" + bonus, moved).status()).isEqualTo(200);
     }
 
@@ -133,15 +143,15 @@ class UndoSettledTransactionIT extends PlannerTestBase {
     void a_paid_one_time_bill_cannot_move_its_date_until_undone() {
         Household household = seedHousehold();
         ApiClient owner = household.owner();
-        UUID bill = bill(owner, "Registration", "180.00", ONE_TIME);
-        owner.put("/api/bills/" + bill + "/occurrences/" + DATE, "{\"status\":\"PAID\"}");
-        String moved = "{\"kind\":\"ONE_TIME\",\"anchorDate\":\"" + MONTH.atDay(20) + "\"}";
+        UUID bill = bill(owner, "Registration", "180.00", oneTime());
+        owner.put("/api/bills/" + bill + "/occurrences/" + date(), "{\"status\":\"PAID\"}");
+        String moved = "{\"kind\":\"ONE_TIME\",\"anchorDate\":\"" + month().atDay(20) + "\"}";
 
         ApiResponse refused = move(owner, "/api/bills/" + bill, moved);
 
         assertThat(refused.status()).as(refused.body()).isEqualTo(409);
         assertThat(refused.body()).contains("one-time-already-settled");
-        owner.delete("/api/bills/" + bill + "/occurrences/" + DATE);
+        owner.delete("/api/bills/" + bill + "/occurrences/" + date());
         assertThat(move(owner, "/api/bills/" + bill, moved).status()).isEqualTo(200);
     }
 
@@ -157,7 +167,7 @@ class UndoSettledTransactionIT extends PlannerTestBase {
                                         + "\"minHours\":\"5\",\"maxHours\":\"10\","
                                         + "\"schedule\":{\"kind\":\"WEEKLY\",\"dayOfWeek\":\"FRIDAY\"}}"),
                         "income");
-        String today = NOW.atDay(1).toString();
+        String today = now().atDay(1).toString();
         ApiResponse fixed =
                 owner.patch(
                         "/api/income/" + gig,
@@ -169,7 +179,7 @@ class UndoSettledTransactionIT extends PlannerTestBase {
                 owner.patch(
                         "/api/income/" + gig,
                         "{\"version\":%d,\"schedule\":%s}"
-                                .formatted(version(owner, "/api/income/" + gig), ONE_TIME));
+                                .formatted(version(owner, "/api/income/" + gig), oneTime()));
 
         assertThat(oneTime.status()).as(oneTime.body()).isEqualTo(200);
     }
@@ -177,7 +187,7 @@ class UndoSettledTransactionIT extends PlannerTestBase {
     // ------------------------------------------------------------------------------- internals
 
     private static long version(ApiClient client, String path) {
-        return client.get(path + "?period=" + MONTH).numberField("version");
+        return client.get(path + "?period=" + month()).numberField("version");
     }
 
     private static ApiResponse move(ApiClient client, String path, String schedule) {

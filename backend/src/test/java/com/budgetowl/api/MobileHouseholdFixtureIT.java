@@ -222,7 +222,17 @@ class MobileHouseholdFixtureIT extends ApiTestBase {
         record.sendThen("household", owner, "PUT", HOUSEHOLD, rename("Rivera Household", "USD"));
 
         // ---- preferences: a viewer may set their own (self-scoped, no role needed).
+        // Each choice saves as it is made, so each step is one PATCH carrying both fields.
         record.in("household");
+        record.sendThen(
+                "prefs-currency",
+                viewer,
+                "PATCH",
+                OWN,
+                "{\"displayCurrency\":\"EUR\",\"locale\":null}");
+        record.in("prefs-currency");
+        readTheShell(record, viewer);
+        record.send(viewer, "GET", CALENDAR_FEEDS, null);
         record.sendThen(
                 "prefs-saved",
                 viewer,
@@ -233,6 +243,15 @@ class MobileHouseholdFixtureIT extends ApiTestBase {
         readTheShell(record, viewer);
         record.send(viewer, "GET", CALENDAR_FEEDS, null);
         // "Follow the default" is null, which is a meaning rather than a gap.
+        record.sendThen(
+                "prefs-locale",
+                viewer,
+                "PATCH",
+                OWN,
+                "{\"displayCurrency\":null,\"locale\":\"de-DE\"}");
+        record.in("prefs-locale");
+        readTheShell(record, viewer);
+        record.send(viewer, "GET", CALENDAR_FEEDS, null);
         record.sendThen(
                 "household", viewer, "PATCH", OWN, "{\"displayCurrency\":null,\"locale\":null}");
 
@@ -417,6 +436,7 @@ class MobileHouseholdFixtureIT extends ApiTestBase {
         record.send(who, "GET", ACCOUNTS, null);
         record.send(who, "GET", CATEGORIES, null);
         record.send(who, "GET", LEDGER, null);
+        DemoFixtureIT.readTheRedesignedLedger(record, who);
         DemoFixtureIT.readHomeOnTheDemoDay(record, who, clock);
     }
 

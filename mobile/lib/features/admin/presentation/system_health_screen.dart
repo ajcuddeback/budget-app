@@ -121,9 +121,9 @@ class _Fact extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: text.labelMedium?.copyWith(color: c.muted)),
+          Text(label, style: text.labelMedium?.copyWith(color: c.ink2)),
           Text(value, style: text.bodyLarge),
-          for (final sub in subs) Text(sub, style: text.bodySmall?.copyWith(color: c.muted)),
+          for (final sub in subs) Text(sub, style: text.bodySmall?.copyWith(color: c.ink2)),
         ],
       ),
     );
@@ -185,7 +185,7 @@ class _Server extends StatelessWidget {
       children: [
         Text(
           l.health_checkedAt(_dateTime(context, health.checkedAt)),
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.colors.muted),
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.colors.ink2),
         ),
         const SizedBox(height: SpaceTokens.s3),
         _Fact(l.health_version, health.version),
@@ -355,12 +355,12 @@ class _Jobs extends StatelessWidget {
                       Text(jobName(l, job.key), style: text.titleSmall),
                       Text(
                         l.health_every(healthSpan(l, job.everySeconds, context.localeName)),
-                        style: text.bodySmall?.copyWith(color: c.muted),
+                        style: text.bodySmall?.copyWith(color: c.ink2),
                       ),
                       if (job.lastFinishedAt != null)
                         Text(
                           l.health_lastRun(_dateTime(context, job.lastFinishedAt!)),
-                          style: text.bodySmall?.copyWith(color: c.muted),
+                          style: text.bodySmall?.copyWith(color: c.ink2),
                         ),
                     ],
                   ),

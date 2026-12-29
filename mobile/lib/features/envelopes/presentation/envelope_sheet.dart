@@ -23,17 +23,11 @@ Future<EnvelopeSaved?> showEnvelopeSheet(
   required String currency,
   required List<Category> categories,
   Envelope? editing,
-  bool quick = false,
 }) => Navigator.of(context, rootNavigator: true).push<EnvelopeSaved>(
   MaterialPageRoute(
     fullscreenDialog: true,
-    builder: (_) => EnvelopeSheet(
-      period: period,
-      currency: currency,
-      categories: categories,
-      editing: editing,
-      quick: quick,
-    ),
+    builder: (_) =>
+        EnvelopeSheet(period: period, currency: currency, categories: categories, editing: editing),
   ),
 );
 
@@ -43,8 +37,6 @@ Future<EnvelopeSaved?> showEnvelopeSheet(
 ///   takes no `period` on an edit, because moving an envelope would carry its entries with it.
 /// - **"No category" is first, and named**: an envelope with no category is ordinary.
 /// - **The amount is text**, unsigned, sent as typed (ADR-0006).
-/// - **[quick]** is "Add envelope to this month": [period] is the current month and fixed, the
-///   amount comes first, then the name and category, and **Repeats every month** starts on.
 /// - **Editing one month of a repeat asks which months the change reaches**; editing a single
 ///   envelope offers to make it repeat (ADR-0051).
 class EnvelopeSheet extends ConsumerStatefulWidget {
@@ -53,7 +45,6 @@ class EnvelopeSheet extends ConsumerStatefulWidget {
     required this.currency,
     required this.categories,
     this.editing,
-    this.quick = false,
     super.key,
   });
 
@@ -61,7 +52,6 @@ class EnvelopeSheet extends ConsumerStatefulWidget {
   final String currency;
   final List<Category> categories;
   final Envelope? editing;
-  final bool quick;
 
   @override
   ConsumerState<EnvelopeSheet> createState() => _EnvelopeSheetState();
@@ -86,7 +76,7 @@ class _EnvelopeSheetState extends ConsumerState<EnvelopeSheet> {
     _amount.text = editing == null ? '' : envelopeAmountText(editing);
     _period = editing?.period ?? widget.period;
     _categoryId = editing?.categoryId ?? '';
-    _repeats = editing?.repeats ?? widget.quick;
+    _repeats = editing?.repeats ?? false;
   }
 
   @override
@@ -141,7 +131,6 @@ class _EnvelopeSheetState extends ConsumerState<EnvelopeSheet> {
     String trail(Category c) =>
         c.parentName == null ? c.name : l.transactions_categoryTrail(c.parentName!, c.name);
     const gap = SizedBox(height: SpaceTokens.s4);
-    final quick = widget.quick && editing == null;
 
     final nameField = TextFormField(
       controller: _name,
@@ -157,7 +146,6 @@ class _EnvelopeSheetState extends ConsumerState<EnvelopeSheet> {
     );
     final amountField = TextFormField(
       controller: _amount,
-      autofocus: quick,
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
       textDirection: TextDirection.ltr,
       autocorrect: false,
@@ -221,14 +209,7 @@ class _EnvelopeSheetState extends ConsumerState<EnvelopeSheet> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          editing != null
-              ? l.envelopes_editTitle
-              : quick
-              ? l.envelopes_addToMonthTitle(periodName(_period, context.localeName))
-              : l.envelopes_addTitle,
-          maxLines: 2,
-        ),
+        title: Text(editing != null ? l.envelopes_editTitle : l.envelopes_addTitle, maxLines: 2),
         leading: IconButton(
           icon: const Icon(Icons.close),
           tooltip: l.common_cancel,
@@ -242,27 +223,16 @@ class _EnvelopeSheetState extends ConsumerState<EnvelopeSheet> {
             padding: const EdgeInsetsDirectional.all(SpaceTokens.s4),
             children: [
               if (error != null) ...[NoticeBanner(text: error), gap],
-              if (quick) ...[
-                amountField,
-                gap,
-                nameField,
-                gap,
-                categoryField,
-                gap,
-                repeatField,
-                gap,
-              ] else ...[
-                nameField,
-                gap,
-                _monthField(l, editing),
-                gap,
-                amountField,
-                gap,
-                categoryField,
-                gap,
-                repeatField,
-                gap,
-              ],
+              nameField,
+              gap,
+              _monthField(l, editing),
+              gap,
+              amountField,
+              gap,
+              categoryField,
+              gap,
+              repeatField,
+              gap,
               FilledButton(
                 onPressed: _busy || !online ? null : _save,
                 child: Text(_busy ? l.common_saving : l.common_save),

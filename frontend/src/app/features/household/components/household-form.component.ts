@@ -7,8 +7,8 @@ import { currencyCode } from '../../../shared/forms/validators';
 import { Household, UpdateHouseholdRequest } from '../data/household.models';
 
 /**
- * Rename the household and set its base currency. Only an owner may save; everyone else sees the
- * values, read-only. Hiding the button is a courtesy — the server refuses a non-owner regardless.
+ * Rename the household and set its main currency. Only an owner is offered it; hiding it from
+ * everyone else is a courtesy, since the server refuses a non-owner regardless.
  */
 @Component({
   selector: 'app-household-form',
@@ -20,9 +20,9 @@ export class HouseholdFormComponent {
   private readonly fb = inject(NonNullableFormBuilder);
 
   readonly household = input.required<Household>();
-  readonly canEdit = input(false);
   readonly busy = input(false);
   readonly saved = output<UpdateHouseholdRequest>();
+  readonly cancelled = output();
 
   readonly form = this.fb.group({
     name: ['', [Validators.required, Validators.maxLength(100)]],
@@ -34,17 +34,10 @@ export class HouseholdFormComponent {
       const { name, baseCurrency } = this.household();
       this.form.reset({ name, baseCurrency });
     });
-    effect(() => {
-      if (this.canEdit()) {
-        this.form.enable({ emitEvent: false });
-      } else {
-        this.form.disable({ emitEvent: false });
-      }
-    });
   }
 
   protected submit(): void {
-    if (this.busy() || !this.canEdit()) {
+    if (this.busy()) {
       return;
     }
     if (this.form.invalid) {

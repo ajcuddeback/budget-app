@@ -1,5 +1,6 @@
 import { expect, test } from '../../helpers/doc-capture.js';
 import { mockApi } from '../../helpers/mock-api.js';
+import { openOptionalFeatures } from '../../helpers/nav.js';
 
 /**
  * Screens for the guide turn-on-bank-connections (#158, ADR-0077): the Bank connections switch in
@@ -17,6 +18,7 @@ test('@doc the bank connections switch', async ({ page, doc }) => {
   await mockApi(page, { session: 'owner', adminSettings: { bankConnectionsEnabled: false } });
 
   await page.goto('/admin');
+  await openOptionalFeatures(page);
   const section = page.locator('section[aria-labelledby="admin-bank-connections-heading"]');
   await expect(section).toBeVisible();
   await doc.capture(
@@ -42,6 +44,7 @@ test('@doc the bank connections switch without a key', async ({ page, doc }) => 
   });
 
   await page.goto('/admin');
+  await openOptionalFeatures(page);
   const section = page.locator('section[aria-labelledby="admin-bank-connections-heading"]');
   await expect(section).toContainText('couldn’t make its key');
   await doc.capture(

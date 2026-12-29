@@ -22,10 +22,17 @@ import tools.jackson.databind.JsonNode;
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
 class OneTimeItemsIT extends PlannerTestBase {
 
-    private static final YearMonth MONTH = NOW.plusMonths(3);
-    private static final String DATE = MONTH.atDay(12).toString();
-    private static final String ONE_TIME =
-            "{\"kind\":\"ONE_TIME\",\"anchorDate\":\"" + DATE + "\"}";
+    private static YearMonth month() {
+        return now().plusMonths(3);
+    }
+
+    private static String date() {
+        return month().atDay(12).toString();
+    }
+
+    private static String oneTime() {
+        return "{\"kind\":\"ONE_TIME\",\"anchorDate\":\"" + date() + "\"}";
+    }
 
     @Autowired private PlatformTransactionManager transactionManager;
 
@@ -42,31 +49,32 @@ class OneTimeItemsIT extends PlannerTestBase {
     void a_one_time_income_counts_in_its_month_and_moves_whats_left_there_alone() {
         Household household = seedHousehold();
         ApiClient owner = household.owner();
-        BigDecimal before = left(owner, MONTH);
-        BigDecimal beforeNext = left(owner, MONTH.plusMonths(1));
-        BigDecimal beforePrevious = left(owner, MONTH.minusMonths(1));
-        BigDecimal incomeBefore = incomeOf(owner, MONTH);
+        BigDecimal before = left(owner, month());
+        BigDecimal beforeNext = left(owner, month().plusMonths(1));
+        BigDecimal beforePrevious = left(owner, month().minusMonths(1));
+        BigDecimal incomeBefore = incomeOf(owner, month());
 
         UUID bonus = oneTimeIncome(owner, "Bonus", "1500.00", null);
 
-        assertThat(incomeOf(owner, MONTH)).isEqualByComparingTo(incomeBefore.add(bd("1500")));
-        assertThat(left(owner, MONTH)).isEqualByComparingTo(before.add(bd("1500")));
-        assertThat(left(owner, MONTH.plusMonths(1))).isEqualByComparingTo(beforeNext);
-        assertThat(left(owner, MONTH.minusMonths(1))).isEqualByComparingTo(beforePrevious);
+        assertThat(incomeOf(owner, month())).isEqualByComparingTo(incomeBefore.add(bd("1500")));
+        assertThat(left(owner, month())).isEqualByComparingTo(before.add(bd("1500")));
+        assertThat(left(owner, month().plusMonths(1))).isEqualByComparingTo(beforeNext);
+        assertThat(left(owner, month().minusMonths(1))).isEqualByComparingTo(beforePrevious);
 
-        JsonNode inMonth = json(owner.get("/api/income?period=" + MONTH));
+        JsonNode inMonth = json(owner.get("/api/income?period=" + month()));
         assertThat(sourceNamed(inMonth, "Bonus").get("paychecks")).hasSize(1);
         assertThat(sourceNamed(inMonth, "Bonus").get("schedule").get("kind").asString())
                 .isEqualTo("ONE_TIME");
         assertThat(sourceNamed(inMonth, "Bonus").get("schedule").get("anchorDate").asString())
-                .isEqualTo(DATE);
+                .isEqualTo(date());
         assertThat(
                         sourceNamed(
-                                json(owner.get("/api/income?period=" + MONTH.plusMonths(1))),
+                                json(owner.get("/api/income?period=" + month().plusMonths(1))),
                                 "Bonus"))
                 .as("after its month it is in no month's list")
                 .isNull();
-        assertThat(owner.get("/api/income/" + bonus + "?period=" + MONTH).status()).isEqualTo(200);
+        assertThat(owner.get("/api/income/" + bonus + "?period=" + month()).status())
+                .isEqualTo(200);
     }
 
     @Test
@@ -79,13 +87,14 @@ class OneTimeItemsIT extends PlannerTestBase {
 
         ApiResponse received =
                 owner.put(
-                        "/api/income/" + bonus + "/paychecks/" + DATE, "{\"recordDeposit\":true}");
+                        "/api/income/" + bonus + "/paychecks/" + date(),
+                        "{\"recordDeposit\":true}");
 
         assertThat(received.status()).as(received.body()).isEqualTo(200);
         assertThat(received.body()).contains("\"recordedTransaction\":true");
         assertThat(accountBalance(owner, checking)).isEqualByComparingTo(start.add(bd("1500")));
 
-        ApiResponse undone = owner.delete("/api/income/" + bonus + "/paychecks/" + DATE);
+        ApiResponse undone = owner.delete("/api/income/" + bonus + "/paychecks/" + date());
 
         assertThat(undone.status()).isEqualTo(204);
         assertThat(accountBalance(owner, checking)).isEqualByComparingTo(start);
@@ -108,7 +117,7 @@ class OneTimeItemsIT extends PlannerTestBase {
 
         assertThat(
                         phone.put(
-                                        "/api/income/" + bonus + "/paychecks/" + DATE,
+                                        "/api/income/" + bonus + "/paychecks/" + date(),
                                         "{\"recordDeposit\":true}")
                                 .status())
                 .isEqualTo(200);
@@ -124,7 +133,7 @@ class OneTimeItemsIT extends PlannerTestBase {
         ApiResponse wrongDay =
                 household
                         .owner()
-                        .put("/api/income/" + bonus + "/paychecks/" + MONTH.atDay(13), "{}");
+                        .put("/api/income/" + bonus + "/paychecks/" + month().atDay(13), "{}");
         ApiResponse nextMonth =
                 household
                         .owner()
@@ -132,7 +141,7 @@ class OneTimeItemsIT extends PlannerTestBase {
                                 "/api/income/"
                                         + bonus
                                         + "/paychecks/"
-                                        + MONTH.plusMonths(1).atDay(12),
+                                        + month().plusMonths(1).atDay(12),
                                 "{}");
 
         assertThat(wrongDay.status()).isEqualTo(404);
@@ -149,7 +158,7 @@ class OneTimeItemsIT extends PlannerTestBase {
                         createIncome(
                                         owner,
                                         "{\"kind\":\"ONE_TIME\",\"anchorDate\":\""
-                                                + DATE
+                                                + date()
                                                 + "\",\"dayOfMonth\":3}")
                                 .status())
                 .isEqualTo(400);
@@ -162,7 +171,7 @@ class OneTimeItemsIT extends PlannerTestBase {
                         "/api/income",
                         "{\"name\":\"Gig\",\"payKind\":\"HOURLY\",\"hourlyRate\":\"20\","
                                 + "\"minHours\":\"5\",\"maxHours\":\"10\",\"schedule\":%s}"
-                                        .formatted(ONE_TIME));
+                                        .formatted(oneTime()));
         assertThat(hourly.status()).isEqualTo(400);
     }
 
@@ -175,12 +184,15 @@ class OneTimeItemsIT extends PlannerTestBase {
                         .post(
                                 "/api/income",
                                 "{\"name\":\"Refund\",\"amount\":\"90.00\",\"schedule\":%s,\"startDate\":\"%s\"}"
-                                        .formatted(ONE_TIME, MONTH.plusMonths(2).atDay(1)));
+                                        .formatted(oneTime(), month().plusMonths(2).atDay(1)));
 
         assertThat(created.status()).as(created.body()).isEqualTo(201);
         assertThat(
                         sourceNamed(
-                                        json(household.owner().get("/api/income?period=" + MONTH)),
+                                        json(
+                                                household
+                                                        .owner()
+                                                        .get("/api/income?period=" + month())),
                                         "Refund")
                                 .get("paychecks"))
                 .hasSize(1);
@@ -194,31 +206,31 @@ class OneTimeItemsIT extends PlannerTestBase {
         ApiClient owner = household.owner();
         UUID checking = createAccount(owner, "Checking", null);
         BigDecimal start = accountBalance(owner, checking);
-        BigDecimal before = left(owner, MONTH);
-        BigDecimal beforeNext = left(owner, MONTH.plusMonths(1));
+        BigDecimal before = left(owner, month());
+        BigDecimal beforeNext = left(owner, month().plusMonths(1));
 
         UUID registration = oneTimeBill(owner, "Car registration", "180.00", checking);
 
-        assertThat(left(owner, MONTH)).isEqualByComparingTo(before.subtract(bd("180")));
-        assertThat(left(owner, MONTH.plusMonths(1))).isEqualByComparingTo(beforeNext);
-        JsonNode inMonth = json(owner.get("/api/bills?period=" + MONTH));
+        assertThat(left(owner, month())).isEqualByComparingTo(before.subtract(bd("180")));
+        assertThat(left(owner, month().plusMonths(1))).isEqualByComparingTo(beforeNext);
+        JsonNode inMonth = json(owner.get("/api/bills?period=" + month()));
         assertThat(billNamed(inMonth, "Car registration").get("occurrences")).hasSize(1);
         assertThat(
                         billNamed(
-                                json(owner.get("/api/bills?period=" + MONTH.plusMonths(1))),
+                                json(owner.get("/api/bills?period=" + month().plusMonths(1))),
                                 "Car registration"))
                 .as("after its month it is in no month's list")
                 .isNull();
 
         ApiResponse paid =
                 owner.put(
-                        "/api/bills/" + registration + "/occurrences/" + DATE,
+                        "/api/bills/" + registration + "/occurrences/" + date(),
                         "{\"status\":\"PAID\",\"paidFromAccountId\":\"%s\"}".formatted(checking));
 
         assertThat(paid.status()).as(paid.body()).isEqualTo(200);
         assertThat(accountBalance(owner, checking)).isEqualByComparingTo(start.subtract(bd("180")));
 
-        ApiResponse undone = owner.delete("/api/bills/" + registration + "/occurrences/" + DATE);
+        ApiResponse undone = owner.delete("/api/bills/" + registration + "/occurrences/" + date());
 
         assertThat(undone.status()).isEqualTo(204);
         assertThat(accountBalance(owner, checking)).isEqualByComparingTo(start);
@@ -234,11 +246,11 @@ class OneTimeItemsIT extends PlannerTestBase {
                         createBill(
                                         owner,
                                         "{\"kind\":\"ONE_TIME\",\"anchorDate\":\""
-                                                + DATE
+                                                + date()
                                                 + "\",\"dayOfWeek\":\"MONDAY\"}")
                                 .status())
                 .isEqualTo(400);
-        assertThat(createBill(owner, ONE_TIME).status()).isEqualTo(201);
+        assertThat(createBill(owner, oneTime()).status()).isEqualTo(201);
     }
 
     @Test
@@ -253,7 +265,7 @@ class OneTimeItemsIT extends PlannerTestBase {
                         .patch("/api/bills/" + vet, "{\"version\":0,\"name\":\"Vet visit\"}");
 
         assertThat(renamed.status()).as(renamed.body()).isEqualTo(200);
-        assertThat(renamed.body()).contains("\"kind\":\"ONE_TIME\"").contains(DATE);
+        assertThat(renamed.body()).contains("\"kind\":\"ONE_TIME\"").contains(date());
     }
 
     // ----------------------------------------------------------------------------- boundaries
@@ -264,27 +276,27 @@ class OneTimeItemsIT extends PlannerTestBase {
         UUID bonus = oneTimeIncome(household.owner(), "Bonus", "1500.00", null);
         UUID vet = oneTimeBill(household.owner(), "Vet", "300.00", null);
 
-        assertThat(household.viewer().get("/api/income?period=" + MONTH).status()).isEqualTo(200);
-        assertThat(createIncome(household.viewer(), ONE_TIME).status()).isEqualTo(403);
-        assertThat(createBill(household.viewer(), ONE_TIME).status()).isEqualTo(403);
+        assertThat(household.viewer().get("/api/income?period=" + month()).status()).isEqualTo(200);
+        assertThat(createIncome(household.viewer(), oneTime()).status()).isEqualTo(403);
+        assertThat(createBill(household.viewer(), oneTime()).status()).isEqualTo(403);
         assertThat(
                         household
                                 .viewer()
-                                .put("/api/income/" + bonus + "/paychecks/" + DATE, "{}")
+                                .put("/api/income/" + bonus + "/paychecks/" + date(), "{}")
                                 .status())
                 .isEqualTo(403);
         assertThat(
                         household
                                 .viewer()
                                 .put(
-                                        "/api/bills/" + vet + "/occurrences/" + DATE,
+                                        "/api/bills/" + vet + "/occurrences/" + date(),
                                         "{\"status\":\"PAID\"}")
                                 .status())
                 .isEqualTo(403);
         assertThat(
                         household
                                 .viewer()
-                                .delete("/api/income/" + bonus + "/paychecks/" + DATE)
+                                .delete("/api/income/" + bonus + "/paychecks/" + date())
                                 .status())
                 .isEqualTo(403);
     }
@@ -294,33 +306,37 @@ class OneTimeItemsIT extends PlannerTestBase {
         Household household = seedHousehold();
         UUID[] theirs = seedASecondHouseholdWithOneTimeItems();
 
-        assertThat(household.owner().get("/api/income/" + theirs[0] + "?period=" + MONTH).status())
+        assertThat(
+                        household
+                                .owner()
+                                .get("/api/income/" + theirs[0] + "?period=" + month())
+                                .status())
                 .isEqualTo(404);
-        assertThat(household.owner().get("/api/bills/" + theirs[1] + "?period=" + MONTH).status())
+        assertThat(household.owner().get("/api/bills/" + theirs[1] + "?period=" + month()).status())
                 .isEqualTo(404);
         assertThat(
                         household
                                 .owner()
-                                .put("/api/income/" + theirs[0] + "/paychecks/" + DATE, "{}")
+                                .put("/api/income/" + theirs[0] + "/paychecks/" + date(), "{}")
                                 .status())
                 .isEqualTo(404);
         assertThat(
                         household
                                 .owner()
                                 .put(
-                                        "/api/bills/" + theirs[1] + "/occurrences/" + DATE,
+                                        "/api/bills/" + theirs[1] + "/occurrences/" + date(),
                                         "{\"status\":\"PAID\"}")
                                 .status())
                 .isEqualTo(404);
         assertThat(
                         household
                                 .owner()
-                                .delete("/api/income/" + theirs[0] + "/paychecks/" + DATE)
+                                .delete("/api/income/" + theirs[0] + "/paychecks/" + date())
                                 .status())
                 .isEqualTo(404);
         assertThat(
                         sourceNamed(
-                                json(household.owner().get("/api/income?period=" + MONTH)),
+                                json(household.owner().get("/api/income?period=" + month())),
                                 "Theirs"))
                 .isNull();
     }
@@ -338,7 +354,7 @@ class OneTimeItemsIT extends PlannerTestBase {
                 "ADD",
                 "INCOME",
                 null,
-                "{\"name\":\"Bonus\",\"amount\":\"1000.00\",\"schedule\":%s}".formatted(ONE_TIME));
+                "{\"name\":\"Bonus\",\"amount\":\"1000.00\",\"schedule\":%s}".formatted(oneTime()));
         change(
                 owner,
                 scenario,
@@ -346,16 +362,16 @@ class OneTimeItemsIT extends PlannerTestBase {
                 "BILL",
                 null,
                 "{\"name\":\"Repair\",\"expectedAmount\":\"400.00\",\"schedule\":%s}"
-                        .formatted(ONE_TIME));
+                        .formatted(oneTime()));
 
-        JsonNode inMonth = comparison(owner, scenario, MONTH);
-        JsonNode elsewhere = comparison(owner, scenario, MONTH.plusMonths(1));
+        JsonNode inMonth = comparison(owner, scenario, month());
+        JsonNode elsewhere = comparison(owner, scenario, month().plusMonths(1));
 
         assertThat(bd(inMonth.get("difference").get("left").asString()))
                 .isEqualByComparingTo(bd("600"));
         assertThat(bd(elsewhere.get("difference").get("left").asString()))
                 .isEqualByComparingTo(BigDecimal.ZERO);
-        assertThat(sourceNamed(json(owner.get("/api/income?period=" + MONTH)), "Bonus"))
+        assertThat(sourceNamed(json(owner.get("/api/income?period=" + month())), "Bonus"))
                 .as("a scenario writes nothing real")
                 .isNull();
     }
@@ -395,7 +411,7 @@ class OneTimeItemsIT extends PlannerTestBase {
                                 .formatted(
                                         name,
                                         amount,
-                                        ONE_TIME,
+                                        oneTime(),
                                         account == null ? "null" : "\"" + account + "\"")),
                 "a one-time income");
     }
@@ -408,7 +424,7 @@ class OneTimeItemsIT extends PlannerTestBase {
                                 .formatted(
                                         name,
                                         amount,
-                                        ONE_TIME,
+                                        oneTime(),
                                         account == null
                                                 ? ""
                                                 : ",\"paidFromAccountId\":\"" + account + "\"")),
@@ -458,7 +474,7 @@ class OneTimeItemsIT extends PlannerTestBase {
                                             + " 900.0000, 'ONE_TIME', ?::date)",
                                     source,
                                     household,
-                                    DATE);
+                                    date());
                             jdbc.update(
                                     "INSERT INTO income_terms (id, household_id, income_source_id,"
                                             + " pay_kind, amount) VALUES (gen_random_uuid(), ?, ?,"
@@ -471,7 +487,7 @@ class OneTimeItemsIT extends PlannerTestBase {
                                             + " 90.0000, 'ONE_TIME', ?::date)",
                                     bill,
                                     household,
-                                    DATE);
+                                    date());
                         });
         return new UUID[] {source, bill};
     }

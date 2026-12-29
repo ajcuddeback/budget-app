@@ -149,6 +149,17 @@ void main() {
     );
   });
 
+  test('widgets read colour roles, never a ramp step (design/README.md, Direction A tokens)', () {
+    expect(
+      offending(
+        RegExp(r'RampTokens\.'),
+        except: {'lib/core/theme/tokens.dart', 'lib/core/theme/app_theme.dart'},
+      ),
+      isEmpty,
+      reason: 'a ramp is right in one theme only; a role steps for the dark ground',
+    );
+  });
+
   test('no package that phones home is in the lockfile (attack 12)', () {
     final lock = File('pubspec.lock').readAsStringSync();
     for (final banned in [

@@ -49,35 +49,45 @@ class VehicleIT extends ApiTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
 
-    private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
+    private static LocalDate today() {
+        return LocalDate.now(ZoneOffset.UTC);
+    }
 
     /** Fourteen whole months ago: fifteen points, the purchase and fourteen anniversaries. */
-    private static final LocalDate BOUGHT = TODAY.minusMonths(14);
+    private static LocalDate bought() {
+        return today().minusMonths(14);
+    }
 
     /**
      * Ten days before {@link #BOUGHT}: no anniversary falls on today, so a value typed today stays
      * the newest entry until the next point.
      */
-    private static final LocalDate BOUGHT_OFF_ANNIVERSARY = BOUGHT.minusDays(10);
+    private static LocalDate boughtOffAnniversary() {
+        return bought().minusDays(10);
+    }
 
     /** Between two anniversaries, so a typed value never shares a day with a point. */
-    private static final LocalDate TYPED = TODAY.minusDays(45);
+    private static LocalDate typed() {
+        return today().minusDays(45);
+    }
 
     private static final String VIN = "19XFC1F35ME000000";
 
-    private static final String CAR =
-            """
+    private static String car() {
+        return """
             {"name":"Civic","kind":"VEHICLE","valuation":"MANUAL","value":"24000.00",
              "valueAsOf":"%s"}
             """
-                    .formatted(TYPED);
+                .formatted(typed());
+    }
 
-    private static final String HOME =
-            """
+    private static String home() {
+        return """
             {"name":"Home","kind":"PROPERTY","valuation":"MANUAL","value":"410000.00",
              "valueAsOf":"%s"}
             """
-                    .formatted(TODAY);
+                .formatted(today());
+    }
 
     private static final String THEIR_HOUSEHOLD = "Hopper";
 
@@ -148,7 +158,7 @@ class VehicleIT extends ApiTestBase {
     @Test
     void a_viewer_may_write_nothing_whether_or_not_the_ids_exist_on_either_transport() {
         Household household = seedHousehold();
-        UUID car = create(household.owner(), CAR);
+        UUID car = create(household.owner(), car());
         switchLookup(household.owner(), true);
 
         for (ApiClient viewer :
@@ -170,7 +180,7 @@ class VehicleIT extends ApiTestBase {
     @Test
     void a_write_without_a_csrf_token_is_refused_on_the_cookie_transport() {
         Household household = seedHousehold();
-        UUID car = create(household.owner(), CAR);
+        UUID car = create(household.owner(), car());
         switchLookup(household.owner(), true);
         ApiClient forged = signIn(OWNER_EMAIL, OWNER_SECRET).withoutCsrfToken();
 
@@ -186,7 +196,7 @@ class VehicleIT extends ApiTestBase {
     @Test
     void a_member_may_write_on_the_bearer_transport_too() {
         Household household = seedHousehold();
-        UUID car = create(household.owner(), CAR);
+        UUID car = create(household.owner(), car());
         ApiClient phone = mobile(OWNER_EMAIL, OWNER_SECRET, "Ada's phone");
 
         assertThat(phone.put(vehiclePath(car), estimateOn(version(household, car))).status())
@@ -202,7 +212,7 @@ class VehicleIT extends ApiTestBase {
     @Test
     void the_purchase_cannot_be_cleared_while_the_estimate_needs_it() {
         Household household = seedHousehold();
-        UUID car = create(household.owner(), CAR);
+        UUID car = create(household.owner(), car());
         household.owner().put(vehiclePath(car), estimateOn(version(household, car)));
 
         // The details replace what is stored, and an estimate that is on needs its purchase.
@@ -237,7 +247,7 @@ class VehicleIT extends ApiTestBase {
     @Test
     void a_stale_version_is_a_409() {
         Household household = seedHousehold();
-        UUID car = create(household.owner(), CAR);
+        UUID car = create(household.owner(), car());
 
         ApiResponse stale = household.owner().put(vehiclePath(car), details(99));
 
@@ -248,7 +258,7 @@ class VehicleIT extends ApiTestBase {
     @Test
     void only_a_vehicle_has_vehicle_details() {
         Household household = seedHousehold();
-        UUID home = create(household.owner(), HOME);
+        UUID home = create(household.owner(), home());
 
         ApiResponse refused =
                 household.owner().put(vehiclePath(home), details(version(household, home)));
@@ -280,7 +290,7 @@ class VehicleIT extends ApiTestBase {
             })
     void a_malformed_detail_is_refused_and_nothing_is_saved(String bad) {
         Household household = seedHousehold();
-        UUID car = create(household.owner(), CAR);
+        UUID car = create(household.owner(), car());
 
         ApiResponse refused =
                 household
@@ -288,7 +298,7 @@ class VehicleIT extends ApiTestBase {
                         .put(
                                 vehiclePath(car),
                                 "{\"purchasePrice\":\"32000\",\"purchaseDate\":\"%s\",%s,\"version\":%d}"
-                                        .formatted(BOUGHT, bad, version(household, car)));
+                                        .formatted(bought(), bad, version(household, car)));
 
         assertThat(refused.status()).isEqualTo(400);
         JsonNode stored = asset(household.owner(), car);
@@ -301,7 +311,7 @@ class VehicleIT extends ApiTestBase {
     @Test
     void details_are_saved_and_the_vin_never_comes_back_whole() {
         Household household = seedHousehold();
-        UUID car = create(household.owner(), CAR);
+        UUID car = create(household.owner(), car());
 
         ApiResponse saved =
                 household
@@ -313,7 +323,7 @@ class VehicleIT extends ApiTestBase {
                                  "vin":" 19xfc1f35me000000 ","purchasePrice":"32000.00",
                                  "purchaseDate":"%s","boughtNew":false,"version":%d}
                                 """
-                                        .formatted(BOUGHT, version(household, car)));
+                                        .formatted(bought(), version(household, car)));
 
         assertThat(saved.status()).isEqualTo(200);
         JsonNode vehicle = JSON.readTree(saved.body()).path("vehicle");
@@ -334,7 +344,7 @@ class VehicleIT extends ApiTestBase {
     @Test
     void an_absent_vin_is_kept_and_a_null_one_forgotten() {
         Household household = seedHousehold();
-        UUID car = create(household.owner(), CAR);
+        UUID car = create(household.owner(), car());
         household
                 .owner()
                 .put(
@@ -369,7 +379,7 @@ class VehicleIT extends ApiTestBase {
     @Test
     void turning_the_estimate_on_writes_the_curve_and_the_value_follows_it() {
         Household household = seedHousehold();
-        UUID car = create(household.owner(), CAR);
+        UUID car = create(household.owner(), car());
 
         ApiResponse on =
                 household.owner().put(vehiclePath(car), estimateOn(version(household, car)));
@@ -380,12 +390,12 @@ class VehicleIT extends ApiTestBase {
         assertThat(body.path("valuation").asString()).isEqualTo("MANUAL");
         // 32,000 × (0.85 − 0.15 × 0.85 × 2/12): fourteen months of a used car at 15 %.
         assertThat(value(on)).isEqualByComparingTo("26520.00");
-        assertThat(body.path("valueAsOf").asString()).isEqualTo(BOUGHT.plusMonths(14).toString());
+        assertThat(body.path("valueAsOf").asString()).isEqualTo(bought().plusMonths(14).toString());
         assertThat(body.path("valueSource").asString()).isEqualTo("ESTIMATE");
         JsonNode vehicle = body.path("vehicle");
         assertThat(vehicle.path("estimateRate").asString()).isEqualTo("15.0");
         assertThat(vehicle.path("estimateFrom").asString()).isEqualTo("PURCHASE");
-        assertThat(vehicle.path("estimateStartDate").asString()).isEqualTo(BOUGHT.toString());
+        assertThat(vehicle.path("estimateStartDate").asString()).isEqualTo(bought().toString());
         assertThat(new BigDecimal(vehicle.path("estimateStartValue").asString()))
                 .isEqualByComparingTo("32000");
         assertThat(vehicle.path("newCarFirstYear").asBoolean()).isFalse();
@@ -399,7 +409,7 @@ class VehicleIT extends ApiTestBase {
     @Test
     void a_new_car_takes_its_bigger_first_year_drop() {
         Household household = seedHousehold();
-        UUID car = create(household.owner(), CAR);
+        UUID car = create(household.owner(), car());
 
         ApiResponse on =
                 household
@@ -410,7 +420,7 @@ class VehicleIT extends ApiTestBase {
                                 {"purchasePrice":"32000.00","purchaseDate":"%s","boughtNew":true,
                                  "estimate":"DEPRECIATION","version":%d}
                                 """
-                                        .formatted(BOUGHT, version(household, car)));
+                                        .formatted(bought(), version(household, car)));
 
         // 32,000 × (0.80 − 0.80 × 0.15 × 2/12)
         assertThat(value(on)).isEqualByComparingTo("24960.00");
@@ -421,7 +431,7 @@ class VehicleIT extends ApiTestBase {
     @Test
     void the_value_history_and_net_worth_follow_the_curve() {
         Household household = seedHousehold();
-        UUID car = create(household.owner(), CAR);
+        UUID car = create(household.owner(), car());
         household.owner().put(vehiclePath(car), estimateOn(version(household, car)));
 
         JsonNode history =
@@ -433,7 +443,7 @@ class VehicleIT extends ApiTestBase {
         JsonNode netWorth = JSON.readTree(household.viewer().get("/api/net-worth").body());
 
         assertThat(history.path("points").get(0).path("day").asString())
-                .isEqualTo(BOUGHT.toString());
+                .isEqualTo(bought().toString());
         assertThat(new BigDecimal(history.path("points").get(0).path("value").asString()))
                 .isEqualByComparingTo("32000");
         assertThat(history.path("points").size()).isGreaterThanOrEqualTo(15);
@@ -445,7 +455,7 @@ class VehicleIT extends ApiTestBase {
     void equity_against_a_linked_car_loan_uses_the_estimate() {
         Household household = seedHousehold();
         ApiClient owner = household.owner();
-        UUID car = create(owner, CAR);
+        UUID car = create(owner, car());
         UUID loan = createDebt(owner, "Car loan", "10000.00", "5.0", "300.00", null);
         owner.patch(
                 "/api/assets/" + car,
@@ -460,7 +470,7 @@ class VehicleIT extends ApiTestBase {
     @Test
     void saving_the_same_settings_again_changes_no_entry() {
         Household household = seedHousehold();
-        UUID car = create(household.owner(), CAR);
+        UUID car = create(household.owner(), car());
         household.owner().put(vehiclePath(car), estimateOn(version(household, car)));
         List<UUID> before = estimateIds(car);
 
@@ -472,7 +482,7 @@ class VehicleIT extends ApiTestBase {
     @Test
     void a_changed_rate_redraws_the_curve_from_its_start() {
         Household household = seedHousehold();
-        UUID car = create(household.owner(), CAR);
+        UUID car = create(household.owner(), car());
         household.owner().put(vehiclePath(car), estimateOn(version(household, car)));
 
         ApiResponse redrawn =
@@ -484,7 +494,7 @@ class VehicleIT extends ApiTestBase {
                                 {"purchasePrice":"32000.00","purchaseDate":"%s","boughtNew":false,
                                  "yearlyRate":"20","version":%d}
                                 """
-                                        .formatted(BOUGHT, version(household, car)));
+                                        .formatted(bought(), version(household, car)));
 
         // Still on (absent leaves it), now at 20 %: 32,000 × (0.80 − 0.20 × 0.80 × 2/12).
         assertThat(JSON.readTree(redrawn.body()).path("estimate").asString())
@@ -496,7 +506,7 @@ class VehicleIT extends ApiTestBase {
     @Test
     void the_curve_can_start_from_the_latest_typed_value() {
         Household household = seedHousehold();
-        UUID car = create(household.owner(), CAR);
+        UUID car = create(household.owner(), car());
 
         ApiResponse on =
                 household
@@ -507,11 +517,11 @@ class VehicleIT extends ApiTestBase {
                                 {"purchasePrice":"32000.00","purchaseDate":"%s",
                                  "startFrom":"VALUE","estimate":"DEPRECIATION","version":%d}
                                 """
-                                        .formatted(BOUGHT, version(household, car)));
+                                        .formatted(bought(), version(household, car)));
 
         JsonNode vehicle = JSON.readTree(on.body()).path("vehicle");
         assertThat(vehicle.path("estimateFrom").asString()).isEqualTo("VALUE");
-        assertThat(vehicle.path("estimateStartDate").asString()).isEqualTo(TYPED.toString());
+        assertThat(vehicle.path("estimateStartDate").asString()).isEqualTo(typed().toString());
         assertThat(new BigDecimal(vehicle.path("estimateStartValue").asString()))
                 .isEqualByComparingTo("24000");
         // One anniversary of the typed value has passed: 24,000 × (1 − 0.15/12).
@@ -522,7 +532,7 @@ class VehicleIT extends ApiTestBase {
     @Test
     void an_estimate_needs_what_was_paid_and_when() {
         Household household = seedHousehold();
-        UUID car = create(household.owner(), CAR);
+        UUID car = create(household.owner(), car());
 
         ApiResponse noPrice =
                 household
@@ -530,7 +540,7 @@ class VehicleIT extends ApiTestBase {
                         .put(
                                 vehiclePath(car),
                                 "{\"purchaseDate\":\"%s\",\"estimate\":\"DEPRECIATION\",\"version\":%d}"
-                                        .formatted(BOUGHT, version(household, car)));
+                                        .formatted(bought(), version(household, car)));
         ApiResponse noDate =
                 household
                         .owner()
@@ -556,7 +566,7 @@ class VehicleIT extends ApiTestBase {
     @Test
     void a_sold_car_is_not_estimated_but_one_sold_while_estimated_keeps_its_details_editable() {
         Household household = seedHousehold();
-        UUID sold = create(household.owner(), CAR);
+        UUID sold = create(household.owner(), car());
         sell(household, sold);
 
         ApiResponse byPut =
@@ -576,7 +586,7 @@ class VehicleIT extends ApiTestBase {
         assertThat(estimatePoints(sold)).isZero();
         assertThat(asset(household.owner(), sold).path("estimate").isNull()).isTrue();
 
-        UUID estimated = create(household.owner(), CAR);
+        UUID estimated = create(household.owner(), car());
         household.owner().put(vehiclePath(estimated), estimateOn(version(household, estimated)));
         sell(household, estimated);
         ApiResponse edited =
@@ -589,7 +599,7 @@ class VehicleIT extends ApiTestBase {
     @Test
     void the_curve_would_pass_the_cap_on_values_and_is_refused_whole() {
         Household household = seedHousehold();
-        UUID car = create(household.owner(), CAR);
+        UUID car = create(household.owner(), car());
         UUID householdId =
                 jdbc.queryForObject(
                         "SELECT household_id FROM assets WHERE id = ?", UUID.class, car);
@@ -614,7 +624,7 @@ class VehicleIT extends ApiTestBase {
     @Test
     void typing_a_different_value_turns_the_estimate_off_and_it_holds_from_its_day() {
         Household household = seedHousehold();
-        UUID car = create(household.owner(), CAR);
+        UUID car = create(household.owner(), car());
         household.owner().put(vehiclePath(car), estimateOn(version(household, car)));
 
         ApiResponse typed =
@@ -623,7 +633,7 @@ class VehicleIT extends ApiTestBase {
                         .patch(
                                 "/api/assets/" + car,
                                 "{\"value\":\"21000.00\",\"valueAsOf\":\"%s\",\"version\":%d}"
-                                        .formatted(TODAY, version(household, car)));
+                                        .formatted(today(), version(household, car)));
 
         assertThat(typed.status()).isEqualTo(200);
         assertThat(JSON.readTree(typed.body()).path("estimate").isNull()).isTrue();
@@ -638,9 +648,9 @@ class VehicleIT extends ApiTestBase {
     @Test
     void a_past_typed_value_removes_the_points_after_it() {
         Household household = seedHousehold();
-        UUID car = create(household.owner(), CAR);
+        UUID car = create(household.owner(), car());
         household.owner().put(vehiclePath(car), estimateOn(version(household, car)));
-        LocalDate earlier = BOUGHT.plusMonths(10).plusDays(3);
+        LocalDate earlier = bought().plusMonths(10).plusDays(3);
 
         ApiResponse added =
                 household
@@ -661,7 +671,7 @@ class VehicleIT extends ApiTestBase {
     @Test
     void an_older_client_renaming_the_car_leaves_the_estimate_on() {
         Household household = seedHousehold();
-        UUID car = create(household.owner(), CAR);
+        UUID car = create(household.owner(), car());
         household.owner().put(vehiclePath(car), estimateOn(version(household, car)));
         List<UUID> before = estimateIds(car);
         JsonNode now = asset(household.owner(), car);
@@ -701,7 +711,7 @@ class VehicleIT extends ApiTestBase {
         Household household = seedHousehold();
         // Created and estimated the same day, bought off the anniversary of today: the shown value
         // is still the typed one, a MANUAL entry, until the first point after it.
-        UUID car = create(household.owner(), carTypedOn(TODAY));
+        UUID car = create(household.owner(), carTypedOn(today()));
         ApiResponse on =
                 household
                         .owner()
@@ -709,11 +719,11 @@ class VehicleIT extends ApiTestBase {
                                 vehiclePath(car),
                                 estimateOn(
                                         version(household, car),
-                                        BOUGHT_OFF_ANNIVERSARY,
+                                        boughtOffAnniversary(),
                                         "PURCHASE"));
         // The card says when the estimate takes over from the value typed today.
         assertThat(JSON.readTree(on.body()).path("vehicle").path("estimateShowsFrom").asString())
-                .isEqualTo(BOUGHT_OFF_ANNIVERSARY.plusMonths(15).toString());
+                .isEqualTo(boughtOffAnniversary().plusMonths(15).toString());
 
         ApiResponse echoed = echo(household, car);
 
@@ -728,10 +738,10 @@ class VehicleIT extends ApiTestBase {
     @Test
     void an_older_clients_echo_in_the_first_month_after_a_value_start_leaves_it_on() {
         Household household = seedHousehold();
-        UUID car = create(household.owner(), carTypedOn(TODAY.minusDays(10)));
+        UUID car = create(household.owner(), carTypedOn(today().minusDays(10)));
         household
                 .owner()
-                .put(vehiclePath(car), estimateOn(version(household, car), BOUGHT, "VALUE"));
+                .put(vehiclePath(car), estimateOn(version(household, car), bought(), "VALUE"));
 
         ApiResponse echoed = echo(household, car);
 
@@ -745,19 +755,19 @@ class VehicleIT extends ApiTestBase {
     @Test
     void an_older_clients_echo_of_an_unchanged_typed_entry_leaves_the_estimate_on() {
         Household household = seedHousehold();
-        UUID car = create(household.owner(), CAR);
+        UUID car = create(household.owner(), car());
         household
                 .owner()
                 .put(
                         vehiclePath(car),
-                        estimateOn(version(household, car), BOUGHT_OFF_ANNIVERSARY, "PURCHASE"));
+                        estimateOn(version(household, car), boughtOffAnniversary(), "PURCHASE"));
         String current = asset(household.owner(), car).path("value").asString();
         ApiResponse entered =
                 household
                         .owner()
                         .post(
                                 "/api/assets/" + car + "/value-entries",
-                                "{\"value\":\"%s\",\"date\":\"%s\"}".formatted(current, TODAY));
+                                "{\"value\":\"%s\",\"date\":\"%s\"}".formatted(current, today()));
         assertThat(entered.status()).isEqualTo(201);
         assertThat(asset(household.owner(), car).path("estimate").asString())
                 .isEqualTo("DEPRECIATION");
@@ -774,7 +784,7 @@ class VehicleIT extends ApiTestBase {
     @Test
     void an_explicit_null_turns_it_off_and_naming_it_turns_it_back_on() {
         Household household = seedHousehold();
-        UUID car = create(household.owner(), CAR);
+        UUID car = create(household.owner(), car());
         household.owner().put(vehiclePath(car), estimateOn(version(household, car)));
 
         ApiResponse off =
@@ -791,7 +801,7 @@ class VehicleIT extends ApiTestBase {
                 "DELETE FROM asset_values WHERE asset_id = ? AND source = 'ESTIMATE'"
                         + " AND value_as_of > ?",
                 car,
-                BOUGHT.plusMonths(5));
+                bought().plusMonths(5));
         ApiResponse on =
                 household
                         .owner()
@@ -810,13 +820,13 @@ class VehicleIT extends ApiTestBase {
     @Test
     void the_job_writes_a_missing_point_and_a_second_run_changes_nothing() {
         Household household = seedHousehold();
-        UUID car = create(household.owner(), CAR);
-        UUID home = create(household.owner(), HOME);
+        UUID car = create(household.owner(), car());
+        UUID home = create(household.owner(), home());
         household.owner().put(vehiclePath(car), estimateOn(version(household, car)));
         jdbc.update(
                 "DELETE FROM asset_values WHERE asset_id = ? AND value_as_of = ?",
                 car,
-                BOUGHT.plusMonths(14));
+                bought().plusMonths(14));
 
         assertThat(estimates.refreshAll()).isEqualTo(1);
         assertThat(estimatePoints(car)).isEqualTo(15);
@@ -827,7 +837,7 @@ class VehicleIT extends ApiTestBase {
     @Test
     void a_car_whose_next_point_would_pass_the_cap_stops_being_estimated_and_the_job_succeeds() {
         Household household = seedHousehold();
-        UUID car = create(household.owner(), CAR);
+        UUID car = create(household.owner(), car());
         household.owner().put(vehiclePath(car), estimateOn(version(household, car)));
         UUID householdId =
                 jdbc.queryForObject(
@@ -836,7 +846,7 @@ class VehicleIT extends ApiTestBase {
         jdbc.update(
                 "DELETE FROM asset_values WHERE asset_id = ? AND value_as_of = ?",
                 car,
-                BOUGHT.plusMonths(14));
+                bought().plusMonths(14));
         long held =
                 jdbc.queryForObject(
                         "SELECT count(*) FROM asset_values WHERE asset_id = ?", Long.class, car);
@@ -863,7 +873,7 @@ class VehicleIT extends ApiTestBase {
     @Test
     void the_job_leaves_a_car_whose_estimate_is_off_alone() {
         Household household = seedHousehold();
-        UUID car = create(household.owner(), CAR);
+        UUID car = create(household.owner(), car());
         household.owner().put(vehiclePath(car), estimateOn(version(household, car)));
         household
                 .owner()
@@ -896,7 +906,7 @@ class VehicleIT extends ApiTestBase {
     @Test
     void with_the_lookup_on_a_member_gets_the_year_make_model_and_trim_and_nothing_is_saved() {
         Household household = seedHousehold();
-        UUID car = create(household.owner(), CAR);
+        UUID car = create(household.owner(), car());
         switchLookup(household.owner(), true);
 
         ApiResponse decoded =
@@ -1034,7 +1044,7 @@ class VehicleIT extends ApiTestBase {
                {"modelYear":2021,"make":"Honda","model":"Civic","purchasePrice":"32000.00",
                 "purchaseDate":"%s","boughtNew":false,"estimate":"DEPRECIATION","version":%d}
                """
-                .formatted(BOUGHT, version);
+                .formatted(bought(), version);
     }
 
     private static String estimateOn(long version, LocalDate bought, String startFrom) {
@@ -1073,7 +1083,7 @@ class VehicleIT extends ApiTestBase {
                         .owner()
                         .post(
                                 "/api/assets/" + asset + "/sale",
-                                "{\"date\":\"%s\",\"amount\":\"20000.00\"}".formatted(TODAY));
+                                "{\"date\":\"%s\",\"amount\":\"20000.00\"}".formatted(today()));
         assertThat(sold.status()).as(sold.body()).isEqualTo(200);
     }
 
@@ -1168,7 +1178,7 @@ class VehicleIT extends ApiTestBase {
                                     UUID.randomUUID(),
                                     household,
                                     asset,
-                                    TODAY);
+                                    today());
                         });
         return asset;
     }

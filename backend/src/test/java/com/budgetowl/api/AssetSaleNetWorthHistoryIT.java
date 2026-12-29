@@ -24,14 +24,16 @@ import org.springframework.beans.factory.annotation.Autowired;
         writers = {com.budgetowl.asset.service.AssetSaleService.class})
 class AssetSaleNetWorthHistoryIT extends ApiTestBase {
 
-    private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
+    private static LocalDate today() {
+        return LocalDate.now(ZoneOffset.UTC);
+    }
 
     @Autowired private NetWorthHistoryJob job;
 
     @Test
     void a_sale_moves_the_asset_out_and_the_money_in_from_its_day_and_keeps_the_days_before() {
         Household household = seedHousehold();
-        UUID home = createAsset(household.owner(), TODAY.minusDays(60));
+        UUID home = createAsset(household.owner(), today().minusDays(60));
         UUID sofi = createAccount(household.owner(), "SoFi", null);
         // History starts on the latest day any held account was created, so an account made today
         // would start it today. Say the account has been there for a while.
@@ -39,8 +41,8 @@ class AssetSaleNetWorthHistoryIT extends ApiTestBase {
                 "UPDATE accounts SET created_at = now() - interval '70 days' WHERE id = ?", sofi);
         UUID household_ = householdId();
         job.rebuildStale();
-        LocalDate before = TODAY.minusDays(30);
-        LocalDate after = TODAY.minusDays(5);
+        LocalDate before = today().minusDays(30);
+        LocalDate after = today().minusDays(5);
         Map<String, Object> pointBefore = point(household_, before);
         assertThat((BigDecimal) pointBefore.get("assets")).isEqualByComparingTo("410000");
 
@@ -50,7 +52,7 @@ class AssetSaleNetWorthHistoryIT extends ApiTestBase {
                         .post(
                                 "/api/assets/" + home + "/sale",
                                 "{\"date\":\"%s\",\"amount\":\"400000.00\",\"intoAccountId\":\"%s\"}"
-                                        .formatted(TODAY.minusDays(10), sofi));
+                                        .formatted(today().minusDays(10), sofi));
         assertThat(sold.status()).as(sold.body()).isEqualTo(200);
         job.rebuildStale();
 
@@ -67,7 +69,7 @@ class AssetSaleNetWorthHistoryIT extends ApiTestBase {
         assertThat(((BigDecimal) now.get("accounts")).subtract((BigDecimal) was.get("accounts")))
                 .isEqualByComparingTo("400000");
         // The day of the sale itself already reads it.
-        Map<String, Object> day = point(household_, TODAY.minusDays(10));
+        Map<String, Object> day = point(household_, today().minusDays(10));
         assertThat((BigDecimal) day.get("assets")).isEqualByComparingTo("0");
 
         // Undo it, and the line is back as it was.

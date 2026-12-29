@@ -1,5 +1,12 @@
 import { expect, test } from '../../helpers/doc-capture.js';
 import { mockApi } from '../../helpers/mock-api.js';
+import {
+  openAddSpending,
+  openLedger,
+  openMoreFields,
+  openRow,
+  panelRow,
+} from '../../helpers/ledger.js';
 import type { Page } from '@playwright/test';
 
 /**
@@ -13,36 +20,39 @@ test.beforeEach(async ({ page }) => {
   await mockApi(page, { session: 'owner' });
 });
 
-async function openForm(page: Page, amount: string, payee: string) {
-  await page.goto('/transactions');
-  await page.getByRole('button', { name: 'Record a transaction' }).click();
-  const dialog = page.getByRole('dialog');
-  await dialog.getByLabel('Amount').fill(amount);
-  await dialog.getByLabel('Who it was with').fill(payee);
-  // The bill list loads once the amount and payee are in.
-  await expect(dialog.getByLabel('Pays a bill')).toBeVisible();
+/** Add spending, with an amount and a place typed: the bill list is read once both are in. */
+async function openForm(page: Page, amount: string, payee: string, direction = 'Money out') {
+  await openLedger(page);
+  const dialog = await openAddSpending(page);
+  if (direction !== 'Money out') {
+    await dialog.getByLabel(direction).check();
+  }
+  await dialog.getByLabel('How much?').fill(amount);
+  await dialog.getByLabel(direction === 'Money in' ? 'From?' : 'Where?').fill(payee);
   return dialog;
 }
 
 test('@doc Pays a bill on the transaction form', async ({ page, doc }) => {
   doc.guide('link-a-transaction-to-a-bill-or-paycheck');
   const dialog = await openForm(page, '186.00', 'Council');
-  await expect(dialog.getByText('Suggested: the name matches')).toBeVisible();
+  const line = dialog.getByText('Pays the Council tax bill · Suggested');
+  await expect(line).toBeVisible();
   await doc.capture(
     'pays-a-bill',
-    'The Record a transaction window with 186.00 and Council filled in: Pays a bill already set to Council tax, with Suggested: the name matches under it.',
-    { highlight: dialog.getByLabel('Pays a bill'), step: 1 },
+    'The Add spending window with 186.00 and Council filled in. A line reads Pays the Council tax bill · Suggested, with Change beside it.',
+    { highlight: line, step: 1 },
   );
 
-  await expect(dialog.getByLabel('Remember this for Council')).toBeVisible();
+  await dialog.getByRole('button', { name: 'Change', exact: true }).click();
+  await expect(dialog.getByLabel(/Remember: Council charges/)).toBeVisible();
   await doc.capture(
     'bill-chosen',
-    'The same window with Council tax chosen in Pays a bill, and a Remember this for Council box under it.',
+    'The same window with Council tax, due Aug 10, 2026, $186.00 in Pays a bill, and a Remember: Council charges of about $186.00 to Everyday Checking pay this bill box under it.',
     { highlight: dialog.getByLabel('Pays a bill'), step: 2 },
   );
 
-  await dialog.getByLabel('Remember this for Council').check();
-  await dialog.getByRole('button', { name: 'Save' }).click();
+  await dialog.getByLabel(/Remember: Council charges/).check();
+  await dialog.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.getByText('Transaction recorded and linked.')).toBeVisible();
   await doc.capture(
@@ -55,9 +65,11 @@ test('@doc Pays a bill on the transaction form', async ({ page, doc }) => {
 test('@doc nothing suggested when no bill fits', async ({ page, doc }) => {
   doc.guide('link-a-transaction-to-a-bill-or-paycheck');
   const dialog = await openForm(page, '12.00', 'Corner Shop');
+  await openMoreFields(dialog);
+  await expect(dialog.getByLabel('Pays a bill')).toHaveValue('');
   await doc.capture(
     'no-match',
-    'The Record a transaction window for 12.00 to Corner Shop: Pays a bill is set to Not linked, with no suggestion under it.',
+    'The window for a 12.00 payment to Corner Shop: Pays a bill is set to Not linked, with Optional. Marks that bill paid with this payment. under it, and You can also link it later from the transaction.',
     { highlight: dialog.getByLabel('Pays a bill') },
   );
 });
@@ -77,16 +89,15 @@ test('@doc nothing due near the date', async ({ page, doc }) => {
       },
     }),
   );
-  await page.goto('/transactions');
-  await page.getByRole('button', { name: 'Record a transaction' }).click();
-  const dialog = page.getByRole('dialog');
-  await dialog.getByLabel('Amount').fill('12.00');
-  await dialog.getByLabel('Who it was with').fill('Corner Shop');
+  const dialog = await openForm(page, '12.00', 'Corner Shop');
+  await openMoreFields(dialog);
   await expect(dialog.getByLabel('Pays a bill')).toBeDisabled();
-  await expect(dialog.getByLabel('Pays a bill')).toContainText('No bills due within a week of this date');
+  await expect(dialog.getByLabel('Pays a bill')).toContainText(
+    'No bills due within a week of this date',
+  );
   await doc.capture(
     'none-near',
-    'The Record a transaction window with the Pays a bill list dimmed and reading No bills due within a week of this date, and You can also link it later from the transaction underneath.',
+    'The Pays a bill list dimmed and reading No bills due within a week of this date, with You can also link it later from the transaction underneath.',
     { highlight: dialog.getByLabel('Pays a bill') },
   );
 });
@@ -94,86 +105,78 @@ test('@doc nothing due near the date', async ({ page, doc }) => {
 test('@doc also record against a debt', async ({ page, doc }) => {
   doc.guide('link-a-transaction-to-a-bill-or-paycheck');
   const dialog = await openForm(page, '342.00', 'Ally Auto');
-  await expect(dialog.getByText('Suggested: you linked this payee before')).toBeVisible();
+  await expect(dialog.getByText('Pays the Car payment bill · Suggested')).toBeVisible();
+  await dialog.getByRole('button', { name: 'Change', exact: true }).click();
   await dialog.getByLabel('Also record this against Car loan').check();
   await doc.capture(
     'debt',
-    'The Record a transaction window with Car payment chosen in Pays a bill and Also record this against Car loan ticked.',
+    'The window for a payment to Ally Auto, after selecting Change: Pays a bill is set to Car payment, due Aug 5, 2026, $342.00, and Also record this against Car loan is ticked and circled.',
     { highlight: dialog.getByLabel('Also record this against Car loan'), step: 4 },
   );
 });
 
 test('@doc money in offers a paycheck', async ({ page, doc }) => {
   doc.guide('link-a-transaction-to-a-bill-or-paycheck');
-  await page.goto('/transactions');
-  await page.getByRole('button', { name: 'Record a transaction' }).click();
-  const dialog = page.getByRole('dialog');
-  await dialog.getByRole('radio', { name: 'Money in' }).check();
-  await dialog.getByLabel('Amount').fill('3200.00');
-  await dialog.getByLabel('Who it was with').fill('Northwind Systems');
-  await expect(dialog.getByText('Suggested: the name matches')).toBeVisible();
+  const dialog = await openForm(page, '3200.00', 'Northwind Systems', 'Money in');
+  const line = dialog.getByText('Salary paycheck · Suggested');
+  await expect(line).toBeVisible();
   await doc.capture(
     'paycheck-field',
-    'The Record a transaction window with Money in chosen: the field is called Paycheck, already set to Salary, with Suggested: the name matches under it.',
-    { highlight: dialog.getByLabel('Paycheck'), step: 1 },
+    'The Add spending window with Money in chosen and Northwind Systems typed in From?. A line reads Salary paycheck · Suggested, with Change beside it.',
+    { highlight: line, step: 1 },
   );
 });
 
 test('@doc already recorded', async ({ page, doc }) => {
   doc.guide('link-a-transaction-to-a-bill-or-paycheck');
-  await page.goto('/transactions');
-  await page.getByRole('button', { name: 'Record a transaction' }).click();
-  const dialog = page.getByRole('dialog');
-  await dialog.getByLabel('Amount').fill('92.15');
-  await dialog.getByLabel('Who it was with').fill('Greenfield Market');
-  await dialog.getByRole('button', { name: 'Save' }).click();
+  const dialog = await openForm(page, '92.15', 'Greenfield Market');
+  await dialog.getByRole('button', { name: 'Save', exact: true }).click();
   const warning = page.getByRole('dialog', { name: 'Already recorded?' });
   await expect(warning).toBeVisible();
   await doc.capture(
     'already-recorded',
-    'The Already recorded? window listing a Greenfield Market payment for $92.15, with Save anyway and Cancel buttons.',
+    'The Already recorded? window: These look like the same payment, one row for Aug 20, 2026, Greenfield Market, -$92.15, and the buttons Save anyway and Cancel.',
     { focus: warning },
   );
 });
 
 test('@doc link money in to a paycheck', async ({ page, doc }) => {
   doc.guide('link-a-transaction-to-a-bill-or-paycheck');
-  await page.goto('/transactions');
-  const row = page
-    .locator('.ledger')
-    .getByRole('listitem')
-    .filter({ hasText: 'Northwind Systems' });
+  await openLedger(page);
+  const panel = await openRow(page, /^Northwind Systems/);
+  const match = panelRow(panel, 'Match to a bill or debt');
   await doc.capture(
     'paycheck-button',
-    'A Northwind Systems deposit in the ledger with its Link to a paycheck button circled.',
-    { highlight: row.getByRole('button', { name: /Link to a paycheck/ }), step: 1 },
+    'The details of a Northwind Systems deposit of $3,200.00, with Match to a bill or debt circled.',
+    { highlight: match, step: 3 },
   );
-  await row.getByRole('button', { name: /Link to a paycheck/ }).click();
-  const panel = page.getByRole('region', { name: 'Is this a paycheck you expected?' });
-  await expect(panel).toBeVisible();
+  await match.click();
+  const question = page.getByRole('region', { name: 'Is this a paycheck you expected?' });
+  await expect(question).toBeVisible();
   await doc.capture(
     'paycheck-question',
-    'The Is this a paycheck you expected? card with the Salary paycheck picked and a Mark paycheck received button.',
-    { focus: panel, step: 2 },
+    'The Is this a paycheck you expected? card with the Salary paycheck picked and Mark paycheck received below it.',
+    { focus: question, step: 4 },
   );
 });
 
 test('@doc a linked row and unlinking', async ({ page, doc }) => {
   doc.guide('link-a-transaction-to-a-bill-or-paycheck');
-  await page.goto('/transactions');
-  const row = page.locator('.ledger').getByRole('listitem').filter({ hasText: 'Bill: Rent' });
+  await openLedger(page);
+  const panel = await openRow(page, /^Fairview Lettings/);
+  const match = panelRow(panel, 'Match to a bill or debt');
   await doc.capture(
     'linked-row',
-    'The Rent transaction in the ledger, showing Bill: Rent.',
-    { highlight: row.getByRole('button', { name: /See bill link/ }), step: 1 },
+    'The details of the Rent transaction, with Match to a bill or debt reading Paid Rent bill, circled.',
+    { highlight: match, step: 2 },
   );
-  await row.getByRole('button', { name: /See bill link/ }).click();
-  const panel = page.getByRole('region', { name: 'Counted in your plan' });
-  await expect(panel).toBeVisible();
+  await match.click();
+  const counted = page.getByRole('region', { name: 'Counted in your plan' });
+  await expect(counted).toBeVisible();
   await doc.capture(
     'unlink',
-    'The Counted in your plan card saying Counted as the Rent bill, with an Unlink button.',
-    { focus: panel, step: 2 },
+    'The Counted in your plan card saying Counted as the Rent bill due Aug 1, 2026, with Unlink and Close buttons.',
+    { focus: counted, step: 3 },
   );
 });
 
@@ -183,12 +186,13 @@ test('@doc use a transaction already recorded on Bills', async ({ page, doc }) =
   const bill = page
     .getByRole('region', { name: 'Your bills' })
     .getByRole('listitem')
-    .filter({ hasText: 'Council tax' })
+    .filter({ has: page.getByText('Council tax', { exact: true }) })
     .first();
-  await bill.getByText('Correct this').first().click();
+  // The corrections are under the row's More (Redesign A).
+  await bill.locator('summary').filter({ hasText: 'More for Council tax' }).click();
   await doc.capture(
     'bills-button',
-    'The Council tax row opened under Correct this, with Use a transaction already recorded circled.',
+    'The Council tax row with More open, with Use a transaction already recorded circled.',
     {
       highlight: bill.getByRole('button', { name: 'Use a transaction already recorded' }),
       step: 2,

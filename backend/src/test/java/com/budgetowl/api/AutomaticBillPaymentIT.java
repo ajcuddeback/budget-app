@@ -20,9 +20,13 @@ import org.junit.jupiter.api.Test;
         writers = {com.budgetowl.planlink.service.PlanLinkService.class})
 class AutomaticBillPaymentIT extends ApiTestBase {
 
-    private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
-    private static final LocalDate DUE =
-            TODAY.getDayOfMonth() <= 28 ? TODAY : TODAY.withDayOfMonth(28);
+    private static LocalDate today() {
+        return LocalDate.now(ZoneOffset.UTC);
+    }
+
+    private static LocalDate due() {
+        return today().getDayOfMonth() <= 28 ? today() : today().withDayOfMonth(28);
+    }
 
     private record Loan(ApiClient owner, UUID checking, UUID bill, UUID debt) {}
 
@@ -37,7 +41,7 @@ class AutomaticBillPaymentIT extends ApiTestBase {
                                         {"name":"Car loan","expectedAmount":"300.00",
                                          "schedule":{"kind":"MONTHLY","dayOfMonth":%d}}
                                         """
-                                                .formatted(DUE.getDayOfMonth()))
+                                                .formatted(due().getDayOfMonth()))
                                 .stringField("id"));
         UUID debt =
                 UUID.fromString(
@@ -48,7 +52,7 @@ class AutomaticBillPaymentIT extends ApiTestBase {
                                          "balance":"10000.00","balanceDate":"%s","apr":"6",
                                          "minimumPayment":"300.00","billId":"%s"}
                                         """
-                                                .formatted(DUE.withDayOfMonth(1), bill))
+                                                .formatted(due().withDayOfMonth(1), bill))
                                 .stringField("id"));
         return new Loan(owner, checking, bill, debt);
     }
@@ -59,7 +63,7 @@ class AutomaticBillPaymentIT extends ApiTestBase {
                         .post(
                                 "/api/transactions",
                                 "{\"accountId\":\"%s\",\"date\":\"%s\",\"amount\":\"-300.00\","
-                                                .formatted(loan.checking(), DUE)
+                                                .formatted(loan.checking(), due())
                                         + "\"payeeName\":\""
                                         + payee
                                         + "\"}");
@@ -87,7 +91,7 @@ class AutomaticBillPaymentIT extends ApiTestBase {
                         .post(
                                 "/api/transactions/" + first + "/plan-link",
                                 "{\"billId\":\"%s\",\"dueDate\":\"%s\",\"rememberRule\":true}"
-                                        .formatted(loan.bill(), DUE));
+                                        .formatted(loan.bill(), due()));
         assertThat(attached.status()).as(attached.body()).isEqualTo(200);
         assertThat(loan.owner().delete("/api/transactions/" + first + "/plan-link").status())
                 .isEqualTo(204);
@@ -114,7 +118,7 @@ class AutomaticBillPaymentIT extends ApiTestBase {
                 loan.owner()
                         .post(
                                 "/api/debts/" + loan.debt() + "/payments",
-                                "{\"paidDate\":\"%s\",\"amount\":\"300.00\"}".formatted(DUE));
+                                "{\"paidDate\":\"%s\",\"amount\":\"300.00\"}".formatted(due()));
         assertThat(byHand.status()).as(byHand.body()).isEqualTo(201);
         ApiResponse named =
                 loan.owner()

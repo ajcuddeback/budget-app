@@ -120,6 +120,23 @@ final class EnvelopesWriter {
     return true;
   }
 
+  /// Sets this month's amount alone (`applyTo: THIS_MONTH`, so a repeat's later months keep
+  /// theirs): the owl's *Raise to {spent}* and its Undo. A planning figure: it moves no money.
+  /// Returns the envelope as the server now has it, whose version the Undo sends.
+  Future<Envelope> setThisMonth(Envelope envelope, String amount) async {
+    final answer = await _write('PATCH', _one(envelope.id), {
+      'version': envelope.version,
+      'amount': amount,
+      'applyTo': 'THIS_MONTH',
+    });
+    if (answer == null) throw const AppError.unexpected();
+    try {
+      return Envelope.fromJson(answer);
+    } on UnexpectedJson {
+      throw const AppError.unexpected();
+    }
+  }
+
   /// "Repeat this every month": from this envelope's own month on (ADR-0051).
   Future<void> repeat(Envelope envelope) => _write('POST', '${_one(envelope.id)}/repeat');
 

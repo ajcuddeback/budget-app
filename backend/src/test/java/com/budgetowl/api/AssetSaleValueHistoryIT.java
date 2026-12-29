@@ -22,29 +22,32 @@ class AssetSaleValueHistoryIT extends ApiTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
 
-    private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
+    private static LocalDate today() {
+        return LocalDate.now(ZoneOffset.UTC);
+    }
 
     @Test
     void a_home_sold_today_drops_to_zero_today_on_the_kind_chart_and_its_own_line() {
         Household household = seedHousehold();
-        UUID home = createHome(household.owner(), "Home", "410000.00", TODAY.minusDays(60));
-        createHome(household.owner(), "Cabin", "90000.00", TODAY.minusDays(60));
+        UUID home = createHome(household.owner(), "Home", "410000.00", today().minusDays(60));
+        createHome(household.owner(), "Cabin", "90000.00", today().minusDays(60));
 
-        sell(household.owner(), home, TODAY);
+        sell(household.owner(), home, today());
 
         JsonNode kind =
                 json(household.owner().get("/api/assets/values/history?kind=PROPERTY&range=3m"));
         JsonNode homeLine = line(kind, "Home");
         // Worth its value up to the day before, nothing from the day it was sold.
-        assertThat(valueOn(homeLine, TODAY.minusDays(1))).isEqualByComparingTo("410000");
+        assertThat(valueOn(homeLine, today().minusDays(1))).isEqualByComparingTo("410000");
         // The line ends on the latest day anywhere on Earth, which may be tomorrow in UTC.
-        assertThat(LocalDate.parse(last(homeLine).path("day").asString())).isAfterOrEqualTo(TODAY);
-        assertThat(valueOn(homeLine, TODAY)).isEqualByComparingTo("0");
+        assertThat(LocalDate.parse(last(homeLine).path("day").asString()))
+                .isAfterOrEqualTo(today());
+        assertThat(valueOn(homeLine, today())).isEqualByComparingTo("0");
         assertThat(value(last(homeLine))).isEqualByComparingTo("0");
         // The kind's total follows: only the cabin is left today, and the home counted before.
         JsonNode total = kind.path("total");
         assertThat(value(last(total))).isEqualByComparingTo("90000");
-        assertThat(valueOn(total, TODAY.minusDays(1))).isEqualByComparingTo("500000");
+        assertThat(valueOn(total, today().minusDays(1))).isEqualByComparingTo("500000");
 
         JsonNode own =
                 json(household.owner().get("/api/assets/" + home + "/value-history?range=3m"));
@@ -54,16 +57,16 @@ class AssetSaleValueHistoryIT extends ApiTestBase {
     @Test
     void a_sale_before_the_ranges_start_reads_zero_from_the_start_and_undo_restores_it() {
         Household household = seedHousehold();
-        UUID home = createHome(household.owner(), "Home", "410000.00", TODAY.minusDays(100));
-        createHome(household.owner(), "Cabin", "90000.00", TODAY.minusDays(100));
+        UUID home = createHome(household.owner(), "Home", "410000.00", today().minusDays(100));
+        createHome(household.owner(), "Cabin", "90000.00", today().minusDays(100));
 
-        sell(household.owner(), home, TODAY.minusDays(20));
+        sell(household.owner(), home, today().minusDays(20));
 
         JsonNode week =
                 json(household.owner().get("/api/assets/values/history?kind=PROPERTY&range=1w"));
         JsonNode homeLine = line(week, "Home");
         assertThat(homeLine.path("points").get(0).path("day").asString())
-                .isEqualTo(TODAY.minusDays(7).toString());
+                .isEqualTo(today().minusDays(7).toString());
         assertThat(value(homeLine.path("points").get(0))).isEqualByComparingTo("0");
         assertThat(value(last(homeLine))).isEqualByComparingTo("0");
         assertThat(value(last(week.path("total")))).isEqualByComparingTo("90000");

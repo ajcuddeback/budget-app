@@ -24,12 +24,13 @@ Read this before you make a link:
 
 ## Steps
 
-1. Select **More** in the menu across the top, then **Preferences**.
+1. Select **Settings** in the menu on the left, then under **Reminders and calendars** select
+   **Calendar feed**.
 
-   On your phone, go to **More**, then **Preferences**. The **Calendar link** section is below
-   **Display**.
+   On your phone, go to **More**, then **Preferences**, and under **Reminders and calendars** select
+   **Calendar feed**.
 
-   ![The Calendar link card in Preferences: who can read a link, the Include amounts tick box, and the Make a calendar link button.](../images/add-your-bills-to-your-calendar--none.png)
+   ![The Calendar link card on the Calendar feed page: who can read a link, the Include amounts tick box, and the Make a calendar link button.](../images/add-your-bills-to-your-calendar--none.png)
 
    ![The Calendar link part of Preferences on the phone, before a link is made: who can read a link, the Include amounts in event titles tick box, and the Make a calendar link button.](../images/add-your-bills-to-your-calendar--phone-none.png)
 
@@ -82,18 +83,23 @@ household or being removed from it: make a new one and add it again.
 
 ## Turn on calendar links for everyone
 
-This is for whoever runs your Budget Owl server, the one account that sees **Admin** in the menu.
+This is for whoever runs your Budget Owl server, the one account with an **Admin** tab in **Settings**.
 
-1. Select **More** in the menu across the top, then **Admin**.
+1. Select **Settings** in the menu on the left, then select the **Admin** tab.
 
-2. Find **Calendar links**, inside **This instance**.
+2. Select **Optional features**.
+
+   The list opens. Its heading says how many optional features are on, for example
+   **Optional features (all off)**.
+
+3. Find **Calendar links**.
 
    It says what a link lets anyone who has it read, and that your server sends nothing itself:
    calendar apps come to it.
 
    ![The Calendar links part of Admin, switched off, saying what a link lets anyone who has it read.](../images/add-your-bills-to-your-calendar--admin-off.png)
 
-3. Select **Turn on calendar links**.
+4. Select **Turn on calendar links**.
 
    You'll see _"Calendar links are on. Members make theirs in Preferences."_
 

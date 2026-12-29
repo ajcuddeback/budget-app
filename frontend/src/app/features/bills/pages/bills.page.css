@@ -1,39 +1,386 @@
-/* Every value here is a design token (design/README.md). */
+/*
+ * Bills & income, direction A (bills-and-income.md, Redesign (A)). Every value is a design token
+ * (design/README.md). Breakpoints are the system's constants: phone below 48rem, desktop from 64rem.
+ *
+ * The month switcher, the status chips and the Looks like a bill cards are the shared components
+ * (app-month-switcher, app-chip, app-inbox-item); nothing here restyles them.
+ */
 
-.period-bar {
+/* ---- the place header -------------------------------------------------------------------- */
+
+.place-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
   justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.place-head .page-lede {
+  margin-block-end: 0;
+}
+
+.place-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-3);
 }
 
-.period-name {
+/* ---- the figure tiles -------------------------------------------------------------------- */
+
+/* Phone: in pairs, Still to pay across the second line. Desktop: three in a row. */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
   margin: 0;
 }
 
-/* ---- what's left ------------------------------------------------------------------------- */
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-inline-size: 0;
+  padding: var(--space-5);
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--ring-card), var(--shadow-2);
+}
+
+.tile dd {
+  margin: 0;
+}
+
+.tile-wide {
+  grid-column: 1 / -1;
+}
+
+.tile-label {
+  color: var(--ink-2);
+  font-size: var(--text-small);
+  font-weight: var(--weight-medium);
+}
+
+/* A lone figure, so Fraunces (design/README.md, Type). */
+.tile-figure {
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  font-weight: var(--weight-display);
+  line-height: var(--leading-tight);
+  font-variant-numeric: var(--numeric);
+  overflow-wrap: anywhere;
+}
+
+.tile-note {
+  color: var(--ink-3);
+  font-size: var(--text-small);
+  font-variant-numeric: var(--numeric);
+}
+
+/* Overdue is words, a symbol and the colour: never the colour alone. */
+.tile-overdue {
+  color: var(--negative);
+  font-size: var(--text-small);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: var(--numeric);
+}
+
+/* ---- the two columns --------------------------------------------------------------------- */
+
+.columns {
+  display: grid;
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-inline-size: 0;
+}
+
+.section-count {
+  color: var(--ink-2);
+  font-size: var(--text-small);
+  font-variant-numeric: var(--numeric);
+}
+
+.subheading {
+  margin-block: var(--space-5) var(--space-2);
+  font-size: var(--text-body-lg);
+}
+
+.account-filter {
+  max-inline-size: 24rem;
+  margin-block-end: var(--space-3);
+}
+
+/* ---- a row ------------------------------------------------------------------------------- */
+
+.bill-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.bill-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding-block: var(--space-3);
+  border-block-end: 1px solid var(--line);
+}
+
+.bill-row:last-child {
+  border-block-end: 0;
+}
+
+.bill-row .row-main {
+  flex: 1 1 7rem;
+}
+
+/* "10 / AUG": day over month, in a well. Read out as the full date beside the name. */
+.date-block {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: var(--avatar-md);
+  padding: var(--space-1) var(--space-2);
+  background: var(--surface-sunk);
+  border-radius: var(--radius-md);
+  line-height: var(--leading-tight);
+}
+
+.date-day {
+  font-size: var(--text-body-lg);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: var(--numeric);
+}
+
+.date-month {
+  color: var(--ink-2);
+  font-size: var(--text-small);
+  text-transform: uppercase;
+}
+
+.row-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2) var(--space-3);
+  margin-inline-start: auto;
+}
+
+.row-figures {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: end;
+}
+
+.row-amount {
+  font-weight: var(--weight-bold);
+  font-variant-numeric: var(--numeric);
+  white-space: nowrap;
+}
+
+/* A skipped amount: struck through AND labelled "not counted this month" beside it. */
+.row-amount.is-discounted {
+  color: var(--ink-3);
+  text-decoration: line-through;
+}
+
+.is-busy {
+  opacity: 0.6;
+}
+
+.retired .row-title,
+.retired .row-amount {
+  color: var(--ink-3);
+}
+
+/* A one-time source's date, beside its name: sources may share a name (#129). */
+.row-date {
+  color: var(--ink-3);
+  font-weight: var(--weight-regular);
+  white-space: nowrap;
+}
+
+/* ---- More: the corrections and the bill's own controls, one disclosure away -------------- */
+
+.row-more {
+  flex-basis: 100%;
+}
+
+.row-more > summary,
+.fold > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-block-size: var(--chip-h);
+  color: var(--ink-2);
+  font-size: var(--text-small);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+  /* Underlined, so it reads as a control without the focus ring a mouse user never sees. */
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* Lined up under the name, past the date block, so the row reads as one thing. */
+.bill-row:has(.date-block) > .row-more {
+  padding-inline-start: calc(var(--avatar-md) + var(--space-3));
+}
+
+.row-more > summary::marker,
+.fold > summary::marker {
+  content: '';
+}
+
+.row-more > summary::before,
+.fold > summary::before {
+  content: '';
+  inline-size: 0.4em;
+  block-size: 0.4em;
+  border-inline-end: 2px solid currentColor;
+  border-block-end: 2px solid currentColor;
+  transform: rotate(-45deg);
+}
+
+.row-more[open] > summary::before,
+.fold[open] > summary::before {
+  transform: rotate(45deg);
+}
+
+.row-more > summary:hover,
+.fold > summary:hover {
+  color: var(--ink);
+}
+
+.row-more > summary:focus-visible,
+.fold > summary:focus-visible {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-sm);
+}
+
+.more-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-block-start: var(--space-2);
+  padding: var(--space-3);
+  background: var(--surface-sunk);
+  border-radius: var(--radius-md);
+}
+
+.more-facts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink-2);
+  font-size: var(--text-small);
+}
+
+.mapping {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.show-all {
+  margin-block-start: var(--space-2);
+}
+
+.fold {
+  margin-block-start: var(--space-4);
+}
+
+/* Looks like a bill: the shared inbox cards, as a plain list. */
+.inbox {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* "Not a bill" is the card's text button (kind 6): its words line up with the card's edge. */
+.not-a-bill {
+  margin-inline-start: calc(-1 * var(--space-4));
+}
+
+/* ---- loading: the shapes of what is coming ----------------------------------------------- */
+
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.skeleton-tile {
+  display: block;
+  block-size: 6rem;
+  background: var(--surface-sunk);
+  border-radius: var(--radius-lg);
+}
+
+.skeleton-tile:last-child {
+  grid-column: 1 / -1;
+}
+
+.skeleton-line {
+  display: block;
+  inline-size: 40%;
+  block-size: var(--space-6);
+  background: var(--surface-sunk);
+  border-radius: var(--radius-sm);
+}
+
+.skeleton-row {
+  display: block;
+  block-size: var(--touch-lg);
+  background: var(--surface-sunk);
+  border-radius: var(--radius-md);
+}
+
+/* ---- How the month adds up: What's left and the cards beside it, moved down -------------- */
+
+.plan-heading {
+  margin: var(--space-4) 0 0;
+  color: var(--ink-2);
+  font-size: var(--text-heading);
+}
 
 .headline {
   margin: 0 0 var(--space-3);
 }
 
 .headline-amount {
-  font-size: 2.5rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.1;
+  font-family: var(--font-display);
+  font-size: var(--text-display);
+  font-weight: var(--weight-display);
+  font-variant-numeric: var(--numeric);
+  line-height: var(--leading-tight);
 }
 
 .headline-label {
   display: block;
-  color: var(--color-muted);
+  color: var(--ink-2);
 }
 
-/*
- * Short is marked by the word beside the figure and by the sign in it, not by colour alone — but
- * the colour must not contradict them either. The olive accent reads as a success, which is the
- * opposite of what being short means, so this uses the same token .btn-danger does.
- */
+/* Short is the word and the sign first; the colour must not contradict them. */
 .headline.is-short .headline-amount {
-  color: var(--color-accent-text);
+  color: var(--negative);
 }
 
 .terms {
@@ -42,8 +389,16 @@
   flex-wrap: wrap;
 }
 
-.terms dt {
-  color: var(--color-muted);
+.terms dt,
+.totals dt {
+  color: var(--ink-2);
+}
+
+.terms dd,
+.totals dd {
+  margin: 0;
+  font-variant-numeric: var(--numeric);
+  font-weight: var(--weight-medium);
 }
 
 /* Income, then what is committed: two lines that read as the subtraction above them. */
@@ -58,31 +413,6 @@
   padding: var(--space-1) 0;
 }
 
-.totals dt {
-  color: var(--color-muted);
-}
-
-.totals dd {
-  margin: 0;
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-}
-
-.account-filter {
-  max-inline-size: 24rem;
-  margin-block-end: var(--space-3);
-}
-
-.terms dd {
-  margin: 0;
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-}
-
-.overdue-total {
-  color: var(--color-accent-text);
-}
-
 .secondary-figure {
   display: flex;
   flex-wrap: wrap;
@@ -92,259 +422,32 @@
 }
 
 .secondary-label {
-  color: var(--color-muted);
+  color: var(--ink-2);
 }
 
 .secondary-amount {
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
+  font-variant-numeric: var(--numeric);
+  font-weight: var(--weight-medium);
 }
 
-/* ---- rows -------------------------------------------------------------------------------- */
+/* ---- desktop ----------------------------------------------------------------------------- */
 
-.figures {
-  display: flex;
-  flex-direction: column;
-  text-align: end;
-  white-space: nowrap;
-}
-
-.figure-main {
-  font-size: 1.25rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-.figure-note {
-  font-size: 0.875rem;
-  color: var(--color-muted);
-}
-
-.is-busy {
-  opacity: 0.6;
-}
-
-.retired .row-title,
-.retired .figure-main {
-  color: var(--color-muted);
-}
-
-.subheading {
-  margin-block: var(--space-6) var(--space-2);
-  font-size: 1.125rem;
-}
-
-/* ---- bills and their occurrences --------------------------------------------------------- */
-
-.bills,
-.occurrences {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.bill {
-  padding-block: var(--space-4);
-}
-
-.bill + .bill {
-  border-block-start: 1px solid var(--color-divider);
-}
-
-.bill-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: var(--space-3);
-  flex-wrap: wrap;
-}
-
-.bill-naming {
-  min-inline-size: 0;
-  flex: 1 1 14rem;
-}
-
-.bill-naming p {
-  margin: 0;
-}
-
-.occurrences {
-  margin-block-start: var(--space-3);
-  padding-inline-start: var(--space-4);
-  border-inline-start: 1px solid var(--color-divider);
-}
-
-.occurrence,
-.paycheck {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--space-2) var(--space-3);
-  padding-block: var(--space-2);
-}
-
-.occurrence + .occurrence,
-.paycheck + .paycheck {
-  border-block-start: 1px solid var(--color-divider);
-}
-
-.occurrence-date {
-  font-weight: 600;
-  min-inline-size: 7rem;
-}
-
-.occurrence-status {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1);
-}
-
-.occurrence-figures {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-}
-
-.pair {
-  display: inline-flex;
-  align-items: baseline;
-  gap: var(--space-1);
-}
-
-.pair-label {
-  font-size: 0.875rem;
-  color: var(--color-muted);
-}
-
-.pair-amount {
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-}
-
-/* An overdue date says so in words and in a tag; the rule is the quiet third signal. */
-.occurrence.is-overdue {
-  border-inline-start: 2px solid var(--color-accent-text);
-  margin-inline-start: calc(var(--space-4) * -1);
-  padding-inline-start: calc(var(--space-4) - 2px);
-}
-
-.occurrence-actions {
-  margin-inline-start: auto;
-}
-
-/* A source's paychecks sit under its row, the full width of it. */
-.paychecks {
-  flex-basis: 100%;
-}
-
-@media (max-width: 40rem) {
-  .bill-head,
-  .figures {
-    text-align: start;
+@media (min-width: 64rem) {
+  .tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-5);
   }
 
-  .figures {
-    align-items: flex-start;
+  .tile {
+    padding: var(--space-6);
   }
 
-  .occurrence-actions {
-    margin-inline-start: 0;
+  .tile-wide,
+  .skeleton-tile:last-child {
+    grid-column: auto;
   }
 
-  .headline-amount {
-    font-size: 2rem;
+  .columns {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
   }
-}
-
-/*
- * The corrections, behind a disclosure.
- *
- * A weekly bill has four or five occurrences in a month and each one can be paid, paid for a
- * different amount, skipped, put back to due, or forgotten. Five controls on each of five rows
- * is twenty-five buttons for one bill, and the only one anybody taps is the first. So that one
- * stays in the open and the rest live here.
- */
-.occurrence-more {
-  margin-top: var(--space-2);
-}
-
-.occurrence-more > summary {
-  cursor: pointer;
-  color: var(--color-muted);
-  padding: var(--space-1) 0;
-  /* Underlined, so it reads as a control without the focus ring — which a mouse user never
-     sees. Colour alone would not do it. */
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
-
-.occurrence-more > summary:hover {
-  color: var(--color-text);
-}
-
-.occurrence-more > summary:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
-  border-radius: var(--radius-sm);
-}
-
-.occurrence-more[open] > summary {
-  margin-bottom: var(--space-2);
-}
-
-/*
- * A skipped amount, which is shown but does not count.
- *
- * Struck through AND labelled: a line through a figure is easy to miss at a glance and invisible
- * to a screen reader, so the words beside it are what actually carry the meaning.
- */
-.pair-amount.is-discounted {
-  text-decoration: line-through;
-  color: var(--color-muted);
-}
-
-/* The folded line for bills with nothing left to do this month. */
-.paid-fold {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  inline-size: 100%;
-  margin: 0;
-  padding-block: var(--space-4);
-  border: 0;
-  border-block-start: 1px solid var(--color-divider);
-  background: none;
-  color: var(--color-text);
-  font: inherit;
-  font-weight: 600;
-  text-align: start;
-  cursor: pointer;
-}
-
-.paid-fold::before {
-  content: '';
-  inline-size: 0.5em;
-  block-size: 0.5em;
-  border-inline-end: 2px solid currentColor;
-  border-block-end: 2px solid currentColor;
-  transform: rotate(-45deg);
-}
-
-.paid-fold[aria-expanded='true']::before {
-  transform: rotate(45deg);
-}
-
-/* The marker sits under the schedule sentence at its own width, not stretched across the row. */
-.one-time-tag {
-  align-self: flex-start;
-}
-
-/* A one-time source's date, beside its name: sources may share a name (#129). */
-.row-date {
-  color: var(--color-muted);
-  font-weight: 400;
-  white-space: nowrap;
-}
-.suggest-link {
-  flex-basis: 100%;
 }

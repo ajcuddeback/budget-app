@@ -1,7 +1,8 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import { Observable, firstValueFrom } from 'rxjs';
 import { ApiError, asApiError, isOldServer } from '../../../core/api-error';
 import { MessageKey } from '../../../core/i18n/messages';
+import { ShellState } from '../../../core/shell/shell-state.service';
 import { BankAnswer, BankQuestion } from './bank.models';
 import { BankService } from './bank.service';
 import {
@@ -32,6 +33,8 @@ export class BankQuestionsStore {
   readonly answerError = signal<ApiError | null>(null);
   readonly busyId = signal<string | null>(null);
   readonly notice = signal<MessageKey | null>(null);
+  /** Bumped by every answer that landed, so a page beside it can re-read what the answer moved. */
+  readonly answered = signal(0);
   readonly hidden = computed(() => Math.max(0, this.total() - this.questions().length));
 
   private readonly pairsService = inject(BankPairsService);
@@ -55,6 +58,16 @@ export class BankQuestionsStore {
   readonly needsYou = computed(
     () => this.total() + this.pairQuestions().length + this.asks().length,
   );
+
+  constructor() {
+    // What this read and every answer leave open is the shell's count too: no read of its own.
+    const shell = inject(ShellState);
+    effect(() => {
+      if (this.loaded()) {
+        shell.reportBankQuestions(this.total(), this.pairQuestions().length + this.asks().length);
+      }
+    });
+  }
 
   async load(): Promise<void> {
     this.loading.set(true);
@@ -91,6 +104,7 @@ export class BankQuestionsStore {
     this.notice.set(null);
     try {
       await firstValueFrom(this.service.answer(question.id, answer, question.matchToken));
+      this.answered.update((count) => count + 1);
       this.questions.update((all) => all.filter((one) => one.id !== question.id));
       this.total.update((total) => Math.max(0, total - 1));
       this.notice.set(
@@ -102,8 +116,8 @@ export class BankQuestionsStore {
     } catch (thrown) {
       const error = asApiError(thrown);
       this.answerError.set(error);
-      // Gone or changed since it was read: show what is true now.
-      if (error.status === 404 || error.code === 'bank-match-stale') {
+      // Gone, changed or answered elsewhere since it was read: show what is true now.
+      if (error.status === 404 || error.status === 409 || error.code === 'bank-match-stale') {
         await this.load();
       }
     } finally {
@@ -136,6 +150,23 @@ export class BankQuestionsStore {
     await this.pairWrite(id, 'bank.pairs.undone', () => this.pairsService.undo(id));
   }
 
+  /** Done: the pairs the matcher made leave this list and Home's line. */
+  async dismissPaired(): Promise<void> {
+    const ids = this.pairs().paired.map((one) => one.id);
+    if (ids.length === 0 || this.busyId() !== null) {
+      return;
+    }
+    this.busyId.set('dismiss');
+    try {
+      await firstValueFrom(this.pairsService.dismiss(ids), { defaultValue: null });
+    } catch (thrown) {
+      this.answerError.set(asApiError(thrown));
+    } finally {
+      this.busyId.set(null);
+      await this.loadPairs();
+    }
+  }
+
   private async pairWrite(
     busy: string,
     said: MessageKey,
@@ -149,6 +180,7 @@ export class BankQuestionsStore {
     this.notice.set(null);
     try {
       await firstValueFrom(write(), { defaultValue: null });
+      this.answered.update((count) => count + 1);
       this.notice.set(said);
     } catch (thrown) {
       this.answerError.set(asApiError(thrown));

@@ -18,12 +18,15 @@ export type CardState = 'loading' | 'failed' | 'ready';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="card home-card" [attr.aria-labelledby]="headingId()">
-      <h2 class="card-title" [id]="headingId()">
-        <a class="home-card-link" [routerLink]="link()">{{ heading() | t }}</a>
-      </h2>
+      <div class="home-card-head">
+        <h2 class="card-title" [id]="headingId()">
+          <a class="home-card-link" [routerLink]="link()">{{ heading() | t }}</a>
+        </h2>
+        <ng-content select="[card-aside]" />
+      </div>
       @switch (state()) {
         @case ('loading') {
-          <p class="muted" role="status">{{ 'common.loading' | t }}</p>
+          <div class="shape" role="status" [attr.aria-label]="'common.loading' | t"></div>
         }
         @case ('failed') {
           <div class="cluster" role="alert">
@@ -40,6 +43,13 @@ export type CardState = 'loading' | 'failed' | 'ready';
     </section>
   `,
   styles: `
+    .home-card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-2);
+    }
     .home-card-link {
       color: inherit;
       text-decoration: none;
@@ -51,6 +61,11 @@ export type CardState = 'loading' | 'failed' | 'ready';
 
     .failed {
       margin: 0;
+    }
+    .shape {
+      block-size: calc(var(--touch-lg) * 2);
+      border-radius: var(--radius-md);
+      background: var(--surface-sunk);
     }
   `,
 })

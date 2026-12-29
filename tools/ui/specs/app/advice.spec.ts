@@ -167,7 +167,7 @@ test.describe('Over by and tips, as a viewer and on an older server', () => {
   test('a server a release behind shows every page as it was', async ({ page }) => {
     await mockApi(page, { session: 'owner' });
     await at(page, '/bills');
-    await expect(page.getByRole('heading', { name: "What's left", level: 2 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: "What's left", level: 3 })).toBeVisible();
     await expect(page.getByRole('region', { name: 'Tips' })).toHaveCount(0);
     await expect(page.getByRole('group', { name: /over came from/ })).toHaveCount(0);
   });

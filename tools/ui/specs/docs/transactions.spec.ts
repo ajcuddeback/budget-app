@@ -1,8 +1,19 @@
 import { expect, test } from '../../helpers/doc-capture.js';
 import { mockApi } from '../../helpers/mock-api.js';
+import {
+  formDialog,
+  ledger,
+  ledgerFilters,
+  openAddSpending,
+  openLedger,
+  openMoreFields,
+  openRow,
+  panelRow,
+} from '../../helpers/ledger.js';
 
 /**
- * Screens for the slice 5 guide: record-a-transaction.
+ * Screens for record-a-transaction and give-a-transaction-a-category, on the redesigned ledger:
+ * a row is one button, and what can be done with it is in the detail panel beside the list.
  *
  * Everything renders from tools/ui/fixtures/demo-data.ts (ADR-0013) — no backend, no database,
  * no real money anywhere near a screenshot.
@@ -16,106 +27,106 @@ test.beforeEach(async ({ page }) => {
 test('@doc the ledger, and recording a transaction', async ({ page, doc }) => {
   doc.guide('record-a-transaction');
 
-  await page.goto('/transactions');
+  await openLedger(page);
   await expect(page.getByRole('heading', { name: 'Transactions', level: 1 })).toBeVisible();
   await doc.capture(
     'ledger',
-    'The Transactions screen: what has happened to your money, newest first, with the Record a transaction button circled.',
+    'The Transactions screen: what has happened to your money, newest first, with the Add spending button circled.',
     {
       fullPage: true,
-      highlight: page.getByRole('button', { name: 'Record a transaction' }),
+      highlight: page.getByRole('button', { name: 'Add spending' }).first(),
       step: 2,
     },
   );
 
-  await page.getByRole('button', { name: 'Record a transaction' }).click();
-  const dialog = page.getByRole('dialog');
-  await expect(dialog.getByRole('heading', { name: 'Record a transaction' })).toBeVisible();
-  await doc.capture('form', 'The Record a transaction window as it opens, with today\'s date already filled in and Money out chosen.', {
-    step: 3,
-  });
-
-  await dialog.getByLabel('Amount').fill('18.40');
-  await dialog.getByLabel('Who it was with').fill('Green');
+  const dialog = await openAddSpending(page);
   await doc.capture(
-    'payee',
-    'The Who it was with box with "Green" typed, showing Greenfield Market suggested underneath.',
-    { step: 6 },
+    'form',
+    "The Add spending window as it opens, with Money out chosen and today's date already filled in.",
+    { step: 3 },
   );
 
-  await dialog.getByLabel('Who it was with').fill('Greenfield Market');
-  await dialog.getByLabel('Category').selectOption({ label: 'Groceries' });
-  await doc.capture('filled', 'The filled-in window: 18.40 out of Everyday Checking, Greenfield Market, Groceries.', {
-    step: 7,
+  await dialog.getByLabel('How much?').fill('18.40');
+  await dialog.getByLabel('Where?').fill('Green');
+  await doc.capture(
+    'payee',
+    'The Where? box with "Green" typed, showing Greenfield Market suggested underneath.',
+    { step: 5 },
+  );
+
+  await dialog.getByLabel('Where?').fill('Greenfield Market');
+  const envelopes = dialog.getByRole('group', { name: 'Which envelope?' });
+  await envelopes.locator('label', { hasText: 'Groceries' }).click();
+  await expect(envelopes.getByRole('radio', { name: /^Groceries · / })).toBeChecked();
+  await doc.capture('envelope', 'The Which envelope? choices, with Groceries chosen.', {
+    highlight: envelopes,
+    step: 6,
   });
 
-  // The envelopes are August's, so the date moves into August for the Envelope list.
-  await dialog.getByLabel('Date').fill('2026-08-20');
-  await dialog.getByLabel('Envelope').selectOption({ label: 'Groceries' });
-  await doc.capture('envelope', 'The Envelope list under Category, set to Groceries.', {
-    highlight: dialog.getByLabel('Envelope'),
-    step: 9,
-  });
+  await openMoreFields(dialog);
+  await dialog.getByLabel('Category').selectOption({ label: 'Groceries' });
+  await doc.capture(
+    'filled',
+    'The filled-in window: 18.40 out of Everyday Checking, Greenfield Market, Groceries.',
+    { step: 10 },
+  );
 });
 
 test('@doc what a transaction pays for, and putting one in an envelope', async ({ page, doc }) => {
   doc.guide('record-a-transaction');
 
-  await page.goto('/transactions');
-  const ledger = page.locator('.ledger');
+  await openLedger(page);
   await doc.capture(
     'chips',
-    'The list: two Greenfield Market purchases marked Envelope: Groceries, the rent marked Bill: Rent, and Put in envelope on the spending that is in neither.',
-    { focus: ledger },
+    'The list: two Greenfield Market purchases marked with the Groceries envelope, the rent marked Paid Rent bill, and the spending that is in neither.',
+    { focus: ledger(page) },
   );
 
-  const kitchen = page.locator('.ledger-row').filter({ hasText: 'Corner Kitchen' });
-  await kitchen.getByRole('button', { name: 'Put in envelope' }).click();
-  const dialog = page.getByRole('dialog');
+  const panel = await openRow(page, /^Corner Kitchen/);
+  await panelRow(panel, 'Put in an envelope').click();
+  const dialog = formDialog(page);
   await dialog.getByLabel('Envelope').selectOption({ label: 'Eating Out' });
   await doc.capture(
     'put-in-envelope',
     'The Put in envelope window for the Corner Kitchen purchase, with Eating Out chosen.',
-    { step: 2 },
+    { step: 3 },
   );
 });
 
 test('@doc marking a pending transaction cleared', async ({ page, doc }) => {
   doc.guide('record-a-transaction');
 
-  await page.goto('/transactions');
-  const pending = page.locator('.ledger-row').filter({ hasText: 'Pending' });
-  await expect(pending).toHaveCount(1);
+  await openLedger(page);
+  const panel = await openRow(page, /^Greenfield Market, minus \$92\.15/);
+  const clear = panel.getByRole('button', { name: 'Mark cleared' });
+  await expect(clear).toBeVisible();
   await doc.capture(
     'mark-cleared',
-    'A pending Greenfield Market purchase, with its Mark cleared button circled.',
-    { focus: pending, highlight: pending.getByRole('button', { name: /Mark .* cleared/ }) },
+    'A pending Greenfield Market purchase open beside the list, with its Mark cleared button circled.',
+    { highlight: clear },
   );
 });
 
 test('@doc the work queue for transactions that need a category', async ({ page, doc }) => {
   doc.guide('give-a-transaction-a-category');
 
-  await page.goto('/transactions');
-  await expect(page.getByRole('heading', { name: 'Transactions', level: 1 })).toBeVisible();
+  await openLedger(page);
+  const filter = ledgerFilters(page).getByRole('button', { name: /^Needs a category/ });
   await doc.capture(
     'needs-a-category',
     'A transaction in the list marked "Needs a category", with the Needs a category filter button circled.',
-    {
-      fullPage: true,
-      highlight: page.getByRole('button', { name: 'Needs a category' }),
-      step: 2,
-    },
+    { fullPage: true, highlight: filter, step: 2 },
   );
 
-  await page.getByRole('button', { name: 'Needs a category' }).click();
-  await expect(page.locator('.ledger').getByRole('listitem')).toHaveCount(1);
+  await filter.click();
+  await expect(filter).toHaveAttribute('aria-pressed', 'true');
   await doc.capture('filtered', 'The list narrowed to just the transactions that still need a category.', {
     fullPage: true,
     step: 3,
   });
 
-  await page.locator('.ledger').getByRole('button', { name: 'Add a category' }).first().click();
-  await expect(page.getByRole('dialog')).toBeVisible();
-  await doc.capture('choose', 'The Edit transaction window with the Category list open.', { step: 4 });
+  const panel = await openRow(page, /^Greenfield Market, minus \$92\.15/);
+  await panelRow(panel, 'What was it?').click();
+  await expect(formDialog(page).getByLabel('Category')).toBeVisible();
+  await doc.capture('choose', 'The Edit transaction window with the Category list.', { step: 5 });
 });

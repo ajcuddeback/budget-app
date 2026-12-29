@@ -29,7 +29,9 @@ class EnvelopeDisclosureIT extends ApiTestBase {
     private static final String CHANGED = "2291.73";
     private static final String SINGLE_AMOUNT = "613.58";
 
-    private static final YearMonth NOW = YearMonth.now(ZoneOffset.UTC);
+    private static YearMonth now() {
+        return YearMonth.now(ZoneOffset.UTC);
+    }
 
     private final ListAppender<ILoggingEvent> captured = new ListAppender<>();
     private final Logger root = (Logger) LoggerFactory.getLogger(Logger.ROOT_LOGGER_NAME);
@@ -65,10 +67,10 @@ class EnvelopeDisclosureIT extends ApiTestBase {
         UUID single = created(owner, SINGLE, SINGLE_AMOUNT, false);
 
         // The fill, on a viewer's read and on the summary.
-        household.viewer().get("/api/envelopes?period=" + NOW.plusMonths(3));
-        owner.get("/api/periods/" + NOW.plusMonths(4) + "/summary");
+        household.viewer().get("/api/envelopes?period=" + now().plusMonths(3));
+        owner.get("/api/periods/" + now().plusMonths(4) + "/summary");
 
-        ApiResponse next = owner.get("/api/envelopes?period=" + NOW.plusMonths(1));
+        ApiResponse next = owner.get("/api/envelopes?period=" + now().plusMonths(1));
         String copy =
                 JsonMapper.builder()
                         .build()
@@ -85,19 +87,21 @@ class EnvelopeDisclosureIT extends ApiTestBase {
         owner.post("/api/envelopes/" + single + "/repeat", null);
         owner.post(
                 "/api/envelopes/" + repeating + "/stop-repeating",
-                "{\"from\":\"%s\"}".formatted(NOW.plusMonths(2)));
+                "{\"from\":\"%s\"}".formatted(now().plusMonths(2)));
 
         // The refusals: a viewer, a stale version, a month already lived through.
         household
                 .viewer()
-                .post("/api/envelopes/" + single + "/stop-repeating", "{\"from\":\"" + NOW + "\"}");
+                .post(
+                        "/api/envelopes/" + single + "/stop-repeating",
+                        "{\"from\":\"" + now() + "\"}");
         owner.patch(
                 "/api/envelopes/" + copy,
                 "{\"amount\":\"%s\",\"applyTo\":\"THIS_AND_LATER\",\"version\":0}"
                         .formatted(CHANGED));
         owner.post(
                 "/api/envelopes/" + single + "/stop-repeating",
-                "{\"from\":\"%s\"}".formatted(NOW.minusMonths(1)));
+                "{\"from\":\"%s\"}".formatted(now().minusMonths(1)));
     }
 
     private static UUID created(ApiClient client, String name, String amount, boolean repeats) {
@@ -107,7 +111,7 @@ class EnvelopeDisclosureIT extends ApiTestBase {
                         """
                         {"name":"%s","period":"%s","amount":"%s","repeats":%s}
                         """
-                                .formatted(name, NOW, amount, repeats));
+                                .formatted(name, now(), amount, repeats));
         if (response.status() != 201) {
             throw new AssertionError("could not create an envelope: " + response.body());
         }

@@ -26,8 +26,17 @@ test('@doc forgetting a payment your bank has matched is refused', async ({ page
     });
   });
   await page.goto('/bills');
-  const first = page.locator('.bill').filter({ hasText: 'Cleaner' }).locator('.occurrence').first();
-  await first.getByText('Correct this').click();
+  // The first Cleaner week, paid: the last Cleaner row under Paid, which lists the latest first
+  // and shows three until Show all (Redesign A). Forget is under the row's More.
+  const paid = page.getByRole('region', { name: 'Paid', exact: true });
+  await expect(paid).toBeVisible();
+  const showAll = paid.getByRole('button', { name: /^Show all/ });
+  if (await showAll.isVisible()) await showAll.click();
+  const first = paid
+    .getByRole('listitem')
+    .filter({ has: page.getByText('Cleaner', { exact: true }) })
+    .last();
+  await first.locator('summary').filter({ hasText: 'More for Cleaner' }).click();
   await first.getByRole('button', { name: 'Forget' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Forget' }).click();
   const refusal = page.getByText("This payment is matched to your bank, so it can't be undone here.");

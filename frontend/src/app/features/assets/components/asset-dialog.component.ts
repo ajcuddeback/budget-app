@@ -96,7 +96,7 @@ const NOT_BLANK = /\S/u;
       inline-size: 1.25rem;
       block-size: 1.25rem;
       margin: 0;
-      accent-color: var(--color-primary);
+      accent-color: var(--brand);
     }
   `,
 })

@@ -17,6 +17,7 @@ import com.budgetowl.common.web.PageResponse;
 import com.budgetowl.household.domain.HouseholdMember;
 import com.budgetowl.household.service.MembershipService;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Currency;
 import java.util.List;
@@ -376,10 +377,11 @@ public class AccountService {
         List<UUID> ids = found.stream().map(Account::id).toList();
         Map<UUID, Money> totals = transactions.totalsByAccount(householdId, ids);
         Set<UUID> withHistory = transactions.withHistory(householdId, ids);
+        Map<UUID, LocalDate> newest = transactions.lastActivityByAccount(householdId, ids);
         Map<UUID, AccountBank> banks = bankFeed.linked(householdId, viewerId, found);
         List<AccountView> views = new ArrayList<>(found.size());
         for (Account account : found) {
-            views.add(view(account, totals, withHistory, banks.get(account.id())));
+            views.add(view(account, totals, withHistory, newest, banks.get(account.id())));
         }
         return views;
     }
@@ -390,6 +392,7 @@ public class AccountService {
                 account,
                 transactions.totalsByAccount(householdId, id),
                 transactions.withHistory(householdId, id),
+                transactions.lastActivityByAccount(householdId, id),
                 bankFeed.linked(householdId, viewerId, List.of(account)).get(account.id()));
     }
 
@@ -405,7 +408,11 @@ public class AccountService {
      * deliberately has no such method).
      */
     private static AccountView view(
-            Account account, Map<UUID, Money> totals, Set<UUID> withHistory, AccountBank bank) {
+            Account account,
+            Map<UUID, Money> totals,
+            Set<UUID> withHistory,
+            Map<UUID, LocalDate> newest,
+            AccountBank bank) {
         Money opening = account.openingBalance();
         Money posted = totals.getOrDefault(account.id(), Money.zero(account.currency()));
         return new AccountView(
@@ -421,6 +428,7 @@ public class AccountService {
                 account.createdAt(),
                 account.updatedAt(),
                 account.version(),
+                newest.get(account.id()),
                 bank);
     }
 

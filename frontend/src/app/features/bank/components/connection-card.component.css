@@ -1,46 +1,89 @@
 /* Tokens only. */
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-2) var(--space-4);
+  margin-block-end: var(--space-4);
+}
+
+.head-text {
+  flex: 1 1 12rem;
+  min-inline-size: 0;
+}
+
+.head .card-title,
+.head p {
+  margin: 0;
+}
+
+.chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.fact {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--surface-sunk);
+}
+
+.fact dt {
+  font-size: var(--text-small);
+  font-weight: var(--weight-bold);
+  color: var(--ink-2);
+}
+
+.fact dd {
+  margin: 0;
+  font-weight: var(--weight-bold);
+}
+
+.fact .fact-note {
+  font-size: var(--text-small);
+  font-weight: var(--weight-regular);
+  color: var(--ink-2);
+}
+
+.section-title {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-body-lg);
+}
+
 .messages-title {
   margin: 0;
-  font-weight: 700;
+  font-weight: var(--weight-bold);
 }
 
 .messages {
   margin: var(--space-1) 0 0;
   padding-inline-start: var(--space-4);
-  font-size: 0.875rem;
+  font-size: var(--text-small);
   overflow-wrap: anywhere;
 }
 
-.balance {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
+/* The stack spaces these; their own margins would double it. */
+.stack > p {
   margin: 0;
 }
 
-.amount {
-  font-variant-numeric: tabular-nums;
-  font-weight: 700;
-}
-
-.flag {
-  color: var(--color-accent-text);
-  font-weight: 600;
+/* The icon, the words and the chips on one line; the words take the room. */
+.row {
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  gap: var(--space-3);
 }
 
 @media (max-width: 30rem) {
-  .balance {
-    align-items: flex-start;
+  .row {
+    flex-wrap: wrap;
   }
-}
-
-/* The stack spaces these; their own margins would double it. */
-.stack > p,
-.checks > p {
-  margin: 0;
-}
-
-/* When the bank was last checked, and when it is next: two facts, kept together (#174). */
-.checks {
-  gap: var(--space-1);
 }

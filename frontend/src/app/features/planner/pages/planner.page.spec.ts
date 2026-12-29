@@ -2,15 +2,18 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { HouseholdRole } from '../../../core/auth.models';
 import { AuthService } from '../../../core/auth.service';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { scenario } from '../../../testing/planner';
+import { HouseholdService } from '../../household/data/household.service';
+import { PlannerListStore } from '../data/planner-list.store';
 import {
   OWNER,
   OWNER_MEMBERSHIP,
+  apiError,
   buttonNamed,
   fakeAuth,
   settle,
@@ -21,18 +24,31 @@ import { PlannerService } from '../data/planner.service';
 import { PlannerPage } from './planner.page';
 
 describe('PlannerPage', () => {
-  const service = { list: vi.fn(), create: vi.fn(), rename: vi.fn(), remove: vi.fn() };
+  const service = { list: vi.fn(), create: vi.fn() };
+  const household = { members: vi.fn() };
 
   async function render(
-    options: { role?: HouseholdRole; scenarios?: Scenario[] } = {},
+    options: {
+      role?: HouseholdRole;
+      scenarios?: Scenario[];
+      membersFail?: boolean;
+      listFail?: boolean;
+    } = {},
   ): Promise<ComponentFixture<PlannerPage>> {
-    for (const fn of Object.values(service)) fn.mockReset();
+    for (const fn of [...Object.values(service), household.members]) fn.mockReset();
+    household.members.mockReturnValue(
+      options.membersFail
+        ? throwError(() => new Error('offline'))
+        : of([{ userId: 'u1', displayName: 'Alex' }]),
+    );
     const rows = options.scenarios ?? [
       scenario(),
       scenario({ id: 's2', name: 'New job', changeCount: 3, needsLookCount: 1 }),
     ];
     service.list.mockReturnValue(
-      of({ content: rows, page: 0, size: 50, totalElements: rows.length, totalPages: 1 }),
+      options.listFail
+        ? throwError(() => apiError(500))
+        : of({ content: rows, page: 0, size: 50, totalElements: rows.length, totalPages: 1 }),
     );
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
@@ -48,6 +64,8 @@ describe('PlannerPage', () => {
           }),
         },
         { provide: PlannerService, useValue: service },
+        { provide: HouseholdService, useValue: household },
+        PlannerListStore,
       ],
     });
     await TestBed.inject(I18nService).use('en-US');
@@ -60,25 +78,62 @@ describe('PlannerPage', () => {
   const text = (fixture: ComponentFixture<PlannerPage>): string =>
     (root(fixture).textContent ?? '').replace(/\s+/g, ' ');
 
-  it('lists each scenario with how many changes need a look', async () => {
+  it('names who made each scenario, how many changes it has, and which need a look', async () => {
     const fixture = await render();
 
-    expect(text(fixture)).toContain('Pay Tesla off early');
-    expect(text(fixture)).toContain('Changes: 3 · Needs a look: 1');
+    expect(text(fixture)).toContain('Pay Tesla off early Alex · 1 change');
+    expect(text(fixture)).toContain('New job Alex · 3 changes 1 needs a look');
   });
 
-  it('says what an empty planner is', async () => {
+  it('gives the count alone when the maker cannot be named', async () => {
+    const fixture = await render({
+      scenarios: [scenario({ createdBy: null, changeCount: 2 }), scenario({ id: 's2' })],
+      membersFail: true,
+    });
+
+    expect(text(fixture)).toContain('Pay Tesla off early 2 changes');
+    expect(text(fixture)).not.toContain('Alex');
+  });
+
+  it('shows no chip when nothing needs a look', async () => {
+    const fixture = await render({ scenarios: [scenario()] });
+
+    expect(root(fixture).querySelector('app-chip')).toBeNull();
+  });
+
+  it('says scenarios never change the real budget', async () => {
+    const fixture = await render();
+
+    expect(text(fixture)).toContain('Scenarios never change your real budget.');
+  });
+
+  it('says what an empty planner is, and offers a new scenario', async () => {
     const fixture = await render({ scenarios: [] });
 
-    expect(text(fixture)).toContain('No scenarios yet. A new one starts as your real plan.');
+    expect(text(fixture)).toContain('Nothing to compare yet');
+    expect(text(fixture)).toContain('Try a cheaper flat, a new job or an extra debt payment.');
+    expect(root(fixture).querySelectorAll('button')).toHaveLength(2);
+  });
+
+  it('offers a viewer nothing new on an empty planner', async () => {
+    const fixture = await render({ role: 'VIEWER', scenarios: [] });
+
+    expect(text(fixture)).toContain('Nothing to compare yet');
+    expect(root(fixture).querySelector('button')).toBeNull();
   });
 
   it('gives a viewer the list and no control that writes', async () => {
     const fixture = await render({ role: 'VIEWER' });
 
     expect(text(fixture)).toContain('New job');
-    const names = Array.from(root(fixture).querySelectorAll('button')).map((b) => b.textContent);
-    expect(names.join(' ')).not.toMatch(/New scenario|Duplicate|Rename|Delete/);
+    expect(root(fixture).querySelector('button')).toBeNull();
+  });
+
+  it('says the list could not be read and offers a retry', async () => {
+    const fixture = await render({ listFail: true });
+
+    expect(text(fixture)).not.toContain('New job');
+    expect(buttonNamed(root(fixture), 'Try again')).toBeTruthy();
   });
 
   it('makes a scenario and opens it', async () => {
@@ -96,23 +151,6 @@ describe('PlannerPage', () => {
     expect(navigate).toHaveBeenCalledWith(['/planner', 's9']);
   });
 
-  it('duplicates through copyOf', async () => {
-    const fixture = await render();
-    service.create.mockReturnValue(of(scenario({ id: 's9' })));
-
-    root(fixture)
-      .querySelector<HTMLButtonElement>('button[aria-label="Duplicate Pay Tesla off early"]')!
-      .click();
-    await settle(fixture);
-    root(fixture).querySelector<HTMLButtonElement>('dialog button[type="submit"]')!.click();
-    await settle(fixture);
-
-    expect(service.create).toHaveBeenCalledWith({
-      name: 'Pay Tesla off early copy',
-      copyOf: 's1',
-    });
-  });
-
   it('stops offering new ones at ten, and says why', async () => {
     const ten = Array.from({ length: 10 }, (_, index) =>
       scenario({ id: `s${index}`, name: `Plan ${index}` }),
@@ -121,22 +159,5 @@ describe('PlannerPage', () => {
 
     expect(buttonNamed(root(fixture), 'New scenario').disabled).toBe(true);
     expect(text(fixture)).toContain('You have 10 scenarios. Delete one to add more.');
-  });
-
-  it('asks before deleting, and says the real budget is not affected', async () => {
-    const fixture = await render();
-    service.remove.mockReturnValue(of(undefined));
-
-    root(fixture).querySelector<HTMLButtonElement>('button[aria-label="Delete New job"]')!.click();
-    await settle(fixture);
-    expect(root(fixture).querySelector('dialog')?.textContent).toContain(
-      "Your real budget isn't affected.",
-    );
-    expect(service.remove).not.toHaveBeenCalled();
-
-    buttonNamed(root(fixture).querySelector('dialog')!, 'Delete').click();
-    await settle(fixture);
-
-    expect(service.remove).toHaveBeenCalledWith('s2');
   });
 });

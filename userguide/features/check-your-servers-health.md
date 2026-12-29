@@ -8,26 +8,27 @@ changes anything.
 ## Before you start
 
 This is for whoever runs your Budget Owl server: you need to be its **administrator**, the one
-account that sees **Admin** in the menu. See
+account that sees the **Admin** tab in **Settings**. See
 [See who can sign in to your server](see-who-can-sign-in.md). Nobody else can open this page.
 
 ## Steps
 
-1. Select **More** in the menu across the top, then **Admin**. In the mobile app, it's under **More** too.
+1. Select **Settings** in the menu on the left, then select the **Admin** tab.
 
-   The **Administration** screen opens.
+   Three tiles sit at the top: **Health**, **Last backup** and **Version**. **Health** says
+   **Healthy**, or how many things are worth a look.
 
-2. Find **System health** and select **Open System health**.
+2. Select the **Health** tile.
 
-   ![The System health card on the Admin screen, with an Open System health button.](../images/check-your-servers-health--admin-card.png)
+   ![The tiles at the top of Admin: Health, Last backup and Version.](../images/check-your-servers-health--admin-card.png)
 
    The **System health** page opens. At the top it says when it was checked, and either
    _"Nothing needs a look right now."_ or a **Worth a look** note.
 
    ![The whole System health page: nothing needs a look, then Server, Backups, Database and Background jobs.](../images/check-your-servers-health--page.png)
 
-   In the mobile app, select **Open System health** under **System health** in **Admin**. The same
-   blocks appear, one under the other.
+   In the mobile app, the **Health** tile in **Admin** opens the same page, with the blocks one
+   under the other.
 
    ![The System health screen in the app: nothing needs a look, then Server with the version, how long it has been running, the time zone and the database schema.](../images/check-your-servers-health--phone-health.png)
 

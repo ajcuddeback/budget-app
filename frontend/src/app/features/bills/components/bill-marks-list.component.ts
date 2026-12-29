@@ -45,7 +45,7 @@ import { BillMark } from '../data/statement-names';
       justify-content: space-between;
       gap: var(--space-3);
       padding-block: var(--space-3);
-      border-block-end: 1px solid var(--color-divider);
+      border-block-end: 1px solid var(--line);
       overflow-wrap: anywhere;
     }
     .mark:last-child {

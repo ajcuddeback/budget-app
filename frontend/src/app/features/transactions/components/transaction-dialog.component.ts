@@ -168,6 +168,10 @@ export class TransactionDialogComponent {
   /** The month the date is in, `YYYY-MM`, whenever it changes — so the page can list its envelopes. */
   readonly periodChosen = output<string>();
   readonly closed = output<void>();
+  /** Delete, from Edit's footer; the page confirms first. */
+  readonly deleteRequested = output<Transaction>();
+  /** Up to three payees from the rows already loaded, offered as chips on a new row. */
+  readonly recentPayees = input<readonly string[]>([]);
   /** #97: "Create a rule from this row", for a row with a payee that is not a transfer. */
   readonly ruleRequested = output<void>();
   /** #163, #170: "Match to a bill or debt" matched a bill or a debt; the ledger may differ. */
@@ -210,8 +214,69 @@ export class TransactionDialogComponent {
   /** A balance correction: only its note can change, so only its note is shown. */
   protected readonly isCorrection = computed(() => this.transaction()?.balanceCorrection === true);
   protected readonly titleKey = computed<MessageKey>(() =>
-    this.editing() ? 'transactions.editTitle' : 'transactions.addTitle',
+    this.editing() ? 'transactions.editTitle' : 'transactions.addSpending',
   );
+
+  /**
+   * A bank-synced row's amount, date and account are the bank's, so Edit shows them as text. The
+   * lock is the client's: **Change it anyway** opens the fields, and the server takes the change as
+   * it always has (owner decision 1, redesign-a.md).
+   */
+  private readonly unlocked = signal(false);
+  protected readonly locked = computed(
+    () => this.transaction()?.synced === true && !this.unlocked(),
+  );
+
+  protected unlock(): void {
+    this.unlocked.set(true);
+  }
+
+  protected readonly payeeLabel = computed<MessageKey>(() =>
+    this.editing()
+      ? 'transactions.payee'
+      : this.outgoing()
+        ? 'transactions.add.where'
+        : 'transactions.add.from',
+  );
+  protected readonly accountLabel = computed<MessageKey>(() =>
+    this.editing()
+      ? 'transactions.account'
+      : this.outgoing()
+        ? 'transactions.add.paidWith'
+        : 'transactions.add.into',
+  );
+
+  protected pickPayee(name: string): void {
+    this.form.controls.payeeName.setValue(name);
+    this.onPayeeInput(name);
+  }
+
+  /** "Change" on the suggested line: the field opens inside the disclosure. */
+  private readonly planChanging = signal(false);
+
+  protected changePlan(): void {
+    this.planChanging.set(true);
+  }
+
+  /** The server's suggestion, chosen for the person, as one line while they leave it be. */
+  protected readonly suggestedLine = computed(() => {
+    if (this.planChanging() || this.prefilled() === null) {
+      return null;
+    }
+    const bill = this.chosenBill();
+    if (bill) {
+      return { key: 'transactions.add.suggestedBill' as MessageKey, name: bill.billName };
+    }
+    const paycheck = this.planCandidates()?.income.find(
+      (one) => this.incomeKey(one) === this.chosenPlan(),
+    );
+    return paycheck
+      ? { key: 'transactions.add.suggestedIncome' as MessageKey, name: paycheck.incomeSourceName }
+      : null;
+  });
+
+  /** Open once Change was asked for, so the field it reveals is in view. */
+  protected readonly disclosureOpen = computed(() => this.planChanging());
 
   /** Flattened, children after their parent, archived excluded — see {@link pickableCategories}. */
   protected readonly choosableCategories = computed(() => pickableCategories(this.categories()));

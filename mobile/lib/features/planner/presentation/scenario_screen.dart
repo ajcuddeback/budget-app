@@ -19,6 +19,7 @@ import 'package:budget_owl/features/planner/presentation/comparison_card.dart';
 import 'package:budget_owl/features/planner/presentation/comparison_lines.dart';
 import 'package:budget_owl/features/planner/presentation/comparison_run.dart';
 import 'package:budget_owl/features/planner/presentation/planner_screen.dart';
+import 'package:budget_owl/features/planner/presentation/side_by_side.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
@@ -27,14 +28,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// One scenario: **Changes** and **Month** (planner.md, "Phone: More → Planner").
+/// One scenario, top to bottom (planner.md, Redesign (A)):
 ///
-/// - *Changes* is the change list with its status words. Each change can be edited, undone, or
-///   applied to the real budget (one at a time, confirmed). Under it, What's left for the next 12
-///   months, real beside scenario, as a chart and a block a month (#86).
-/// - *Month* is the month picker (this month to 24 months ahead, opening on next month), then one
-///   card for income, committed and What's left, real beside scenario, and the month's items marked
-///   *Added*, *Changed*, *Removed* or *Needs a look*.
+/// - **The month first** (#91): the picker (this month to 24 months ahead, opening on next month),
+///   then *still free*, real beside scenario, with the server's difference. *Every figure for
+///   {month}* opens the full figures and every item of the month, marked *Added*, *Changed*,
+///   *Removed* or *Needs a look*, each with its Edit, Remove or Undo.
+/// - **Next 12 months** (#86): a line for each side, real dashed; *Show as a table* opens a block a
+///   month with the server's difference in words.
+/// - **Changes**: each change's item, its kind as a chip, one line from its fields, and **Apply to
+///   my budget…** (one at a time, confirmed), Edit and Undo. **Add a change** opens every figure.
+/// - **Rename, Duplicate and Delete** are in the app bar.
 /// - **Every figure and every difference is the server's.** Nothing here adds money up.
 /// - **Online only for writes.** Without a connection they say so rather than queueing; the last
 ///   comparison read stays on screen, labelled with its age.
@@ -52,8 +56,12 @@ class ScenarioScreen extends ConsumerStatefulWidget {
 /// The debt plan's extra is one line with no id of its own.
 const String _debtPlanLine = 'debt-plan';
 
+enum _ScenarioAction { duplicate, delete }
+
 class _ScenarioScreenState extends ConsumerState<ScenarioScreen> {
-  bool _showMonth = false;
+  /// *Every figure for {month}* is open.
+  bool _allOpen = false;
+  final GlobalKey _allKey = GlobalKey();
   YearMonth? _month;
   String? _notice;
   AppError? _actionError;
@@ -206,6 +214,54 @@ class _ScenarioScreenState extends ConsumerState<ScenarioScreen> {
     if (done && mounted) setState(() => _notice = l.planner_rename_done);
   }
 
+  Future<void> _duplicate(Scenario scenario) async {
+    if (_offlineRefusal()) return;
+    _begin();
+    final l = context.l10n;
+    final router = GoRouter.of(context);
+    String? id;
+    final made = await askScenarioName(
+      context,
+      title: l.planner_duplicate_title,
+      initial: l.planner_duplicate_name(scenario.name),
+      confirm: l.planner_row_duplicate,
+      write: (name) async =>
+          id = await ref.read(plannerWriterProvider).create(name, copyOf: scenario.id),
+    );
+    final copy = id;
+    if (made && copy != null && mounted) router.go(scenarioPath(copy));
+  }
+
+  Future<void> _delete(Scenario scenario) async {
+    if (_offlineRefusal()) return;
+    _begin();
+    final l = context.l10n;
+    final router = GoRouter.of(context);
+    final confirmed = await confirmAction(
+      context,
+      heading: l.planner_delete_heading(scenario.name),
+      message: l.planner_delete_message,
+      action: l.common_delete,
+      destructive: true,
+    );
+    if (!confirmed || !mounted) return;
+    try {
+      await ref.read(plannerWriterProvider).delete(scenario);
+      router.go('/more/planner');
+    } on AppError catch (error) {
+      if (mounted) setState(() => _actionError = error);
+    }
+  }
+
+  /// **Add a change**: every item of the month, where each is edited, removed or added.
+  void _openAll() {
+    setState(() => _allOpen = true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final target = _allKey.currentContext;
+      if (target != null && target.mounted) Scrollable.ensureVisible(target);
+    });
+  }
+
   void _onLine(
     List<ScenarioChange> changes,
     TargetType type,
@@ -264,6 +320,34 @@ class _ScenarioScreenState extends ConsumerState<ScenarioScreen> {
             icon: const Icon(Icons.edit_outlined),
             onPressed: online ? () => _rename(scenario.data!) : null,
           ),
+        if (canWrite && scenario.data != null)
+          PopupMenuButton<_ScenarioAction>(
+            tooltip: MaterialLocalizations.of(context).showMenuTooltip,
+            icon: const Icon(Icons.more_vert),
+            enabled: online,
+            onSelected: (action) => switch (action) {
+              _ScenarioAction.duplicate => unawaited(_duplicate(scenario.data!)),
+              _ScenarioAction.delete => unawaited(_delete(scenario.data!)),
+            },
+            itemBuilder: (_) => [
+              PopupMenuItem(
+                value: _ScenarioAction.duplicate,
+                child: Semantics(
+                  label: l.planner_row_duplicateNamed(scenario.data!.name),
+                  excludeSemantics: true,
+                  child: Text(l.planner_row_duplicate),
+                ),
+              ),
+              PopupMenuItem(
+                value: _ScenarioAction.delete,
+                child: Semantics(
+                  label: l.planner_row_deleteNamed(scenario.data!.name),
+                  excludeSemantics: true,
+                  child: Text(l.common_delete),
+                ),
+              ),
+            ],
+          ),
       ],
       onRefresh: _refreshAll,
       body: _body(context, scenario, comparison, canWrite, online, base, error),
@@ -288,14 +372,14 @@ class _ScenarioScreenState extends ConsumerState<ScenarioScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Lede(l.planner_scenarioLede),
+        const _Banner(),
         if (!canWrite)
           Gutter(
             child: Padding(
               padding: const EdgeInsetsDirectional.only(bottom: SpaceTokens.s2),
               child: Sentence(
                 l.planner_viewer,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.colors.muted),
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.colors.ink2),
               ),
             ),
           ),
@@ -307,32 +391,21 @@ class _ScenarioScreenState extends ConsumerState<ScenarioScreen> {
               text: writeErrorText(context, ref.watch(reachabilityProvider), error),
             ),
           ),
-        Gutter(
-          child: SegmentedButton<bool>(
-            segments: [
-              ButtonSegment(value: false, label: Text(l.planner_changes_heading)),
-              ButtonSegment(value: true, label: Text(l.planner_month_label)),
-            ],
-            selected: {_showMonth},
-            showSelectedIcon: false,
-            onSelectionChanged: (next) => setState(() => _showMonth = next.first),
-          ),
+        _monthTab(context, scenario, comparison, canWrite, online),
+        const SizedBox(height: SpaceTokens.s3),
+        _runSection(),
+        const SizedBox(height: SpaceTokens.s3),
+        _ChangesTab(
+          scenario: scenario,
+          comparison: comparison.data,
+          currency: comparison.data?.currency ?? baseCurrency,
+          canWrite: canWrite,
+          online: online,
+          onRetry: () => unawaited(ref.read(scenarioProvider(widget.id).notifier).refresh()),
+          onAdd: _openAll,
+          onAction: (changes, change, a) =>
+              _onChange(changes, change, comparison.data?.currency ?? baseCurrency, a),
         ),
-        const SizedBox(height: SpaceTokens.s2),
-        if (!_showMonth) ...[
-          _ChangesTab(
-            scenario: scenario,
-            currency: comparison.data?.currency ?? baseCurrency,
-            canWrite: canWrite,
-            online: online,
-            onRetry: () => unawaited(ref.read(scenarioProvider(widget.id).notifier).refresh()),
-            onAction: (changes, change, a) =>
-                _onChange(changes, change, comparison.data?.currency ?? baseCurrency, a),
-          ),
-          const SizedBox(height: SpaceTokens.s3),
-          _runSection(),
-        ] else
-          _monthTab(context, scenario, comparison, canWrite, online),
       ],
     );
   }
@@ -435,87 +508,106 @@ class _ScenarioScreenState extends ConsumerState<ScenarioScreen> {
                   )
                 else if (stale != null)
                   Gutter(child: stale),
-                ComparisonCard(comparison: data, monthName: _chosen.long(locale)),
-                if (data.noteCode == 'paid-off-debts-left-out')
-                  Gutter(child: CardNote(l.planner_note_paid_off_debts_left_out)),
-                if (canWrite && full)
-                  Gutter(child: CardNote(l.planner_changes_full(maxChanges.toString()))),
-                if (canWrite) const OfflineNote(),
-                LinesSection(
-                  title: l.planner_bills_heading,
-                  lines: data.bills,
-                  currency: data.currency,
-                  canWrite: canWrite,
-                  writesOn: writesOn,
-                  online: online,
-                  addLabel: l.planner_bills_add,
-                  onAdd: () => _add(TargetType.bill),
-                  hasChange: (line) => _findChange(changes, TargetType.bill, line.id) != null,
-                  onAction: (line, a) => _onLine(changes, TargetType.bill, line, a),
-                ),
-                LinesSection(
-                  title: l.planner_income_heading,
-                  lines: data.income,
-                  currency: data.currency,
-                  canWrite: canWrite,
-                  writesOn: writesOn,
-                  online: online,
-                  addLabel: l.planner_income_add,
-                  onAdd: () => _add(TargetType.income),
-                  hasChange: (line) => _findChange(changes, TargetType.income, line.id) != null,
-                  onAction: (line, a) => _onLine(changes, TargetType.income, line, a),
-                ),
-                LinesSection(
-                  title: l.planner_envelopes_heading(_chosen.long(locale)),
-                  lines: data.envelopes,
-                  currency: data.currency,
-                  canWrite: canWrite,
-                  writesOn: writesOn,
-                  online: online,
-                  addLabel: l.planner_envelopes_add,
-                  onAdd: () => _add(TargetType.envelope),
-                  hasChange: (line) => _findChange(changes, TargetType.envelope, line.id) != null,
-                  onAction: (line, a) => _onLine(changes, TargetType.envelope, line, a),
-                ),
-                LinesSection(
-                  title: l.planner_goals_heading,
-                  hint: l.planner_goals_hint,
-                  lines: [
-                    for (final line in data.goals)
-                      line.withStartsLater(
-                        line.pausedFrom == null
-                            ? goalChangesAfter(changes, _chosen)[line.id]
-                            : null,
+                PlanCard(
+                  title: _chosen.long(locale),
+                  children: [
+                    SideBySide(comparison: data),
+                    if (data.noteCode == 'paid-off-debts-left-out') ...[
+                      const SizedBox(height: SpaceTokens.s2),
+                      CardNote(l.planner_note_paid_off_debts_left_out),
+                    ],
+                    Align(
+                      key: _allKey,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: TextButton.icon(
+                        onPressed: () => setState(() => _allOpen = !_allOpen),
+                        icon: Icon(_allOpen ? Icons.expand_less : Icons.expand_more),
+                        label: Text(l.planner_all(_chosen.long(locale))),
                       ),
-                  ],
-                  currency: data.currency,
-                  canWrite: canWrite,
-                  writesOn: writesOn,
-                  online: online,
-                  canRemove: false,
-                  hasChange: (line) => _findChange(changes, TargetType.goal, line.id) != null,
-                  onAction: (line, a) => _onLine(changes, TargetType.goal, line, a),
-                ),
-                LinesSection(
-                  title: l.planner_debt_heading,
-                  lines: [
-                    ComparisonLine(
-                      id: _debtPlanLine,
-                      name: l.planner_debtExtra,
-                      real: data.debtPlanExtra.real,
-                      scenario: data.debtPlanExtra.scenario,
-                      mark: data.debtPlanExtra.mark,
-                      needsLook: data.debtPlanExtra.needsLook,
                     ),
                   ],
-                  currency: data.currency,
-                  canWrite: canWrite,
-                  writesOn: writesOn,
-                  online: online,
-                  canRemove: false,
-                  hasChange: (_) => _findChange(changes, TargetType.debtPlan, null) != null,
-                  onAction: (line, a) => _onLine(changes, TargetType.debtPlan, line, a),
                 ),
+                if (_allOpen) ...[
+                  ComparisonCard(comparison: data, monthName: l.planner_all(_chosen.long(locale))),
+                  if (canWrite && full)
+                    Gutter(child: CardNote(l.planner_changes_full(maxChanges.toString()))),
+                  if (canWrite) const OfflineNote(),
+                  LinesSection(
+                    title: l.planner_bills_heading,
+                    lines: data.bills,
+                    currency: data.currency,
+                    canWrite: canWrite,
+                    writesOn: writesOn,
+                    online: online,
+                    addLabel: l.planner_bills_add,
+                    onAdd: () => _add(TargetType.bill),
+                    hasChange: (line) => _findChange(changes, TargetType.bill, line.id) != null,
+                    onAction: (line, a) => _onLine(changes, TargetType.bill, line, a),
+                  ),
+                  LinesSection(
+                    title: l.planner_income_heading,
+                    lines: data.income,
+                    currency: data.currency,
+                    canWrite: canWrite,
+                    writesOn: writesOn,
+                    online: online,
+                    addLabel: l.planner_income_add,
+                    onAdd: () => _add(TargetType.income),
+                    hasChange: (line) => _findChange(changes, TargetType.income, line.id) != null,
+                    onAction: (line, a) => _onLine(changes, TargetType.income, line, a),
+                  ),
+                  LinesSection(
+                    title: l.planner_envelopes_heading(_chosen.long(locale)),
+                    lines: data.envelopes,
+                    currency: data.currency,
+                    canWrite: canWrite,
+                    writesOn: writesOn,
+                    online: online,
+                    addLabel: l.planner_envelopes_add,
+                    onAdd: () => _add(TargetType.envelope),
+                    hasChange: (line) => _findChange(changes, TargetType.envelope, line.id) != null,
+                    onAction: (line, a) => _onLine(changes, TargetType.envelope, line, a),
+                  ),
+                  LinesSection(
+                    title: l.planner_goals_heading,
+                    hint: l.planner_goals_hint,
+                    lines: [
+                      for (final line in data.goals)
+                        line.withStartsLater(
+                          line.pausedFrom == null
+                              ? goalChangesAfter(changes, _chosen)[line.id]
+                              : null,
+                        ),
+                    ],
+                    currency: data.currency,
+                    canWrite: canWrite,
+                    writesOn: writesOn,
+                    online: online,
+                    canRemove: false,
+                    hasChange: (line) => _findChange(changes, TargetType.goal, line.id) != null,
+                    onAction: (line, a) => _onLine(changes, TargetType.goal, line, a),
+                  ),
+                  LinesSection(
+                    title: l.planner_debt_heading,
+                    lines: [
+                      ComparisonLine(
+                        id: _debtPlanLine,
+                        name: l.planner_debtExtra,
+                        real: data.debtPlanExtra.real,
+                        scenario: data.debtPlanExtra.scenario,
+                        mark: data.debtPlanExtra.mark,
+                        needsLook: data.debtPlanExtra.needsLook,
+                      ),
+                    ],
+                    currency: data.currency,
+                    canWrite: canWrite,
+                    writesOn: writesOn,
+                    online: online,
+                    canRemove: false,
+                    hasChange: (_) => _findChange(changes, TargetType.debtPlan, null) != null,
+                    onAction: (line, a) => _onLine(changes, TargetType.debtPlan, line, a),
+                  ),
+                ],
               ],
             );
           },
@@ -530,15 +622,23 @@ class _ScenarioScreenState extends ConsumerState<ScenarioScreen> {
 class _ChangesTab extends StatelessWidget {
   const _ChangesTab({
     required this.scenario,
+    required this.comparison,
     required this.currency,
     required this.canWrite,
     required this.online,
     required this.onRetry,
+    required this.onAdd,
     required this.onAction,
   });
 
   final Snapshot<Scenario> scenario;
+
+  /// The month shown, for an edit's real figure on its change line.
+  final Comparison? comparison;
   final String currency;
+
+  /// **Add a change**: opens every item of the month.
+  final VoidCallback onAdd;
   final bool canWrite;
   final bool online;
   final VoidCallback onRetry;
@@ -562,17 +662,61 @@ class _ChangesTab extends StatelessWidget {
               ?stale,
             ChangeList(
               changes: data.changes,
+              comparison: comparison,
               currency: currency,
               canWrite: canWrite,
               online: online,
               onAction: (change, action) => onAction(data.changes, change, action),
             ),
             if (canWrite && data.changes.length >= maxChanges)
-              CardNote(l.planner_changes_full(maxChanges.toString())),
+              CardNote(l.planner_changes_full(maxChanges.toString()))
+            else if (canWrite)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(
+                  onPressed: online ? onAdd : null,
+                  icon: const Icon(Icons.add),
+                  label: Text(l.planner_change_add),
+                ),
+              ),
             if (canWrite) const OfflineNote(),
           ],
         );
       },
+    );
+  }
+}
+
+/// *"Scenario: your real budget won't change."*, on the accent ground, above everything.
+class _Banner extends StatelessWidget {
+  const _Banner();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Gutter(
+      child: Padding(
+        padding: const EdgeInsetsDirectional.only(bottom: SpaceTokens.s3),
+        child: Container(
+          padding: const EdgeInsets.all(SpaceTokens.s3),
+          decoration: BoxDecoration(
+            color: c.accentSoft,
+            borderRadius: BorderRadius.circular(RadiusTokens.md),
+          ),
+          child: Row(
+            children: [
+              Icon(Icons.science_outlined, color: c.accentInk, size: 20),
+              const SizedBox(width: SpaceTokens.s2),
+              Expanded(
+                child: Text(
+                  context.l10n.planner_banner,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(color: c.accentInk),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

@@ -1,6 +1,7 @@
 import 'package:budget_owl/core/l10n/l10n.dart';
 import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
+import 'package:budget_owl/features/connect/presentation/auth_card.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,7 +24,7 @@ class StartingScreen extends ConsumerWidget {
         ),
       );
     }
-    return Screen(
+    return AuthCard(
       title: l.app_name,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

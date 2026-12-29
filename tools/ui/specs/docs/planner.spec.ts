@@ -1,7 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../helpers/doc-capture.js';
 import { mockApi } from '../../helpers/mock-api.js';
-import { openMore } from '../../helpers/nav.js';
 
 /**
  * Screens for try-changes-in-the-planner. The mock's `planner: 'demo'` option gives two scenarios
@@ -19,20 +18,29 @@ async function open(page: Page, path: string, planner: 'demo' | 'demo-goals' | '
 
 const region = (page: Page, name: string) => page.getByRole('region', { name, exact: true });
 const dialog = (page: Page) => page.getByRole('dialog');
-/** The one-month table; the 12-month run (#86) has a table of its own. */
-const monthTable = (page: Page) =>
-  page.getByRole('region', { name: 'One month', exact: true }).getByRole('table');
+/** The one-month table, inside *Every figure for …*; the 12-month run (#86) has a table of its own. */
+const monthTable = (page: Page) => page.getByRole('table', { name: /^Real and scenario figures for / });
+
+/** Opens a folded `<details>` by the words of its summary, if it is not open already. */
+async function unfold(page: Page, summary: string | RegExp): Promise<void> {
+  const label = page.locator('summary').filter({ hasText: summary });
+  const details = page.locator('details').filter({ has: label });
+  if ((await details.getAttribute('open')) === null) {
+    await label.click();
+  }
+}
+
+/** *Every figure for {month}*: the month's table and its Bills, Income, Envelopes and Goals lists. */
+const everyFigure = (page: Page) => unfold(page, /^Every figure for /);
 
 test('@doc planner: make a scenario', async ({ page, doc }) => {
   doc.guide('try-changes-in-the-planner');
   await open(page, '/planner');
-  await expect(page.getByRole('link', { name: 'New job in March' })).toBeVisible();
-  await openMore(page);
-  await doc.capture('list', 'The Planner page: a list of two scenarios, Pay Tesla off early and New job in March, each with how many changes it has.', {
-    highlight: page.getByRole('link', { name: 'Planner' }).first(),
+  await expect(page.getByRole('link', { name: /^New job in March/ })).toBeVisible();
+  await doc.capture('list', 'The What if… page: a list of two scenarios, Pay Tesla off early and New job in March, each with how many changes it has, and the What if… tab highlighted.', {
+    highlight: page.getByRole('navigation', { name: 'Plans pages' }).getByRole('link', { name: 'What if…' }),
     step: 1,
   });
-  await page.keyboard.press('Escape');
 
   await page.getByRole('button', { name: 'New scenario' }).click();
   await dialog(page).getByLabel('Name').fill('Raise in October');
@@ -49,6 +57,7 @@ test('@doc planner: compare a month', async ({ page, doc }) => {
   doc.guide('try-changes-in-the-planner');
   // `demo-goals` is the demo plus two goals, so the whole-page picture shows the Goals list.
   await open(page, '/planner/scn-0002', 'demo-goals');
+  await everyFigure(page);
   await expect(monthTable(page)).toContainText('more left');
   await expect(region(page, 'Goals')).toContainText('Japan');
   await doc.capture('comparison', 'The New job in March scenario: the figures for September 2026, real beside scenario, then the next 12 months, then the Changes list.', { fullPage: true });
@@ -72,6 +81,7 @@ test('@doc planner: the next 12 months', async ({ page, doc }) => {
   doc.guide('try-changes-in-the-planner');
   await open(page, '/planner/scn-0002');
   const run = region(page, 'Next 12 months');
+  await unfold(page, 'Show as a table');
   await expect(run.getByRole('row')).toHaveCount(13);
   await run.evaluate((card) => card.scrollIntoView({ block: 'start' }));
   await doc.capture('run', 'The Next 12 months card: a chart of What\'s left, scenario above real, and a row for each month from September 2026 to August 2027.', {
@@ -82,6 +92,7 @@ test('@doc planner: the next 12 months', async ({ page, doc }) => {
 test('@doc planner: add a change', async ({ page, doc }) => {
   doc.guide('try-changes-in-the-planner');
   await open(page, '/planner/scn-0001');
+  await everyFigure(page);
   const add = region(page, 'Bills').getByRole('button', { name: 'Add a bill' });
   await expect(add).toBeVisible();
   await doc.capture('add-button', 'The Add a bill button in the Bills list.', { highlight: add, step: 1 });
@@ -94,7 +105,7 @@ test('@doc planner: add a change', async ({ page, doc }) => {
     step: 2,
   });
   await dialog(page).getByRole('button', { name: 'Save' }).click();
-  await expect(page.getByText('Add bill Streaming')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Apply Streaming to my budget' })).toBeVisible();
   await doc.capture('added', 'The scenario after saving: Streaming is in the Bills list marked Added, and in the Changes list.', {});
 });
 
@@ -133,6 +144,7 @@ test('@doc planner: a viewer', async ({ page, doc }) => {
 test('@doc planner: a month with overspending shows both lines', async ({ page, doc }) => {
   doc.guide('try-changes-in-the-planner');
   await open(page, '/planner/scn-0002');
+  await everyFigure(page);
   await expect(monthTable(page)).toContainText('+$525.00 more left');
   // The mock's real plan has no overspending, so this month's comparison is answered here:
   // the same figures, with the two ADR-0064 lines added to both sides.
@@ -147,6 +159,7 @@ test('@doc planner: a month with overspending shows both lines', async ({ page, 
     }),
   );
   await page.reload();
+  await everyFigure(page);
   await expect(monthTable(page)).toContainText('Spent');
   await doc.capture('overspent', 'The comparison table with two more rows, Spent past envelopes and Spent outside your plan, the same on both sides.', {
     highlight: monthTable(page),
@@ -157,6 +170,7 @@ test('@doc planner: a month with overspending shows both lines', async ({ page, 
 test('@doc planner: change or pause a goal', async ({ page, doc }) => {
   doc.guide('try-changes-in-the-planner');
   await open(page, '/planner/scn-0001', 'goals');
+  await everyFigure(page);
   const goals = region(page, 'Goals');
   await expect(goals).toContainText('A plan only. No money moves into or out of a goal.');
   await goals.scrollIntoViewIfNeeded();
@@ -184,6 +198,7 @@ test('@doc planner: change or pause a goal', async ({ page, doc }) => {
 test('@doc planner: remove a bill that pays a debt', async ({ page, doc }) => {
   doc.guide('try-changes-in-the-planner');
   await open(page, '/planner/scn-0001', 'debt-bill');
+  await everyFigure(page);
   const car = page.locator('li.line').filter({ hasText: 'Car payment' });
   await expect(car).toContainText("Its debt's minimum goes too, in this scenario only.");
   await car.scrollIntoViewIfNeeded();

@@ -136,7 +136,7 @@ class _Fact extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: text.labelMedium?.copyWith(color: context.colors.muted)),
+          Text(label, style: text.labelMedium?.copyWith(color: context.colors.ink2)),
           Text(value, style: text.bodyLarge, textDirection: ltr ? TextDirection.ltr : null),
         ],
       ),

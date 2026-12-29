@@ -1,9 +1,8 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { ApiError, asApiError } from '../../../core/api-error';
 import { AuthService } from '../../../core/auth.service';
-import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
 import { SetupFormComponent } from '../components/setup-form.component';
 import { FirstUserRequest } from '../../../core/setup.models';
@@ -15,7 +14,7 @@ import { SetupService } from '../../../core/setup.service';
  */
 @Component({
   selector: 'app-setup-page',
-  imports: [SetupFormComponent, ErrorAlertComponent, TranslatePipe],
+  imports: [SetupFormComponent, ErrorAlertComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './setup.page.html',
 })
@@ -23,6 +22,7 @@ export class SetupPage {
   private readonly setup = inject(SetupService);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly form = viewChild.required(SetupFormComponent);
 
   protected readonly busy = signal(false);
   protected readonly error = signal<ApiError | null>(null);
@@ -34,6 +34,7 @@ export class SetupPage {
       await firstValueFrom(this.setup.createFirstUser(request));
     } catch (thrown) {
       this.error.set(asApiError(thrown));
+      this.form().clearPassword();
       this.busy.set(false);
       return;
     }

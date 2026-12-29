@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
 import { MoneyPipe, PeriodPipe } from '../../../core/i18n/format.pipes';
 import { MessageKey } from '../../../core/i18n/messages';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
+import { ChipComponent } from '../../../shared/components/chip.component';
 import { ComparisonLine, LineMark } from '../data/planner.models';
 
 export type LineAction = 'edit' | 'remove' | 'undo';
@@ -26,7 +27,7 @@ const MARK_KEY: Readonly<Record<LineMark, MessageKey>> = {
  */
 @Component({
   selector: 'app-comparison-lines',
-  imports: [TranslatePipe, MoneyPipe, PeriodPipe],
+  imports: [TranslatePipe, MoneyPipe, PeriodPipe, ChipComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './comparison-lines.component.html',
   styleUrl: './comparison-lines.component.css',

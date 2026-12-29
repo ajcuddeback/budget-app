@@ -13,7 +13,8 @@
 # over the cap nginx answers 413 with the API's own problem code — with and without Content-Length
 # — and other /api routes keep the 1 MiB default.
 #
-# It also proves that the access and error logs keep invitation tokens out (#157).
+# It also proves that the access and error logs keep invitation tokens out (#157), and the access
+# log what a person searched for.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -113,6 +114,14 @@ check "the join page says Referrer-Policy: no-referrer" \
 curl -s -o /dev/null -X POST -H 'Content-Type: application/json' --data '{}' \
   "http://127.0.0.1:$port/api/invitations/$fake/accept"
 curl -s -o /dev/null "http://127.0.0.1:$port/api/accounts?page=1&token=$fake"
+# What a person types into a search is spending, not a credential, but it stays out of the log the
+# same way: the payee search, the ledger's search and the log viewer's. The marker is a payee name.
+typed_marker=GracesBookshopMarker
+for path in "/api/transactions/payee-choices?typed=$typed_marker" \
+  "/api/transactions?page=0&size=50&search=$typed_marker&from=2026-08-01" \
+  "/api/admin/logs?page=0&q=$typed_marker"; do
+  curl -s -o /dev/null "http://127.0.0.1:$port$path"
+done
 curl -s -o /dev/null -H "Referer: http://127.0.0.1:$port/join/$fake" "http://127.0.0.1:$port/index.html"
 curl -s -o /dev/null "http://127.0.0.1:$port//join/$fake"
 curl -s -o /dev/null -X POST -H 'Content-Type: application/json' --data '{}' \
@@ -129,5 +138,7 @@ case "$logged" in *'"GET /join/[redacted] '*) redacted=ok ;; *) redacted= ;; esa
 check "the access log still writes requests, redacted" "$redacted"
 case "$logged" in *"$fake"*) absent= ;; *) absent=ok ;; esac
 check "no invitation or calendar token in the access or error log" "$absent"
+case "$logged" in *"$typed_marker"*) unsearched= ;; *) unsearched=ok ;; esac
+check "no searched-for text (typed=, search=, q=) in the access log" "$unsearched"
 
 exit "$failed"

@@ -62,8 +62,9 @@ class _UseTransactionSheetState extends ConsumerState<UseTransactionSheet> with 
   /// row's link would find (0.8.2), so the box starts as that row's link would want it.
   ExistingPayment? get _logged => _found?.existingPayment ?? _found?.suggested?.existingPayment;
 
-  /// Unticked when a payment already logged may be this one.
-  bool get _recordDebt => _debtChoice ?? _logged == null;
+  /// The one rule every place a bill is marked paid uses: unticked only when the loan is known to
+  /// have the payment, ticked when it only may (the server then asks in Needs you).
+  bool get _recordDebt => _debtChoice ?? debtBoxTicked(offered: true, loggedThisMonth: _logged);
 
   @override
   void initState() {
@@ -167,7 +168,7 @@ class _UseTransactionSheetState extends ConsumerState<UseTransactionSheet> with 
         if (_loading)
           Semantics(liveRegion: true, child: Text(l.common_loading))
         else if (found != null && found.transactions.isEmpty)
-          Text(l.bills_useTransactionNone, style: text.bodyMedium?.copyWith(color: c.muted))
+          Text(l.bills_useTransactionNone, style: text.bodyMedium?.copyWith(color: c.ink2))
         else if (found != null)
           for (final pick in found.transactions) ...[
             _PickRow(
@@ -218,7 +219,7 @@ class _PickRow extends StatelessWidget {
       decoration: BoxDecoration(
         color: c.surface,
         borderRadius: BorderRadius.circular(RadiusTokens.sm),
-        border: Border.all(color: c.divider),
+        border: Border.all(color: c.line),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -233,7 +234,7 @@ class _PickRow extends StatelessWidget {
               AmountText(pick.amount),
             ],
           ),
-          Text('$date · ${pick.accountName}', style: text.bodySmall?.copyWith(color: c.muted)),
+          Text('$date · ${pick.accountName}', style: text.bodySmall?.copyWith(color: c.ink2)),
           if (logged case final already?)
             Text(
               already.mayBe
@@ -245,7 +246,7 @@ class _PickRow extends StatelessWidget {
                       context.money(already.amount),
                       context.date(already.date),
                     ),
-              style: text.bodySmall?.copyWith(color: c.muted),
+              style: text.bodySmall?.copyWith(color: c.ink2),
             ),
           const SizedBox(height: SpaceTokens.s2),
           Align(

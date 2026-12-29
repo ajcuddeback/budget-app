@@ -26,7 +26,9 @@ class CardReminderIT extends ApiTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
 
-    private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
+    private static LocalDate today() {
+        return LocalDate.now(ZoneOffset.UTC);
+    }
 
     private static final String THEIR_HOUSEHOLD = "Hopper";
 
@@ -53,7 +55,7 @@ class CardReminderIT extends ApiTestBase {
         assertThat(ids(items)).containsExactly(yesterday.toString(), weekOld.toString());
         JsonNode first = items.get(0);
         assertThat(first.get("accountId").asString()).isEqualTo(card.toString());
-        assertThat(first.get("date").asString()).isEqualTo(TODAY.minusDays(1).toString());
+        assertThat(first.get("date").asString()).isEqualTo(today().minusDays(1).toString());
         assertThat(first.propertyNames())
                 .containsExactlyInAnyOrder("transactionId", "accountId", "date");
     }
@@ -99,7 +101,7 @@ class CardReminderIT extends ApiTestBase {
                                 {"fromAccountId":"%s","toAccountId":"%s","date":"%s",
                                  "amount":"7.00"}
                                 """
-                                        .formatted(card, checking, TODAY.minusDays(1)));
+                                        .formatted(card, checking, today().minusDays(1)));
         assertThat(transfer.status()).as(transfer.body()).isEqualTo(201);
 
         assertThat(ids(reminders(household.owner()))).containsExactly(item.toString());
@@ -198,7 +200,7 @@ class CardReminderIT extends ApiTestBase {
                                     item,
                                     household,
                                     card,
-                                    TODAY.minusDays(1));
+                                    today().minusDays(1));
                         });
         return item;
     }
@@ -217,7 +219,7 @@ class CardReminderIT extends ApiTestBase {
 
     private UUID spend(ApiClient client, UUID account, int daysAgo, String amount) {
         return createTransaction(
-                client, account, TODAY.minusDays(daysAgo).toString(), amount, null);
+                client, account, today().minusDays(daysAgo).toString(), amount, null);
     }
 
     private static ApiResponse pay(
@@ -227,7 +229,7 @@ class CardReminderIT extends ApiTestBase {
                 """
                 {"fromAccountId":"%s","amount":"%s","date":"%s","itemIds":["%s"]}
                 """
-                        .formatted(from, amount, TODAY, item));
+                        .formatted(from, amount, today(), item));
     }
 
     private static JsonNode reminders(ApiClient client) {

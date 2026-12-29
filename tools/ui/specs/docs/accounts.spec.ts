@@ -83,10 +83,11 @@ test('@doc the first account on a new household', async ({ page, doc }) => {
     doc.guide('add-an-account');
     await serveAccounts(page, []);
     await page.goto('/accounts');
-    await expect(page.getByRole('button', { name: 'Add your first account' })).toBeVisible();
-    await doc.capture('empty', 'The Accounts screen with no accounts yet, offering Add your first account.', {
+    const add = page.locator('section.empty').getByRole('button', { name: 'Add an account' });
+    await expect(add).toBeVisible();
+    await doc.capture('empty', 'The Accounts screen with no accounts yet, showing the Add an account button circled.', {
         fullPage: true,
-        highlight: page.getByRole('button', { name: 'Add your first account' }),
+        highlight: add,
         step: 2,
     });
 });

@@ -13,7 +13,7 @@ void main() {
 
   Future<RulesServer> open(WidgetTester tester) async {
     final rules = RulesServer();
-    await Plans.open(tester, file: 'bills', prepare: rules.on, on: (p) => p.tap('Budget'));
+    await Plans.open(tester, file: 'bills', prepare: rules.on, on: (p) => p.openBills());
     return rules;
   }
 
@@ -23,8 +23,11 @@ void main() {
     await revealIn(tester, find.text(l.bills_suggest_heading));
     expect(find.text('NETFLIX.COM'), findsOneWidget);
     expect(find.textContaining('monthly, next about'), findsOneWidget);
-    expect(find.text(l.bills_suggest_seen('3', 'Checking')), findsOneWidget);
+    // Under the summary, in the same detail text.
+    expect(find.textContaining(l.bills_suggest_seen('3', 'Checking')), findsOneWidget);
     expect(rules.writes, isEmpty, reason: 'nothing is added by itself');
+    // What Add it moves: a plan, never money.
+    expect(find.text(l.bills_suggest_note(r'$15.49', 'monthly')), findsOneWidget);
   });
 
   testWidgets('Not a bill is sent, and Undo takes it back', (tester) async {

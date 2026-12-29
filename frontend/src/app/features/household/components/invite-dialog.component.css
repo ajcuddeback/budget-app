@@ -17,7 +17,7 @@
   margin-block-start: var(--space-1);
   inline-size: 1.25rem;
   block-size: 1.25rem;
-  accent-color: var(--color-primary);
+  accent-color: var(--brand);
   flex: none;
 }
 

@@ -1,70 +1,51 @@
 @if (rows().length === 0) {
   <p class="muted">{{ 'planner.change.none' | t }}</p>
 } @else {
-  <ol class="rows">
+  <ol class="changes">
     @for (row of rows(); track row.change.id) {
-      <li class="row">
-        <div class="row-main">
-          <span class="row-title">
-            {{ row.kindKey | t: { name: row.name ?? '' } }}
+      <li class="change">
+        <app-avatar [name]="row.name" [category]="row.category" [icon]="row.icon" size="sm" />
+        <div class="change-main">
+          <span class="change-title">
+            <span class="change-name">{{ row.name }}</span>
+            <app-chip tone="brand">{{ row.chipKey | t }}</app-chip>
             @if (row.statusKey) {
-              <span class="tag">{{ 'planner.mark.STALE' | t }}</span>
+              <app-chip tone="warning">{{ 'planner.mark.STALE' | t }}</app-chip>
             }
           </span>
-          @if (row.amount !== null) {
-            <span class="row-sub">{{ row.amount | money: currency() }}</span>
-          }
-          @if (row.fromMonth; as from) {
-            <span class="row-sub">{{
-              'planner.change.fromMonth' | t: { month: (from | period) }
-            }}</span>
-          }
-          @if (row.fromDate; as from) {
-            <span class="row-sub">{{
-              'planner.change.fromDate' | t: { date: (from | dateOnly) }
-            }}</span>
-          }
-          @if (row.endsOn; as end) {
-            <span class="row-sub">{{ 'bills.endsOnLine' | t: { date: (end | dateOnly) } }}</span>
+          @if (row.line; as line) {
+            <span class="change-line">{{ line }}</span>
           }
           @if (row.statusKey; as key) {
-            <span class="row-sub">{{ key | t: { name: row.name ?? '' } }}</span>
+            <span class="change-line">{{ key | t: { name: row.name } }}</span>
           }
         </div>
         @if (canWrite()) {
-          <div class="row-actions">
-            @if (row.canEdit) {
-              <button
-                type="button"
-                class="btn btn-secondary btn-small"
-                [attr.aria-label]="
-                  'planner.change.editNamed'
-                    | t: { name: row.name ?? ('planner.kind.debtPlan' | t) }
-                "
-                (click)="acted.emit({ action: 'edit', change: row.change })"
-              >
-                {{ 'common.edit' | t }}
-              </button>
-            }
+          <div class="change-actions">
             @if (row.canApply) {
               <button
                 type="button"
-                class="btn btn-secondary btn-small"
-                [attr.aria-label]="
-                  'planner.change.applyNamed'
-                    | t: { name: row.name ?? ('planner.kind.debtPlan' | t) }
-                "
+                class="btn btn-ghost btn-small"
+                [attr.aria-label]="'planner.change.applyNamed' | t: { name: row.name }"
                 (click)="acted.emit({ action: 'apply', change: row.change })"
               >
                 {{ 'planner.change.apply' | t }}
               </button>
             }
+            @if (row.canEdit) {
+              <button
+                type="button"
+                class="btn btn-ghost btn-small"
+                [attr.aria-label]="'planner.change.editNamed' | t: { name: row.name }"
+                (click)="acted.emit({ action: 'edit', change: row.change })"
+              >
+                {{ 'common.edit' | t }}
+              </button>
+            }
             <button
               type="button"
               class="btn btn-ghost btn-small"
-              [attr.aria-label]="
-                'planner.change.undoNamed' | t: { name: row.name ?? ('planner.kind.debtPlan' | t) }
-              "
+              [attr.aria-label]="'planner.change.undoNamed' | t: { name: row.name }"
               (click)="acted.emit({ action: 'undo', change: row.change })"
             >
               {{ row.undoKey | t }}

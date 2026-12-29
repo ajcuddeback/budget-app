@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../support/fixture_server.dart';
 import '../../support/harness.dart';
 import '../../support/one_time_shape.dart';
+import '../bills_finders.dart';
 import '../planner/planner_hand.dart';
 import '../plans_harness.dart';
 
@@ -169,7 +170,7 @@ void main() {
         serveReleases(s, releases, also: also);
         if (withItems) s.transform = withOneTimeItems;
       },
-      on: (p) => p.tap('Budget'),
+      on: (p) => p.openBills(),
     );
 
     Future<void> chooseKind(WidgetTester tester, String from, String to) async {
@@ -198,9 +199,14 @@ void main() {
 
       expect(find.text('Car registration', skipOffstage: false), findsWidgets);
       expect(find.textContaining('Tax refund', skipOffstage: false), findsWidgets);
-      expect(find.text('One time', skipOffstage: false), findsNWidgets(2));
-      expect(find.text('Once, on Aug 27, 2026', skipOffstage: false), findsOneWidget);
-      expect(find.text('Once, on Aug 14, 2026', skipOffstage: false), findsOneWidget);
+      // The marker and the date are among each one's facts, in its More (as on the web).
+      await tapVisible(tester, more('Car registration').first);
+      expect(find.text('One time'), findsOneWidget);
+      expect(find.text('Once, on Aug 27, 2026'), findsOneWidget);
+      await closeSheet(tester);
+      await tapVisible(tester, more('Tax refund · Aug 14, 2026').first);
+      expect(find.text('One time'), findsOneWidget);
+      expect(find.text('Once, on Aug 14, 2026'), findsOneWidget);
     });
 
     testWidgets('a one-time source shows its date beside its name; a recurring one does not', (
@@ -221,12 +227,14 @@ void main() {
           serveReleases(s, const ['0.7.0', '0.6.0']);
           s.transform = withSameNamedBonuses;
         },
-        on: (p) => p.tap('Budget'),
+        on: (p) => p.openBills(),
       );
 
       expect(find.text('Bonus · Aug 3, 2026', skipOffstage: false), findsOneWidget);
       expect(find.text('Bonus · Aug 21, 2026', skipOffstage: false), findsOneWidget);
-      expect(find.text('Once, on Aug 3, 2026', skipOffstage: false), findsOneWidget);
+      // Each More reads for its own one, so a screen reader tells them apart too.
+      await tapVisible(tester, more('Bonus · Aug 3, 2026').first);
+      expect(find.text('Once, on Aug 3, 2026'), findsOneWidget);
       expect(p.writes, isEmpty);
     });
 
@@ -272,7 +280,7 @@ void main() {
     testWidgets('an income sheet drops Hourly and Starts on, and sends fixed pay', (tester) async {
       final p = await bills(tester, also: created);
 
-      await p.tap('Add an income source');
+      await p.press('Add');
       await tapVisible(tester, find.text('Hourly'));
       expect(find.text('Take-home per hour'), findsOneWidget);
 
@@ -313,9 +321,9 @@ void main() {
     testWidgets('a server whose notes cannot be read is not offered One time either', (
       tester,
     ) async {
-      final p = await Plans.open(tester, file: 'bills', on: (p) => p.tap('Budget'));
+      final p = await Plans.open(tester, file: 'bills', on: (p) => p.openBills());
 
-      await p.tap('Add an income source');
+      await p.press('Add');
       await tapVisible(tester, find.text('Every month').last);
       await tester.pumpAndSettle();
 
@@ -328,7 +336,7 @@ void main() {
     ) async {
       final p = await bills(tester, releases: const ['0.6.0'], withItems: true);
 
-      await p.tapTooltip('Actions for Car registration');
+      await tapVisible(tester, more('Car registration').first);
       await p.tap('Edit');
 
       expect(find.text('One time'), findsWidgets);
@@ -345,7 +353,7 @@ void main() {
             : null,
       );
 
-      await p.tapTooltip('Actions for Car registration');
+      await tapVisible(tester, more('Car registration').first);
       await p.tap('Edit');
       await tester.enterText(find.widgetWithText(TextFormField, 'Name'), 'Car rego');
       await tester.drag(find.byType(Scrollable).first, const Offset(0, -3000));

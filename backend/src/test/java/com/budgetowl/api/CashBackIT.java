@@ -27,8 +27,14 @@ import tools.jackson.databind.json.JsonMapper;
 class CashBackIT extends ApiTestBase {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
-    private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
-    private static final YearMonth MONTH = YearMonth.from(TODAY);
+
+    private static LocalDate today() {
+        return LocalDate.now(ZoneOffset.UTC);
+    }
+
+    private static YearMonth month() {
+        return YearMonth.from(today());
+    }
 
     @Autowired private PlatformTransactionManager transactionManager;
 
@@ -39,7 +45,7 @@ class CashBackIT extends ApiTestBase {
         ApiClient owner = seedHousehold().owner();
         UUID card = card(owner, "Travel Card", "-500.00");
 
-        ApiResponse recorded = record(owner, card, "25.50", TODAY, null);
+        ApiResponse recorded = record(owner, card, "25.50", today(), null);
 
         assertThat(recorded.status()).as(recorded.body()).isEqualTo(201);
         assertThat(recorded.header("Location").orElseThrow())
@@ -67,9 +73,9 @@ class CashBackIT extends ApiTestBase {
         ApiClient owner = seedHousehold().owner();
         UUID card = card(owner, "Travel Card", "-500.00");
         UUID checking = createAccount(owner, "Checking", null);
-        UUID coffee = createTransaction(owner, checking, TODAY.toString(), "-4.00", null);
+        UUID coffee = createTransaction(owner, checking, today().toString(), "-4.00", null);
 
-        ApiResponse recorded = record(owner, card, "40.00", TODAY, checking);
+        ApiResponse recorded = record(owner, card, "40.00", today(), checking);
 
         assertThat(recorded.status()).as(recorded.body()).isEqualTo(201);
         assertThat(recorded.body()).contains("\"statementCredit\":false");
@@ -90,7 +96,7 @@ class CashBackIT extends ApiTestBase {
     void deleting_the_row_from_the_ledger_takes_its_cash_back_with_it() {
         ApiClient owner = seedHousehold().owner();
         UUID card = card(owner, "Travel Card", "0.00");
-        ApiResponse recorded = record(owner, card, "10.00", TODAY, null);
+        ApiResponse recorded = record(owner, card, "10.00", today(), null);
 
         assertThat(
                         owner.delete("/api/transactions/" + recorded.stringField("transactionId"))
@@ -108,16 +114,16 @@ class CashBackIT extends ApiTestBase {
         ApiClient owner = seedHousehold().owner();
         UUID card = card(owner, "Travel Card", "0.00");
         UUID checking = createAccount(owner, "Checking", null);
-        createTransaction(owner, card, TODAY.toString(), "-60.00", seededCategoryId("Groceries"));
-        String period = "/api/periods/" + MONTH + "/summary";
-        String income = "/api/reports/income-and-spending?from=" + MONTH + "&to=" + MONTH;
-        String spending = "/api/reports/spending-by-category?from=" + MONTH + "&to=" + MONTH;
+        createTransaction(owner, card, today().toString(), "-60.00", seededCategoryId("Groceries"));
+        String period = "/api/periods/" + month() + "/summary";
+        String income = "/api/reports/income-and-spending?from=" + month() + "&to=" + month();
+        String spending = "/api/reports/spending-by-category?from=" + month() + "&to=" + month();
         JsonNode periodBefore = read(owner.get(period));
         JsonNode spendingBefore = read(owner.get(spending));
         JsonNode incomeBefore = month(read(owner.get(income)));
 
-        assertThat(record(owner, card, "5.00", TODAY, null).status()).isEqualTo(201);
-        assertThat(record(owner, card, "7.00", TODAY, checking).status()).isEqualTo(201);
+        assertThat(record(owner, card, "5.00", today(), null).status()).isEqualTo(201);
+        assertThat(record(owner, card, "7.00", today(), checking).status()).isEqualTo(201);
 
         assertThat(read(owner.get(period)))
                 .as("What's left and Spent outside your plan do not move")
@@ -148,22 +154,24 @@ class CashBackIT extends ApiTestBase {
         ApiClient owner = seedHousehold().owner();
         UUID travel = card(owner, "Travel Card", "0.00");
         UUID grocery = card(owner, "Grocery Card", "0.00");
-        LocalDate lastYear = TODAY.minusYears(1).withDayOfMonth(1);
-        record(owner, travel, "10.00", TODAY, null);
-        record(owner, travel, "2.50", TODAY, null);
+        LocalDate lastYear = today().minusYears(1).withDayOfMonth(1);
+        record(owner, travel, "10.00", today(), null);
+        record(owner, travel, "2.50", today(), null);
         jdbc.update(
                 "UPDATE transactions SET date = ? WHERE id = ?",
                 lastYear,
                 UUID.fromString(
-                        record(owner, travel, "30.00", TODAY, null).stringField("transactionId")));
-        record(owner, grocery, "4.00", TODAY, null);
+                        record(owner, travel, "30.00", today(), null)
+                                .stringField("transactionId")));
+        record(owner, grocery, "4.00", today(), null);
 
         JsonNode summary = summary(owner, travel);
-        assertThat(summary.get("year").asInt()).isEqualTo(TODAY.getYear());
+        assertThat(summary.get("year").asInt()).isEqualTo(today().getYear());
         assertThat(summary.get("thisYear").asString()).isEqualTo("12.5000");
         assertThat(summary.get("lastYear").asString()).isEqualTo("30.0000");
         assertThat(summary.get("recent")).hasSize(3);
-        assertThat(summary.get("recent").get(0).get("date").asString()).isEqualTo(TODAY.toString());
+        assertThat(summary.get("recent").get(0).get("date").asString())
+                .isEqualTo(today().toString());
 
         JsonNode report = read(owner.get("/api/reports/cash-back"));
         assertThat(report.get("cards")).hasSize(2);
@@ -180,19 +188,19 @@ class CashBackIT extends ApiTestBase {
     void a_reward_rate_gives_an_estimate_from_this_months_purchases_and_moves_no_money() {
         ApiClient owner = seedHousehold().owner();
         UUID card = card(owner, "Travel Card", "0.00");
-        createTransaction(owner, card, TODAY.withDayOfMonth(1).toString(), "-150.00", null);
-        createTransaction(owner, card, TODAY.withDayOfMonth(1).toString(), "-50.33", null);
+        createTransaction(owner, card, today().withDayOfMonth(1).toString(), "-150.00", null);
+        createTransaction(owner, card, today().withDayOfMonth(1).toString(), "-50.33", null);
         // A refund, interest and last month's spending earn nothing in the estimate.
-        createTransaction(owner, card, TODAY.withDayOfMonth(1).toString(), "20.00", null);
+        createTransaction(owner, card, today().withDayOfMonth(1).toString(), "20.00", null);
         assertThat(
                         owner.post(
                                         "/api/accounts/" + card + "/card-charges",
                                         "{\"kind\":\"INTEREST\",\"amount\":\"9.00\",\"date\":\"%s\"}"
-                                                .formatted(TODAY))
+                                                .formatted(today()))
                                 .status())
                 .isEqualTo(201);
         createTransaction(
-                owner, card, TODAY.withDayOfMonth(1).minusDays(1).toString(), "-1000.00", null);
+                owner, card, today().withDayOfMonth(1).minusDays(1).toString(), "-1000.00", null);
         BigDecimal before = accountBalance(owner, card);
 
         ApiResponse rated = rate(owner, card, "1.5");
@@ -202,7 +210,7 @@ class CashBackIT extends ApiTestBase {
         assertThat(summary.get("rate").asString()).isEqualTo("1.500");
         assertThat(summary.get("purchasesThisMonth").asString()).isEqualTo("200.3300");
         assertThat(summary.get("estimateThisMonth").asString()).isEqualTo("3.0000");
-        assertThat(summary.get("month").asString()).isEqualTo(MONTH.toString());
+        assertThat(summary.get("month").asString()).isEqualTo(month().toString());
         assertThat(accountBalance(owner, card)).isEqualByComparingTo(before);
         assertThat(count("card_cash_backs")).isZero();
 
@@ -249,7 +257,7 @@ class CashBackIT extends ApiTestBase {
     void a_card_with_cash_back_stays_a_card_until_the_cash_back_is_undone() {
         ApiClient owner = seedHousehold().owner();
         UUID card = card(owner, "Travel Card", "0.00");
-        ApiResponse recorded = record(owner, card, "5.00", TODAY, null);
+        ApiResponse recorded = record(owner, card, "5.00", today(), null);
 
         ApiResponse refused = changeType(owner, card, "CHECKING");
 
@@ -268,7 +276,7 @@ class CashBackIT extends ApiTestBase {
     void a_recorded_cash_back_since_matched_to_the_bank_is_not_undone_here() {
         ApiClient owner = seedHousehold().owner();
         UUID card = card(owner, "Travel Card", "0.00");
-        ApiResponse recorded = record(owner, card, "25.00", TODAY, null);
+        ApiResponse recorded = record(owner, card, "25.00", today(), null);
         UUID row = UUID.fromString(recorded.stringField("transactionId"));
         // "Same one?" answered: the recorded row took the bank's line.
         jdbc.update("UPDATE transactions SET external_id = ? WHERE id = ?", "sfin1:" + row, row);
@@ -290,7 +298,7 @@ class CashBackIT extends ApiTestBase {
     void a_reconciled_recorded_cash_back_is_not_undone_here_either() {
         ApiClient owner = seedHousehold().owner();
         UUID card = card(owner, "Travel Card", "0.00");
-        ApiResponse recorded = record(owner, card, "25.00", TODAY, null);
+        ApiResponse recorded = record(owner, card, "25.00", today(), null);
         jdbc.update(
                 "UPDATE transactions SET status = 'RECONCILED' WHERE id = ?",
                 UUID.fromString(recorded.stringField("transactionId")));
@@ -306,7 +314,7 @@ class CashBackIT extends ApiTestBase {
     void a_stale_undo_finds_nothing_and_leaves_a_newer_cash_back_on_the_same_row_alone() {
         ApiClient owner = seedHousehold().owner();
         UUID card = card(owner, "Travel Card", "0.00");
-        UUID row = bankRow(owner, card, TODAY, "15.00");
+        UUID row = bankRow(owner, card, today(), "15.00");
         ApiResponse first = recordWith(owner, card, "15.00", null, token(owner, card, "15.00"));
         assertThat(undo(owner, card, first.stringField("id")).status()).isEqualTo(204);
         ApiResponse second = recordWith(owner, card, "15.00", null, token(owner, card, "15.00"));
@@ -326,7 +334,7 @@ class CashBackIT extends ApiTestBase {
     void two_undos_of_one_cash_back_at_once_act_once() throws Exception {
         ApiClient owner = seedHousehold().owner();
         UUID card = card(owner, "Travel Card", "0.00");
-        String id = record(owner, card, "5.00", TODAY, null).stringField("id");
+        String id = record(owner, card, "5.00", today(), null).stringField("id");
 
         var pool = java.util.concurrent.Executors.newFixedThreadPool(2);
         try {
@@ -347,10 +355,11 @@ class CashBackIT extends ApiTestBase {
         ApiClient owner = seedHousehold().owner();
         UUID card = card(owner, "Travel Card", "0.00");
 
-        assertThat(record(owner, card, "0", TODAY, null).stringField("field")).isEqualTo("amount");
-        assertThat(record(owner, card, "-5.00", TODAY, null).stringField("field"))
+        assertThat(record(owner, card, "0", today(), null).stringField("field"))
                 .isEqualTo("amount");
-        ApiResponse future = record(owner, card, "5.00", TODAY.plusDays(3), null);
+        assertThat(record(owner, card, "-5.00", today(), null).stringField("field"))
+                .isEqualTo("amount");
+        ApiResponse future = record(owner, card, "5.00", today().plusDays(3), null);
         assertThat(future.status()).isEqualTo(400);
         assertThat(future.stringField("field")).isEqualTo("date");
         assertThat(record(owner, card, "5.00", LocalDate.of(1800, 1, 1), null).status())
@@ -359,7 +368,7 @@ class CashBackIT extends ApiTestBase {
                         owner.post(
                                         "/api/accounts/" + card + "/cash-back",
                                         "{\"amount\":\"5.00\",\"date\":\"%s\",\"surprise\":1}"
-                                                .formatted(TODAY))
+                                                .formatted(today()))
                                 .status())
                 .isEqualTo(400);
         assertThat(rows()).isZero();
@@ -373,10 +382,10 @@ class CashBackIT extends ApiTestBase {
         UUID old = createAccount(owner, "Old", null);
         archive(owner, old);
 
-        ApiResponse foreign = record(owner, card, "5.00", TODAY, euros);
+        ApiResponse foreign = record(owner, card, "5.00", today(), euros);
         assertThat(foreign.status()).isEqualTo(400);
         assertThat(foreign.stringField("reason")).isEqualTo("currency-mismatch");
-        assertThat(record(owner, card, "5.00", TODAY, old).status()).isEqualTo(409);
+        assertThat(record(owner, card, "5.00", today(), old).status()).isEqualTo(409);
         assertThat(rows()).isZero();
     }
 
@@ -386,10 +395,10 @@ class CashBackIT extends ApiTestBase {
         UUID checking = createAccount(owner, "Checking", null);
         UUID card = card(owner, "Travel Card", "0.00");
 
-        assertThat(record(owner, checking, "5.00", TODAY, null).status()).isEqualTo(404);
+        assertThat(record(owner, checking, "5.00", today(), null).status()).isEqualTo(404);
         assertThat(owner.get("/api/accounts/" + checking + "/cash-back").status()).isEqualTo(404);
-        assertThat(record(owner, UUID.randomUUID(), "5.00", TODAY, null).status()).isEqualTo(404);
-        assertThat(record(owner, card, "5.00", TODAY, UUID.randomUUID()).status()).isEqualTo(404);
+        assertThat(record(owner, UUID.randomUUID(), "5.00", today(), null).status()).isEqualTo(404);
+        assertThat(record(owner, card, "5.00", today(), UUID.randomUUID()).status()).isEqualTo(404);
         assertThat(undo(owner, card, UUID.randomUUID().toString()).status()).isEqualTo(404);
         assertThat(rows()).isZero();
     }
@@ -399,7 +408,7 @@ class CashBackIT extends ApiTestBase {
         ApiClient owner = seedHousehold().owner();
         UUID travel = card(owner, "Travel Card", "0.00");
         UUID grocery = card(owner, "Grocery Card", "0.00");
-        ApiResponse recorded = record(owner, travel, "5.00", TODAY, null);
+        ApiResponse recorded = record(owner, travel, "5.00", today(), null);
 
         assertThat(undo(owner, grocery, recorded.stringField("id")).status()).isEqualTo(404);
         assertThat(count("card_cash_backs")).isEqualTo(1);
@@ -409,10 +418,10 @@ class CashBackIT extends ApiTestBase {
     void an_archived_card_records_nothing_but_still_shows_and_undoes() {
         ApiClient owner = seedHousehold().owner();
         UUID card = card(owner, "Travel Card", "0.00");
-        ApiResponse recorded = record(owner, card, "5.00", TODAY, null);
+        ApiResponse recorded = record(owner, card, "5.00", today(), null);
         archive(owner, card);
 
-        assertThat(record(owner, card, "5.00", TODAY, null).status()).isEqualTo(409);
+        assertThat(record(owner, card, "5.00", today(), null).status()).isEqualTo(409);
         assertThat(summary(owner, card).get("thisYear").asString()).isEqualTo("5.0000");
         assertThat(undo(owner, card, recorded.stringField("id")).status()).isEqualTo(204);
     }
@@ -423,12 +432,12 @@ class CashBackIT extends ApiTestBase {
     void a_viewer_reads_cash_back_and_writes_nothing() {
         Household household = seedHousehold();
         UUID card = card(household.owner(), "Travel Card", "0.00");
-        ApiResponse recorded = record(household.owner(), card, "5.00", TODAY, null);
+        ApiResponse recorded = record(household.owner(), card, "5.00", today(), null);
 
         assertThat(household.viewer().get("/api/accounts/" + card + "/cash-back").status())
                 .isEqualTo(200);
         assertThat(household.viewer().get("/api/reports/cash-back").status()).isEqualTo(200);
-        assertThat(record(household.viewer(), card, "5.00", TODAY, null).status()).isEqualTo(403);
+        assertThat(record(household.viewer(), card, "5.00", today(), null).status()).isEqualTo(403);
         assertThat(undo(household.viewer(), card, recorded.stringField("id")).status())
                 .isEqualTo(403);
         assertThat(rate(household.viewer(), card, "1.5").status()).isEqualTo(403);
@@ -441,7 +450,7 @@ class CashBackIT extends ApiTestBase {
         Household household = seedHousehold();
         UUID card = card(household.owner(), "Travel Card", "0.00");
 
-        ApiResponse recorded = record(household.member(), card, "5.00", TODAY, null);
+        ApiResponse recorded = record(household.member(), card, "5.00", today(), null);
 
         assertThat(recorded.status()).isEqualTo(201);
         assertThat(undo(household.member(), card, recorded.stringField("id")).status())
@@ -455,8 +464,8 @@ class CashBackIT extends ApiTestBase {
         ApiClient phone = mobile(OWNER_EMAIL, OWNER_SECRET, "Phone");
         ApiClient viewerPhone = mobile(VIEWER_EMAIL, VIEWER_SECRET, "Phone");
 
-        assertThat(record(viewerPhone, card, "5.00", TODAY, null).status()).isEqualTo(403);
-        assertThat(record(phone, card, "5.00", TODAY, null).status()).isEqualTo(201);
+        assertThat(record(viewerPhone, card, "5.00", today(), null).status()).isEqualTo(403);
+        assertThat(record(phone, card, "5.00", today(), null).status()).isEqualTo(201);
         assertThat(phone.get("/api/accounts/" + card + "/cash-back").status()).isEqualTo(200);
         assertThat(accountBalance(household.owner(), card)).isEqualByComparingTo("5.0000");
     }
@@ -473,7 +482,7 @@ class CashBackIT extends ApiTestBase {
                         owner.withoutCsrfToken()
                                 .post(
                                         "/api/accounts/" + card + "/cash-back",
-                                        "{\"amount\":\"5.00\",\"date\":\"%s\"}".formatted(TODAY))
+                                        "{\"amount\":\"5.00\",\"date\":\"%s\"}".formatted(today()))
                                 .status())
                 .isEqualTo(403);
         assertThat(rows()).isZero();
@@ -483,7 +492,7 @@ class CashBackIT extends ApiTestBase {
     void another_households_card_and_cash_back_are_not_found() {
         ApiClient owner = seedHousehold().owner();
         UUID card = card(owner, "Travel Card", "0.00");
-        ApiResponse recorded = record(owner, card, "5.00", TODAY, null);
+        ApiResponse recorded = record(owner, card, "5.00", today(), null);
         UUID stranger = UUID.randomUUID();
         UUID them = UUID.randomUUID();
         UUID theirs = UUID.randomUUID();
@@ -517,8 +526,8 @@ class CashBackIT extends ApiTestBase {
                             });
 
             assertThat(owner.get("/api/accounts/" + theirs + "/cash-back").status()).isEqualTo(404);
-            assertThat(record(owner, theirs, "5.00", TODAY, null).status()).isEqualTo(404);
-            assertThat(record(owner, card, "5.00", TODAY, theirs).status()).isEqualTo(404);
+            assertThat(record(owner, theirs, "5.00", today(), null).status()).isEqualTo(404);
+            assertThat(record(owner, card, "5.00", today(), theirs).status()).isEqualTo(404);
             assertThat(undo(owner, theirs, recorded.stringField("id")).status()).isEqualTo(404);
             assertThat(read(owner.get("/api/reports/cash-back")).get("cards")).hasSize(1);
         } finally {
@@ -536,8 +545,8 @@ class CashBackIT extends ApiTestBase {
         UUID checking = createAccount(owner, "Checking", null);
         UUID row =
                 UUID.fromString(
-                        record(owner, card, "20.00", TODAY, null).stringField("transactionId"));
-        UUID out = createTransaction(owner, checking, TODAY.toString(), "-20.00", null);
+                        record(owner, card, "20.00", today(), null).stringField("transactionId"));
+        UUID out = createTransaction(owner, checking, today().toString(), "-20.00", null);
 
         ApiResponse paired =
                 owner.post(
@@ -566,7 +575,7 @@ class CashBackIT extends ApiTestBase {
         UUID bill = bill(owner, checking);
         ApiResponse linked =
                 owner.put(
-                        "/api/bills/" + bill + "/occurrences/" + TODAY,
+                        "/api/bills/" + bill + "/occurrences/" + today(),
                         "{\"status\":\"PAID\",\"transactionId\":\"%s\"}".formatted(row));
         assertThat(linked.status()).as(linked.body()).isEqualTo(409);
         assertThat(accountBalance(owner, card)).isEqualByComparingTo("22.0000");
@@ -579,7 +588,7 @@ class CashBackIT extends ApiTestBase {
         UUID checking = createAccount(owner, "Checking", null);
         UUID row =
                 UUID.fromString(
-                        record(owner, card, "20.00", TODAY, null).stringField("transactionId"));
+                        record(owner, card, "20.00", today(), null).stringField("transactionId"));
 
         org.assertj.core.api.Assertions.assertThatThrownBy(
                         () -> jdbc.update("UPDATE transactions SET amount = -20 WHERE id = ?", row))
@@ -591,7 +600,7 @@ class CashBackIT extends ApiTestBase {
                                         checking,
                                         row))
                 .hasMessageContaining("cash back");
-        UUID spend = createTransaction(owner, card, TODAY.toString(), "-3.00", null);
+        UUID spend = createTransaction(owner, card, today().toString(), "-3.00", null);
         org.assertj.core.api.Assertions.assertThatThrownBy(
                         () ->
                                 jdbc.update(
@@ -615,7 +624,7 @@ class CashBackIT extends ApiTestBase {
                 owner,
                 "POST",
                 "/api/accounts/" + card + "/cash-back",
-                "{\"amount\":\"5.00\",\"date\":\"%s\"}".formatted(TODAY));
+                "{\"amount\":\"5.00\",\"date\":\"%s\"}".formatted(today()));
 
         assertThat(rows()).isEqualTo(1);
         assertThat(accountBalance(owner, card)).isEqualByComparingTo("5.0000");
@@ -632,7 +641,7 @@ class CashBackIT extends ApiTestBase {
                 "POST",
                 "/api/accounts/" + card + "/cash-back",
                 "{\"amount\":\"40.00\",\"date\":\"%s\",\"depositAccountId\":\"%s\"}"
-                        .formatted(TODAY, checking));
+                        .formatted(today(), checking));
 
         assertThat(accountBalance(owner, checking)).isEqualByComparingTo("140.0000");
         assertThat(accountBalance(owner, card))
@@ -647,7 +656,7 @@ class CashBackIT extends ApiTestBase {
     void the_banks_row_is_used_and_undo_leaves_it() {
         ApiClient owner = seedHousehold().owner();
         UUID card = card(owner, "Travel Card", "-100.00");
-        UUID row = bankRow(owner, card, TODAY.minusDays(1), "15.00");
+        UUID row = bankRow(owner, card, today().minusDays(1), "15.00");
         BigDecimal before = accountBalance(owner, card);
         String token = token(owner, card, "15.00");
 
@@ -657,7 +666,7 @@ class CashBackIT extends ApiTestBase {
         assertThat(used.stringField("transactionId")).isEqualTo(row.toString());
         assertThat(used.body()).contains("\"recordedTransaction\":false");
         assertThat(used.body()).contains("\"fromBank\":true");
-        assertThat(used.stringField("date")).isEqualTo(TODAY.minusDays(1).toString());
+        assertThat(used.stringField("date")).isEqualTo(today().minusDays(1).toString());
         assertThat(accountBalance(owner, card))
                 .as("nothing new was recorded")
                 .isEqualByComparingTo(before);
@@ -678,7 +687,7 @@ class CashBackIT extends ApiTestBase {
         ApiClient owner = seedHousehold().owner();
         UUID card = card(owner, "Travel Card", "0.00");
         UUID checking = createAccount(owner, "Checking", null);
-        UUID row = bankRow(owner, checking, TODAY, "30.00");
+        UUID row = bankRow(owner, checking, today(), "30.00");
 
         ApiResponse used =
                 recordWith(owner, card, "30.00", checking, token(owner, checking, "30.00"));
@@ -694,7 +703,7 @@ class CashBackIT extends ApiTestBase {
         ApiClient owner = seedHousehold().owner();
         UUID card = card(owner, "Travel Card", "0.00");
         UUID other = createCategory(owner, "Rewards", "INCOME", null);
-        UUID row = createTransaction(owner, card, TODAY.toString(), "8.00", other);
+        UUID row = createTransaction(owner, card, today().toString(), "8.00", other);
         jdbc.update("UPDATE transactions SET external_id = ? WHERE id = ?", "sfin1:" + row, row);
 
         ApiResponse used = recordWith(owner, card, "8.00", null, token(owner, card, "8.00"));
@@ -710,7 +719,7 @@ class CashBackIT extends ApiTestBase {
         ApiClient owner = seedHousehold().owner();
         UUID card = card(owner, "Travel Card", "0.00");
         UUID checking = createAccount(owner, "Checking", null);
-        UUID row = bankRow(owner, card, TODAY, "15.00");
+        UUID row = bankRow(owner, card, today(), "15.00");
         String token = token(owner, card, "15.00");
 
         assertStale(recordWith(owner, card, "14.00", null, token));
@@ -726,7 +735,7 @@ class CashBackIT extends ApiTestBase {
     void repeating_a_request_that_used_the_banks_row_answers_with_the_one_recorded() {
         ApiClient owner = seedHousehold().owner();
         UUID card = card(owner, "Travel Card", "0.00");
-        bankRow(owner, card, TODAY, "15.00");
+        bankRow(owner, card, today(), "15.00");
         String token = token(owner, card, "15.00");
         ApiResponse first = recordWith(owner, card, "15.00", null, token);
 
@@ -744,16 +753,16 @@ class CashBackIT extends ApiTestBase {
         ApiClient owner = seedHousehold().owner();
         UUID card = card(owner, "Travel Card", "0.00");
         UUID checking = createAccount(owner, "Checking", null);
-        UUID row = bankRow(owner, checking, TODAY, "-42.00");
+        UUID row = bankRow(owner, checking, today(), "-42.00");
         UUID bill = bill(owner, checking);
         ApiResponse paid =
                 owner.put(
-                        "/api/bills/" + bill + "/occurrences/" + TODAY,
+                        "/api/bills/" + bill + "/occurrences/" + today(),
                         "{\"status\":\"PAID\",\"transactionId\":\"%s\"}".formatted(row));
         assertThat(paid.status()).as(paid.body()).isEqualTo(200);
         assertThat(candidates(owner, checking, "-42.00")).isEmpty();
 
-        bankRow(owner, checking, TODAY, "9.00");
+        bankRow(owner, checking, today(), "9.00");
         recordWith(owner, card, "9.00", checking, token(owner, checking, "9.00"));
         assertThat(candidates(owner, checking, "9.00")).isEmpty();
     }
@@ -762,13 +771,13 @@ class CashBackIT extends ApiTestBase {
     void declining_the_banks_row_records_a_new_one_and_asks_nothing() {
         ApiClient owner = seedHousehold().owner();
         UUID card = card(owner, "Travel Card", "0.00");
-        bankRow(owner, card, TODAY, "15.00");
+        bankRow(owner, card, today(), "15.00");
 
         ApiResponse recorded =
                 owner.post(
                         "/api/accounts/" + card + "/cash-back",
                         "{\"amount\":\"15.00\",\"date\":\"%s\",\"bankRowsDeclined\":true}"
-                                .formatted(TODAY));
+                                .formatted(today()));
 
         assertThat(recorded.status()).as(recorded.body()).isEqualTo(201);
         assertThat(rows()).isEqualTo(2);
@@ -780,7 +789,7 @@ class CashBackIT extends ApiTestBase {
     void a_viewers_token_request_is_refused() {
         Household household = seedHousehold();
         UUID card = card(household.owner(), "Travel Card", "0.00");
-        bankRow(household.owner(), card, TODAY, "15.00");
+        bankRow(household.owner(), card, today(), "15.00");
 
         assertThat(
                         household
@@ -788,7 +797,7 @@ class CashBackIT extends ApiTestBase {
                                 .post(
                                         "/api/bank-candidates",
                                         "{\"legs\":[{\"accountId\":\"%s\",\"amount\":\"15.00\",\"date\":\"%s\"}]}"
-                                                .formatted(card, TODAY))
+                                                .formatted(card, today()))
                                 .status())
                 .isEqualTo(403);
     }
@@ -825,7 +834,7 @@ class CashBackIT extends ApiTestBase {
                         {"name":"Power","expectedAmount":"42.00",
                          "schedule":{"kind":"MONTHLY","dayOfMonth":%d},"paidFromAccountId":"%s"}
                         """
-                                .formatted(TODAY.getDayOfMonth(), paidFrom));
+                                .formatted(today().getDayOfMonth(), paidFrom));
         assertThat(response.status()).as(response.body()).isEqualTo(201);
         return UUID.fromString(response.stringField("id"));
     }
@@ -855,7 +864,7 @@ class CashBackIT extends ApiTestBase {
                 "{\"amount\":\"%s\",\"date\":\"%s\"%s,\"bankMatchToken\":\"%s\"}"
                         .formatted(
                                 amount,
-                                TODAY,
+                                today(),
                                 into == null ? "" : ",\"depositAccountId\":\"" + into + "\"",
                                 token));
     }
@@ -886,7 +895,7 @@ class CashBackIT extends ApiTestBase {
                 client.post(
                         "/api/bank-candidates",
                         "{\"legs\":[{\"accountId\":\"%s\",\"amount\":\"%s\",\"date\":\"%s\"}]}"
-                                .formatted(account, amount, TODAY));
+                                .formatted(account, amount, today()));
         return read(response).get("legs").get(0).get("candidates");
     }
 

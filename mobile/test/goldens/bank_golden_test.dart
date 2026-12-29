@@ -5,6 +5,7 @@ import '../support/bank_row_shape.dart';
 import '../support/bank_shape.dart';
 import '../support/fixture_server.dart';
 import '../support/harness.dart';
+import '../support/ledger.dart';
 import '../support/plan_link_shape.dart';
 import 'golden_harness.dart';
 import 'plans_golden_helpers.dart' show below, settlePreview;
@@ -23,7 +24,7 @@ Future<TestPhone> _phone(
 }) {
   final server = FixtureServer.load('demo', state: 'demo')
     ..bank = shape.call
-    ..transform = transform
+    ..transform = transform ?? withBankOnLinked(shape)
     ..intercept = intercept;
   return pumpPhone(tester, v, TestPhone(server: server)..signedIn('owner'));
 }
@@ -31,8 +32,15 @@ Future<TestPhone> _phone(
 Future<TestPhone> _settings(WidgetTester tester, Variant v, BankShape shape) async {
   final phone = await _phone(tester, v, shape);
   await tapText(tester, 'More');
-  await tapText(tester, 'Bank connections');
+  await tapText(tester, 'Banks');
   return phone;
+}
+
+/// Scrolls so [finder] starts at the top of the screen.
+Future<void> _toTop(WidgetTester tester, Finder finder) async {
+  await revealIn(tester, finder);
+  await Scrollable.ensureVisible(tester.element(finder), alignment: 0);
+  await settle(tester);
 }
 
 Future<void> _down(WidgetTester tester, double by) async {
@@ -110,13 +118,13 @@ final List<Scenario> scenarios = [
 
   Scenario('bank-link-accounts', everyWay, (tester, v) async {
     final phone = await _settings(tester, v, BankShape(connections: [connection(links: [])]));
-    await tapText(tester, 'Link accounts');
+    await tapText(tester, 'Link more accounts');
     return phone;
   }),
 
   Scenario('bank-link-choices', bothThemes, (tester, v) async {
     final phone = await _settings(tester, v, BankShape(connections: [connection(links: [])]));
-    await tapText(tester, 'Link accounts');
+    await tapText(tester, 'Link more accounts');
     await useAs(tester, 'An existing account');
     await useAs(tester, 'A new account', index: -1);
     await _down(tester, 300);
@@ -130,7 +138,7 @@ final List<Scenario> scenarios = [
       v,
       BankShape(connections: [connection(links: [])])..brokerage = true,
     );
-    await tapText(tester, 'Link accounts');
+    await tapText(tester, 'Link more accounts');
     await useAs(tester, 'An investment', index: -1);
     await revealIn(tester, find.text('Investment name'));
     return phone;
@@ -155,7 +163,7 @@ final List<Scenario> scenarios = [
   Scenario('bank-link-new-card', bothThemes, (tester, v) async {
     final shape = BankShape(connections: [connection(links: [])])..savingsBalance = '-523.1000';
     final phone = await _settings(tester, v, shape);
-    await tapText(tester, 'Link accounts');
+    await tapText(tester, 'Link more accounts');
     await useAs(tester, 'A new account', index: -1);
     await tapVisible(tester, find.text('Type').last);
     await tester.tap(find.text('Credit card').last);
@@ -168,7 +176,7 @@ final List<Scenario> scenarios = [
   // A new account from the bank, marked below zero: the plain-words pair inside the inset card.
   Scenario('bank-link-new-overdrawn', bothThemes, (tester, v) async {
     final phone = await _settings(tester, v, BankShape(connections: [connection(links: [])]));
-    await tapText(tester, 'Link accounts');
+    await tapText(tester, 'Link more accounts');
     await useAs(tester, 'A new account', index: -1);
     await tapVisible(tester, find.text('Below zero (overdrawn)').last);
     await tester.ensureVisible(find.text('Money in it').last);
@@ -242,7 +250,7 @@ final List<Scenario> scenarios = [
         },
       ];
     final phone = await _settings(tester, v, shape);
-    await tapText(tester, 'Link accounts');
+    await tapText(tester, 'Link more accounts');
     await tapVisible(tester, find.text('Account').first);
     await tester.tap(find.text('Emergency Fund').last);
     await settle(tester);
@@ -268,7 +276,7 @@ final List<Scenario> scenarios = [
     PlanLinkShape().on(server);
     BankRowServer().on(server);
     final phone = await pumpPhone(tester, v, TestPhone(server: server)..signedIn('owner'));
-    await tapText(tester, 'Budget');
+    await openBillsTab(tester);
     await tapVisible(tester, below(tester, find.text('Mark paid'), 'Electricity'));
     await tapVisible(tester, find.byType(DropdownButtonFormField<String>).first);
     await tester.tap(find.textContaining('Everyday Checking').last);
@@ -282,7 +290,7 @@ final List<Scenario> scenarios = [
     BankRowServer().on(server);
     final phone = await pumpPhone(tester, v, TestPhone(server: server)..signedIn('owner'));
     await tapText(tester, 'Transactions');
-    await tapText(tester, 'Pay a card');
+    await moreAction(tester, 'Pay a card');
     await tapText(tester, 'Choose an account');
     await tapText(tester, 'Everyday Checking •4417');
     await tester.drag(
@@ -299,7 +307,7 @@ final List<Scenario> scenarios = [
     final phone = await pumpPhone(tester, v, TestPhone(server: server)..signedIn('owner'));
     await tapText(tester, 'More');
     await tapText(tester, 'Debt plan');
-    await tapVisible(tester, below(tester, find.text('Open'), 'RUNG 1'));
+    await tapVisible(tester, find.byKey(const ValueKey('rung-open-1')));
     await tapText(tester, 'Log a payment');
     await settlePreview(tester);
     await tapText(tester, 'Not tracked here');
@@ -322,7 +330,8 @@ final List<Scenario> scenarios = [
   Scenario('bank-account-difference', everyWay, (tester, v) async {
     final phone = await _phone(tester, v, BankShape(), transform: withBankOnChecking);
     await tapText(tester, 'Accounts');
-    await revealIn(tester, find.textContaining('Bank says'));
+    // The linked group at the top: its row, the chip and the gap line under it.
+    await _toTop(tester, find.text('Linked to your bank'));
     return phone;
   }),
 
@@ -337,10 +346,11 @@ final List<Scenario> scenarios = [
           uri.path.endsWith('/bank-gap') ? (status: 200, body: gapBody()) : null,
     );
     await tapText(tester, 'Accounts');
-    await revealIn(tester, find.textContaining('Bank says'));
-    await tester.tap(find.textContaining('Bank says'));
+    await revealIn(tester, find.textContaining('Your bank says'));
+    await tester.tap(find.textContaining('Your bank says'));
     await settle(tester);
-    await revealIn(tester, find.text('Corner Diner'));
+    // The opened line at the top, with what the bank lacks under it.
+    await _toTop(tester, find.textContaining('Your bank says'));
     return phone;
   }),
 
@@ -413,7 +423,7 @@ final List<Scenario> scenarios = [
       // Charges: the entries and their total are negative, as the server sends them.
       gap: gapWithPending(pendingTotal: '-4.0000', unexplainedAfterPending: '1.0000'),
     );
-    await tester.tap(find.textContaining('Bank says'));
+    await tester.tap(find.textContaining('Your bank says'));
     await settle(tester);
     await revealIn(tester, find.text('Gas station hold'));
     return phone;
@@ -428,7 +438,7 @@ final List<Scenario> scenarios = [
       pending: pendingBody(),
       gap: gapWithPending(),
     );
-    await tester.tap(find.textContaining('Bank says'));
+    await tester.tap(find.textContaining('Your bank says'));
     await settle(tester);
     await tapVisible(tester, find.widgetWithText(TextButton, "Use the bank's balance"));
     return phone;
@@ -457,7 +467,11 @@ final List<Scenario> scenarios = [
         ],
       ),
     );
-    await revealIn(tester, find.text('You may need to sign in again at SimpleFIN Bridge.'));
+    // The link's one line: the bank gone quiet, and what to do.
+    await revealIn(
+      tester,
+      find.textContaining('You may need to sign in again at SimpleFIN Bridge.'),
+    );
     return phone;
   }),
 ];
@@ -485,6 +499,6 @@ Future<TestPhone> _linked184(
     },
   );
   await tapText(tester, 'Accounts');
-  await revealIn(tester, find.textContaining('Bank says'));
+  await revealIn(tester, find.textContaining('Your bank says'));
   return phone;
 }

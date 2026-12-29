@@ -2,10 +2,10 @@ import 'package:budget_owl/features/debt/presentation/debt_detail_screen.dart' s
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../goldens/plans_golden_helpers.dart' show below;
 import '../support/fixture_server.dart';
 import '../support/harness.dart';
 import '../support/terms_shape.dart';
+import 'bills_finders.dart';
 import 'plans_harness.dart';
 
 /// From when, Amount history and Changes over time (#61, ADR-0056), through the widget tree. The
@@ -25,9 +25,9 @@ void main() {
     who: who,
     prepare: prepare,
     on: (p) async {
-      await p.tap('Budget');
-      // Phone and Rent are paid this month, so they sit in the folded Paid line.
-      await tapVisible(tester, find.textContaining('Paid ('));
+      await p.openBills();
+      // Rent is the oldest paid row this month, behind Show all.
+      await showAllPaid(tester);
     },
   );
 
@@ -49,7 +49,7 @@ void main() {
         await p.tap('Debt plan');
       },
     );
-    await tapVisible(tester, below(tester, find.text('Open'), 'RUNG 1'));
+    await tapVisible(tester, find.byKey(const ValueKey('rung-open-1')));
     if (terms) await p.tap('Terms');
     return p;
   }
@@ -63,7 +63,7 @@ void main() {
           method == 'GET' ? termsList(demoDebtTerms()) : (status: 204, body: null);
 
   Future<void> editPhone(Plans p) async {
-    await p.tapTooltip('Actions for Phone');
+    await tapVisible(p.tester, more('Phone').first);
     await p.tap('Edit');
   }
 
@@ -326,8 +326,10 @@ void main() {
       final handle = tester.ensureSemantics();
       final p = await bills(tester, state: 'viewer', who: 'viewer', prepare: withBillTerms);
 
-      expect(find.byTooltip('Actions for Rent'), findsNothing);
-      await tapVisible(tester, find.bySemanticsLabel('Amount history for Rent'));
+      // A VIEWER's More holds the history and nothing that edits.
+      await tapVisible(tester, more('Rent').first);
+      expect(find.text('Edit'), findsNothing);
+      await tapVisible(tester, find.text('Amount history'));
 
       expect(text('Amount history'), findsWidgets);
       expect(text('From Jan 15, 2027'), findsOneWidget);
@@ -343,7 +345,8 @@ void main() {
       final handle = tester.ensureSemantics();
       await bills(tester, state: 'viewer', who: 'viewer');
 
-      await tapVisible(tester, find.bySemanticsLabel('Amount history for Rent'));
+      await tapVisible(tester, more('Rent').first);
+      await tapVisible(tester, find.text('Amount history'));
 
       expect(text('This server does not keep a history of changes.'), findsOneWidget);
       handle.dispose();
@@ -362,6 +365,8 @@ void main() {
         },
       );
 
+      // Among the bill's facts, in its More.
+      await tapVisible(tester, more('Rent').first);
       expect(text('Changes from Jan 15, 2027'), findsOneWidget);
     });
 

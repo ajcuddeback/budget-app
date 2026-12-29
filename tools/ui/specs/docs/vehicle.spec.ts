@@ -1,5 +1,6 @@
 import { expect, test } from '../../helpers/doc-capture.js';
 import { mockApi } from '../../helpers/mock-api.js';
+import { openOptionalFeatures } from '../../helpers/nav.js';
 
 /**
  * Screens for the guide estimate-your-cars-value (#151). The car is the demo household's Subaru;
@@ -16,13 +17,13 @@ test('@doc filling in a car and estimating its value', async ({ page, doc }) => 
   doc.guide('estimate-your-cars-value');
   await mockApi(page, { session: 'owner', adminSettings: { vinLookupEnabled: true } });
 
-  await page.goto('/assets?tab=vehicles');
-  const prompt = page.getByRole('link', { name: /Estimate its value from what you paid/ });
+  await page.goto('/assets');
+  const prompt = page.getByRole('link', { name: /^Estimate the value\s+Subaru Outback/ });
   await expect(prompt).toBeVisible();
   await doc.capture(
     'prompt',
-    'The Subaru Outback on the Vehicles tab, with the line Estimate its value from what you paid under it.',
-    { focus: prompt.locator('xpath=ancestor::section[1]'), highlight: prompt, step: 1 },
+    'The Subaru Outback’s card on Things you own, with Estimate the value among its actions.',
+    { focus: page.getByTestId('asset-ast-0001'), highlight: prompt, step: 1 },
   );
 
   await prompt.click();
@@ -33,7 +34,7 @@ test('@doc filling in a car and estimating its value', async ({ page, doc }) => 
   await expect(card.getByLabel('Make')).toHaveValue('SUBARU');
   await doc.capture(
     'lookup',
-    'The details form after Look up: the VIN typed in, the note that only the VIN is sent to vpic.nhtsa.dot.gov, and the year, make and model filled in.',
+    'The details form after Fill in from the VIN: the VIN typed in, the note that it sends only the VIN, to the US government’s free decoder, and the year, make and model filled in.',
     { focus: card },
   );
 
@@ -63,14 +64,14 @@ test('@doc the estimate on the Assets page', async ({ page, doc }) => {
   doc.guide('estimate-your-cars-value');
   await mockApi(page, { session: 'owner', vehicle: 'filled' });
 
-  await page.goto('/assets?tab=vehicles');
-  const line = page.getByText('Estimated: bought for $32,000.00 in March 2023, about 15% a year');
-  await expect(line).toBeVisible();
+  await page.goto('/assets');
+  const car = page.getByTestId('asset-ast-0001');
+  const line = car.getByTestId('source');
+  await expect(line).toContainText('Estimate · ');
   await doc.capture(
     'list',
-    'Subaru Outback on the Vehicles tab with its estimated value and the line Estimated: bought for $32,000.00 in March 2023, about 15% a year.',
-    // The row alone: the chart above is the value-history shape, not this estimate.
-    { focus: line.locator('xpath=ancestor::section[1]'), highlight: line },
+    'The Subaru Outback’s card with its estimated value: the Estimate chip and Estimate · Aug 15.',
+    { focus: car, highlight: line },
   );
 });
 
@@ -79,6 +80,7 @@ test('@doc the VIN lookup switch', async ({ page, doc }) => {
   await mockApi(page, { session: 'owner' });
 
   await page.goto('/admin');
+  await openOptionalFeatures(page);
   const section = page.locator('section[aria-labelledby="admin-vin-lookup-heading"]');
   await section.scrollIntoViewIfNeeded();
   await doc.capture(

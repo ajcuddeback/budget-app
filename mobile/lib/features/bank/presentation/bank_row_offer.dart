@@ -247,7 +247,7 @@ class BankRowPicker extends StatelessWidget {
                                 // A payee from a bank file: its own text, its own direction.
                                 final String who => Text(
                                   who,
-                                  style: text.bodySmall?.copyWith(color: context.colors.muted),
+                                  style: text.bodySmall?.copyWith(color: context.colors.ink2),
                                 ),
                                 null => null,
                               },

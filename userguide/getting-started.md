@@ -23,18 +23,21 @@ The first time Budget Owl starts, it asks you to create one account. That accoun
 
 1. Open Budget Owl in your web browser, at the address of your server.
 
-   You'll see **Set up Budget Owl**.
+   You'll see **Let's get you set up**, step 1 of 3.
 
-2. Fill in **Your name**, **Email address**, **Password** and **Household name**.
+2. Fill in **Your name**, **Email address** and **Password**, then select **Continue**.
 
-   The password needs at least 12 characters. **Base currency** starts as **USD — US Dollar**;
-   change it if your household uses another.
+   The password needs at least 12 characters.
 
-3. Select **Create account**.
+3. Fill in **Household name**, then select **Continue**.
 
-   You are signed in, and you land on the **Household** screen with yourself listed as **Owner**.
+   **Main currency** starts as **USD — US Dollar**; change it if your household uses another.
 
-![The Set up Budget Owl screen: a notice about who can see what, then the form for your name, email address, password, household name and base currency.](images/create-your-account--setup-form.png)
+4. Check the summary, then select **Create my household**.
+
+   You are signed in as the household's **Owner**, and you land on **Home**.
+
+![The first setup step, Let's get you set up: your name, email address and password, and a Continue button.](images/create-your-account--setup-form.png)
 
 **You will be able to see everything anyone in your household records.** You are the person
 running this instance, so every transaction, every balance and every note in it is visible to you.
@@ -49,7 +52,7 @@ that option is not covered here yet — email and password is.
 
 Budget Owl does not send email. You create an invitation link and send it to the person yourself.
 
-1. Select **More** in the menu across the top, then **Household**, and select **Invite someone**.
+1. Select **Settings** in the menu on the left, select the **Household** tab, then select **Invite someone**.
 
 2. Enter their email address, choose their role, and select **Create link**.
 
@@ -85,7 +88,7 @@ let them. If you run the server, you can change that, and choose how people sign
 Tell Budget Owl where your money sits. Do this once for each account, and everything you record
 later belongs to one of them.
 
-1. Select **Accounts** in the menu across the top, then select **Add your first account**.
+1. Select **Accounts** in the menu on the left, then select **Add your first account**.
 
 2. Fill in **Name**, choose the **Type** and the **Currency**, and scroll down inside the window
    to **Opening balance**.
@@ -122,7 +125,7 @@ A category is how you say what money was **for**. You already have about twenty 
 don't have to design a list before you start, and this step is five minutes of tidying rather than
 homework.
 
-1. Select **More** in the menu across the top, then **Categories**.
+1. Select **Settings** in the menu on the left, then **Household**, then **Categories**.
 
    They're grouped under **Income** and **Spending**, with sub-categories indented under their
    parent.
@@ -157,7 +160,7 @@ Full steps: [Organise your categories](features/organise-your-categories.md).
 This is the thing you'll do most. Everything else in Budget Owl is worked out from it, and there's
 nothing to tidy up first.
 
-1. Select **Transactions** in the menu across the top — it's also where Budget Owl starts when you
+1. Select **Transactions** in the menu on the left — it's also where Budget Owl starts when you
    sign in.
 
 2. Select **Record a transaction**.
@@ -197,7 +200,7 @@ An envelope is money set aside for one kind of spending this month — groceries
 It's for the spending that changes week to week; something owed on a date, like rent, is a bill
 instead (step 6).
 
-1. Select **More** in the menu across the top, then **Envelopes**, then select **Add an envelope**.
+1. Select **Budget** in the menu on the left, then **This month**, then select **Add an envelope**.
 
 2. Enter a **Name**, check the **Month**, and enter the **Amount** you're setting aside.
 
@@ -236,7 +239,7 @@ Full steps: [Set up an envelope](features/set-up-an-envelope.md) and
 Rent, subscriptions and payday are the predictable half of your money. Put them in once and they
 appear in every month they fall in — and Budget Owl can tell you what's left.
 
-1. Select **Budget** in the menu across the top.
+1. Select **Budget** in the menu on the left, then **Bills & income**.
 
    You'll see **Budget**, opened on the month you're in.
 
@@ -282,7 +285,7 @@ Full steps: [See what's left this month](features/see-whats-left-this-month.md),
 Money going from your current account into savings hasn't been spent, and money coming back out
 hasn't been earned. It's the same money in a different place, and it goes in as a **transfer**.
 
-1. Select **Transactions** in the menu across the top.
+1. Select **Transactions** in the menu on the left.
 
 2. Select **Move money**, beside **Record a transaction**.
 
@@ -324,7 +327,7 @@ Full steps, correcting one, and deleting one:
 If you owe money on a card or a loan, put it in once and Budget Owl works out when it's gone and
 which one to attack first.
 
-1. Select **More** in the menu across the top, then **Debt plan**, then select **Add a debt**.
+1. Select **Plans** in the menu on the left, then **Debt plan**, then select **Add a debt**.
 
 2. Fill in the name, the **Balance now** and **The date that balance was true**, the **Annual rate**
    and the **Minimum payment**.
@@ -366,7 +369,7 @@ Full steps: [Add a debt](features/add-a-debt.md),
 
 A trip, a new laptop, an emergency fund: a goal is money you're putting aside for something.
 
-1. Select **More** in the menu across the top, then **Goals**, then select **Add a goal**.
+1. Select **Plans** in the menu on the left, then **Goals**, then select **New goal**.
 
 2. Fill in **What it is for** and **How much it needs**, and a **Month you want it by** if you have
    one.
@@ -377,7 +380,7 @@ A trip, a new laptop, an emergency fund: a goal is money you're putting aside fo
 
 4. Select **Add a goal**.
 
-   ![The Goals page: New laptop, Japan and Emergency fund, each with a bar, how much is saved of the target, and a sentence saying when it gets there.](images/save-towards-a-goal--list.png)
+   ![The Goals page: New laptop, Japan and Emergency fund as cards, each with how much is saved of the target, a bar, and a line saying what it takes.](images/save-towards-a-goal--list.png)
 
 **A goal's monthly amount comes off what's left to spend**, in full, from the start of the month.
 Money you mean to save isn't money you can spend.

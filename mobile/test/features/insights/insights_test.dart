@@ -66,11 +66,15 @@ void main() {
     String who = 'owner',
     FakeSharer? sharer,
     Directory? temporary,
+    double textScale = 1,
+    Size size = const Size(390, 844),
   }) async {
     final server = FixtureServer.load(file, state: state);
     await pumpApp(
       tester,
       TestPhone(server: server, temporaryDirectory: temporary)..signedIn(who),
+      textScale: textScale,
+      size: size,
       overrides: [if (sharer != null) fileSharerProvider.overrideWithValue(sharer)],
     );
     await tester.tap(find.text('More'));
@@ -86,7 +90,7 @@ void main() {
   }
 
   group('the reports', () {
-    testWidgets("twelve months by the phone's date, and July as the last complete month", (
+    testWidgets("twelve months by the phone's date: the range, this month, and the last complete", (
       tester,
     ) async {
       final server = await openInsights(tester);
@@ -95,59 +99,129 @@ void main() {
         server.served,
         containsAll([
           'GET /api/reports/income-and-spending?from=2025-09&to=2026-08',
+          'GET /api/reports/spending-by-category?from=2026-08&to=2026-08',
           'GET /api/reports/spending-by-category?from=2026-07&to=2026-07',
         ]),
       );
-      expect(find.text('INCOME VS SPENDING'), findsOneWidget);
-      expect(find.textContaining('Avg kept'), findsOneWidget);
-      expect(find.text('WHERE JULY 2026 WENT'), findsOneWidget);
-      expect(find.text('Groceries'), findsWidgets);
+      expect(find.text('Insights'), findsWidgets);
+      expect(find.text('How your money moved over time.'), findsOneWidget);
+      expect(find.text('6 months'), findsOneWidget);
+      expect(find.text('12 months'), findsOneWidget);
     });
 
-    testWidgets('a range chip asks report 1 again and saves nothing', (tester) async {
+    testWidgets("two tiles, every figure the server's", (tester) async {
+      await openInsights(tester);
+
+      expect(find.text('Kept a month, on average'), findsOneWidget);
+      expect(find.text(r'$1,078.65'), findsOneWidget);
+      expect(find.text('Over 11 full months'), findsOneWidget);
+      expect(find.text('August so far'), findsOneWidget);
+      expect(find.text(r'July: $1,943.10 in all'), findsOneWidget);
+      // A server without API gap 9 sends no averages of spending or income: no such tile.
+      expect(find.text('Average spent a month'), findsNothing);
+      expect(find.text('Average coming in'), findsNothing);
+    });
+
+    // The lead's decision (redesign-a.md, decision 10): two to a row when two fit at this width
+    // and text size, one under another when not. The same 10 rem rule as the web's grid.
+    group('the tiles sit side by side only when two fit', () {
+      double topOf(WidgetTester tester, String label) => tester.getTopLeft(find.text(label)).dy;
+
+      testWidgets('side by side on a 390-wide phone at normal text size', (tester) async {
+        await openInsights(tester);
+        expect(topOf(tester, 'Kept a month, on average'), topOf(tester, 'August so far'));
+      });
+
+      testWidgets('one under another at large text', (tester) async {
+        await openInsights(tester, textScale: 2);
+        expect(
+          topOf(tester, 'August so far'),
+          greaterThan(topOf(tester, 'Kept a month, on average')),
+        );
+      });
+
+      testWidgets('one under another on a narrow screen', (tester) async {
+        await openInsights(tester, size: const Size(320, 700));
+        expect(
+          topOf(tester, 'August so far'),
+          greaterThan(topOf(tester, 'Kept a month, on average')),
+        );
+      });
+    });
+
+    testWidgets('the bars say which month is not finished, and the table has the figures', (
+      tester,
+    ) async {
+      await openInsights(tester);
+
+      await revealIn(tester, find.text('Coming in and going out'));
+      expect(find.text('Coming in'), findsOneWidget);
+      expect(find.text('Going out'), findsOneWidget);
+      expect(find.text("August isn't finished yet."), findsOneWidget);
+      await tapVisible(tester, find.text('Show as a table'));
+      await revealIn(tester, find.text('July 2026'));
+    });
+
+    testWidgets('where August went, with the share and what needs a category', (tester) async {
+      await openInsights(tester);
+
+      await revealIn(tester, find.text('Where August went'));
+      expect(find.text('Groceries'), findsWidgets);
+      await revealIn(tester, find.text(r'$92.15 needs a category'));
+    });
+
+    testWidgets('July is compared with June, row by row, in amounts', (tester) async {
+      await openInsights(tester);
+
+      await revealIn(tester, find.text('Compared with June'));
+      await revealIn(tester, find.text(r'$12.55 more than June'));
+      await revealIn(tester, find.text(r'$2.65 less than June'));
+      await revealIn(tester, find.text('Same as June'));
+    });
+
+    testWidgets('the month in progress is never compared', (tester) async {
+      // The last complete month's report served as still open: the card stays away rather than
+      // set a month in progress against a whole one.
+      final server = FixtureServer.load('insights', state: 'demo')
+        ..transform = (path, body) =>
+            path == '/api/reports/spending-by-category' && body is Map && body['from'] == '2026-07'
+            ? {...body, 'complete': false}
+            : body;
+      await pumpApp(tester, TestPhone(server: server)..signedIn('owner'));
+      await tester.tap(find.text('More'));
+      await settle(tester);
+      await tapVisible(tester, find.text('Insights'));
+
+      await revealIn(tester, find.text('Where August went'));
+      expect(find.textContaining('Compared with', skipOffstage: false), findsNothing);
+      expect(find.textContaining('than August', skipOffstage: false), findsNothing);
+    });
+
+    testWidgets('a range asks report 1 again and saves nothing', (tester) async {
       final server = await openInsights(tester);
 
-      await tapVisible(tester, find.text('6 mo'));
+      await tapVisible(tester, find.text('6 months'));
 
       expect(server.served.last, 'GET /api/reports/income-and-spending?from=2026-03&to=2026-08');
       expect(server.served.where((s) => !s.startsWith('GET')), isEmpty);
     });
 
-    testWidgets('steps back a month, and never past the current one', (tester) async {
-      final server = await openInsights(tester);
-
-      await tapVisible(tester, find.byTooltip('Next month'));
-      expect(find.text('WHERE AUGUST 2026 HAS GONE SO FAR'), findsOneWidget);
-      final forward = tester.widget<IconButton>(
-        find.ancestor(of: find.byTooltip('Next month'), matching: find.byType(IconButton)),
-      );
-      expect(forward.onPressed, isNull);
-
-      await tapVisible(tester, find.byTooltip('Previous month'));
-      await tapVisible(tester, find.byTooltip('Previous month'));
-      expect(server.served.last, 'GET /api/reports/spending-by-category?from=2026-06&to=2026-06');
-      expect(find.text('WHERE JUNE 2026 WENT'), findsOneWidget);
-    });
-
     testWidgets('a VIEWER sees exactly what an owner sees, export included', (tester) async {
       final server = await openInsights(tester, state: 'viewer', who: 'viewer');
 
-      expect(find.textContaining('Avg kept'), findsOneWidget);
+      expect(find.text('Kept a month, on average'), findsOneWidget);
       expect(find.text('Download CSV'), findsWidgets);
       expect(server.served.where((s) => !s.startsWith('GET')), isEmpty);
     });
 
-    testWidgets('nothing recorded is a sentence, not a flat line and a zero average', (
+    testWidgets('nothing recorded is one sentence, not a flat line and a zero average', (
       tester,
     ) async {
       await openInsights(tester, file: 'insights-states', state: 'empty');
 
-      expect(
-        find.text('Nothing recorded between September 2025 and August 2026 yet.'),
-        findsOneWidget,
-      );
-      expect(find.textContaining('Avg kept'), findsNothing);
-      expect(find.text('Nothing was spent in July 2026.'), findsOneWidget);
+      expect(find.text('Nothing to show yet. Insights fill in after a month.'), findsOneWidget);
+      expect(find.text('Kept a month, on average'), findsNothing);
+      expect(find.text('Coming in and going out'), findsNothing);
     });
 
     testWidgets('two currencies are two complete reports, never one figure', (tester) async {
@@ -162,7 +236,8 @@ void main() {
 
   group('CSV export', () {
     Future<void> download(WidgetTester tester) async {
-      // The income card's, the first of the two.
+      // The income card's, under Show as a table: the first of the two once it is open.
+      await tapVisible(tester, find.text('Show as a table'));
       await tapVisible(tester, find.text('Download CSV').first);
       // The export writes, shares and deletes real files: wait for it to finish, not for a fixed
       // time, which a loaded machine outlasts (a dismissed share's forget was once not yet done).

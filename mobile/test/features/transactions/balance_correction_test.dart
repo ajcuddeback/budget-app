@@ -6,10 +6,11 @@ import 'package:material_ui/material_ui.dart';
 import '../../support/balance_correction_shape.dart';
 import '../../support/fixture_server.dart';
 import '../../support/harness.dart';
+import '../../support/ledger.dart';
 
 /// A balance correction in the ledger (accounts.md, #133): a row that reads **Balance correction**,
-/// never needs a category, and offers only its note and Delete. The ledger is the demo's recording
-/// with the correction put first by hand.
+/// never needs a category, and whose detail sheet offers only its note and Delete. The ledger is the
+/// demo's recording with the correction put first by hand.
 void main() {
   final l = AppLocalizationsEn();
 
@@ -60,8 +61,9 @@ void main() {
     await open(tester);
 
     expect(find.text(l.transactions_balanceCorrection), findsOneWidget);
+    // The meta line, one fact an item: the hint, the account, then the note.
     expect(find.textContaining(l.transactions_balanceCorrectionHint), findsOneWidget);
-    expect(find.text('Bank statement'), findsOneWidget);
+    expect(find.textContaining('Bank statement'), findsOneWidget);
     expect(find.text(l.transactions_noPayee), findsNothing);
     // Scoped to the correction's own row: the demo's other rows may still need a category.
     expect(
@@ -76,18 +78,23 @@ void main() {
     );
   });
 
-  testWidgets('the row offers only Edit (the note) and Delete', (tester) async {
+  testWidgets('the detail sheet offers only Edit (the note) and Delete, in its box', (
+    tester,
+  ) async {
     await open(tester);
 
-    await tapVisible(tester, find.text(l.transactions_balanceCorrection));
+    await openRow(tester, l.transactions_balanceCorrection);
 
-    expect(find.text(l.common_edit), findsOneWidget);
-    expect(find.text(l.common_delete), findsOneWidget);
-    expect(find.text(l.transactions_categorise), findsNothing);
-    expect(find.text(l.transactions_putInEnvelope), findsNothing);
-    expect(find.text(l.transactions_pair), findsNothing);
-    expect(find.text(l.transactions_split), findsNothing);
-    expect(find.textContaining('bill', findRichText: true), findsNothing);
+    expect(inDetail(find.text(l.transactions_balanceCorrectionHint)), findsOneWidget);
+    expect(inDetail(find.text(l.common_edit)), findsOneWidget);
+    expect(inDetail(find.text(l.common_delete)), findsOneWidget);
+    expect(inDetail(find.text(l.transactions_panel_whatWasIt)), findsNothing);
+    expect(inDetail(find.text(l.transactions_panel_putInEnvelope)), findsNothing);
+    expect(inDetail(find.text(l.transactions_panel_match)), findsNothing);
+    expect(inDetail(find.text(l.transactions_panel_extras)), findsNothing);
+    expect(inDetail(find.text(l.transactions_pair)), findsNothing);
+    expect(inDetail(find.text(l.transactions_split)), findsNothing);
+    expect(inDetail(find.textContaining('bill', findRichText: true)), findsNothing);
   });
 
   testWidgets('Edit opens a note-only sheet, and saving sends just the note and version', (
@@ -102,8 +109,8 @@ void main() {
         return (status: 200, body: correctionRow(note: 'New'));
       },
     );
-    await tapVisible(tester, find.text(l.transactions_balanceCorrection));
-    await tapVisible(tester, find.text(l.common_edit));
+    await openRow(tester, l.transactions_balanceCorrection);
+    await inSheet(tester, l.common_edit);
 
     expect(find.widgetWithText(TextFormField, l.transactions_note), findsOneWidget);
     expect(find.widgetWithText(TextFormField, 'Amount'), findsNothing);
@@ -128,8 +135,8 @@ void main() {
         return (status: 204, body: null);
       },
     );
-    await tapVisible(tester, find.text(l.transactions_balanceCorrection));
-    await tapVisible(tester, find.text(l.common_delete));
+    await openRow(tester, l.transactions_balanceCorrection);
+    await inSheet(tester, l.common_delete);
     await tapVisible(tester, find.text(l.common_delete).last);
 
     expect(deleted, ['/api/transactions/$correctionId']);

@@ -1,6 +1,7 @@
 import 'package:budget_owl/features/planner/domain/planner.dart';
 import 'package:budget_owl/features/planner/presentation/comparison_run.dart';
 import 'package:budget_owl/l10n/gen/app_localizations.dart';
+import 'package:budget_owl/shared/widgets/months_line_chart.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -49,6 +50,10 @@ void main() {
 
   testWidgets('lists the 12 months with each difference in words', (tester) async {
     await pump(tester, run());
+    // The blocks are behind Show as a table; the chart alone labels its axis.
+    expect(find.text('January 2027'), findsNothing);
+    await tester.tap(find.text('Show as a table'));
+    await tester.pump();
 
     // Each month names its block; the first and last also label the chart's axis.
     expect(find.text('September 2026'), findsNWidgets(2));
@@ -56,6 +61,21 @@ void main() {
     expect(find.text('January 2027'), findsOneWidget);
     expect(find.text('No change'), findsOneWidget);
     expect(find.text(r'+$400.00 more left'), findsNWidgets(11));
+  });
+
+  testWidgets('draws this scenario solid in chart-1 and the real budget dashed in chart-3', (
+    tester,
+  ) async {
+    await pump(tester, run());
+
+    final chart = tester.widget<MonthsLineChart>(find.byType(MonthsLineChart));
+    final scenario = chart.series.firstWhere((s) => s.id == 'scenario');
+    final real = chart.series.firstWhere((s) => s.id == 'real');
+    expect(scenario.compared, isFalse);
+    expect(real.compared, isTrue, reason: 'dashed');
+    expect(scenario.name, 'This scenario');
+    expect(real.name, 'Real budget');
+    expect(scenario.color, isNot(real.color));
   });
 
   testWidgets('says both debt-free months when both sides clear every debt', (tester) async {

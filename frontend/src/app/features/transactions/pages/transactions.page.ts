@@ -1,6 +1,8 @@
-import { toSignal } from '@angular/core/rxjs-interop';
+import { OwlNoteComponent } from '../../../shared/components/owl-note.component';
+import { SheetComponent } from '../../../shared/components/sheet.component';
 import { BankPairsService } from '../../bank/data/bank-pairs.service';
 import { BankService } from '../../bank/data/bank.service';
+import { StatementNamesService } from '../../bills/data/statement-names';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -10,15 +12,19 @@ import {
   computed,
   inject,
   signal,
+  effect,
+  untracked,
 } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { Observable, catchError, firstValueFrom, map, of } from 'rxjs';
+import { Observable, firstValueFrom } from 'rxjs';
 import { ApiError, asApiError, isOldServer } from '../../../core/api-error';
 import { AuthService } from '../../../core/auth.service';
+import { PageAction, pageAction } from '../../../core/shell/page-action';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { MessageKey } from '../../../core/i18n/messages';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
-import { MoneyPipe } from '../../../core/i18n/format.pipes';
+import { DateOnlyPipe, MoneyPipe } from '../../../core/i18n/format.pipes';
+import { currentPeriod, shiftPeriod } from '../../../core/period';
 import { LastAccountService } from '../../../core/last-account.service';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog.component';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
@@ -37,6 +43,11 @@ import { GoalsService } from '../../goals/data/goals.service';
 import { AssetsService } from '../../assets/data/assets.service';
 import { MovesService } from '../../assets/data/moves.service';
 import { MoveTarget } from '../data/transaction-patch';
+import {
+  CategoryPick,
+  DetailPanelComponent,
+  PayeeCategory,
+} from '../components/detail-panel.component';
 import { DuplicateWarningComponent } from '../components/duplicate-warning.component';
 import { PlanLinkPanelComponent } from '../components/plan-link-panel.component';
 import { PutInEnvelopeComponent } from '../components/put-in-envelope.component';
@@ -54,7 +65,15 @@ import {
   patchIsEmpty,
   signedAmount,
 } from '../data/transaction-patch';
-import { Ledger, LedgerQuery, Transaction, transferGroupIdOf } from '../data/transaction.models';
+import {
+  DayTotal,
+  Ledger,
+  LedgerQuery,
+  LedgerSource,
+  Transaction,
+  isLedgerSource,
+  transferGroupIdOf,
+} from '../data/transaction.models';
 import {
   AttachRequest,
   DuplicateMatch,
@@ -62,7 +81,14 @@ import {
   PlanCandidates,
 } from '../data/plan-link.models';
 import { PlanLinkService } from '../data/plan-link.service';
-import { LEDGER_PAGE_SIZE, TransactionsService } from '../data/transactions.service';
+import { TransactionsService } from '../data/transactions.service';
+import {
+  NO_SIGNALS,
+  RowSignals,
+  dayTotalsByDate,
+  payeeCategoryIds,
+  signalsFrom,
+} from '../data/timeline';
 import {
   TransferFormValue,
   buildTransferCreate,
@@ -126,7 +152,11 @@ const FORM_PLAN_DEBOUNCE_MS = 300;
     RouterLink,
     TranslatePipe,
     MoneyPipe,
+    DateOnlyPipe,
     ErrorAlertComponent,
+    DetailPanelComponent,
+    SheetComponent,
+    OwlNoteComponent,
     NoHouseholdComponent,
     TransactionListComponent,
     TransactionDialogComponent,
@@ -160,33 +190,31 @@ export class TransactionsPage {
   private readonly auth = inject(AuthService);
   private readonly i18n = inject(I18nService);
   private readonly bankPairs = inject(BankPairsService);
-  private readonly bankService = inject(BankService);
+  private readonly bank = inject(BankService);
+  private readonly statementNames = inject(StatementNamesService);
   private readonly injector = inject(Injector);
 
   /**
-   * Card payments still waiting for the bank's side (ADR-0082): their rows say so instead of
-   * "Needs a category". Any failure, an older server's included, leaves the rows as they were.
+   * What *Needs you* asks about rows on this page, for their chips. Any read that fails, an older
+   * server's included, leaves the rows without its questions.
    */
-  protected readonly waitingIds = toSignal(
-    this.bankPairs.overview().pipe(
-      map(
-        (overview) =>
-          new Set(
-            overview.waiting
-              .filter((one) => one.state === 'WAITING')
-              .map((one) => one.row.transactionId),
-          ) as ReadonlySet<string>,
-      ),
-      catchError(() => of(new Set<string>() as ReadonlySet<string>)),
-    ),
-    { initialValue: new Set<string>() as ReadonlySet<string> },
-  );
+  protected readonly signals = signal<RowSignals>(NO_SIGNALS);
 
   protected readonly loading = signal(true);
   protected readonly loadError = signal<ApiError | null>(null);
   protected readonly noHousehold = signal(false);
 
   private readonly ledger = signal<Ledger | null>(null);
+  /** The pages before the newest one, kept as **Show more** appends. */
+  private readonly earlierRows = signal<readonly Transaction[]>([]);
+  /** Those pages' day totals, so a day header keeps its figure once the next page is read. */
+  private readonly earlierDayTotals = signal<readonly DayTotal[]>([]);
+  protected readonly loadingMore = signal(false);
+  /** How many rows the current filters leave with no category, for its chip and the owl note. */
+  protected readonly uncategorisedCount = signal(0);
+  /** Nothing recorded at all, whatever the filters: the first-run sentence instead of a list. */
+  protected readonly neverRecorded = signal(false);
+  protected readonly usesBanks = signal(false);
   protected readonly accounts = signal<readonly Account[]>([]);
   /** Whether any account is linked to a bank, so the New from your bank filter means something. */
   protected readonly anyLinked = computed(() => this.accounts().some((account) => !!account.bank));
@@ -203,11 +231,25 @@ export class TransactionsPage {
   protected readonly filterUncategorised = signal(
     inject(ActivatedRoute).snapshot.queryParamMap.get('filter') === 'uncategorised',
   );
-  protected readonly filterFrom = signal('');
-  protected readonly filterTo = signal('');
+  /** The month in view by default, first day to last (transactions.md). */
+  private readonly monthStart = `${currentPeriod()}-01`;
+  private readonly monthEnd = lastDayOf(currentPeriod());
+  protected readonly filterFrom = signal(this.monthStart);
+  protected readonly filterTo = signal(this.monthEnd);
   protected readonly filterSearch = signal('');
   /** Only rows with this tag; the ledger then also says the tag's total across every page. */
   protected readonly filterTagId = signal('');
+  /** `?payeeId=`, from a payee chosen in the jump bar: one payee's rows, asked by id. */
+  protected readonly filterPayeeId = signal('');
+  /** The filtered payee's name, from the rows it matched; null before any row is in. */
+  protected readonly filterPayeeName = computed(() => {
+    const id = this.filterPayeeId();
+    return id === ''
+      ? null
+      : (this.ledger()?.content.find((row) => row.payeeId === id)?.payeeName ?? null);
+  });
+  /** *From your bank* or *Typed by hand*; `''` is both. One at a time. */
+  protected readonly filterSource = signal<LedgerSource | ''>('');
   /**
    * Only the rows New from the bank (#184, rule 33d): `?newFromBank=1`, from an account's
    * *"2 new transactions from your bank"*. Sent to the server as `newFromBank=true`.
@@ -234,16 +276,26 @@ export class TransactionsPage {
     return role === 'OWNER' || role === 'MEMBER';
   });
 
-  protected readonly transactions = computed(() => this.ledger()?.content ?? []);
-  protected readonly totalElements = computed(() => this.ledger()?.totalElements ?? 0);
-  protected readonly totalPages = computed(() => this.ledger()?.totalPages ?? 0);
-  protected readonly pageTotal = computed(() => this.ledger()?.pageTotal ?? null);
-  protected readonly pageTotalCurrency = computed(() => this.ledger()?.pageTotalCurrency ?? '');
+  protected readonly transactions = computed(() => [
+    ...this.earlierRows(),
+    ...(this.ledger()?.content ?? []),
+  ]);
+  protected readonly hasMore = computed(() => this.page() + 1 < (this.ledger()?.totalPages ?? 0));
   /** Whether the answer is about a tag, so the line under the list can say its total. */
   protected readonly showsTagTotal = computed(
     () => this.filterTagId() !== '' && this.ledger()?.tagTotal !== undefined,
   );
   protected readonly tagTotal = computed(() => this.ledger()?.tagTotal ?? null);
+  /**
+   * The server answers `source` and `payeeId` from the release that sends `dayTotals` (0.9.0). An
+   * older one would ignore `source` and list everything under a chip that says otherwise, so the
+   * two source chips are drawn only when the ledger says it has them.
+   */
+  protected readonly sourceAvailable = computed(() => this.ledger()?.dayTotals !== undefined);
+  /** The day headers' totals, as the server sent them for every page shown. */
+  protected readonly dayTotals = computed(() =>
+    dayTotalsByDate([...this.earlierDayTotals(), ...(this.ledger()?.dayTotals ?? [])]),
+  );
   protected readonly tagTotalCurrency = computed(() => this.ledger()?.tagTotalCurrency ?? '');
 
   /** Only unarchived accounts may take a new transaction. */
@@ -258,12 +310,215 @@ export class TransactionsPage {
       this.filterAccountId() !== '' ||
       this.filterCategoryId() !== '' ||
       this.filterUncategorised() ||
-      this.filterFrom() !== '' ||
-      this.filterTo() !== '' ||
+      this.filterFrom() !== this.monthStart ||
+      this.filterTo() !== this.monthEnd ||
       this.filterSearch().trim() !== '' ||
       this.filterTagId() !== '' ||
+      this.filterSource() !== '' ||
+      this.filterPayeeId() !== '' ||
       this.filterNewFromBank(),
   );
+
+  /** `YYYY-MM` when the dates are one whole month, the chip's value; else empty. */
+  protected readonly filterMonth = computed(() => {
+    const from = this.filterFrom();
+    const to = this.filterTo();
+    if (!/^\d{4}-\d{2}-01$/.test(from)) {
+      return '';
+    }
+    const month = from.slice(0, 7);
+    return to === lastDayOf(month) ? month : '';
+  });
+  /** Whole months, one or more back to back: what the end line and **Show July** can extend. */
+  protected readonly wholeMonths = computed(() => {
+    const from = this.filterFrom();
+    const to = this.filterTo();
+    return (
+      /^\d{4}-\d{2}-01$/.test(from) &&
+      /^\d{4}-\d{2}-\d{2}$/.test(to) &&
+      to === lastDayOf(to.slice(0, 7)) &&
+      from <= to
+    );
+  });
+  protected readonly customDates = computed(
+    () =>
+      this.filterMonth() === '' &&
+      !this.wholeMonths() &&
+      (this.filterFrom() !== '' || this.filterTo() !== ''),
+  );
+  protected readonly earlierMonthName = computed(() =>
+    this.i18n.formatMonthName(Number(shiftPeriod(this.filterFrom().slice(0, 7), -1).slice(5))),
+  );
+
+  // ---------------------------------------------------------------------- the detail panel
+
+  private readonly selectedId = signal<string | null>(null);
+  /** The row as chosen, until the list it came from has it again after a re-read. */
+  private readonly chosen = signal<Transaction | null>(null);
+  protected readonly selected = computed(() => {
+    const id = this.selectedId();
+    return id === null ? null : (this.transactions().find((row) => row.id === id) ?? this.chosen());
+  });
+  /** The other leg of a transfer the timeline drew as one row. */
+  protected readonly selectedPartner = computed(() => {
+    const row = this.selected();
+    const group = row === null ? null : transferGroupIdOf(row);
+    if (group === null || !this.showAccountColumn()) {
+      return null;
+    }
+    return (
+      this.transactions().find((leg) => leg.id !== row!.id && transferGroupIdOf(leg) === group) ??
+      null
+    );
+  });
+  protected readonly selectedAccount = computed(
+    () => this.accounts().find((account) => account.id === this.selected()?.accountId) ?? null,
+  );
+  protected readonly selectedEnvelopes = computed(() => {
+    const row = this.selected();
+    return row ? (this.envelopesByPeriod()[row.date.slice(0, 7)] ?? []) : [];
+  });
+
+  /** Opens the panel on a row: its month's envelopes and, for a writer, what it might pay. */
+  protected async select(row: Transaction): Promise<void> {
+    this.closePlanLink();
+    this.chosen.set(row);
+    this.selectedId.set(row.id);
+    void this.ensureEnvelopes(row.date.slice(0, 7));
+    if (!this.canWrite() || row.transfer || row.balanceCorrection === true) {
+      return;
+    }
+    void this.loadPayeeHistory(row);
+    try {
+      const found = await firstValueFrom(this.planLinks.candidates(row.id));
+      if (this.selectedId() === row.id && this.planTarget() === null) {
+        this.planCandidates.set(found);
+      }
+    } catch {
+      // The row says "Nothing due near this date"; Match asks again and shows its own error.
+    }
+  }
+
+  /** Closes the panel; the sheet puts focus back on the row it was opened from. */
+  protected closePanel(): void {
+    this.closePlanLink();
+    this.selectedId.set(null);
+    this.chosen.set(null);
+    this.payeeHistory.set(null);
+  }
+
+  /** The open row's payee's latest rows, for *What was it?*; `null` until read, or for none. */
+  private readonly payeeHistory = signal<{
+    readonly rowId: string;
+    readonly rows: readonly Transaction[];
+  } | null>(null);
+
+  /**
+   * Up to two categories the payee was filed under before, newest first, named as the picker names
+   * them. Worked out against the row as it is now, so the one just picked drops out.
+   */
+  protected readonly payeeCategories = computed((): readonly PayeeCategory[] => {
+    const row = this.selected();
+    const history = this.payeeHistory();
+    if (row === null || history === null || history.rowId !== row.id || !this.canWrite()) {
+      return [];
+    }
+    const known = new Map(this.pickableCategories().map((category) => [category.id, category]));
+    return payeeCategoryIds(history.rows, row, new Set(known.keys())).map((id) => {
+      const category = known.get(id)!;
+      return {
+        id,
+        label: category.parentName
+          ? this.i18n.t('transactions.categoryPath', {
+              parent: category.parentName,
+              name: category.name,
+            })
+          : category.name,
+      };
+    });
+  });
+
+  /**
+   * Reads the payee's rows when the panel opens on one. A row filed by its splits, or moved to an
+   * investment, is not offered one tap to a category. A failure leaves only **Other…**.
+   */
+  private async loadPayeeHistory(row: Transaction): Promise<void> {
+    this.payeeHistory.set(null);
+    const payeeId = row.payeeId;
+    if (!payeeId || row.investment || (row.splits ?? []).length > 0) {
+      return;
+    }
+    try {
+      const page = await firstValueFrom(this.service.payeeHistory(payeeId));
+      if (this.selectedId() === row.id) {
+        // Narrowed here as well: a server older than `payeeId` answers with everybody's rows.
+        this.payeeHistory.set({
+          rowId: row.id,
+          rows: page.content.filter((one) => one.payeeId === payeeId),
+        });
+      }
+    } catch {
+      // Other… still files it.
+    }
+  }
+
+  /**
+   * A *What was it?* chip: the write the edit form makes when only the category changed, the
+   * version read and the category, nothing else. A synced row's amount, date and account are not
+   * in it, so the bank's figures are left as they are.
+   */
+  protected async pickCategory(pick: CategoryPick): Promise<void> {
+    const row = pick.transaction;
+    await this.run(
+      row,
+      () => this.service.update(row.id, { version: row.version, categoryId: pick.categoryId }),
+      'transactions.updated',
+    );
+    if (this.actionError() !== null) {
+      await this.reloadLedger();
+    }
+  }
+
+  /** The panel's accessible name: the payee, or the account for a row with none. */
+  protected panelLabel(row: Transaction): string {
+    return row.payeeName ?? row.accountName;
+  }
+
+  /**
+   * Back from Match to the panel: the candidates stay, so the match row keeps saying what the
+   * server suggested rather than "Nothing due near this date".
+   */
+  protected backFromMatch(): void {
+    this.planTarget.set(null);
+    this.planError.set(null);
+  }
+
+  protected openMatch(): void {
+    const row = this.selected();
+    if (row) {
+      void this.openPlanLink(row);
+    }
+  }
+
+  /** Delete, from Edit's footer: asked to confirm, as from anywhere else. */
+  protected deleteFromEdit(row: Transaction): void {
+    this.closeDialog();
+    this.askToDelete(row);
+  }
+
+  /** Up to three payees from the rows already loaded, newest first, for *Add spending*. */
+  protected readonly recentPayees = computed(() => {
+    const names: string[] = [];
+    for (const row of this.transactions()) {
+      if (row.payeeName && !row.transfer && !names.includes(row.payeeName)) {
+        names.push(row.payeeName);
+      }
+      if (names.length === 3) {
+        break;
+      }
+    }
+    return names;
+  });
 
   /** With the ledger filtered to one account, the per-row account column is noise. */
   protected readonly showAccountColumn = computed(() => this.filterAccountId() === '');
@@ -385,6 +640,9 @@ export class TransactionsPage {
     };
   });
 
+  /** The + button's Add spending, and the jump bar's Move money and Pay a card. */
+  private readonly asked = pageAction();
+
   /**
    * `?accountId=`, from the import page's "See them in the ledger", is only a starting filter: the
    * server scopes the query to the caller's household whatever id it is given.
@@ -395,16 +653,56 @@ export class TransactionsPage {
     if (wanted) {
       this.filterAccountId.set(wanted);
     }
+    const fresh = ['1', 'true'].includes(query.get('newFromBank') ?? '');
+    // A link that starts on a filter wants every row it matches, not only this month's: a bank's
+    // new rows may be filed under an earlier month.
+    const payee = query.get('payeeId');
+    if (wanted || fresh || payee || query.get('tagId') || this.filterUncategorised()) {
+      this.filterFrom.set('');
+      this.filterTo.set('');
+    }
     // `?tagId=`, from a tag's count on the Categories page. Scoped by the server like any filter.
     const tagged = query.get('tagId');
     if (tagged) {
       this.filterTagId.set(tagged);
     }
-    const fresh = query.get('newFromBank');
-    if (fresh === '1' || fresh === 'true') {
+    // `?source=BANK` or `?source=HAND`: the bank and typed-by-hand chips. Anything else is ignored.
+    const source = query.get('source');
+    if (isLedgerSource(source)) {
+      this.filterSource.set(source);
+    }
+    // `?newFromBank=1`, from an account's "N new transactions from your bank" (rule 33d).
+    if (fresh) {
       this.filterNewFromBank.set(true);
     }
+    // `?payeeId=`, from a payee chosen in the jump bar: by id, so no name is ever in the address.
+    if (payee) {
+      this.filterPayeeId.set(payee);
+    }
     void this.load(query.get('transaction'));
+    effect(() => {
+      const action = this.asked();
+      if (action === null || this.loading()) {
+        return;
+      }
+      untracked(() => {
+        this.asked.set(null);
+        this.runAction(action);
+      });
+    });
+  }
+
+  private runAction(action: PageAction): void {
+    if (!this.canWrite() || this.openAccounts().length === 0) {
+      return;
+    }
+    if (action === 'add') {
+      this.openAdd();
+    } else if (action === 'move' && this.canTransfer()) {
+      this.openTransfer();
+    } else if (action === 'pay-card' && this.hasOpenCard()) {
+      this.openPayCards();
+    }
   }
 
   /**
@@ -428,6 +726,7 @@ export class TransactionsPage {
         this.filterAccountId.set(shown.accountId);
         this.filterFrom.set(shown.date);
         this.filterTo.set(shown.date);
+        void this.select(shown);
       }
       // Alongside the rest, not after it: nothing waits on tags, and a failure leaves none.
       void this.loadTags();
@@ -437,9 +736,12 @@ export class TransactionsPage {
         firstValueFrom(this.categoriesService.list()),
       ]);
       this.showLedger(ledger);
+      this.earlierRows.set([]);
+      this.earlierDayTotals.set([]);
       this.accounts.set(accounts.content);
       this.categories.set(categories.content);
       this.noHousehold.set(false);
+      void this.afterRead(ledger);
     } catch (thrown) {
       const error = asApiError(thrown);
       if (error.status === 403) {
@@ -460,13 +762,91 @@ export class TransactionsPage {
     this.tags.set(await firstValueFrom(this.tagsService.listOrNone()));
   }
 
-  /** Re-queries the ledger alone, leaving the accounts and categories already in hand. */
+  /**
+   * Re-queries every page already shown, leaving the accounts and categories in hand. Grouping is
+   * per page, as paging is: a write re-reads what the person was looking at, not the whole ledger.
+   */
   private async reloadLedger(): Promise<void> {
     try {
-      this.showLedger(await firstValueFrom(this.service.list(this.query())));
+      const pages = await Promise.all(
+        Array.from({ length: this.page() + 1 }, (_, index) =>
+          firstValueFrom(this.service.list({ ...this.query(), page: index })),
+        ),
+      );
+      const newest = pages.at(-1)!;
+      this.earlierRows.set(this.keepNew(pages.slice(0, -1).flatMap((one) => one.content)));
+      this.earlierDayTotals.set(pages.slice(0, -1).flatMap((one) => one.dayTotals ?? []));
+      this.showLedger(newest);
+      void this.afterRead(pages[0]);
     } catch (thrown) {
       this.loadError.set(asApiError(thrown));
     }
+  }
+
+  /** **Show more**: the next page, appended under the days already shown. */
+  protected async showMore(): Promise<void> {
+    if (!this.hasMore()) {
+      return;
+    }
+    this.loadingMore.set(true);
+    try {
+      const next = await firstValueFrom(
+        this.service.list({ ...this.query(), page: this.page() + 1 }),
+      );
+      this.earlierRows.update((rows) => [...rows, ...(this.ledger()?.content ?? [])]);
+      this.earlierDayTotals.update((days) => [...days, ...(this.ledger()?.dayTotals ?? [])]);
+      this.page.update((index) => index + 1);
+      this.showLedger(next);
+    } catch (thrown) {
+      this.actionError.set(asApiError(thrown));
+    } finally {
+      this.loadingMore.set(false);
+    }
+  }
+
+  /** **Show July**: the month before the first day in view, added to what is shown. */
+  protected async showEarlierMonth(): Promise<void> {
+    this.filterFrom.set(`${shiftPeriod(this.filterFrom().slice(0, 7), -1)}-01`);
+    await this.refilter();
+  }
+
+  /**
+   * What a read leaves to find out besides the rows: the uncategorised count, the row questions,
+   * and, on an empty first page, whether anything was ever recorded. Each failure leaves its own
+   * part out; none of them is the ledger.
+   */
+  private async afterRead(first: Ledger): Promise<void> {
+    // The whole queue, whatever else is filtered: it is what the chip and the owl note count.
+    const unfiled = firstValueFrom(this.service.list({ uncategorised: true, page: 0 })).then(
+      (found) => found.totalElements,
+      () => 0,
+    );
+    const everything =
+      first.totalElements === 0 && !this.filtered()
+        ? firstValueFrom(this.service.list({ page: 0 })).then(
+            (found) => found.totalElements === 0,
+            () => false,
+          )
+        : Promise.resolve(false);
+    const [count, never] = await Promise.all([unfiled, everything, this.loadSignals()]);
+    this.uncategorisedCount.set(count);
+    this.neverRecorded.set(never);
+    if (never) {
+      const status = await firstValueFrom(this.bank.status()).catch(() => null);
+      this.usesBanks.set(status !== null && status.configured && status.enabled !== false);
+    }
+  }
+
+  private async loadSignals(): Promise<void> {
+    const [inbox, questions, pairs] = await Promise.all([
+      firstValueFrom(this.statementNames.inbox()).catch(() => null),
+      firstValueFrom(this.bank.questions()).then(
+        (page) => page.content,
+        () => [],
+      ),
+      firstValueFrom(this.bankPairs.overview()).catch(() => null),
+    ]);
+    this.signals.set(signalsFrom(inbox, questions, pairs));
   }
 
   /**
@@ -474,14 +854,7 @@ export class TransactionsPage {
    * it has rendered tells the server they were seen (rule 33d).
    */
   private showLedger(ledger: Ledger): void {
-    const content = ledger.content.map((row) => {
-      if (row.newFromBank) {
-        this.shownNew.add(row.id);
-        return row;
-      }
-      return this.shownNew.has(row.id) ? { ...row, newFromBank: true } : row;
-    });
-    this.ledger.set({ ...ledger, content });
+    this.ledger.set({ ...ledger, content: this.keepNew(ledger.content) });
     const through = newestNew(ledger.content);
     if (through !== null && (this.seenThrough === null || Date.parse(through) > this.seenThrough)) {
       this.seenThrough = Date.parse(through);
@@ -489,10 +862,21 @@ export class TransactionsPage {
     }
   }
 
+  /** The rows, with New kept on each already shown as New this visit; new ones are remembered. */
+  private keepNew(rows: readonly Transaction[]): Transaction[] {
+    return rows.map((row) => {
+      if (row.newFromBank) {
+        this.shownNew.add(row.id);
+        return row;
+      }
+      return this.shownNew.has(row.id) ? { ...row, newFromBank: true } : row;
+    });
+  }
+
   /** Moves the caller's own New mark forward. Advisory: a failure only means New shows again. */
   private async markSeen(through: string): Promise<void> {
     try {
-      await firstValueFrom(this.bankService.markRowsSeen(through));
+      await firstValueFrom(this.bank.markRowsSeen(through));
     } catch {
       // Nothing to tell anyone: the rows stay New for next time.
     }
@@ -512,6 +896,8 @@ export class TransactionsPage {
       to: this.filterTo() || undefined,
       search: this.filterSearch() || undefined,
       tagId: this.filterTagId() || undefined,
+      source: this.filterSource() || undefined,
+      payeeId: this.filterPayeeId() || undefined,
       newFromBank: this.filterNewFromBank() || undefined,
       page: this.page(),
     };
@@ -534,17 +920,35 @@ export class TransactionsPage {
     await this.refilter();
   }
 
+  /** The work queue is every row with no category, so turning it on drops the dates too. */
   protected async toggleUncategorised(): Promise<void> {
     const next = !this.filterUncategorised();
     this.filterUncategorised.set(next);
     if (next) {
       this.filterCategoryId.set('');
+      this.filterFrom.set('');
+      this.filterTo.set('');
+    } else {
+      this.filterFrom.set(this.monthStart);
+      this.filterTo.set(this.monthEnd);
     }
     await this.refilter();
   }
 
   protected async setFrom(value: string): Promise<void> {
     this.filterFrom.set(value);
+    await this.refilter();
+  }
+
+  /** The month chip: that month, first day to last. */
+  protected async setMonth(value: string): Promise<void> {
+    if (value === '') {
+      this.filterFrom.set('');
+      this.filterTo.set('');
+    } else {
+      this.filterFrom.set(`${value}-01`);
+      this.filterTo.set(lastDayOf(value));
+    }
     await this.refilter();
   }
 
@@ -558,6 +962,12 @@ export class TransactionsPage {
     await this.refilter();
   }
 
+  /** *From your bank* and *Typed by hand* exclude each other: pressing the one on turns it off. */
+  protected async toggleSource(source: LedgerSource): Promise<void> {
+    this.filterSource.set(this.filterSource() === source ? '' : source);
+    await this.refilter();
+  }
+
   protected async setTagFilter(value: string): Promise<void> {
     this.filterTagId.set(value);
     await this.refilter();
@@ -567,25 +977,25 @@ export class TransactionsPage {
     this.filterAccountId.set('');
     this.filterCategoryId.set('');
     this.filterUncategorised.set(false);
-    this.filterFrom.set('');
-    this.filterTo.set('');
+    this.filterFrom.set(this.monthStart);
+    this.filterTo.set(this.monthEnd);
     this.filterSearch.set('');
     this.filterTagId.set('');
+    this.filterSource.set('');
+    this.filterPayeeId.set('');
     this.filterNewFromBank.set(false);
+    await this.refilter();
+  }
+
+  protected async clearPayee(): Promise<void> {
+    this.filterPayeeId.set('');
     await this.refilter();
   }
 
   /** Any filter change goes back to page 0: page 3 of a different query is not a page at all. */
   private async refilter(): Promise<void> {
     this.page.set(0);
-    await this.reloadLedger();
-  }
-
-  protected async goToPage(next: number): Promise<void> {
-    if (next < 0 || next >= this.totalPages()) {
-      return;
-    }
-    this.page.set(next);
+    this.closePanel();
     await this.reloadLedger();
   }
 
@@ -1047,6 +1457,9 @@ export class TransactionsPage {
     }
     this.pendingDelete.set(null);
     await this.run(target, () => this.service.remove(target.id), 'transactions.deleted');
+    if (this.actionError() === null) {
+      this.closePanel();
+    }
   }
 
   // ------------------------------------------------------------------------- moving money
@@ -1183,6 +1596,9 @@ export class TransactionsPage {
       () => this.transfersService.remove(target.transferGroupId),
       'transfers.deleted',
     );
+    if (this.actionError() === null) {
+      this.closePanel();
+    }
   }
 
   // ------------------------------------------------------------------ pairing (rule 12)
@@ -1284,6 +1700,7 @@ export class TransactionsPage {
         }),
       );
       this.closePair();
+      this.closePanel();
       this.notice.set('pairing.paired');
       await this.reloadLedger();
     } catch (thrown) {
@@ -1327,6 +1744,9 @@ export class TransactionsPage {
       () => this.transfersService.split(target.transfer.id, target.transfer.version),
       'pairing.splitDone',
     );
+    if (this.actionError() === null) {
+      this.closePanel();
+    }
   }
 
   private resetTransferState(): void {
@@ -1370,8 +1790,6 @@ export class TransactionsPage {
     }
   }
 
-  protected readonly pageSize = LEDGER_PAGE_SIZE;
-
   private resetDialogState(): void {
     this.closePlanLink();
     this.cardNotice.set([]);
@@ -1381,6 +1799,12 @@ export class TransactionsPage {
     this.actionError.set(null);
     this.actionErrorSubject.set(null);
   }
+}
+
+/** The last day of a `YYYY-MM` month, as `YYYY-MM-DD`. */
+function lastDayOf(period: string): string {
+  const [year, month] = period.split('-').map(Number);
+  return `${period}-${`${new Date(year, month, 0).getDate()}`.padStart(2, '0')}`;
 }
 
 /** The newest `createdAt` among the rows the server flags New (rule 33d), as it sent it. */

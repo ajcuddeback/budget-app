@@ -78,9 +78,9 @@ export interface ApplyRow {
     .apply-warning {
       margin: 0;
       padding: var(--space-3);
-      border: 1px solid var(--color-divider);
+      border: 1px solid var(--line);
       border-radius: var(--radius-md);
-      background: var(--color-surface);
+      background: var(--surface);
     }
     .apply-rows {
       margin: 0;
@@ -93,7 +93,7 @@ export interface ApplyRow {
       justify-content: space-between;
       gap: var(--space-2) var(--space-4);
       padding-block: var(--space-2);
-      border-block-end: 1px solid var(--color-divider);
+      border-block-end: 1px solid var(--line);
     }
     .apply-row dd {
       margin: 0;

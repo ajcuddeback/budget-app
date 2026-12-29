@@ -14,7 +14,7 @@ appear, for everyone in your household.
 
 ## See it for all your cards
 
-1. Select **Accounts** in the menu across the top.
+1. Select **Accounts** in the menu on the left.
 
    Under each credit card with a limit, you see how much of it is used and what's still available,
    with a thin bar. When two or more cards have a limit, the line under **Credit cards** adds them

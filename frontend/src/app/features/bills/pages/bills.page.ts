@@ -1,20 +1,32 @@
 import { PaysCard, debtBoxDebt, debtPaysCard } from '../../../core/debt-box';
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  signal,
+  effect,
+  untracked,
+} from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Observable, firstValueFrom } from 'rxjs';
 import { ApiError, asApiError } from '../../../core/api-error';
 import { AuthService } from '../../../core/auth.service';
+import { pageAction } from '../../../core/shell/page-action';
 import { DateOnlyPipe, MoneyPipe } from '../../../core/i18n/format.pipes';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { MessageKey } from '../../../core/i18n/messages';
-import { addAmounts, sameAmount, trimAmount } from '../../../core/money';
+import { sameAmount, trimAmount } from '../../../core/money';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { LastAccountService } from '../../../core/last-account.service';
-import { currentPeriod, isPeriod, shiftPeriod } from '../../../core/period';
+import { currentPeriod, isPeriod } from '../../../core/period';
+import { ChipComponent } from '../../../shared/components/chip.component';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog.component';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
 import { NoHouseholdComponent } from '../../../shared/components/no-household.component';
+import { InboxAction, InboxItemComponent } from '../../../shared/components/inbox-item.component';
+import { MonthSwitcherComponent } from '../../../shared/components/month-switcher.component';
 import { PayLinkComponent } from '../../../shared/components/pay-link.component';
 import { HelpToggleComponent } from '../../../shared/components/help-toggle.component';
 import { TermsHistoryRow } from '../../../shared/terms-history';
@@ -96,7 +108,27 @@ import { BillsService } from '../data/bills.service';
 import { StatementNameDraft, StatementNamesService } from '../data/statement-names';
 import { IncomeService } from '../data/income.service';
 import { scheduleSaid } from '../data/schedule-text';
-import { Schedule } from '../data/schedule.models';
+import { Schedule, scheduleKindKey } from '../data/schedule.models';
+import {
+  BillRow,
+  PaycheckRow,
+  billCounts,
+  daysLate,
+  hasNoSetDate,
+  isZeroAmount,
+  nearDay,
+  notDueBills,
+  paidOn,
+  paidRows,
+  paycheckCounts,
+  paycheckRows,
+  skippedRows,
+  stillToPay,
+  asksAbout,
+} from '../data/bills-month';
+import { BillMatchesStore } from '../data/bill-matches.store';
+import { BillAnswer, BillQuestionListComponent } from '../components/bill-question-list.component';
+import { BillAnswerNoticeComponent } from '../components/answer-notice.component';
 import { PeriodSummaryService } from '../data/summary.service';
 import { BankService } from '../../bank/data/bank.service';
 import { AdviceService } from '../../advice/data/advice.service';
@@ -137,11 +169,34 @@ type PendingAction =
   | { kind: 'removeTerms'; bill: Bill; termsId: string }
   | { kind: 'deleteIncome'; source: IncomeSource };
 
+/** A bill row as drawn: its one meta fact and its date block, worked out once. */
+interface RowView extends BillRow {
+  readonly key: string;
+  readonly meta: string;
+  readonly day: string;
+  readonly month: string;
+  /** The date the block shows: due, or paid for a paid row. */
+  readonly date: string;
+}
+
+interface PaycheckView extends PaycheckRow {
+  readonly key: string;
+  readonly meta: string;
+}
+
+/** Paid shows the latest three until Show all (`bills-and-income.md`, *Redesign (A)*). */
+const PAID_SHOWN = 3;
+/** Looks like a bill shows at most three, with See all opening Needs you. */
+const SUGGESTIONS_SHOWN = 3;
+
 /**
  * Bills & Income — the predictable half of a household's money.
  *
- * Four blocks, in the order the designs show them: what's left, income, bills, and a link to
- * envelopes. Five behaviours here are the feature's rules rather than UI taste:
+ * Laid out as the warm redesign's *Bills & income* tab (`bills-and-income.md`, *Redesign (A)*):
+ * three figure tiles, then **Still to pay** and **Paid** beside **Coming in**, then the bills not due
+ * this month. What's left and the cards that explain it sit below, under one quiet heading, until
+ * Budget's *Still free* card carries them. Each row shows one meta fact and its one action; every
+ * correction and every bill-level control is one *More* disclosure away. The rules below hold:
  *
  * - **The page leads with what's left, and that figure goes negative.** It is rendered negative,
  *   never clamped: "you are £180 short this month" is the information somebody needs, and the
@@ -188,10 +243,16 @@ type PendingAction =
     UseTransactionComponent,
     RetireIncomeComponent,
     PayLinkComponent,
+    MonthSwitcherComponent,
+    ChipComponent,
+    InboxItemComponent,
+    BillQuestionListComponent,
+    BillAnswerNoticeComponent,
     OverByComponent,
     MoneyTipsComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [BillMatchesStore],
   templateUrl: './bills.page.html',
   styleUrl: './bills.page.css',
 })
@@ -217,6 +278,10 @@ export class BillsPage {
   protected readonly loading = signal(true);
   protected readonly loadError = signal<ApiError | null>(null);
   protected readonly noHousehold = signal(false);
+  /** Each read of the month fails on its own, and says so in its own section. */
+  protected readonly billsError = signal<ApiError | null>(null);
+  protected readonly incomeError = signal<ApiError | null>(null);
+  protected readonly summaryError = signal<ApiError | null>(null);
 
   /** The month to open on: `?period=2026-08` from a transaction's bill chip, else this one. */
   protected readonly period = signal(
@@ -224,6 +289,9 @@ export class BillsPage {
       inject(ActivatedRoute).snapshot.queryParamMap.get('period'),
     ),
   );
+
+  /** `?suggest={payeeId}:{accountId}` from Needs you's *Add as a bill*: its form opens, filled in. */
+  private askedSuggestion = inject(ActivatedRoute).snapshot.queryParamMap.get('suggest');
 
   private readonly allBills = signal<readonly Bill[]>([]);
   private readonly allIncome = signal<readonly IncomeSource[]>([]);
@@ -437,8 +505,22 @@ export class BillsPage {
     }
   });
 
+  /** "Add a bill" from the jump bar. */
+  private readonly asked = pageAction();
+
   constructor() {
     void this.load();
+    effect(() => {
+      if (this.asked() !== 'bill' || this.loading()) {
+        return;
+      }
+      untracked(() => {
+        this.asked.set(null);
+        if (this.canWrite()) {
+          this.openAddBill();
+        }
+      });
+    });
   }
 
   protected async load(): Promise<void> {
@@ -450,6 +532,8 @@ export class BillsPage {
       this.loading.set(false);
       return;
     }
+    // Its own read: a failure, or an older server without it, leaves only these questions out.
+    void this.billMatches.load();
     try {
       const [categories, accounts, debts] = await Promise.all([
         firstValueFrom(this.categoriesService.list()),
@@ -483,24 +567,52 @@ export class BillsPage {
    */
   private async readPeriod(): Promise<void> {
     const period = this.period();
-    const [bills, income, summary] = await Promise.all([
+    const [bills, income, summary] = await Promise.allSettled([
       firstValueFrom(this.bills.list(period)),
       firstValueFrom(this.income.list(period)),
       firstValueFrom(this.summaries.get(period)),
     ]);
-    this.allBills.set(bills.content);
-    this.byAccount.set(bills.byAccount ?? []);
+    // Not a member any more: the whole page says so, as before, rather than three sections.
+    for (const result of [bills, income, summary]) {
+      if (result.status === 'rejected' && asApiError(result.reason).status === 403) {
+        throw result.reason;
+      }
+    }
+    // A section that could not be read is emptied, never left showing another month's rows.
+    if (bills.status === 'fulfilled') {
+      this.billsError.set(null);
+      this.allBills.set(bills.value.content);
+      this.byAccount.set(bills.value.byAccount ?? []);
+      this.billTotals.set({
+        total: bills.value.total,
+        outstanding: bills.value.outstanding,
+        overdue: bills.value.overdue,
+      });
+    } else {
+      this.billsError.set(asApiError(bills.reason));
+      this.allBills.set([]);
+      this.byAccount.set([]);
+      this.billTotals.set(null);
+    }
     if (!this.byAccount().some((group) => group.accountId === this.accountFilter())) {
       this.accountFilter.set('');
     }
-    this.billTotals.set({
-      total: bills.total,
-      outstanding: bills.outstanding,
-      overdue: bills.overdue,
-    });
-    this.allIncome.set(income.content);
-    this.incomeTotal.set(income.total);
-    this.summary.set(summary);
+    if (income.status === 'fulfilled') {
+      this.incomeError.set(null);
+      this.allIncome.set(income.value.content);
+      this.incomeTotal.set(income.value.total);
+    } else {
+      this.incomeError.set(asApiError(income.reason));
+      this.allIncome.set([]);
+      this.incomeTotal.set(null);
+    }
+    if (summary.status === 'fulfilled') {
+      this.summaryError.set(null);
+      this.summary.set(summary.value);
+    } else {
+      this.summaryError.set(asApiError(summary.reason));
+      this.summary.set(null);
+    }
     // Not awaited: figures beside the headline, never in its way.
     void this.readAdvice(period);
   }
@@ -527,10 +639,16 @@ export class BillsPage {
     }
   }
 
+  /** A section's Try again: the month is read again, and each section shows what came back. */
+  protected async retrySections(): Promise<void> {
+    await this.reload();
+  }
+
   // ------------------------------------------------------------------------------- the period
 
-  protected async shift(step: number): Promise<void> {
-    this.period.set(shiftPeriod(this.period(), step));
+  /** The month switcher's answer: `YYYY-MM`, one step from the month on screen. */
+  protected async goToPeriod(period: string): Promise<void> {
+    this.period.set(period);
     this.advice.set(null);
     this.resetDialogState();
     await this.reload();
@@ -646,6 +764,55 @@ export class BillsPage {
   private async loadSuggestions(): Promise<void> {
     const page = await firstValueFrom(this.bills.suggestions(this.today())).catch(() => null);
     this.suggestions.set(page?.content ?? []);
+    const asked = this.suggestions().find(
+      (one) => this.suggestionKey(one) === this.askedSuggestion,
+    );
+    this.askedSuggestion = null;
+    if (asked && this.canWrite()) {
+      this.addSuggested(asked);
+    }
+  }
+
+  /**
+   * The card's one line: *"$15.49 monthly, next about Sep 3, 2026 · Seen 4 times in Everyday
+   * Checking"*. The amount is the server's string, formatted, never parsed.
+   */
+  protected suggestionDetail(suggestion: BillSuggestion): string {
+    const summary = this.i18n.t('bills.suggest.summary', {
+      amount: this.i18n.formatMoney(suggestion.amount, this.currency()),
+      cadence: this.i18n.t(cadenceKey(suggestion.cadence)),
+      date: this.i18n.formatDate(suggestion.nextDate),
+    });
+    const seen = this.i18n.t('bills.suggest.seen', {
+      count: suggestion.occurrences,
+      account: suggestion.accountName ?? '',
+    });
+    return `${summary} · ${seen}`;
+  }
+
+  /** *Add it*, and *Already have it* once there is a bill to have. *Not a bill* sits under them. */
+  /** *"Adding it plans $15.99 monthly. No money moves."*: a plan, never a payment (CLAUDE.md #13). */
+  protected suggestionNote(suggestion: BillSuggestion): string {
+    return this.i18n.t('bills.suggest.note', {
+      amount: this.i18n.formatMoney(suggestion.amount, this.currency()),
+      cadence: this.i18n.t(cadenceKey(suggestion.cadence)),
+    });
+  }
+
+  protected readonly suggestionActions = computed((): readonly InboxAction[] => [
+    { id: 'add', label: this.i18n.t('bills.suggest.add'), primary: true },
+    ...(this.activeBills().length > 0
+      ? [{ id: 'have', label: this.i18n.t('bills.suggest.have') }]
+      : []),
+  ]);
+
+  /** The card's two answers call what their own buttons called before the shared card. */
+  protected onSuggestionAction(suggestion: BillSuggestion, action: string): void {
+    if (action === 'add') {
+      this.addSuggested(suggestion);
+    } else if (action === 'have') {
+      this.openLink(suggestion);
+    }
   }
 
   protected suggestionKey(suggestion: BillSuggestion): string {
@@ -1059,11 +1226,13 @@ export class BillsPage {
       this.lastAccount.remember('bill-payment', accountId);
       // What the server did on the loan, never the box as it was sent (0.8.2).
       this.notice.set(
-        marked?.debtPaymentSkipped === 'ALREADY_LOGGED'
-          ? 'planLink.doneBillAlreadyLogged'
-          : marked?.debtPaymentSkipped === 'ASKED'
-            ? 'planLink.doneBillAsked'
-            : 'bills.markedPaid',
+        marked?.debtPaymentRecorded === true
+          ? 'planLink.doneBillDebt'
+          : marked?.debtPaymentSkipped === 'ALREADY_LOGGED'
+            ? 'planLink.doneBillAlreadyLogged'
+            : marked?.debtPaymentSkipped === 'ASKED'
+              ? 'planLink.doneBillAsked'
+              : 'bills.markedPaid',
       );
       this.markPaidDialog.set(null);
       await this.reload();
@@ -1135,37 +1304,215 @@ export class BillsPage {
       : this.activeBills().filter((bill) => bill.paidFromAccountId === filter);
   });
 
-  /** Every occurrence this month is paid or skipped: nothing more to do for the bill. */
-  private static settled(bill: Bill): boolean {
-    return (
-      bill.occurrences.length > 0 &&
-      bill.occurrences.every(
-        (occurrence) => occurrence.status === 'PAID' || occurrence.status === 'SKIPPED',
-      )
-    );
+  // ------------------------------------------------------------- the month, as rows (#180, A)
+
+  /** The figure tiles' counts. Over every bill sent, as `total` is, so the two never disagree. */
+  protected readonly billCount = computed(() => billCounts(this.allBills()));
+  protected readonly paycheckCount = computed(() => paycheckCounts(this.allIncome()));
+  /** *"$186.00 overdue"* under Still to pay, left out at zero. */
+  protected readonly overdueShown = computed(() => {
+    const overdue = this.billTotals()?.overdue;
+    return overdue !== undefined && !isZeroAmount(overdue) ? overdue : null;
+  });
+
+  /** Statement-name questions (#163) and what an answer did; read with the month. */
+  protected readonly billMatches = inject(BillMatchesStore);
+
+  /**
+   * Needs you's *Is this your Phone bill?* (kind 1) for a bill in Still to pay: any choice naming
+   * one of its occurrences. Questions about other bills stay on Needs you alone.
+   */
+  protected readonly billAsks = computed(() => {
+    const due = new Set(this.dueRows().map((row) => `${row.bill.id}:${row.occurrence.dueDate}`));
+    return asksAbout(this.billMatches.asks(), due);
+  });
+
+  /** The same answers as Needs you: Yes marks the bill paid with the bank's charge, No asks no more. */
+  protected async answerBillAsk(answered: BillAnswer): Promise<void> {
+    if (answered.choice?.dueDate) {
+      await this.billMatches.markPaid(
+        answered.ask,
+        answered.choice.billId,
+        answered.choice.dueDate,
+        answered.countExtra,
+      );
+    } else {
+      await this.billMatches.notThisBill(answered.ask);
+    }
+    if (this.billMatches.answerError() === null) {
+      await this.reload();
+    }
   }
 
-  /** Bills with something to do, then those with nothing due; the server's order within each. */
-  protected readonly listedBills = computed(() => {
-    const open = this.shownBills().filter((bill) => !BillsPage.settled(bill));
-    return [
-      ...open.filter((bill) => bill.occurrences.length > 0),
-      ...open.filter((bill) => bill.occurrences.length === 0),
-    ];
-  });
-  protected readonly settledBills = computed(() => this.shownBills().filter(BillsPage.settled));
-  /** What the settled bills came to: the paid actuals, a skipped row counting nothing. */
-  protected readonly settledTotal = computed(
-    () =>
-      addAmounts(
-        this.settledBills().flatMap((bill) =>
-          bill.occurrences
-            .filter((occurrence) => occurrence.status === 'PAID')
-            .map((occurrence) => this.theFigure(occurrence)),
-        ),
-      ) ?? '0',
+  protected async undoBillAsk(): Promise<void> {
+    await this.billMatches.undoAnswer();
+    await this.reload();
+  }
+
+  /** *Still to pay*: every due occurrence of the bills shown, overdue first, then by date. */
+  protected readonly dueRows = computed<readonly RowView[]>(() =>
+    stillToPay(this.shownBills()).map((row) =>
+      this.view(row, row.occurrence.dueDate, this.dueMeta(row)),
+    ),
   );
-  protected readonly settledOpen = signal(false);
+  /** *Paid*, the latest first. Collapsed to {@link PAID_SHOWN} until Show all. */
+  protected readonly paidList = computed<readonly RowView[]>(() =>
+    paidRows(this.shownBills()).map((row) =>
+      this.view(row, paidOn(row.occurrence), this.paidMeta(row)),
+    ),
+  );
+  protected readonly paidOpen = signal(false);
+  protected readonly paidShown = computed(() =>
+    this.paidOpen() ? this.paidList() : this.paidList().slice(0, PAID_SHOWN),
+  );
+  protected readonly paidFolds = computed(() => this.paidList().length > PAID_SHOWN);
+  /** Skipped this month: listed under Not due, since it did not apply. */
+  protected readonly skippedList = computed<readonly RowView[]>(() =>
+    skippedRows(this.shownBills()).map((row) =>
+      this.view(row, row.occurrence.dueDate, this.i18n.t(scheduleKindKey(row.bill.schedule.kind))),
+    ),
+  );
+  /** Bills with nothing in this month, each with its schedule or "No set date". */
+  protected readonly notDueList = computed(() =>
+    notDueBills(this.shownBills()).map((bill) => ({
+      bill,
+      noSetDate: hasNoSetDate(bill),
+      meta: hasNoSetDate(bill) ? this.i18n.t('bills.tab.noSetDate') : this.said(bill.schedule),
+    })),
+  );
+  protected readonly paycheckCountKey = computed<MessageKey>(() =>
+    this.paycheckCount().count === 1
+      ? 'bills.tab.paychecksReceivedOne'
+      : 'bills.tab.paychecksReceived',
+  );
+  protected readonly billCountKey = computed<MessageKey>(() =>
+    this.dueRows().length === 1 ? 'bills.tab.billCountOne' : 'bills.tab.billCount',
+  );
+
+  /** *Coming in*: each paycheck of the month, by date, the retired sources' that still count too. */
+  protected readonly paycheckList = computed<readonly PaycheckView[]>(() =>
+    paycheckRows(this.allIncome()).map((row) => ({
+      ...row,
+      key: paycheckId(row.paycheck),
+      meta: this.paycheckMeta(row),
+    })),
+  );
+  /** Active sources with no paycheck this month, still listed so they can be changed. */
+  protected readonly quietIncome = computed(() =>
+    this.activeIncome().filter((source) => source.paychecks.length === 0),
+  );
+
+  /** Nothing planned at all: one line and the two ways to start, in place of the columns. */
+  protected readonly monthEmpty = computed(
+    () =>
+      this.billsError() === null &&
+      this.incomeError() === null &&
+      this.activeBills().length === 0 &&
+      this.activeIncome().length === 0,
+  );
+
+  /** *Looks like a bill* shows three here; the rest are in Needs you. */
+  protected readonly topSuggestions = computed(() =>
+    this.suggestions().slice(0, SUGGESTIONS_SHOWN),
+  );
+
+  private view(row: BillRow, date: string, meta: string): RowView {
+    return {
+      ...row,
+      key: occurrenceId(row.occurrence),
+      meta,
+      day: this.dayOfMonth(date),
+      month: this.monthShort(date),
+      date,
+    };
+  }
+
+  /** One fact: how late, else the debt it pays, else how often and when. */
+  private dueMeta({ bill, occurrence }: BillRow): string {
+    if (occurrence.overdue) {
+      const late = daysLate(occurrence.dueDate, this.today());
+      return late === 1
+        ? this.i18n.t('bills.tab.dayLate')
+        : this.i18n.t('bills.tab.daysLate', { count: late });
+    }
+    if (bill.debtName) {
+      return bill.paidFromAccountName
+        ? this.i18n.t('bills.tab.paysDebtFrom', {
+            debt: bill.debtName,
+            account: bill.paidFromAccountName,
+          })
+        : this.i18n.t('bills.tab.paysDebt', { debt: bill.debtName });
+    }
+    return this.i18n.t('bills.tab.dueWhen', {
+      schedule: this.shortSchedule(bill.schedule),
+      when: this.when(occurrence.dueDate),
+    });
+  }
+
+  /** Who said it was paid: the bank's match, a card payment, or the household. */
+  private paidMeta({ occurrence }: BillRow): string {
+    const date = this.monthDay(paidOn(occurrence));
+    if (occurrence.paidByCardPayment) {
+      return this.i18n.t('bills.paidByCardPayment', {
+        date: this.i18n.formatDate(occurrence.paidByCardPayment.date),
+      });
+    }
+    if (occurrence.statusSource === 'AUTO_MATCHED') {
+      return occurrence.paidFromAccountName
+        ? this.i18n.t('bills.tab.matched', { date, account: occurrence.paidFromAccountName })
+        : this.i18n.t('bills.tab.matchedNoAccount', { date });
+    }
+    return this.i18n.t('bills.tab.recorded', { date });
+  }
+
+  private paycheckMeta({ source, paycheck }: PaycheckRow): string {
+    if (paycheck.received) {
+      return this.i18n.t('bills.tab.received', { date: this.monthDay(paycheck.payDate) });
+    }
+    const when = this.when(paycheck.payDate);
+    return source.accountName
+      ? this.i18n.t('bills.tab.expected', { when, account: source.accountName })
+      : this.i18n.t('bills.tab.expectedNoAccount', { when });
+  }
+
+  /** "Every Friday" for a weekly bill; the kind alone otherwise, as the date says the rest. */
+  private shortSchedule(schedule: Schedule): string {
+    return schedule.kind === 'WEEKLY'
+      ? this.said(schedule)
+      : this.i18n.t(scheduleKindKey(schedule.kind));
+  }
+
+  private when(date: string): string {
+    switch (nearDay(date, this.today())) {
+      case 'today':
+        return this.i18n.t('bills.tab.today');
+      case 'tomorrow':
+        return this.i18n.t('bills.tab.tomorrow');
+      default:
+        return this.monthDay(date);
+    }
+  }
+
+  /** A calendar date's parts, in UTC so the date stays the one it names (`formatDate`). */
+  private formatPart(date: string, options: Intl.DateTimeFormatOptions): string {
+    const parsed = new Date(date);
+    return Number.isNaN(parsed.getTime())
+      ? ''
+      : new Intl.DateTimeFormat(this.i18n.locale(), { ...options, timeZone: 'UTC' }).format(parsed);
+  }
+
+  /** "Aug 3" — or "3 Aug" — in the viewer's locale. */
+  private monthDay(date: string): string {
+    return this.formatPart(date, { month: 'short', day: 'numeric' });
+  }
+
+  private dayOfMonth(date: string): string {
+    return this.formatPart(date, { day: 'numeric' });
+  }
+
+  private monthShort(date: string): string {
+    return this.formatPart(date, { month: 'short' });
+  }
 
   protected readonly filteredAccount = computed(
     () => this.byAccount().find((group) => group.accountId === this.accountFilter()) ?? null,
@@ -1741,13 +2088,9 @@ export class BillsPage {
       : occurrence.expectedAmount;
   }
 
-  /** Why a bill has no occurrence this month, which depends on the kind of bill it is. */
+  /** An ended bill with nothing left in the month: listed under Ended bills (#85). */
   private static endedAndGone(bill: Bill): boolean {
     return bill.ended === true && bill.occurrences.length === 0;
-  }
-
-  protected emptyOccurrencesKey(bill: Bill): MessageKey {
-    return bill.schedule.kind === 'IRREGULAR' ? 'bills.noneIrregular' : 'bills.noneThisMonth';
   }
 
   /** Two keys rather than "1 arrivals": the catalogue has no plural machinery. */

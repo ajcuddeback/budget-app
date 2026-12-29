@@ -1,4 +1,4 @@
-import { mockApi, openAllMetals } from '../../helpers/mock-api.js';
+import { mockApi } from '../../helpers/mock-api.js';
 import { expect, test } from '../../helpers/ui-test.js';
 
 /**
@@ -20,7 +20,6 @@ import { expect, test } from '../../helpers/ui-test.js';
 test.describe('metals over time, as an owner', () => {
   test.beforeEach(async ({ page }) => {
     await mockApi(page, { session: 'owner' });
-    await openAllMetals(page);
   });
 
   test('draws a line per metal, with what each is worth now and how far it moved', async ({
@@ -83,7 +82,6 @@ test.describe('metals over time, as an owner', () => {
     ui,
   }) => {
     await mockApi(page, { session: 'owner', metalHistory: 'unpriced' });
-    await openAllMetals(page);
     await page.goto('/assets');
 
     const table = page.getByRole('table', { name: 'Metals over time' });
@@ -96,7 +94,6 @@ test.describe('metals over time, as an owner', () => {
 
   test('says so when there is no history yet', async ({ page, ui }) => {
     await mockApi(page, { session: 'owner', metalHistory: 'empty' });
-    await openAllMetals(page);
     await page.goto('/assets');
 
     await expect(
@@ -110,7 +107,6 @@ test.describe('metals over time, as an owner', () => {
 
   test('adds one line when live prices are off', async ({ page, ui }) => {
     await mockApi(page, { session: 'owner', metalHistory: 'live-off' });
-    await openAllMetals(page);
     await page.goto('/assets');
 
     await expect(
@@ -125,7 +121,6 @@ test.describe('metals over time, as an owner', () => {
 
   test('a failed read says so and can be tried again; the holdings stay', async ({ page, ui }) => {
     await mockApi(page, { session: 'owner', metalHistory: 'error' });
-    await openAllMetals(page);
     await page.goto('/assets');
 
     await expect(page.getByRole('heading', { name: 'Metals over time' })).toBeVisible();
@@ -139,7 +134,6 @@ test.describe('metals over time, as an owner', () => {
 
   test('a server a release behind hides the chart without an error', async ({ page, ui }) => {
     await mockApi(page, { session: 'owner', metalHistory: 'unsupported' });
-    await openAllMetals(page);
     await page.goto('/assets');
 
     await expect(page.getByText('Gold sovereigns', { exact: true }).first()).toBeVisible();
@@ -153,7 +147,6 @@ test.describe('metals over time, as an owner', () => {
 test.describe('metals over time, as a viewer', () => {
   test.beforeEach(async ({ page }) => {
     await mockApi(page, { session: 'viewer' });
-    await openAllMetals(page);
   });
 
   test('reads the chart and has no control that writes', async ({ page, ui }) => {
@@ -171,7 +164,6 @@ test.describe('metals over time, as a viewer', () => {
 test.describe('metals over time, in the dark theme', () => {
   test.beforeEach(async ({ page }) => {
     await mockApi(page, { session: 'owner' });
-    await openAllMetals(page);
     await page.addInitScript(() => localStorage.setItem('budget-owl.theme', 'dark'));
   });
 

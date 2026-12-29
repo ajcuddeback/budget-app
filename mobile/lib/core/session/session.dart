@@ -19,7 +19,7 @@ import 'package:budget_owl/core/storage/sign_out_marker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Why the sign-in screen is showing, when it is not the first time.
-enum SignInNotice { expired, created, joined }
+enum SignInNotice { expired, created, joined, passwordChanged }
 
 /// Where the app is in its life with one server.
 sealed class SessionState {

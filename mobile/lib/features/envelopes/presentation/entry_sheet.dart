@@ -204,7 +204,7 @@ class _EntrySheetState extends ConsumerState<EntrySheet> {
                   Text(
                     l.envelopes_paidFromFixed(paidFrom),
                     style: Theme.of(context).textTheme.bodySmall
-                        ?.copyWith(color: context.colors.muted),
+                        ?.copyWith(color: context.colors.ink2),
                   ),
                   gap,
                 ],

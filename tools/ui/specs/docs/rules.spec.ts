@@ -1,4 +1,5 @@
 import { expect, test } from '../../helpers/doc-capture.js';
+import { editRow, openLedger } from '../../helpers/ledger.js';
 import { mockApi } from '../../helpers/mock-api.js';
 
 /**
@@ -75,10 +76,8 @@ test('@doc rules: create one from a transaction', async ({ page, doc }) => {
   doc.guide('file-new-rows-with-rules');
   await mockApi(page, { session: 'owner', rules: 'demo' });
 
-  await page.goto('/transactions');
-  const row = page.locator('.ledger-row').filter({ hasText: 'Greenfield Market' }).first();
-  await row.getByRole('button', { name: 'Edit' }).click();
-  const edit = page.getByRole('dialog');
+  await openLedger(page);
+  const edit = await editRow(page, /^Greenfield Market, minus \$92\.15/);
   const create = edit.getByRole('button', { name: 'Create a rule' });
   await create.scrollIntoViewIfNeeded();
   await doc.capture(
