@@ -14,17 +14,20 @@ export function accountMenu(page: Page, account: string): Locator {
  * open. Each tab's panel is drawn and the others hidden, so the row is found in any of them.
  */
 export async function showAccountTab(page: Page, account: string): Promise<void> {
-  const name = account.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const panel = page
-    .getByRole('tabpanel', { includeHidden: true })
-    .filter({ has: page.locator('.row-title', { hasText: new RegExp(`^\\s*${name}`) }) })
-    .first();
-  if ((await panel.count()) === 0 || (await panel.isVisible())) {
+  // The list must be drawn first, or a row not found yet would read as "no tabs to switch".
+  await page.getByRole('heading', { name: 'Accounts', level: 1 }).waitFor();
+  await page.locator('.row-title, section.empty').first().waitFor();
+  const row = page.locator('.row-title').filter({ hasText: account }).first();
+  if ((await row.count()) === 0 || (await row.isVisible())) {
     return;
   }
-  const tab = await panel.getAttribute('aria-labelledby');
-  if (tab) {
-    await page.locator(`#${tab}`).click();
+  // Each tab's panel is drawn; try the tabs in order until the row is the one shown.
+  const tabs = page.getByRole('tab');
+  for (let i = 0; i < (await tabs.count()); i++) {
+    await tabs.nth(i).click();
+    if (await row.isVisible()) {
+      return;
+    }
   }
 }
 

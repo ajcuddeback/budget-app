@@ -3,7 +3,7 @@ import { DEMO_ACCOUNTS, DEMO_PROBLEMS } from '../../fixtures/demo-data.js';
 import { mockApi } from '../../helpers/mock-api.js';
 import { mockBank } from '../../helpers/mock-bank.js';
 import { expect, test } from '../../helpers/ui-test.js';
-import { accountMenu, openAccountMenu } from '../../helpers/account-menu.js';
+import { accountMenu, openAccountMenu, showAccountTab } from '../../helpers/account-menu.js';
 
 /**
  * The accounts screen: `docs/features/accounts.md`, UI section and *Redesign (A), 0.9.0*.
@@ -300,6 +300,7 @@ test.describe('accounts, as an owner', () => {
   }) => {
     await page.goto('/accounts');
     // Edit is in the account's one menu; closing the dialog hands focus back to that menu.
+    await showAccountTab(page, 'Travel Card');
     const opener = accountMenu(page, 'Travel Card');
     await opener.click();
     await page.getByRole('button', { name: /Edit\s+Travel Card/ }).click();
@@ -451,7 +452,7 @@ test.describe('accounts, as an owner', () => {
     // The menu opens over the rows below rather than pushing them down.
     // Measured against the heading, so a scroll to bring the menu into view does not count.
     const heading = page.getByRole('heading', { name: 'Accounts', level: 1 });
-    const below = page.getByText('Travel Card •8820');
+    const below = page.getByRole('button', { name: 'Show 1 archived' });
     const gap = async () => (await below.boundingBox())!.y - (await heading.boundingBox())!.y;
     const before = await gap();
     await ui.shot('accounts-menu-open');
@@ -660,7 +661,7 @@ test.describe('accounts, linked to a bank', () => {
     await page.goto('/accounts');
 
     await expect(
-      panel(page, 'Cash & savings').getByText(/^Updated about every 6 hours\./),
+      panel(page, 'Cash & savings').getByText('Updated about every 6 hours.'),
     ).toBeVisible();
     await expect(page.getByText('Matches your bank')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Check now' })).toHaveCount(0);
