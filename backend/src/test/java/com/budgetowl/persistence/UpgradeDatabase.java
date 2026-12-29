@@ -2,14 +2,22 @@ package com.budgetowl.persistence;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.flywaydb.core.Flyway;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 import org.testcontainers.containers.PostgreSQLContainer;
 
 /**
@@ -29,6 +37,36 @@ final class UpgradeDatabase {
                 .withDatabaseName("budgetowl")
                 .withUsername("budgetowl")
                 .withPassword("test-only-not-a-secret");
+    }
+
+    private static final Pattern MIGRATION = Pattern.compile("^V(\\d+)__.+\\.sql$");
+
+    /**
+     * The version of every migration on the classpath from {@code from} on, in order: what an
+     * upgrade from the release before {@code from} applies. Read from the files, so a new migration
+     * needs no edit to the tests that use it, and the numbers never used (there is no {@code V29},
+     * {@code V33}–{@code V39}, {@code V70} or {@code V86}) are simply absent.
+     */
+    static List<String> migrationVersionsFrom(int from) {
+        Resource[] files;
+        try {
+            files =
+                    new PathMatchingResourcePatternResolver()
+                            .getResources("classpath*:db/migration/V*__*.sql");
+        } catch (IOException e) {
+            throw new UncheckedIOException("could not list the migrations", e);
+        }
+        return Arrays.stream(files)
+                .map(Resource::getFilename)
+                .filter(Objects::nonNull)
+                .map(MIGRATION::matcher)
+                .filter(Matcher::matches)
+                .mapToInt(m -> Integer.parseInt(m.group(1)))
+                .filter(version -> version >= from)
+                .sorted()
+                .distinct()
+                .mapToObj(Integer::toString)
+                .toList();
     }
 
     /** Migrates with Flyway alone up to and including {@code target}. */

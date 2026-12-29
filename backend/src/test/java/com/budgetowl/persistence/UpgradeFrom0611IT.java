@@ -31,7 +31,8 @@ import org.testcontainers.containers.PostgreSQLContainer;
  * The live install's upgrade, whole: 0.6.11 (last migration {@code V67}) through 0.7.0 ({@code
  * V68}–{@code V83}; there is no {@code V70}) to this release ({@code V84}–{@code V91}; there is no
  * {@code V86}), on a household shaped like the demo one (non-negotiable 11). An install that
- * skipped 0.7.0 takes every one of them in one start-up.
+ * skipped 0.7.0 takes every one of them in one start-up, and every later release's too: the
+ * migrations it must apply are read from the files on the classpath, so a new one needs no edit.
  *
  * <p>The per-migration {@code *UpgradeIT}s each seed what their one migration touches. This one
  * seeds everything the previous release can hold at once — balances in two currencies, a transfer,
@@ -129,11 +130,14 @@ class UpgradeFrom0611IT {
                                         + " ORDER BY installed_rank",
                                 String.class);
 
-        assertThat(applied)
-                .containsExactly(
-                        "68", "69", "71", "72", "73", "74", "75", "76", "77", "78", "79", "80",
-                        "81", "82", "83", "84", "85", "87", "88", "89", "90", "91", "92", "93",
-                        "94", "95", "96", "97", "98", "99");
+        List<String> expected = UpgradeDatabase.migrationVersionsFrom(68);
+        assertThat(expected)
+                .as("every migration after 0.6.11's V67, read from the classpath")
+                .startsWith("68", "69", "71")
+                .contains("91", "99")
+                .as("the numbers never used stay unused")
+                .doesNotContain("70", "86");
+        assertThat(applied).containsExactlyElementsOf(expected);
         assertThat(
                         jdbc().queryForObject(
                                         "SELECT count(*) FROM flyway_schema_history"
