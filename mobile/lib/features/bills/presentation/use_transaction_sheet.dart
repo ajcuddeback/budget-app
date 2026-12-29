@@ -62,8 +62,9 @@ class _UseTransactionSheetState extends ConsumerState<UseTransactionSheet> with 
   /// row's link would find (0.8.2), so the box starts as that row's link would want it.
   ExistingPayment? get _logged => _found?.existingPayment ?? _found?.suggested?.existingPayment;
 
-  /// Unticked when a payment already logged may be this one.
-  bool get _recordDebt => _debtChoice ?? _logged == null;
+  /// The one rule every place a bill is marked paid uses: unticked only when the loan is known to
+  /// have the payment, ticked when it only may (the server then asks in Needs you).
+  bool get _recordDebt => _debtChoice ?? debtBoxTicked(offered: true, loggedThisMonth: _logged);
 
   @override
   void initState() {

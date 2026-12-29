@@ -1226,11 +1226,13 @@ export class BillsPage {
       this.lastAccount.remember('bill-payment', accountId);
       // What the server did on the loan, never the box as it was sent (0.8.2).
       this.notice.set(
-        marked?.debtPaymentSkipped === 'ALREADY_LOGGED'
-          ? 'planLink.doneBillAlreadyLogged'
-          : marked?.debtPaymentSkipped === 'ASKED'
-            ? 'planLink.doneBillAsked'
-            : 'bills.markedPaid',
+        marked?.debtPaymentRecorded === true
+          ? 'planLink.doneBillDebt'
+          : marked?.debtPaymentSkipped === 'ALREADY_LOGGED'
+            ? 'planLink.doneBillAlreadyLogged'
+            : marked?.debtPaymentSkipped === 'ASKED'
+              ? 'planLink.doneBillAsked'
+              : 'bills.markedPaid',
       );
       this.markPaidDialog.set(null);
       await this.reload();

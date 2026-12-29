@@ -214,6 +214,36 @@ void main() {
     expect(find.text(l.planLink_doneBillDebt), findsOneWidget);
   });
 
+  testWidgets('a payment that only may be on the loan leaves the box ticked, as everywhere else', (
+    tester,
+  ) async {
+    final shape = shapeWith(debt: true)
+      ..pickerRows = [
+        pick(
+          'txn-a',
+          payee: 'Metro Power',
+          date: '2026-08-15',
+          amount: '-128.3000',
+          suggestedBy: 'NAME_MATCH',
+          existingPayment: {'amount': '128.3000', 'date': '2026-08-15', 'mayBe': true},
+        ),
+      ]
+      ..putAnswer = {'debtPaymentRecorded': false, 'debtPaymentSkipped': 'ASKED'};
+    final p = await bills(tester, shape, nextMonth: true);
+    await correct(tester, 'Car payment');
+    await p.tap(l.bills_useTransaction);
+
+    final box = tester.widget<CheckboxListTile>(
+      find.widgetWithText(CheckboxListTile, l.bills_markPaid_recordDebt('Car loan')),
+    );
+    expect(box.value, isTrue, reason: 'a maybe is not a fact: the server asks in Needs you');
+
+    await p.tap(l.bills_useTransactionUse);
+
+    expect(shape.puts.single, containsPair('recordDebtPayment', true));
+    expect(shape.puts.single.containsKey('secondDebtPayment'), isFalse);
+  });
+
   testWidgets('unticking the debt box says no out loud (0.8.2)', (tester) async {
     final shape = shapeWith(debt: true);
     final p = await bills(tester, shape, nextMonth: true);

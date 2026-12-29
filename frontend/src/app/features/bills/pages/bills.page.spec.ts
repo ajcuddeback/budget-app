@@ -1668,6 +1668,18 @@ describe('BillsPage', () => {
       });
     });
 
+    it('says the debt payment was recorded when the server recorded it, not only "Marked paid"', async () => {
+      const fixture = await render({ bills: [DEBT_BILL], accounts: [CURRENT] });
+      bills.record.mockReturnValue(of(due({ status: 'PAID', debtPaymentRecorded: true })));
+
+      buttonNamed(root(fixture), /Mark paid/).click();
+      await settle(fixture);
+      buttonNamed(root(fixture).querySelector('dialog')!, /Record it/).click();
+      await settle(fixture);
+
+      expect(text(fixture)).toContain('debt payment is recorded');
+    });
+
     it('starts unticked, saying so, when a payment is already logged (#113)', async () => {
       const fixture = await render({
         bills: [{ ...DEBT_BILL, existingPayment: { amount: '445.0000', date: '2026-08-04' } }],
