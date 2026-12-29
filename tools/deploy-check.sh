@@ -629,7 +629,7 @@ db_query >/dev/null <<<"DELETE FROM flyway_schema_history WHERE version = '9999'
 add_account "$(token)" "Still Here" "3.00" || bad "could not add an account"
 expected=$(account_names "$(token)" || true)
 check "restore refuses a backup newer than this version (exit 5)" \
-  "$(expect 5 "$work/r12.log" deploy/restore.sh "$future" --replace && grep -q 'NEWER Budget Owl' "$work/r12.log" && echo ok)"
+  "$(expect 5 "$work/r12.log" deploy/restore.sh "$future" --replace && grep -q 'NEWER Nightjar Budget' "$work/r12.log" && echo ok)"
 wait_api || true
 check "  ... before replacing anything: the data is as it was" \
   "$([ "$(account_names "$(token)" || true)" = "$expected" ] && echo ok)"

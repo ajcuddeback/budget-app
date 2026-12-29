@@ -1,6 +1,6 @@
 # Promo video
 
-`tools/promo.sh` makes a 51-second promo video of Budget Owl: 1920x1080 at 60 frames a second,
+`tools/promo.sh` makes a 51-second promo video of Nightjar Budget: 1920x1080 at 60 frames a second,
 with a soundtrack, and a second copy without one.
 
 ```bash
@@ -57,5 +57,5 @@ The words on screen are claims about the product. Before changing one, check it 
 README promises an Android app only. The debt figures are the demo household's own, and the
 scene says so.
 
-The colours, the fonts and the owl come from `design/`. GSAP is the only dependency of this
+The colours, the fonts and the nightjar come from `design/`. GSAP is the only dependency of this
 folder; it is used to build the video and ships nowhere.

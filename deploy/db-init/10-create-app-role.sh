@@ -14,7 +14,7 @@
 #
 # IT ONLY RUNS ON A FRESH VOLUME. That is how the Postgres entrypoint works: everything in
 # /docker-entrypoint-initdb.d/ is ignored once PGDATA is initialised. An instance that is already
-# running Budget Owl therefore has to run this by hand, exactly once:
+# running Nightjar Budget therefore has to run this by hand, exactly once:
 #
 #   docker compose up -d db      # recreate it so the variables and this file are present
 #   docker compose exec db /docker-entrypoint-initdb.d/10-create-app-role.sh

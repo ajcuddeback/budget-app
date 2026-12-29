@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# First-boot set-up INSIDE the Budget Owl VM. cloud-init runs it once, as root; you can run it
+# First-boot set-up INSIDE the Nightjar Budget VM. cloud-init runs it once, as root; you can run it
 # again by hand and it picks up where it left off (every step checks before it acts).
 #
 #   /usr/local/sbin/budgetowl-bootstrap              # what cloud-init runs
@@ -20,8 +20,8 @@
 #   2. a firewall that lets in SSH and nothing else, and drops packets from the network that
 #      claim to be for 127.0.0.1 (which Docker before 28 would otherwise forward to the app);
 #   3. automatic security updates;
-#   4. clones Budget Owl and generates its .env HERE, with passwords from openssl that never leave
-#      this machine (mode 0600);
+#   4. clones Nightjar Budget and generates its .env HERE, with passwords from openssl that never
+# leave      this machine (mode 0600);
 #   5. builds and starts the stack;
 #   6. makes this VM's backup-signing key and installs a nightly backup timer writing to
 #      BACKUP_DIR; prints the key's public half for the operator's password manager.
@@ -78,8 +78,8 @@ say "2. Firewall: SSH in, nothing else"
 #   Nothing legitimate arrives from the network addressed to loopback, so drop it all.
 cat > /etc/nftables.conf <<'NFT'
 #!/usr/sbin/nft -f
-# Budget Owl VM firewall (deploy/proxmox/bootstrap-vm.sh). Inbound SSH only.
-# Budget Owl itself listens on 127.0.0.1 and is reached through the HTTPS route you set up
+# Nightjar Budget VM firewall (deploy/proxmox/bootstrap-vm.sh). Inbound SSH only.
+# Nightjar Budget itself listens on 127.0.0.1 and is reached through the HTTPS route you set up
 # (userguide/give-your-server-an-https-address.md). Open 443 here only if that route is a
 # reverse proxy on this VM: add   tcp dport 443 accept   below the ssh line, then
 #   sudo systemctl reload nftables
@@ -131,7 +131,7 @@ PermitRootLogin no
 SSH
 systemctl reload ssh 2>/dev/null || true
 
-say "4. Budget Owl, at $BUDGETOWL_REF"
+say "4. Nightjar Budget, at $BUDGETOWL_REF"
 if [ ! -d "$BUDGETOWL_DIR/.git" ]; then
   install -d -o "$BUDGETOWL_USER" -g "$BUDGETOWL_USER" -m 755 "$BUDGETOWL_DIR"
   runuser -u "$BUDGETOWL_USER" -- git clone --branch "$BUDGETOWL_REF" -- "$BUDGETOWL_REPO" "$BUDGETOWL_DIR"
@@ -220,7 +220,7 @@ fi
 if [ -x "$BUDGETOWL_DIR/deploy/backup.sh" ]; then
   cat > /etc/systemd/system/budgetowl-backup.service <<UNIT
 [Unit]
-Description=Budget Owl database backup
+Description=Nightjar Budget database backup
 Wants=docker.service
 After=docker.service
 
@@ -237,7 +237,7 @@ ProtectSystem=full
 UNIT
   cat > /etc/systemd/system/budgetowl-backup.timer <<'UNIT'
 [Unit]
-Description=Nightly Budget Owl database backup
+Description=Nightly Nightjar Budget database backup
 
 [Timer]
 OnCalendar=*-*-* 03:17:00

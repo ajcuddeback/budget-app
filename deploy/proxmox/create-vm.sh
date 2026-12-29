@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Create a Debian 13 VM on a Proxmox VE host that installs and starts Budget Owl on first boot.
-# Run as root ON THE PROXMOX HOST, from a checkout of Budget Owl (it reads bootstrap-vm.sh beside it).
+# Create a Debian 13 VM on a Proxmox VE host that installs and starts Nightjar Budget on first boot.
+# Run as root ON THE PROXMOX HOST, from a checkout of Nightjar Budget (it reads bootstrap-vm.sh
+# beside it).
 #
 #   deploy/proxmox/create-vm.sh --ssh-key ~/.ssh/id_ed25519.pub --dry-run    # look first
 #   deploy/proxmox/create-vm.sh --ssh-key ~/.ssh/id_ed25519.pub              # then do it
@@ -158,7 +159,7 @@ key_line=$(grep -m1 -E '^(ssh-ed25519|ssh-rsa|ecdsa-sha2-nistp(256|384|521)|sk-s
 # check vouches for. A deploy/ folder with uncommitted changes is refused rather than guessed at.
 embed_rev="${commit:-HEAD}"
 git -C "$checkout" cat-file -e "$embed_rev:deploy/proxmox/bootstrap-vm.sh" 2>/dev/null \
-  || die "cannot find deploy/proxmox/bootstrap-vm.sh at $embed_rev (run this from a Budget Owl checkout)"
+  || die "cannot find deploy/proxmox/bootstrap-vm.sh at $embed_rev (run this from a Nightjar Budget checkout)"
 if [ -n "$(git -C "$checkout" status --porcelain -- deploy/ 2>/dev/null)" ]; then
   die "deploy/ in $checkout has uncommitted changes. The VM runs the committed version, so what
        you are reading here is not what would run. Commit or undo them first (git status deploy/)."
@@ -167,14 +168,14 @@ fi
 user_data() {
   cat <<YAML
 #cloud-config
-# Budget Owl VM ($name), written by deploy/proxmox/create-vm.sh.
+# Nightjar Budget VM ($name), written by deploy/proxmox/create-vm.sh.
 # NO SECRETS: an SSH public key, a user name, a git URL and a ref. The database passwords are
 # generated inside the VM by budgetowl-bootstrap and never pass through this file or the host.
 hostname: $name
 manage_etc_hosts: true
 users:
   - name: $user
-    gecos: Budget Owl operator
+    gecos: Nightjar Budget operator
     shell: /bin/bash
     groups: [sudo]
     sudo: "ALL=(ALL) NOPASSWD:ALL"
@@ -299,7 +300,7 @@ run qm create "$vmid" --name "$name" --ostype l26 --machine q35 \
   --scsihw virtio-scsi-single \
   --agent enabled=1 --onboot 1 \
   --serial0 socket --vga serial0 \
-  --description "Budget Owl. Created by deploy/proxmox/create-vm.sh."
+  --description "Nightjar Budget. Created by deploy/proxmox/create-vm.sh."
 run qm importdisk "$vmid" "$image" "$storage" --format raw
 # importdisk attaches the new disk as unused0; take its volume id from the config.
 if [ "$dry_run" -eq 0 ]; then
