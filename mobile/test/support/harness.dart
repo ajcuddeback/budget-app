@@ -377,7 +377,9 @@ Future<void> untilSignedOut(WidgetTester tester) {
 Future<void> showAccountsTab(WidgetTester tester, String label) async {
   final tab = find.descendant(of: find.byType(PlaceTabs), matching: find.text(label));
   if (tab.evaluate().isEmpty) return;
-  await tester.ensureVisible(tab.first);
+  // Centred, so a sticky header above the list never sits over the tab when it is tapped.
+  await Scrollable.ensureVisible(tester.element(tab.first), alignment: 0.5);
+  await tester.pumpAndSettle();
   await tester.tap(tab.first);
   await settle(tester);
 }

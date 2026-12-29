@@ -137,7 +137,7 @@ void main() {
     // intl puts a narrow no-break space before AM; the chip isolates the time, so a mirrored layout
     // keeps it in its own order.
     expect(find.text(isolated('10:00\u202FAM')), findsOneWidget);
-    expect(find.text('Last check today at 10:00\u202FAM.'), findsOneWidget);
+    expect(find.textContaining('Last check today at 10:00\u202FAM.'), findsOneWidget);
     expect(find.textContaining('Checked with your bank'), findsNothing);
   });
 
@@ -163,9 +163,12 @@ void main() {
     tester,
   ) async {
     await accounts(tester, who: 'viewer');
-    // Each of the other three carries By hand (dated once it has activity), under Kept by hand.
-    await revealIn(tester, find.text('Kept by hand'));
-    expect(find.textContaining(RegExp(r'^By hand($| · )')), findsNWidgets(3));
+    // Each of the other three carries By hand (dated once it has activity), on its type's tab:
+    // the two savings accounts beside the linked checking, the card on Credit cards.
+    expect(find.textContaining(RegExp(r'^By hand($| · )')), findsNWidgets(2));
+    await showAccountsTab(tester, 'Credit cards');
+    expect(find.textContaining(RegExp(r'^By hand($| · )')), findsOneWidget);
+    await showAccountsTab(tester, 'Cash & savings');
     // Everyday Checking is linked and says when it was checked instead.
     await revealIn(tester, find.text(isolated('10:00\u202FAM')));
   });

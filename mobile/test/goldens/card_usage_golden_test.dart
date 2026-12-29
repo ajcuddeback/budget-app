@@ -39,6 +39,7 @@ final List<Scenario> scenarios = [
     final phone = TestPhone(server: FixtureServer.load('cards', state: 'card'))..signedIn('owner');
     await pumpPhone(tester, v, phone);
     await tapText(tester, 'Accounts');
+    await showAccountsTab(tester, 'Credit cards');
     await revealIn(tester, find.textContaining('used'));
     return phone;
   }),

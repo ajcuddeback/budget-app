@@ -119,7 +119,7 @@ final List<Scenario> scenarios = [
   Scenario('accounts-cards', [light, dark, large], (tester, v) async {
     final phone = await _allGroups(tester, v);
     await showAccountsTab(tester, 'Credit cards');
-    await revealIn(tester, find.text('Store card'));
+    await revealIn(tester, find.text('Travel Card •8820'));
     return phone;
   }),
 
