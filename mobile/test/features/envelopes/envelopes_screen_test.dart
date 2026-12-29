@@ -380,10 +380,18 @@ void main() {
       expect(find.text(l.budget_fix_over('Eating Out', r'$11.20')), findsNothing);
       expect(find.text(l.budget_card_overBy(r'$11.20')), findsOneWidget, reason: 'the card stays');
       expect(writes(server), isEmpty);
-      expect(
-        File('${phone.supportDirectory.path}/${FixLeftNotifier.fileName}').readAsStringSync(),
-        'env-2026-08-01-eating-out',
-      );
+      // The tap starts a real file write the fake clock doesn't wait for, so read it back once
+      // the write has had real time to finish, instead of racing it.
+      final file = File('${phone.supportDirectory.path}/${FixLeftNotifier.fileName}');
+      final kept = await tester.runAsync(() async {
+        for (var i = 0; i < 100; i++) {
+          final text = file.existsSync() ? file.readAsStringSync() : '';
+          if (text.isNotEmpty) return text;
+          await Future<void>.delayed(const Duration(milliseconds: 20));
+        }
+        return file.existsSync() ? file.readAsStringSync() : '';
+      });
+      expect(kept, 'env-2026-08-01-eating-out');
     });
   });
 
