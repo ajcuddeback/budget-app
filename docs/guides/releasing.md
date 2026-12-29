@@ -8,7 +8,7 @@ A Docker build exactly at the tag `v<VERSION>` reports `<VERSION>`; any other bu
 `<VERSION>+<short commit>` (`build_version` in `deploy/lib.sh`, passed by `deploy/upgrade.sh`).
 
 Every change merged to `main` adds a line under `CHANGELOG.md`'s **Unreleased**, written for the
-person running Budget Owl at home: what they notice, the issue number, and anything they must do.
+person running Nightjar Budget at home: what they notice, the issue number, and anything they must do.
 
 **Screenshots are not a release step.** The user guide's pictures are redrawn from `main` by the
 nightly job (`.github/workflows/userguide-nightly.yml`, ADR-0012 amended), so a release never waits

@@ -8,7 +8,7 @@ feature doc and migration. Changing this model is an ADR-worthy decision.
 
 **Derived from the designs, not from first principles.** An earlier draft of this document was
 written before any design existed and guessed at the shape of the product. The canvas in
-`design/` is the authoritative statement of what Budget Owl is; where the two disagreed, the
+`design/` is the authoritative statement of what Nightjar Budget is; where the two disagreed, the
 designs won. Anything the designs do not settle is marked **open** below rather than invented —
 if you are about to answer one of those in code, it needs a decision first.
 

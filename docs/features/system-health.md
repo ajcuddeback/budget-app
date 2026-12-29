@@ -11,7 +11,7 @@
 
 ## Purpose
 
-The person who runs Budget Owl wants to know whether their server is alright without opening a
+The person who runs Nightjar Budget wants to know whether their server is alright without opening a
 shell: whether last night's backup ran, whether the disk is filling up, whether the background
 jobs are working, and which version and migration they are on. System health answers that,
 read-only, for the administrator only.

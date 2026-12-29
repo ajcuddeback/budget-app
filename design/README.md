@@ -1,6 +1,6 @@
 # Design
 
-The visual source of truth for Budget Owl.
+The visual source of truth for Nightjar Budget.
 
 > **From 0.9.0, direction A ("Warm & friendly") is the visual intent** (issue #180, ADR-0085). Its
 > token sheet, `tokens/warm.css`, and the per-screen *Redesign (A), 0.9.0* sections of the feature
@@ -364,7 +364,7 @@ app's `tokens.css`, so phase 0 teaches its generator the role names and the new 
 
 ## Copy
 
-Budget Owl is read at a glance, usually by someone tired. The page carries numbers; words are
+Nightjar Budget is read at a glance, usually by someone tired. The page carries numbers; words are
 there to label them. These rules apply to every string on the web and the phone (issue #60).
 
 - **A hint is one sentence of about 10 words or fewer.** No string on the page is over 90
@@ -440,7 +440,7 @@ The Claude Design project had a spreadsheet of **real personal finances** attach
 household bills, loan balances, real names. It came down inside the export and was deliberately
 **not** committed.
 
-This is not a small thing. Budget Owl's entire premise is that a person's financial data stays on
+This is not a small thing. Nightjar's entire premise is that a person's financial data stays on
 their own machine (ADR-0016); shipping the maintainer's own budget in a public repository would
 be an unusually direct contradiction, and git history is permanent.
 

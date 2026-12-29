@@ -10,7 +10,7 @@
 
 ## Purpose
 
-A household already keeps its bills and paydays in Budget Owl, and lives by the calendar on its
+A household already keeps its bills and paydays in Nightjar Budget, and lives by the calendar on its
 phone. A **private calendar link** lets a member subscribe to their household's bills, paydays and
 debt payments from Google Calendar, Apple Calendar, Outlook or any calendar app that takes an
 `.ics` address, so "rent is due on Friday" shows up beside everything else in their week without
@@ -100,8 +100,8 @@ opening the app.
     calendar updates an event rather than adding a duplicate when a bill is renamed or paid. Kinds
     are `bill`, `debt` and `pay`. `DTSTAMP` is the time of the fetch.
 19. **RFC 5545.** `CRLF` line endings; `TEXT` values escape `\`, `;`, `,` and newlines; lines are
-    folded at 75 octets without splitting a UTF-8 character. The calendar is named _"Budget
-    Owl"_ (`X-WR-CALNAME`) and asks to be refreshed every six hours (`REFRESH-INTERVAL`,
+    folded at 75 octets without splitting a UTF-8 character. The calendar is named _"Nightjar
+    Budget"_ (`X-WR-CALNAME`) and asks to be refreshed every six hours (`REFRESH-INTERVAL`,
     `X-PUBLISHED-TTL`).
 20. **Last used** is recorded at most once an hour per link, so a calendar polling every five
     minutes does not write to the database every five minutes.

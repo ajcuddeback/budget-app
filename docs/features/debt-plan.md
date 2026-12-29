@@ -35,7 +35,7 @@ three months sooner, which some people need to keep going. Either is a good answ
 sentence is the feature's posture: compute both, show both, let the household choose.
 
 The detail page answers the second with a **terms solver** — the household supplies the numbers it
-can read off a statement and Budget Owl derives the rest, labelling every derived field `Solved` (shown on screen as **Estimated**, #60) so
+can read off a statement and Nightjar Budget derives the rest, labelling every derived field `Solved` (shown on screen as **Estimated**, #60) so
 a figure the app worked out is never mistaken for one the household asserted. It is the same
 discipline `statusSource` gives a bill occurrence and `balanceSource` gives a balance, applied to
 arithmetic.
@@ -1611,8 +1611,8 @@ identically**.
 - `LINKED_STATEMENT` — from the bank: a loan tracked as this debt through a bank connection
   (#165, [bank-connections.md](bank-connections.md) rule 32b, ADR-0078). Each sync anchors the
   bank's figure for its day through the same step as Confirm balance (a correction row when it
-  disagrees). Under *Balance now* it says, a line each, the day of the bank's figure and when Budget
-  Owl last reached the bank, or that it cannot (`bankCheck`, #174,
+  disagrees). Under *Balance now* it says, a line each, the day of the bank's figure and when Nightjar
+  Budget last reached the bank, or that it cannot (`bankCheck`, #174,
   [bank-connections.md](bank-connections.md) rule 33b). From an older server, which sends no
   `bankCheck`, and on the Terms tab: *"Updated from your bank on {date}"*.
 - **Kept by hand (#174).** Any other debt not held at a card says, under *Balance now* on both
@@ -2356,7 +2356,7 @@ item links to it. Bills, envelopes and paychecks did this first; manual debt pay
     bank's payment exactly as No does, dated on the row, from no account, and spends the hold; its
     undo is that payment's delete. **No, leave the debt as is** (`.../leave`, `204`) records nothing
     and spends the hold. Both clients then say *"Recorded on {debt}."* with **Undo** (that payment's
-    delete, from the answer's `paymentId`), then *"Undone. Budget Owl won't ask about this payment
+    delete, from the answer's `paymentId`), then *"Undone. Nightjar Budget won't ask about this payment
     again."*, since the hold is spent; No says *"Left as it is."*, with no Undo (there is no route
     for one). A repeat of either is the same answer (Leave after Record is `409`); a
     `VIEWER` is `403`; another household's date is `404`. It is the backstop for every edge the
@@ -3381,10 +3381,10 @@ roll-over adds *"$787.00 once Visa is gone"* (`rollOver.amount`, `afterName`).
 
 `plannedExtras` (`GET /api/debt-plan/planned-extras`): each *"$1,400.00 to Visa"*, *"Planned for
 August · waiting for the payment"* (`month`, not `paid`), and the note *"When a $1,400.00 payment
-reaches Visa, Budget Owl asks if it's this one."* (#170), with **I've paid it** (logs the payment
+reaches Visa, Nightjar Budget asks if it's this one."* (#170), with **I've paid it** (logs the payment
 against it) and **Change**. The plan's monthly extra as its own row, *"$260.00 every month"* ·
 *"Goes to the debt at the top of the order."* · **Change**. **Plan one** adds a row. The mockup's
-owl note *"A payment every month since January"* is cut: no field carries a payment streak.
+nightjar note *"A payment every month since January"* is cut: no field carries a payment streak.
 
 ### Interest
 

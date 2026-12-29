@@ -1,6 +1,6 @@
 # Changelog
 
-What changed in each version of Budget Owl, newest first, for the person who runs it. The format
+What changed in each version of Nightjar Budget, newest first, for the person who runs it. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version numbers follow
 [Semantic Versioning](https://semver.org/). `deploy/upgrade.sh` prints the sections that are new
 to you after an upgrade.
@@ -10,6 +10,8 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 `1a2b3c4`.
 
 ## [Unreleased]
+
+- **Budget Owl is now called Nightjar Budget.** Your data, server and sign-in stay exactly the same.
 
 ## [0.9.1] - 2026-12-29
 

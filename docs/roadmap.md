@@ -44,7 +44,7 @@ the thing a spreadsheet genuinely cannot do — a set amount with a remaining fi
 as you log against it, instead of a column you total at month end. They need nothing connected,
 which makes them the first slice that is useful to somebody on day one.
 
-**The admin console (9) is a product surface, not a chore.** Budget Owl is software people run
+**The admin console (9) is a product surface, not a chore.** Nightjar Budget is software people run
 themselves; the person running it needs to see whether it is healthy, invite their household,
 take a backup and restore it. It sits after auth because it administers users, and early because
 an instance nobody can operate is not self-hostable. It also carries the first-run
@@ -135,7 +135,7 @@ because it is the feature most able to damage trust if rushed.
 
 ## The old legacy-data question
 
-Previously tracked as a roadmap slice. It is no longer product scope: Budget Owl is a product for
+Previously tracked as a roadmap slice. It is no longer product scope: Nightjar Budget is a product for
 other people, not a migration of one person's 2021 Heroku data. If the owner wants their own old
 records, that is a personal one-off import, and everything needed to write it is preserved in
 `domain/legacy-app.md`.

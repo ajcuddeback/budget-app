@@ -470,7 +470,7 @@ decision for the person. The whole surplus goes to one place. Splitting it is ou
 - **When `free(M) < surplus`**, the month is already short even though the week came in under,
   and the step says so. Only *Roll into next week* is offered.
 - **The debt and goal rows say plainly that nothing moves.** *"Records a $63 payment to Visa
-  •8823 today. Make the payment at your bank — Budget Owl never moves money."* A payment or
+  •8823 today. Make the payment at your bank — Nightjar Budget never moves money."* A payment or
   contribution is a plan record (ADR-0035, `goals.md` decision 1), and so is this.
 - **Decision 6: a goal contribution with provenance `CHECK_IN` counts on top of the month's
   plan.** The fifth term becomes
@@ -858,7 +858,7 @@ total at the bottom settle as you go."*
   (*"Marks Gym paid with this charge. No new money is recorded."*, *"You'll choose the account it
   came from."*), tied to it by `aria-describedby`. After an answer, *"You said: Prepaid"*. *For
   your information* says *"Just so you know. Nothing to answer."*
-- **2 · Categorize**, *"Pick one. Budget Owl can remember the shop."* One row per charge (avatar,
+- **2 · Categorize**, *"Pick one. Nightjar Budget can remember the shop."* One row per charge (avatar,
   payee, date, amount) with up to two category chips (the answer's, the pre-answer's, the rule's)
   and **Other…**, which opens the picker; with no chip the picker shows at once. Rows placed by a
   rule say *Your rule* and are changeable. Then the step's *Remember these shops next time* switch,
@@ -870,7 +870,7 @@ total at the bottom settle as you go."*
 - **4 · Next week**, `h2` *"You came in $63.00 under"*, then *"Where should it go?"*: the choices as
   full-width rows with no default, each with its effect line (*Roll it into next week* adds *"No
   money moves."*). A surface card holds the figure (*"Next week you can spend $480.00 · About
-  $68.57 a day"*), *"3 bills due next week: …"*, the streak with the happy owl, **Finish
+  $68.57 a day"*), *"3 bills due next week: …"*, the streak with the happy nightjar, **Finish
   check-in** and *"2 of 3 answered"*.
 - The figure **updates as answers are saved**, from the server's response and never computed in
   the browser. It sits in an `aria-live="polite"` region, so a change is announced.
@@ -899,7 +899,7 @@ never the only thing telling you where you are."*
   Next week: $480."*
 - **`VIEWER`**: every section, item, answer and figure, read-only. No Start, no choice controls,
   no Finish, no Discard. A not-started week reads *"Not started yet"* over the computed items.
-- **Empty and quiet states.** With nothing to ask, the sleepy owl says *"Nothing new this week."*
+- **Empty and quiet states.** With nothing to ask, the sleepy nightjar says *"Nothing new this week."*
   over the steps, and **Finish** is still offered. A household with no bills, no envelopes and no income has `left` ≤ 0 for the
   month, and the figure says so, negative if it is negative. It is never presented as $0
   available.
@@ -1315,7 +1315,7 @@ rules above are written as if it were taken.
 5. **What does allocating the surplus to a debt or a goal write?** Recommended: a debt payment or
    a goal contribution of the surplus, dated the completion day, with a new provenance `CHECK_IN`.
    It is written through the existing endpoints' service paths, and the screen says
-   *"Make the payment at your bank — Budget Owl never moves money."*
+   *"Make the payment at your bank — Nightjar Budget never moves money."*
    *Why:* `goals.md` and the domain model already say the check-in will record a contribution,
    and the debt side should match. A recorded allocation is what takes the money out of next
    week's figure. *Rejected:* recording nothing, which makes the allocation a note and counts
@@ -1546,7 +1546,7 @@ card (payee, *"$184.60 · usually $98–$142"* from `amount` and `usual`, the ch
 an answer, *"you said: prepaid"*). Under *For your information*, an `--info-soft` row per income
 line, *"Weekend work arrives Friday"*, *"Just so you know. Nothing to answer."*
 
-**2 · Categorize.** *"3 charges need a category"* and *"Pick one. Budget Owl can remember the shop."*
+**2 · Categorize.** *"3 charges need a category"* and *"Pick one. Nightjar Budget can remember the shop."*
 A row per item: the payee avatar, payee, date, amount, then up to two category chips (the rule's
 pre-answer and the item's suggestions, as the step already offers) and **Other…**; a placed row shows
 its chip filled with a check. *Remember these shops next time* is one switch for the step (the
@@ -1565,7 +1565,7 @@ Checking."*, *"Moves $63.00 into Emergency Fund for Japan."*, *"No money moves."
 card: *"Next week you can spend"*, `nextWeekTarget` (`--font-display`, `--text-hero`), *"About $68 a
 day"* (`basePerDay`), *"2 bills due next week: Cleaner and Council tax."* (`dueNextWeek`), and the
 streak, *"5 weeks in a row."* (`streak.weeks`) with `owl-happy.svg` (`--owl-sm`), the screen's one
-owl moment. The figure sits in an `aria-live="polite"` region, as today. **Finish check-in** (primary)
+nightjar moment. The figure sits in an `aria-live="polite"` region, as today. **Finish check-in** (primary)
 and *"2 of 3 answered"*.
 
 **States.** Nothing to do this week: `owl-sleepy.svg`, *"Nothing new this week."*, **Finish
@@ -1574,7 +1574,7 @@ answers, no Finish. **Phone and tests**: the check-in screens take the stepper a
 no figure is computed on the client (unchanged), the headings are messages with parameters, the
 stepper's states, `VIEWER`. Goldens light and dark. User guide: *do-your-weekly-check-in*.
 
-**Built (web and phone).** All of the above, with the shared inbox card, avatar, chip, icon and owl
+**Built (web and phone).** All of the above, with the shared inbox card, avatar, chip, icon and nightjar
 note (`app-inbox-item` / `InboxItem`, `app-avatar` / `PayeeAvatar`, `app-chip` / `StatusChip`,
 `app-icon` / `BoIcon`, `app-owl-note` / `OwlNote`). Endpoints and request bodies are unchanged.
 Where it differs from the text:
@@ -1586,6 +1586,6 @@ Where it differs from the text:
 - **Bill rows** say *Due Aug 25, 2026*, not *In 3 days*: a day count needs the client's clock.
 - **Chips** are the answer's, the pre-answer's and the rule's category; the server sends no other
   suggestion.
-- **The owl** is one per screen: with *Nothing new this week.* showing, the streak is a plain line.
+- **The nightjar** is one per screen: with *Nothing new this week.* showing, the streak is a plain line.
 - **The note** on a card is said only where the server's fields name what moves (attach to a
   named bill, mark an overdue bill paid).

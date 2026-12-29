@@ -11,7 +11,7 @@
 
 A household member gets a nudge on their phone or in their home automation when something needs
 them: a bill is due in a day or three, a debt payment is coming up, a bank connection has stopped
-syncing, or (for the person who runs the server) a background job has failed. Budget Owl pushes the
+syncing, or (for the person who runs the server) a background job has failed. Nightjar Budget pushes the
 nudge to **a destination the member chooses**: an ntfy topic (ntfy is a small push server people run
 themselves) or any webhook URL. Nothing is sent until the administrator switches notifications on
 for the instance and the member sets up their own destination. By default a message says only that
@@ -130,13 +130,13 @@ something is due, never what or how much.
     failure and its reason, and when the next try is.
 17. **Kept 90 days.** Claims older than that are deleted by the job.
 18. **What is sent, exactly.**
-    - ntfy: the message as the plain-text body, `Title: Budget Owl`, the token if saved. Nothing else.
-    - Webhook: `{"source":"budget-owl","event":"BILL_DUE","title":"Budget Owl","message":"…","count":1,"sentAt":"2026-12-24T09:00:00Z"}`.
+    - ntfy: the message as the plain-text body, `Title: Nightjar Budget`, the token if saved. Nothing else.
+    - Webhook: `{"source":"budget-owl","event":"BILL_DUE","title":"Nightjar Budget","message":"…","count":1,"sentAt":"2026-12-24T09:00:00Z"}`.
       `event` is one of `BILL_DUE`, `DEBT_PAYMENT_DUE`, `BANK_SYNC`, `SYSTEM_HEALTH`, `TEST`.
     - No ids, no account numbers, no balances, ever.
 19. **Content privacy.** By default a message carries **no names and no amounts**: "A bill is due
-    tomorrow. Open Budget Owl to see it." With **Include names and amounts** on (off by default), it
-    names the bill and its expected amount ("Rent is due tomorrow: 1200.00 GBP."), the Budget Owl
+    tomorrow. Open Nightjar to see it." With **Include names and amounts** on (off by default), it
+    names the bill and its expected amount ("Rent is due tomorrow: 1200.00 GBP."), the Nightjar Budget
     accounts of a bank connection, or the job. Never a balance, an account number, a payee, or a bank's
     own account name. At most five items are named; the rest are counted.
 20. **Send a test** sends one `TEST` message now and answers whether it was delivered. At most one
@@ -239,7 +239,7 @@ destination to test), `notification-token-host-changed` (422), `stale-version` (
   details on, bill names and amounts. It leaves the server for a host the member picked.
 - **The server's network position.** The server will make HTTP requests to a member-supplied URL:
   the classic server-side request forgery surface (the admin interface of the router, a cloud
-  metadata service, the database, the Budget Owl API on loopback).
+  metadata service, the database, the Nightjar Budget API on loopback).
 - **The instance key**, unchanged: notifications reuse it.
 
 ### Actors and entry points
@@ -318,7 +318,7 @@ holding a database backup.
 ### Accepted risks
 
 - **A member can make the server send a `POST` to any public HTTPS address**, with a fixed body
-  shape. That is the feature. The body is Budget Owl's own text, the answer is never shown, and it
+  shape. That is the feature. The body is Nightjar's own text, the answer is never shown, and it
   is at most one test per 10 seconds.
 - **A listed host can receive a `POST` from any member**, to any path on it. The administrator
   lists it knowing that; nothing unlisted on the network can be reached.

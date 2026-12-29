@@ -1,6 +1,6 @@
-# Budget Owl — Product Vision
+# Nightjar Budget — Product Vision
 
-**Budget Owl is a self-hosted, open-source budgeting app for households.** You run it on your own
+**Nightjar Budget is a self-hosted, open-source budgeting app for households.** You run it on your own
 hardware, your financial data never leaves it, and it has a mobile app that is actually good.
 
 Status: **committed direction**, recorded in ADR-0016 through ADR-0021. This document says what

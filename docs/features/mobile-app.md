@@ -9,7 +9,7 @@
 
 ## Purpose
 
-Budget Owl on the phone in your pocket, talking to **your** server. Everything the web app does,
+Nightjar Budget on the phone in your pocket, talking to **your** server. Everything the web app does,
 the app does — log a coffee at the till, file the week's charges on the bus, do Sunday's check-in
 on the sofa — with the same household, the same figures and the same rules, because it is the
 same API. When there is no signal, the app still shows what it last knew, clearly labelled as
@@ -91,7 +91,7 @@ such, and says plainly that changes have to wait.
   name are always verified, and a store that cannot be read means the system roots only (fails
   closed). This **needs checking on a device** (Known gaps). The error screen distinguishes, in its
   own words: host not found, connection refused or timed out, certificate not trusted,
-  certificate for a different name, "this is not a Budget Owl server", and "this server's API is
+  certificate for a different name, "this is not a Nightjar Budget server", and "this server's API is
   version N, this app needs M".
 - Changing the server signs the user out first (revokes the token on the old server if it is
   reachable, then wipes local state — below).
@@ -105,7 +105,7 @@ The one new API route. Public, so the app can identify a server before anyone si
 ```
 
 - No build number, commit, hostname, Java version or user count — nothing that fingerprints an
-  instance beyond "this is Budget Owl, API 1".
+  instance beyond "this is Nightjar Budget, API 1".
 - Rate-limited like the other public routes; `Cache-Control: no-store`.
 - `apiVersion` is a single integer bumped when a change would break an older client.
 
@@ -143,7 +143,7 @@ The one new API route. Public, so the app can identify a server before anyone si
   delete that failed. A token whose delete failed is still revoked on the server. Then the token
   is checked to be gone from secure storage. If it is, sign-out, a `401` and a change of server
   reach sign-in or the connect screen. **If it is not** — the next launch would resume with it —
-  the phone says *"This phone couldn't finish signing out. Try again, or remove Budget Owl from
+  the phone says *"This phone couldn't finish signing out. Try again, or remove Nightjar Budget from
   the phone."* with *Try again* (`SessionSignOutIncomplete`), never the plain signed-out screen.
   A failed sign-in's clean-up and a failed start-up's recovery do the same (round 7, W1).
   Nothing of the session is in memory either way. **The unfinished state survives a relaunch**
@@ -273,7 +273,7 @@ app support      budget_owl.last_account: per signed-in user id, the account id 
 
 | Method | Path | Purpose | Auth |
 |---|---|---|---|
-| `GET` | `/api/meta` | Identify a Budget Owl server and its API version | public, rate-limited |
+| `GET` | `/api/meta` | Identify a Nightjar Budget server and its API version | public, rate-limited |
 
 Every other route is the existing API, called exactly as the web client calls it, over the bearer
 transport.
@@ -488,7 +488,7 @@ confirmed clean (`git diff` empty, the sabotage absent).
 | No amount in a `double` | `parseWireAmount` went through `double.parse` | Only `guards_test` at first, so a test was **added**: the largest `NUMERIC(19,4)` amount keeps all 19 digits. It then failed too |
 | App-switcher privacy | The cover reacted to `paused` only; separately, `PrivacyCover` removed from `app.dart` | `core_rules_test`: the cover on `inactive`; `screens_test`: the running app is covered (added: the widget test alone would not notice the unwiring) |
 | `/api/meta` reveals nothing extra | A fourth field on `MetaResponse`; the limiter removed; `Cache-Control` removed; the permit path changed | `MetaIT` (exact body ×3, rate limit, no-store); `AuthorizationIT` public routes |
-| The phone talks only to Budget Owl | The `app` name check removed | **Nothing failed**: "another app's JSON" lacked `minimumClientApiVersion` and was refused for that. Fixed, then it failed. Ignoring `minimumClientApiVersion`: the version-mismatch test failed |
+| The phone talks only to Nightjar Budget | The `app` name check removed | **Nothing failed**: "another app's JSON" lacked `minimumClientApiVersion` and was refused for that. Fixed, then it failed. Ignoring `minimumClientApiVersion`: the version-mismatch test failed |
 | Invitation for another host | The host comparison removed | `invitation_link_test`; `screens_test`: refused and nothing sent |
 | `VIEWER` sees no write control | `Role.canWrite` returned `true` | `core_rules_test` roles; `screens_test`: a VIEWER sees no write control |
 
@@ -504,7 +504,7 @@ same way:
 | L4 revoke before wipe | Revocation limited to the signed-in state (the old behaviour) | `session_test` L4: unsupported-version screen, and a failed sign-in follow-up |
 | L5 Keychain after reinstall | The wipe on a missing marker removed | `session_test` L5 |
 | L6 recents screenshot | `setRecentsScreenshotEnabled(false)` removed | `platform_config_test` |
-| L7 rate-limited check | The `429` branch removed | `server_check_test`: busy, not "not Budget Owl" |
+| L7 rate-limited check | The `429` branch removed | `server_check_test`: busy, not "not Nightjar Budget" |
 | G1 separator | The ledger row back on the web's arrow key | 13 goldens (transactions, viewer, account, offline-stale, row actions) |
 | G2 standing banner | The `OfflineNote` put back on Transactions | `screens_test` offline; 4 offline-stale goldens |
 | G3 translucent button | The button's background back on the divider token | `screens_test` offline (alpha 0.16, expected 1.0); 4 offline-stale goldens |
@@ -1204,7 +1204,7 @@ empty).
 ## As built (#119): share a statement from your bank app
 
 On the phone, a bank's own export step (Android's share sheet or "Open with", iOS's "Open in")
-lists Budget Owl for a CSV, OFX, QFX or QIF file. It opens **Import** with the file loaded. The
+lists Nightjar Budget for a CSV, OFX, QFX or QIF file. It opens **Import** with the file loaded. The
 person still chooses the account and goes through the format, preview and confirm: **nothing is
 imported automatically**. The same screen and the same 5 MiB cap; no second import path.
 
@@ -1294,7 +1294,7 @@ with `aria-current="page"` (separate routes, so not an ARIA tab widget), the cur
 
 `--sidebar-w`, on `--bg` (no card), padding `--space-5`, full height, its own scroll.
 
-1. The logo mark (`design/logo/budget-owl-mark.svg`, 40 px, `--radius-sm`) and *"Budget Owl"*
+1. The logo mark (`design/logo/budget-owl-mark.svg`, 40 px, `--radius-sm`) and *"Nightjar Budget"*
    (`--font-display`, `--text-heading`).
 2. The **jump bar** button (recommendation 4, owner can veto): *"Search or jump to…"* with `⌘K` (or
    `Ctrl K`) at its end. Below.
@@ -1363,7 +1363,7 @@ Web: `shell.spec.ts` covers every place and tab, the redirects, the badges, the 
 member menu, the + button's pages and its absence for a `VIEWER`, the jump bar's keyboard path.
 Phone: `destinations.dart` gains the tab model; widget tests for the bottom bar, the inbox badge and
 More's groups; goldens of the shell on Home, light and dark, and More. User guide:
-*use-budget-owl-on-your-phone* and every guide whose first step names a menu are recaptured.
+*use-nightjar-on-your-phone* and every guide whose first step names a menu are recaptured.
 
 ### As built (phase 1, 2026-12-27)
 

@@ -28,7 +28,7 @@
 ## Purpose
 
 Reports answer the questions a household asks looking back. Where did the money go? Did we keep
-any? Is this month unusual? Every other screen in Budget Owl looks at **this month's plan**: what
+any? Is this month unusual? Every other screen in Nightjar Budget looks at **this month's plan**: what
 is left, what is due, which envelope is nearly empty. This one looks at **what actually happened**
 in the ledger across months.
 
@@ -100,7 +100,7 @@ null`). The report states the predicate once, on the base query, rather than rel
 ### A balance correction is excluded too (#133)
 
 Every report query also carries **`t.balance_correction = false`**. A correction is the difference
-between what Budget Owl held and what the bank said, recorded by *Correct balance*
+between what Nightjar Budget held and what the bank said, recorded by *Correct balance*
 (`accounts.md`, ADR-0065). It is neither income nor spending and has no category by design, so it
 would otherwise appear as an uncategorised outflow or inflow every time someone fixed a drifted
 account. `income`, `spending`, `kept`, the uncategorised bucket and its count do not move when one is
