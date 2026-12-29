@@ -284,20 +284,21 @@ class MoneyMovementMatrixIT extends ApiTestBase {
         for (Map<String, Object> typed :
                 jdbc.queryForList(
                         """
-                        SELECT debt_id, paid_date, claimed_due_date FROM debt_payments
+                        SELECT debt_id, claimed_due_date FROM debt_payments
                          WHERE household_id = ? AND bill_occurrence_id IS NULL
                            AND plan_link_transaction_id IS NULL AND planned_extra_id IS NULL
                            AND NOT extra_payment
                         """,
                         household)) {
-            Object explicit = typed.get("claimed_due_date");
-            claimedBy(
-                    claimed,
-                    household,
-                    (UUID) typed.get("debt_id"),
-                    ((java.sql.Date) typed.get("paid_date")).toLocalDate(),
-                    explicit == null ? null : ((java.sql.Date) explicit).toLocalDate(),
-                    "typed");
+            // The claim stored as it was written (V100), never derived again: one with none
+            // claims no date.
+            Object stored = typed.get("claimed_due_date");
+            if (stored != null) {
+                claimed.computeIfAbsent(
+                                typed.get("debt_id") + " " + ((java.sql.Date) stored).toLocalDate(),
+                                key -> new ArrayList<>())
+                        .add("typed");
+            }
         }
         for (Map<String, Object> linked :
                 jdbc.queryForList(
@@ -352,22 +353,6 @@ class MoneyMovementMatrixIT extends ApiTestBase {
                     }
                 });
         return twice;
-    }
-
-    private void claimedBy(
-            Map<String, List<String>> claimed,
-            UUID household,
-            UUID debtId,
-            LocalDate paidDate,
-            LocalDate explicit,
-            String kind) {
-        debts.findByIdAndHouseholdId(debtId, household)
-                .flatMap(debt -> claims.claimedDue(household, debt, paidDate, explicit, false))
-                .ifPresent(
-                        due ->
-                                claimed.computeIfAbsent(
-                                                debtId + " " + due, key -> new ArrayList<>())
-                                        .add(kind));
     }
 
     /**

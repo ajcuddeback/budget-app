@@ -535,15 +535,18 @@ that, all linking and none writing a second transaction or moving a balance (ADR
   `PlanLinkDebts.verdict` is now the single test, for every hand link (this attach, the form's
   `planLink`, Needs you's *Mark paid*, the occurrence `PUT`'s link, a check-in's linked charge)
   and for the extra offer, whatever the distance from the row to the date. It goes by **claims,
-  never nearness** (round 3 on 6645e877), and a claim is **stable** (round 4 on ba28a2a2): a
-  payment typed on the loan claims the date the person chose, or the bill's date nearest it in the
-  matcher's window, never moved by what other payments reach later. A row stands for one real
+  never nearness** (round 3 on 6645e877), and a claim is **stored as the payment is written**
+  (0.8.3, ADR-0086 decision 14): a payment typed on the loan claims the date the person chose, or
+  the one bill date still open in the matcher's window, and nothing reads it again. One from
+  before 0.8.3 claims nothing and may pay any date in its window: asked about, never guessed. A row stands for one real
   payment. A payment that answers **the chosen date** means nothing more is logged
   (`ALREADY_LOGGED`). One that **may** be this row's (`mayBe`: a possible claim on the chosen
   date; one that answers the date the row's own date claims, never one another row holds; one
   typed within three days of the row at its amount that claims nothing; or a *Paid from* tick on
   the date the row's own date would claim, within three days at the row's amount) holds the
-  pay-down back, and Needs you asks the claim question naming that payment. Anything else near
+  pay-down back, the answer says `debtPaymentSkipped: "ASKED"` (*"We'll ask you in Needs you"*),
+  and Needs you asks the claim question naming that payment; a candidate's `existingPayment`
+  says `mayBe: true` for it. Anything else near
   the row is another installment, and the loan is paid.
   - **Absent:** logged when the debt pays down by itself (`paidAutomatically`: an installment debt
     kept by hand, in the plan) and nothing answers or may; never on a date already paid with no

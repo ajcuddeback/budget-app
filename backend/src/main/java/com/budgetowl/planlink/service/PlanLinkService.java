@@ -23,6 +23,7 @@ import com.budgetowl.common.InvalidRequestException;
 import com.budgetowl.common.Money;
 import com.budgetowl.common.NotFoundException;
 import com.budgetowl.debt.domain.Debt;
+import com.budgetowl.debt.service.BillClaims;
 import com.budgetowl.debt.service.DebtPaymentService;
 import com.budgetowl.debt.service.NewDebtPayment;
 import com.budgetowl.household.domain.Household;
@@ -363,7 +364,7 @@ public class PlanLinkService implements OwnedChargeDeletion {
                                                         null,
                                                         null)
                                                 .answer()
-                                        == PlanLinkDebts.Answer.ANSWERED)
+                                        == BillClaims.Answer.ANSWERED)
                 .orElse(false);
     }
 
@@ -430,11 +431,7 @@ public class PlanLinkService implements OwnedChargeDeletion {
             }
         }
         // Needs you's Mark paid: the debt a payment of this bill pays down by itself, decided under
-        // its lock (#176 review, M2). When a payment logged by hand claims the date, or may, the
-        // pay-down is held back and the date says so (V95), exactly as an automatic mark holds it,
-        // so deleting that payment records the bank's and Needs you asks meanwhile (the review of
-        // 993b8a2f, N3: an escrow change takes a mortgage out of range, and this is its path).
-        Debt heldFor = null;
+        // its lock (#176 review, M2).
         if (recording == Recording.WHEN_CERTAIN) {
             Debt payable =
                     debts.paidByItsBill(household.id(), billId, household.baseCurrency())
@@ -448,12 +445,7 @@ public class PlanLinkService implements OwnedChargeDeletion {
                                 .filter(again -> again.id().equals(locked))
                                 .orElse(null);
             }
-            // A hand payment that claims the date, or may, holds the pay-down back (V95).
-            if (payable != null && debts.heldForAHandPayment(household.id(), payable, dueDate)) {
-                heldFor = payable;
-            } else {
-                debt = payable;
-            }
+            debt = payable;
         } else if (debt != null) {
             debtPayments.lockInOrder(actorId, List.of(debt.id()));
         }
@@ -461,25 +453,32 @@ public class PlanLinkService implements OwnedChargeDeletion {
         // (ADR-0086, decision 10): a payment that answers the chosen date means the bill is linked
         // and nothing more is logged; one that may be this row's holds the pay-down back and Needs
         // you asks. Unless the person says it is a second payment. Decided under the debt's lock.
+        // On Mark paid, a typed payment that answers the date holds it too, exactly as an
+        // automatic mark does (V95), so deleting that payment records the bank's (the review of
+        // 993b8a2f, N3: an escrow change takes a mortgage out of range, and this is its path).
         String skipped = null;
-        Debt asked = debt != null ? debt : heldFor;
-        if (asked != null && !(recordDebtPayment && secondPayment)) {
-            PlanLinkDebts.Verdict verdict =
+        Debt heldFor = null;
+        if (debt != null && !(recordDebtPayment && secondPayment)) {
+            BillClaims.Verdict verdict =
                     debts.verdict(
                             household.id(),
-                            asked,
+                            debt,
                             billId,
                             dueDate,
                             transaction.date(),
                             transaction.id(),
                             transaction.amount());
-            if (verdict.answer() == PlanLinkDebts.Answer.ANSWERED) {
+            if (verdict.answer() == BillClaims.Answer.ANSWERED) {
+                if (recording == Recording.WHEN_CERTAIN) {
+                    heldFor = debt;
+                }
                 debt = null;
                 skipped = Attached.ALREADY_LOGGED;
-            } else if (verdict.answer() == PlanLinkDebts.Answer.ASK
-                    && asksInNeedsYou(household, billId, asked)) {
+            } else if (verdict.answer() == BillClaims.Answer.ASK
+                    && asksInNeedsYou(household, billId, debt)) {
+                heldFor = debt;
                 debt = null;
-                heldFor = asked;
+                skipped = Attached.ASKED;
             }
         }
         Money charge = Money.of(transaction.amount().negate(), household.baseCurrency());

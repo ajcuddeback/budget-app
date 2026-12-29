@@ -327,20 +327,11 @@ public class DebtPaymentService {
             payment.paidFrom(
                     links.requireAccount(requested.paidFromAccountId(), household.id()).id());
         }
-        if (requested.billDueDate() != null
-                && requested.plannedExtraId() == null
+        if (requested.plannedExtraId() == null
                 && requested.billOccurrenceId() == null
+                && !saidExtra
                 && debt.billId().isPresent()) {
-            // "Is this the 19 August payment? Yes": the person says which bill date it pays, and
-            // the claim is kept (V94), so no later check has to guess (BillClaims).
-            if (!claims.isBillDate(
-                    household.id(), debt, requested.paidDate(), requested.billDueDate())) {
-                throw new InvalidRequestException(
-                        ErrorCode.VALIDATION_FAILED,
-                        "that is not one of the bill's dates near the payment",
-                        Map.of("field", "billDueDate", "reason", "not-a-bill-date"));
-            }
-            payment.claims(requested.billDueDate());
+            decideItsClaim(household.id(), debt, payment, requested);
         }
         if (saidExtra) {
             // "No, it's extra": it claims no bill date and may claim none (V96, BillClaims).
@@ -356,7 +347,7 @@ public class DebtPaymentService {
             // Never a payment toward a planned extra: an extra is on top of the regular payment, so
             // it marks no bill date (G8; the review of 84ae9df9, H2). Decided from the request,
             // because the payment is not counted toward the extra until below.
-            answerItsBill(actorId, debt, payment, requested.billDueDate());
+            answerItsBill(actorId, debt, payment);
         }
         if (requested.plannedExtraPart() != null && requested.plannedExtraId() == null) {
             throw new InvalidRequestException(
@@ -453,6 +444,68 @@ public class DebtPaymentService {
     }
 
     /**
+     * <b>The bill date a payment logged by hand pays, decided once, as it is written, and
+     * stored</b> (V100, ADR-0086 decision 14): the {@code billDueDate} the person chose ("Which
+     * bill date is this for?", "Is this the 19 August payment? Yes"), else the one bill date still
+     * open in the matcher's window around it ({@link BillClaims#openClaim}). With none open there
+     * it claims none; with two and no answer it stays undecided, and a bank row it may be is asked
+     * about in Needs you. Nothing reads it again later.
+     */
+    private void decideItsClaim(
+            UUID householdId, Debt debt, DebtPayment payment, NewDebtPayment requested) {
+        if (requested.billDueDate() != null) {
+            if (!claims.isBillDate(
+                    householdId, debt, requested.paidDate(), requested.billDueDate())) {
+                throw new InvalidRequestException(
+                        ErrorCode.VALIDATION_FAILED,
+                        "that is not one of the bill's dates near the payment",
+                        Map.of("field", "billDueDate", "reason", "not-a-bill-date"));
+            }
+            payment.claims(requested.billDueDate());
+            return;
+        }
+        BillClaims.OpenClaim open = claims.openClaim(householdId, debt, payment.paidDate());
+        if (open.choices().isEmpty()) {
+            payment.claims(open.date().orElse(null));
+        }
+    }
+
+    /**
+     * The bill date a payment being moved by a correction still claims: its stored claim while that
+     * is a date a payment on its new date may pay ({@link BillClaims#isBillDate}), else none.
+     */
+    private LocalDate claimStillPayable(
+            UUID householdId, Debt debt, DebtPayment payment, LocalDate moved) {
+        return payment.claimedDueDate()
+                .filter(claim -> claims.isBillDate(householdId, debt, moved, claim))
+                .orElse(null);
+    }
+
+    /**
+     * A correction that moves a payment logged by hand to a date its stored claim cannot be paid
+     * from is a new write of the date the claim was decided from (V100, decision 14): the claim is
+     * decided again, once, from the new date, as logging it there would. A claim still payable from
+     * the new date stands, as the person's or the first decision; nothing else ever moves it.
+     */
+    private void decideAgainOnItsNewDate(
+            UUID householdId, Debt debt, DebtPayment payment, LocalDate moved) {
+        if (payment.billOccurrenceId().isPresent()
+                || payment.plannedExtraId().isPresent()
+                || payment.isExtraPayment()
+                || debt.billId().isEmpty()
+                || !payment.claimDecided()
+                || claimStillPayable(householdId, debt, payment, moved) != null) {
+            return;
+        }
+        BillClaims.OpenClaim open = claims.openClaim(householdId, debt, moved);
+        if (open.choices().isEmpty()) {
+            payment.claims(open.date().orElse(null));
+        } else {
+            payment.unclaim();
+        }
+    }
+
+    /**
      * Refuses a payment logged by hand, or one moved by a correction, onto a bill date the debt's
      * bill already paid it down for (#176 review, M1; the security review of de30c0e5 for the
      * correction). The caller skips it once the person confirmed it is another payment. Since #176
@@ -496,15 +549,11 @@ public class DebtPaymentService {
             LocalDate paidDate,
             LocalDate billDueDate,
             boolean towardAPlannedExtra) {
-        return claims.claimedDue(householdId, debt, paidDate, billDueDate, towardAPlannedExtra)
-                .or(
-                        () ->
-                                claims.possibleDue(
-                                        householdId,
-                                        debt,
-                                        paidDate,
-                                        billDueDate,
-                                        towardAPlannedExtra))
+        if (towardAPlannedExtra) {
+            return Optional.empty();
+        }
+        return claims.nearestDue(householdId, debt, paidDate, billDueDate, false)
+                .or(() -> claims.nextDueAfterItsWindow(householdId, debt, paidDate))
                 .flatMap(
                         due ->
                                 claims.billPaymentFor(householdId, debt, due)
@@ -538,7 +587,7 @@ public class DebtPaymentService {
      * the money out twice. The payment names the occurrence (one payment per occurrence) and the
      * occurrence is linked to the payment's row; deleting the payment returns the bill to due.
      */
-    private void answerItsBill(UUID actorId, Debt debt, DebtPayment payment, LocalDate chosen) {
+    private void answerItsBill(UUID actorId, Debt debt, DebtPayment payment) {
         UUID billId = debt.billId().orElse(null);
         UUID row = payment.transactionId().orElse(null);
         if (billId == null || row == null) {
@@ -549,28 +598,17 @@ public class DebtPaymentService {
             return;
         }
         UUID householdId = payment.householdId();
-        // The month of the date it pays: the one the person chose, else the payment's.
-        YearMonth month = YearMonth.from(chosen != null ? chosen : payment.paidDate());
-        LocalDate target = chosen;
-        if (target == null) {
-            // The date this payment claims, which may be in the next month (BillClaims): the 31
-            // December payment pays the 1 January date. With none near, the payment's month as
-            // before (#176, G8).
-            Optional<LocalDate> claimed =
-                    claims.claimedDue(householdId, debt, payment.paidDate(), null, false);
-            if (claimed.isPresent()) {
-                month = YearMonth.from(claimed.get());
-                if (!bills.datesStillDue(
-                                actorId,
-                                billId,
-                                month,
-                                occurrence -> payments.existsForOccurrence(householdId, occurrence))
-                        .contains(claimed.get())) {
-                    return;
-                }
-                target = claimed.get();
-            }
+        // The date it claims, decided as it was written (decision 14), which may be in the next
+        // month: the 31 December payment pays the 1 January date.
+        LocalDate target = payment.claimedDueDate().orElse(null);
+        if (target == null
+                && claims.nearestBillDate(householdId, debt, payment.paidDate()).isPresent()) {
+            // A bill date is near it, but none was open, or two were and nobody said which: it
+            // marks none, rather than a date it may not pay.
+            return;
         }
+        // With no date near, the payment's month as before (#176, G8).
+        YearMonth month = YearMonth.from(target != null ? target : payment.paidDate());
         bills.markPaidByItsDebtsPayment(
                         actorId,
                         billId,
@@ -861,10 +899,16 @@ public class DebtPaymentService {
                 // Moved onto a date its bill already paid: the same question a payment logged
                 // there is asked (M1), under the same debt lock and the same claim rules.
                 requireNotPaidByItsBill(
-                        household.id(), debt, moved, payment.claimedDueDate().orElse(null));
+                        household.id(),
+                        debt,
+                        moved,
+                        claimStillPayable(household.id(), debt, payment, moved));
             }
             YearMonth into = YearMonth.from(moved);
             boolean leavesItsMonth = !into.equals(YearMonth.from(payment.paidDate()));
+            if (!moved.equals(beforeCorrection) && linkedTo == null) {
+                decideAgainOnItsNewDate(household.id(), debt, payment, moved);
+            }
             payment.on(moved);
             if (leavesItsMonth
                     && payment.interest().signum() != 0
@@ -1446,7 +1490,8 @@ public class DebtPaymentService {
                 // A payment the person called extra claims no date (V96): a guard, since no
                 // question offers one today.
                 || payment.isExtraPayment()
-                || !claims.isBillDate(householdId, debt, payment.paidDate(), dueDate)) {
+                // Any of the bill's own dates: the link asked about may be months from the payment.
+                || !claims.isOneOfItsDates(householdId, debt, dueDate)) {
             throw new InvalidRequestException(
                     ErrorCode.VALIDATION_FAILED,
                     "this payment cannot pay that bill date",
@@ -1464,10 +1509,10 @@ public class DebtPaymentService {
     }
 
     /**
-     * Takes back {@link #claimBillDate}: the date is derived again. Nothing moves, unless the
-     * bank's row for that date was held back for this payment and nothing else may now be it: then
-     * the bank's payment is recorded, as the automatic mark would have (M2). While the payment may
-     * still be that date's, Needs you asks again.
+     * Takes back {@link #claimBillDate}: the date is undecided again (V100). Nothing moves, unless
+     * the bank's row for that date was held back for this payment and nothing else may now be it:
+     * then the bank's payment is recorded, as the automatic mark would have (M2). While the payment
+     * may still be that date's, Needs you asks again.
      */
     @Transactional
     public void unclaimBillDate(UUID actorId, UUID debtId, UUID paymentId) {
@@ -1481,7 +1526,7 @@ public class DebtPaymentService {
         }
         Set<LocalDate> heldFor = datesHeldFor(householdId, debt, payment);
         requireHeldRowsLocked(householdId, debt, heldFor, heldRows);
-        payment.claims(null);
+        payment.unclaim();
         save(payment);
         recordHeldBankPayments(actorId, membership.household(), debt, heldFor, heldRows);
     }
@@ -1521,6 +1566,7 @@ public class DebtPaymentService {
         Set<LocalDate> dates = new HashSet<>();
         claims.claimedDue(householdId, debt, payment).ifPresent(dates::add);
         claims.possibleDue(householdId, debt, payment).ifPresent(dates::add);
+        dates.addAll(claims.undecidedDates(householdId, debt, payment));
         return dates;
     }
 
@@ -1592,11 +1638,24 @@ public class DebtPaymentService {
                     || row == null
                     || charge == null
                     || charge.signum() <= 0
-                    || !lockedRows.contains(row)
-                    || claims.heldForAHandPayment(householdId, debt, held.dueDate())) {
+                    || !lockedRows.contains(row)) {
                 continue;
             }
             LocalDate rowDate = held.paidDate().orElse(held.dueDate());
+            // The one rule, as every door asks it (decision 10): anything else on the loan that
+            // answers the date or may be this row's payment leaves it held, and Needs you asks.
+            if (claims.verdict(
+                                    householdId,
+                                    debt,
+                                    held.billId(),
+                                    held.dueDate(),
+                                    rowDate,
+                                    row,
+                                    charge)
+                            .answer()
+                    != BillClaims.Answer.NONE) {
+                continue;
+            }
             DebtPaymentView recorded =
                     logForPlanLink(
                             actorId,
@@ -1621,9 +1680,23 @@ public class DebtPaymentService {
     }
 
     /**
-     * The next bill date a payment on {@code paidDate} may pay when it falls outside every date's
-     * window (BillClaims' possible tier): the log form asks "Is this the {date} payment?". Empty
-     * for a debt with no bill, or a date near one. Any member.
+     * The bill dates still open near a payment on {@code paidDate} (today when null) when two or
+     * more are, nearest first ({@link BillClaims#openClaim}): the log form asks "Which bill date is
+     * this for?", since the claim is decided as the payment is written and never again. Empty for
+     * one or none. Any member.
+     */
+    @Transactional(readOnly = true)
+    public List<LocalDate> billDatesNear(UUID actorId, UUID debtId, LocalDate paidDate) {
+        UUID householdId = memberships.requireMembership(actorId).household().id();
+        Debt debt = require(debtId, householdId);
+        LocalDate date = paidDate == null ? balances.today() : paidDate;
+        return claims.openClaim(householdId, debt, date).choices();
+    }
+
+    /**
+     * The next open bill date a payment on {@code paidDate} may pay when no date near it is still
+     * open (BillClaims' possible tier): the log form asks "Is this the {date} payment?". Empty for
+     * a debt with no bill, or a payment with an open date near it. Any member.
      */
     @Transactional(readOnly = true)
     public Optional<LocalDate> possibleDueDate(UUID actorId, UUID debtId, LocalDate paidDate) {

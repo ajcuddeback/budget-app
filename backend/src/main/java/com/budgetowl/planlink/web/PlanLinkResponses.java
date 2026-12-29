@@ -111,12 +111,22 @@ public final class PlanLinkResponses {
         }
     }
 
-    record ExistingPaymentResponse(BigDecimal amount, LocalDate date) {
+    /**
+     * @param mayBe {@code true} when the payment only may be this row's and the server would ask in
+     *     Needs you (0.8.3); absent otherwise, so an older client reads what it always did
+     */
+    record ExistingPaymentResponse(
+            BigDecimal amount,
+            LocalDate date,
+            @JsonInclude(JsonInclude.Include.NON_NULL) Boolean mayBe) {
 
         static ExistingPaymentResponse of(ExistingPayment view) {
             return view == null
                     ? null
-                    : new ExistingPaymentResponse(view.amount().amount(), view.date());
+                    : new ExistingPaymentResponse(
+                            view.amount().amount(),
+                            view.date(),
+                            view.mayBe() ? Boolean.TRUE : null);
         }
 
         @Override
@@ -167,8 +177,9 @@ public final class PlanLinkResponses {
      * @param debtPaymentRecorded a payment was recorded on the bill's debt (asked for with {@code
      *     recordDebtPayment})
      * @param debtPaymentSkipped why none was, when one was asked for or certain: {@code
-     *     ALREADY_LOGGED}, a payment on the loan already answers this real payment (0.8.2); null
-     *     otherwise. The bill is linked either way
+     *     ALREADY_LOGGED}, a payment on the loan already answers this real payment (0.8.2); {@code
+     *     ASKED}, one may, so the date is held and Needs you asks (0.8.3); null otherwise. The bill
+     *     is linked either way
      */
     public record PlanLinkResponse(
             UUID transactionId,

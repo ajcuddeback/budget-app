@@ -1567,6 +1567,15 @@ class PaidDownOnceIT extends ApiTestBase {
 
         assertThat(confirmed.status()).as(confirmed.body()).isEqualTo(200);
         assertThat(paidDateOf(id)).isEqualTo(eighteenth);
+        // Its claim on last month's date cannot be paid from the 18th, so it is decided again from
+        // the new date, once (ADR-0086, decision 14): the 19th is the bank's, so it claims none.
+        assertThat(
+                        jdbc.queryForMap(
+                                "SELECT claimed_due_date, claim_decided FROM debt_payments"
+                                        + " WHERE id = ?::uuid",
+                                id))
+                .containsEntry("claimed_due_date", null)
+                .containsEntry("claim_decided", true);
         assertThat(payments(loan)).as("the person said it is another payment").isEqualTo(2);
         // Moved into a month whose interest the bank's payment already carries, it is principal
         // only (ADR-0043): the debt can only be lower, never paid down a third time.
