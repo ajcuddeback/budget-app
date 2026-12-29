@@ -227,20 +227,24 @@
 
     <!-- A payment that moves money also answers the debt's bill that month (#176): said when there
          is one date to answer, asked when there are two. -->
-    @if (billDates().length === 1) {
-      <p class="field-hint">
-        {{ 'debt.payment.billAnswered' | t: { date: billDates()[0] | dateOnly } }}
-      </p>
-    } @else if (billDates().length > 1) {
+    @if (askedDates().length > 1) {
+      <!-- Two dates it may pay (the month's still due, or the open ones near it, 0.8.3): the person
+           says which, since the claim is decided now and never again. -->
       <div class="field">
-        <label for="payment-bill-date">{{ 'debt.payment.billDate' | t }}</label>
+        <label for="payment-bill-date">{{
+          (billDates().length > 1 ? 'debt.payment.billDate' : 'debt.payment.whichBillDate') | t
+        }}</label>
         <select id="payment-bill-date" class="input" formControlName="billDueDate">
           <option value="">{{ 'debt.payment.billDateNone' | t }}</option>
-          @for (date of billDates(); track date) {
+          @for (date of askedDates(); track date) {
             <option [value]="date">{{ date | dateOnly }}</option>
           }
         </select>
       </div>
+    } @else if (billDates().length === 1) {
+      <p class="field-hint">
+        {{ 'debt.payment.billAnswered' | t: { date: billDates()[0] | dateOnly } }}
+      </p>
     }
 
     <div class="field">

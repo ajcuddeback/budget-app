@@ -117,6 +117,14 @@ public class DebtPayment implements HouseholdOwned {
     private LocalDate claimedDueDate;
 
     /**
+     * True when the bill date this payment pays was decided as it was logged (V100, ADR-0086
+     * decision 14): {@link #claimedDueDate} is then the whole answer, empty meaning it claims none.
+     * False on every payment from before, whose empty claim is undecided and asked about.
+     */
+    @Column(name = "claim_decided", nullable = false)
+    private boolean claimDecided;
+
+    /**
      * The person said this payment logged by hand is extra, on top of the regular one (V96, #176):
      * it claims no bill date and may claim none ({@code BillClaims}).
      */
@@ -380,9 +388,31 @@ public class DebtPayment implements HouseholdOwned {
         this.markedItsBill = true;
     }
 
-    /** The person says this payment pays that bill date; null takes it back (V94). */
+    /**
+     * The bill date this payment pays, decided (V94, V100): as it is logged, or by the person since
+     * ("Yes, that was it"); null for none. Never read again from the payment's date or what other
+     * payments reached since.
+     */
     public void claims(LocalDate dueDate) {
         this.claimedDueDate = dueDate;
+        this.claimDecided = true;
+    }
+
+    /**
+     * Takes a claim back: the payment's bill date is undecided again, as a payment from before V100
+     * is, and a bank row it may be is asked about.
+     */
+    public void unclaim() {
+        this.claimedDueDate = null;
+        this.claimDecided = false;
+    }
+
+    /**
+     * Whether the bill date this payment pays was decided (V100), as it was logged or by the person
+     * since: false for a payment from before, whose empty claim is undecided.
+     */
+    public boolean claimDecided() {
+        return claimDecided;
     }
 
     public Optional<LocalDate> claimedDueDate() {

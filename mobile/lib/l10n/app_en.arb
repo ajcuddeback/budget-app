@@ -13634,6 +13634,10 @@
       }
     }
   },
+  "debt_payment_whichBillDate": "Which bill date is this for?",
+  "@debt_payment_whichBillDate": {
+    "description": "Web en.json \"debt.payment.whichBillDate\"."
+  },
   "debt_plan_belowMinimums": "Below the minimums. This plan doesn't clear your debts.",
   "@debt_plan_belowMinimums": {
     "description": "Web en.json \"debt.plan.belowMinimums\"."
@@ -21969,6 +21973,10 @@
   "@planLink_doneBillAlreadyLogged": {
     "description": "Web en.json \"planLink.doneBillAlreadyLogged\"."
   },
+  "planLink_doneBillAsked": "Linked. The bill is marked paid. We'll ask you in Needs you about the loan.",
+  "@planLink_doneBillAsked": {
+    "description": "Web en.json \"planLink.doneBillAsked\"."
+  },
   "planLink_doneBillDebt": "Linked. The bill is marked paid and the debt payment is recorded.",
   "@planLink_doneBillDebt": {
     "description": "Web en.json \"planLink.doneBillDebt\"."
@@ -22067,6 +22075,18 @@
   "planLink_linkedTitle": "Counted in your plan",
   "@planLink_linkedTitle": {
     "description": "Web en.json \"planLink.linkedTitle\"."
+  },
+  "planLink_mayBeLogged": "This may already be on the loan: {amount} on {date}. We'll ask you in Needs you.",
+  "@planLink_mayBeLogged": {
+    "description": "Web en.json \"planLink.mayBeLogged\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
   },
   "planLink_none": "There is no unpaid bill or expected paycheck near this date to link it to.",
   "@planLink_none": {
@@ -25336,6 +25356,10 @@
   "@transactions_createdLinkedAlreadyLogged": {
     "description": "Web en.json \"transactions.createdLinkedAlreadyLogged\"."
   },
+  "transactions_createdLinkedAsked": "Transaction recorded and linked. We'll ask you in Needs you about the loan.",
+  "@transactions_createdLinkedAsked": {
+    "description": "Web en.json \"transactions.createdLinkedAsked\"."
+  },
   "transactions_date": "Date",
   "@transactions_date": {
     "description": "Web en.json \"transactions.date\"."
@@ -26174,6 +26198,10 @@
   "transactions_updatedLinkedAlreadyLogged": "Transaction saved and linked. The loan already has this payment.",
   "@transactions_updatedLinkedAlreadyLogged": {
     "description": "Web en.json \"transactions.updatedLinkedAlreadyLogged\"."
+  },
+  "transactions_updatedLinkedAsked": "Transaction saved and linked. We'll ask you in Needs you about the loan.",
+  "@transactions_updatedLinkedAsked": {
+    "description": "Web en.json \"transactions.updatedLinkedAsked\"."
   },
   "transactions_yesterday": "Yesterday",
   "@transactions_yesterday": {

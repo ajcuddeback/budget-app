@@ -158,10 +158,15 @@ class _PlanCandidateOptionsState extends State<PlanCandidateOptions> {
           ),
         if (debt != null && bill!.existingPayment != null)
           CardNote(
-            l.planLink_alreadyLogged(
-              context.money(bill.existingPayment!.amount),
-              context.date(bill.existingPayment!.date),
-            ),
+            bill.existingPayment!.mayBe
+                ? l.planLink_mayBeLogged(
+                    context.money(bill.existingPayment!.amount),
+                    context.date(bill.existingPayment!.date),
+                  )
+                : l.planLink_alreadyLogged(
+                    context.money(bill.existingPayment!.amount),
+                    context.date(bill.existingPayment!.date),
+                  ),
           ),
         if (debt != null)
           CheckboxListTile(

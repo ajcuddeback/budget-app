@@ -1147,9 +1147,11 @@ export class TransactionsPage {
         this.notice.set(
           !form.planLink
             ? 'transactions.created'
-            : alreadyLogged(created)
+            : skippedOnTheLoan(created) === 'ALREADY_LOGGED'
               ? 'transactions.createdLinkedAlreadyLogged'
-              : 'transactions.createdLinked',
+              : skippedOnTheLoan(created) === 'ASKED'
+                ? 'transactions.createdLinkedAsked'
+                : 'transactions.createdLinked',
         );
       } else {
         const original = target.transaction;
@@ -1176,9 +1178,11 @@ export class TransactionsPage {
           moveChanges && wanted !== null
             ? 'moves.filed'
             : form.planLink
-              ? alreadyLogged(saved)
+              ? skippedOnTheLoan(saved) === 'ALREADY_LOGGED'
                 ? 'transactions.updatedLinkedAlreadyLogged'
-                : 'transactions.updatedLinked'
+                : skippedOnTheLoan(saved) === 'ASKED'
+                  ? 'transactions.updatedLinkedAsked'
+                  : 'transactions.updatedLinked'
               : 'transactions.updated',
         );
       }
@@ -1317,7 +1321,9 @@ export class TransactionsPage {
             ? 'planLink.doneBillDebt'
             : linked.debtPaymentSkipped === 'ALREADY_LOGGED'
               ? 'planLink.doneBillAlreadyLogged'
-              : 'planLink.doneBill',
+              : linked.debtPaymentSkipped === 'ASKED'
+                ? 'planLink.doneBillAsked'
+                : 'planLink.doneBill',
       );
       await this.reloadLedger();
     } catch (thrown) {
@@ -1812,7 +1818,10 @@ export function newestNew(rows: readonly Transaction[]): string | null {
   return newest;
 }
 
-/** The save's link found the loan already had this payment, so logged none (0.8.2). */
-function alreadyLogged(saved: Transaction | null | undefined): boolean {
-  return saved?.planLink?.debtPaymentSkipped === 'ALREADY_LOGGED';
+/**
+ * Why the save's link logged nothing on the loan: `ALREADY_LOGGED`, the loan already had this
+ * payment (0.8.2); `ASKED`, it may have, and Needs you asks (0.8.3). Null from an older server.
+ */
+function skippedOnTheLoan(saved: Transaction | null | undefined): string | null {
+  return saved?.planLink?.debtPaymentSkipped ?? null;
 }

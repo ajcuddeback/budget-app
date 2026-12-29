@@ -1,6 +1,7 @@
 import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/core/json/json.dart';
 import 'package:budget_owl/core/money/money.dart';
+import 'package:budget_owl/shared/debt_box.dart';
 
 /// Settling a transaction already recorded against the bill or paycheck it paid (#112).
 ///
@@ -39,8 +40,8 @@ enum SuggestedBy {
 }
 
 /// A debt payment already logged that may be the one a bill is about to record (#113).
-final class ExistingPayment {
-  const ExistingPayment({required this.amount, required this.date});
+final class ExistingPayment implements MayBeOnTheLoan {
+  const ExistingPayment({required this.amount, required this.date, this.mayBe = false});
 
   static ExistingPayment? fromJson(JsonMap json, String currency) {
     final logged = json.objectOrNull('existingPayment');
@@ -49,11 +50,17 @@ final class ExistingPayment {
         : ExistingPayment(
             amount: Money.fromWire(logged.string('amount'), currency),
             date: CalendarDate.parse(logged.string('date')),
+            // Absent from an older server, and from a payment known to be on the loan (0.8.3).
+            mayBe: logged.booleanOr('mayBe', fallback: false),
           );
   }
 
   final Money amount;
   final CalendarDate date;
+
+  /// It only may be this row's payment, and the server asks in Needs you (0.8.3).
+  @override
+  final bool mayBe;
 }
 
 /// An unpaid bill occurrence a transaction could settle.
@@ -257,7 +264,7 @@ final class PlanCandidates {
         // when that is certain", so an unticked box sends false rather than nothing.
         if (bill.debtPrompt) 'recordDebtPayment': recordDebt,
         // Ticked past the "already logged" note: the person says it is another payment (0.8.2).
-        if (bill.debtPrompt && recordDebt && bill.existingPayment != null)
+        if (bill.debtPrompt && recordDebt && knownOnTheLoan(bill.existingPayment) != null)
           'secondDebtPayment': true,
       };
     }
@@ -348,12 +355,18 @@ final class RecordedCandidates {
 /// What an attach, or the occurrence `PUT` (0.8.2), answered: whether a debt payment was written,
 /// and why not when one was asked for or certain. A server that says nothing is read as nothing.
 final class PlanLinked {
-  const PlanLinked({required this.debtPaymentRecorded, this.alreadyLogged = false, this.response});
+  const PlanLinked({
+    required this.debtPaymentRecorded,
+    this.alreadyLogged = false,
+    this.asked = false,
+    this.response,
+  });
 
   factory PlanLinked.fromJson(JsonMap? json) => PlanLinked(
     debtPaymentRecorded: json?.booleanOr('debtPaymentRecorded', fallback: false) ?? false,
     // Absent from an older server (0.8.2): read as false.
     alreadyLogged: json?.stringOrNull('debtPaymentSkipped') == 'ALREADY_LOGGED',
+    asked: json?.stringOrNull('debtPaymentSkipped') == 'ASKED',
     response: json,
   );
 
@@ -361,6 +374,9 @@ final class PlanLinked {
 
   /// A payment on the loan already answers this real payment, so none was logged.
   final bool alreadyLogged;
+
+  /// A payment on the loan may be this one: none was logged, and Needs you asks (0.8.3).
+  final bool asked;
 
   /// The server's whole answer: for the occurrence `PUT`, the occurrence as it now stands, which an
   /// Undo compares with before it forgets anything (`BillsWriter.forgetIfUnchanged`).

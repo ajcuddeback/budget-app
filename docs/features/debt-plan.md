@@ -2173,11 +2173,16 @@ link sent no debt box, and an absent one meant never. ADR-0086's amendment close
 - **One rule.** One real payment pays the loan down at most once, and a payment that really went
   to the loan always pays it down; ambiguity is never silent. `PlanLinkDebts.verdict` is the
   single test for every hand link (the plan-link `POST`, *Pays a bill*, Needs you's *Mark paid*,
-  the occurrence `PUT`'s link, a check-in's linked charge) and for the extra offer. It goes by
-  stable claims: a payment that answers the chosen date means nothing more is logged
+  the occurrence `PUT`'s link, a check-in's linked charge), for the extra offer and, since 0.8.3,
+  for the automatic marks and recording a held date (`BillClaims.verdict`). It reads claims
+  **stored as the payment was written** (below): a payment that answers the chosen date means
+  nothing more is logged
   (`debtPaymentSkipped: ALREADY_LOGGED`); one that may be this row's (`mayBe`) holds the pay-down
-  back and Needs you asks, naming it; anything else near the row is another installment, and the
-  loan is paid. Only `secondDebtPayment` logs one all the same.
+  back, the answer says `debtPaymentSkipped: ASKED` and both clients *"We'll ask you in Needs
+  you"*, and Needs you asks, naming it; anything else near the row is another installment, and
+  the loan is paid. Only `secondDebtPayment` logs one all the same, and never past a candidate's
+  `existingPayment` marked `mayBe` (*"This may already be on the loan"*): the box starts as with
+  nothing logged, and the server asks.
   The occurrence `PUT` (with a `transactionId` or a `bankMatchToken`) keeps absent = never on
   purpose: it is the Bills sheet, which older phones start ticked, so their absence is a no.
 - **The doors are fixed.** Only `BillService` sets a bill date paid, and only `PlanLinkService`,
@@ -2259,10 +2264,19 @@ item links to it. Bills, envelopes and paychecks did this first; manual debt pay
   matcher answers a due date from ten days before the row to five after, so the lender's pull on 2
   January pays the 1 January date. One rule (`BillClaims`) says which date a payment pays: a
   payment the bill logged names its occurrence; a payment logged by hand **claims** the
-  `billDueDate` sent with it, or else the bill's date nearest it from ten days before to five
-  days after: **the matcher's own window, not its mirror** (`StatementMatch.LATE_DAYS` and
-  `EARLY_DAYS`, never copies; the review of 84ae9df9, H1), so a hand payment and a bank row on the
-  same day pay the same date, preferring one nothing has paid yet. A payment counted toward a
+  `billDueDate` sent with it, or else the one bill date the loan still **owes** (not skipped,
+  answered by no payment on the loan, whether still due or paid by a row or a tick that left the
+  loan as it was) from ten days before it to five days after: **the matcher's
+  own window, not its mirror** (`StatementMatch.LATE_DAYS` and `EARLY_DAYS`, never copies; the
+  review of 84ae9df9, H1). **Decided once, as it is written, and stored** (0.8.3, V100
+  `claim_decided`, ADR-0086 decision 14): with two owed there, the preview's `billDatesNear`
+  lists them nearest first and both clients ask *"Which bill date is this for?"*, sending the
+  answer as `billDueDate`; with none, it claims none. Nothing reads it again: the weekly
+  installment paid early on the 20th claims the open 24th, never the paid 17th, and paying the
+  17th later never moves it. A claim on a date the bill no longer has (its schedule changed, or the
+  debt was linked to another bill) reads as no claim: the payment is undecided, and a link asks. A payment from before V100 claims nothing and is never guessed: it
+  *may* pay any of the bill's dates in its window, so a link to one holds the pay-down and Needs
+  you asks. A payment counted toward a
   planned extra claims none, nor one the person called extra (*"No, it's extra"*, below), so an
   extra never stands in for the regular payment. **A payment more than about two months (62
   days) before a date claims nothing and may claim nothing**: it is an extra, a prepayment on top.
@@ -2275,13 +2289,14 @@ item links to it. Bills, envelopes and paychecks did this first; manual debt pay
   `dueDate`, and both clients say *"… for the {date} payment"*. The same rule says *"{amount} is
   already logged"* on Mark paid, Use a transaction and the check-in, and which date a payment
   that moves money answers (G8; with none near, its month's as before). A payment toward a
-  planned extra never marks its bill, even when it takes the money out (H2). Derived on every
-  read, never stored, so an existing install's payments claim at once. *Why not stored:* storing
-  the resolved date with a unique index (one claim per debt and date) was considered in the review
-  of 84ae9df9 and not taken for 0.8.1: every payment an existing install holds would need its date
-  backfilled by the bill's recurrence rules, which live in Java, and every path that moves a
-  payment's date (an edit, the bank's date, a row edited in Transactions) would have to re-resolve
-  it; a refused insert would roll back a whole bank import instead of asking.
+  planned extra never marks its bill, even when it takes the money out (H2). *Stored since 0.8.3*:
+  0.8.1 derived the claim on every read rather than backfill every existing payment's date and
+  re-resolve it on every move. Five review rounds of inferred claims each found a new wrong date,
+  so 0.8.3 stores it as it is written and backfills nothing: existing payments are undecided and
+  asked about. Only the person moves a stored claim: *Yes* in Needs you, undoing it (undecided
+  again), or a correction that moves the payment to a date its claim cannot be paid from (decided
+  again from the new date). The *"already recorded"* `409` above still asks about the bill's date
+  nearest the payment, paid or not, as it is written: a question, never a claim.
 
   **An early payment is asked about, never paid down twice (the possible-claim tier).** A hand
   payment that claims nothing, counts toward no planned extra, and is dated after the bill's
@@ -2351,8 +2366,9 @@ item links to it. Bills, envelopes and paychecks did this first; manual debt pay
     review of de30c0e5): the same claim rules under the same debt lock, and the same
     `confirmSecondPayment: true` on the `PATCH` once the person says it is another payment.
     Neither client edits a payment's date today; the API answers for any that does.
-  - **Log a payment** asks, when the date is near none of the bill's dates, *"Is this the Dec 19
-    payment? Yes / No, it's extra"* (the preview's `possibleDueDate`). Yes sends `billDueDate`,
+  - **Log a payment** asks, when no bill date near the payment is still open, *"Is this the Dec 19
+    payment? Yes / No, it's extra"* of the first open date after its window (the preview's
+    `possibleDueDate`). Yes sends `billDueDate`,
     which the payment keeps (`claimed_due_date`), so the claim is the person's and certain. **No
     sends `extraPayment: true`** (`debt_payments.extra_payment`, V96): the payment claims no date
     and may claim none, is not asked about by M1, and the bank's row for the next date pays the debt

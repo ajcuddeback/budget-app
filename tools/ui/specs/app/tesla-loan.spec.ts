@@ -113,3 +113,80 @@ test.describe('the Tesla loan (0.8.2)', () => {
     ui.noErrors();
   });
 });
+
+test.describe('a payment that may already be on the loan (0.8.3)', () => {
+  test('says so, keeps the box, sends no second payment, and says Needs you asks', async ({
+    page,
+    ui,
+  }) => {
+    await mockApi(page, { session: 'owner' });
+    const sent: unknown[] = [];
+    await page.route(
+      (url) => url.pathname === '/api/transactions/txn-0010/plan-candidates',
+      (route) =>
+        route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            transactionId: 'txn-0010',
+            kind: 'BILL',
+            reason: null,
+            currency: 'USD',
+            bills: [
+              {
+                ...candidate('2026-08-20', true),
+                existingPayment: { amount: '441.9000', date: '2026-08-14', mayBe: true },
+              },
+            ],
+            income: [],
+            truncated: false,
+          }),
+        }),
+    );
+    await page.route(
+      (url) => url.pathname === '/api/transactions/txn-0010/plan-link',
+      (route) => {
+        sent.push(route.request().postDataJSON());
+        return route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            transactionId: 'txn-0010',
+            kind: 'BILL',
+            billId: LOAN_BILL.id,
+            billName: 'Tesla Loan',
+            dueDate: '2026-08-20',
+            incomeSourceId: null,
+            incomeSourceName: null,
+            payDate: null,
+            amount: '441.9000',
+            currency: 'USD',
+            statusSource: 'MANUAL',
+            ruleRemembered: false,
+            debtPaymentRecorded: false,
+            debtPaymentSkipped: 'ASKED',
+          }),
+        });
+      },
+    );
+    await openLedger(page);
+    const details = await openRow(page, 'Greenfield Market, minus $92.15');
+    await panelRow(details, 'Match to a bill or debt').click();
+
+    const panel = details.getByRole('region', { name: 'Is this a bill?' });
+    await panel.getByLabel(/Tesla Loan/).check();
+    await expect(panel).toContainText('This may already be on the loan');
+    await expect(panel.getByLabel('Also record this against Tesla Loan')).toBeChecked();
+    await ui.shot('tesla-loan-may-be-on-the-loan');
+    expect(await ui.a11y('the link card, may already be on the loan')).toBe(0);
+    await ui.noOverflow();
+
+    await panel.getByRole('button', { name: 'Mark bill paid' }).click();
+
+    await expect(page.getByText("We'll ask you in Needs you about the loan.")).toBeVisible();
+    expect(sent).toEqual([
+      { billId: LOAN_BILL.id, dueDate: '2026-08-20', recordDebtPayment: true },
+    ]);
+    ui.noErrors();
+  });
+});

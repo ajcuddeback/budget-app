@@ -71,8 +71,14 @@ keeps says when Budget Owl last checked with your bank instead; see
 
 5. Change **Date paid** if it wasn't today.
 
-   If the debt has a bill and this date isn't near any of its due dates, such as a payment made
-   early, the window asks which payment it is, under **Date paid**:
+   If the debt has a bill that's due more than once near this date, such as a weekly bill when
+   last week's is still unpaid, the window asks **Which bill date is this for?** Choose the date
+   this payment was for. Budget Owl keeps your answer and doesn't change it later. If you leave it
+   on **None of them**, Needs you may ask about it when the bank's payment for one of those dates
+   comes in.
+
+   If the debt has a bill and none of its due dates near this date is still unpaid, such as a
+   payment made early, the window asks which payment it is, under **Date paid**:
 
    ![Date paid set to 08/20/2026 in the Log a payment to Car loan window, and under it: Is this the Sep 5, 2026 payment?, with the buttons Yes and No, it's extra.](../images/log-a-debt-payment--is-this-the-payment.png)
 

@@ -1228,7 +1228,9 @@ export class BillsPage {
       this.notice.set(
         marked?.debtPaymentSkipped === 'ALREADY_LOGGED'
           ? 'planLink.doneBillAlreadyLogged'
-          : 'bills.markedPaid',
+          : marked?.debtPaymentSkipped === 'ASKED'
+            ? 'planLink.doneBillAsked'
+            : 'bills.markedPaid',
       );
       this.markPaidDialog.set(null);
       await this.reload();
@@ -1688,7 +1690,7 @@ export class BillsPage {
       // What the server did on the loan, never the box as it was sent (0.8.2): an older server
       // that says nothing is read as nothing recorded.
       let debtRecorded = false;
-      let alreadyLogged = false;
+      let skipped: string | null | undefined = null;
       if (viaMarkPaid) {
         const marked = await firstValueFrom(
           this.bills.record(
@@ -1698,7 +1700,7 @@ export class BillsPage {
           ),
         );
         debtRecorded = marked?.debtPaymentRecorded === true;
-        alreadyLogged = marked?.debtPaymentSkipped === 'ALREADY_LOGGED';
+        skipped = marked?.debtPaymentSkipped;
       } else {
         const linked = await firstValueFrom(
           this.planLinks.attach(transactionId, {
@@ -1709,15 +1711,17 @@ export class BillsPage {
           }),
         );
         debtRecorded = linked.debtPaymentRecorded;
-        alreadyLogged = linked.debtPaymentSkipped === 'ALREADY_LOGGED';
+        skipped = linked.debtPaymentSkipped;
       }
       close();
       this.notice.set(
         debtRecorded
           ? 'planLink.doneBillDebt'
-          : alreadyLogged
+          : skipped === 'ALREADY_LOGGED'
             ? 'planLink.doneBillAlreadyLogged'
-            : 'bills.useTransactionDone',
+            : skipped === 'ASKED'
+              ? 'planLink.doneBillAsked'
+              : 'bills.useTransactionDone',
       );
       await this.reload();
       await this.refreshDebts(debtRecorded);

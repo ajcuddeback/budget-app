@@ -76,6 +76,46 @@ for (const theme of ['light', 'dark'] as const) {
       ui.noErrors();
     });
 
+    test('a payment near two open bill dates asks which it is for (0.8.3)', async ({
+      page,
+      ui,
+    }) => {
+      await open(page, '/debt-plan/deb-0002');
+      // The demo's bill is monthly, so two open dates near one payment are answered here, in the
+      // preview's own shape: the claim is decided as the payment is written, so the sheet asks.
+      await page.route(
+        (url) => url.pathname === '/api/debts/deb-0002/payments/preview',
+        (route) =>
+          route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({
+              currency: 'USD',
+              interest: '56.8000',
+              principal: '285.2000',
+              balanceBefore: '10650.0000',
+              balanceAfter: '10364.8000',
+              monthInterest: 'CARRIED',
+              interestMonth: '2026-08',
+              billDatesDue: [],
+              paidByItsBill: null,
+              possibleDueDate: null,
+              billDatesNear: ['2026-08-21', '2026-08-14'],
+            }),
+          }),
+      );
+      const dialog = await logAPayment(page);
+      const which = dialog.getByLabel('Which bill date is this for?');
+      await expect(which).toBeVisible();
+      await which.selectOption({ label: 'Aug 14, 2026' });
+      // Clear of the sheet's sticky actions, so the shot shows the answer.
+      await which.evaluate((element) => element.scrollIntoView({ block: 'center' }));
+      await ui.shot(`money-follows-which-bill-date-${theme}`);
+      expect(await ui.a11y(`log a payment, which bill date, ${theme}`)).toBe(0);
+      await ui.noOverflow();
+      ui.noErrors();
+    });
+
     test('needs you asks about an early payment and a card payment', async ({ page, ui }) => {
       await open(page, '/bank-connections/questions', {
         moneyFollows: 'demo',

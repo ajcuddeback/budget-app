@@ -4,6 +4,7 @@ import com.budgetowl.bill.service.BillService;
 import com.budgetowl.common.HouseholdDay;
 import com.budgetowl.common.Money;
 import com.budgetowl.debt.domain.Debt;
+import com.budgetowl.debt.service.BillClaims;
 import com.budgetowl.debt.service.DebtPaymentService;
 import com.budgetowl.debt.service.NewDebtPayment;
 import com.budgetowl.household.domain.Household;
@@ -24,11 +25,12 @@ import org.springframework.transaction.annotation.Transactional;
  * (#176).
  *
  * <p>The bill is marked with the row through {@link BillService#autoAttached}, as before. When the
- * bill pays a debt Budget Owl can be sure about ({@link PlanLinkDebts#paidAutomatically}) and the
- * mark paid a due occurrence, the payment on the debt is logged too, exactly as <i>Mark paid</i>'s
- * ticked box logs it: linked to the occurrence and naming the row, writing no transaction, so no
- * account moves twice (ADR-0045). Undoing the mark, or detaching the row, takes that payment back
- * and nothing else ({@code PlanLinkService#detach}).
+ * bill pays a debt Budget Owl can be sure about ({@link PlanLinkDebts#paidByItsBill}), the one rule
+ * finds nothing on the loan for this row ({@link BillClaims#verdict}, as every hand link asks it)
+ * and the mark paid a due occurrence, the payment on the debt is logged too, exactly as <i>Mark
+ * paid</i>'s ticked box logs it: linked to the occurrence and naming the row, writing no
+ * transaction, so no account moves twice (ADR-0045). Undoing the mark, or detaching the row, takes
+ * that payment back and nothing else ({@code PlanLinkService#detach}).
  *
  * <p>An occurrence that was already paid with no transaction is only filled in: the person marked
  * it, and whether they logged the debt payment then is theirs to say.
@@ -95,11 +97,22 @@ public class AutomaticBillPayment {
                             .filter(again -> again.id().equals(locked))
                             .orElse(null);
         }
-        // A payment logged by hand claims this date, or may: the pay-down is held back for it, and
-        // the date says so (V95), so Needs you asks however long ago it was and deleting that
-        // payment records this one (the review of 84ae9df9, M2 and M3).
+        // The one rule, as every hand link asks it (ADR-0086, decisions 10 and 14): a payment that
+        // answers this date, or may be this row's real payment, holds the pay-down back, and the
+        // date says so (V95), so Needs you asks however long ago it was and deleting that payment
+        // records this one (the review of 84ae9df9, M2 and M3). Only nothing on the loan pays.
         boolean held =
-                payable != null && debts.heldForAHandPayment(household.id(), payable, dueDate);
+                payable != null
+                        && debts.verdict(
+                                                household.id(),
+                                                payable,
+                                                billId,
+                                                dueDate,
+                                                paidOn,
+                                                transactionId,
+                                                charge.amount())
+                                        .answer()
+                                != BillClaims.Answer.NONE;
         Debt debt = held ? null : payable;
         Optional<BillService.AutoAttached> attached =
                 bills.autoAttached(actorId, billId, dueDate, charge, paidOn, transactionId);

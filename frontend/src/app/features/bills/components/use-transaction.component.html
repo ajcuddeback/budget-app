@@ -27,7 +27,7 @@
       @if (logged(); as logged) {
         <p>
           {{
-            'planLink.alreadyLogged'
+            (logged.mayBe ? 'planLink.mayBeLogged' : 'planLink.alreadyLogged')
               | t: { amount: (logged.amount | money: currency()), date: (logged.date | dateOnly) }
           }}
         </p>
@@ -60,7 +60,7 @@
                 @if (already !== logged()) {
                   <span class="field-hint">
                     {{
-                      'planLink.alreadyLogged'
+                      (already.mayBe ? 'planLink.mayBeLogged' : 'planLink.alreadyLogged')
                         | t
                           : {
                               amount: (already.amount | money: currency()),

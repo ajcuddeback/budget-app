@@ -712,7 +712,10 @@ describe('NeedsYouPage', () => {
       expect(writes(http)).toEqual([]);
     });
 
-    it('says the loan already had the payment when the server logged none on it', async () => {
+    it.each([
+      ['ALREADY_LOGGED', 'the loan already has this payment'],
+      ['ASKED', "We'll ask you in Needs you about the loan"],
+    ])('says what the server did on the loan when it logged none (%s)', async (skipped, said) => {
       const loan = keptBill('gym', 'Car loan', [due('2026-11-22')], {
         debtId: 'deb-car',
         debtName: 'Car',
@@ -725,11 +728,11 @@ describe('NeedsYouPage', () => {
       await settle(fixture);
       http
         .expectOne({ method: 'PUT', url: GYM_OCCURRENCE })
-        .flush({ ...PAID, debtPaymentRecorded: false, debtPaymentSkipped: 'ALREADY_LOGGED' });
+        .flush({ ...PAID, debtPaymentRecorded: false, debtPaymentSkipped: skipped });
       await serve(fixture, http, needsYouRoutes());
 
       // What the server did on the loan, never the box as it was sent (0.8.2).
-      expect(text(root)).toContain('the loan already has this payment');
+      expect(text(root)).toContain(said);
       expect(text(root)).not.toContain('Car loan marked paid.');
     });
 

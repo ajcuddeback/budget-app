@@ -221,6 +221,23 @@ export class LogPaymentComponent {
   });
 
   /**
+   * The bill dates still open near a payment typed by hand when two or more are (0.8.3): its bill
+   * date is decided once, as it is logged, so the sheet asks which rather than letting the server
+   * guess. Not asked of a planned extra, which never pays a bill date.
+   */
+  protected readonly datesNear = computed<readonly string[]>(() => {
+    const linkedToExtra = this.linked() && this.extra() !== null;
+    return linkedToExtra || this.linkedTransactionId() !== ''
+      ? []
+      : (this.preview()?.billDatesNear ?? []);
+  });
+
+  /** The dates the sheet asks between: the month's still due, else the open ones near it. */
+  protected readonly askedDates = computed<readonly string[]>(() =>
+    this.billDates().length > 1 ? this.billDates() : this.datesNear(),
+  );
+
+  /**
    * What the debt's bill already recorded in the payment's month (#176), when this payment is
    * typed by hand: not linked to the planned extra, and not the bank's row. Logging it anyway
    * would pay the debt down twice, so the sheet says so and asks the person to confirm.
@@ -463,7 +480,7 @@ export class LogPaymentComponent {
       : this.offersTakeFrom()
         ? { ...rest, recordTransaction }
         : rest;
-    if (this.billDates().length > 1 && billDueDate !== '') {
+    if (this.askedDates().length > 1 && billDueDate !== '') {
       value.billDueDate = billDueDate;
     }
     const possible = this.possibleDue();

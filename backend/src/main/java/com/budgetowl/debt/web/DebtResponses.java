@@ -531,7 +531,8 @@ public final class DebtResponses {
             String interestMonth,
             List<LocalDate> billDatesDue,
             PaidByItsBill paidByItsBill,
-            LocalDate possibleDueDate) {
+            LocalDate possibleDueDate,
+            List<LocalDate> billDatesNear) {
 
         /**
          * @param billDatesDue the debt's bill dates still due in the payment's month (#176): one is
@@ -543,12 +544,18 @@ public final class DebtResponses {
          * @param possibleDueDate the next bill date this payment may pay when it is near none
          *     (#176): the client asks "Is this the {date} payment?", and Yes sends it as {@code
          *     billDueDate}. Null otherwise, and from an older server
+         * @param billDatesNear the bill dates still open near the payment when there are two or
+         *     more (0.8.3, ADR-0086 decision 14), nearest first: the payment's bill date is decided
+         *     as it is logged and never again, so the client asks "Which bill date is this for?"
+         *     and sends the answer as {@code billDueDate}. Empty with one or none (that one is
+         *     claimed by itself), and absent from an older server
          */
         static PaymentPreviewResponse of(
                 PaymentPreview preview,
                 List<LocalDate> billDatesDue,
                 DebtPaymentService.LoggedOutsideBills paidByItsBill,
-                LocalDate possibleDueDate) {
+                LocalDate possibleDueDate,
+                List<LocalDate> billDatesNear) {
             return new PaymentPreviewResponse(
                     preview.interest().currency().getCurrencyCode(),
                     plainAmount(preview.interest()),
@@ -564,7 +571,8 @@ public final class DebtResponses {
                                     plainAmount(paidByItsBill.amount()),
                                     paidByItsBill.date(),
                                     paidByItsBill.dueDate()),
-                    possibleDueDate);
+                    possibleDueDate,
+                    List.copyOf(billDatesNear));
         }
 
         /** Redacted: four amounts, two of them what this household owes. */

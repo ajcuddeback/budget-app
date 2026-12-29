@@ -10,7 +10,29 @@
  * @param loggedThisMonth the payment the server says is already logged that month, if any
  */
 export function debtBoxTicked(offered: boolean, loggedThisMonth: unknown): boolean {
-  return offered && (loggedThisMonth === null || loggedThisMonth === undefined);
+  return (
+    offered &&
+    (loggedThisMonth === null || loggedThisMonth === undefined || mayBeOnTheLoan(loggedThisMonth))
+  );
+}
+
+/**
+ * Whether the payment beside the box only *may* be this one (`mayBe`, 0.8.3): the server holds the
+ * loan's payment back and asks in Needs you, so the box starts as it would with nothing logged and
+ * the screen says "This may already be on the loan" rather than unticking it as a fact.
+ */
+export function mayBeOnTheLoan(logged: unknown): boolean {
+  return (
+    typeof logged === 'object' && logged !== null && (logged as { mayBe?: unknown }).mayBe === true
+  );
+}
+
+/**
+ * The payment known to be on the loan beside the box, or `null`: the one a tick past "already
+ * logged" is a second payment against (`secondDebtPayment`). One that only may be is never that.
+ */
+export function knownOnTheLoan<T>(logged: T | null | undefined): T | null {
+  return logged === null || logged === undefined || mayBeOnTheLoan(logged) ? null : logged;
 }
 
 /**

@@ -4,6 +4,8 @@
  * Amounts are strings and stay strings (ADR-0006).
  */
 
+import { knownOnTheLoan } from '../../../core/debt-box';
+
 export type PlanLinkKind = 'BILL' | 'INCOME' | 'NONE';
 
 /** Why a transaction cannot be attached: set only with `kind: 'NONE'`. */
@@ -55,6 +57,11 @@ export interface BillCandidate {
 export interface ExistingPayment {
   amount: string;
   date: string;
+  /**
+   * True when it only may be this row's payment and the server asks in Needs you (0.8.3): the box
+   * starts as with nothing logged and ticking it is not a second payment. Absent otherwise.
+   */
+  mayBe?: boolean;
 }
 
 /** An expected paycheck the deposit could settle. */
@@ -113,9 +120,10 @@ export interface PlanLink {
   debtPaymentRecorded: boolean;
   /**
    * Why no payment was logged on the loan when one was asked for or certain: `ALREADY_LOGGED`, a
-   * payment on the loan already answers this real payment (0.8.2). Absent from an older server.
+   * payment on the loan already answers this real payment (0.8.2); `ASKED`, one may, and Needs you
+   * asks (0.8.3). Absent from an older server.
    */
-  debtPaymentSkipped?: 'ALREADY_LOGGED' | null;
+  debtPaymentSkipped?: 'ALREADY_LOGGED' | 'ASKED' | null;
 }
 
 /** One unowned money-out transaction near a bill's due date. */
@@ -201,7 +209,7 @@ export function buildAttach(
       // that is certain", so an unticked box sends false rather than nothing.
       ...(bill.debtPrompt ? { recordDebtPayment } : {}),
       // Ticked past the "already logged" note: the person says it is another payment (0.8.2).
-      ...(bill.debtPrompt && recordDebtPayment && bill.existingPayment
+      ...(bill.debtPrompt && recordDebtPayment && knownOnTheLoan(bill.existingPayment)
         ? { secondDebtPayment: true }
         : {}),
     };

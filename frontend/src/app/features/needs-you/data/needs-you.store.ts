@@ -409,7 +409,9 @@ export class NeedsYouStore {
         text:
           wrote?.debtPaymentSkipped === 'ALREADY_LOGGED'
             ? this.i18n.t('planLink.doneBillAlreadyLogged')
-            : this.i18n.t('needsYou.kept.done', { bill: bill.name }),
+            : wrote?.debtPaymentSkipped === 'ASKED'
+              ? this.i18n.t('planLink.doneBillAsked')
+              : this.i18n.t('needsYou.kept.done', { bill: bill.name }),
         undo: () => this.forgetIfUnchanged(bill.id, occurrence.dueDate, wrote),
       }),
     );

@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { debtBoxDebt, debtBoxTicked, debtPaysCard } from './debt-box';
+import {
+  debtBoxDebt,
+  debtBoxTicked,
+  debtPaysCard,
+  knownOnTheLoan,
+  mayBeOnTheLoan,
+} from './debt-box';
 
 describe('debtBoxTicked', () => {
   it('ticks the box for a bill that pays a debt', () => {
@@ -13,6 +19,26 @@ describe('debtBoxTicked', () => {
 
   it('never ticks a box that is not offered', () => {
     expect(debtBoxTicked(false, null)).toBe(false);
+  });
+
+  it('starts as with nothing logged when the payment only may be this one (0.8.3)', () => {
+    const mayBe = { amount: '300.0000', date: '2026-12-24', mayBe: true };
+    expect(debtBoxTicked(true, mayBe)).toBe(true);
+    expect(debtBoxTicked(false, mayBe)).toBe(false);
+  });
+});
+
+describe('mayBeOnTheLoan and knownOnTheLoan (0.8.3)', () => {
+  const known = { amount: '300.0000', date: '2026-12-24' };
+  const mayBe = { ...known, mayBe: true };
+
+  it('tells a payment that may be this one from one known to be on the loan', () => {
+    expect(mayBeOnTheLoan(mayBe)).toBe(true);
+    expect(mayBeOnTheLoan(known)).toBe(false);
+    expect(mayBeOnTheLoan(null)).toBe(false);
+    expect(knownOnTheLoan(known)).toBe(known);
+    expect(knownOnTheLoan(mayBe)).toBeNull();
+    expect(knownOnTheLoan(undefined)).toBeNull();
   });
 });
 

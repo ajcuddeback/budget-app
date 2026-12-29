@@ -10861,7 +10861,8 @@
       "interestMonth" : "2026-08",
       "billDatesDue" : [ ],
       "paidByItsBill" : null,
-      "possibleDueDate" : null
+      "possibleDueDate" : null,
+      "billDatesNear" : [ ]
     }
   }, {
     "state" : "plans",
@@ -10883,7 +10884,8 @@
       "interestMonth" : "2026-08",
       "billDatesDue" : [ ],
       "paidByItsBill" : null,
-      "possibleDueDate" : null
+      "possibleDueDate" : null,
+      "billDatesNear" : [ ]
     }
   }, {
     "state" : "plans",
@@ -10905,7 +10907,8 @@
       "interestMonth" : "2026-08",
       "billDatesDue" : [ ],
       "paidByItsBill" : null,
-      "possibleDueDate" : "2026-09-05"
+      "possibleDueDate" : "2026-09-05",
+      "billDatesNear" : [ ]
     }
   }, {
     "state" : "plans",
@@ -10927,7 +10930,8 @@
       "interestMonth" : "2026-02",
       "billDatesDue" : [ ],
       "paidByItsBill" : null,
-      "possibleDueDate" : null
+      "possibleDueDate" : null,
+      "billDatesNear" : [ ]
     }
   }, {
     "state" : "viewer",

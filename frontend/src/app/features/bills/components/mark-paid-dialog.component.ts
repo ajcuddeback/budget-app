@@ -1,4 +1,4 @@
-import { PaysCard, debtBoxTicked } from '../../../core/debt-box';
+import { PaysCard, debtBoxTicked, knownOnTheLoan } from '../../../core/debt-box';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -199,7 +199,7 @@ export class MarkPaidDialogComponent {
       box.disable({ emitEvent: false });
     } else if (box.disabled) {
       box.enable({ emitEvent: false });
-      box.setValue(!this.debtLogged(), { emitEvent: false });
+      box.setValue(debtBoxTicked(true, this.debtLogged()), { emitEvent: false });
     }
   }
 
@@ -214,7 +214,9 @@ export class MarkPaidDialogComponent {
         ...(this.debtAsked() !== null
           ? { recordDebtPayment: this.form.controls.recordDebt.value }
           : {}),
-        ...(this.debtAsked() !== null && this.form.controls.recordDebt.value && this.debtLogged()
+        ...(this.debtAsked() !== null &&
+        this.form.controls.recordDebt.value &&
+        knownOnTheLoan(this.debtLogged())
           ? { secondDebtPayment: true }
           : {}),
       });
