@@ -1,6 +1,8 @@
 import { OwlNoteComponent } from '../../../shared/components/owl-note.component';
 import { SheetComponent } from '../../../shared/components/sheet.component';
 import { BankPairsService } from '../../bank/data/bank-pairs.service';
+import { syncSummary } from '../../bank/data/sync-summary';
+import { IconComponent } from '../../../shared/components/icon.component';
 import { BankService } from '../../bank/data/bank.service';
 import { StatementNamesService } from '../../bills/data/statement-names';
 import {
@@ -150,6 +152,7 @@ const FORM_PLAN_DEBOUNCE_MS = 300;
   selector: 'app-transactions-page',
   imports: [
     RouterLink,
+    IconComponent,
     TranslatePipe,
     MoneyPipe,
     DateOnlyPipe,
@@ -218,6 +221,24 @@ export class TransactionsPage {
   protected readonly accounts = signal<readonly Account[]>([]);
   /** Whether any account is linked to a bank, so the New from your bank filter means something. */
   protected readonly anyLinked = computed(() => this.accounts().some((account) => !!account.bank));
+  /**
+   * *"Synced today at 4:01 AM · AMEX, SoFi"* under the lede, or which bank is behind (0.9.1, owner
+   * request 4). From each linked account's `bank`, as the account's own lines are; `null` when no
+   * open account is linked, so a household without bank sync sees nothing.
+   */
+  protected readonly syncLine = computed(() =>
+    syncSummary(
+      this.accounts(),
+      {
+        date: (iso) => this.i18n.formatDate(iso),
+        time: (iso) => this.i18n.formatTime(iso),
+        yourBank: this.i18n.t('bank.status.yourBank'),
+        list: (names) =>
+          new Intl.ListFormat(this.i18n.locale(), { type: 'unit', style: 'short' }).format(names),
+      },
+      new Date(),
+    ),
+  );
   protected readonly categories = signal<readonly Category[]>([]);
 
   /** The live filter. Every change re-queries from page 0: a filtered page 3 is meaningless. */

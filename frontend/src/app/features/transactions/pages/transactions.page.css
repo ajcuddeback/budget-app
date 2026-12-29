@@ -17,6 +17,29 @@
   color: var(--ink-2);
 }
 
+.sync-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  align-items: center;
+  margin-block-start: var(--space-1);
+  font-size: var(--text-small);
+  color: var(--ink-3);
+}
+
+.sync-line.sync-stale {
+  color: var(--warning);
+}
+
+.sync-line a {
+  color: var(--brand);
+  text-underline-offset: 0.2em;
+}
+
+.sync-line app-icon {
+  vertical-align: -0.125em;
+}
+
 .head-actions {
   gap: var(--space-2);
   flex-wrap: wrap;

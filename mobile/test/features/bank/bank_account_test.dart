@@ -199,9 +199,22 @@ void main() {
     );
 
     await openRow(tester, 'Greenfield Market');
-    expect(inDetail(find.text('From your bank.')), findsOneWidget);
-    expect(inDetail(find.textContaining('Checked Aug 20')), findsOneWidget);
+    // Named: which bank it was synced from, and when Budget Owl last checked (0.9.1).
+    expect(inDetail(find.textContaining('Synced from ')), findsOneWidget);
+    expect(inDetail(find.textContaining(' · checked today at ')), findsOneWidget);
+    expect(inDetail(find.textContaining('From your bank')), findsNothing);
     expect(inDetail(find.text('Typed by hand.')), findsNothing);
+  });
+
+  testWidgets('Transactions says when the banks were last synced, under its header', (
+    tester,
+  ) async {
+    await accounts(tester);
+    await openTab(tester, 'Transactions');
+    final line = find.byKey(const Key('sync-line'));
+    expect(line, findsOneWidget);
+    expect(tester.widget<Text>(line).data, startsWith('Synced '));
+    expect(find.text('See Bank connections'), findsNothing);
   });
 
   testWidgets('deleting a linked account says to unlink it first, and goes there', (tester) async {

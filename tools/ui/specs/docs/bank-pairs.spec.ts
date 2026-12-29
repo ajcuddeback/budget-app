@@ -81,10 +81,10 @@ test('@doc bank pairs waiting', async ({ page, doc }) => {
     }),
   );
   await page.goto('/transactions');
-  await expect(page.getByText('Waiting for the payment from your bank')).toBeVisible();
+  await expect(page.getByText('Card payment · waiting for your bank account')).toBeVisible();
   await doc.capture(
     'waiting',
-    'A Travel Card payment in Transactions, marked Waiting for the payment from your bank.',
-    { highlight: page.getByText('Waiting for the payment from your bank') },
+    'A Travel Card payment in Transactions, marked Card payment · waiting for your bank account.',
+    { highlight: page.getByText('Card payment · waiting for your bank account') },
   );
 });

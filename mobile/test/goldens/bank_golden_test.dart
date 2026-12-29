@@ -1,3 +1,4 @@
+import 'package:budget_owl/core/json/json.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -454,6 +455,50 @@ final List<Scenario> scenarios = [
           uri.path == '/api/bank-rows/seen' ? (status: 204, body: null) : null,
     );
     await tapText(tester, 'Transactions');
+    return phone;
+  }),
+
+  // 0.9.1: the header's sync line when a bank cannot be reached, with the way to Banks.
+  Scenario('bank-ledger-sync-stale', bothThemes, (tester, v) async {
+    final phone = await _phone(
+      tester,
+      v,
+      BankShape(),
+      transform: (path, body) => withBankOnChecking(
+        path,
+        body,
+        checkFailing: true,
+        lastSyncedAt: '2026-08-18T10:00:00Z',
+        extra: const {'bankName': 'SoFi'},
+      ),
+    );
+    await tapText(tester, 'Transactions');
+    return phone;
+  }),
+
+  // 0.9.1: a synced card payment still waiting for its bank side, opened: the bank is named, and
+  // the sheet says how it gets paired and the day it asks.
+  Scenario('bank-ledger-waiting-sheet', bothThemes, (tester, v) async {
+    final page =
+        fixtureBody('demo', state: 'demo', path: '/api/transactions?page=0&size=50')! as JsonMap;
+    final first = (page['content']! as List<Object?>).first! as JsonMap;
+    final phone = await _phone(
+      tester,
+      v,
+      BankShape(
+        pairs: pairOverview(
+          waiting: [
+            {'row': pairRow(first['id']! as String), 'state': 'WAITING', 'askFrom': '2026-08-26'},
+          ],
+        ),
+      ),
+      transform: (path, body) =>
+          withBankOnChecking(path, body, extra: const {'bankName': 'SoFi'}) ??
+          withSyncedRow(path, body),
+    );
+    await tapText(tester, 'Transactions');
+    await openRow(tester, first['payeeName']! as String);
+    await settle(tester);
     return phone;
   }),
 

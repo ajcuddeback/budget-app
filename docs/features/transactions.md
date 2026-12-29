@@ -543,6 +543,25 @@ accounts, newest first."* (`--ink-2`). Actions as pills: **Move money** (the tra
 **Pay a card**, **Import a file**, and **Add spending** (primary). On the phone the first three sit
 in a **⋯** menu in the app bar. A `VIEWER` sees none of them.
 
+### Last sync line (0.9.1)
+
+Under the lede, once any open account is linked to a bank, one quiet line (`--text-small`,
+`--ink-3`) says when Budget Owl last reached the banks and which: *"Synced today at 4:01 AM · AMEX,
+SoFi"* (*"Synced Dec 28 at 4:01 AM · …"* on another day, *"Not synced yet · …"* before the first
+check). It reads only the accounts' `bank` objects (`GET /api/accounts`, already loaded): the newest
+`lastSyncedAt`, and each `bankName` once in account order (*"Your bank"* for a link with none). No
+new endpoint. A **stale** state takes its place, in `--warning` with a clock icon and **See Bank
+connections** (`/bank-connections`), the first that applies:
+
+1. any linked account's `checkFailing` (rule 33b's `BankCheck`): *"Couldn't reach SoFi since Dec
+   27, 2026."* (the oldest last good check of the failing ones), or *"Couldn't reach SoFi yet."*;
+2. any `quietSince` (rule 33f): *"AMEX hasn't sent anything new since Dec 25, 2026."* (*"haven't"*
+   for two or more, the oldest date).
+
+A household with no linked account sees nothing; a `VIEWER` sees the line too. Web:
+`bank/data/sync-summary.ts`; phone: `bank/domain/sync_summary.dart` and `_SyncLine` under the
+Transactions header, the same sentences and order.
+
 ### Filters
 
 A search field (*"Search payees and notes"*, `search`) and chips: **Needs a category · 3**
@@ -582,7 +601,8 @@ August 1."* and **Show July** (adds the month before to what is shown: `from` mo
      (a `GET /api/bill-matches` ask with this `transactionId`), *"Already typed this?"* (a
      `GET /api/bank-matches` question for this row), *"Which account paid this?"* (a
      `GET /api/bank-pairs` question) — `--accent-soft`, `--accent-ink`, sparkle icon;
-  2. *"Waiting for the payment from your bank"* (a `bank-pairs` `waiting` row) — `--warning-soft`;
+  2. *"Card payment · waiting for your bank account"* (a `bank-pairs` `waiting` row; *"Waiting for
+     the payment from your bank"* before 0.9.1) — `--warning-soft`;
   3. *"Needs a category"* when `categoryId` is null, there are no `splits` and it is not a transfer
      — `--accent-soft`, tag icon;
   4. what it fulfils: *"Paid Cleaner bill"* (`bill`), *"Groceries envelope"* (`envelope`), *"Salary
@@ -611,9 +631,13 @@ The same content in both. Read from the row and `GET /api/transactions/{id}`.
    (`--font-display`, `--text-title`), and *"Today · Everyday Checking •4417"* (`date`,
    `accountName`, `lastFour` from `GET /api/accounts`).
 2. **Where it came from**, one box:
-   - `synced`: `--bank-soft`, link icon. *"From your bank, still pending."* (`PENDING`) or *"From
-     your bank."*; *"Checked today at 6:00 AM."* from the account's `bank.lastSyncedAt`; and, when
-     pending, *"The amount may change when it clears."*
+   - `synced`: `--bank-soft`, link icon. *"Synced from AMEX · checked today at 6:00 AM."* (0.9.1:
+     the account's `bank.bankName`, else *"your bank"*; the check from `bank.lastSyncedAt`, *"checked
+     Dec 28 at …"* on another day, left out before the first check); when pending, *"Still pending.
+     The amount may change when it clears."*; and, for a card payment waiting for its bank side
+     (`bank-pairs` `waiting`, state `WAITING`), *"Budget Owl pairs it on its own when the payment
+     leaving your bank account syncs. If nothing matches within 5 days, it asks you on {askFrom}."*
+     The 5 is `PairMatcher.WINDOW_DAYS`; the date is the server's `askFrom` (row date + 6).
    - not `synced`: `--by-hand-soft`, pencil icon, *"Typed by hand."*
 3. **What was it?** Up to two category chips the payee was filed under before, then **Other…** (the
    category picker). The chips come from `GET /api/transactions?payeeId=<row.payeeId>&size=20`, read when the panel

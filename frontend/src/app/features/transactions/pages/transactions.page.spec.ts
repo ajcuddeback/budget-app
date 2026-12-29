@@ -2406,6 +2406,37 @@ describe('TransactionsPage', () => {
       expect(lastLedgerQuery()?.newFromBank).toBe(true);
     });
 
+    const syncLine = (fixture: ComponentFixture<TransactionsPage>) =>
+      root(fixture).querySelector<HTMLElement>('[data-testid="sync-line"]');
+
+    it('says when the banks were last synced, and which, only once one is linked', async () => {
+      const plain = await render({ accounts: [CURRENT, AMEX] });
+      expect(syncLine(plain)).toBeNull();
+      TestBed.resetTestingModule();
+
+      const linked = await render({
+        accounts: [{ ...LINKED, bank: { ...LINKED.bank!, bankName: 'SoFi' } }, AMEX],
+      });
+      const line = syncLine(linked);
+      expect(line?.textContent).toContain('SoFi');
+      expect(line?.textContent).toMatch(/^\s*Synced /);
+      expect(line?.classList.contains('sync-stale')).toBe(false);
+      expect(line?.querySelector('a')).toBeNull();
+    });
+
+    it('says which bank is behind, with the way to Bank connections', async () => {
+      const fixture = await render({
+        accounts: [
+          { ...LINKED, bank: { ...LINKED.bank!, bankName: 'SoFi', checkFailing: true } },
+          AMEX,
+        ],
+      });
+      const line = syncLine(fixture);
+      expect(line?.textContent).toContain("Couldn't reach SoFi since");
+      expect(line?.classList.contains('sync-stale')).toBe(true);
+      expect(line?.querySelector('a')?.getAttribute('href')).toBe('/bank-connections');
+    });
+
     it('is offered once an account is linked, and not before', async () => {
       const plain = await render({ accounts: [CURRENT, AMEX] });
       expect(filterButton(plain)).toBeNull();

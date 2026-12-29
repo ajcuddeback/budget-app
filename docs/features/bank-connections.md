@@ -375,8 +375,11 @@ household id in MDC.
       the account** opens the candidates (account · date), and one tap pairs them as above; **None
       of these** is remembered, and the row is never asked about or paired automatically again.
     - **None, on a card, reading as a payment** (*PAYMENT*, *PMT*, *AUTOPAY*, *THANK YOU*; not a
-      refund, return, reward or cash back): the ledger row says *Waiting for the payment from your
-      bank* instead of *Needs a category* for 5 days, then *Needs you* asks *"Paid from an account
+      refund, return, reward or cash back): the ledger row says *Card payment · waiting for your
+      bank account* (0.9.1; *Waiting for the payment from your bank* before) instead of *Needs a
+      category* for 5 days (`PairMatcher.WINDOW_DAYS`), and its detail panel says *"Budget Owl pairs
+      it on its own when the payment leaving your bank account syncs. If nothing matches within 5
+      days, it asks you on {askFrom}."*, then *Needs you* asks *"Paid from an account
       Budget Owl doesn't track?"* **Yes, mark it** keeps it out of *Needs a category* (ledger and
       check-in) and out of matching. It settles nothing (the owner's decision): the card's charges
       stay unpaid, no debt payment, no balance moves (*"Marked as paid from outside. Card charges
@@ -1027,7 +1030,7 @@ Web and phone ship every screen, with existing components and tokens.
   (`dashboard.md`, *Redesign (A)*). Bills
   marked paid by statement name (#163) are counted in the same line and listed under *Matched
   from your bank* with Undo; the bill questions sit in *Needs you* on the same inbox item. The
-  ledger row of a waiting card payment reads *Waiting for the payment from your bank*. A failure,
+  ledger row of a waiting card payment reads *Card payment · waiting for your bank account*. A failure,
   an older server's included, draws none of it.
 
 - **Status, pending and New (#184, rules 32c, 33d–33g).** `bank/data/bank-status.ts` picks the one

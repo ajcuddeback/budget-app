@@ -104,7 +104,7 @@ Budget Owl offers a bank transaction only when all of these are true:
   card payment
 
 Check **Transactions** for it before you record a new one. A transaction from your bank says
-**From your bank.** when you select it.
+**Synced from** and the bank's name when you select it.
 
 **You are in the weekly check-in.**
 **Mark paid** there doesn't offer the bank's row. If the bank has already brought the payment in,

@@ -1,7 +1,10 @@
+import 'package:budget_owl/core/config/environment.dart' show clockProvider;
+import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/core/l10n/l10n.dart';
 import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/accounts/data/accounts.dart';
+import 'package:budget_owl/features/bank/presentation/bank_check_text.dart' show syncedFromText;
 import 'package:budget_owl/features/categories/data/categories.dart';
 import 'package:budget_owl/features/envelopes/data/envelopes.dart';
 import 'package:budget_owl/features/envelopes/domain/envelope.dart';
@@ -17,7 +20,6 @@ import 'package:budget_owl/shared/widgets/payee_avatar.dart';
 import 'package:budget_owl/shared/widgets/sheet.dart';
 import 'package:budget_owl/shared/widgets/status.dart' show OfflineNote;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// What the person asked the detail sheet for. The screen does it, through the same endpoints the
@@ -63,6 +65,7 @@ Future<DetailChoice?> showTransactionDetail(
   required bool online,
   required String baseCurrency,
   required bool planLinks,
+  CalendarDate? waitingAskFrom,
 }) => showBoSheet<DetailChoice>(
   // Over the bottom navigation, as every sheet from the ledger is.
   Navigator.of(context, rootNavigator: true).context,
@@ -76,6 +79,7 @@ Future<DetailChoice?> showTransactionDetail(
     online: online,
     baseCurrency: baseCurrency,
     planLinks: planLinks,
+    waitingAskFrom: waitingAskFrom,
     scroll: scroll,
   ),
 );
@@ -89,6 +93,7 @@ class TransactionDetailSheet extends ConsumerStatefulWidget {
     required this.online,
     required this.baseCurrency,
     required this.planLinks,
+    this.waitingAskFrom,
     this.scroll,
     super.key,
   });
@@ -104,6 +109,10 @@ class TransactionDetailSheet extends ConsumerStatefulWidget {
 
   /// The server has `GET /api/transactions/{id}/plan-candidates`.
   final bool planLinks;
+
+  /// The row is a card payment waiting for the bank account's side (`GET /api/bank-pairs`
+  /// `waiting`): the day Budget Owl asks about it if nothing matches. Null otherwise.
+  final CalendarDate? waitingAskFrom;
   final ScrollController? scroll;
 
   @override
@@ -209,14 +218,12 @@ class _TransactionDetailSheetState extends ConsumerState<TransactionDetailSheet>
             ],
           ),
       ] else if (synced) ...[
-        Text(pending ? l.transactions_panel_fromBankPending : l.transactions_panel_fromBank),
-        if (widget.account?.bank?.lastSyncedAt case final DateTime checked)
+        Text(syncedFromText(context, widget.account?.bank, ref.watch(clockProvider)())),
+        if (pending) Text(l.transactions_panel_stillPending),
+        if (widget.waitingAskFrom case final CalendarDate day)
           Text(
-            l.transactions_panel_checkedAt(
-              DateFormat.MMMd(context.localeName).add_jm().format(checked.toLocal()),
-            ),
+            '${l.transactions_panel_waitingHow} ${l.transactions_panel_waitingAsk(context.date(day))}',
           ),
-        if (pending) Text(l.transactions_panel_mayChange),
       ] else ...[
         Text(l.transactions_panel_byHand),
         if (pending) ...[
