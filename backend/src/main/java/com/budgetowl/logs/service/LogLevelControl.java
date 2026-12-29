@@ -15,7 +15,7 @@ import org.springframework.stereotype.Component;
 /**
  * The only code that changes a logger's level at run time (docs/features/logs.md rule 5).
  *
- * <p><b>Budget Owl's own packages only.</b> A name outside {@code com.budgetowl}, or one on {@link
+ * <p><b>Nightjar's own packages only.</b> A name outside {@code com.budgetowl}, or one on {@link
  * #DENIED}, is refused before {@link LoggingSystem} sees it, whatever asked. Raising Apache
  * HttpClient prints the {@code Authorization} header and a SimpleFIN claim's response (the access
  * URL); Hibernate's SQL loggers print bind parameters; Spring Security's filter debug and Tomcat's

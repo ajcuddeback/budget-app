@@ -104,7 +104,9 @@ class SimpleFinDemoAnswerTest {
 
     // ------------------------------------------------------------------ version 2 (what we ask)
 
-    /** The same demo asked with {@code version=2}, as Budget Owl now asks: saved the same day. */
+    /**
+     * The same demo asked with {@code version=2}, as Nightjar Budget now asks: saved the same day.
+     */
     private static final Instant ASKED_V2 = Instant.ofEpochSecond(1_798_162_303L);
 
     private static ProviderAccounts versionTwo(String json) throws Exception {

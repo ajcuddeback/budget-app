@@ -21,7 +21,7 @@ import tools.jackson.databind.json.JsonMapper;
  * the caller has committed its claim first (java-style.md, ADR-0074 decision 6).
  *
  * <ul>
- *   <li>ntfy: the text as the body, {@code Title: Budget Owl}, and the token as {@code
+ *   <li>ntfy: the text as the body, {@code Title: Nightjar Budget}, and the token as {@code
  *       Authorization: Bearer} if one is saved. Nothing else.
  *   <li>Webhook: {@code {"source","event","title","message","count","sentAt"}}. No ids.
  * </ul>

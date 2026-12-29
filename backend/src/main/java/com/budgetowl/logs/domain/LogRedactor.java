@@ -154,7 +154,7 @@ public final class LogRedactor {
                                     "\\beyJ[A-Za-z0-9_-]{4,4000}\\.[A-Za-z0-9_-]{4,4000}"
                                             + "\\.?[A-Za-z0-9_-]{0,4000}"),
                             REDACTED),
-                    // A Budget Owl-shaped token (bo_…), however long.
+                    // A Nightjar Budget-shaped token (bo_…), however long.
                     new Rule(
                             Pattern.compile("(?<![A-Za-z0-9_-])bo_[A-Za-z0-9_-]{13,4000}"),
                             REDACTED),

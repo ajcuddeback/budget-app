@@ -15,7 +15,7 @@ package com.budgetowl.needsyou.service;
  * @param sameOne {@code GET /api/bank-matches} {@code totalElements}: "Same one?"
  * @param pairQuestions {@code GET /api/bank-pairs} {@code questions}: "Which account paid this?"
  * @param paidFromOutside its {@code waiting} rows in the {@code ASK} state: "Paid from an account
- *     Budget Owl doesn't track?"
+ *     Nightjar Budget doesn't track?"
  * @param billSuggestions {@code GET /api/bill-suggestions} {@code totalElements}: "Looks like a
  *     bill"
  * @param uncategorised {@code GET /api/transactions?uncategorised=true} {@code totalElements}: rows

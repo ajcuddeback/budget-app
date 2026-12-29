@@ -9,7 +9,7 @@ import com.budgetowl.notify.domain.NotificationEvent;
  */
 public record NotificationMessage(NotificationEvent event, String text, int count) {
 
-    public static final String TITLE = "Budget Owl";
+    public static final String TITLE = "Nightjar Budget";
 
     @Override
     public String toString() {

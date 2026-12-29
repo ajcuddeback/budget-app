@@ -63,7 +63,7 @@ class PlanLinkDebts {
     }
 
     /**
-     * The debt a payment of this bill pays down on its own, when Budget Owl can be sure (#176,
+     * The debt a payment of this bill pays down on its own, when Nightjar Budget can be sure (#176,
      * AG2): <b>the one rule every place a bill is marked paid asks</b>, so the statement-name
      * matcher, a charge rule, Needs you's <i>Mark paid</i> and the clients' default for the debt
      * box cannot drift apart again.

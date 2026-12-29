@@ -21,7 +21,7 @@ import java.util.UUID;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
-/** One bank account linked to one Budget Owl account (rule 7). */
+/** One bank account linked to one Nightjar Budget account (rule 7). */
 @Entity
 @Table(name = "bank_account_links")
 public class BankAccountLink implements HouseholdOwned {

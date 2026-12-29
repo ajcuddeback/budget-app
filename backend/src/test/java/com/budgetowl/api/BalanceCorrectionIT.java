@@ -13,7 +13,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Correct balance (#133, docs/features/accounts.md): one marked ledger row for the difference
- * between what Budget Owl holds and what the bank says. Every test asserts the ACCOUNT BALANCE
+ * between what Nightjar Budget holds and what the bank says. Every test asserts the ACCOUNT BALANCE
  * through {@code GET /api/accounts/{id}} (CLAUDE.md rule 13), not only the row.
  */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)

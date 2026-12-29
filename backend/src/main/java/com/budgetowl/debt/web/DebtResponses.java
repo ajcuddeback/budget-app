@@ -55,9 +55,9 @@ public final class DebtResponses {
      * @param creditLimit a revolving debt's own limit (#64), or null; ignored while {@code
      *     creditLimitFromCard}, when the limit is the card's
      * @param creditUsage the balance against the limit in force, or null (installment, no limit)
-     * @param bankCheck for a loan the bank keeps, when Budget Owl last reached the bank and whether
-     *     it is failing to now (#174, bank-connections.md rule 33b); null for any other debt, and
-     *     absent from a server a release behind
+     * @param bankCheck for a loan the bank keeps, when Nightjar Budget last reached the bank and
+     *     whether it is failing to now (#174, bank-connections.md rule 33b); null for any other
+     *     debt, and absent from a server a release behind
      */
     public record DebtResponse(
             UUID id,
@@ -187,8 +187,8 @@ public final class DebtResponses {
     }
 
     /**
-     * When Budget Owl last reached the bank behind a loan it keeps, apart from the bank's own date
-     * for the figure, which is {@code balanceAsOf} (#174). The same shape as an investment's.
+     * When Nightjar Budget last reached the bank behind a loan it keeps, apart from the bank's own
+     * date for the figure, which is {@code balanceAsOf} (#174). The same shape as an investment's.
      *
      * @param checkedAt the connection's last successful sync; null before the first
      */

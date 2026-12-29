@@ -15,9 +15,9 @@ public enum LogArea {
     DEBT(LevelScope.DEBT),
     PLANNER(LevelScope.PLANNER),
     WEB_REQUESTS(LevelScope.WEB_REQUESTS),
-    /** Any other Budget Owl logger. */
+    /** Any other Nightjar Budget logger. */
     OTHER(null),
-    /** Everything that is not Budget Owl's: Spring, the connection pool, Flyway. */
+    /** Everything that is not Nightjar's: Spring, the connection pool, Flyway. */
     FRAMEWORK(null);
 
     private final LevelScope scope;

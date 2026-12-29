@@ -1,4 +1,4 @@
-# Budget Owl API.
+# Nightjar Budget API.
 #
 # Multi-stage: the build tooling never reaches the published image. Someone running this on a home
 # server should not be shipped a JDK, Maven and the whole dependency cache.

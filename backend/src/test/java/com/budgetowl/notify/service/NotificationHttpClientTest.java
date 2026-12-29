@@ -49,7 +49,7 @@ class NotificationHttpClientTest {
                 new NotificationTarget(true, host, port, path),
                 ContentType.create("text/plain", StandardCharsets.UTF_8),
                 "hello".getBytes(StandardCharsets.UTF_8),
-                Map.of("Title", "Budget Owl", "Authorization", "Bearer tk_secret"));
+                Map.of("Title", "Nightjar Budget", "Authorization", "Bearer tk_secret"));
     }
 
     @Test
@@ -65,7 +65,7 @@ class NotificationHttpClientTest {
         assertThat(seen.body()).isEqualTo("hello");
         assertThat(seen.headers())
                 .containsEntry("authorization", "Bearer tk_secret")
-                .containsEntry("title", "Budget Owl")
+                .containsEntry("title", "Nightjar Budget")
                 .doesNotContainKey("cookie");
     }
 

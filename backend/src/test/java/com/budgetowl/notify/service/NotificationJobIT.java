@@ -84,7 +84,7 @@ class NotificationJobIT extends NotificationTestBase {
         assertThat(afterRestart.sent()).isZero();
         assertThat(STUB.requests).hasSize(1);
         assertThat(STUB.requests.getFirst().body())
-                .isEqualTo("A bill is due tomorrow. Open Budget Owl to see it.")
+                .isEqualTo("A bill is due tomorrow. Open Nightjar to see it.")
                 .doesNotContain("SENTINELRENT")
                 .doesNotContain("1234");
         assertThat(jdbc.queryForObject("SELECT status FROM notification_deliveries", String.class))

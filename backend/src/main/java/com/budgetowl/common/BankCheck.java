@@ -6,7 +6,7 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * When Budget Owl last heard from the bank behind a figure, and whether it is having trouble
+ * When Nightjar Budget last heard from the bank behind a figure, and whether it is having trouble
  * hearing from it now (#174, docs/features/bank-connections.md rule 33b). A figure the bank sent
  * carries its own date; this is the other fact, kept apart so a screen never mixes the two.
  *

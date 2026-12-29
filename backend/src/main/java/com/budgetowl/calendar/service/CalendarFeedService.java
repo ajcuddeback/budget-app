@@ -60,7 +60,7 @@ public class CalendarFeedService {
     /**
      * Not the household's name: that is personal, and a calendar list is often on a shared screen.
      */
-    static final String CALENDAR_NAME = "Budget Owl";
+    static final String CALENDAR_NAME = "Nightjar Budget";
 
     private static final Pattern FEED_FILE = Pattern.compile("^([A-Za-z0-9_-]{43})\\.ics$");
 

@@ -122,9 +122,9 @@ class NotificationIT extends NotificationTestBase {
         StubDestination.Seen seen = STUB.requests.getFirst();
         assertThat(seen.path()).isEqualTo("/" + TOPIC);
         assertThat(seen.headers()).containsEntry("authorization", "Bearer " + TOKEN);
-        assertThat(seen.headers()).containsEntry("title", "Budget Owl");
+        assertThat(seen.headers()).containsEntry("title", "Nightjar Budget");
         assertThat(seen.body())
-                .isEqualTo("This is a test from Budget Owl. Notifications are working.");
+                .isEqualTo("This is a test from Nightjar Budget. Notifications are working.");
         assertThat(household.member().get("/api/notification-settings").body())
                 .contains("\"lastSuccessAt\":\"");
     }
