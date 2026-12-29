@@ -25,7 +25,7 @@ class AboutScreen extends ConsumerWidget {
           ListTile(
             leading: const Icon(Icons.phone_iphone_outlined),
             title: Text(l.more_appVersion),
-            subtitle: const Text(appVersion),
+            subtitle: Text(ref.watch(appVersionProvider)),
           ),
           if (admin) const _ServerVersion(),
         ],

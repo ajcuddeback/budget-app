@@ -28,8 +28,9 @@ final class WhatsNewDismissedNotifier extends Notifier<({bool loaded, String? ve
 
   /// Hides the notice for this release, then keeps that.
   Future<void> dismiss() async {
-    state = (loaded: true, version: appVersion);
-    await _word.write(ref, appVersion);
+    final version = ref.read(appVersionProvider);
+    state = (loaded: true, version: version);
+    await _word.write(ref, version);
   }
 }
 

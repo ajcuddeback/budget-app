@@ -177,6 +177,10 @@ final class MemoryReminders implements ReminderPlatform {
   void tap(String accountId) => _onTap?.call(accountId);
 }
 
+/// The version a test phone's app reports: the real one, except in the golden tests, which set a
+/// fixed one so a release bump redraws no screenshot (`test/goldens/golden_harness.dart`).
+String testAppVersion = appVersion;
+
 /// Everything a widget test controls about the phone around the app.
 final class TestPhone {
   TestPhone({
@@ -198,7 +202,7 @@ final class TestPhone {
     // And has dismissed this release's "Updated to …" notice, unless a test is about it.
     if (releaseNoticeSeen) {
       File('${this.supportDirectory.path}/${WhatsNewDismissedNotifier.fileName}')
-          .writeAsStringSync(appVersion);
+          .writeAsStringSync(version);
     }
     // Card reminders start on, as on a real phone, unless a test turns them off.
     if (!cardReminders) {
@@ -228,6 +232,9 @@ final class TestPhone {
   final Directory temporaryDirectory;
 
   final MemoryClipboard clipboard = MemoryClipboard();
+
+  /// The app version this phone reports, fixed when the phone is made ([testAppVersion]).
+  final String version = testAppVersion;
 
   final MemoryReminders reminders = MemoryReminders();
 
@@ -265,6 +272,7 @@ final class TestPhone {
     clockProvider.overrideWithValue(() => now),
     allowLocalCleartextProvider.overrideWithValue(allowLocalCleartext),
     targetPlatformProvider.overrideWithValue(TargetPlatform.android),
+    appVersionProvider.overrideWithValue(version),
   ];
 
   /// The cache file, which a wipe must remove.
