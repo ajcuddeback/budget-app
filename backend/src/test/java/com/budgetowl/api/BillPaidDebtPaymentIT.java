@@ -556,7 +556,18 @@ class BillPaidDebtPaymentIT extends ImportApiTestBase {
                                 .status())
                 .isEqualTo(200);
         LocalDate logged = DUE.isAfter(TODAY) ? TODAY : DUE;
-        assertThat(logByHand(s, logged, "118.00", null).status()).isEqualTo(201);
+        // The date already shows paid, so the form asks which bill date this is ("Which bill date
+        // is this for?" near it, "Is this the {date} payment?" before it; ADR-0086 decision 14,
+        // round 7) and sends the answer. Left unanswered, the payment would stay undecided and the
+        // next date's Mark paid would ask too (BankRowPaysItsLoanIT, round 7).
+        ApiResponse typed =
+                s.household
+                        .owner()
+                        .post(
+                                "/api/debts/" + s.debt + "/payments",
+                                "{\"paidDate\":\"%s\",\"amount\":\"118.00\",\"billDueDate\":\"%s\"}"
+                                        .formatted(logged, DUE));
+        assertThat(typed.status()).as(typed.body()).isEqualTo(201);
         BigDecimal debtLogged = debtBalance(s);
         UUID spent = charge(s, "-118.00");
 
