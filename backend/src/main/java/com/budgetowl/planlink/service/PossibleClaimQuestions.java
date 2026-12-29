@@ -15,6 +15,7 @@ import com.budgetowl.debt.domain.Debt;
 import com.budgetowl.debt.domain.DebtPayment;
 import com.budgetowl.debt.persistence.DebtPaymentRepository;
 import com.budgetowl.debt.service.BillClaims;
+import com.budgetowl.debt.service.BillClaims.Answer;
 import com.budgetowl.debt.service.DebtPaymentService;
 import com.budgetowl.debt.service.DebtPaymentView;
 import com.budgetowl.debt.service.NewDebtPayment;
@@ -260,11 +261,9 @@ public class PossibleClaimQuestions {
     private Optional<HeldAsk> heldAsk(Household household, BillOccurrence occurrence) {
         UUID householdId = household.id();
         Debt debt = heldDebt(household, occurrence).orElse(null);
-        if (debt == null
-                || claims.heldForAHandPayment(householdId, debt, occurrence.dueDate())
-                || question(household, occurrence).isPresent()) {
-            // A hand payment claims it (it pays the date), or a named payment may be this one
-            // (the claim question asks).
+        if (debt == null || verdictOn(householdId, debt, occurrence).answer() != Answer.NONE) {
+            // A payment answers the date (a hand payment claims it), or one may be this row's (the
+            // claim question asks): by the one rule (ADR-0086, decision 10).
             return Optional.empty();
         }
         Bill bill = bills.findByIdAndHouseholdId(occurrence.billId(), householdId).orElse(null);
@@ -430,30 +429,34 @@ public class PossibleClaimQuestions {
         return debts.paidByItsBill(householdId, occurrence.billId(), household.baseCurrency());
     }
 
+    /** The one rule on a held date, for the bank row that holds it. */
+    private BillClaims.Verdict verdictOn(UUID householdId, Debt debt, BillOccurrence occurrence) {
+        return debts.verdict(
+                householdId,
+                debt,
+                occurrence.billId(),
+                occurrence.dueDate(),
+                occurrence.paidDate().orElse(null),
+                occurrence.transactionId().orElse(null),
+                occurrence.actualAmount().orElse(null));
+    }
+
     /** The question about this occurrence, when there is one. */
     private Optional<Question> question(Household household, BillOccurrence occurrence) {
         UUID householdId = household.id();
         Debt debt = heldDebt(household, occurrence).orElse(null);
-        if (debt == null
-                || claims.handPaymentFor(householdId, debt, occurrence.dueDate()).isPresent()) {
+        if (debt == null) {
             return Optional.empty();
         }
-        // The payment that may be this one: a hand payment that may claim the date, or what made
-        // the link hold the pay-down back (ADR-0086, decision 10). Named, so a Yes never pays the
-        // loan twice (round 4 on ba28a2a2, item 4).
-        DebtPayment possible =
-                debts.mayBe(
-                                householdId,
-                                debt,
-                                occurrence.billId(),
-                                occurrence.dueDate(),
-                                occurrence.paidDate().orElse(null),
-                                occurrence.transactionId().orElse(null),
-                                occurrence.actualAmount().orElse(null))
-                        .orElse(null);
-        if (possible == null) {
+        // The payment that may be this one, by the one rule (ADR-0086, decision 10): a hand payment
+        // that may claim the date, or what made the link hold the pay-down back. Named, so a Yes
+        // never pays the loan twice (round 4 on ba28a2a2, item 4). One that answers the date asks
+        // nothing: it pays it.
+        BillClaims.Verdict verdict = verdictOn(householdId, debt, occurrence);
+        if (verdict.answer() != Answer.ASK) {
             return Optional.empty();
         }
+        DebtPayment possible = verdict.payment();
         Bill bill = bills.findByIdAndHouseholdId(occurrence.billId(), householdId).orElse(null);
         BigDecimal charge = occurrence.actualAmount().get();
         LocalDate rowDate = occurrence.paidDate().orElse(occurrence.dueDate());

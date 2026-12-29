@@ -178,7 +178,11 @@ class _MarkPaidSheetState extends ConsumerState<MarkPaidSheet> with SheetWrite {
         ref.read(lastAccountProvider.notifier).remember(AccountAction.billPayment, paidFrom),
       );
       // What the server did on the loan, never the box as it was sent (0.8.2).
-      return answer.alreadyLogged ? l.planLink_doneBillAlreadyLogged : l.bills_markedPaid;
+      return answer.alreadyLogged
+          ? l.planLink_doneBillAlreadyLogged
+          : answer.asked
+          ? l.planLink_doneBillAsked
+          : l.bills_markedPaid;
     }, onRefused: _bankStale);
   }
 
@@ -198,7 +202,7 @@ class _MarkPaidSheetState extends ConsumerState<MarkPaidSheet> with SheetWrite {
             row.id,
             recordDebt: debt,
             // Ticked with "already logged" beside it: a second payment, on purpose.
-            secondDebtPayment: debt == true && _linkLogged != null,
+            secondDebtPayment: debt == true && knownOnTheLoan(_linkLogged) != null,
           );
       return linkedNotice(l, linked);
     });

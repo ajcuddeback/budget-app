@@ -372,6 +372,8 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
           Navigator.of(context).pop(
             linked.alreadyLogged
                 ? l.transactions_createdLinkedAlreadyLogged
+                : linked.asked
+                ? l.transactions_createdLinkedAsked
                 : l.transactions_created,
           );
         }
@@ -383,6 +385,8 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
                 ? null
                 : sent.alreadyLogged
                 ? l.transactions_updatedLinkedAlreadyLogged
+                : sent.asked
+                ? l.transactions_updatedLinkedAsked
                 : l.transactions_updated,
           );
         }

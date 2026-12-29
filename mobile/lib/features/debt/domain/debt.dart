@@ -862,6 +862,7 @@ final class PaymentPreview {
     this.billDatesDue = const [],
     this.paidByItsBill,
     this.possibleDueDate,
+    this.billDatesNear = const [],
   });
 
   factory PaymentPreview.fromJson(JsonMap json) => PaymentPreview(
@@ -874,6 +875,10 @@ final class PaymentPreview {
     billDatesDue: json['billDatesDue'] == null
         ? const []
         : [for (final day in json.strings('billDatesDue')) CalendarDate.parse(day)],
+    // Absent from a server a release behind (0.8.3).
+    billDatesNear: json['billDatesNear'] == null
+        ? const []
+        : [for (final day in json.strings('billDatesNear')) CalendarDate.parse(day)],
     // Absent from a server a release behind (#176).
     possibleDueDate: switch (json.stringOrNull('possibleDueDate')) {
       final String due => CalendarDate.parse(due),
@@ -905,6 +910,11 @@ final class PaymentPreview {
   /// The next bill date this payment may pay when it is near none (#176): the sheet asks "Is this
   /// the {date} payment?", and Yes sends it as `billDueDate`. Null otherwise.
   final CalendarDate? possibleDueDate;
+
+  /// The bill dates still open near the payment when two or more are (0.8.3), nearest first: the
+  /// payment's bill date is decided once, as it is logged, so the sheet asks "Which bill date is
+  /// this for?" and sends the answer as `billDueDate`. Empty from an older server.
+  final List<CalendarDate> billDatesNear;
 
   final String currency;
   final String interest;

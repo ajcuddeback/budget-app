@@ -190,7 +190,7 @@
         @if (loggedAlready(); as logged) {
           <p>
             {{
-              'planLink.alreadyLogged'
+              (logged.mayBe ? 'planLink.mayBeLogged' : 'planLink.alreadyLogged')
                 | t
                   : {
                       amount: (logged.amount | money: transaction().currency),

@@ -4,6 +4,7 @@ import com.budgetowl.account.domain.Account;
 import com.budgetowl.account.persistence.AccountRepository;
 import com.budgetowl.bill.domain.Bill;
 import com.budgetowl.bill.domain.BillOccurrence;
+import com.budgetowl.bill.domain.OccurrenceStatus;
 import com.budgetowl.bill.persistence.BillOccurrenceRepository;
 import com.budgetowl.bill.persistence.BillRepository;
 import com.budgetowl.bill.persistence.HeldBillDate;
@@ -12,6 +13,7 @@ import com.budgetowl.debt.domain.Debt;
 import com.budgetowl.debt.domain.DebtKind;
 import com.budgetowl.debt.domain.DebtPayment;
 import com.budgetowl.debt.persistence.DebtPaymentRepository;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.temporal.ChronoUnit;
@@ -35,21 +37,24 @@ import org.springframework.stereotype.Component;
  * <ul>
  *   <li>A payment the bill logged (statement name, charge rule, Needs you, Bills, the check-in)
  *       names its occurrence ({@code bill_occurrence_id}).
- *   <li>A payment logged by hand on a debt that has a bill <b>claims</b> one: the {@code
- *       billDueDate} sent with it, or else the bill's date nearest the payment within <b>the
- *       matcher's own window</b> (the due date from {@value #BEFORE} days before the payment to
- *       {@value #AFTER} days after: paid up to ten days late or five early, exactly what {@link
- *       StatementMatch#inWindow} accepts of a bank row), the earlier of two as near. <b>Stable</b>:
- *       never moved by which dates other payments have reached (round 4 on ba28a2a2). The same
- *       window, not a mirror of it (the review of 84ae9df9, H1): a hand payment and a bank row on
- *       the same day must pay the same date, or one of them pays the loan down a second time.
- *       Derived on every read, never stored, so an existing install's payments claim at once and
- *       nothing is backfilled.
+ *   <li>A payment logged by hand on a debt that has a bill <b>claims</b> one, <b>decided once, as
+ *       it is written, and stored</b> ({@code claimed_due_date}, {@code claim_decided}, V100;
+ *       ADR-0086, decision 14): the {@code billDueDate} the person chose, or else the one bill date
+ *       still <b>open</b> in the matcher's own window around it (the due date from {@value #BEFORE}
+ *       days before the payment to {@value #AFTER} days after, exactly what {@link
+ *       StatementMatch#inWindow} accepts of a bank row; open: not paid or skipped, and answered by
+ *       no payment on the loan). Two open there, and the form asks which ({@link #openClaim});
+ *       none, and it claims none. Nothing reads the claim again from the payment's date or from
+ *       what other payments reached since: five review rounds of claims inferred on every read each
+ *       found a new way for the inference to point at the wrong date.
+ *   <li>A payment from before V100 has no decided claim. Unless the person chose its date, it
+ *       answers no date and <b>may</b> pay any of the bill's dates in its window: asked about,
+ *       never decided ({@link #mayPay}).
  *   <li>A payment counted toward a planned extra never claims a date: an extra is on top of the
  *       regular payment (follow-up 4). Nor does one the person called extra ("No, it's extra",
  *       {@code extra_payment}, V96), and neither may claim one.
- *   <li>A payment dated more than about two months ({@value #POSSIBLE_DAYS} days) before a date
- *       claims nothing and may claim nothing: it is a prepayment, on top.
+ *   <li>A payment with no claim may pay the first bill date after its window, up to about two
+ *       months ({@value #POSSIBLE_DAYS} days) on: the possible tier, asked about, never decided.
  * </ul>
  *
  * <p>Household-scoped reads; no transaction of its own (it runs in its caller's).
@@ -116,8 +121,7 @@ public class BillClaims {
      * automatic mark on it then holds the pay-down back, and logs nothing (follow-ups 1 and 3).
      */
     public boolean heldForAHandPayment(UUID householdId, Debt debt, LocalDate dueDate) {
-        return handPaymentFor(householdId, debt, dueDate).isPresent()
-                || possibleHandPaymentFor(householdId, debt, dueDate).isPresent();
+        return loggedFor(householdId, debt, dueDate).isPresent();
     }
 
     /**
@@ -142,12 +146,14 @@ public class BillClaims {
     }
 
     /**
-     * The bill date a payment logged by hand pays, or empty: the debt has no bill, the payment
-     * counts toward a planned extra, or no date of the bill falls in the window.
+     * The bill's date nearest a payment about to be logged by hand, in the matcher's window, the
+     * earlier of two as near, whoever paid it: <b>a question asked as it is written</b>, never a
+     * claim. What the log form's "the bill already recorded this" check asks (decision 7), so a
+     * payment typed beside the bank's own is caught before it is logged twice.
      *
      * @param explicit the {@code billDueDate} the person chose, or null
      */
-    public Optional<LocalDate> claimedDue(
+    public Optional<LocalDate> nearestDue(
             UUID householdId,
             Debt debt,
             LocalDate paidDate,
@@ -159,20 +165,86 @@ public class BillClaims {
         if (explicit != null) {
             return Optional.of(explicit);
         }
-        Bill bill = bills.findByIdAndHouseholdId(debt.billId().get(), householdId).orElse(null);
-        if (bill == null) {
+        return nearestBillDate(householdId, debt, paidDate);
+    }
+
+    /**
+     * The first bill date after a payment's window, up to {@value #POSSIBLE_DAYS} days on, when no
+     * bill date falls in the window, whoever paid it: with {@link #nearestDue}, what the log form's
+     * "the bill already recorded this" check asks of a payment made on the 3rd that the bank
+     * already paid on the 19th. A question asked as it is written, never a claim.
+     */
+    public Optional<LocalDate> nextDueAfterItsWindow(
+            UUID householdId, Debt debt, LocalDate paidDate) {
+        if (debt.billId().isEmpty() || paidDate == null) {
             return Optional.empty();
         }
-        List<LocalDate> dates =
-                datesBetween(bill, paidDate.minusDays(BEFORE), paidDate.plusDays(AFTER));
-        if (dates.isEmpty()) {
-            return Optional.empty();
+        return bills.findByIdAndHouseholdId(debt.billId().get(), householdId)
+                .filter(
+                        bill ->
+                                datesBetween(
+                                                bill,
+                                                paidDate.minusDays(BEFORE),
+                                                paidDate.plusDays(AFTER))
+                                        .isEmpty())
+                .flatMap(
+                        bill ->
+                                datesBetween(
+                                                bill,
+                                                paidDate.plusDays(AFTER + 1L),
+                                                paidDate.plusDays(POSSIBLE_DAYS))
+                                        .stream()
+                                        .findFirst());
+    }
+
+    /**
+     * The bill dates still <b>open</b> in the matcher's window around a payment about to be logged
+     * by hand, nearest first, the earlier of two as near (V100, ADR-0086 decision 14): not paid or
+     * skipped, and answered by no payment on the loan. One is the date the payment claims; two or
+     * more and the form asks "Which bill date is this for?"; none and it claims none.
+     */
+    public OpenClaim openClaim(UUID householdId, Debt debt, LocalDate paidDate) {
+        if (debt.billId().isEmpty() || paidDate == null) {
+            return new OpenClaim(List.of());
         }
-        // Stable (round 4 on ba28a2a2): from the payment's own date and the bill's dates alone,
-        // never from which dates other payments have reached since. A claim that moved to "a date
-        // nothing has paid yet" moved under a link deciding whether this payment was already on
-        // the loan.
-        return dates.stream().min(nearest(paidDate));
+        UUID billId = debt.billId().get();
+        return new OpenClaim(
+                windowDates(householdId, debt, paidDate)
+                        .filter(date -> isOpen(householdId, debt, billId, date))
+                        .sorted(nearest(paidDate))
+                        .toList());
+    }
+
+    /**
+     * The bill dates still open near a payment about to be logged, nearest first ({@link
+     * #openClaim}).
+     */
+    public record OpenClaim(List<LocalDate> dates) {
+
+        public OpenClaim {
+            dates = List.copyOf(dates);
+        }
+
+        /** The date the payment claims: the only one open near it. */
+        public Optional<LocalDate> date() {
+            return dates.size() == 1 ? Optional.of(dates.get(0)) : Optional.empty();
+        }
+
+        /** The dates the form asks between: two or more open, none more plausible. */
+        public List<LocalDate> choices() {
+            return dates.size() > 1 ? dates : List.of();
+        }
+    }
+
+    /** Whether a bill date is still open for a payment on this debt to claim. */
+    private boolean isOpen(UUID householdId, Debt debt, UUID billId, LocalDate date) {
+        Optional<BillOccurrence> occurrence = occurrences.findOne(householdId, billId, date);
+        if (occurrence.isPresent()
+                && (occurrence.get().status() != OccurrenceStatus.DUE
+                        || payments.existsForOccurrence(householdId, occurrence.get().id()))) {
+            return false;
+        }
+        return payments.findClaiming(householdId, debt.id(), date).isEmpty();
     }
 
     /**
@@ -229,8 +301,9 @@ public class BillClaims {
     }
 
     /**
-     * {@link #claimedDue} of a payment already saved: its occurrence's date, the date the person
-     * said it pays ({@code claimed_due_date}, V94), or the window rule.
+     * The bill date a payment already saved answers: its occurrence's, or the one it claims, stored
+     * as it was written or chosen by the person since (V94, V100). <b>Read, never derived</b>: a
+     * payment with no stored claim answers no date (it may pay one, {@link #mayPay}).
      */
     public Optional<LocalDate> claimedDue(UUID householdId, Debt debt, DebtPayment payment) {
         if (payment.billOccurrenceId().isPresent()) {
@@ -238,22 +311,20 @@ public class BillClaims {
                     .flatMap(id -> occurrences.findByIdAndHouseholdId(id, householdId))
                     .map(BillOccurrence::dueDate);
         }
-        if (payment.plannedExtraId().isPresent() || payment.isExtraPayment()) {
+        if (payment.plannedExtraId().isPresent()
+                || payment.isExtraPayment()
+                || debt.billId().isEmpty()) {
             return Optional.empty();
         }
-        return claimedDue(
-                householdId,
-                debt,
-                payment.paidDate(),
-                payment.claimedDueDate().orElse(null),
-                false);
+        return payment.claimedDueDate();
     }
 
     /**
-     * The bill date a payment logged by hand <b>may</b> pay (the possible-claim tier): it claims
-     * none, counts toward no planned extra, and is dated after the bill's previous date and before
-     * this one's window, as a payment made on the 3rd for the 19th is. Never decided alone: an
-     * automatic mark on that date asks, Mark paid says so with the box unticked, and M1 asks.
+     * The bill date a payment about to be logged by hand <b>may</b> pay (the possible-claim tier):
+     * none of the bill's dates in its window is still open ({@link #openClaim}), and this is the
+     * first open one after the window, up to {@value #POSSIBLE_DAYS} days on, as a payment made on
+     * the 3rd for the 19th is, or a fortnightly installment paid a week early. The log form asks
+     * "Is this the {date} payment?"; Yes stores it as the claim, No marks the payment extra.
      */
     public Optional<LocalDate> possibleDue(
             UUID householdId, Debt debt, LocalDate paidDate, LocalDate explicit, boolean extra) {
@@ -261,29 +332,90 @@ public class BillClaims {
                 || explicit != null
                 || debt.billId().isEmpty()
                 || paidDate == null
-                || claimedDue(householdId, debt, paidDate, null, false).isPresent()) {
+                || !openClaim(householdId, debt, paidDate).dates().isEmpty()) {
             return Optional.empty();
         }
         Bill bill = bills.findByIdAndHouseholdId(debt.billId().get(), householdId).orElse(null);
         if (bill == null) {
             return Optional.empty();
         }
-        // The first date after the payment's window; the previous date is before the payment,
-        // since nothing falls in the window around it.
+        UUID billId = debt.billId().get();
+        return datesBetween(bill, paidDate.plusDays(AFTER + 1L), paidDate.plusDays(POSSIBLE_DAYS))
+                .stream()
+                .filter(date -> isOpen(householdId, debt, billId, date))
+                .findFirst();
+    }
+
+    /**
+     * {@link #possibleDue} of a payment already saved that claims no date, from its own date and
+     * the bill's dates alone: the first bill date after its window. For one decided as it was
+     * written (V100), whatever its window held; for one from before, only when no bill date falls
+     * in its window, as before (one that has one may pay that, {@link #undecidedDates}).
+     */
+    public Optional<LocalDate> possibleDue(UUID householdId, Debt debt, DebtPayment payment) {
+        if (payment.billOccurrenceId().isPresent()
+                || payment.claimedDueDate().isPresent()
+                || payment.isExtraPayment()
+                || payment.plannedExtraId().isPresent()
+                || debt.billId().isEmpty()) {
+            return Optional.empty();
+        }
+        Bill bill = bills.findByIdAndHouseholdId(debt.billId().get(), householdId).orElse(null);
+        if (bill == null) {
+            return Optional.empty();
+        }
+        LocalDate paidDate = payment.paidDate();
+        if (!payment.claimDecided()
+                && !datesBetween(bill, paidDate.minusDays(BEFORE), paidDate.plusDays(AFTER))
+                        .isEmpty()) {
+            return Optional.empty();
+        }
         return datesBetween(bill, paidDate.plusDays(AFTER + 1L), paidDate.plusDays(POSSIBLE_DAYS))
                 .stream()
                 .findFirst();
     }
 
-    /** {@link #possibleDue} of a payment already saved. */
-    public Optional<LocalDate> possibleDue(UUID householdId, Debt debt, DebtPayment payment) {
-        if (payment.billOccurrenceId().isPresent()
-                || payment.claimedDueDate().isPresent()
-                || payment.isExtraPayment()) {
+    /**
+     * The bill dates an <b>undecided</b> payment may pay: one from before V100 that claims no date,
+     * dated so that the date is in its window. Asked about, never decided (decision 14).
+     */
+    public List<LocalDate> undecidedDates(UUID householdId, Debt debt, DebtPayment payment) {
+        if (!undecided(payment)) {
+            return List.of();
+        }
+        return windowDates(householdId, debt, payment.paidDate()).toList();
+    }
+
+    /**
+     * A payment logged by hand that <b>may</b> pay this bill date though it claims none: an
+     * undecided one with the date in its window ({@link #undecidedDates}), else the possible tier
+     * ({@link #possibleHandPaymentFor}). What every link asks about, never decides.
+     */
+    public Optional<DebtPayment> mayPay(UUID householdId, Debt debt, LocalDate dueDate) {
+        return undecidedPaymentFor(householdId, debt, dueDate)
+                .or(() -> possibleHandPaymentFor(householdId, debt, dueDate));
+    }
+
+    private Optional<DebtPayment> undecidedPaymentFor(
+            UUID householdId, Debt debt, LocalDate dueDate) {
+        if (debt.billId().isEmpty()) {
             return Optional.empty();
         }
-        return possibleDue(
-                householdId, debt, payment.paidDate(), null, payment.plannedExtraId().isPresent());
+        // Its window holds the date: paid from five days before it to ten after.
+        return payments
+                .findLoggedOutsideBills(
+                        householdId, debt.id(), dueDate.minusDays(AFTER), dueDate.plusDays(BEFORE))
+                .stream()
+                .filter(BillClaims::undecided)
+                .findFirst();
+    }
+
+    private static boolean undecided(DebtPayment payment) {
+        return payment.billOccurrenceId().isEmpty()
+                && payment.claimedDueDate().isEmpty()
+                && !payment.claimDecided()
+                && !payment.isExtraPayment()
+                && payment.plannedExtraId().isEmpty();
     }
 
     /**
@@ -309,6 +441,19 @@ public class BillClaims {
                 .orElse(false);
     }
 
+    /**
+     * Whether {@code date} is one of the bill's own dates, however far from any payment: what "Yes,
+     * that was it" may claim, since a link can be months from the payment it asks about.
+     */
+    public boolean isOneOfItsDates(UUID householdId, Debt debt, LocalDate date) {
+        if (debt.billId().isEmpty() || date == null) {
+            return false;
+        }
+        return bills.findByIdAndHouseholdId(debt.billId().get(), householdId)
+                .map(bill -> bill.datesIn(YearMonth.from(date)).contains(date))
+                .orElse(false);
+    }
+
     /** A payment logged by hand that may pay this bill date ({@link #possibleDue}). */
     public Optional<DebtPayment> possibleHandPaymentFor(
             UUID householdId, Debt debt, LocalDate dueDate) {
@@ -330,11 +475,11 @@ public class BillClaims {
 
     /**
      * What Mark paid and Use a transaction say is already logged for this date: a payment that
-     * claims it, else one that may (the box then starts unticked).
+     * claims it, else one that may ({@link #mayPay}; the box then starts unticked).
      */
     public Optional<DebtPayment> loggedFor(UUID householdId, Debt debt, LocalDate dueDate) {
         return handPaymentFor(householdId, debt, dueDate)
-                .or(() -> possibleHandPaymentFor(householdId, debt, dueDate));
+                .or(() -> mayPay(householdId, debt, dueDate));
     }
 
     /**
@@ -346,21 +491,8 @@ public class BillClaims {
         if (debt.billId().isEmpty()) {
             return Optional.empty();
         }
-        for (DebtPayment payment :
-                payments.findLoggedOutsideBills(
-                        householdId,
-                        debt.id(),
-                        // Wide enough for a date the person chose (V94), up to the end of its
-                        // month (isBillDate); the claim decides.
-                        dueDate.minusDays(POSSIBLE_DAYS),
-                        latestOf(
-                                dueDate.plusDays(BEFORE),
-                                YearMonth.from(dueDate).atEndOfMonth()))) {
-            if (claimedDue(householdId, debt, payment).filter(dueDate::equals).isPresent()) {
-                return Optional.of(payment);
-            }
-        }
-        return Optional.empty();
+        // The stored claim, wherever the payment is dated: a "Yes" months from it counts too.
+        return payments.findClaiming(householdId, debt.id(), dueDate).stream().findFirst();
     }
 
     /**
@@ -380,8 +512,170 @@ public class BillClaims {
                                         .findFirst());
     }
 
-    private static LocalDate latestOf(LocalDate one, LocalDate other) {
-        return one.isAfter(other) ? one : other;
+    /** How near a row a payment with no claim of its own, or a tick, may be the same money. */
+    public static final int WEAK_DAYS = 3;
+
+    /** What the loan already has for the real payment a bank row is (ADR-0086, decision 10). */
+    public enum Answer {
+        /** Nothing: the link pays the loan down. */
+        NONE,
+        /** A payment answers the chosen date: the link logs nothing more. */
+        ANSWERED,
+        /** A payment may be this one: the link holds the pay-down back and Needs you asks. */
+        ASK
+    }
+
+    /** The rule's answer, and the payment it rests on (null for {@link Answer#NONE}). */
+    public record Verdict(Answer answer, DebtPayment payment) {
+
+        public static final Verdict NONE = new Verdict(Answer.NONE, null);
+
+        @Override
+        public String toString() {
+            return "Verdict[" + answer + "]";
+        }
+    }
+
+    /**
+     * <b>The one rule: one real payment pays the loan down at most once, a payment that really went
+     * to the loan always pays it down, and ambiguity is never silent</b> (ADR-0086, decisions 10
+     * and 14). It reads <b>stored claims only</b>: every payment on the loan answers exactly one
+     * bill date, the occurrence it names or the date it claims, decided as it was written ({@link
+     * #claimedDue}); a bank row stands for exactly one real payment and answers the date its own
+     * date claims ({@link #claimedDueForRow}).
+     *
+     * <ul>
+     *   <li>{@link Answer#ANSWERED}: a payment answers <b>the chosen date</b> (it names that date's
+     *       occurrence, or it is typed on the loan and claims it).
+     *   <li>{@link Answer#ASK}, the payment that <b>may</b> be this row's ({@link #mayBe}).
+     *   <li>{@link Answer#NONE}: nothing else counts, however near; the loan is paid.
+     * </ul>
+     *
+     * The single test every door that logs a bill date's loan payment asks: the hand links, the
+     * automatic marks, the check-in, Needs you and recording a held date
+     * (BillPaysItsLoanArchitectureTest).
+     *
+     * @param rowDate the row's date, or null for no row (a date's own answer)
+     * @param rowId the row being linked, or null for a form that has not saved it yet
+     * @param rowAmount the row's amount, either sign, or null when not known
+     */
+    public Verdict verdict(
+            UUID householdId,
+            Debt debt,
+            UUID billId,
+            LocalDate dueDate,
+            LocalDate rowDate,
+            UUID rowId,
+            BigDecimal rowAmount) {
+        Optional<DebtPayment> chosen = answering(householdId, debt, billId, dueDate);
+        if (chosen.isPresent()) {
+            return new Verdict(Answer.ANSWERED, chosen.get());
+        }
+        return mayBe(householdId, debt, billId, dueDate, rowDate, rowId, rowAmount)
+                .map(payment -> new Verdict(Answer.ASK, payment))
+                .orElse(Verdict.NONE);
+    }
+
+    /**
+     * A payment on the loan that <b>may</b> be this row's real payment, though it answers some
+     * other date or none (ADR-0086, decisions 9, 10 and 14). Each is asked about, never decided:
+     *
+     * <ol>
+     *   <li>one typed on the loan that claims no date and may pay the chosen one ({@link #mayPay}):
+     *       an undecided one from before V100 with the date in its window, or the possible tier;
+     *   <li>one that answers <b>the date the row's own date claims</b> ({@link #claimedDueForRow},
+     *       never a date a different row holds): the Tesla loan's $886.79 typed on 25 December
+     *       claims the 24th, as the bank's row of the 25th does, so that row linked to 7 January is
+     *       asked about, never skipped silently (round 4, item 3);
+     *   <li>one typed within {@value #WEAK_DAYS} days of the row for the row's very amount that
+     *       claims no date;
+     *   <li>a <i>Paid from</i> tick on the date the row's own date would claim, recorded by the
+     *       bill within {@value #WEAK_DAYS} days of the row at the row's amount: if they are the
+     *       same money, the account and the loan would both move twice, and pairing cannot heal a
+     *       row a debt payment names (round 4, item 2).
+     * </ol>
+     */
+    public Optional<DebtPayment> mayBe(
+            UUID householdId,
+            Debt debt,
+            UUID billId,
+            LocalDate dueDate,
+            LocalDate rowDate,
+            UUID rowId,
+            BigDecimal rowAmount) {
+        Optional<DebtPayment> claimsNone = mayPay(householdId, debt, dueDate);
+        if (claimsNone.isPresent() || rowDate == null) {
+            return claimsNone;
+        }
+        Optional<DebtPayment> rowsOwn =
+                claimedDueForRow(householdId, debt, rowDate, rowId)
+                        .filter(own -> !own.equals(dueDate))
+                        .flatMap(own -> answering(householdId, debt, billId, own));
+        if (rowsOwn.isPresent() || rowAmount == null) {
+            return rowsOwn;
+        }
+        BigDecimal amount = rowAmount.abs();
+        Optional<DebtPayment> unclaimed =
+                payments
+                        .findLoggedOutsideBills(
+                                householdId,
+                                debt.id(),
+                                rowDate.minusDays(WEAK_DAYS),
+                                rowDate.plusDays(WEAK_DAYS))
+                        .stream()
+                        .filter(payment -> !payment.isExtraPayment())
+                        .filter(payment -> payment.plannedExtraId().isEmpty())
+                        .filter(payment -> payment.amount().compareTo(amount) == 0)
+                        .filter(payment -> payment.claimedDueDate().isEmpty())
+                        .findFirst();
+        if (unclaimed.isPresent()) {
+            return unclaimed;
+        }
+        return nearestBillDate(householdId, debt, rowDate)
+                .flatMap(near -> occurrences.findOne(householdId, billId, near))
+                .filter(BillOccurrence::recordedTransaction)
+                .filter(
+                        tick ->
+                                tick.transactionId()
+                                        .filter(held -> !held.equals(rowId))
+                                        .isPresent())
+                .filter(
+                        tick ->
+                                tick.actualAmount()
+                                        .filter(paid -> paid.compareTo(amount) == 0)
+                                        .isPresent())
+                .filter(
+                        tick ->
+                                tick.paidDate()
+                                        .filter(paid -> daysApart(paid, rowDate) <= WEAK_DAYS)
+                                        .isPresent())
+                .flatMap(tick -> namedPayment(householdId, debt, tick));
+    }
+
+    private static long daysApart(LocalDate one, LocalDate other) {
+        return Math.abs(ChronoUnit.DAYS.between(one, other));
+    }
+
+    /**
+     * A payment on this debt that answers this date: one naming its occurrence (a tick, a link, a
+     * check-in, whatever row it names), or one typed on the loan that claims it.
+     */
+    private Optional<DebtPayment> answering(
+            UUID householdId, Debt debt, UUID billId, LocalDate date) {
+        Optional<DebtPayment> named =
+                occurrences
+                        .findOne(householdId, billId, date)
+                        .flatMap(occurrence -> namedPayment(householdId, debt, occurrence));
+        return named.isPresent() ? named : handPaymentFor(householdId, debt, date);
+    }
+
+    private Optional<DebtPayment> namedPayment(
+            UUID householdId, Debt debt, BillOccurrence occurrence) {
+        return payments
+                .findAllByHouseholdIdAndBillOccurrenceId(householdId, occurrence.id())
+                .stream()
+                .filter(payment -> payment.debtId().equals(debt.id()))
+                .findFirst();
     }
 
     /** The bill's dates from {@code from} to {@code to}, both included, in order. */

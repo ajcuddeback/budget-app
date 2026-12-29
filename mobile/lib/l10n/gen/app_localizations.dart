@@ -13454,6 +13454,12 @@ abstract class AppLocalizations {
   /// **'{amount} — what is scheduled'**
   String debt_payment_useScheduled(String amount);
 
+  /// Web en.json "debt.payment.whichBillDate".
+  ///
+  /// In en, this message translates to:
+  /// **'Which bill date is this for?'**
+  String get debt_payment_whichBillDate;
+
   /// Web en.json "debt.progress".
   ///
   /// In en, this message translates to:
@@ -21745,6 +21751,12 @@ abstract class AppLocalizations {
   /// **'Linked. The bill is marked paid; the loan already has this payment.'**
   String get planLink_doneBillAlreadyLogged;
 
+  /// Web en.json "planLink.doneBillAsked".
+  ///
+  /// In en, this message translates to:
+  /// **'Linked. The bill is marked paid. We\'ll ask you in Needs you about the loan.'**
+  String get planLink_doneBillAsked;
+
   /// Web en.json "planLink.doneBillDebt".
   ///
   /// In en, this message translates to:
@@ -21828,6 +21840,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Counted in your plan'**
   String get planLink_linkedTitle;
+
+  /// Web en.json "planLink.mayBeLogged".
+  ///
+  /// In en, this message translates to:
+  /// **'This may already be on the loan: {amount} on {date}. We\'ll ask you in Needs you.'**
+  String planLink_mayBeLogged(String amount, String date);
 
   /// Web en.json "planLink.none".
   ///
@@ -24721,6 +24739,12 @@ abstract class AppLocalizations {
   /// **'Transaction recorded and linked. The loan already has this payment.'**
   String get transactions_createdLinkedAlreadyLogged;
 
+  /// Web en.json "transactions.createdLinkedAsked".
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction recorded and linked. We\'ll ask you in Needs you about the loan.'**
+  String get transactions_createdLinkedAsked;
+
   /// Web en.json "transactions.date".
   ///
   /// In en, this message translates to:
@@ -25398,6 +25422,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Transaction saved and linked. The loan already has this payment.'**
   String get transactions_updatedLinkedAlreadyLogged;
+
+  /// Web en.json "transactions.updatedLinkedAsked".
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction saved and linked. We\'ll ask you in Needs you about the loan.'**
+  String get transactions_updatedLinkedAsked;
 
   /// Web en.json "transfers.accountsFixed".
   ///

@@ -74,7 +74,8 @@ public final class BillResponses {
      * @param debtPaymentRecorded on a write's answer only (0.8.3): a payment on the bill's loan
      *     answers this date now. What a screen may say was recorded; absent on a read
      * @param debtPaymentSkipped on a link's answer only (0.8.3): {@code ALREADY_LOGGED} when no
-     *     payment was logged on the loan because one already answers this real payment; else absent
+     *     payment was logged on the loan because one already answers this real payment, {@code
+     *     ASKED} when one may and Needs you asks; else absent
      */
     public record OccurrenceResponse(
             UUID billId,

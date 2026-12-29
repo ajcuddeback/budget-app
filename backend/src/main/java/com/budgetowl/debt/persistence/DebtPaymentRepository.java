@@ -415,6 +415,27 @@ public interface DebtPaymentRepository extends Repository<DebtPayment, UUID> {
             @Param("householdId") UUID householdId, @Param("occurrenceId") UUID occurrenceId);
 
     /**
+     * Payments somebody logged on this debt that answer no bill occurrence and claim this bill date
+     * (V94, V100): the stored claim, whatever the payment's own date, newest first.
+     */
+    @Query(
+            """
+            select p from DebtPayment p
+            where p.householdId = :householdId
+              and p.debtId = :debtId
+              and p.billOccurrenceId is null
+              and p.provenance = com.budgetowl.debt.domain.PaymentProvenance.USER_LOGGED
+              and p.plannedExtraId is null
+              and p.extraPayment = false
+              and p.claimedDueDate = :dueDate
+            order by p.paidDate desc, p.id asc
+            """)
+    List<DebtPayment> findClaiming(
+            @Param("householdId") UUID householdId,
+            @Param("debtId") UUID debtId,
+            @Param("dueDate") LocalDate dueDate);
+
+    /**
      * Payments somebody logged on this debt that answer no bill occurrence, dated in a range,
      * newest first: what may already be the payment a bill is about to record (#113). A check-in's
      * surplus is money on top of the bill, so it is not one of these.

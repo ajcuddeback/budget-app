@@ -13,6 +13,8 @@ String linkedNotice(AppLocalizations l, PlanLinked linked) => linked.debtPayment
     ? l.planLink_doneBillDebt
     : linked.alreadyLogged
     ? l.planLink_doneBillAlreadyLogged
+    : linked.asked
+    ? l.planLink_doneBillAsked
     : l.bills_useTransactionDone;
 
 /// "Also record this against {debt}" (#127): shown on every flow that marks a bill's occurrence
@@ -67,7 +69,9 @@ class RecordDebtTile extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         CardNote(
-          l.planLink_alreadyLogged(context.money(already.amount), context.date(already.date)),
+          already.mayBe
+              ? l.planLink_mayBeLogged(context.money(already.amount), context.date(already.date))
+              : l.planLink_alreadyLogged(context.money(already.amount), context.date(already.date)),
         ),
         tile,
       ],

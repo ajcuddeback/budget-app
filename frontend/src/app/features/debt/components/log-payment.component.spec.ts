@@ -341,6 +341,57 @@ describe("LogPaymentComponent, answering the debt's bill (#176)", () => {
   });
 });
 
+describe('LogPaymentComponent, which bill date a payment typed by hand is for (0.8.3)', () => {
+  async function withDatesNear(near: string[] | undefined) {
+    const rendered = await render();
+    rendered.fixture.componentRef.setInput('preview', {
+      currency: 'USD',
+      interest: '10.0000',
+      principal: '90.0000',
+      balanceBefore: '1000.0000',
+      balanceAfter: '910.0000',
+      ...(near === undefined ? {} : { billDatesNear: near }),
+    });
+    type(rendered.root, '#payment-amount', '100');
+    rendered.settle();
+    return rendered;
+  }
+
+  it('asks which when two bill dates are open near it, and sends the one chosen', async () => {
+    const { root, submitted, settle } = await withDatesNear(['2026-12-24', '2026-12-17']);
+    expect(root.textContent).toContain('Which bill date is this for?');
+    const which = root.querySelector<HTMLSelectElement>('#payment-bill-date')!;
+    expect([...which.options].map((option) => option.value)).toEqual([
+      '',
+      '2026-12-24',
+      '2026-12-17',
+    ]);
+
+    which.value = '2026-12-17';
+    which.dispatchEvent(new Event('change', { bubbles: true }));
+    settle();
+    submit(root);
+
+    expect(buildLogPayment(submitted[0]).billDueDate).toBe('2026-12-17');
+  });
+
+  it('sends no date when the person says none of them, so the server asks later', async () => {
+    const { root, submitted } = await withDatesNear(['2026-12-24', '2026-12-17']);
+    submit(root);
+
+    expect('billDueDate' in buildLogPayment(submitted[0])).toBe(false);
+  });
+
+  it('asks nothing with one date or none near, or from an older server', async () => {
+    for (const near of [['2026-12-24'], [], undefined]) {
+      const { root, submitted } = await withDatesNear(near);
+      expect(root.querySelector('#payment-bill-date')).toBeNull();
+      submit(root);
+      expect('billDueDate' in buildLogPayment(submitted.at(-1)!)).toBe(false);
+    }
+  });
+});
+
 describe('LogPaymentComponent, when its bill already paid the debt this month (#176)', () => {
   async function withBillPaid() {
     const rendered = await render();

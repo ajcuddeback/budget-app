@@ -8163,6 +8163,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get debt_payment_whichBillDate => 'Which bill date is this for?';
+
+  @override
   String debt_progress(String paid, String percent, String original) {
     return '$paid paid off · $percent% of $original';
   }
@@ -13179,6 +13182,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Linked. The bill is marked paid; the loan already has this payment.';
 
   @override
+  String get planLink_doneBillAsked =>
+      'Linked. The bill is marked paid. We\'ll ask you in Needs you about the loan.';
+
+  @override
   String get planLink_doneBillDebt =>
       'Linked. The bill is marked paid and the debt payment is recorded.';
 
@@ -13230,6 +13237,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planLink_linkedTitle => 'Counted in your plan';
+
+  @override
+  String planLink_mayBeLogged(String amount, String date) {
+    return 'This may already be on the loan: $amount on $date. We\'ll ask you in Needs you.';
+  }
 
   @override
   String get planLink_none =>
@@ -14972,6 +14984,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Transaction recorded and linked. The loan already has this payment.';
 
   @override
+  String get transactions_createdLinkedAsked =>
+      'Transaction recorded and linked. We\'ll ask you in Needs you about the loan.';
+
+  @override
   String get transactions_date => 'Date';
 
   @override
@@ -15370,6 +15386,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get transactions_updatedLinkedAlreadyLogged =>
       'Transaction saved and linked. The loan already has this payment.';
+
+  @override
+  String get transactions_updatedLinkedAsked =>
+      'Transaction saved and linked. We\'ll ask you in Needs you about the loan.';
 
   @override
   String transfers_accountsFixed(String from, String to) {

@@ -546,6 +546,12 @@ export interface PaymentPreview {
    */
   possibleDueDate?: string | null;
   /**
+   * `YYYY-MM-DD` bill dates still open near the payment when two or more are (0.8.3), nearest
+   * first: the payment's bill date is decided once, as it is logged, so the sheet asks "Which bill
+   * date is this for?" and sends the answer as `billDueDate`. Absent from an older server.
+   */
+  billDatesNear?: string[];
+  /**
    * What the debt's bill already recorded in the payment's month (#176): a statement name, a
    * charge rule or a Mark paid paid it down. The sheet says so, and sends `confirmSecondPayment`
    * only when the person says this is another payment. Absent or `null` when there is none, and

@@ -248,7 +248,8 @@ public class DebtController {
                 payments.preview(caller.userId(), id, body.amount(), body.paidDate()),
                 payments.billDatesDue(caller.userId(), id, body.paidDate()),
                 payments.paidByItsBill(caller.userId(), id, body.paidDate()).orElse(null),
-                payments.possibleDueDate(caller.userId(), id, body.paidDate()).orElse(null));
+                payments.possibleDueDate(caller.userId(), id, body.paidDate()).orElse(null),
+                payments.billDatesNear(caller.userId(), id, body.paidDate()));
     }
 
     /**

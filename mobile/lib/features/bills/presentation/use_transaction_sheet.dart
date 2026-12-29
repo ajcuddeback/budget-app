@@ -12,6 +12,7 @@ import 'package:budget_owl/features/bills/presentation/record_debt_tile.dart';
 import 'package:budget_owl/features/bills/presentation/sheet_write.dart';
 import 'package:budget_owl/features/transactions/data/plan_link_repository.dart';
 import 'package:budget_owl/features/transactions/domain/plan_link.dart';
+import 'package:budget_owl/shared/debt_box.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -96,7 +97,9 @@ class _UseTransactionSheetState extends ConsumerState<UseTransactionSheet> with 
     final debt = _asksDebt ? _recordDebt : null;
     // A second payment only when the person ticked the box with "already logged" in view.
     final second =
-        debt == true && (_logged != null || (_debtChoice == true && pick.existingPayment != null));
+        debt == true &&
+        (knownOnTheLoan(_logged) != null ||
+            (_debtChoice == true && knownOnTheLoan(pick.existingPayment) != null));
     return write(() async {
       final linked = await ref
           .read(billsWriterProvider)
@@ -233,7 +236,15 @@ class _PickRow extends StatelessWidget {
           Text('$date · ${pick.accountName}', style: text.bodySmall?.copyWith(color: c.muted)),
           if (logged case final already?)
             Text(
-              l.planLink_alreadyLogged(context.money(already.amount), context.date(already.date)),
+              already.mayBe
+                  ? l.planLink_mayBeLogged(
+                      context.money(already.amount),
+                      context.date(already.date),
+                    )
+                  : l.planLink_alreadyLogged(
+                      context.money(already.amount),
+                      context.date(already.date),
+                    ),
               style: text.bodySmall?.copyWith(color: c.muted),
             ),
           const SizedBox(height: SpaceTokens.s2),

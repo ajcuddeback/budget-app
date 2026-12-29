@@ -138,6 +138,26 @@ describe('plan-link models', () => {
     });
   });
 
+  it('sends no second payment past a payment that only may be this one, so the server asks', () => {
+    const asked = {
+      ...CANDIDATES,
+      bills: [
+        {
+          ...CANDIDATES.bills[0],
+          debtPrompt: true,
+          debtId: 'd1',
+          debtName: 'Loan',
+          existingPayment: { amount: '300.0000', date: '2026-12-24', mayBe: true },
+        },
+      ],
+    };
+    expect(buildAttach(asked, billChoiceKey(asked.bills[0]), false, true)).toEqual({
+      billId: 'b1',
+      dueDate: '2026-11-10',
+      recordDebtPayment: true,
+    });
+  });
+
   it('offers each bill on its date nearest the payment, the rest behind another date', () => {
     const bill = (billId: string, dueDate: string) => ({
       ...CANDIDATES.bills[0],
