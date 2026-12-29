@@ -21,8 +21,14 @@ import { CreditUsage } from '../../../shared/credit-usage';
 import { Account, accountTypeKey, isCard, isKnownToHaveHistory } from '../data/account.models';
 import { accountIcon, handActions, shortDay } from '../data/accounts-overview';
 
-/** Which group the rows belong to: it decides the meta line, the chip and the actions. */
-export type AccountListMode = 'linked' | 'hand' | 'archived';
+/**
+ * Which group the rows belong to: it decides the meta line, the chip and the actions. `open` is a
+ * type tab (0.9.1): each row is linked or kept by hand by whether the bank sends it.
+ */
+export type AccountListMode = 'linked' | 'hand' | 'archived' | 'open';
+
+/** What one row is drawn as. */
+type RowMode = Exclude<AccountListMode, 'open'>;
 
 interface Said {
   key: MessageKey;
@@ -83,6 +89,35 @@ export class AccountListComponent {
   protected readonly actionsOf = handActions;
   protected readonly iconOf = accountIcon;
 
+  /** A row in a type tab is linked when the bank sends it, else kept by hand. */
+  protected rowMode(account: Account): RowMode {
+    const mode = this.mode();
+    if (mode !== 'open') {
+      return mode;
+    }
+    return account.bank ? 'linked' : 'hand';
+  }
+
+  /**
+   * A card's terms, when it has any: *"Due on day 28 · 22.9% APR"*, the statement day when no due
+   * day is set. Every figure is the account's own; nothing is worked out here.
+   */
+  protected terms(account: Account): string | null {
+    if (!isCard(account)) {
+      return null;
+    }
+    const parts: string[] = [];
+    if (account.dueDay != null) {
+      parts.push(this.i18n.t('accounts.cards.dueOn', { day: account.dueDay }));
+    } else if (account.statementDay != null) {
+      parts.push(this.i18n.t('card.statementOn', { day: account.statementDay }));
+    }
+    if (account.apr) {
+      parts.push(this.i18n.t('accounts.cards.apr', { apr: this.i18n.formatRate(account.apr) }));
+    }
+    return parts.length > 0 ? parts.join(' · ') : null;
+  }
+
   protected title(account: Account): string {
     return account.lastFour
       ? this.i18n.t('accounts.nameWithDigits', { name: account.name, digits: account.lastFour })
@@ -92,13 +127,13 @@ export class AccountListComponent {
   /** The row's one meta fact. */
   protected meta(account: Account): Said {
     const type = this.i18n.t(accountTypeKey(account.type));
-    if (this.mode() === 'linked') {
+    if (this.rowMode(account) === 'linked') {
       const bank = this.bankNames().get(account.id);
       return bank
         ? { key: 'accounts.linked.meta', params: { type, bank } }
         : { key: accountTypeKey(account.type) };
     }
-    if (this.mode() === 'archived') {
+    if (this.rowMode(account) === 'archived') {
       return {
         key: 'accounts.linked.meta',
         params: { type, bank: this.i18n.t('accounts.archivedTag') },

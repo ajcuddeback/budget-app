@@ -80,3 +80,47 @@
 .archived > div {
   align-self: stretch;
 }
+
+/* The type tabs: the place-tabs track (app.css `.place-tabs`), as buttons in a tablist. The
+   selected tab is raised and bold, so it never rests on colour alone. */
+.type-tabs {
+  display: flex;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  overflow-x: auto;
+  border-radius: var(--radius-pill);
+  background: var(--surface-sunk);
+}
+
+.type-tabs [role='tab'] {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--touch);
+  padding-inline: var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--dur-base) var(--ease-out);
+}
+
+.type-tabs [role='tab']:hover {
+  color: var(--ink);
+}
+
+.type-tabs [role='tab'][aria-selected='true'] {
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+  color: var(--ink);
+  font-weight: var(--weight-bold);
+}
+
+/* A card sets its own display; a hidden panel must stay hidden. */
+.group[hidden] {
+  display: none;
+}

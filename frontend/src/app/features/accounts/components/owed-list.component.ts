@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MoneyPipe } from '../../../core/i18n/format.pipes';
+import { amountFraction } from '../../../core/money';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { ChipComponent } from '../../../shared/components/chip.component';
@@ -28,6 +29,14 @@ import { OwedRow, debtIcon, shortDay } from '../data/accounts-overview';
             }}</a>
             @if (meta(row.debt); as line) {
               <span class="row-sub">{{ line }}</span>
+            }
+            @if (payoff(row.debt); as line) {
+              <span class="row-sub">{{ line }}</span>
+            }
+            @if (fill(row.debt); as filled) {
+              <span class="bar" aria-hidden="true">
+                <span class="bar-fill" [style.inline-size.%]="filled"></span>
+              </span>
             }
           </div>
           <div class="row-figure">
@@ -60,6 +69,21 @@ import { OwedRow, debtIcon, shortDay } from '../data/accounts-overview';
   `,
   styleUrl: './account-list.component.css',
   styles: `
+    .bar {
+      display: block;
+      max-inline-size: 18rem;
+      block-size: var(--bar-h);
+      margin-block-start: var(--space-2);
+      border-radius: var(--radius-pill);
+      background: var(--bar-track);
+      overflow: hidden;
+    }
+    .bar-fill {
+      display: block;
+      block-size: 100%;
+      border-radius: inherit;
+      background: var(--jar-fill);
+    }
     .chips {
       display: flex;
       flex-wrap: wrap;
@@ -80,6 +104,37 @@ export class OwedListComponent {
   /** "August 20" this year; with the year when the balance is older, so it never reads as new. */
   protected shortDate(day: string): string {
     return shortDay(day, this.i18n);
+  }
+
+  /**
+   * *"42% paid · Gone March 2031"* (the Debt plan's rung line): the server's progress and payoff
+   * month, each only when the debt has it; *"Does not clear…"* when the payment never clears it.
+   */
+  protected payoff(debt: Debt): string | null {
+    const parts: string[] = [];
+    if (debt.progressPercent != null && debt.originalBalance != null) {
+      parts.push(
+        this.i18n.t('debt.progressShort', { percent: this.i18n.formatRate(debt.progressPercent) }),
+      );
+    }
+    if (debt.payoffMonth) {
+      parts.push(this.i18n.t('debt.clears.on', { month: this.i18n.formatMonth(debt.payoffMonth) }));
+    } else if (debt.projectionReason === 'never-clears') {
+      parts.push(this.i18n.t('debt.clears.never'));
+    }
+    return parts.length > 0 ? parts.join(' · ') : null;
+  }
+
+  /**
+   * How much of the bar is filled, as a percentage: geometry, never money, as an exact ratio of the
+   * server's figures (`amountFraction`). `null` draws no bar.
+   */
+  protected fill(debt: Debt): number | null {
+    if (debt.paidOffSoFar == null || debt.originalBalance == null) {
+      return null;
+    }
+    const fraction = amountFraction(debt.paidOffSoFar, debt.originalBalance);
+    return fraction === null ? null : Math.max(Math.min(fraction, 1), 0) * 100 || null;
   }
 
   /** "Ally · 6.4% · $342.00 a month": each part only when the debt has it. */

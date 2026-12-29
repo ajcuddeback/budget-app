@@ -1,6 +1,7 @@
 <ul class="rows" [class.rows-archived]="mode() === 'archived'">
   @for (account of accounts(); track account.id) {
     <li class="row">
+      @let shown = rowMode(account);
       <span class="row-icon"><app-icon [name]="iconOf(account.type)" /></span>
       <div class="row-main">
         <span class="row-title">
@@ -14,15 +15,18 @@
         </span>
         @let said = meta(account);
         <span class="row-sub">{{ said.key | t: said.params }}</span>
+        @if (terms(account); as cardTerms) {
+          <span class="row-sub">{{ cardTerms }}</span>
+        }
       </div>
 
       <div class="row-figure">
         <span class="amount">{{ account.balance | money: account.currency }}</span>
-        @if (mode() === 'linked') {
+        @if (shown === 'linked') {
           @if (syncedAt(account); as time) {
             <app-chip tone="bank">{{ time }}</app-chip>
           }
-        } @else if (mode() === 'hand') {
+        } @else if (shown === 'hand') {
           <app-chip tone="by-hand">{{ handChip(account) }}</app-chip>
         }
       </div>
@@ -39,7 +43,7 @@
         left out by Sync from, the stale-bank notice), and the muted pending rows open under it.
         Use the bank's balance stays in the gap note, where its double-count warning goes.
       -->
-      @if (mode() === 'linked' && account.bank; as bank) {
+      @if (shown === 'linked' && account.bank; as bank) {
         <div class="row-wide row-status">
           @if (matches(account)) {
             <p class="matches">
@@ -61,7 +65,7 @@
 
       @if (canWrite()) {
         <div class="row-wide row-actions">
-          @if (mode() === 'archived') {
+          @if (shown === 'archived') {
             <button
               type="button"
               class="btn btn-secondary btn-small"
@@ -83,7 +87,18 @@
               </button>
             }
           } @else {
-            @if (mode() === 'hand') {
+            @if (shown === 'linked' && isCard(account)) {
+              <!-- A card the bank sends is still paid from here (the cards tab, 0.9.1). -->
+              <a
+                class="btn btn-secondary btn-small"
+                [routerLink]="['/accounts', account.id, 'card']"
+                [queryParams]="{ pay: account.id }"
+              >
+                {{ 'accounts.hand.pay' | t }}
+                <span class="visually-hidden">{{ account.name }}</span>
+              </a>
+            }
+            @if (shown === 'hand') {
               @let actions = actionsOf(account.type);
               <!-- Every hand-kept account can take a row: the ledger opens on it with the form. -->
               <a
@@ -133,7 +148,7 @@
                 <span class="visually-hidden">{{ account.name }}</span>
               </summary>
               <ul class="row-menu-list">
-                @if (mode() !== 'hand' || !actionsOf(account.type).importStatement) {
+                @if (shown !== 'hand' || !actionsOf(account.type).importStatement) {
                   <li>
                     <a
                       class="row-menu-item"
