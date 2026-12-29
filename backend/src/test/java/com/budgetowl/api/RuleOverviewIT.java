@@ -184,7 +184,9 @@ class RuleOverviewIT extends ApiTestBase {
         assertThat(name.get("accountName").asString()).isEqualTo("Checking");
         assertThat(name.get("amountFrom").asString()).isEqualTo("65.0000");
         assertThat(name.get("amountTo").asString()).isEqualTo("65.0000");
-        assertThat(name.get("currency").asString()).isEqualTo("USD");
+        assertThat(name.get("currency").asString())
+                .as("a bill is budgeted in the household's base currency, not its account's")
+                .isEqualTo("GBP");
         assertThat(name.get("remembered").asBoolean()).isFalse();
         assertThat(name.get("recent").get("count").asInt())
                 .as("money out only: the refund is not a payment")
