@@ -1564,11 +1564,11 @@ existing effect lines, recommendation 2's pattern): *"Records a $63.00 payment f
 Checking."*, *"Moves $63.00 into Emergency Fund for Japan."*, *"No money moves."* Then a `--surface`
 card: *"Next week you can spend"*, `nextWeekTarget` (`--font-display`, `--text-hero`), *"About $68 a
 day"* (`basePerDay`), *"2 bills due next week: Cleaner and Council tax."* (`dueNextWeek`), and the
-streak, *"5 weeks in a row."* (`streak.weeks`) with `owl-happy.svg` (`--owl-sm`), the screen's one
+streak, *"5 weeks in a row."* (`streak.weeks`) with `mascot-happy.svg` (`--mascot-sm`), the screen's one
 nightjar moment. The figure sits in an `aria-live="polite"` region, as today. **Finish check-in** (primary)
 and *"2 of 3 answered"*.
 
-**States.** Nothing to do this week: `owl-sleepy.svg`, *"Nothing new this week."*, **Finish
+**States.** Nothing to do this week: `mascot-sleepy.svg`, *"Nothing new this week."*, **Finish
 check-in**. Completed: the summary card and *"Done for week 34."* `VIEWER`: reads every step; no
 answers, no Finish. **Phone and tests**: the check-in screens take the stepper and cards; tests that
 no figure is computed on the client (unchanged), the headings are messages with parameters, the
@@ -1576,7 +1576,7 @@ stepper's states, `VIEWER`. Goldens light and dark. User guide: *do-your-weekly-
 
 **Built (web and phone).** All of the above, with the shared inbox card, avatar, chip, icon and nightjar
 note (`app-inbox-item` / `InboxItem`, `app-avatar` / `PayeeAvatar`, `app-chip` / `StatusChip`,
-`app-icon` / `BoIcon`, `app-owl-note` / `OwlNote`). Endpoints and request bodies are unchanged.
+`app-icon` / `BoIcon`, `app-mascot-note` / `MascotNote`). Endpoints and request bodies are unchanged.
 Where it differs from the text:
 
 - **The range** reads *"Aug 17, 2026 – Aug 23, 2026"*: the existing `checkIn.range` with the

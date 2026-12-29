@@ -2244,7 +2244,7 @@ and the per-kind *Value over time* charts. What both clients show now:
 - **Home** has the **Net worth** card, shown only once the household has an asset.
 
 Both viewports, light and dark, design tokens only. The shared components are the redesign's own
-(`app-icon`/`BoIcon`, `app-chip`/`StatusChip`, `app-owl-note`/`OwlNote`).
+(`app-icon`/`BoIcon`, `app-chip`/`StatusChip`, `app-mascot-note`/`MascotNote`).
 
 ## Security considerations
 
@@ -2398,7 +2398,7 @@ line (*"Vehicle · tied to the Car loan"* from `debtName`; *"79.88 g of gold"* f
   to the US government's free decoder."* The mockup's *"Sends the VIN, mileage and ZIP"* is wrong
   and cut; mileage and ZIP are not asked for.
 
-**States, phone, tests.** Empty: `owl-calm.svg`, *"Nothing here yet"*, *"A home, a car, gold or
+**States, phone, tests.** Empty: `mascot-calm.svg`, *"Nothing here yet"*, *"A home, a car, gold or
 anything you'd sell."*, **Add something**. Loading and error per group. `assets_screen.dart` matches. Tests: every source line has words; Estimate chips; the two disclosures' exact words;
 `VIEWER`. User guide: *track-what-you-own*, *estimate-your-cars-value*,
 *follow-house-prices-for-your-home*, *see-your-metals-over-time*.

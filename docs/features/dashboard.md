@@ -226,7 +226,7 @@ summed across cards or currencies, and cards load and fail on their own.
 ### The hero
 
 A `--surface` card, `--radius-xl`, `--shadow-2` and `--ring-card`, padded `--space-8` (phone
-`--space-5`), the nightjar (`design/owl/owl-calm.svg`, `--owl-lg`, `aria-hidden`) at its lower right.
+`--space-5`), the nightjar (`design/mascot/mascot-calm.svg`, `--mascot-lg`, `aria-hidden`) at its lower right.
 
 1. **Greeting** (`--text-small`, `--ink-2`): *"Good morning, Alex · Thursday, August 20"*. The first
    word of `displayName` from `GET /api/auth/me`; morning before 12:00, afternoon before 18:00,
@@ -266,7 +266,7 @@ arithmetic line.
   **Continue** (**Open** for a `VIEWER`). The mockup's *"about 4 minutes"* is cut: no figure on
   the server says how long a check-in takes.
 - **Matched line** (`GET /api/bank-pairs` and `GET /api/bill-matches`, unchanged rules, #162/#163):
-  the nightjar (`owl-wink.svg`, `--owl-sm`), *"Nightjar Budget matched 2 things from your bank"*, and under it
+  the nightjar (`mascot-wink.svg`, `--mascot-sm`), *"Nightjar Budget matched 2 things from your bank"*, and under it
   the names, *"Rent and Cleaner are marked paid."* (at most two names, then *"and 3 more"*), then
   **Review** (opens *Needs you*). **Hide** for a member, as today.
 

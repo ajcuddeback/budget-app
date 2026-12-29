@@ -574,7 +574,7 @@ these filters."* and **Clear filters**.
 
 ### The nightjar note
 
-When `uncategorised` has rows: `owl-calm.svg` (`--owl-sm`) on `--brand-softer`, *"3 transactions need
+When `uncategorised` has rows: `mascot-calm.svg` (`--mascot-sm`) on `--brand-softer`, *"3 transactions need
 a category"*, and *"Pick one. Nightjar Budget can remember the shop for next time."* Tapping it applies
 the Needs a category filter. Hidden at zero.
 

@@ -1325,7 +1325,7 @@ with `aria-current="page"` (separate routes, so not an ARIA tab widget), the cur
 
 `--sidebar-w`, on `--bg` (no card), padding `--space-5`, full height, its own scroll.
 
-1. The logo mark (`design/logo/budget-owl-mark.svg`, 40 px, `--radius-sm`) and *"Nightjar Budget"*
+1. The logo mark (`design/logo/nightjar-mark.svg`, 40 px, `--radius-sm`) and *"Nightjar Budget"*
    (`--font-display`, `--text-heading`).
 2. The **jump bar** button (recommendation 4, owner can veto): *"Search or jump to…"* with `⌘K` (or
    `Ctrl K`) at its end. Below.

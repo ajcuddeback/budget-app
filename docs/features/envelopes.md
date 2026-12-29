@@ -298,7 +298,7 @@ Header *"Envelopes"*, then *"$313.50 left of $700.00"* (`totalRemaining`, `total
 `GET /api/envelopes?period={M}`) and *"For spending that changes week to week."* (`--ink-2`).
 
 **The nightjar's one fix.** When any envelope's `remaining` is below zero, one note above the grid for
-the envelope furthest over (largest `−remaining`; ties by name): `owl-calm.svg` (`--owl-sm`) on
+the envelope furthest over (largest `−remaining`; ties by name): `mascot-calm.svg` (`--mascot-sm`) on
 `--accent-soft`, *"Eating Out went $11.20 over."*, and *"Raising the plan moves no money. Still free
 stays the same."* (ADR-0064 already counts the larger of plan and spending, so raising the plan to
 what was spent leaves `left` unchanged; the note says so, CLAUDE.md #13.) Buttons: **Raise to

@@ -1230,7 +1230,7 @@ only that."* (CLAUDE.md #13).
 - **Set money aside** (primary) and **Take some out**; a reached goal offers **Mark as done**
   (archive). None for a `VIEWER`.
 
-**States.** Empty: nightjar (`owl-happy.svg`, `--owl-lg`), *"Nothing saved up for yet"*, *"A trip, a
+**States.** Empty: nightjar (`mascot-happy.svg`, `--mascot-lg`), *"Nothing saved up for yet"*, *"A trip, a
 laptop, a rainy-day fund."*, **New goal**. Archived goals behind *Show 2 finished goals*. Loading and
 error per card. **Phone and tests**: `goals_screen.dart` matches; tests for each status chip from
 dates, the line variants, `VIEWER`. User guide: *save-towards-a-goal*.

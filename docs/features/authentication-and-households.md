@@ -844,7 +844,7 @@ a reload starts over and **no endpoint changes**: the last step sends the existi
 3. *"Ready when you are"* · the household name and currency as a summary, *"You'll be its owner and
    this server's admin."*, and **Create my household**.
 
-Then Home's first-run welcome. `owl-happy.svg` sits above step 1 only.
+Then Home's first-run welcome. `mascot-happy.svg` sits above step 1 only.
 
 ### As built (web), where it differs from the text above
 

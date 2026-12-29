@@ -757,7 +757,7 @@ the sections above differently, and why:
   `--surface-sunk` tile (`accountIcon` / `debtIcon` in `data/accounts-overview.ts`, the names above
   plus a debt's: `car`, `bulb` student loan, `house`, `coins`, `heart` medical, `receipt` other); the
   source chips are `app-chip` (`bank` for the time and **Bank**, `by-hand`, `warning` for
-  **Estimate**), and *Matches your bank* is a `positive` chip. The nightjar note is `app-owl-note` in the
+  **Estimate**), and *Matches your bank* is a `positive` chip. The nightjar note is `app-mascot-note` in the
   `brand` tone (a pointer, nothing to act on), its second line projected so each fact keeps its line.
 - **Kept by hand stays fully usable by hand** (the owner's emphasis, 2026-12-27). Every
   kept-by-hand row has **Add spending** first among its pills: the web opens
