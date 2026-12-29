@@ -198,10 +198,12 @@ public class BillClaims {
     }
 
     /**
-     * The bill dates still <b>open</b> in the matcher's window around a payment about to be logged
-     * by hand, nearest first, the earlier of two as near (V100, ADR-0086 decision 14): not paid or
-     * skipped, and answered by no payment on the loan. One is the date the payment claims; two or
-     * more and the form asks "Which bill date is this for?"; none and it claims none.
+     * The bill dates in the matcher's window around a payment about to be logged by hand that the
+     * <b>loan still owes</b>, nearest first, the earlier of two as near (V100, ADR-0086 decision
+     * 14): not skipped, and answered by no payment on the loan, whether still due or already paid
+     * by a row or a tick that left the loan as it was (a catch-up payment typed for it is that
+     * date's). One is the date the payment claims; two or more and the form asks "Which bill date
+     * is this for?"; none and it claims none.
      */
     public OpenClaim openClaim(UUID householdId, Debt debt, LocalDate paidDate) {
         if (debt.billId().isEmpty() || paidDate == null) {
@@ -210,7 +212,7 @@ public class BillClaims {
         UUID billId = debt.billId().get();
         return new OpenClaim(
                 windowDates(householdId, debt, paidDate)
-                        .filter(date -> isOpen(householdId, debt, billId, date))
+                        .filter(date -> isOwed(householdId, debt, billId, date))
                         .sorted(nearest(paidDate))
                         .toList());
     }
@@ -225,22 +227,28 @@ public class BillClaims {
             dates = List.copyOf(dates);
         }
 
-        /** The date the payment claims: the only one open near it. */
+        /** The date the payment claims: the only one owed near it. */
         public Optional<LocalDate> date() {
             return dates.size() == 1 ? Optional.of(dates.get(0)) : Optional.empty();
         }
 
-        /** The dates the form asks between: two or more open, none more plausible. */
+        /** The dates the form asks between: two or more owed, none more plausible. */
         public List<LocalDate> choices() {
             return dates.size() > 1 ? dates : List.of();
         }
     }
 
-    /** Whether a bill date is still open for a payment on this debt to claim. */
-    private boolean isOpen(UUID householdId, Debt debt, UUID billId, LocalDate date) {
+    /**
+     * Whether the loan still owes this bill date a payment, so one typed on it may claim it: not
+     * skipped, and no payment on the loan answers it. A date paid by a row or a tick with no loan
+     * payment is owed (round 6): the bill is paid, the loan is not, and a payment typed later is
+     * most likely that one (a bare tick, then the payment logged on the debt's page; or a late
+     * installment typed after its row was linked with the debt left as it was).
+     */
+    private boolean isOwed(UUID householdId, Debt debt, UUID billId, LocalDate date) {
         Optional<BillOccurrence> occurrence = occurrences.findOne(householdId, billId, date);
         if (occurrence.isPresent()
-                && (occurrence.get().status() != OccurrenceStatus.DUE
+                && (occurrence.get().status() == OccurrenceStatus.SKIPPED
                         || payments.existsForOccurrence(householdId, occurrence.get().id()))) {
             return false;
         }
@@ -316,7 +324,23 @@ public class BillClaims {
                 || debt.billId().isEmpty()) {
             return Optional.empty();
         }
-        return payment.claimedDueDate();
+        return currentClaim(householdId, debt, payment);
+    }
+
+    /**
+     * A payment's stored claim while it is still one of the bill's dates (round 6): a bill whose
+     * day, frequency, start or end changed, or a debt linked to another bill, can leave a claim on
+     * a date the bill no longer has. Such a claim is never rewritten; it reads as no claim, and the
+     * payment as undecided, so a link it may be asks.
+     */
+    private Optional<LocalDate> currentClaim(UUID householdId, Debt debt, DebtPayment payment) {
+        return payment.claimedDueDate().filter(claim -> isOneOfItsDates(householdId, debt, claim));
+    }
+
+    /** A stored claim on a date the bill no longer has ({@link #currentClaim}). */
+    private boolean staleClaim(UUID householdId, Debt debt, DebtPayment payment) {
+        return payment.claimedDueDate().isPresent()
+                && currentClaim(householdId, debt, payment).isEmpty();
     }
 
     /**
@@ -342,7 +366,7 @@ public class BillClaims {
         UUID billId = debt.billId().get();
         return datesBetween(bill, paidDate.plusDays(AFTER + 1L), paidDate.plusDays(POSSIBLE_DAYS))
                 .stream()
-                .filter(date -> isOpen(householdId, debt, billId, date))
+                .filter(date -> isOwed(householdId, debt, billId, date))
                 .findFirst();
     }
 
@@ -354,7 +378,7 @@ public class BillClaims {
      */
     public Optional<LocalDate> possibleDue(UUID householdId, Debt debt, DebtPayment payment) {
         if (payment.billOccurrenceId().isPresent()
-                || payment.claimedDueDate().isPresent()
+                || currentClaim(householdId, debt, payment).isPresent()
                 || payment.isExtraPayment()
                 || payment.plannedExtraId().isPresent()
                 || debt.billId().isEmpty()) {
@@ -365,7 +389,7 @@ public class BillClaims {
             return Optional.empty();
         }
         LocalDate paidDate = payment.paidDate();
-        if (!payment.claimDecided()
+        if (undecided(householdId, debt, payment)
                 && !datesBetween(bill, paidDate.minusDays(BEFORE), paidDate.plusDays(AFTER))
                         .isEmpty()) {
             return Optional.empty();
@@ -380,7 +404,7 @@ public class BillClaims {
      * dated so that the date is in its window. Asked about, never decided (decision 14).
      */
     public List<LocalDate> undecidedDates(UUID householdId, Debt debt, DebtPayment payment) {
-        if (!undecided(payment)) {
+        if (!undecided(householdId, debt, payment)) {
             return List.of();
         }
         return windowDates(householdId, debt, payment.paidDate()).toList();
@@ -406,16 +430,23 @@ public class BillClaims {
                 .findLoggedOutsideBills(
                         householdId, debt.id(), dueDate.minusDays(AFTER), dueDate.plusDays(BEFORE))
                 .stream()
-                .filter(BillClaims::undecided)
+                .filter(payment -> undecided(householdId, debt, payment))
                 .findFirst();
     }
 
-    private static boolean undecided(DebtPayment payment) {
-        return payment.billOccurrenceId().isEmpty()
-                && payment.claimedDueDate().isEmpty()
-                && !payment.claimDecided()
-                && !payment.isExtraPayment()
-                && payment.plannedExtraId().isEmpty();
+    /**
+     * A payment typed on the loan whose bill date is not decided: one from before V100 with no
+     * claim, or one whose stored claim the bill no longer has ({@link #currentClaim}).
+     */
+    private boolean undecided(UUID householdId, Debt debt, DebtPayment payment) {
+        if (payment.billOccurrenceId().isPresent()
+                || payment.isExtraPayment()
+                || payment.plannedExtraId().isPresent()) {
+            return false;
+        }
+        return payment.claimedDueDate().isEmpty()
+                ? !payment.claimDecided()
+                : staleClaim(householdId, debt, payment);
     }
 
     /**
@@ -626,7 +657,7 @@ public class BillClaims {
                         .filter(payment -> !payment.isExtraPayment())
                         .filter(payment -> payment.plannedExtraId().isEmpty())
                         .filter(payment -> payment.amount().compareTo(amount) == 0)
-                        .filter(payment -> payment.claimedDueDate().isEmpty())
+                        .filter(payment -> currentClaim(householdId, debt, payment).isEmpty())
                         .findFirst();
         if (unclaimed.isPresent()) {
             return unclaimed;

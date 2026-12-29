@@ -537,7 +537,8 @@ that, all linking and none writing a second transaction or moving a balance (ADR
   and for the extra offer, whatever the distance from the row to the date. It goes by **claims,
   never nearness** (round 3 on 6645e877), and a claim is **stored as the payment is written**
   (0.8.3, ADR-0086 decision 14): a payment typed on the loan claims the date the person chose, or
-  the one bill date still open in the matcher's window, and nothing reads it again. One from
+  the one bill date the loan still owes in the matcher's window, and nothing reads it again; a
+  claim on a date the bill no longer has reads as none. One from
   before 0.8.3 claims nothing and may pay any date in its window: asked about, never guessed. A row stands for one real
   payment. A payment that answers **the chosen date** means nothing more is logged
   (`ALREADY_LOGGED`). One that **may** be this row's (`mayBe`: a possible claim on the chosen

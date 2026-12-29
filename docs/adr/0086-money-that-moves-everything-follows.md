@@ -222,18 +222,28 @@ was right for the case in front of it and wrong for the next.
 
 14. **A typed loan payment's bill date is decided once, as it is written, and stored**
     (`debt_payments.claimed_due_date`, `claim_decided`, V100). It is the `billDueDate` the person
-    chose, or else the one bill date still **open** in the matcher's window around it (not paid,
-    not skipped, answered by no payment on the loan), whatever its amount: the Tesla loan's first
-    payment was $886.79 against a $441.90 bill. With two or more open there, the log form asks
+    chose, or else the one bill date in the matcher's window around it that the loan still
+    **owes** (not skipped, answered by no payment on the loan, whether still due or paid by a row
+    or a tick that left the loan as it was: a bare tick then the payment typed on the debt's page,
+    or a late installment typed after its row was linked with the debt box unticked; round 6),
+    whatever its amount: the Tesla loan's first payment was $886.79 against a $441.90 bill. With
+    two or more owed there, the log form asks
     *"Which bill date is this for?"* on both clients, from the preview's `billDatesNear`, and the
     answer is stored; with none, it claims none, and the form asks *"Is this the {date}
-    payment?"* of the first open date after the window (`possibleDueDate`). **Nothing reads the
+    payment?"* of the first owed date after the window (`possibleDueDate`). Counting only dates
+    still due (round 5) let a late payment for the 17th, typed on the 27th after the 17th's row had
+    left the loan as it was, claim the 31st silently, so the 31st's own row then never reached the
+    loan. **Nothing reads the
     claim again** from the payment's date or what other payments reached since. The rule reads
     stored claims only: a bank row's date answers the date the row claims, a typed payment answers
     its stored claim, and nothing else. Only the person's own writes move a claim: *Yes, that was
     it* in Needs you (any of the bill's dates, however far from the payment), undoing it (the
     payment is undecided again), or a correction that moves the payment to a date its claim cannot
-    be paid from (decided again, once, from the new date). The *"the bill already recorded this"*
+    be paid from (decided again, once, from the new date). **A bill's schedule is free to change
+    under a stored claim** (its day, frequency, start or end, or the debt linked to another bill):
+    a claim on a date the bill no longer has is never rewritten, and reads as no claim, so the
+    payment is undecided and a link it may be asks (round 6: a claim on the 24th, then the bill
+    moved to Fridays, left the 25th's row paying the loan a second time). The *"the bill already recorded this"*
     question (decision 7) still asks about the nearest date as the payment is written, so a payment
     typed beside the bank's own is caught before it is logged; it is a question, never a claim.
     **A payment from before V100 keeps a null claim and is never guessed**: `claim_decided` is
