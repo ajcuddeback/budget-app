@@ -243,9 +243,20 @@ test.describe('app shell, signed in', () => {
   });
 
   test('the check-in carries the day it is due', async ({ page }) => {
-    test.skip(isPhone(page), 'the phone shows it in More');
     await page.goto('/home');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
+    if (isPhone(page)) {
+      // The phone shows it in More.
+      await page
+        .getByRole('navigation', { name: 'Places' })
+        .getByRole('button', { name: 'More' })
+        .click();
+      await expect(page.getByRole('dialog').getByRole('link', { name: /Check-in/ })).toContainText(
+        'Sun',
+      );
+      return;
+    }
     await expect(main(page).getByRole('link', { name: /Check-in/ })).toContainText('Sun');
   });
 
@@ -271,11 +282,24 @@ test.describe('app shell, signed in', () => {
   test('the member menu offers Preferences, Devices and Sign out, and Escape shuts it', async ({
     page,
   }) => {
-    test.skip(isPhone(page), 'on a phone the same three are in More');
     await page.goto('/home');
     // After the first navigation, which moves focus to the page.
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     const member = page.getByRole('button', { name: /Rivera|Alex|Owner/ });
+
+    if (isPhone(page)) {
+      // On a phone there is no member menu: the same three are in More.
+      await expect(member).toBeHidden();
+      await page
+        .getByRole('navigation', { name: 'Places' })
+        .getByRole('button', { name: 'More' })
+        .click();
+      const more = page.getByRole('dialog');
+      await expect(more.getByRole('link', { name: 'Settings' })).toBeVisible();
+      await expect(more.getByRole('link', { name: 'Devices' })).toBeVisible();
+      await expect(more.getByRole('button', { name: 'Sign out' })).toBeVisible();
+      return;
+    }
 
     await member.click();
     await expect(page.locator('#member-menu').getByRole('listitem')).toHaveText([
@@ -289,8 +313,13 @@ test.describe('app shell, signed in', () => {
   });
 
   test('the jump bar is a keyboard path to anywhere', async ({ page, ui }) => {
-    test.skip(isPhone(page), 'the jump bar is desktop only');
     await page.goto('/home');
+    if (isPhone(page)) {
+      // The jump bar is desktop only.
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      await expect(page.getByRole('button', { name: /Search or jump to/ })).toBeHidden();
+      return;
+    }
     await expect(main(page)).toBeVisible();
 
     await page.keyboard.press('Control+k');
@@ -328,7 +357,13 @@ test.describe('app shell, signed in', () => {
     page,
     ui,
   }) => {
-    test.skip(!isPhone(page), 'the + button is on phone-width windows');
+    if (!isPhone(page)) {
+      // The + button is on phone-width windows only.
+      await page.goto('/home');
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      await expect(page.getByRole('link', { name: 'Add spending', exact: true })).toBeHidden();
+      return;
+    }
     for (const path of ['/home', '/transactions', '/budget']) {
       await page.goto(path);
       await expect(page.getByRole('link', { name: 'Add spending', exact: true })).toBeVisible();
@@ -347,8 +382,16 @@ test.describe('app shell, signed in', () => {
   });
 
   test('More lists every place, and closes on a choice', async ({ page, ui }) => {
-    test.skip(!isPhone(page), 'More is the phone-width bar');
     await page.goto('/home');
+    // After the first navigation, which closes More if it is open: a click before it races.
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    if (!isPhone(page)) {
+      // More is the phone-width bar; a wide window lists every place in its sidebar.
+      await expect(
+        page.getByRole('navigation', { name: 'Places' }).getByRole('button', { name: 'More' }),
+      ).toBeHidden();
+      return;
+    }
 
     await page
       .getByRole('navigation', { name: 'Places' })
