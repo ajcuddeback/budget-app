@@ -7,7 +7,7 @@ description: Fix one bug on the short path — no feature doc, no threat model, 
 
 The short path for one bug (issue #195). `/vertical-slice` is for features: a fix skips its feature
 doc, threat model, user-guide capture and docs passes. What it keeps: a test that proves the bug,
-the security review where money or auth is touched, CI as the gate, and the owner's call when it
+the security review where auth, money movement or a user data boundary is touched, CI as the gate, and the owner's call when it
 gets hard.
 
 ## 0. Start the clock where GitHub can see it
@@ -32,7 +32,8 @@ If the fix needs a product or design call (which date wins, what happens when tw
 figure moves money), **stop and ask the owner**. Put the question in plain words with the options
 and your recommendation. Don't pick one and patch around it later; that is how #190 took 21 hours.
 
-If the fix touches money movement, auth or a data boundary, write a short design note in the pull
+If the fix touches auth, money movement or a user data boundary (who may see or change which
+household's data), write a short design note in the pull
 request's description first (what decides, where, when it is saved) and run `security-auditor` on
 the note before the code.
 
@@ -58,7 +59,8 @@ the full `tools/verify.sh`: CI does, in about 20 minutes.
 
 Push, then read CI's result for that exact head SHA:
 `gh api repos/{owner}/{repo}/commits/<sha>/check-runs`. A cancelled run or an older SHA is not a
-result. If money or auth was touched, run `security-auditor` on the diff and post its report as a
+result. If auth, money movement or a user data boundary was touched, `security-auditor` on the diff
+is **required**, not optional: run it and post its report as a
 comment on the pull request; it ends with `Security-auditor verdict: ship` or `don't ship`.
 
 ## 6. Two failed rounds, then stop
