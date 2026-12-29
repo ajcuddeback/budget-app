@@ -59,6 +59,12 @@ be argued around, and the owner is the only way past either.
   A security review is counted from a comment with a line
   `Security-auditor verdict: don't ship` (the `security-auditor` agent ends every report with one).
 
+**The bug time-box.** `.github/workflows/watchdog.yml` checks every hour for open issues labelled
+both `bug` and `status: in progress`. Four hours after `status: in progress` was added with no green
+pull request for the issue, it comments once, mentioning the owner, and again every 4 hours. A pull
+request is the issue's when its title names it (`#190`) or its description closes it (`Fixes #190`).
+So label a bug `bug` when you triage it, and name the issue in the fix's pull request.
+
 **Owner-only labels.** Agents act on GitHub as the owner's account, through the Claude app, so a
 `size-ok` or `go-ahead` counts only when the owner applied it himself, in his browser or with his own
 `gh`. The gate rejects a label whose event shows `performed_via_github_app`. An agent never applies

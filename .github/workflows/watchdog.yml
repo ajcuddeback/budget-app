@@ -1,0 +1,117 @@
+# Watchdog: tells the owner when a bug has been in progress for 4 hours with no green pull request
+# (issue #195, the time-box).
+#
+# Every hour it reads each open issue labelled both `bug` and `status: in progress`. The clock starts
+# when `status: in progress` was last added. A pull request is the issue's when its title names it
+# (`#190`) or its description closes it (`Fixes #190`); one that only mentions it in passing is not.
+# It counts as green when its head commit has a green CI run, or it has merged.
+# With none after 4 hours, it comments once on the issue, mentioning the owner, and once more for
+# each 4 hours after that: never twice in the same 4-hour window of the same clock.
+#
+# Safety: a schedule runs this file as it is on main. It never checks out or runs code and puts no
+# issue or pull request text into a script or a comment: only numbers, SHAs and times.
+name: Watchdog
+
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: watchdog
+  cancel-in-progress: false
+
+jobs:
+  time-box:
+    name: Bug time-box
+    if: github.repository == 'ajcuddeback/budget-app'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      issues: write
+      pull-requests: read
+    steps:
+      - name: Ping the owner about bugs in progress with no green pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          set -euo pipefail
+          BOX=$((4 * 3600))
+          now=$(date -u +%s)
+
+          issues=$(gh api --paginate -X GET "repos/$REPO/issues" -f state=open -f per_page=100 \
+              -f labels='bug,status: in progress' --jq '.[] | select(.pull_request == null) | .number')
+
+          for n in $issues; do
+            [[ "$n" =~ ^[0-9]+$ ]] || continue
+            timeline=$(gh api --paginate "repos/$REPO/issues/$n/timeline?per_page=100" --jq '.[]' | jq -s .)
+            start=$(jq -r '[.[] | select(.event == "labeled" and .label.name == "status: in progress")
+                           | .created_at] | max // ""' <<<"$timeline")
+            [ -n "$start" ] || continue
+            elapsed=$(( now - $(date -u -d "$start" +%s) ))
+            window=$(( elapsed / BOX ))
+            if [ "$window" -lt 1 ]; then
+              echo "#$n: in progress $((elapsed / 60)) min, inside the box."
+              continue
+            fi
+
+            # Pull requests in this repository that mention the issue; below, only its own count.
+            prs=$(jq -r --arg repo "$REPO" '[.[] | select(.event == "cross-referenced"
+                      and .source.issue.pull_request != null
+                      and .source.issue.repository.full_name == $repo) | .source.issue.number]
+                    | unique | .[]' <<<"$timeline")
+            green=""
+            report=""
+            for p in $prs; do
+              [[ "$p" =~ ^[0-9]+$ ]] || continue
+              pr=$(gh api "repos/$REPO/pulls/$p")
+              jq -e --arg n "$n" '(.title | test("#" + $n + "\\b"))
+                  or ((.body // "") | test("\\b(close[sd]?|fix(e[sd])?|resolve[sd]?)\\s*:?\\s+#" + $n + "\\b"; "i"))' \
+                  <<<"$pr" >/dev/null || continue
+              sha=$(jq -r .head.sha <<<"$pr")
+              [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || continue
+              if [ "$(jq -r '.merged_at != null' <<<"$pr")" = true ]; then
+                green=$p
+                break
+              fi
+              [ "$(jq -r .state <<<"$pr")" = open ] || continue
+              ci=$(gh api -X GET "repos/$REPO/actions/workflows/ci.yml/runs" -f head_sha="$sha" -f per_page=20 \
+                  --jq '[.workflow_runs[] | .conclusion // .status] | if length == 0 then "no CI run" else
+                        (if index("success") then "success" else .[0] end) end')
+              if [ "$ci" = success ]; then
+                green=$p
+                break
+              fi
+              report+="- #$p: CI on ${sha:0:7} is ${ci//_/ }."$'\n'
+            done
+            if [ -n "$green" ]; then
+              echo "#$n: #$green is green or merged."
+              continue
+            fi
+
+            mark="<!-- watchdog:time-box start=$start window=$window -->"
+            told=$(gh api --paginate "repos/$REPO/issues/$n/comments?per_page=100" \
+                --jq '.[] | select(.user.login == "github-actions[bot]") | .body')
+            if grep -qF -- "$mark" <<<"$told"; then
+              echo "#$n: already told for window $window."
+              continue
+            fi
+            took="$((elapsed / 3600))h $(( (elapsed % 3600) / 60 ))m"
+            commits=$(jq '[.[] | select(.event == "referenced" and .created_at > $start)] | length' \
+                --arg start "$start" <<<"$timeline")
+            [ -n "$report" ] || report="- No pull request for it yet (its title names the issue, or its description says Fixes #N)."$'\n'
+            body="@$OWNER, this bug has been in progress for $took with no green pull request.
+
+          $report- Commits that mention it since work started: $commits.
+
+          The time-box for a bug is 4 hours. Ask the agent working on it for the problem in plain words, what it has tried, and its options, or decide whether to keep going. This reminder comes back every 4 hours until a pull request for it is green, or the issue leaves \`status: in progress\`.
+
+          $mark"
+            gh api -X POST "repos/$REPO/issues/$n/comments" -f body="$body" >/dev/null
+            echo "#$n: told the owner ($took)."
+          done
