@@ -22135,6 +22135,18 @@ abstract class AppLocalizations {
   /// **'{count} questions'**
   String more_questions(String count);
 
+  /// Mobile only (l10n/mobile.en.json "more.ruleOne").
+  ///
+  /// In en, this message translates to:
+  /// **'1 rule'**
+  String get more_ruleOne;
+
+  /// Mobile only (l10n/mobile.en.json "more.rules").
+  ///
+  /// In en, this message translates to:
+  /// **'{count} rules'**
+  String more_rules(String count);
+
   /// Mobile only (l10n/mobile.en.json "more.server").
   ///
   /// In en, this message translates to:
@@ -23586,6 +23598,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Plans'**
   String get place_plans;
+
+  /// Web en.json "place.rules".
+  ///
+  /// In en, this message translates to:
+  /// **'Rules'**
+  String get place_rules;
 
   /// Web en.json "place.settings".
   ///
@@ -25801,17 +25819,161 @@ abstract class AppLocalizations {
   /// **'Back'**
   String get rules_back;
 
-  /// Web en.json "rules.backToCategories".
+  /// Web en.json "rules.bank.NONE".
   ///
   /// In en, this message translates to:
-  /// **'Back to Categories'**
-  String get rules_backToCategories;
+  /// **'Never paired with another account, or asked about again.'**
+  String get rules_bank_NONE;
+
+  /// Web en.json "rules.bank.OUTSIDE".
+  ///
+  /// In en, this message translates to:
+  /// **'Paid from an account Budget Owl doesn\'t track.'**
+  String get rules_bank_OUTSIDE;
+
+  /// Web en.json "rules.bank.askAgain".
+  ///
+  /// In en, this message translates to:
+  /// **'Ask again'**
+  String get rules_bank_askAgain;
+
+  /// Web en.json "rules.bank.askAgainHeading".
+  ///
+  /// In en, this message translates to:
+  /// **'Ask about this row again?'**
+  String get rules_bank_askAgainHeading;
+
+  /// Web en.json "rules.bank.askAgainMessage".
+  ///
+  /// In en, this message translates to:
+  /// **'Budget Owl tries to match it again, and asks in Needs you if it can\'t.'**
+  String get rules_bank_askAgainMessage;
+
+  /// Web en.json "rules.bank.asked".
+  ///
+  /// In en, this message translates to:
+  /// **'It will be matched, and asked about, again.'**
+  String get rules_bank_asked;
+
+  /// Web en.json "rules.bank.more".
+  ///
+  /// In en, this message translates to:
+  /// **'{count} older answers are not shown here.'**
+  String rules_bank_more(String count);
+
+  /// Web en.json "rules.bank.noPayee".
+  ///
+  /// In en, this message translates to:
+  /// **'No payee'**
+  String get rules_bank_noPayee;
+
+  /// Web en.json "rules.bank.row".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} · {date} · {account}'**
+  String rules_bank_row(String amount, String date, String account);
+
+  /// Web en.json "rules.bankRowsNote".
+  ///
+  /// In en, this message translates to:
+  /// **'What you answered about a row from your bank. Ask again takes it back.'**
+  String get rules_bankRowsNote;
 
   /// Web en.json "rules.between".
   ///
   /// In en, this message translates to:
   /// **'Amounts from {from} to {to}'**
   String rules_between(String from, String to);
+
+  /// Web en.json "rules.bill.editLede".
+  ///
+  /// In en, this message translates to:
+  /// **'Rows that match it mark {bill} paid, when the amount fits.'**
+  String rules_bill_editLede(String bill);
+
+  /// Web en.json "rules.bill.editTitle".
+  ///
+  /// In en, this message translates to:
+  /// **'How it shows on your statement'**
+  String get rules_bill_editTitle;
+
+  /// Web en.json "rules.bill.gone".
+  ///
+  /// In en, this message translates to:
+  /// **'That name changed since this page loaded. Here it is as it stands now.'**
+  String get rules_bill_gone;
+
+  /// Web en.json "rules.bill.inactive".
+  ///
+  /// In en, this message translates to:
+  /// **'The bill isn\'t active, so this marks nothing paid.'**
+  String get rules_bill_inactive;
+
+  /// Web en.json "rules.bill.pays".
+  ///
+  /// In en, this message translates to:
+  /// **'Pays {bill}: {amount}'**
+  String rules_bill_pays(String bill, String amount);
+
+  /// Web en.json "rules.bill.paysDown".
+  ///
+  /// In en, this message translates to:
+  /// **'Can log the payment on {debt} too, paying it down.'**
+  String rules_bill_paysDown(String debt);
+
+  /// Web en.json "rules.bill.paysRange".
+  ///
+  /// In en, this message translates to:
+  /// **'Pays {bill}: {from} to {to}'**
+  String rules_bill_paysRange(String bill, String from, String to);
+
+  /// Web en.json "rules.bill.records".
+  ///
+  /// In en, this message translates to:
+  /// **'Records the row as the bill\'s payment.'**
+  String get rules_bill_records;
+
+  /// Web en.json "rules.bill.remembered".
+  ///
+  /// In en, this message translates to:
+  /// **'Remembered from a payment.'**
+  String get rules_bill_remembered;
+
+  /// Web en.json "rules.bill.rememberedEdit".
+  ///
+  /// In en, this message translates to:
+  /// **'Saving a change makes it a plain name, no longer a remembered payment.'**
+  String get rules_bill_rememberedEdit;
+
+  /// Web en.json "rules.bill.removeHeading".
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this name?'**
+  String get rules_bill_removeHeading;
+
+  /// Web en.json "rules.bill.removeMessage".
+  ///
+  /// In en, this message translates to:
+  /// **'Bills it already marked stay paid. New rows with this name won\'t mark {bill}.'**
+  String rules_bill_removeMessage(String bill);
+
+  /// Web en.json "rules.bill.removed".
+  ///
+  /// In en, this message translates to:
+  /// **'Name deleted.'**
+  String get rules_bill_removed;
+
+  /// Web en.json "rules.bill.saved".
+  ///
+  /// In en, this message translates to:
+  /// **'Name saved.'**
+  String get rules_bill_saved;
+
+  /// Web en.json "rules.billsNote".
+  ///
+  /// In en, this message translates to:
+  /// **'A row that matches marks its bill paid, when the amount fits.'**
+  String get rules_billsNote;
 
   /// Web en.json "rules.categoriesNote".
   ///
@@ -25843,11 +26005,23 @@ abstract class AppLocalizations {
   /// **'Edit rule'**
   String get rules_editTitle;
 
-  /// Web en.json "rules.empty".
+  /// Web en.json "rules.emptyAll".
   ///
   /// In en, this message translates to:
-  /// **'No rules yet. A rule files rows like \"KROGER #123\" under Groceries as they arrive.'**
-  String get rules_empty;
+  /// **'Rules sort the rows your bank and your files bring in, on their own.'**
+  String get rules_emptyAll;
+
+  /// Web en.json "rules.emptyHeading".
+  ///
+  /// In en, this message translates to:
+  /// **'No rules yet'**
+  String get rules_emptyHeading;
+
+  /// Web en.json "rules.emptyHow".
+  ///
+  /// In en, this message translates to:
+  /// **'Add one here, use Create a rule on a transaction, or remember shops in a check-in.'**
+  String get rules_emptyHow;
 
   /// Web en.json "rules.emptyReadOnly".
   ///
@@ -25879,12 +26053,6 @@ abstract class AppLocalizations {
   /// **'Create a rule'**
   String get rules_fromRow;
 
-  /// Web en.json "rules.heading".
-  ///
-  /// In en, this message translates to:
-  /// **'Your rules'**
-  String get rules_heading;
-
   /// Web en.json "rules.kind.CONTAINS".
   ///
   /// In en, this message translates to:
@@ -25912,7 +26080,7 @@ abstract class AppLocalizations {
   /// Web en.json "rules.lede".
   ///
   /// In en, this message translates to:
-  /// **'Rules file and rename new rows from your bank and from imported files.'**
+  /// **'What Budget Owl does on its own with rows from your bank and imported files.'**
   String get rules_lede;
 
   /// Web en.json "rules.manage".
@@ -25999,6 +26167,24 @@ abstract class AppLocalizations {
   /// **'Optional. The size of the amount, so a charge and its refund both count.'**
   String get rules_rangeHint;
 
+  /// Web en.json "rules.recent".
+  ///
+  /// In en, this message translates to:
+  /// **'Matched {count} rows in {days} days. Latest: {payee}, {amount}, {date}'**
+  String rules_recent(String count, String days, String payee, String amount, String date);
+
+  /// Web en.json "rules.recentNone".
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing matched in the last {days} days.'**
+  String rules_recentNone(String days);
+
+  /// Web en.json "rules.recentOne".
+  ///
+  /// In en, this message translates to:
+  /// **'Matched 1 row in {days} days: {payee}, {amount}, {date}'**
+  String rules_recentOne(String days, String payee, String amount, String date);
+
   /// Web en.json "rules.remove".
   ///
   /// In en, this message translates to:
@@ -26040,6 +26226,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Renames it to'**
   String get rules_renamesTo;
+
+  /// Web en.json "rules.section.bankRows".
+  ///
+  /// In en, this message translates to:
+  /// **'Bank rows'**
+  String get rules_section_bankRows;
+
+  /// Web en.json "rules.section.bills".
+  ///
+  /// In en, this message translates to:
+  /// **'It pays a bill'**
+  String get rules_section_bills;
+
+  /// Web en.json "rules.section.categorise".
+  ///
+  /// In en, this message translates to:
+  /// **'Give it a category'**
+  String get rules_section_categorise;
 
   /// Web en.json "rules.title".
   ///

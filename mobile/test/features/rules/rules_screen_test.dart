@@ -7,17 +7,21 @@ import '../../support/fixture_server.dart';
 import '../../support/harness.dart';
 import '../../support/rules_shape.dart';
 
-/// Rules (#97) from More → Categories → Manage rules, against `categories.generated.json` with the
-/// rules answered by hand (`rules_shape.dart`).
+/// Rules (#97, #196) from More → Categories → Manage rules and from More itself, against
+/// `categories.generated.json` with the rules answered by hand (`rules_shape.dart`).
 void main() {
   final l = AppLocalizationsEn();
 
-  Future<(FixtureServer, RulesServer)> open(WidgetTester tester, {String who = 'owner'}) async {
+  Future<(FixtureServer, RulesServer)> open(
+    WidgetTester tester, {
+    String who = 'owner',
+    RulesServer? with_,
+  }) async {
     final server = FixtureServer.load(
       'categories',
       state: who == 'viewer' ? 'categories-viewer' : 'categories',
     );
-    final rules = RulesServer()..on(server);
+    final rules = (with_ ?? RulesServer())..on(server);
     await pumpApp(tester, TestPhone(server: server)..signedIn(who));
     await tapVisible(tester, find.text('More').last);
     await tapVisible(tester, find.text('Categories').last);
@@ -33,6 +37,109 @@ void main() {
     expect(find.text(l.rules_filesUnder('Groceries')), findsNWidgets(2));
     expect(find.text('${l.rules_renamesTo} Kroger'), findsOneWidget);
     expect(find.textContaining('10.00'), findsOneWidget);
+    expect(find.text(l.rules_section_categorise.toUpperCase()), findsOneWidget);
+    expect(find.textContaining('Matched 3 rows in 90 days. Latest: Kroger, '), findsOneWidget);
+    expect(find.text(l.rules_recentNone('90')), findsOneWidget);
+    expect(find.text(l.rules_section_bills.toUpperCase()), findsNothing);
+  });
+
+  testWidgets('More lists Rules under Every week, with its count, and opens the same screen', (
+    tester,
+  ) async {
+    final server = FixtureServer.load('categories', state: 'categories');
+    RulesServer().on(server);
+    await pumpApp(tester, TestPhone(server: server)..signedIn('owner'));
+    await tapVisible(tester, find.text('More').last);
+
+    expect(find.text(l.place_rules), findsOneWidget);
+    expect(find.text(l.more_rules('2')), findsOneWidget);
+    await tapVisible(tester, find.text(l.place_rules));
+    expect(find.text('Payee contains KROGER'), findsOneWidget);
+    expect(find.byTooltip(l.rules_back), findsNothing);
+  });
+
+  testWidgets('More leaves Rules out with no bank and no rule', (tester) async {
+    final server = FixtureServer.load('categories', state: 'categories');
+    RulesServer(rules: []).on(server);
+    await pumpApp(tester, TestPhone(server: server)..signedIn('owner'));
+    await tapVisible(tester, find.text('More').last);
+
+    expect(find.text(l.place_rules), findsNothing);
+  });
+
+  testWidgets('every kind is listed, and a bill rule says it records the payment', (tester) async {
+    await open(
+      tester,
+      with_: RulesServer(
+        billNames: [RulesServer.teco, RulesServer.carLoan],
+        bankRows: [RulesServer.outside],
+      ),
+    );
+
+    expect(find.text(l.rules_section_bills.toUpperCase()), findsOneWidget);
+    expect(find.text('Payee contains TECO PEOPLES'), findsOneWidget);
+    expect(find.text(l.rules_bill_paysRange('TECO', r'$60.00', r'$80.00')), findsOneWidget);
+    expect(find.text(l.rules_bill_records), findsNWidgets(2));
+    expect(find.text(l.rules_bill_paysDown('Honda')), findsOneWidget);
+    expect(find.text(l.rules_bill_remembered), findsOneWidget);
+    expect(find.text(l.rules_section_bankRows.toUpperCase()), findsOneWidget);
+    expect(find.text('PAYMENT THANK YOU'), findsOneWidget);
+    expect(find.text(l.rules_bank_OUTSIDE), findsOneWidget);
+  });
+
+  testWidgets("a bill rule is edited through the bill's own names, keeping the others", (
+    tester,
+  ) async {
+    final (_, rules) = await open(
+      tester,
+      with_: RulesServer(
+        billNames: [
+          {...RulesServer.teco, 'id': 'name-plain', 'matchKind': 'EXACT', 'matchText': 'TECO'},
+          RulesServer.teco,
+        ],
+      ),
+    );
+
+    await tapVisible(tester, find.text('Payee contains TECO PEOPLES'));
+    await tapVisible(tester, find.text(l.rules_edit));
+    await tester.enterText(find.widgetWithText(TextFormField, l.rules_matchText), 'TECO GAS');
+    await tapVisible(tester, find.widgetWithText(FilledButton, l.common_save));
+
+    expect(rules.writes.map((w) => w.$1), ['PUT /api/bills/bill-teco/statement-names']);
+    expect(rules.writes.single.$2, {
+      'names': [
+        {'matchText': 'TECO', 'matchKind': 'EXACT', 'accountId': 'acct-checking'},
+        {'matchText': 'TECO GAS', 'matchKind': 'CONTAINS', 'accountId': 'acct-checking'},
+      ],
+    });
+    expect(find.text(l.rules_bill_saved), findsOneWidget);
+  });
+
+  testWidgets('Ask again takes back a bank-row answer, after asking', (tester) async {
+    final (_, rules) = await open(tester, with_: RulesServer(bankRows: [RulesServer.outside]));
+
+    await tapVisible(tester, find.text('PAYMENT THANK YOU'));
+    await tapVisible(tester, find.text(l.rules_bank_askAgain));
+    expect(rules.writes, isEmpty);
+    await tapVisible(tester, find.text(l.rules_bank_askAgain).last);
+
+    expect(rules.writes.map((w) => w.$1), ['DELETE /api/bank-pairs/rows/txn-outside/answer']);
+    expect(find.text(l.rules_bank_asked), findsOneWidget);
+  });
+
+  testWidgets('with no rule of any kind, one empty state says what rules are', (tester) async {
+    await open(tester, with_: RulesServer(rules: []));
+
+    expect(find.text(l.rules_emptyHeading.toUpperCase()), findsOneWidget);
+    expect(find.text(l.rules_emptyAll), findsOneWidget);
+    expect(find.text(l.rules_section_categorise.toUpperCase()), findsNothing);
+  });
+
+  testWidgets('a server a release behind shows the categorise rules alone', (tester) async {
+    await open(tester, with_: RulesServer(overview: false));
+
+    expect(find.text('Payee contains KROGER'), findsOneWidget);
+    expect(find.text(l.rules_recentNone('90')), findsNothing);
   });
 
   testWidgets('moving a rule down sends the whole new order', (tester) async {

@@ -13478,6 +13478,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get more_ruleOne => '1 rule';
+
+  @override
+  String more_rules(String count) {
+    return '$count rules';
+  }
+
+  @override
   String get more_server => 'Server';
 
   @override
@@ -14364,6 +14372,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get place_plans => 'Plans';
+
+  @override
+  String get place_rules => 'Rules';
 
   @override
   String get place_settings => 'Settings';
@@ -15738,12 +15749,102 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rules_back => 'Back';
 
   @override
-  String get rules_backToCategories => 'Back to Categories';
+  String get rules_bank_NONE => 'Never paired with another account, or asked about again.';
+
+  @override
+  String get rules_bank_OUTSIDE => 'Paid from an account Budget Owl doesn\'t track.';
+
+  @override
+  String get rules_bank_askAgain => 'Ask again';
+
+  @override
+  String get rules_bank_askAgainHeading => 'Ask about this row again?';
+
+  @override
+  String get rules_bank_askAgainMessage =>
+      'Budget Owl tries to match it again, and asks in Needs you if it can\'t.';
+
+  @override
+  String get rules_bank_asked => 'It will be matched, and asked about, again.';
+
+  @override
+  String rules_bank_more(String count) {
+    return '$count older answers are not shown here.';
+  }
+
+  @override
+  String get rules_bank_noPayee => 'No payee';
+
+  @override
+  String rules_bank_row(String amount, String date, String account) {
+    return '$amount · $date · $account';
+  }
+
+  @override
+  String get rules_bankRowsNote =>
+      'What you answered about a row from your bank. Ask again takes it back.';
 
   @override
   String rules_between(String from, String to) {
     return 'Amounts from $from to $to';
   }
+
+  @override
+  String rules_bill_editLede(String bill) {
+    return 'Rows that match it mark $bill paid, when the amount fits.';
+  }
+
+  @override
+  String get rules_bill_editTitle => 'How it shows on your statement';
+
+  @override
+  String get rules_bill_gone =>
+      'That name changed since this page loaded. Here it is as it stands now.';
+
+  @override
+  String get rules_bill_inactive => 'The bill isn\'t active, so this marks nothing paid.';
+
+  @override
+  String rules_bill_pays(String bill, String amount) {
+    return 'Pays $bill: $amount';
+  }
+
+  @override
+  String rules_bill_paysDown(String debt) {
+    return 'Can log the payment on $debt too, paying it down.';
+  }
+
+  @override
+  String rules_bill_paysRange(String bill, String from, String to) {
+    return 'Pays $bill: $from to $to';
+  }
+
+  @override
+  String get rules_bill_records => 'Records the row as the bill\'s payment.';
+
+  @override
+  String get rules_bill_remembered => 'Remembered from a payment.';
+
+  @override
+  String get rules_bill_rememberedEdit =>
+      'Saving a change makes it a plain name, no longer a remembered payment.';
+
+  @override
+  String get rules_bill_removeHeading => 'Delete this name?';
+
+  @override
+  String rules_bill_removeMessage(String bill) {
+    return 'Bills it already marked stay paid. New rows with this name won\'t mark $bill.';
+  }
+
+  @override
+  String get rules_bill_removed => 'Name deleted.';
+
+  @override
+  String get rules_bill_saved => 'Name saved.';
+
+  @override
+  String get rules_billsNote => 'A row that matches marks its bill paid, when the amount fits.';
 
   @override
   String get rules_categoriesNote =>
@@ -15763,8 +15864,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rules_editTitle => 'Edit rule';
 
   @override
-  String get rules_empty =>
-      'No rules yet. A rule files rows like \"KROGER #123\" under Groceries as they arrive.';
+  String get rules_emptyAll =>
+      'Rules sort the rows your bank and your files bring in, on their own.';
+
+  @override
+  String get rules_emptyHeading => 'No rules yet';
+
+  @override
+  String get rules_emptyHow =>
+      'Add one here, use Create a rule on a transaction, or remember shops in a check-in.';
 
   @override
   String get rules_emptyReadOnly => 'Ask an owner or member of your household to add one.';
@@ -15785,9 +15893,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rules_fromRow => 'Create a rule';
 
   @override
-  String get rules_heading => 'Your rules';
-
-  @override
   String get rules_kind_CONTAINS => 'Payee contains';
 
   @override
@@ -15802,7 +15907,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get rules_lede => 'Rules file and rename new rows from your bank and from imported files.';
+  String get rules_lede =>
+      'What Budget Owl does on its own with rows from your bank and imported files.';
 
   @override
   String get rules_manage => 'Manage rules';
@@ -15853,6 +15959,21 @@ class AppLocalizationsEn extends AppLocalizations {
       'Optional. The size of the amount, so a charge and its refund both count.';
 
   @override
+  String rules_recent(String count, String days, String payee, String amount, String date) {
+    return 'Matched $count rows in $days days. Latest: $payee, $amount, $date';
+  }
+
+  @override
+  String rules_recentNone(String days) {
+    return 'Nothing matched in the last $days days.';
+  }
+
+  @override
+  String rules_recentOne(String days, String payee, String amount, String date) {
+    return 'Matched 1 row in $days days: $payee, $amount, $date';
+  }
+
+  @override
   String get rules_remove => 'Delete';
 
   @override
@@ -15874,6 +15995,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rules_renamesTo => 'Renames it to';
+
+  @override
+  String get rules_section_bankRows => 'Bank rows';
+
+  @override
+  String get rules_section_bills => 'It pays a bill';
+
+  @override
+  String get rules_section_categorise => 'Give it a category';
 
   @override
   String get rules_title => 'Rules';

@@ -260,3 +260,203 @@ final class RuleDraft {
   final String matchText;
   final String? categoryId;
 }
+
+/// What a rule matched in the recent rows (rules.md, rule 4). [latest] is null when it met none;
+/// its amount is signed, as the server sent it.
+final class RecentMatch {
+  const RecentMatch({required this.count, this.latest});
+
+  factory RecentMatch.fromJson(JsonMap? json) {
+    final latest = json?.objectOrNull('latest');
+    return RecentMatch(
+      count: json?.integerOr('count', fallback: 0) ?? 0,
+      latest: latest == null
+          ? null
+          : (
+              date: latest.string('date'),
+              amount: latest.string('amount'),
+              currency: latest.string('currency'),
+              payee: latest.stringOrNull('payeeName'),
+            ),
+    );
+  }
+
+  static const none = RecentMatch(count: 0);
+
+  final int count;
+  final ({String date, String amount, String currency, String? payee})? latest;
+}
+
+/// A bill's statement name: *It pays a bill*.
+final class BillRule {
+  const BillRule({
+    required this.id,
+    required this.billId,
+    required this.billName,
+    required this.billActive,
+    required this.matchKind,
+    required this.matchText,
+    required this.amountFrom,
+    required this.amountTo,
+    required this.currency,
+    required this.remembered,
+    required this.recent,
+    this.accountId,
+    this.accountName,
+    this.debtName,
+  });
+
+  factory BillRule.fromJson(JsonMap json) => BillRule(
+    id: json.string('id'),
+    billId: json.string('billId'),
+    billName: json.string('billName'),
+    billActive: json.booleanOr('billActive', fallback: true),
+    matchKind: json.string('matchKind'),
+    matchText: json.string('matchText'),
+    accountId: json.stringOrNull('accountId'),
+    accountName: json.stringOrNull('accountName'),
+    amountFrom: json.string('amountFrom'),
+    amountTo: json.string('amountTo'),
+    currency: json.string('currency'),
+    debtName: json.stringOrNull('debtName'),
+    remembered: json.booleanOr('remembered', fallback: false),
+    recent: RecentMatch.fromJson(json.objectOrNull('recent')),
+  );
+
+  final String id;
+  final String billId;
+  final String billName;
+  final bool billActive;
+  final String matchKind;
+  final String matchText;
+  final String? accountId;
+  final String? accountName;
+
+  /// The bill's expected amount less and plus its give or take; equal for a fixed bill.
+  final String amountFrom;
+  final String amountTo;
+  final String currency;
+
+  /// A debt this bill pays: marking the bill can pay it down too (non-negotiable 13).
+  final String? debtName;
+
+  /// Copied from a charge rule (*Remember this payee*).
+  final bool remembered;
+  final RecentMatch recent;
+}
+
+/// A remembered answer about one bank row: `NONE` or `OUTSIDE`.
+final class BankRowRule {
+  const BankRowRule({
+    required this.transactionId,
+    required this.answer,
+    required this.date,
+    required this.amount,
+    required this.currency,
+    required this.accountName,
+    this.payeeName,
+  });
+
+  factory BankRowRule.fromJson(JsonMap json) => BankRowRule(
+    transactionId: json.string('transactionId'),
+    answer: json.string('answer'),
+    date: json.string('date'),
+    amount: json.string('amount'),
+    currency: json.string('currency'),
+    payeeName: json.stringOrNull('payeeName'),
+    accountName: json.string('accountName'),
+  );
+
+  final String transactionId;
+  final String answer;
+  final String date;
+  final String amount;
+  final String currency;
+  final String? payeeName;
+  final String accountName;
+}
+
+/// `GET /api/rules/overview` (rules.md): every kind of rule, each with what it matched recently.
+final class RulesOverview {
+  const RulesOverview({
+    required this.recentDays,
+    required this.categorise,
+    required this.recent,
+    required this.bills,
+    required this.bankRows,
+    required this.bankRowsMore,
+  });
+
+  factory RulesOverview.fromJson(JsonMap json) {
+    final categorise = <Rule>[];
+    final recent = <String, RecentMatch>{};
+    for (final one in json.objects('categorise')) {
+      final rule = Rule.fromJson(one.object('rule'));
+      categorise.add(rule);
+      recent[rule.id] = RecentMatch.fromJson(one.objectOrNull('recent'));
+    }
+    return RulesOverview(
+      recentDays: json.integerOr('recentDays', fallback: 90),
+      categorise: categorise,
+      recent: recent,
+      bills: [for (final one in json.objectsOrEmpty('bills')) BillRule.fromJson(one)],
+      bankRows: [for (final one in json.objectsOrEmpty('bankRows')) BankRowRule.fromJson(one)],
+      bankRowsMore: json.integerOr('bankRowsMore', fallback: 0),
+    );
+  }
+
+  /// Only the categorise rules, from `GET /api/rules`: a server a release behind has no overview.
+  RulesOverview.onlyCategorise(List<Rule> rules)
+    : this(
+        recentDays: 90,
+        categorise: rules,
+        recent: const {},
+        bills: const [],
+        bankRows: const [],
+        bankRowsMore: 0,
+      );
+
+  final int recentDays;
+  final List<Rule> categorise;
+
+  /// By rule id; empty from a server a release behind, which then shows no recent line.
+  final Map<String, RecentMatch> recent;
+  final List<BillRule> bills;
+  final List<BankRowRule> bankRows;
+  final int bankRowsMore;
+
+  bool get isEmpty => categorise.isEmpty && bills.isEmpty && bankRows.isEmpty;
+}
+
+final class RulesOverviewResource extends CachedResource<RulesOverview> {
+  @override
+  String get path => '/api/rules/overview';
+
+  @override
+  RulesOverview decode(JsonMap json) => RulesOverview.fromJson(json);
+}
+
+final rulesOverviewProvider =
+    NotifierProvider.autoDispose<RulesOverviewResource, Snapshot<RulesOverview>>(
+      RulesOverviewResource.new,
+    );
+
+/// `GET /api/rules/summary`: whether More lists Rules (a bank connected, or any rule at all), and
+/// how many rules there are. Counts only, so nothing is cached; a server a release behind answers
+/// 404, and More lists nothing.
+final class RulesSummaryResource extends CachedResource<({bool listed, int count})> {
+  @override
+  String get path => '/api/rules/summary';
+
+  @override
+  bool get cacheable => false;
+
+  @override
+  ({bool listed, int count}) decode(JsonMap json) =>
+      (listed: json.boolean('listed'), count: json.integer('count'));
+}
+
+final rulesSummaryProvider =
+    NotifierProvider.autoDispose<RulesSummaryResource, Snapshot<({bool listed, int count})>>(
+      RulesSummaryResource.new,
+    );

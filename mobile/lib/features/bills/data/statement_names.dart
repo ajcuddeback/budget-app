@@ -501,6 +501,22 @@ final class StatementNamesWriter {
         'names': [for (final name in names) name.toJson()],
       });
 
+  /// The Rules screen's edit or delete of one name (#196, rules.md rule 6): the bill's names as
+  /// they stand now, read first so a name added since is kept, with [nameId] replaced by [draft]
+  /// or dropped for null, sent back through the bill form's own `PUT`. False, and nothing sent,
+  /// when that name is no longer on the bill.
+  Future<bool> rewriteOne(String billId, String nameId, StatementNameDraft? draft) async {
+    if (!_ref.read(reachabilityProvider).canWrite) throw const AppError.offline();
+    final path = '/api/bills/${Uri.encodeComponent(billId)}/statement-names';
+    final current = (await _api.getJson(path)).objects('names');
+    if (!current.any((one) => one.string('id') == nameId)) return false;
+    await replace(billId, [
+      for (final one in current)
+        if (one.string('id') != nameId) StatementNameDraft.fromJson(one) else ?draft,
+    ]);
+    return true;
+  }
+
   /// "Match to a bill" on a row: saves the payee, exactly, and decides that row. Returns `MARKED`,
   /// `ASKED` or `NONE`.
   Future<String> add(String billId, String payee, String transactionId) async {

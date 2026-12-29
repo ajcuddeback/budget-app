@@ -18,6 +18,7 @@ import 'package:budget_owl/features/more/presentation/about_screen.dart';
 import 'package:budget_owl/features/needs_you/presentation/needs_you_screen.dart';
 import 'package:budget_owl/features/planner/presentation/planner_screen.dart';
 import 'package:budget_owl/features/preferences/presentation/preferences_screen.dart';
+import 'package:budget_owl/features/rules/presentation/rules_screen.dart';
 import 'package:budget_owl/features/transactions/presentation/transactions_screen.dart';
 import 'package:budget_owl/features/whats_new/presentation/whats_new_screen.dart';
 import 'package:budget_owl/l10n/gen/app_localizations.dart';
@@ -50,8 +51,10 @@ final class Destination {
 }
 
 /// Who besides everybody a destination is for: a household using bank connections
-/// (`BankStatus.listed`), or the instance administrator. The API refuses anyone else regardless.
-enum Audience { banks, admin }
+/// (`BankStatus.listed`), the instance administrator, or a household Rules is useful to — a bank
+/// connected or any rule at all, as `GET /api/rules/summary` says (#196). The API refuses anyone
+/// else regardless; Rules itself refuses nobody, and is reached from Household too.
+enum Audience { banks, admin, rules }
 
 /// The shell's places (mobile-app.md, "Redesign (A)"), the web's sidebar. The bottom bar has the
 /// first four and More; Plans, the weekly places and Settings are in More.
@@ -171,6 +174,14 @@ final Destination needsYou = Destination(
   screen: (_) => const NeedsYouScreen(),
 );
 
+final Destination rules = Destination(
+  path: rulesPath,
+  label: (l) => l.place_rules,
+  icon: BoIcons.filter,
+  screen: (_) => const RulesScreen(),
+  audience: Audience.rules,
+);
+
 final Destination preferences = Destination(
   path: '/more/preferences',
   label: (l) => l.tab_preferences,
@@ -256,6 +267,7 @@ final List<(Place, List<Destination>)> barBranches = [
 final List<Destination> moreDestinations = [
   checkIn,
   needsYou,
+  rules,
   ...placeTabs[Place.plans]!,
   ...placeTabs[Place.settings]!,
   categories,
