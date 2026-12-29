@@ -2274,7 +2274,10 @@ item links to it. Bills, envelopes and paychecks did this first; manual debt pay
   answer as `billDueDate`; with none, it claims none. Nothing reads it again: the weekly
   installment paid early on the 20th claims the open 24th, never the paid 17th, and paying the
   17th later never moves it. A claim on a date the bill no longer has (its schedule changed, or the
-  debt was linked to another bill) reads as no claim: the payment is undecided, and a link asks. A payment from before V100 claims nothing and is never guessed: it
+  debt was linked to another bill) reads as no claim: the payment is undecided, and a link asks.
+  When the one owed date near it already shows paid, the next owed date is offered beside it and
+  nothing is claimed alone (round 7): an undecided payment may pay its window's dates and the
+  first one after, so every link it may be asks. A payment from before V100 claims nothing and is never guessed: it
   *may* pay any of the bill's dates in its window, so a link to one holds the pay-down and Needs
   you asks. A payment counted toward a
   planned extra claims none, nor one the person called extra (*"No, it's extra"*, below), so an

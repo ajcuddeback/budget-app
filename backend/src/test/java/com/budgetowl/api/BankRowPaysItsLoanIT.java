@@ -1936,8 +1936,9 @@ class BankRowPaysItsLoanIT extends ApiTestBase {
     }
 
     @Test
-    void r6_a_bare_tick_then_the_payment_typed_on_the_debt_claims_the_ticked_date() {
-        // One date owed near it, though the bill shows it paid: the payment is that date's.
+    void r6_a_bare_tick_then_the_payment_typed_on_the_debt_is_asked_and_kept_when_answered() {
+        // The one date owed near it already shows paid, so the next one is offered beside it
+        // (round 7); answered, the claim is the ticked date.
         Loan loan = fortnightlyFromThe17th();
         assertThat(
                         loan.owner()
@@ -1946,12 +1947,81 @@ class BankRowPaysItsLoanIT extends ApiTestBase {
                                         "{\"status\":\"PAID\"}")
                                 .status())
                 .isEqualTo(200);
+        assertThat(preview(loan, "2026-12-17").get("billDatesNear").toString())
+                .isEqualTo("[\"2026-12-17\",\"2026-12-31\"]");
 
-        ApiResponse typed = typedOn(loan, "2026-12-17", "");
+        ApiResponse typed = typedOn(loan, "2026-12-17", ",\"billDueDate\":\"2026-12-17\"");
 
         assertThat(typed.status()).as(typed.body()).isEqualTo(201);
         assertThat(claimOf(typed))
                 .containsEntry("claimed_due_date", java.sql.Date.valueOf("2026-12-17"));
+    }
+
+    // ------------------------------------------------------------------------------- round 7
+
+    /**
+     * The 17th paid by its row with the loan left as it was (the person's No), then the 31st's
+     * installment paid a week early, on the 23rd, and typed on the loan. The 17th is the only date
+     * owed near it and it shows paid, so the 31st is offered beside it.
+     */
+    private ApiResponse theNextPaidEarlyAfterANo(Loan loan, String answer) {
+        the17thsRowLeftTheLoanAsItWas(loan);
+        assertThat(preview(loan, "2026-12-23").get("billDatesNear").toString())
+                .as("Which bill date is this for?")
+                .isEqualTo("[\"2026-12-17\",\"2026-12-31\"]");
+        ApiResponse typed = typedOn(loan, "2026-12-23", answer);
+        assertThat(typed.status()).as(typed.body()).isEqualTo(201);
+        return typed;
+    }
+
+    @Test
+    void
+            r7_an_early_payment_after_a_no_is_never_claimed_for_the_paid_date_alone_and_the_link_asks() {
+        Loan loan = fortnightlyFromThe17th();
+        ApiResponse typed = theNextPaidEarlyAfterANo(loan, "");
+        assertThat(claimOf(typed))
+                .as("undecided, never the 17th silently")
+                .containsEntry("claimed_due_date", null)
+                .containsEntry("claim_decided", false);
+        // The bank's row for it, four days on: neither near enough nor the same day.
+        UUID r2 = jdbcRowOf(loan, "2026-12-27", WEEKLY);
+
+        ApiResponse linked =
+                link(loan, r2, LocalDate.parse("2026-12-31"), ",\"recordDebtPayment\":true");
+
+        assertThat(linked.body()).contains("\"debtPaymentSkipped\":\"ASKED\"");
+        assertThat(payments(loan)).as("the earlier No stands, and nothing twice").hasSize(1);
+        assertThat(debtBalance(loan))
+                .isEqualByComparingTo(twinBalance(loan, "10000.00", WEEKLY, "CAR_LOAN"));
+        askedAbout(loan, LocalDate.parse("2026-12-31"), WEEKLY, "2026-12-23");
+    }
+
+    @Test
+    void r7_an_early_payment_after_a_no_answered_as_the_31st_is_its_only_payment() {
+        Loan loan = fortnightlyFromThe17th();
+        theNextPaidEarlyAfterANo(loan, ",\"billDueDate\":\"2026-12-31\"");
+        UUID r2 = jdbcRowOf(loan, "2026-12-27", WEEKLY);
+
+        ApiResponse linked =
+                link(loan, r2, LocalDate.parse("2026-12-31"), ",\"recordDebtPayment\":true");
+
+        assertThat(linked.body()).contains("\"debtPaymentSkipped\":\"ALREADY_LOGGED\"");
+        assertThat(payments(loan)).hasSize(1);
+        assertThat(debtBalance(loan))
+                .isEqualByComparingTo(twinBalance(loan, "10000.00", WEEKLY, "CAR_LOAN"));
+    }
+
+    @Test
+    void r7_an_early_payment_after_a_no_answered_as_the_17th_lets_the_31st_pay_too() {
+        Loan loan = fortnightlyFromThe17th();
+        theNextPaidEarlyAfterANo(loan, ",\"billDueDate\":\"2026-12-17\"");
+        UUID r2 = jdbcRowOf(loan, "2026-12-27", WEEKLY);
+
+        ApiResponse linked =
+                link(loan, r2, LocalDate.parse("2026-12-31"), ",\"recordDebtPayment\":true");
+
+        assertThat(linked.body()).contains("\"debtPaymentRecorded\":true");
+        twoRealPaymentsOnTheLoan(loan);
     }
 
     @Test

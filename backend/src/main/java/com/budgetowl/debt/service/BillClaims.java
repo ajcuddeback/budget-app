@@ -210,11 +210,44 @@ public class BillClaims {
             return new OpenClaim(List.of());
         }
         UUID billId = debt.billId().get();
-        return new OpenClaim(
+        List<LocalDate> owed =
                 windowDates(householdId, debt, paidDate)
                         .filter(date -> isOwed(householdId, debt, billId, date))
-                        .sorted(nearest(paidDate))
-                        .toList());
+                        .toList();
+        if (owed.size() == 1 && isMarkedPaid(householdId, billId, owed.get(0))) {
+            // The one date owed near it already shows paid (round 7): the person may have left
+            // the loan as it was on purpose, and this be the next installment paid early. Never
+            // decided alone: the next owed date is offered beside it, and with no answer the
+            // payment stays undecided, so every link it may be asks.
+            Optional<LocalDate> next = nextOwedAfterItsWindow(householdId, debt, paidDate);
+            if (next.isPresent()) {
+                owed = List.of(owed.get(0), next.get());
+            }
+        }
+        return new OpenClaim(owed.stream().sorted(nearest(paidDate)).toList());
+    }
+
+    private boolean isMarkedPaid(UUID householdId, UUID billId, LocalDate date) {
+        return occurrences
+                .findOne(householdId, billId, date)
+                .filter(occurrence -> occurrence.status() == OccurrenceStatus.PAID)
+                .isPresent();
+    }
+
+    /** The first bill date after a payment's window, up to two months on, the loan still owes. */
+    private Optional<LocalDate> nextOwedAfterItsWindow(
+            UUID householdId, Debt debt, LocalDate paidDate) {
+        UUID billId = debt.billId().get();
+        return bills.findByIdAndHouseholdId(billId, householdId)
+                .flatMap(
+                        bill ->
+                                datesBetween(
+                                                bill,
+                                                paidDate.plusDays(AFTER + 1L),
+                                                paidDate.plusDays(POSSIBLE_DAYS))
+                                        .stream()
+                                        .filter(date -> isOwed(householdId, debt, billId, date))
+                                        .findFirst());
     }
 
     /**
@@ -372,9 +405,11 @@ public class BillClaims {
 
     /**
      * {@link #possibleDue} of a payment already saved that claims no date, from its own date and
-     * the bill's dates alone: the first bill date after its window. For one decided as it was
-     * written (V100), whatever its window held; for one from before, only when no bill date falls
-     * in its window, as before (one that has one may pay that, {@link #undecidedDates}).
+     * the bill's dates alone: the first bill date after its window, whatever its window held. An
+     * undecided one may also pay the dates in its window ({@link #undecidedDates}); since round 7
+     * it may pay this one too, so a payment left undecided between a date shown paid and the next
+     * one is asked about by every link (a payment from before V100 typed within two months of a
+     * bill date may be asked about once).
      */
     public Optional<LocalDate> possibleDue(UUID householdId, Debt debt, DebtPayment payment) {
         if (payment.billOccurrenceId().isPresent()
@@ -389,11 +424,6 @@ public class BillClaims {
             return Optional.empty();
         }
         LocalDate paidDate = payment.paidDate();
-        if (undecided(householdId, debt, payment)
-                && !datesBetween(bill, paidDate.minusDays(BEFORE), paidDate.plusDays(AFTER))
-                        .isEmpty()) {
-            return Optional.empty();
-        }
         return datesBetween(bill, paidDate.plusDays(AFTER + 1L), paidDate.plusDays(POSSIBLE_DAYS))
                 .stream()
                 .findFirst();
