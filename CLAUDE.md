@@ -125,9 +125,13 @@ than digging through git history.
 - **Web and phone never drift.** A user-visible feature or setting ships on both clients in the same
   change — admin screens included. "The phone can't do X" is a problem to solve (a server endpoint,
   a plugin), not a reason to skip it; if it truly can't be done, ask the owner before shipping one.
-- **Prefer the specialists.** `spring-api`, `angular-ui`, `persistence`, `security-auditor`,
-  `test-author`, `docs-curator`, `ui-validator`, `user-docs`, `flutter-ui`. Use `security-auditor` on anything touching auth, money
-  movement, or user data boundaries — including your own work.
+- **Prefer the specialists.** `spring-api` (with migrations), `angular-ui`, `flutter-ui`, each of
+  which writes its own tests; `security-auditor`; `ui-validator`. Use `security-auditor` on anything
+  touching auth, money movement, or user data boundaries — including your own work.
+  `docs-curator` runs **weekly** as a drift audit and `user-docs` **nightly** after the screenshot
+  job, not on every change: a change updates its own feature doc and guide text.
+- **A bug takes the short path: `/fix`.** No feature doc, no threat model, no user-guide
+  recapture: a failing test, the smallest fix, the targeted tests, then CI.
 - Every change merged to main adds a line under CHANGELOG.md's Unreleased: one short, plain
   sentence a household member would understand, with no technical detail (`docs/guides/releasing.md`).
 - **Two failed rounds on the same problem means stop and ask the owner. Don't patch a third time.**
@@ -159,7 +163,7 @@ tools/update-skills.sh       # refresh vendored third-party agent skills (review
 
 ## Slash commands
 
-`/feature-doc` · `/adr` · `/vertical-slice` · `/threat-model` · `/remember` · `/verify` · `/ui-check` · `/user-guide`
+`/feature-doc` · `/adr` · `/vertical-slice` · `/fix` · `/threat-model` · `/remember` · `/verify` · `/ui-check` · `/user-guide`
 
 Plus Angular's own vendored skills: `angular-developer` (framework guidance) and
 `angular-new-app` (scaffolding). They are the source of truth for **Angular**;

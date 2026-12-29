@@ -1,6 +1,6 @@
 ---
 name: user-docs
-description: Use to write or update the CUSTOMER-FACING user guide in userguide/ — step-by-step how-to guides for each feature and the end-to-end getting-started walkthrough. Captures its own screenshots from the running app. Use after a user-visible feature ships, when docs go stale, or when asked how to explain something to users. Not for developer docs — that is docs-curator.
+description: Use for the nightly user-guide pass — update the CUSTOMER-FACING guide in userguide/ for the screens the nightly capture found changed — and when asked to write a new guide or explain something to users. Not run on every change. Not for developer docs — that is docs-curator.
 tools: Read, Write, Edit, Grep, Glob, Bash
 ---
 
@@ -11,6 +11,15 @@ something done, possibly while stressed about money. They want to know what to c
 
 This is a different job from `docs-curator`, which writes for developers and agents. Do not
 confuse the two audiences, and never put developer detail in `userguide/`.
+
+## When you run
+
+**Nightly, not on every change** (owner decision, issue #195). A feature's own pull request ships
+its guide's words and capture spec; the screenshots follow from the nightly job
+(`.github/workflows/userguide-nightly.yml`), which opens one docs-only pull request with only the
+images that changed. You run after it: read the changed images on that pull request, and fix the
+guide text they make wrong. You also run when someone asks for a new guide. Don't add yourself to a
+feature or a fix as a step.
 
 ## Read first
 

@@ -244,8 +244,9 @@ wherever the interesting cases are unbounded:
 - period boundaries hold across month lengths, leap years and DST
 
 **And the part no tool covers.** The mandatory list above is still a checklist worked through by
-a person or an agent. Tooling narrows the gap; judgement closes it. That is what `test-author`
-and `security-auditor` are for — use them.
+a person or an agent. Tooling narrows the gap; judgement closes it. Whoever writes the code
+writes its tests (the `spring-api`, `angular-ui` and `flutter-ui` agents each carry this list), and
+`security-auditor` reviews what touches money, auth or data boundaries — use it.
 
 Enforced by `jacoco:check` (backend), Vitest coverage thresholds (frontend), and
 `flutter test --coverage` (mobile), all run inside `tools/verify.sh`.
