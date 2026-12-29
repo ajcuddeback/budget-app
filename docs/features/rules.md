@@ -96,9 +96,11 @@ categorise-rules page is this page.
    rules are what make that work smaller.
 9. **Adding a rule from a transaction** (transaction-rules.md rule 9) opens this page with the form
    filled in, as before. The draft still travels in navigation state, never in a URL.
-10. **Old ways in redirect here.** The web keeps `/rules` (it is this page). The phone's Categories
-    → *Manage rules* and Household → *Rules* open `/more/rules` instead of pushing a second screen.
-    The page's old *Back to categories* link goes: Rules is a place of its own now.
+10. **Old ways in redirect here.** The web keeps `/rules` (it is this page), now its own place in
+    the shell (`placeOf('/rules')` is `rules`, not Settings). The phone's Categories → *Manage
+    rules* and Household → *Rules* open `/more/rules` instead of pushing a second screen; only a
+    transaction's *Create a rule* still pushes the screen (with a back arrow) over its sheet. The
+    page's old *Back to categories* link goes: Rules is a place of its own now.
 
 ### Decisions where the issue left a choice open
 

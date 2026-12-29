@@ -1963,7 +1963,7 @@
     "guide": "file-new-rows-with-rules",
     "caption": "The Rules screen in the mobile app: Payee contains KROGER files under Groceries, renames it to Kroger, for amounts of $10.00 or more; and Payee starts with SQ *BLUE files under Groceries.",
     "capturedAt": "2026-12-29",
-    "commit": "282d8190",
+    "commit": "8e90ba98",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/rules__light.png"
   },
@@ -4766,6 +4766,62 @@
     "capturedAt": "2026-12-28",
     "commit": "9f67a2d5",
     "viewport": "1280x720"
+  },
+  {
+    "name": "see-and-change-your-rules--ask-again",
+    "file": "userguide/images/see-and-change-your-rules--ask-again.png",
+    "guide": "see-and-change-your-rules",
+    "caption": "The Ask about this row again? window, saying Budget Owl tries to match the row again and asks in Needs you if it can’t, with Ask again and Cancel.",
+    "capturedAt": "2026-12-29",
+    "commit": "8e90ba98",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "see-and-change-your-rules--bill-edit",
+    "file": "userguide/images/see-and-change-your-rules--bill-edit.png",
+    "guide": "see-and-change-your-rules",
+    "caption": "The How it shows on your statement window for the Phone bill: Payee contains chosen, METRO MOBILE as the payee text, and Any account.",
+    "capturedAt": "2026-12-29",
+    "commit": "8e90ba98",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "see-and-change-your-rules--menu",
+    "file": "userguide/images/see-and-change-your-rules--menu.png",
+    "guide": "see-and-change-your-rules",
+    "caption": "The menu on the left, with Rules circled under Every week, after Check-in and Needs you.",
+    "capturedAt": "2026-12-29",
+    "commit": "8e90ba98",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "see-and-change-your-rules--page",
+    "file": "userguide/images/see-and-change-your-rules--page.png",
+    "guide": "see-and-change-your-rules",
+    "caption": "The Rules page in three sections. Give it a category: three rules, the first matched 4 rows in 90 days. It pays a bill: METRO MOBILE pays Phone, $110.00 to $130.00, and METRO AUTO FIN pays Car loan and can pay it down. Bank rows: PAYMENT THANK YOU, paid from an account Budget Owl doesn’t track.",
+    "capturedAt": "2026-12-29",
+    "commit": "8e90ba98",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "see-and-change-your-rules--phone",
+    "file": "userguide/images/see-and-change-your-rules--phone.png",
+    "guide": "see-and-change-your-rules",
+    "caption": "The Rules screen in the mobile app: Give it a category with two rules and what each matched in 90 days, then It pays a bill with TECO PEOPLES, which pays TECO, $60.00 to $80.00.",
+    "capturedAt": "2026-12-29",
+    "commit": "8e90ba98",
+    "viewport": "390x844",
+    "source": "mobile/test/goldens/png/rules-all__light.png"
+  },
+  {
+    "name": "see-and-change-your-rules--phone-more",
+    "file": "userguide/images/see-and-change-your-rules--phone-more.png",
+    "guide": "see-and-change-your-rules",
+    "caption": "More in the mobile app: Every week lists Check-in, Needs you with 2 questions, and Rules with 2 rules.",
+    "capturedAt": "2026-12-29",
+    "commit": "8e90ba98",
+    "viewport": "390x844",
+    "source": "mobile/test/goldens/png/more-rules__light.png"
   },
   {
     "name": "see-how-much-of-your-limit-you-use--accounts",

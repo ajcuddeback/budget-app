@@ -1105,6 +1105,9 @@ person has moved or re-linked by hand since answers `409 conflict`, and the mark
 
 **Where statement names are set** (web and phone):
 
+- **Rules** (#196, [rules.md](rules.md)): every bill's names, under *It pays a bill*, each with what
+  it matched lately; Edit and Delete there send the bill's names back with this same `PUT`.
+
 - **The bill form**: *How it shows on your statement*, one text box (the bill's first name), with
   a live preview 300 ms after typing of the recent money-out rows it matches (*"Matches 3 recent
   rows, like TECO PEOPLES GAS · $65.00 · Nov 3"*). The kind, the account and more names sit behind

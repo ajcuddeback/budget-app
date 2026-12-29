@@ -3,7 +3,7 @@
 - **Status:** Shipped in 0.7.0 — API, web, phone and user guide (#97). Ships with "Looks like a
   bill" (#98, [bills-and-income.md](bills-and-income.md))
 - **Owner:** Repository owner
-- **Last updated:** 2026-12-24
+- **Last updated:** 2026-12-29
 - **Related:** ADR-0076 (rules act on new rows), ADR-0041 (payee rules, amended), ADR-0016,
   [file-import.md](file-import.md) (rule 8, decision 8), [bank-connections.md](bank-connections.md)
   (rules 19 and 26), [weekly-check-in.md](weekly-check-in.md) (step 2),
@@ -152,8 +152,10 @@ Error codes: `rule-limit-reached` (`409`), `validation-failed`, `stale-version`,
 
 ## UI
 
-- **Rules** — web `/rules` (`features/rules`), phone *More → Categories → Manage rules*
-  (`features/rules/presentation/rules_screen.dart`). The Categories page's old *Payee rules*
+- **Rules** — web `/rules` (`features/rules`), phone `/more/rules`
+  (`features/rules/presentation/rules_screen.dart`). Since #196 (0.9.2) this is the *Give it a
+  category* section of the one Rules page for every kind of rule, listed in More where it is useful
+  ([rules.md](rules.md)); Categories' *Manage rules* opens it. The Categories page's old *Payee rules*
   disclosure is replaced, on both, by a short note and **Manage rules**. In order, each rule reads
   *"Payee contains KROGER · Files under Groceries · Renames it to Kroger · Amounts of $10.00 or
   more"*, with the account when set and *"Filed past rows on {date}: {count} · Undo"* after an

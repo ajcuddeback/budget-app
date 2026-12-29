@@ -1330,6 +1330,8 @@ chevron, `--touch-lg` tall:
 
 - **Every week**: *Weekly check-in* · *"Due Sunday · 4 waiting"* (`/api/check-ins/current`); *Needs
   you* · *"4 questions"* with the count badge.
+  Since #196 (0.9.2) also *Rules* · *"12 rules"*, where a bank is connected or any rule exists
+  (`GET /api/rules/summary`, [rules.md](rules.md) rule 7); the web sidebar lists it there too.
 - **Plans**: *Goals*, *Debt plan*, *What if… planner*.
 - **Your money**: *Net worth*, *Things you own*, *Insights* (each also a tab of its place; listed here
   so a phone reaches them in one tap).

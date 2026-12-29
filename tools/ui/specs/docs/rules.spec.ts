@@ -155,3 +155,45 @@ test('@doc looks like a bill', async ({ page, doc }) => {
     { focus: card },
   );
 });
+
+test('@doc rules: every kind in one place, changed and taken back', async ({ page, doc }) => {
+  doc.guide('see-and-change-your-rules');
+  await mockApi(page, { session: 'owner', rules: 'demo', billMatches: 'demo' });
+
+  await page.goto('/home');
+  const entry = page.getByRole('complementary').getByRole('link', { name: 'Rules' });
+  await expect(entry).toBeVisible();
+  await doc.capture(
+    'menu',
+    'The menu on the left, with Rules circled under Every week, after Check-in and Needs you.',
+    { highlight: entry, step: 1 },
+  );
+
+  await entry.click();
+  await expect(page.getByRole('heading', { name: 'Rules', level: 1 })).toBeVisible();
+  await doc.capture(
+    'page',
+    'The Rules page in three sections. Give it a category: three rules, the first matched 4 rows in 90 days. It pays a bill: METRO MOBILE pays Phone, $110.00 to $130.00, and METRO AUTO FIN pays Car loan and can pay it down. Bank rows: PAYMENT THANK YOU, paid from an account Budget Owl doesn’t track.',
+    { fullPage: true },
+  );
+
+  const bills = page.getByRole('region', { name: 'It pays a bill' });
+  const phone = bills.locator('.rule').filter({ hasText: 'METRO MOBILE' });
+  await phone.getByRole('button', { name: 'Edit' }).click();
+  const dialog = page.getByRole('dialog', { name: 'How it shows on your statement' });
+  await doc.capture(
+    'bill-edit',
+    'The How it shows on your statement window for the Phone bill: Payee contains chosen, METRO MOBILE as the payee text, and Any account.',
+    { focus: dialog },
+  );
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+
+  const bank = page.getByRole('region', { name: 'Bank rows' });
+  await bank.getByRole('button', { name: 'Ask again' }).click();
+  const ask = page.getByRole('dialog', { name: 'Ask about this row again?' });
+  await doc.capture(
+    'ask-again',
+    'The Ask about this row again? window, saying Budget Owl tries to match the row again and asks in Needs you if it can’t, with Ask again and Cancel.',
+    { focus: ask },
+  );
+});
