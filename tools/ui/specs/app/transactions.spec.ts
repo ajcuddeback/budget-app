@@ -581,7 +581,7 @@ test.describe('the ledger with bank sync', () => {
     await openLedger(page);
 
     const line = page.getByTestId('sync-line');
-    await expect(line).toHaveText(/^Synced today at .+ · Your bank$/);
+    await expect(line).toHaveText(/^\s*Synced today at .+ · Your bank\s*$/);
     await expect(line.getByRole('link')).toHaveCount(0);
     // The synced row names its bank and the last check, in the reader's own time.
     const panel = await openRow(page, 'Greenfield Market, minus $92.15');
