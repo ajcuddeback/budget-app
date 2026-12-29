@@ -17,6 +17,7 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 - **Transactions says when your banks last synced**, and a transaction from your bank names its bank and says what it's waiting for.
 - **Things you own shows its charts first again**, then everything grouped by type, with a chip to jump to each type and long groups folded away.
 - **Card reminders on your phone are tidier:** one per card instead of one per purchase, stacked together, naming the card if you include names in notifications.
+- **Accounts are sorted into tabs by type**: Cash & savings, Credit cards, Loans and Investments, each showing what matters for that kind, like a card's limit and due day or a loan's payoff date.
 
 ## [0.9.0] - 2026-12-29
 

@@ -28,6 +28,9 @@ final class Account {
     this.knownToHaveHistory = false,
     this.bank,
     this.lastActivityOn,
+    this.statementDay,
+    this.dueDay,
+    this.apr,
   });
 
   factory Account.fromJson(JsonMap json) {
@@ -58,6 +61,10 @@ final class Account {
         final String day => CalendarDate.parse(day),
         null => null,
       },
+      // A card's optional terms; null when not set, on any other type, and from an older server.
+      statementDay: json['statementDay'] == null ? null : json.integer('statementDay'),
+      dueDay: json['dueDay'] == null ? null : json.integer('dueDay'),
+      apr: json.stringOrNull('apr'),
     );
   }
 
@@ -85,6 +92,11 @@ final class Account {
   /// The date of the newest transaction, a balance correction included; null when there is none
   /// or the server is a release behind. *By hand · Aug 9* on the Accounts tab.
   final CalendarDate? lastActivityOn;
+
+  /// A card's statement and due days of the month, and its APR as a percentage string (`22.900`).
+  final int? statementDay;
+  final int? dueDay;
+  final String? apr;
 
   Money get openingBalance => Money.fromWire(openingBalanceWire, currency);
 

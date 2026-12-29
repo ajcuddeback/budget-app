@@ -331,8 +331,8 @@ final List<Scenario> scenarios = [
   Scenario('bank-account-difference', everyWay, (tester, v) async {
     final phone = await _phone(tester, v, BankShape(), transform: withBankOnChecking);
     await tapText(tester, 'Accounts');
-    // The linked group at the top: its row, the chip and the gap line under it.
-    await _toTop(tester, find.text('Linked to your bank'));
+    // The Cash & savings tab at the top: the linked row, the chip and the gap line under it.
+    await _toTop(tester, find.text('Cash & savings').last);
     return phone;
   }),
 

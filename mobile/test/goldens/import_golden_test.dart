@@ -100,6 +100,7 @@ Future<TestPhone> _cardRules(
   final phone = TestPhone(server: server)..signedIn(who);
   await pumpPhone(tester, v, phone);
   await tapVisible(tester, find.text('Accounts').last);
+  await showAccountsTab(tester, 'Credit cards');
   await tapVisible(tester, find.text('Travel Card •8820').last);
   if (who != 'viewer') await tapVisible(tester, find.text('Open the card').last);
   await revealIn(tester, find.text('Import rules'));

@@ -63,104 +63,106 @@
     } @else {
       <div class="layout">
         <div class="groups">
-          @if (groups().linked.length > 0) {
-            <section class="card group" aria-labelledby="linked-heading">
+          <!-- The type tabs (0.9.1): the place-tabs track, as in-page tabs. Only tabs that hold
+               something are drawn; the choice is kept for the browser session. -->
+          <div class="type-tabs" role="tablist" [attr.aria-label]="'accounts.tab.label' | t">
+            @for (one of tabs(); track one.id) {
+              <button
+                type="button"
+                role="tab"
+                [id]="'accounts-tab-' + one.id"
+                [attr.aria-selected]="one.id === currentTabId()"
+                [attr.aria-controls]="'accounts-panel-' + one.id"
+                [attr.tabindex]="one.id === currentTabId() ? 0 : -1"
+                (click)="selectTab(one.id)"
+                (keydown)="onTabKey($event)"
+              >
+                {{ tabText[one.id].label | t }}
+              </button>
+            }
+          </div>
+
+          <!-- Every panel is drawn and the others hidden, so switching tabs never re-reads anything. -->
+          @for (tab of tabs(); track tab.id) {
+            @let linkedHere = linkedIn(tab);
+            <section
+              class="card group"
+              role="tabpanel"
+              [id]="'accounts-panel-' + tab.id"
+              [attr.aria-labelledby]="'accounts-tab-' + tab.id"
+              [hidden]="tab.id !== currentTabId()"
+            >
               <div class="group-head">
                 <div>
-                  <h2 class="card-title" id="linked-heading">
-                    {{ 'accounts.linked.heading' | t }}
-                  </h2>
-                  <p class="group-lede">
-                    {{ 'accounts.linked.every' | t }}
-                    @if (lastCheck(); as said) {
-                      {{ said.key | t: said.params }}
-                    }
-                  </p>
+                  <h2 class="card-title">{{ tabText[tab.id].label | t }}</h2>
+                  <p class="group-lede">{{ tabText[tab.id].lede | t }}</p>
+                  @if (linkedHere.length > 0) {
+                    <p class="group-lede">
+                      {{ 'accounts.linked.every' | t }}
+                      @if (lastCheck(); as said) {
+                        {{ said.key | t: said.params }}
+                      }
+                    </p>
+                  }
                 </div>
-                @if (canWrite() && bankAvailable()) {
+                @if (tab.id === 'loans') {
+                  <a class="link" routerLink="/debt-plan">{{ 'accounts.owed.plan' | t }}</a>
+                } @else if (linkedHere.length > 0 && canWrite() && bankAvailable()) {
                   <button
                     type="button"
                     class="btn btn-secondary btn-small"
                     [disabled]="checking() || checkHeld() !== null"
-                    [attr.aria-describedby]="checkHeld() ? 'check-held' : null"
+                    [attr.aria-describedby]="checkHeld() ? 'check-held-' + tab.id : null"
                     (click)="checkNow()"
                   >
                     {{ (checking() ? 'accounts.linked.checking' : 'accounts.linked.checkNow') | t }}
                   </button>
                 }
               </div>
-              @if (checkHeld(); as held) {
-                <p class="small muted" id="check-held">{{ held | t }}</p>
+              @if (linkedHere.length > 0 && checkHeld(); as held) {
+                <p class="small muted" [id]="'check-held-' + tab.id">{{ held | t }}</p>
               }
-              <app-account-list
-                mode="linked"
-                [accounts]="groups().linked"
-                [bankNames]="bankNames()"
-                [usage]="usageById()"
-                [canWrite]="canWrite()"
-                [busyId]="busyId()"
-                (editRequested)="openEdit($event)"
-                (correctBalanceRequested)="openCorrection($event)"
-                (bankCorrectionRequested)="openBankCorrection($event)"
-                (archiveRequested)="askToArchive($event)"
-                (deleteRequested)="askToDelete($event)"
-              />
-              @if (nextCheck(); as said) {
-                <p class="small muted">{{ said.key | t: said.params }}</p>
+              @if (tab.accounts.length > 0) {
+                <app-account-list
+                  mode="open"
+                  [accounts]="tab.accounts"
+                  [bankNames]="bankNames()"
+                  [baseCurrency]="baseCurrency()"
+                  [usage]="usageById()"
+                  [canWrite]="canWrite()"
+                  [busyId]="busyId()"
+                  (editRequested)="openEdit($event)"
+                  (correctBalanceRequested)="openCorrection($event)"
+                  (bankCorrectionRequested)="openBankCorrection($event)"
+                  (archiveRequested)="askToArchive($event)"
+                  (deleteRequested)="askToDelete($event)"
+                />
               }
-            </section>
-          }
-
-          @if (groups().byHand.length > 0) {
-            <section class="card group" aria-labelledby="hand-heading">
-              <div class="group-head">
-                <div>
-                  <h2 class="card-title" id="hand-heading">{{ 'accounts.hand.heading' | t }}</h2>
-                  <p class="group-lede">{{ 'accounts.hand.lede' | t }}</p>
-                </div>
-              </div>
-              <app-account-list
-                mode="hand"
-                [accounts]="groups().byHand"
-                [baseCurrency]="baseCurrency()"
-                [usage]="usageById()"
-                [canWrite]="canWrite()"
-                [busyId]="busyId()"
-                (editRequested)="openEdit($event)"
-                (correctBalanceRequested)="openCorrection($event)"
-                (archiveRequested)="askToArchive($event)"
-                (deleteRequested)="askToDelete($event)"
-              />
-            </section>
-          }
-
-          @if (groups().owed.length > 0 || debtsFailed()) {
-            <section class="card group" aria-labelledby="owed-heading">
-              <div class="group-head">
-                <div>
-                  <h2 class="card-title" id="owed-heading">{{ 'accounts.owed.heading' | t }}</h2>
-                  <p class="group-lede">{{ 'accounts.owed.lede' | t }}</p>
-                </div>
-                <a class="link" routerLink="/debt-plan">{{ 'accounts.owed.plan' | t }}</a>
-              </div>
-              @if (debtsFailed()) {
+              @if (tab.owed.length > 0) {
+                <app-owed-list [rows]="tab.owed" [canWrite]="canWrite()" />
+              }
+              @if (tab.id === 'loans' && debtsFailed()) {
                 <p class="small" role="alert">{{ 'accounts.groupFailed' | t }}</p>
                 <div>
                   <button type="button" class="btn btn-secondary btn-small" (click)="retryDebts()">
                     {{ 'common.retry' | t }}
                   </button>
                 </div>
-              } @else {
-                <app-owed-list [rows]="groups().owed" [canWrite]="canWrite()" />
+              }
+              @if (tab.id === 'cards') {
+                @for (total of usageTotals(); track total.usage.currency) {
+                  @if (total.cardCount > 1) {
+                    <!-- The household's figure (#64): its cards' balances over their limits. -->
+                    <p class="small muted">
+                      {{ 'creditUsage.total' | t: totalParams(total.usage) }}
+                    </p>
+                  }
+                }
+              }
+              @if (linkedHere.length > 0 && nextCheck(); as said) {
+                <p class="small muted">{{ said.key | t: said.params }}</p>
               }
             </section>
-          }
-
-          @for (total of usageTotals(); track total.usage.currency) {
-            @if (total.cardCount > 1) {
-              <!-- The household's figure (#64): its cards' balances over their limits, per currency. -->
-              <p class="small muted">{{ 'creditUsage.total' | t: totalParams(total.usage) }}</p>
-            }
           }
 
           @if (notShown() > 0) {

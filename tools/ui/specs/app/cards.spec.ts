@@ -1,5 +1,6 @@
 import { mockApi } from '../../helpers/mock-api.js';
 import { expect, test } from '../../helpers/ui-test.js';
+import { showAccountTab } from '../../helpers/account-menu.js';
 
 /**
  * Card items, step 2 of `docs/features/money-flow.md`: a card's page, Pay from, and the viewer's
@@ -28,6 +29,7 @@ for (const theme of ['light', 'dark'] as const) {
     }) => {
       await mockApi(page, { session: 'owner' });
       await page.goto('/accounts');
+      await showAccountTab(page, 'Travel Card');
       await page.getByRole('link', { name: 'Travel Card •8820' }).click();
 
       await expect(

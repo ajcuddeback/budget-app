@@ -69,6 +69,24 @@
   "@accounts_cardTermsHint": {
     "description": "Web en.json \"accounts.cardTermsHint\"."
   },
+  "accounts_cards_apr": "{apr}% APR",
+  "@accounts_cards_apr": {
+    "description": "Web en.json \"accounts.cards.apr\".",
+    "placeholders": {
+      "apr": {
+        "type": "String"
+      }
+    }
+  },
+  "accounts_cards_dueOn": "Due on day {day}",
+  "@accounts_cards_dueOn": {
+    "description": "Web en.json \"accounts.cards.dueOn\".",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
   "accounts_conflictBody": "Nothing you typed has been saved. This is what the account says now:",
   "@accounts_conflictBody": {
     "description": "Web en.json \"accounts.conflictBody\"."
@@ -696,6 +714,42 @@
   "accounts_statementDay": "Statement day",
   "@accounts_statementDay": {
     "description": "Web en.json \"accounts.statementDay\"."
+  },
+  "accounts_tab_cards": "Credit cards",
+  "@accounts_tab_cards": {
+    "description": "Web en.json \"accounts.tab.cards\"."
+  },
+  "accounts_tab_cardsLede": "What each card owes, against its limit.",
+  "@accounts_tab_cardsLede": {
+    "description": "Web en.json \"accounts.tab.cardsLede\"."
+  },
+  "accounts_tab_cash": "Cash & savings",
+  "@accounts_tab_cash": {
+    "description": "Web en.json \"accounts.tab.cash\"."
+  },
+  "accounts_tab_cashLede": "Current accounts, savings and cash.",
+  "@accounts_tab_cashLede": {
+    "description": "Web en.json \"accounts.tab.cashLede\"."
+  },
+  "accounts_tab_investments": "Investments",
+  "@accounts_tab_investments": {
+    "description": "Web en.json \"accounts.tab.investments\"."
+  },
+  "accounts_tab_investmentsLede": "Investment accounts, at the balance each one holds.",
+  "@accounts_tab_investmentsLede": {
+    "description": "Web en.json \"accounts.tab.investmentsLede\"."
+  },
+  "accounts_tab_label": "Accounts by type",
+  "@accounts_tab_label": {
+    "description": "Web en.json \"accounts.tab.label\"."
+  },
+  "accounts_tab_loans": "Loans",
+  "@accounts_tab_loans": {
+    "description": "Web en.json \"accounts.tab.loans\"."
+  },
+  "accounts_tab_loansLede": "What you owe your lenders, and when each is paid off.",
+  "@accounts_tab_loansLede": {
+    "description": "Web en.json \"accounts.tab.loansLede\"."
   },
   "accounts_title": "Accounts",
   "@accounts_title": {

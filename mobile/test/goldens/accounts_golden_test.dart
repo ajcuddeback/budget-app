@@ -97,7 +97,7 @@ final List<Scenario> scenarios = [
     return _accounts(tester, v, state: 'accounts-viewer', who: 'viewer');
   }),
 
-  // The three groups: Linked (with the gap line), then Kept by hand.
+  // The first tab, Cash & savings: linked (with the gap line) and kept by hand together.
   const Scenario('accounts-linked', everyWay, _allGroups),
 
   Scenario('accounts-linked-gap', bothThemes, (tester, v) async {
@@ -107,12 +107,19 @@ final List<Scenario> scenarios = [
     return phone;
   }),
 
-  // What you owe: from the bank, by hand, and an estimate that keeps its chip.
+  // Loans: from the bank and by hand, each with its progress and payoff month.
   Scenario('accounts-owed', [light, dark, large], (tester, v) async {
     final phone = await _allGroups(tester, v);
-    await revealIn(tester, find.text('Store card'));
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, -200));
-    await settle(tester);
+    await showAccountsTab(tester, 'Loans');
+    await revealIn(tester, find.text('Loans').last);
+    return phone;
+  }),
+
+  // Credit cards: the card's terms, usage and Pay this card, and a card debt's Estimate chip.
+  Scenario('accounts-cards', [light, dark, large], (tester, v) async {
+    final phone = await _allGroups(tester, v);
+    await showAccountsTab(tester, 'Credit cards');
+    await revealIn(tester, find.text('Travel Card •8820'));
     return phone;
   }),
 
@@ -131,7 +138,8 @@ final List<Scenario> scenarios = [
           ? (status: 500, body: <String, Object?>{'status': 500, 'code': 'internal-error'})
           : null,
     );
-    await revealIn(tester, find.text('What you owe'));
+    await showAccountsTab(tester, 'Loans');
+    await revealIn(tester, find.text("Couldn't load this part. Try again."));
     return phone;
   }),
 

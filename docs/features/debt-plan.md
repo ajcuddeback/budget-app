@@ -3433,3 +3433,12 @@ Both clients follow the layout above. What differs from the plan, and where the 
   cards, the comparison, the what-if, *Use highest rate first*, the extra's saving, what returns),
   the interest before/after sentences and charts, and *Paid each month*.
 - **No request changed.** Every control calls the endpoint it called before.
+
+## On the Accounts list (0.9.1)
+
+The Accounts list's **Loans** tab lists every open installment debt (`CAR_LOAN`, `STUDENT_LOAN`,
+`MORTGAGE`, `PERSONAL_LOAN`, `MEDICAL`, `OTHER`) with its balance, payment, rate, the rung line's
+*"41% paid · Gone March 2029"* and a progress bar, and links here. A revolving debt (`CREDIT_CARD`,
+`LINE_OF_CREDIT`) with no card account behind it is on the **Credit cards** tab. Nothing on this
+page changed; see `accounts.md`, *Tabs by type (0.9.1)*.
+

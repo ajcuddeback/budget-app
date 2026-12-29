@@ -81,6 +81,7 @@ Future<TestPhone> _card(WidgetTester tester, Variant v) async {
   final phone = TestPhone(server: server)..signedIn('owner');
   await pumpPhone(tester, v, phone);
   await openTab(tester, 'Accounts');
+  await showAccountsTab(tester, 'Credit cards');
   await tapText(tester, 'Travel Card •8820');
   await tapText(tester, 'Open the card');
   await scrollTo(tester, 'Tips');

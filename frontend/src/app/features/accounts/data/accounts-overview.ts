@@ -2,6 +2,7 @@ import { compareAmounts } from '../../../core/money';
 import type { IconName } from '../../../shared/components/icons.generated';
 import type { BankConnection } from '../../bank/data/bank.models';
 import type { Debt, DebtType } from '../../debt/data/debt.models';
+import { orderedByName } from './account-grouping';
 import { Account, AccountType } from './account.models';
 
 /** The `app-icon` an account type is drawn with (`design/icons/`, accounts.md *Redesign (A)*). */
@@ -168,4 +169,65 @@ interface DayFormatter {
 export function shortDay(day: string, i18n: DayFormatter, now: Date = new Date()): string {
   const [year, month, date] = day.split('-').map(Number);
   return year === now.getFullYear() ? i18n.formatMonthDay(month, date) : i18n.formatDate(day);
+}
+
+/**
+ * The Accounts list's tabs (0.9.1, owner request 2), in this order. Every account type and every
+ * debt type lands in exactly one (accounts.md, *Tabs by type*):
+ *
+ * - `cash`: `CHECKING`, `SAVINGS`, `CASH`, and any type this client does not know yet.
+ * - `cards`: `CREDIT_CARD` accounts, and a revolving debt (`CREDIT_CARD`, `LINE_OF_CREDIT`) with no
+ *   open card account standing for it.
+ * - `loans`: every installment debt (`CAR_LOAN`, `STUDENT_LOAN`, `MORTGAGE`, `PERSONAL_LOAN`,
+ *   `MEDICAL`, `OTHER`).
+ * - `investments`: `INVESTMENT` accounts.
+ */
+export type AccountTab = 'cash' | 'cards' | 'loans' | 'investments';
+
+export const ACCOUNT_TABS: readonly AccountTab[] = ['cash', 'cards', 'loans', 'investments'];
+
+export function tabOfAccountType(type: string): AccountTab {
+  switch (type) {
+    case 'CREDIT_CARD':
+      return 'cards';
+    case 'INVESTMENT':
+      return 'investments';
+    default:
+      return 'cash';
+  }
+}
+
+export function tabOfDebtType(type: string): AccountTab {
+  return type === 'CREDIT_CARD' || type === 'LINE_OF_CREDIT' ? 'cards' : 'loans';
+}
+
+/** One tab: its open accounts (name order) and the debts listed in it. */
+export interface AccountTabView {
+  id: AccountTab;
+  accounts: readonly Account[];
+  owed: readonly OwedRow[];
+}
+
+/**
+ * The tabs that hold something, in {@link ACCOUNT_TABS} order. *Loans* is kept while the debts
+ * could not be read, so the failure is said where the loans would be.
+ */
+export function tabsOf(groups: AccountGroups, debtsFailed = false): readonly AccountTabView[] {
+  const open = [...groups.linked, ...groups.byHand];
+  return ACCOUNT_TABS.map((id) => ({
+    id,
+    accounts: orderedByName(open.filter((account) => tabOfAccountType(account.type) === id)),
+    owed: groups.owed.filter((row) => tabOfDebtType(row.debt.type) === id),
+  })).filter(
+    (tab) => tab.accounts.length > 0 || tab.owed.length > 0 || (tab.id === 'loans' && debtsFailed),
+  );
+}
+
+/** The tab to show: the remembered one while it still holds something, else the first. */
+export function chosenTab(
+  tabs: readonly AccountTabView[],
+  remembered: string | null,
+): AccountTab | null {
+  const kept = tabs.find((tab) => tab.id === remembered);
+  return kept?.id ?? tabs[0]?.id ?? null;
 }

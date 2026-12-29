@@ -14,6 +14,7 @@ import 'package:budget_owl/core/storage/secure_store.dart';
 import 'package:budget_owl/core/storage/temp_files.dart';
 import 'package:budget_owl/features/preferences/data/card_reminders_choice.dart';
 import 'package:budget_owl/features/whats_new/data/whats_new_dismissed.dart';
+import 'package:budget_owl/shared/widgets/place_tabs.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -372,6 +373,18 @@ Future<void> untilSignedOut(WidgetTester tester) {
     final state = container.read(sessionProvider);
     return state is SessionSignedOut || state is SessionNoServer;
   }, what: 'the session ended and its wipe finished');
+}
+
+/// On Accounts, opens the type tab labelled [label] (0.9.1) when it is there and not already open;
+/// anywhere else it does nothing.
+Future<void> showAccountsTab(WidgetTester tester, String label) async {
+  final tab = find.descendant(of: find.byType(PlaceTabs), matching: find.text(label));
+  if (tab.evaluate().isEmpty) return;
+  // Centred, so a sticky header above the list never sits over the tab when it is tapped.
+  await Scrollable.ensureVisible(tester.element(tab.first), alignment: 0.5);
+  await tester.pumpAndSettle();
+  await tester.tap(tab.first);
+  await settle(tester);
 }
 
 /// Scrolls the front-most list until [finder] is built and on screen, then taps it.

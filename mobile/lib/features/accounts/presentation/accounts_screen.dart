@@ -24,12 +24,17 @@ import 'package:budget_owl/features/bank/domain/bank.dart';
 import 'package:budget_owl/features/bank/presentation/bank_balance_note.dart';
 import 'package:budget_owl/features/bank/presentation/bank_check_text.dart';
 import 'package:budget_owl/features/debt/data/debt_repository.dart';
-import 'package:budget_owl/features/debt/domain/debt.dart';
+import 'package:budget_owl/features/debt/domain/plan_view.dart'
+    show clearsOf, progressFraction, progressShortOf;
+import 'package:budget_owl/features/debt/presentation/debt_formats.dart';
+import 'package:budget_owl/l10n/gen/app_localizations.dart';
 import 'package:budget_owl/shared/figures.dart';
+import 'package:budget_owl/shared/said.dart';
 import 'package:budget_owl/shared/widgets/bo_icon.dart';
 import 'package:budget_owl/shared/widgets/credit_usage_view.dart';
 import 'package:budget_owl/shared/widgets/grouped_row.dart';
 import 'package:budget_owl/shared/widgets/owl_note.dart';
+import 'package:budget_owl/shared/widgets/place_tabs.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
@@ -40,8 +45,9 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 import 'package:material_ui/material_ui.dart';
 
-/// Where the household's money lives (accounts.md, *Redesign (A)*): one column on the phone — the
-/// currency card, then **Linked to your bank**, **Kept by hand** and **What you owe**, then the
+/// Where the household's money lives (accounts.md, *Redesign (A)* and *Tabs by type*): one column
+/// on the phone — the currency card, then the type tabs (**Cash & savings**, **Credit cards**,
+/// **Loans**, **Investments**, only those that hold something) and the chosen tab's card, then the
 /// archived ones behind a toggle. Built on the Transactions pattern: a cache-first read, the stale
 /// label, the role deciding what is offered, writes refused offline, and every screen re-reading
 /// after a write rather than this one patching a figure.
@@ -422,17 +428,26 @@ class _AccountsBody extends ConsumerWidget {
     final bank = ref.watch(bankConnectionsProvider);
     final connections = bank.data ?? const <BankConnection>[];
     final groups = groupAccounts(accounts, debts.data?.debts ?? const [], connections);
-    // The household's card usage, said once: under the first group that holds a card.
-    final cardsInLinked = groups.linked.any((a) => usage?.byCard[a.id] != null);
-    final cardsInHand = !cardsInLinked && groups.byHand.any((a) => usage?.byCard[a.id] != null);
+    final debtsError = debts.error;
+    // The debts' own card says it failed, unless that is only a server a release behind (404) or
+    // the screen's stale label already says the phone is offline.
+    final debtsFailed =
+        debts.data == null &&
+        debtsError != null &&
+        !debts.loading &&
+        debtsError.status != 404 &&
+        !(stale != null && debtsError.isConnectivity);
+    final tabs = tabsOf(accounts, groups, debtsFailed: debtsFailed);
+    final chosen = chosenTab(tabs, ref.watch(accountsTabProvider));
+    final tab = tabs.where((t) => t.id == chosen).firstOrNull;
     final totals = [
       if (usage != null)
         for (final currency in {for (final a in active) a.currency}) ?usage.totalIn(currency),
     ];
 
-    _AccountRow row(Account account, {required bool linked}) => _AccountRow(
+    _AccountRow row(Account account, {bool? linked}) => _AccountRow(
       account: account,
-      linked: linked,
+      linked: linked ?? account.bank != null,
       bankName: bankNameOf(account.id, connections),
       baseCurrency: baseCurrency,
       usage: usage?.byCard[account.id],
@@ -452,39 +467,41 @@ class _AccountsBody extends ConsumerWidget {
           _EmptyCard(canWrite: canWrite, onAdd: onAddFirst)
         else ...[
           const _CurrencyCard(),
-          if (groups.linked.isNotEmpty)
-            _LinkedGroup(
-              rows: [for (final a in groups.linked) row(a, linked: true)],
-              linked: groups.linked,
+          if (tabs.isNotEmpty)
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(
+                SpaceTokens.s4,
+                SpaceTokens.s2,
+                SpaceTokens.s4,
+                SpaceTokens.s2,
+              ),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: PlaceTabs(
+                  labels: [for (final t in tabs) _tabLabel(l, t.id)],
+                  selected: tabs.indexWhere((t) => t.id == chosen),
+                  onSelected: (i) => ref.read(accountsTabProvider.notifier).tab = tabs[i].id,
+                ),
+              ),
+            ),
+          if (tab != null)
+            _TabPanel(
+              tab: tab,
+              rows: [
+                for (final a in tab.accounts) row(a),
+                for (final r in tab.owed) _DebtRow(row: r, canWrite: canWrite),
+              ],
               connections: bank.data,
+              debtsFailed: debtsFailed && tab.id == AccountTab.loans,
               canWrite: canWrite,
               online: online,
               checking: checking,
               onCheckNow: onCheckNow,
               footer: [
-                if (cardsInLinked)
+                if (tab.id == AccountTab.cards)
                   for (final t in totals) _UsageTotal(t),
               ],
             ),
-          if (groups.byHand.isNotEmpty)
-            _GroupCard(
-              icon: 'pencil',
-              tone: _Tone.byHand,
-              title: l.accounts_hand_heading,
-              lines: [l.accounts_hand_lede],
-              footer: [
-                if (cardsInHand)
-                  for (final t in totals) _UsageTotal(t),
-              ],
-              children: [for (final a in groups.byHand) row(a, linked: false)],
-            ),
-          _OwedGroup(
-            snapshot: debts,
-            rows: groups.owed,
-            canWrite: canWrite,
-            // Offline, the screen's own stale label already says why nothing new came.
-            quietOnConnectivity: stale != null,
-          ),
         ],
         // The owl's pointer, where there is room for it (accounts.md: desktop only, so a phone
         // leaves it out; a tablet held upright has the width).
@@ -622,12 +639,50 @@ class _NetWorthLink extends StatelessWidget {
   }
 }
 
-/// **Linked to your bank**: when the bank was last asked, *Check now*, and the rows.
-class _LinkedGroup extends ConsumerWidget {
-  const _LinkedGroup({
+/// The type tabs, kept in memory for the app's lifetime and never written anywhere (as the debt
+/// page's tabs). `null` until one is chosen: the first tab that holds something.
+final class AccountsTabNotifier extends Notifier<AccountTab?> {
+  @override
+  AccountTab? build() => null;
+
+  AccountTab? get tab => state;
+
+  set tab(AccountTab? tab) => state = tab;
+}
+
+final accountsTabProvider = NotifierProvider<AccountsTabNotifier, AccountTab?>(
+  AccountsTabNotifier.new,
+);
+
+String _tabLabel(AppLocalizations l, AccountTab tab) => switch (tab) {
+  AccountTab.cash => l.accounts_tab_cash,
+  AccountTab.cards => l.accounts_tab_cards,
+  AccountTab.loans => l.accounts_tab_loans,
+  AccountTab.investments => l.accounts_tab_investments,
+};
+
+String _tabLede(AppLocalizations l, AccountTab tab) => switch (tab) {
+  AccountTab.cash => l.accounts_tab_cashLede,
+  AccountTab.cards => l.accounts_tab_cardsLede,
+  AccountTab.loans => l.accounts_tab_loansLede,
+  AccountTab.investments => l.accounts_tab_investmentsLede,
+};
+
+String _tabIcon(AccountTab tab) => switch (tab) {
+  AccountTab.cash => 'wallet',
+  AccountTab.cards => 'card',
+  AccountTab.loans => 'trend-down',
+  AccountTab.investments => 'chart',
+};
+
+/// The chosen tab's card: its heading and line, and — where it holds a linked account — when the
+/// bank was last asked and *Check now*; on Loans, the way to the Debt plan. Then the rows.
+class _TabPanel extends ConsumerWidget {
+  const _TabPanel({
+    required this.tab,
     required this.rows,
-    required this.linked,
     required this.connections,
+    required this.debtsFailed,
     required this.canWrite,
     required this.online,
     required this.checking,
@@ -635,11 +690,12 @@ class _LinkedGroup extends ConsumerWidget {
     required this.footer,
   });
 
+  final AccountTabView tab;
   final List<Widget> rows;
-  final List<Account> linked;
 
   /// Null before they are read, or from a server without them: no *Check now* then.
   final List<BankConnection>? connections;
+  final bool debtsFailed;
   final bool canWrite;
   final bool online;
   final bool checking;
@@ -650,32 +706,46 @@ class _LinkedGroup extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final now = ref.watch(clockProvider)();
+    final linked = [
+      for (final a in tab.accounts)
+        if (a.bank != null) a,
+    ];
+    final hasLinked = linked.isNotEmpty;
     final last = newestSync(linked);
     final all = connections;
-    final toCheck = all == null ? const <BankConnection>[] : connectionsToCheck(all);
+    final toCheck = all == null || !hasLinked ? const <BankConnection>[] : connectionsToCheck(all);
     final reasons = [for (final c in toCheck) checkHeld(l, c, now, context.localeName)];
     final held = <String>{...reasons.nonNulls};
     final askable = reasons.any((reason) => reason == null);
-    final next = all == null ? null : soonestCheck(all);
+    final next = all == null || !hasLinked ? null : soonestCheck(all);
+    final Widget? action = tab.id == AccountTab.loans
+        ? TextButton(
+            onPressed: () => context.go('/more/debt-plan'),
+            child: Text(l.accounts_owed_plan),
+          )
+        : canWrite && toCheck.isNotEmpty
+        ? TextButton.icon(
+            onPressed: checking || !askable ? null : () => onCheckNow(all!),
+            style: online ? null : TextButton.styleFrom(foregroundColor: context.colors.ink2),
+            icon: const BoIcon(BoIcons.refresh, size: SpaceTokens.s5),
+            label: Text(checking ? l.accounts_linked_checking : l.accounts_linked_checkNow),
+          )
+        : null;
     return _GroupCard(
-      icon: 'link',
-      tone: _Tone.bank,
-      title: l.accounts_linked_heading,
+      icon: _tabIcon(tab.id),
+      title: _tabLabel(l, tab.id),
       lines: [
-        l.accounts_linked_every,
-        if (last != null && _today(last, now))
-          l.accounts_linked_lastToday(_time(context, last))
-        else if (last != null)
-          l.accounts_linked_lastOn(_day(context, last), _time(context, last)),
+        _tabLede(l, tab.id),
+        if (hasLinked)
+          [
+            l.accounts_linked_every,
+            if (last != null && _today(last, now))
+              l.accounts_linked_lastToday(_time(context, last))
+            else if (last != null)
+              l.accounts_linked_lastOn(_day(context, last), _time(context, last)),
+          ].join(' '),
       ],
-      action: canWrite && toCheck.isNotEmpty
-          ? TextButton.icon(
-              onPressed: checking || !askable ? null : () => onCheckNow(all!),
-              style: online ? null : TextButton.styleFrom(foregroundColor: context.colors.ink2),
-              icon: const BoIcon(BoIcons.refresh, size: SpaceTokens.s5),
-              label: Text(checking ? l.accounts_linked_checking : l.accounts_linked_checkNow),
-            )
-          : null,
+      action: action,
       notes: [if (canWrite) ...held],
       footer: [
         ...footer,
@@ -686,53 +756,10 @@ class _LinkedGroup extends ConsumerWidget {
                 : l.accounts_linked_nextOn(_day(context, next), _time(context, next)),
           ),
       ],
-      children: rows,
-    );
-  }
-}
-
-/// **What you owe**: open debts whose balance no account above already stands for. A `404` (a
-/// server a release behind) hides it; any other failure says so in its own card.
-class _OwedGroup extends ConsumerWidget {
-  const _OwedGroup({
-    required this.snapshot,
-    required this.rows,
-    required this.quietOnConnectivity,
-    required this.canWrite,
-  });
-
-  final Snapshot<DebtList> snapshot;
-  final List<OwedRow> rows;
-  final bool quietOnConnectivity;
-
-  /// An `OWNER` or `MEMBER`: a debt no bank sends shows *Update the balance*.
-  final bool canWrite;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l10n;
-    final error = snapshot.error;
-    final plan = TextButton(
-      onPressed: () => context.go('/more/debt-plan'),
-      child: Text(l.accounts_owed_plan),
-    );
-    if (snapshot.data == null) {
-      if (error == null || error.status == 404) return const SizedBox.shrink();
-      if (quietOnConnectivity && error.isConnectivity) return const SizedBox.shrink();
-      if (snapshot.loading) return const SizedBox.shrink();
-      return _GroupCard(
-        icon: 'trend-down',
-        title: l.accounts_owed_heading,
-        children: [_GroupFailed(onRetry: () => ref.read(debtsProvider.notifier).refresh())],
-      );
-    }
-    if (rows.isEmpty) return const SizedBox.shrink();
-    return _GroupCard(
-      icon: 'trend-down',
-      title: l.accounts_owed_heading,
-      lines: [l.accounts_owed_lede],
-      action: plan,
-      children: [for (final row in rows) _DebtRow(row: row, canWrite: canWrite)],
+      children: [
+        ...rows,
+        if (debtsFailed) _GroupFailed(onRetry: () => ref.read(debtsProvider.notifier).refresh()),
+      ],
     );
   }
 }
@@ -845,6 +872,20 @@ class _AccountRow extends ConsumerWidget {
     return type;
   }
 
+  /// A card's terms: *"Due on day 28 · 22.9% APR"*, the statement day when no due day is set.
+  String? _terms(BuildContext context) {
+    if (account.type != 'CREDIT_CARD') return null;
+    final l = context.l10n;
+    final parts = [
+      if (account.dueDay != null)
+        l.accounts_cards_dueOn('${account.dueDay}')
+      else if (account.statementDay != null)
+        l.card_statementOn('${account.statementDay}'),
+      if (account.apr != null) l.accounts_cards_apr(formatRate(account.apr, context.localeName)),
+    ];
+    return parts.isEmpty ? null : parts.join(' · ');
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
@@ -876,6 +917,9 @@ class _AccountRow extends ConsumerWidget {
     final actions = handActions(account.type);
     final used = usage;
     final pills = <Widget>[
+      // A card the bank sends is still paid from here (the cards tab, 0.9.1).
+      if (canWrite && linked && !account.archived && account.type == 'CREDIT_CARD')
+        _Pill(label: l.accounts_hand_pay, onPressed: () => onPay(account)),
       if (canWrite && !linked && !account.archived) ...[
         // Every hand-kept account takes a row in the open: the ledger opens on it with the form.
         _Pill(
@@ -901,12 +945,14 @@ class _AccountRow extends ConsumerWidget {
         : ', ${l.creditUsage_used(percentOfRatio(context, used.utilization))}';
     final title = accountTitle(context, account);
     final balance = context.money(account.balance);
+    final terms = _terms(context);
     final meta = _meta(context);
     return _Row(
       icon: accountIcon(account.type),
       tone: linked ? _Tone.bank : _Tone.neutral,
       title: title,
       meta: meta,
+      detail: terms,
       figure: Text(
         balance,
         textDirection: context.amountDirection,
@@ -916,7 +962,7 @@ class _AccountRow extends ConsumerWidget {
         ),
       ),
       chips: [?chip],
-      semanticLabel: [title, meta, balance, ?chipSaid].join(', ') + usedSaid,
+      semanticLabel: [title, meta, ?terms, balance, ?chipSaid].join(', ') + usedSaid,
       muted: account.archived,
       onTap: onTap == null ? null : () => onTap!(account),
       below: [
@@ -1005,6 +1051,18 @@ class _DebtRow extends ConsumerWidget {
         ? null
         : StatusChip(tone: ChipTone.warning, icon: BoIcons.alert, label: estimateSaid);
     final balance = Money.fromWire(debt.balance, debt.currency);
+    // *"41% paid · Gone March 2029"*, as the Debt plan's rung says it: each part only when known.
+    final f = formatsOf(context);
+    final progress = progressShortOf(debt, f);
+    final clears = debt.payoffMonth != null || debt.projectionReason == 'never-clears'
+        ? clearsOf(debt.payoffMonth, debt.projectionReason, f)
+        : null;
+    final payoff = [
+      if (progress != null) context.said(progress),
+      if (clears != null) context.said(clears),
+    ].join(' · ');
+    final fill = progressFraction(debt);
+    final c = context.colors;
     return _Row(
       icon: debtIcon(debt.type),
       tone: _Tone.neutral,
@@ -1018,9 +1076,32 @@ class _DebtRow extends ConsumerWidget {
         context.money(balance),
         sourceSaid,
         ?estimateSaid,
+        if (payoff.isNotEmpty) payoff,
       ].join(', '),
       onTap: () => context.go('/more/debt-plan/${Uri.encodeComponent(debt.id)}'),
       below: [
+        if (payoff.isNotEmpty)
+          ExcludeSemantics(
+            child: Text(
+              payoff,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: c.ink2),
+            ),
+          ),
+        if (fill != null && fill > 0)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),
+            child: ExcludeSemantics(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(RadiusTokens.pill),
+                child: LinearProgressIndicator(
+                  value: fill,
+                  minHeight: SizeTokens.barH,
+                  backgroundColor: c.barTrack,
+                  color: c.jarFill,
+                ),
+              ),
+            ),
+          ),
         // A debt no bank sends, a mortgage say, is kept up from its own page: said in the open.
         if (canWrite && !row.fromBank)
           Padding(
@@ -1171,7 +1252,6 @@ class _GroupCard extends StatelessWidget {
     required this.title,
     required this.children,
     this.icon,
-    this.tone = _Tone.neutral,
     this.lines = const [],
     this.action,
     this.notes = const [],
@@ -1180,7 +1260,6 @@ class _GroupCard extends StatelessWidget {
 
   final String title;
   final String? icon;
-  final _Tone tone;
   final List<String> lines;
   final Widget? action;
 
@@ -1220,7 +1299,7 @@ class _GroupCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (glyph != null && !stacked) ...[
-                _IconTile(glyph, tone),
+                _IconTile(glyph, _Tone.neutral),
                 const SizedBox(width: SpaceTokens.s3),
               ],
               Expanded(child: heading),
@@ -1252,6 +1331,7 @@ class _Row extends StatelessWidget {
     required this.meta,
     required this.figure,
     required this.semanticLabel,
+    this.detail,
     this.chips = const [],
     this.below = const [],
     this.onTap,
@@ -1262,6 +1342,9 @@ class _Row extends StatelessWidget {
   final _Tone tone;
   final String title;
   final String meta;
+
+  /// A second quiet line under [meta]: a card's due day and rate.
+  final String? detail;
   final Widget figure;
   final List<Widget> chips;
   final String semanticLabel;
@@ -1279,6 +1362,8 @@ class _Row extends StatelessWidget {
       children: [
         Text(title, style: text.titleMedium?.copyWith(color: muted ? c.ink2 : null)),
         Text(meta, style: text.bodySmall?.copyWith(color: c.ink2)),
+        if (detail case final String line)
+          Text(line, style: text.bodySmall?.copyWith(color: c.ink2)),
       ],
     );
     final end = Column(

@@ -291,6 +291,7 @@ void main() {
     bank.on(server);
     await pumpApp(tester, TestPhone(server: server)..signedIn('owner'));
     await openTab(tester, 'Accounts');
+    await showAccountsTab(tester, 'Credit cards');
     await tapVisible(tester, find.textContaining('Travel Card').first);
     await tapVisible(tester, find.text('Open the card').last);
     await tapVisible(tester, find.text('Pay from…'));
@@ -323,6 +324,7 @@ void main() {
     bank.on(server);
     await pumpApp(tester, TestPhone(server: server)..signedIn('owner'));
     await openTab(tester, 'Accounts');
+    await showAccountsTab(tester, 'Credit cards');
     await tapVisible(tester, find.textContaining('Travel Card').first);
     await tapVisible(tester, find.text('Open the card').last);
     await tapVisible(tester, find.text('Undo').first);

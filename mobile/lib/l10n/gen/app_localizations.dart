@@ -188,6 +188,18 @@ abstract class AppLocalizations {
   /// **'All optional. With a limit, the card\'s page shows how much of it you\'re using.'**
   String get accounts_cardTermsHint;
 
+  /// Web en.json "accounts.cards.apr".
+  ///
+  /// In en, this message translates to:
+  /// **'{apr}% APR'**
+  String accounts_cards_apr(String apr);
+
+  /// Web en.json "accounts.cards.dueOn".
+  ///
+  /// In en, this message translates to:
+  /// **'Due on day {day}'**
+  String accounts_cards_dueOn(String day);
+
   /// Web en.json "accounts.conflictBody".
   ///
   /// In en, this message translates to:
@@ -859,6 +871,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Statement day'**
   String get accounts_statementDay;
+
+  /// Web en.json "accounts.tab.cards".
+  ///
+  /// In en, this message translates to:
+  /// **'Credit cards'**
+  String get accounts_tab_cards;
+
+  /// Web en.json "accounts.tab.cardsLede".
+  ///
+  /// In en, this message translates to:
+  /// **'What each card owes, against its limit.'**
+  String get accounts_tab_cardsLede;
+
+  /// Web en.json "accounts.tab.cash".
+  ///
+  /// In en, this message translates to:
+  /// **'Cash & savings'**
+  String get accounts_tab_cash;
+
+  /// Web en.json "accounts.tab.cashLede".
+  ///
+  /// In en, this message translates to:
+  /// **'Current accounts, savings and cash.'**
+  String get accounts_tab_cashLede;
+
+  /// Web en.json "accounts.tab.investments".
+  ///
+  /// In en, this message translates to:
+  /// **'Investments'**
+  String get accounts_tab_investments;
+
+  /// Web en.json "accounts.tab.investmentsLede".
+  ///
+  /// In en, this message translates to:
+  /// **'Investment accounts, at the balance each one holds.'**
+  String get accounts_tab_investmentsLede;
+
+  /// Web en.json "accounts.tab.label".
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts by type'**
+  String get accounts_tab_label;
+
+  /// Web en.json "accounts.tab.loans".
+  ///
+  /// In en, this message translates to:
+  /// **'Loans'**
+  String get accounts_tab_loans;
+
+  /// Web en.json "accounts.tab.loansLede".
+  ///
+  /// In en, this message translates to:
+  /// **'What you owe your lenders, and when each is paid off.'**
+  String get accounts_tab_loansLede;
 
   /// Web en.json "accounts.title".
   ///
