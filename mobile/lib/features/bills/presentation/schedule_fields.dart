@@ -1,14 +1,14 @@
-import 'package:budget_owl/core/config/environment.dart';
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/features/bills/data/bills_repository.dart';
-import 'package:budget_owl/features/bills/domain/bill.dart';
-import 'package:budget_owl/features/bills/domain/requests.dart';
-import 'package:budget_owl/l10n/gen/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/config/environment.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/features/bills/data/bills_repository.dart';
+import 'package:nightjar/features/bills/domain/bill.dart';
+import 'package:nightjar/features/bills/domain/requests.dart';
+import 'package:nightjar/l10n/gen/app_localizations.dart';
 
 /// "Every other Wednesday, counting from Jul 31, 2026" — a schedule in words (the web's
 /// `scheduleSaid`).

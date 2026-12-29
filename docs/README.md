@@ -9,7 +9,7 @@ that an agent can find the answer without reading code.
 
 | Directory | Holds | Lifetime | Write it with |
 |---|---|---|---|
-| `product/` | What Budget Owl is, who it is for, and why | Changes rarely | by hand |
+| `product/` | What Nightjar Budget is, who it is for, and why | Changes rarely | by hand |
 | `architecture/` | How the system is shaped, and how it defends itself | Changes rarely | by hand |
 | `domain/` | What the words mean and how the data is modeled | Changes with the model | by hand |
 | `features/` | One doc per user-facing feature: intent, rules, API, edge cases, status | Lives with the feature | `/feature-doc` |

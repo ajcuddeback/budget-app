@@ -1,6 +1,6 @@
-import 'package:budget_owl/features/debt/domain/plan_view.dart' show Formats;
-import 'package:budget_owl/shared/said.dart';
 import 'package:meta/meta.dart';
+import 'package:nightjar/features/debt/domain/plan_view.dart' show Formats;
+import 'package:nightjar/shared/said.dart';
 
 /// One row of a bill's amount history or a debt's terms history, already in words (ADR-0056) — the
 /// web's `TermsHistoryRow`.

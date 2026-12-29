@@ -1,11 +1,11 @@
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/theme/app_theme.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/features/import/domain/import.dart';
-import 'package:budget_owl/l10n/gen/app_localizations.dart';
-import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/theme/app_theme.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/features/import/domain/import.dart';
+import 'package:nightjar/l10n/gen/app_localizations.dart';
+import 'package:nightjar/shared/widgets/status.dart';
 
 /// How to read the file: the CSV mapping, and the charset or date format when the server asks.
 ///

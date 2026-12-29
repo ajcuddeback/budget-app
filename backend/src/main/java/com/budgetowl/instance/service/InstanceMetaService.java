@@ -3,7 +3,7 @@ package com.budgetowl.instance.service;
 import org.springframework.stereotype.Service;
 
 /**
- * "Is this a Budget Owl server, and which API does it speak?" — the one question a phone asks
+ * "Is this a Nightjar Budget server, and which API does it speak?" — the one question a phone asks
  * before anybody has signed in (ADR-0042).
  *
  * <p>The answer is a constant. <b>It must stay one</b>: no build number, commit, hostname, runtime
@@ -15,7 +15,7 @@ import org.springframework.stereotype.Service;
 @Service
 public class InstanceMetaService {
 
-    /** The identity every Budget Owl server answers with. Never derived from configuration. */
+    /** The identity every Nightjar Budget server answers with. Never derived from configuration. */
     public static final String APP = "budget-owl";
 
     /**

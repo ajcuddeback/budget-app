@@ -1,11 +1,11 @@
-# Budget Owl
+# Nightjar Budget
 
 **A self-hosted budgeting app for your household.** It runs on your hardware. Your financial data
 never leaves it — not to us, not to anyone.
 
 A web app, an Android app, and the API behind them. All of it yours.
 
-> **Status: in use.** Budget Owl runs real households' budgets today, upgraded release by release
+> **Status: in use.** Nightjar Budget runs real households' budgets today, upgraded release by release
 > with `deploy/upgrade.sh`. See [`CHANGELOG.md`](CHANGELOG.md) for what each release brought and
 > [`docs/roadmap.md`](docs/roadmap.md) for what is next.
 
@@ -15,7 +15,7 @@ Self-hosted budgeting already exists — [Actual Budget](https://actualbudget.or
 [Firefly III](https://firefly-iii.org) are both good. Neither has a mobile app worth using, and
 that is where budgeting actually happens: standing in a shop, deciding whether to buy the thing.
 
-Budget Owl takes mobile seriously, and takes privacy seriously in the only way that survives
+Nightjar Budget takes mobile seriously, and takes privacy seriously in the only way that survives
 contact with reality: **privacy by architecture, not by policy.** A promise not to look at your
 data is worth whatever the next funding round says it is. An architecture where the data is on
 your machine and we have no path to it is worth the same regardless of what we intend.
@@ -64,7 +64,7 @@ them; file import covers every bank today.
 
 ## Run it
 
-- **[Installing Budget Owl](userguide/installing.md)** — Docker Compose on any Linux machine.
+- **[Installing Nightjar Budget](userguide/installing.md)** — Docker Compose on any Linux machine.
 - **[Run it on Proxmox](userguide/run-it-on-proxmox.md)** — one script makes a locked-down VM that
   builds, starts and backs itself up.
 - **[Give your server an HTTPS address](userguide/give-your-server-an-https-address.md)** —
@@ -95,7 +95,7 @@ frontend/  Angular SPA
 mobile/    Flutter app
 design/    Visual source of truth, exported from Claude Design
 docs/      Architecture, decisions, specs, conventions
-userguide/ Help for people using and running Budget Owl, written from the running UI
+userguide/ Help for people using and running Nightjar Budget, written from the running UI
 deploy/    Install, upgrade, backup and restore scripts; the Proxmox VM script
 tools/     verify.sh (the gate), ui-check.sh, userguide-capture.sh
 .claude/   AI harness: agents, skills, hooks
@@ -146,7 +146,7 @@ workflows, and the gates (`verify.sh`, `ui-check.sh`, `userguide-capture.sh`) ch
 
 ## Licence
 
-[**GNU AGPL-3.0**](LICENSE) — free to use, run, modify and share. If you modify Budget Owl and run
+[**GNU AGPL-3.0**](LICENSE) — free to use, run, modify and share. If you modify Nightjar Budget and run
 it as a network service, you publish your changes ([ADR-0021](docs/adr/0021-licence-agpl-3.md)).
 
 Running it for yourself, your household, or anyone you like costs nothing and always will.

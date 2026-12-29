@@ -1,9 +1,9 @@
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/theme/app_theme.dart';
-import 'package:budget_owl/features/bills/data/bill_suggestions.dart' show cadenceKey;
-import 'package:budget_owl/features/needs_you/domain/needs_you.dart';
-import 'package:budget_owl/shared/widgets/inbox.dart' show InboxItem;
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/theme/app_theme.dart';
+import 'package:nightjar/features/bills/data/bill_suggestions.dart' show cadenceKey;
+import 'package:nightjar/features/needs_you/domain/needs_you.dart';
+import 'package:nightjar/shared/widgets/inbox.dart' show InboxItem;
 
 /// What [note] says, in the reader's language.
 String answerNoteText(BuildContext context, AnswerNote note) {

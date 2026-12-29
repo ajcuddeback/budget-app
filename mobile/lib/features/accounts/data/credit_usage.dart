@@ -1,11 +1,11 @@
-import 'package:budget_owl/core/cache/cached_resource.dart';
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/core/http/reachability.dart';
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/core/money/money.dart';
-import 'package:budget_owl/core/session/session.dart';
-import 'package:budget_owl/features/accounts/data/accounts.dart' show wireMoney;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nightjar/core/cache/cached_resource.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/core/http/reachability.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/core/money/money.dart';
+import 'package:nightjar/core/session/session.dart';
+import 'package:nightjar/features/accounts/data/accounts.dart' show wireMoney;
 
 /// How full a limit is, against the household's thresholds (#64, #31). A value this phone does not
 /// know reads as [none]: no note is ever invented.

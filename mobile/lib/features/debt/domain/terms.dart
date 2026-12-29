@@ -1,9 +1,9 @@
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/core/money/money.dart';
-import 'package:budget_owl/features/debt/domain/plan_view.dart' show Formats;
-import 'package:budget_owl/shared/figures.dart';
-import 'package:budget_owl/shared/said.dart';
-import 'package:budget_owl/shared/terms_history.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/core/money/money.dart';
+import 'package:nightjar/features/debt/domain/plan_view.dart' show Formats;
+import 'package:nightjar/shared/figures.dart';
+import 'package:nightjar/shared/said.dart';
+import 'package:nightjar/shared/terms_history.dart';
 
 /// One row of a debt's history of terms, **oldest first** from the server (ADR-0056).
 ///

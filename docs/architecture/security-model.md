@@ -40,12 +40,12 @@ any service we operate, and that includes one the user would have to stand up. R
 
 ### Email + password is permanent
 
-**Password login is a permanent capability of Budget Owl and is always present in the build.**
+**Password login is a permanent capability of Nightjar Budget and is always present in the build.**
 It is not a fallback, not a legacy path, and not something a future release removes. A fresh
 instance authenticates with email and password and needs nothing else configured.
 
 This is a product guarantee, not just a default (ADR-0016): a self-hoster must be able to run
-Budget Owl on a machine with no identity provider, no internet access and no account with us.
+Nightjar Budget on a machine with no identity provider, no internet access and no account with us.
 
 ### Optional OIDC, and the lockout rule
 

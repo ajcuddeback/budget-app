@@ -1,8 +1,8 @@
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/features/assets/domain/investment.dart';
-import 'package:budget_owl/features/assets/presentation/investment_holdings_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/features/assets/domain/investment.dart';
+import 'package:nightjar/features/assets/presentation/investment_holdings_screen.dart';
 
 import '../../support/asset_card_steps.dart';
 import '../../support/fixture_server.dart';

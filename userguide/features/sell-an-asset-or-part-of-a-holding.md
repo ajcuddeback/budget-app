@@ -5,7 +5,7 @@ money went into. You can also add more to a holding you already own, say what yo
 either one back.
 
 **The money moves only if you choose an account.** Choose one, and the amount is added to (or
-taken out of) that account's balance. Leave it as **No account**, and Budget Owl records the sale
+taken out of) that account's balance. Leave it as **No account**, and Nightjar Budget records the sale
 or purchase and nothing else. The window tells you which of the two is about to happen before you
 save.
 
@@ -15,7 +15,7 @@ These steps are for the web app. The app on your phone has the same screens, [be
 
 - You need to be an **Owner** or a **Member**. A **Viewer** can see every holding and its history,
   but can't sell or add to one.
-- The asset needs to be in Budget Owl already. See [Track what you own](track-what-you-own.md).
+- The asset needs to be in Nightjar Budget already. See [Track what you own](track-what-you-own.md).
 - To put the money in an account, that account needs to be open and in the same currency as the
   asset. The **Into** list only offers accounts that fit.
 
@@ -74,7 +74,7 @@ These steps are for the web app. The app on your phone has the same screens, [be
 
    ![The Buy and sell page after the sale: the message Sold 5 troy oz for $150.00 into Everyday Checking with a gain, 15 troy oz held, and the sale at the top of the History.](../images/sell-an-asset-or-part-of-a-holding--sold.png)
 
-If Budget Owl knows what you paid for what you sold, the message and the sale also say **Gain** or
+If Nightjar Budget knows what you paid for what you sold, the message and the sale also say **Gain** or
 **Loss** and the amount. It is for your information only. It is not a tax figure.
 
 ### With no account
@@ -149,7 +149,7 @@ Use this when you buy more of a metal you already hold.
 
    If you have only one open account in the asset's currency, it is chosen for you as soon as you
    enter what you paid. Clear the price and it goes back to **No account**. Once you choose an
-   account yourself, Budget Owl leaves it as you set it.
+   account yourself, Nightjar Budget leaves it as you set it.
 
    As with a sale, the note under the box says what will happen: _"The amount is taken out of this
    account's balance."_ or, with **No account**, _"No money will move. This records the purchase
@@ -174,7 +174,7 @@ You can also say what you paid when you first add a metal. In the **Add an asset
 ## Say what you paid for something you owned before
 
 A holding you added before this version starts with one entry that reads **Owned before** and a
-date. It has no price, so Budget Owl can't work out a gain or a loss for it.
+date. It has no price, so Nightjar Budget can't work out a gain or a loss for it.
 
 1. Open the holding's **Buy and sell** page.
 
@@ -214,7 +214,7 @@ date. It has no price, so Budget Owl can't work out a gain or a loss for it.
 
 ### If your bank has matched the deposit
 
-Once your bank statement has matched the deposit a sale made, Budget Owl won't take it out. You'll
+Once your bank statement has matched the deposit a sale made, Nightjar Budget won't take it out. You'll
 see _"The deposit is matched to your bank, so it can't be undone here."_ and nothing changes.
 
 ![The message after trying to undo a sale whose deposit your bank has matched: The deposit is matched to your bank, so it can't be undone here.](../images/sell-an-asset-or-part-of-a-holding--undo-refused.png)
@@ -235,7 +235,7 @@ to your bank, so it can't be undone here."_
 
    The purchase leaves the history. If it was paid from an account, the money goes back in.
 
-If a later sale depends on that purchase, Budget Owl refuses, because you would hold less than
+If a later sale depends on that purchase, Nightjar Budget refuses, because you would hold less than
 zero. Undo the sale first.
 
 ## On your phone

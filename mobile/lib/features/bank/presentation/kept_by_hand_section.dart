@@ -1,15 +1,15 @@
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/routing/router.dart';
-import 'package:budget_owl/core/theme/app_theme.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/features/accounts/data/accounts.dart';
-import 'package:budget_owl/features/accounts/presentation/correct_balance_sheet.dart';
-import 'package:budget_owl/shared/widgets/bo_icons.g.dart';
-import 'package:budget_owl/shared/widgets/payee_avatar.dart';
-import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/routing/router.dart';
+import 'package:nightjar/core/theme/app_theme.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/features/accounts/data/accounts.dart';
+import 'package:nightjar/features/accounts/presentation/correct_balance_sheet.dart';
+import 'package:nightjar/shared/widgets/bo_icons.g.dart';
+import 'package:nightjar/shared/widgets/payee_avatar.dart';
+import 'package:nightjar/shared/widgets/plan_widgets.dart';
 
 /// What an account kept by hand offers: a statement to import for the accounts a bank sends one
 /// for (checking, cards), the balance to set for the rest (savings, cash, others).

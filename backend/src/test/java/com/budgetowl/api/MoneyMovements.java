@@ -2277,7 +2277,7 @@ public final class MoneyMovements {
         return UUID.fromString(world.ok(response, 201).stringField("id"));
     }
 
-    /** The question or mark Budget Owl made about a row. */
+    /** The question or mark Nightjar Budget made about a row. */
     private static String outcomeOf(World world, UUID row) {
         return world.jdbc()
                 .queryForObject(

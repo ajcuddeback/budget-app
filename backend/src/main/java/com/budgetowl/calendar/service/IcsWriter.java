@@ -57,7 +57,7 @@ public final class IcsWriter {
         StringBuilder out = new StringBuilder(256 + events.size() * 160);
         line(out, "BEGIN:VCALENDAR");
         line(out, "VERSION:2.0");
-        line(out, "PRODID:-//Budget Owl//Calendar feed//EN");
+        line(out, "PRODID:-//Nightjar Budget//Calendar feed//EN");
         line(out, "CALSCALE:GREGORIAN");
         line(out, "METHOD:PUBLISH");
         line(out, "X-WR-CALNAME:" + escapeText(calendarName));

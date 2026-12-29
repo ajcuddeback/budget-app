@@ -1,7 +1,7 @@
 # Add your income
 
 Income is money arriving on a schedule — a salary, a pension, a regular payment from a
-tenant. Add one and Budget Owl can say what's left once the predictable things are accounted for.
+tenant. Add one and Nightjar Budget can say what's left once the predictable things are accounted for.
 
 Like a bill, an income source is a **plan**. Adding one doesn't create a transaction. Each paycheck
 is listed under **Coming in**, and when one lands you mark it **Received**, which adds the deposit to the
@@ -33,7 +33,7 @@ expected.
 4. Choose **How it is paid**, and fill in the pay.
 
    - **A fixed amount**: enter the **Amount each time**. This is what arrives **on each date**,
-     not what you get in a month. Budget Owl works the month's total out from the schedule.
+     not what you get in a month. Nightjar Budget works the month's total out from the schedule.
    - **Hourly**: enter your **Take-home per hour** — what lands in the account for an hour's work,
      after tax and deductions — and the **Fewest** and **Most** hours you usually work in a week.
 
@@ -80,11 +80,11 @@ range, like "$370.00 to $740.00", for hourly pay.
 That arrivals line is the point of listing income this way. Something arriving every other Friday
 lands twice in most months and three times in some, and that's $220.00 more to work with in the
 months that have three — the real month, not an average spread flat. **Your estimate**, at the
-end of **More**, is a reminder that the figure is the one you typed, not one Budget Owl worked out from your bank.
+end of **More**, is a reminder that the figure is the one you typed, not one Nightjar Budget worked out from your bank.
 
 ## Mark a paycheck received
 
-Marking a paycheck received always records a deposit: Budget Owl either adds the money to the
+Marking a paycheck received always records a deposit: Nightjar Budget either adds the money to the
 income source's account, or uses a deposit you've already recorded. It never marks a paycheck
 received with nothing behind it.
 
@@ -151,13 +151,13 @@ back out of the account.
 Select **More** on the source's row, then **Edit**, to change a name, the pay, a schedule or the
 account. **Retire** and **Delete** are under **More** too.
 
-When you change the pay, Budget Owl asks **From when?** — **From the next paycheck**, or **From a
+When you change the pay, Nightjar Budget asks **From when?** — **From the next paycheck**, or **From a
 date** you choose. Paychecks before then keep the pay they had, so a raise in January doesn't
 change December.
 
 ![The Edit income source window with 3400 in Amount each time and From when? set to From a date, 09/01/2026.](../images/add-your-income--from-when.png)
 
-**Retire** a source that's ended. Budget Owl asks for the **Last day it counts** — usually the
+**Retire** a source that's ended. Nightjar Budget asks for the **Last day it counts** — usually the
 date of the last paycheck.
 
 ![The Retire Weekend work? window, with a Last day it counts date and a Retire button.](../images/add-your-income--retire.png)
@@ -179,7 +179,7 @@ It isn't meant to be. **Amount each time** is one arrival; the total is however 
 month has. Select **More** on the paycheck's row and check the arrivals line.
 
 **"Every other week" asks for a date.**
-It needs one. Give it a date the money really arrived on, and Budget Owl counts outwards from it.
+It needs one. Give it a date the money really arrived on, and Nightjar Budget counts outwards from it.
 
 **My income arrived but nothing changed.**
 Mark the paycheck **Received** to count what arrived. If the income source has an account, leave

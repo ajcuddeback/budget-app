@@ -7,8 +7,8 @@ import { expect, test } from '../../helpers/ui-test.js';
  *
  * - A car with no estimate, and a home not following house prices while the index is on, each say
  *   one line on their row that opens the right form; a VIEWER sees neither.
- * - A bank-valued investment says the day of the bank's figure and, apart, when Budget Owl last
- *   checked with the bank.
+ * - A bank-valued investment says the day of the bank's figure and, apart, when Nightjar Budget
+ * last   checked with the bank.
  * - Bank connections says when the next automatic check is; on Accounts, the linked group says
  *   when it last and next checks, and the kept-by-hand group says no bank keeps them.
  *

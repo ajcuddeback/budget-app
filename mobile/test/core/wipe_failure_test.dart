@@ -1,17 +1,17 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:budget_owl/app.dart';
-import 'package:budget_owl/core/auth/token_store.dart';
-import 'package:budget_owl/core/server/server_address.dart';
-import 'package:budget_owl/core/server/server_check.dart';
-import 'package:budget_owl/core/session/local_state.dart';
-import 'package:budget_owl/core/session/session.dart';
-import 'package:budget_owl/core/storage/sign_out_marker.dart';
-import 'package:budget_owl/core/storage/temp_files.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/app.dart';
+import 'package:nightjar/core/auth/token_store.dart';
+import 'package:nightjar/core/server/server_address.dart';
+import 'package:nightjar/core/server/server_check.dart';
+import 'package:nightjar/core/session/local_state.dart';
+import 'package:nightjar/core/session/session.dart';
+import 'package:nightjar/core/storage/sign_out_marker.dart';
+import 'package:nightjar/core/storage/temp_files.dart';
 
 import '../support/adapters.dart';
 import '../support/fixture_server.dart';
@@ -124,7 +124,7 @@ void main() {
   group('V1: a token that cannot be deleted', () {
     const tokenKey = 'budget_owl.bearer_token';
     const incomplete =
-        "This phone couldn't finish signing out. Try again, or remove Budget Owl from the phone.";
+        "This phone couldn't finish signing out. Try again, or remove Nightjar from the phone.";
 
     test('sign-out still revokes it and wipes the rest, and says it could not finish', () async {
       final (phone, c) = await signedIn();

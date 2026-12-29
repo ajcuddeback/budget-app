@@ -1567,7 +1567,7 @@ describe('DebtPlanPage', () => {
       expect(rows[0]).toContain('Planned for December 2026 · £500.00 of £2,000.00 paid');
       expect(rows[0]).toContain('bonus');
       expect(rows[0]).toContain(
-        "When a £1,500.00 payment reaches Visa, Budget Owl asks if it's this one.",
+        "When a £1,500.00 payment reaches Visa, Nightjar Budget asks if it's this one.",
       );
       expect(rows[1]).toContain('£300.00 to Visa');
       expect(rows[1]).toContain('Let the plan decide (Visa in January 2099)');
@@ -1592,7 +1592,7 @@ describe('DebtPlanPage', () => {
       expect(upcoming(fixture)[0]).toContain('Not needed');
       expect(upcoming(fixture)[0]).toContain('does not count it');
       // Nothing can take it, so nothing is waiting for a payment and nobody is asked.
-      expect(upcoming(fixture)[0]).not.toContain('Budget Owl asks');
+      expect(upcoming(fixture)[0]).not.toContain('Nightjar Budget asks');
       expect(root(fixture).querySelector('a[aria-label^="I\'ve paid it"]')).toBeNull();
     });
 

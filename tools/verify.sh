@@ -161,7 +161,7 @@ else
   pass "no webfont CDN references outside design/canvas/"
 fi
 
-# Nothing that builds Budget Owl reports usage anywhere (ADR-0016): every script here that runs
+# Nothing that builds Nightjar Budget reports usage anywhere (ADR-0016): every script here that runs
 # flutter or dart turns their analytics off, and the Angular CLI's is off in angular.json. CI sets
 # the same in its workflows' env.
 quiet_tools=$(git grep -lE '^[^#]*\b(flutter|dart) (test|run|pub|analyze|format|build|gen-l10n|--)' \

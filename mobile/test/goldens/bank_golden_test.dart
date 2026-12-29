@@ -1,6 +1,6 @@
-import 'package:budget_owl/core/json/json.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/json/json.dart';
 
 import '../support/bank_row_shape.dart';
 import '../support/bank_shape.dart';

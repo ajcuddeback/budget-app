@@ -1,7 +1,7 @@
 # Get reminders on your phone
 
 Get a nudge on your phone before a bill or a debt payment is due, or when your bank connection
-stops syncing. Budget Owl sends it to a place you choose: an **ntfy** server (a small app that
+stops syncing. Nightjar Budget sends it to a place you choose: an **ntfy** server (a small app that
 pushes messages to your phone, and that you can run yourself) or a **webhook** (an address your
 home automation or chat tool gives you). Nothing is sent until you set this up.
 
@@ -10,7 +10,7 @@ nothing to set up. See [Pay a credit card](pay-a-credit-card.md).
 
 ## Before you start
 
-- Whoever runs your Budget Owl server has to turn notifications on first. If they haven't, the
+- Whoever runs your Nightjar Budget server has to turn notifications on first. If they haven't, the
   **Notifications** card says _"Your administrator has not turned notifications on."_
 - For ntfy: the address of your ntfy server, a topic name, and the ntfy app on your phone
   subscribed to that topic. Your own ntfy server is best. The public one at ntfy.sh works, but
@@ -36,7 +36,7 @@ nothing to set up. See [Pay a credit card](pay-a-credit-card.md).
    one (for example `ntfy.lan` or `192.168.1.20:8080`), and select **Add**.
 
    It appears in the list with a **Remove** button. Only the addresses on this list can receive
-   notifications on your network, and only they may use `http://`. Your Budget Owl server itself,
+   notifications on your network, and only they may use `http://`. Your Nightjar Budget server itself,
    your router and cloud metadata addresses are always refused, even if listed.
 
    A name such as `ntfy.lan` trusts whatever your DNS says it is. If you don't control your DNS,
@@ -74,12 +74,12 @@ nothing to set up. See [Pay a credit card](pay-a-credit-card.md).
 Under **Tell me when**, tick what you want, then select **Save alerts**:
 
 - **A bill is due soon** and **A debt payment is due**, **1 day before** or **3 days before**
-  (choose under **How far ahead**). You hear about each one once, even if Budget Owl restarts.
+  (choose under **How far ahead**). You hear about each one once, even if Nightjar Budget restarts.
 - **Bank sync needs attention**: a bank connection needs re-linking or hasn't synced for a day.
 - **A System health job failed**: only the administrator sees this one.
 
 **Include names and amounts** is off at first. Off, a message says only _"A bill is due tomorrow.
-Open Budget Owl to see it."_ On, it names the bill and its amount, like _"Rent is due tomorrow:
+Open Nightjar to see it."_ On, it names the bill and its amount, like _"Rent is due tomorrow:
 1200.00 USD."_ Turn it on only if you trust the server the messages go through. Balances and
 account numbers are never sent.
 
@@ -91,13 +91,13 @@ account numbers are never sent.
   ![A note saying the last try did not arrive because the server said no (HTTP 401), and when it is tried again.](../images/get-reminders-on-your-phone--failing.png)
 
 - **"That address isn't allowed. Ask your administrator to allow this address."** The address
-  points at something Budget Owl never sends to, or at a home-network server that isn't on the
+  points at something Nightjar Budget never sends to, or at a home-network server that isn't on the
   administrator's list. Ask them to add its exact name or address, and port, under **Servers on
   your own network**.
 - **"Couldn't reach that server. If it's on your network, ask your administrator."** Check the
   address, and that the server is running. If it's on your home network, it may need to be on the
   administrator's list.
-  If it never answered at all, Budget Owl tries that reminder again after a while, and the card
+  If it never answered at all, Nightjar tries that reminder again after a while, and the card
   says when. If the server answered too late, the reminder may already have arrived, so it isn't
   sent again.
 - **"A saved token is kept only for the same server. Type it again."** You changed the server

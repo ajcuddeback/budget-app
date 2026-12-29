@@ -72,7 +72,7 @@ in `memory/gotchas.md`. Reach for an ADR when the _reasoning_ is what needs pres
 | [0045](0045-every-real-movement-is-a-transaction-and-plan-items-link-to-it.md) | Every real movement is a transaction, and plan items link to what fulfilled it | Accepted      | 2026-11-28 |
 | [0046](0046-freed-minimums-roll-down-and-the-plan-field-is-the-extra.md) | Freed minimums roll down; the plan's field is the extra | Accepted      | 2026-11-29 |
 | [0047](0047-a-linked-bill-pays-its-debt-on-its-cadence-less-its-confirmed-parts.md) | A linked bill pays its debt on its cadence, less its confirmed parts | Accepted      | 2026-11-29 |
-| [0048](0048-apks-are-signed-with-an-owner-held-key-and-built-by-ci-on-published-releases.md) | APKs are signed with an owner-held release key and built by CI on published Releases | Accepted      | 2026-11-30 |
+| [0048](0048-apks-are-signed-with-an-owner-held-key-and-built-by-ci-on-published-releases.md) | APKs are signed with an owner-held release key and built by CI on published Releases | Accepted (amended by 0054, 0091) | 2026-11-30 |
 | [0049](0049-whats-left-is-income-less-one-committed-figure.md) | What's left is income less one committed figure, with debts shown as debts | Accepted      | 2026-11-29 |
 | [0050](0050-live-metal-prices-are-an-opt-in-server-side-call-carrying-only-a-symbol.md) | Live metal prices are an opt-in, server-side call that carries only a symbol | Accepted      | 2026-11-30 |
 | [0051](0051-a-repeating-envelope-is-a-series-that-copies-itself-into-each-month.md) | A repeating envelope is a series that copies itself into each month | Accepted      | 2026-11-30 |
@@ -109,3 +109,4 @@ in `memory/gotchas.md`. Reach for an ADR when the _reasoning_ is what needs pres
 | [0086](0086-money-that-moves-everything-follows.md) | Money that moves, everything follows: every consumer stated and tested, ownership followed both ways | Accepted | 2026-12-26 |
 | [0087](0087-pending-bank-rows-are-shown-outside-the-ledger-and-never-counted.md) | Pending bank rows are shown outside the ledger and never counted | Accepted | 2026-12-27 |
 | [0090](0090-logs-are-stored-in-the-instances-own-database-redacted-at-write-time.md) | Logs are stored in the instance's own database, redacted at write time | Accepted | 2026-12-27 |
+| [0091](0091-rename-to-nightjar-budget-with-a-new-phone-app-id.md) | Rename to Nightjar Budget, with a new phone app id; the server, its data and its names stay | Accepted | 2026-12-29 |

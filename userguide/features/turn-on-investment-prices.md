@@ -7,14 +7,14 @@ turn it on.
 
 ## Before you start
 
-This is for whoever runs your Budget Owl server: you need to be its **administrator**, the one
+This is for whoever runs your Nightjar Budget server: you need to be its **administrator**, the one
 account that sees **Admin** in **Settings**. See
 [See who can sign in to your server](see-who-can-sign-in.md).
 
 Prices come from **Tiingo**, which asks you for your own free API key. Sign up for a Tiingo account
 for personal use, copy your API key, and put it in your server's settings as
 `BUDGETOWL_SECURITY_PRICES_API_KEY` in the `.env` file beside `docker-compose.yml`. Then restart
-Budget Owl. Until the key is there, **Admin** says
+Nightjar Budget. Until the key is there, **Admin** says
 _"Needs your own free Tiingo API key in BUDGETOWL_SECURITY_PRICES_API_KEY."_ and offers no switch.
 
 Your server needs to be able to reach the internet. Nothing else does: the web page and the phone

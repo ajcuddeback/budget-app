@@ -1,5 +1,5 @@
-import 'package:budget_owl/shared/widgets/months_line_chart.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nightjar/shared/widgets/months_line_chart.dart';
 
 /// The chart's geometry: the fitted signed scale, day placement and markers, and that a chart that
 /// opts into none of it is drawn exactly as before.

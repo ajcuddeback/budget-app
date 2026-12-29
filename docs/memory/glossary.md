@@ -21,7 +21,7 @@ tiebreaker. Add with `/remember`.
 | **Scenario** | A household's named what-if on the Planner (ADR-0061). It follows the real plan and stores only its **changes**, so an unedited scenario equals the real plan. Shared with the household: every member reads it, a `VIEWER` never writes it. Nothing in it reaches What's left, the check-in, Home, reports or imports. |
 | **Change** (scenario) | One edit a scenario holds: add an item, edit some of its fields, or remove it, for a bill, an income source, one month's envelope, or the debt plan's extra. At most one per item. It can go **stale** (`TARGET_CHANGED`, `TARGET_GONE`, `UNREADABLE`) without failing a read, and one at a time can be **applied** to the real plan through the real write method, which consumes it. |
 | **Aggregator** | A third party providing bank feeds (SimpleFIN, GoCardless, Plaid). The **user** holds the credentials, not us (ADR-0020) |
-| **Self-hoster** | Our primary user: someone running Budget Owl on their own hardware. Assume no service of ours is reachable |
+| **Self-hoster** | Our primary user: someone running Nightjar Budget on their own hardware. Assume no service of ours is reachable |
 | **Base currency** | The household's currency for roll-ups. Not what any transaction is stored in |
 | **Display currency** | A per-member preference for what they see. Changes presentation only, never stored data (ADR-0022) |
 | **Converted** | A figure derived from a rate on a date. Always labelled as such, never persisted, never the input to stored arithmetic |

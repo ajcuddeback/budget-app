@@ -1,12 +1,12 @@
 import 'dart:typed_data';
 
-import 'package:budget_owl/core/theme/app_theme.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/shared/widgets/bo_icons.g.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/theme/app_theme.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/shared/widgets/bo_icons.g.dart';
 
-export 'package:budget_owl/shared/widgets/bo_icons.g.dart';
+export 'package:nightjar/shared/widgets/bo_icons.g.dart';
 
 /// One of the design's icons or mascots, from the same SVG files the web inlines (`design/icons`,
 /// `design/mascot`, copied to `assets/` by tools/icons.mjs). Strokes take [color], else the ambient

@@ -1,4 +1,4 @@
-package app.budgetowl.budget_owl
+package app.nightjar.night_jar
 
 import android.content.ClipData
 import android.content.ClipDescription
@@ -250,10 +250,10 @@ class MainActivity : FlutterActivity() {
     }
 
     private companion object {
-        const val TRUST_CHANNEL = "app.budgetowl/trust"
+        const val TRUST_CHANNEL = "app.nightjar/trust"
         const val USER_CA_CERTIFICATES = "userCaCertificates"
         const val USER_ALIAS_PREFIX = "user:"
-        const val CLIPBOARD_CHANNEL = "app.budgetowl/clipboard"
+        const val CLIPBOARD_CHANNEL = "app.nightjar/clipboard"
         const val SET_SENSITIVE = "setSensitive"
         const val CLEAR_IF_UNCHANGED = "clearIfUnchanged"
         const val CLEARED = "cleared"
@@ -261,10 +261,10 @@ class MainActivity : FlutterActivity() {
         const val DEFERRED = "deferred"
         const val TIMESTAMP = "timestamp"
         const val DIGEST = "digest"
-        const val SHARED_FILE_CHANNEL = "app.budgetowl/shared_file"
+        const val SHARED_FILE_CHANNEL = "app.nightjar/shared_file"
         const val TAKE_SHARE = "take"
         const val SHARE_ARRIVED = "arrived"
-        const val TIME_CHANNEL = "app.budgetowl/time"
+        const val TIME_CHANNEL = "app.nightjar/time"
         const val TIME_ZONE = "zone"
     }
 }

@@ -410,7 +410,7 @@ check_bcrypt_strength() {
   fi
   low=$(printf '%s' "$config" | bcrypt_strength_too_low)
   [ -z "$low" ] && return 0
-  log "BCRYPT_STRENGTH is set to '$low' for the api. Budget Owl now refuses to start with it below"
+  log "BCRYPT_STRENGTH is set to '$low' for the api. Nightjar Budget now refuses to start with it below"
   log "12, because a lower value weakens how every new password is stored."
   log "Remove the BCRYPT_STRENGTH line from wherever you set it (docker-compose.override.yml, or"
   log "your own edit to docker-compose.yml), or set it to 12 or more, then run this again."

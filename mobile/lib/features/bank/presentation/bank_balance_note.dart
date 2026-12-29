@@ -1,23 +1,23 @@
-import 'package:budget_owl/core/config/environment.dart';
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/money/money.dart';
-import 'package:budget_owl/core/routing/router.dart' show Routes;
-import 'package:budget_owl/core/theme/app_theme.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/features/accounts/data/accounts.dart';
-import 'package:budget_owl/features/accounts/presentation/correct_balance_sheet.dart';
-import 'package:budget_owl/features/bank/data/bank_repository.dart';
-import 'package:budget_owl/features/bank/domain/bank.dart';
-import 'package:budget_owl/features/bank/domain/bank_check.dart';
-import 'package:budget_owl/features/bank/domain/bank_status.dart';
-import 'package:budget_owl/features/bank/presentation/bank_check_text.dart';
-import 'package:budget_owl/features/transactions/domain/transaction.dart' show LedgerQuery;
-import 'package:budget_owl/features/transactions/presentation/ledger_focus.dart';
-import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/config/environment.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/money/money.dart';
+import 'package:nightjar/core/routing/router.dart' show Routes;
+import 'package:nightjar/core/theme/app_theme.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/features/accounts/data/accounts.dart';
+import 'package:nightjar/features/accounts/presentation/correct_balance_sheet.dart';
+import 'package:nightjar/features/bank/data/bank_repository.dart';
+import 'package:nightjar/features/bank/domain/bank.dart';
+import 'package:nightjar/features/bank/domain/bank_check.dart';
+import 'package:nightjar/features/bank/domain/bank_status.dart';
+import 'package:nightjar/features/bank/presentation/bank_check_text.dart';
+import 'package:nightjar/features/transactions/domain/transaction.dart' show LedgerQuery;
+import 'package:nightjar/features/transactions/presentation/ledger_focus.dart';
+import 'package:nightjar/shared/widgets/plan_widgets.dart';
 
 /// What the bank says about a linked account, beside ours (rules 32 and 32b). Draws nothing for an
 /// account with no `bank` field: not linked, or a server older than bank connections.
@@ -26,11 +26,11 @@ import 'package:material_ui/material_ui.dart';
 /// more."* (accounts.md, *Redesign (A)*, the web's wording on every page). Tapping it opens on *"2
 /// charges you have aren't at the bank yet."* and lists them, each opening its row in Transactions,
 /// where its usual actions are, and under them *Use the bank's balance*. Then, a line each, the day
-/// of the bank's balance and when Budget Owl last reached the bank, or that it cannot now (#174).
-/// Then one status line (rule 33g, #184) and, when the bank holds pending charges, what they are:
-/// shown, never counted. **Nothing is ever corrected by itself**: [onCorrect] opens Correct balance
-/// with the bank's figure in it, and says first when pending charges would be counted twice (rule
-/// 32c).
+/// of the bank's balance and when Nightjar Budget last reached the bank, or that it cannot now
+/// (#174). Then one status line (rule 33g, #184) and, when the bank holds pending charges, what
+/// they are: shown, never counted. **Nothing is ever corrected by itself**: [onCorrect] opens
+/// Correct balance with the bank's figure in it, and says first when pending charges would be
+/// counted twice (rule 32c).
 class BankBalanceNote extends ConsumerStatefulWidget {
   const BankBalanceNote({required this.account, this.onCorrect, this.checkShown = true, super.key});
 
@@ -169,7 +169,7 @@ class _BankBalanceNoteState extends ConsumerState<BankBalanceNote> {
               child: gap,
             )
           else if (balance != null && bank.asOfDate != null && !comparable)
-            // Only when Budget Owl's figure is not there to compare (a server a release behind):
+            // Only when Nightjar's figure is not there to compare (a server a release behind):
             // when the two agree, the lines below say all there is to say.
             CardNote(l.bank_note_balance(context.money(balance), context.date(bank.asOfDate!))),
           // The day of the bank's balance and, apart, when the bank was last reached (#174). The

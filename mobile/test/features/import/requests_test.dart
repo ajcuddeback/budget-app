@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
-import 'package:budget_owl/features/import/domain/import.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nightjar/features/import/domain/import.dart';
 
 /// Every body import sends, as the web's `import-data.spec.ts` pins them.
 void main() {

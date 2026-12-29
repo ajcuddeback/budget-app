@@ -1,11 +1,11 @@
-import 'package:budget_owl/core/cache/cached_resource.dart';
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/core/http/api_client.dart';
-import 'package:budget_owl/core/http/reachability.dart';
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/core/session/session.dart';
-import 'package:budget_owl/features/bank/domain/bank.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nightjar/core/cache/cached_resource.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/core/http/api_client.dart';
+import 'package:nightjar/core/http/reachability.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/core/session/session.dart';
+import 'package:nightjar/features/bank/domain/bank.dart';
 
 /// The server answers a claim, a sync and a first sync after asking the bank, which it allows 30 s
 /// for (control C9), so these calls wait longer than the app's usual 20 s. None is retried.

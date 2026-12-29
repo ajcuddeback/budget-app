@@ -1,15 +1,15 @@
 # Run it on Proxmox
 
 **For whoever runs the server.** One script on your Proxmox host makes a virtual machine for
-Budget Owl. The first time the VM boots, it installs Docker, builds Budget Owl and starts it.
+Nightjar Budget. The first time the VM boots, it installs Docker, builds Nightjar and starts it.
 
-It uses a VM rather than an LXC container. A VM has its own kernel, so a break-in to Budget Owl or
+It uses a VM rather than an LXC container. A VM has its own kernel, so a break-in to Nightjar Budget or
 Docker stops at the VM, and Docker needs no special settings there.
 
 ## Before you start
 
 - A Proxmox VE host with internet access, and a shell on it as `root`.
-- **2 cores, 4 GB of memory and 32 GB of disk** free. Budget Owl itself uses about 600 MB of
+- **2 cores, 4 GB of memory and 32 GB of disk** free. Nightjar Budget itself uses about 600 MB of
   memory; the rest is room to build it on the VM.
 - **Snippets** turned on for the `local` storage: **Datacenter → Storage → local → Edit →
   Content**, then add **Snippets**. The VM's first-boot settings are stored there.
@@ -25,7 +25,7 @@ Docker stops at the VM, and Docker needs no special settings there.
    scp ~/.ssh/id_ed25519.pub root@proxmox.home:/root/id_ed25519.pub
    ```
 
-2. On the Proxmox host, get Budget Owl:
+2. On the Proxmox host, get Nightjar Budget:
 
    ```bash
    git clone https://github.com/ajcuddeback/budget-app.git /root/budget-owl
@@ -91,11 +91,11 @@ Docker stops at the VM, and Docker needs no special settings there.
    cat /opt/budget-owl/.env
    ```
 
-   If you'll link banks, keep the key that locks them away as well. Budget Owl makes it the first
+   If you'll link banks, keep the key that locks them away as well. Nightjar Budget makes it the first
    time it starts, and no backup includes it. See
    [Keep a copy of the bank connections key](installing.md#keep-a-copy-of-the-bank-connections-key).
 
-10. Check Budget Owl is running:
+10. Check Nightjar Budget is running:
 
     ```bash
     cd /opt/budget-owl
@@ -106,7 +106,7 @@ Docker stops at the VM, and Docker needs no special settings there.
 
 ## Open it
 
-Budget Owl answers only inside the VM, at `127.0.0.1:8080`, and the VM's firewall lets in SSH and
+Nightjar Budget answers only inside the VM, at `127.0.0.1:8080`, and the VM's firewall lets in SSH and
 nothing else.
 
 1. **Give it an HTTPS address.** Follow
@@ -122,14 +122,14 @@ nothing else.
       sudo systemctl reload nftables
       ```
 
-      Use `reload`, never `restart`. Restarting the firewall also wipes Docker's rules, and Budget
-      Owl stops answering. If that happens, `sudo systemctl restart docker` puts them back.
+      Use `reload`, never `restart`. Restarting the firewall also wipes Docker's rules, and Nightjar
+      Budget stops answering. If that happens, `sudo systemctl restart docker` puts them back.
 
 2. **Create your account.** Open the HTTPS address and follow
    [Create the first account](installing.md#3-create-the-first-account).
 
 3. **Connect your phone**, if you use the app:
-   [Use Budget Owl on your phone](features/use-budget-owl-on-your-phone.md).
+   [Use Nightjar Budget on your phone](features/use-nightjar-on-your-phone.md).
 
 ## Backups
 
@@ -199,8 +199,8 @@ Anyone who can read the share can read an unencrypted backup. To encrypt every b
 
 ### Proxmox's own backups
 
-Snapshots and vzdump backups of the VM are fine to keep as well, but they don't replace Budget
-Owl's own backups. They copy the disk while the database is running, and they restore only the
+Snapshots and vzdump backups of the VM are fine to keep as well, but they don't replace Nightjar's
+own backups. They copy the disk while the database is running, and they restore only the
 whole VM.
 
 A vzdump of this VM holds the database, the passwords and the signing key together. Keep it
@@ -209,11 +209,11 @@ encrypt it on the host.
 
 ## Updates
 
-- **Budget Owl:** on the VM, `cd /opt/budget-owl && deploy/upgrade.sh`. It backs up first, then
+- **Nightjar Budget:** on the VM, `cd /opt/budget-owl && deploy/upgrade.sh`. It backs up first, then
   updates and restarts. See [Keep it up to date](installing.md#6-keep-it-up-to-date).
 - **Debian and Docker** install security fixes by themselves. For everything else:
   `sudo apt update && sudo apt full-upgrade`.
-- **Before a major Proxmox upgrade**, take a Budget Owl backup and a VM snapshot.
+- **Before a major Proxmox upgrade**, take a Nightjar backup and a VM snapshot.
 
 ## If the VM is lost
 
@@ -227,7 +227,7 @@ encrypt it on the host.
 
 3. Mount the share, then restore your newest backup. Give the old VM's signing line from your
    password manager with `--signers`, as
-   [Installing Budget Owl, section 5](installing.md#restore-from-a-backup) shows.
+   [Installing Nightjar Budget, section 5](installing.md#restore-from-a-backup) shows.
 4. Turn the nightly backup back on:
 
    ```bash
@@ -260,5 +260,5 @@ Proxmox web UI don't apply to this VM.
 
 ## Related
 
-- [Installing Budget Owl](installing.md): sections 3 to 6 apply to the VM unchanged.
+- [Installing Nightjar Budget](installing.md): sections 3 to 6 apply to the VM unchanged.
 - [Give your server an HTTPS address](give-your-server-an-https-address.md)

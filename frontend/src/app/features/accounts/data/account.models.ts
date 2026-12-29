@@ -213,7 +213,7 @@ export interface BalanceCorrectionRequest {
 export interface BalanceCorrectionPreview {
   currency: string;
   asOf: string;
-  /** What Budget Owl had at the end of `asOf`. */
+  /** What Nightjar Budget had at the end of `asOf`. */
   balanceAsOf: string;
   statedBalance: string;
   /** The correction, signed. Zero when the balance already matches. */

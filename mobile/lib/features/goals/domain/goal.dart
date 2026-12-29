@@ -1,7 +1,7 @@
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/core/money/money.dart';
-import 'package:budget_owl/shared/figures.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/core/money/money.dart';
+import 'package:nightjar/shared/figures.dart';
 
 /// The shapes `GoalController` sends (goals.md, API). **Every amount is a string** beside its
 /// currency; `requiredMonthly` alone is at the currency's own scale, because it is an amount

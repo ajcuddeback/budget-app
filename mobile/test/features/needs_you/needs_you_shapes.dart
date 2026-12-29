@@ -1,8 +1,8 @@
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/money/money.dart';
-import 'package:budget_owl/features/accounts/data/accounts.dart';
-import 'package:budget_owl/features/bills/data/statement_names.dart';
-import 'package:budget_owl/features/bills/domain/bill.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/money/money.dart';
+import 'package:nightjar/features/accounts/data/accounts.dart';
+import 'package:nightjar/features/bills/data/statement_names.dart';
+import 'package:nightjar/features/bills/domain/bill.dart';
 
 /// Small hand-built models for the unit tests of *Needs you* and Home's selection, in the shapes
 /// the API sends (each goes through the real `fromJson`).

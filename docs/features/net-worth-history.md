@@ -193,7 +193,7 @@ As built for the redesign (#180, *Redesign (A)* below), on both clients:
 - **Header**: *"Net worth"*, *"What you have, minus what you owe."*, and the range, **3 months** /
   **Year** / **All** (Year first). Web: a segmented control, each option `aria-pressed`. Phone:
   wrapping chips, because three segments clip at a large text size.
-- **The hero** (`app-hero` / `HeroCard`, no owl): *"Today, in US dollars"* on the web (the currency's
+- **The hero** (`app-hero` / `HeroCard`, no nightjar): *"Today, in US dollars"* on the web (the currency's
   name from the browser), *"Today, in USD"* on the phone (Flutter has no currency names), then the
   server's `netWorth`. Under it one line from the history: *"On January 22 it was $601.58."* (the
   **first point's** day and figure, so it is true for a range shorter than the history), or, once the
@@ -207,7 +207,7 @@ As built for the redesign (#180, *Redesign (A)* below), on both clients:
   (`assets`, with *"1 vehicle, 2 metals and 1 other"* from `assetsByKind`' counts), *What you owe*
   (`debts`, shown with its minus). Three across on a wide screen, stacked on a phone.
 - **Not in this total**: for each `notInTotal` row, an `--info-soft` note, *"Berlin Savings isn't in
-  this total."*, *"It's €1,200.00 in EUR. Budget Owl never mixes currencies."* (the web names the
+  this total."*, *"It's €1,200.00 in EUR. Nightjar Budget never mixes currencies."* (the web names the
   currency in words).
 - **Home** keeps its card and one-year sparkline (`NetWorthSparkline` on the phone).
 - Nothing is summed on either client. A `VIEWER` reads all of it.
@@ -293,7 +293,7 @@ nothing converted.
   `accounts` · *"3 accounts in dollars"*; *Things you own* `assets` · *"1 vehicle, 2 metals and 1
   other"* (from `assetsByKind`' kinds and counts); *What you owe* `−debts` · *"3 debts"*.
 - **Not in this total**: for each `notInTotal` row, an `--info-soft` note, *"Berlin Savings isn't in
-  this total."* and *"It's €1,200.00 in euros. Budget Owl never mixes currencies."*
+  this total."* and *"It's €1,200.00 in euros. Nightjar Budget never mixes currencies."*
 - **States**: no history yet, *"The line starts tomorrow."*; error per card. `VIEWER` reads all of it.
 - **Phone and tests**: `net_worth_screen.dart` matches. Tests: the start line reads the first point;
   `notInTotal` notes; nothing summed. User guide: *see-your-net-worth*.

@@ -1,14 +1,14 @@
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/core/http/reachability.dart';
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/session/current_user.dart';
-import 'package:budget_owl/core/theme/app_theme.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/l10n/gen/app_localizations.dart';
-import 'package:budget_owl/shared/widgets/status.dart';
-import 'package:budget_owl/shared/widgets/status_chip.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/core/http/reachability.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/session/current_user.dart';
+import 'package:nightjar/core/theme/app_theme.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/l10n/gen/app_localizations.dart';
+import 'package:nightjar/shared/widgets/status.dart';
+import 'package:nightjar/shared/widgets/status_chip.dart';
 
 /// One block of a settings screen: a heading, optional actions beside it, and its content — the
 /// web's `.card` with its `.card-title` (household, preferences and the admin console).

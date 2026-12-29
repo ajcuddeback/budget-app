@@ -1,31 +1,31 @@
 import 'dart:async';
 
-import 'package:budget_owl/core/config/environment.dart';
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/session/last_account.dart';
-import 'package:budget_owl/features/accounts/data/accounts.dart';
-import 'package:budget_owl/features/accounts/presentation/account_choice.dart';
-import 'package:budget_owl/features/accounts/presentation/pay_a_card_sheet.dart';
-import 'package:budget_owl/features/bank/presentation/bank_row_offer.dart';
-import 'package:budget_owl/features/bills/data/bills_repository.dart';
-import 'package:budget_owl/features/bills/domain/bill.dart';
-import 'package:budget_owl/features/bills/presentation/record_debt_tile.dart';
-import 'package:budget_owl/features/bills/presentation/recorded_offer.dart';
-import 'package:budget_owl/features/bills/presentation/sheet_write.dart';
-import 'package:budget_owl/features/bills/presentation/use_transaction_sheet.dart';
-import 'package:budget_owl/features/debt/data/debt_repository.dart';
-import 'package:budget_owl/features/debt/domain/debt.dart';
-import 'package:budget_owl/features/transactions/data/plan_link_repository.dart';
-import 'package:budget_owl/features/transactions/domain/plan_link.dart';
-import 'package:budget_owl/shared/debt_box.dart';
-import 'package:budget_owl/shared/figures.dart';
-import 'package:budget_owl/shared/widgets/plan_widgets.dart';
-import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/config/environment.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/session/last_account.dart';
+import 'package:nightjar/features/accounts/data/accounts.dart';
+import 'package:nightjar/features/accounts/presentation/account_choice.dart';
+import 'package:nightjar/features/accounts/presentation/pay_a_card_sheet.dart';
+import 'package:nightjar/features/bank/presentation/bank_row_offer.dart';
+import 'package:nightjar/features/bills/data/bills_repository.dart';
+import 'package:nightjar/features/bills/domain/bill.dart';
+import 'package:nightjar/features/bills/presentation/record_debt_tile.dart';
+import 'package:nightjar/features/bills/presentation/recorded_offer.dart';
+import 'package:nightjar/features/bills/presentation/sheet_write.dart';
+import 'package:nightjar/features/bills/presentation/use_transaction_sheet.dart';
+import 'package:nightjar/features/debt/data/debt_repository.dart';
+import 'package:nightjar/features/debt/domain/debt.dart';
+import 'package:nightjar/features/transactions/data/plan_link_repository.dart';
+import 'package:nightjar/features/transactions/domain/plan_link.dart';
+import 'package:nightjar/shared/debt_box.dart';
+import 'package:nightjar/shared/figures.dart';
+import 'package:nightjar/shared/widgets/plan_widgets.dart';
+import 'package:nightjar/shared/widgets/status.dart';
 
 /// The card a bill's debt is paid through, or null: a debt held at a card (its `accountId` is a
 /// `CREDIT_CARD` account), or a card the plan reads from its account (`balanceFromAccount`). The

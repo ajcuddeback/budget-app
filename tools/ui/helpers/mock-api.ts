@@ -920,7 +920,7 @@ function answerLogs(
       status: 200,
       contentType: asJson ? 'application/json' : 'text/plain',
       headers: {
-        'Content-Disposition': `attachment; filename="budget-owl-logs.${asJson ? 'json' : 'txt'}"`,
+        'Content-Disposition': `attachment; filename="nightjar-logs.${asJson ? 'json' : 'txt'}"`,
         'X-Log-Export-Truncated': 'false',
       },
       body: asJson
@@ -4808,7 +4808,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
           status: 200,
           contentType: 'text/csv;charset=UTF-8',
           headers: {
-            'Content-Disposition': `attachment; filename="budget-owl-${report[1]}-${from}-${to}.csv"`,
+            'Content-Disposition': `attachment; filename="nightjar-${report[1]}-${from}-${to}.csv"`,
             'Cache-Control': 'no-store',
           },
           body: String(answer),

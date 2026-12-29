@@ -1,23 +1,23 @@
-import 'package:budget_owl/core/cache/cached_resource.dart';
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/money/money.dart';
-import 'package:budget_owl/core/theme/app_theme.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/features/bills/domain/bill.dart';
-import 'package:budget_owl/features/bills/presentation/committed_parts.dart';
-import 'package:budget_owl/features/envelopes/domain/budget.dart';
-import 'package:budget_owl/features/envelopes/domain/envelope.dart';
-import 'package:budget_owl/l10n/gen/app_localizations.dart';
-import 'package:budget_owl/shared/figures.dart';
-import 'package:budget_owl/shared/widgets/bo_icon.dart';
-import 'package:budget_owl/shared/widgets/jar.dart';
-import 'package:budget_owl/shared/widgets/payee_avatar.dart';
-import 'package:budget_owl/shared/widgets/plan_widgets.dart';
-import 'package:budget_owl/shared/widgets/status_chip.dart';
-import 'package:budget_owl/shared/year_month.dart';
 import 'package:intl/intl.dart' as intl;
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/cache/cached_resource.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/money/money.dart';
+import 'package:nightjar/core/theme/app_theme.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/features/bills/domain/bill.dart';
+import 'package:nightjar/features/bills/presentation/committed_parts.dart';
+import 'package:nightjar/features/envelopes/domain/budget.dart';
+import 'package:nightjar/features/envelopes/domain/envelope.dart';
+import 'package:nightjar/l10n/gen/app_localizations.dart';
+import 'package:nightjar/shared/figures.dart';
+import 'package:nightjar/shared/widgets/bo_icon.dart';
+import 'package:nightjar/shared/widgets/jar.dart';
+import 'package:nightjar/shared/widgets/payee_avatar.dart';
+import 'package:nightjar/shared/widgets/plan_widgets.dart';
+import 'package:nightjar/shared/widgets/status_chip.dart';
+import 'package:nightjar/shared/year_month.dart';
 
 /// The pieces of Budget's *This month* (envelopes.md, *Redesign (A)*), each the web's component of
 /// the same name. Every figure is the server's; the only arithmetic is the dimensionless share that

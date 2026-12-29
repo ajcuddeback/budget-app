@@ -1,6 +1,6 @@
-import 'package:budget_owl/features/bills/data/statement_names.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/features/bills/data/statement_names.dart';
 
 import '../../support/bill_match_shape.dart';
 import '../../support/fixture_server.dart';
@@ -48,8 +48,8 @@ void main() {
     final phone = TestPhone(server: server)..signedIn('owner');
     await pumpApp(tester, phone);
     // One line with the bank's own matches (ADR-0082); no second line for bills.
-    await revealIn(tester, find.text('Budget Owl matched 1 thing from your bank'));
-    expect(find.text('Budget Owl marked 1 bill paid'), findsNothing);
+    await revealIn(tester, find.text('Nightjar Budget matched 1 thing from your bank'));
+    expect(find.text('Nightjar Budget marked 1 bill paid'), findsNothing);
     await tapVisible(tester, find.text('Hide'));
     expect(shape.writes.single.$1, 'POST /api/bill-matches/reviewed');
     expect(shape.writes.single.$2, {
@@ -287,7 +287,10 @@ void main() {
     await revealIn(tester, find.text('Recorded on Home loan.'));
     await tapVisible(tester, find.widgetWithText(TextButton, 'Undo'));
     expect(shape.writes.last.$1, 'DELETE /api/debts/deb-0002/payments/pay-held');
-    await revealIn(tester, find.text("Undone. Budget Owl won't ask about this payment again."));
+    await revealIn(
+      tester,
+      find.text("Undone. Nightjar Budget won't ask about this payment again."),
+    );
     expect(find.widgetWithText(TextButton, 'Undo'), findsNothing);
   });
 

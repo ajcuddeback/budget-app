@@ -1,19 +1,19 @@
-import 'package:budget_owl/app.dart';
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/core/errors/error_text.dart';
-import 'package:budget_owl/core/privacy/privacy_cover.dart';
-import 'package:budget_owl/core/routing/router.dart';
-import 'package:budget_owl/core/server/server_address.dart';
-import 'package:budget_owl/core/server/server_check.dart';
-import 'package:budget_owl/core/session/current_user.dart';
-import 'package:budget_owl/core/session/session.dart';
-import 'package:budget_owl/core/theme/app_theme.dart';
-import 'package:budget_owl/l10n/gen/app_localizations.dart';
-import 'package:budget_owl/l10n/gen/app_localizations_en.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/app.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/core/errors/error_text.dart';
+import 'package:nightjar/core/privacy/privacy_cover.dart';
+import 'package:nightjar/core/routing/router.dart';
+import 'package:nightjar/core/server/server_address.dart';
+import 'package:nightjar/core/server/server_check.dart';
+import 'package:nightjar/core/session/current_user.dart';
+import 'package:nightjar/core/session/session.dart';
+import 'package:nightjar/core/theme/app_theme.dart';
+import 'package:nightjar/l10n/gen/app_localizations.dart';
+import 'package:nightjar/l10n/gen/app_localizations_en.dart';
 
 void main() {
   final AppLocalizations l = AppLocalizationsEn();
@@ -219,7 +219,7 @@ void main() {
 
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
     await tester.pump();
-    expect(find.text('Budget Owl'), findsOneWidget);
+    expect(find.text('Nightjar Budget'), findsOneWidget);
     expect(
       tester.getSemantics(find.byType(PrivacyCover)),
       isNot(matchesSemantics(label: r'$3,603.40')),
@@ -227,7 +227,7 @@ void main() {
 
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pump();
-    expect(find.text('Budget Owl'), findsNothing);
+    expect(find.text('Nightjar Budget'), findsNothing);
   });
 
   test('the theme carries the design tokens in both brightnesses', () {

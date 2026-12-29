@@ -1,14 +1,14 @@
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/money/money.dart';
-import 'package:budget_owl/features/assets/data/assets_repository.dart';
-import 'package:budget_owl/features/assets/data/moves_repository.dart';
-import 'package:budget_owl/features/assets/domain/asset.dart';
-import 'package:budget_owl/features/transactions/domain/transaction.dart';
-import 'package:budget_owl/shared/widgets/plan_widgets.dart';
-import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/money/money.dart';
+import 'package:nightjar/features/assets/data/assets_repository.dart';
+import 'package:nightjar/features/assets/data/moves_repository.dart';
+import 'package:nightjar/features/assets/domain/asset.dart';
+import 'package:nightjar/features/transactions/domain/transaction.dart';
+import 'package:nightjar/shared/widgets/plan_widgets.dart';
+import 'package:nightjar/shared/widgets/status.dart';
 
 /// "Moved to an investment" on money that left an account, or "Came from an investment" on money
 /// that arrived (#161): the row is then neither spending nor income and needs no category. The

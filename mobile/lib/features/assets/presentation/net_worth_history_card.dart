@@ -1,9 +1,9 @@
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/money/money.dart';
-import 'package:budget_owl/features/assets/domain/net_worth_history.dart';
-import 'package:budget_owl/shared/widgets/months_line_chart.dart';
-import 'package:budget_owl/shared/year_month.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/money/money.dart';
+import 'package:nightjar/features/assets/domain/net_worth_history.dart';
+import 'package:nightjar/shared/widgets/months_line_chart.dart';
+import 'package:nightjar/shared/year_month.dart';
 
 /// The one line net worth draws: every point the server returned, by day, with its two ends said
 /// in a sentence — the chart's text alternative.

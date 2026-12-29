@@ -1,17 +1,17 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:budget_owl/app.dart';
-import 'package:budget_owl/core/auth/token_store.dart';
-import 'package:budget_owl/core/cache/cache_holder.dart';
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/core/server/server_address.dart';
-import 'package:budget_owl/core/server/server_check.dart';
-import 'package:budget_owl/core/session/local_state.dart';
-import 'package:budget_owl/core/session/session.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nightjar/app.dart';
+import 'package:nightjar/core/auth/token_store.dart';
+import 'package:nightjar/core/cache/cache_holder.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/core/server/server_address.dart';
+import 'package:nightjar/core/server/server_check.dart';
+import 'package:nightjar/core/session/local_state.dart';
+import 'package:nightjar/core/session/session.dart';
 
 import '../support/adapters.dart';
 import '../support/fixture_server.dart';
@@ -65,7 +65,7 @@ void main() {
     expect(c.read(sessionProvider), isA<SessionSignedOut>());
   });
 
-  test('a server that is not Budget Owl is not remembered', () async {
+  test('a server that is not Nightjar Budget is not remembered', () async {
     final phone = TestPhone(server: ScriptedAdapter((_) async => text(200, '<html>')));
     final c = containerFor(phone);
     await until<SessionNoServer>(c);

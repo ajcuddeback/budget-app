@@ -105,7 +105,7 @@ export interface HomeIndex {
 }
 
 /** `GET /api/house-price-index`: whether it is on, and the areas a home may follow. */
-/** When Budget Owl last reached the bank behind a figure, and whether it is failing to now. */
+/** When Nightjar Budget last reached the bank behind a figure, and whether it is failing to now. */
 export interface BankCheck {
   checkedAt: string | null;
   failing: boolean;

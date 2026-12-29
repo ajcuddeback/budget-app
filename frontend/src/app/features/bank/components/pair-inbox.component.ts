@@ -17,8 +17,8 @@ export interface PairAnswered {
 
 /**
  * The matcher's part of "Needs you" (ADR-0082): "Which account paid this?" and "Paid from an
- * account Budget Owl doesn't track?", each one inbox item with two answers. Choosing an account
- * opens the short list of candidates in place.
+ * account Nightjar Budget doesn't track?", each one inbox item with two answers. Choosing an
+ * account opens the short list of candidates in place.
  */
 @Component({
   selector: 'app-bank-pair-inbox',

@@ -1,6 +1,6 @@
-import 'package:budget_owl/l10n/gen/app_localizations_en.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/l10n/gen/app_localizations_en.dart';
 
 import '../support/balance_correction_shape.dart';
 import '../support/bank_shape.dart' show withSyncedRow;

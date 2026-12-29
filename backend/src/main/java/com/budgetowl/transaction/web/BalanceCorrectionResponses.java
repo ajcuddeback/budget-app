@@ -13,7 +13,7 @@ public final class BalanceCorrectionResponses {
     /**
      * Every figure the form shows; the client does no arithmetic.
      *
-     * @param balanceAsOf what Budget Owl held at the end of {@code asOf}
+     * @param balanceAsOf what Nightjar Budget held at the end of {@code asOf}
      * @param statedBalance the bank's figure
      * @param difference the correction; zero from a preview of a balance that already matches
      * @param balance today's balance once the correction is recorded

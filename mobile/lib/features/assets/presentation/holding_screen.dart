@@ -1,29 +1,29 @@
 import 'dart:async';
 
-import 'package:budget_owl/core/cache/cached_resource.dart';
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/core/http/reachability.dart';
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/money/money.dart';
-import 'package:budget_owl/core/session/session.dart';
-import 'package:budget_owl/core/theme/app_theme.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/features/accounts/data/accounts.dart';
-import 'package:budget_owl/features/assets/data/assets_repository.dart';
-import 'package:budget_owl/features/assets/data/metal_history_repository.dart';
-import 'package:budget_owl/features/assets/domain/asset.dart';
-import 'package:budget_owl/features/assets/domain/metal_history.dart';
-import 'package:budget_owl/features/assets/domain/sale.dart';
-import 'package:budget_owl/features/assets/presentation/account_field.dart';
-import 'package:budget_owl/features/assets/presentation/asset_text.dart';
-import 'package:budget_owl/features/assets/presentation/sale_sheets.dart';
-import 'package:budget_owl/shared/widgets/plan_widgets.dart';
-import 'package:budget_owl/shared/widgets/screen.dart';
-import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/cache/cached_resource.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/core/http/reachability.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/money/money.dart';
+import 'package:nightjar/core/session/session.dart';
+import 'package:nightjar/core/theme/app_theme.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/features/accounts/data/accounts.dart';
+import 'package:nightjar/features/assets/data/assets_repository.dart';
+import 'package:nightjar/features/assets/data/metal_history_repository.dart';
+import 'package:nightjar/features/assets/domain/asset.dart';
+import 'package:nightjar/features/assets/domain/metal_history.dart';
+import 'package:nightjar/features/assets/domain/sale.dart';
+import 'package:nightjar/features/assets/presentation/account_field.dart';
+import 'package:nightjar/features/assets/presentation/asset_text.dart';
+import 'package:nightjar/features/assets/presentation/sale_sheets.dart';
+import 'package:nightjar/shared/widgets/plan_widgets.dart';
+import 'package:nightjar/shared/widgets/screen.dart';
+import 'package:nightjar/shared/widgets/status.dart';
 
 /// Says [said] in a snackbar, once the sheet that produced it has closed.
 void showSaid(BuildContext context, String said) {

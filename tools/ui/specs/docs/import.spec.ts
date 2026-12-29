@@ -72,7 +72,7 @@ test('@doc import: importing a bank statement', async ({ page, doc }) => {
   await expect(preview).toBeVisible();
   await doc.capture(
     'summary',
-    'The summary: 6 new, 2 already in your ledger, 1 looks like one you typed, 1 could not be read; statement dates Aug 18 to Aug 31, 2026; money in $2,150.00 and out -$181.05; $2,480.15 in Budget Owl now and $4,449.10 after this import; and "Your bank says the balance is $4,449.10. After this import, Budget Owl will say $4,449.10. They match."',
+    'The summary: 6 new, 2 already in your ledger, 1 looks like one you typed, 1 could not be read; statement dates Aug 18 to Aug 31, 2026; money in $2,150.00 and out -$181.05; $2,480.15 in Nightjar Budget now and $4,449.10 after this import; and "Your bank says the balance is $4,449.10. After this import, Nightjar Budget will say $4,449.10. They match."',
     { focus: page.getByRole('region', { name: 'Summary' }) },
   );
 
@@ -133,7 +133,7 @@ test('@doc import: a CSV file, and a file from another account', async ({ page, 
   await expect(mapping).toBeVisible();
   await doc.capture(
     'csv-mapping',
-    'How to read it, for a CSV file: Budget Owl\'s guesses for date format (Month/day/year), separators, and Money out appears as A separate column; then each column with what it holds — Posted is Date, Description is Payee, Debit is Money out, Credit is Money in, Balance is Not used — above the first five rows of the file, and an Update preview button.',
+    'How to read it, for a CSV file: Nightjar\'s guesses for date format (Month/day/year), separators, and Money out appears as A separate column; then each column with what it holds — Posted is Date, Description is Payee, Debit is Money out, Credit is Money in, Balance is Not used — above the first five rows of the file, and an Update preview button.',
     { focus: mapping },
   );
 

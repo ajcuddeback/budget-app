@@ -1,10 +1,10 @@
-# Contributing to Budget Owl
+# Contributing to Nightjar Budget
 
 Thanks for considering it. This is software about people's money that they run on their own
 hardware, so the standards here are higher than a typical side project — but they are written
 down, and none of them are secret.
 
-Budget Owl is licensed [**AGPL-3.0**](LICENSE) ([ADR-0021](docs/adr/0021-licence-agpl-3.md)).
+Nightjar Budget is licensed [**AGPL-3.0**](LICENSE) ([ADR-0021](docs/adr/0021-licence-agpl-3.md)).
 Contributing means licensing your work under it too — that is what the sign-off below certifies.
 There is no CLA and no copyright assignment: you keep your copyright.
 

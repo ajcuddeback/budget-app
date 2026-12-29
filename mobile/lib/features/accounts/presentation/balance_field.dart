@@ -1,7 +1,7 @@
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/features/accounts/domain/signed_balance.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/features/accounts/domain/signed_balance.dart';
 
 /// What a [BalanceField] holds: the figure as typed, and which side of zero it is on (#147).
 ///

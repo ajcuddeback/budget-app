@@ -69,7 +69,7 @@ class CalendarFeedIT extends ApiTestBase {
         assertThat(feed.header("Content-Type").orElseThrow()).startsWith("text/calendar");
         assertThat(feed.body())
                 .startsWith("BEGIN:VCALENDAR\r\n")
-                .contains("X-WR-CALNAME:Budget Owl\r\n")
+                .contains("X-WR-CALNAME:Nightjar Budget\r\n")
                 .contains("SUMMARY:Rent due\r\n")
                 .contains("SUMMARY:Car loan payment due\r\n")
                 .contains("SUMMARY:Payday: Acme salary\r\n");

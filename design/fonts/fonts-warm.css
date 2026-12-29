@@ -1,4 +1,4 @@
-/* Budget Owl — self-hosted webfonts for direction A, "Warm & friendly" (issue #180, ADR-0085).
+/* Nightjar Budget — self-hosted webfonts for direction A, "Warm & friendly" (issue #180, ADR-0085).
  *
  * Served from the instance, never from a CDN (non-negotiable 9). The web loads a copy from
  * frontend/src/assets/fonts/; the phone bundles the same files as TrueType.

@@ -9,7 +9,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
 /**
- * Budget Owl's own budget of requests to SimpleFIN (rules 15 to 15c, control C19): a list is shown
+ * Nightjar's own budget of requests to SimpleFIN (rules 15 to 15c, control C19): a list is shown
  * again instead of asked again, a request that never left counts for nothing, a new connection has
  * room to get set up, and a refusal says whose limit it is.
  */

@@ -1,12 +1,12 @@
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/features/bills/data/bills_repository.dart';
-import 'package:budget_owl/features/bills/domain/bill.dart';
-import 'package:budget_owl/features/bills/domain/terms.dart';
-import 'package:budget_owl/features/debt/presentation/debt_formats.dart';
-import 'package:budget_owl/shared/widgets/plan_widgets.dart';
-import 'package:budget_owl/shared/widgets/terms_history_list.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/features/bills/data/bills_repository.dart';
+import 'package:nightjar/features/bills/domain/bill.dart';
+import 'package:nightjar/features/bills/domain/terms.dart';
+import 'package:nightjar/features/debt/presentation/debt_formats.dart';
+import 'package:nightjar/shared/widgets/plan_widgets.dart';
+import 'package:nightjar/shared/widgets/terms_history_list.dart';
 
 /// A bill's amount history, to read and nothing else (ADR-0056).
 ///

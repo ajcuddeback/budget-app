@@ -17,7 +17,7 @@ import org.springframework.dao.DataAccessException;
 
 /**
  * The part of an exception worth storing (docs/features/logs.md rule 2): each cause's class and
- * message, and up to {@link #MAXIMUM_FRAMES} frames from Budget Owl's own code. Never the whole
+ * message, and up to {@link #MAXIMUM_FRAMES} frames from Nightjar's own code. Never the whole
  * trace: it is long, it is mostly the framework, and the console log still has it.
  *
  * <p><b>Two steps, on two threads.</b> {@link #snapshot} runs on the thread that logged, inside the

@@ -1332,7 +1332,7 @@ networking; `dart:io` reads the system store only.
 
 **What to do.** Hand Dart the CAs, and trust **at most one per server**; never relax the check.
 `MainActivity` reads the user-installed CAs (`KeyStore.getInstance("AndroidCAStore")`, aliases
-starting `user:`) through the read-only `app.budgetowl/trust` channel. Trusting all of them was
+starting `user:`) through the read-only `app.nightjar/trust` channel. Trusting all of them was
 the first version and was wrong: the user store also holds whatever an employer's device
 management pushed, which can inspect TLS. So the server is pinned when it is connected to —
 nothing if the system roots verify it, else the SHA-256 of the one user CA that does — and the

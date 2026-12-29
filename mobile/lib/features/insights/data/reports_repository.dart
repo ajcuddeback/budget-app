@@ -1,7 +1,7 @@
-import 'package:budget_owl/core/cache/cached_resource.dart';
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/features/insights/domain/reports.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nightjar/core/cache/cached_resource.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/features/insights/domain/reports.dart';
 
 /// Which months a report covers, and optionally the one tag it counts (#96): with `tagId`, only the
 /// rows that carry it.

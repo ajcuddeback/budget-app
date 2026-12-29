@@ -1,16 +1,16 @@
 import 'dart:io';
 
-import 'package:budget_owl/core/config/environment.dart';
-import 'package:budget_owl/core/http/api_client.dart' show debugLogFailure;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nightjar/core/config/environment.dart';
+import 'package:nightjar/core/http/api_client.dart' show debugLogFailure;
 import 'package:path_provider/path_provider.dart';
 
 /// What the app's features — or the plugins they use — leave in the temporary directory, and the
 /// one sweep that removes it (round 4, M1 and L1). Core owns it so the wipe can run it without
 /// depending on any feature:
 ///
-/// - **`budget-owl-export/`**: an exported CSV while the share sheet is open. The export deletes it
+/// - **`nightjar-export/`**: an exported CSV while the share sheet is open. The export deletes it
 ///   in a `finally`, which never runs when the app is killed with the sheet open. Everything under
 ///   it is swept.
 /// - **`share_plus/`** (Android): share_plus's copy of a shared file, left for the app receiving
@@ -29,7 +29,7 @@ import 'package:path_provider/path_provider.dart';
 /// lie inside it.
 abstract final class TempFiles {
   /// Where an export is written while the share sheet is open.
-  static const String exportFolder = 'budget-owl-export';
+  static const String exportFolder = 'nightjar-export';
 
   /// Where share_plus copies a shared file on Android.
   static const String shareFolder = 'share_plus';
@@ -39,7 +39,7 @@ abstract final class TempFiles {
 final temporaryDirectoryProvider = FutureProvider<Directory>((ref) => getTemporaryDirectory());
 
 /// AppDelegate's file methods (ios/Runner/AppDelegate.swift).
-const MethodChannel filesChannel = MethodChannel('app.budgetowl/files');
+const MethodChannel filesChannel = MethodChannel('app.nightjar/files');
 
 /// Where file_selector_ios leaves its copies: [inbox], inside the real [temporary] (`tmp/`).
 final class PickerInbox {
@@ -65,12 +65,12 @@ final pickerInboxProvider = FutureProvider<PickerInbox?>((ref) async {
   }
 });
 
-/// Only the files this app names: `budget-owl-<report>-<from>-<to>.csv`, and a log export,
-/// `budget-owl-logs-<yyyymmdd>-<hhmmss>.txt` or `.json` (logs.md, Download).
+/// Only the files this app names: `nightjar-<report>-<from>-<to>.csv`, and a log export,
+/// `nightjar-logs-<yyyymmdd>-<hhmmss>.txt` or `.json` (logs.md, Download).
 bool isExportName(String name) =>
-    RegExp(r'^budget-owl-(income-and-spending|spending-by-category)-\d{4}-\d{2}-\d{4}-\d{2}\.csv$')
+    RegExp(r'^nightjar-(income-and-spending|spending-by-category)-\d{4}-\d{2}-\d{4}-\d{2}\.csv$')
         .hasMatch(name) ||
-    RegExp(r'^budget-owl-logs-\d{8}-\d{6}\.(txt|json)$').hasMatch(name);
+    RegExp(r'^nightjar-logs-\d{8}-\d{6}\.(txt|json)$').hasMatch(name);
 
 /// Whether [path] lies strictly inside [root], after normalising both (no `..` escapes).
 bool isInsideDirectory(String path, String root) {
@@ -85,7 +85,7 @@ final RegExp _uuid = RegExp(
   caseSensitive: false,
 );
 
-/// Every export the app or share_plus still holds in [temporary]: all of `budget-owl-export/`, and
+/// Every export the app or share_plus still holds in [temporary]: all of `nightjar-export/`, and
 /// our export names in `share_plus/`.
 Future<void> sweepExports(Directory temporary) async {
   final root = _real(temporary);

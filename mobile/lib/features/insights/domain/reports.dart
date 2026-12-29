@@ -1,6 +1,6 @@
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/core/money/money.dart';
 import 'package:decimal/decimal.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/core/money/money.dart';
 
 /// The two reports, in the shape the API sends them (reporting.md, API), as the web's
 /// `reports.models.ts` reads them.
@@ -374,7 +374,7 @@ String csvFileName(ReportName report, String from, String to) {
   if (!_period.hasMatch(from) || !_period.hasMatch(to)) {
     throw ArgumentError('not a month');
   }
-  return 'budget-owl-${report.path}-$from-$to.csv';
+  return 'nightjar-${report.path}-$from-$to.csv';
 }
 
 /// How many category rows show before "Show all". Six fit a phone.

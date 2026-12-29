@@ -1,11 +1,11 @@
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/session/session.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/features/connect/presentation/auth_card.dart';
-import 'package:budget_owl/shared/widgets/screen.dart';
-import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/session/session.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/features/connect/presentation/auth_card.dart';
+import 'package:nightjar/shared/widgets/screen.dart';
+import 'package:nightjar/shared/widgets/status.dart';
 
 /// While the stored session is read. If it cannot be resumed — the server is out of reach and the
 /// phone has no copy of who the member is — it says so and offers to try again or sign out.

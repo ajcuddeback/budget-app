@@ -11,8 +11,8 @@ import org.junit.jupiter.api.DisplayNameGenerator;
 import org.junit.jupiter.api.Test;
 
 /**
- * A bill Budget Owl marks paid on its own pays down the debt behind it, when it can be sure (#176,
- * G1 and AG2), and never when a person may already have logged that payment.
+ * A bill Nightjar Budget marks paid on its own pays down the debt behind it, when it can be sure
+ * (#176, G1 and AG2), and never when a person may already have logged that payment.
  */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
 @CoversMoneyWrites(

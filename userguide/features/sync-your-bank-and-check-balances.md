@@ -1,6 +1,6 @@
 # Sync your bank and check balances
 
-Get the latest transactions from your bank, and see whether Budget Owl and your bank agree.
+Get the latest transactions from your bank, and see whether Nightjar Budget and your bank agree.
 
 ## Before you start
 
@@ -9,21 +9,21 @@ Get the latest transactions from your bank, and see whether Budget Owl and your 
 
 ## How often it syncs
 
-Budget Owl checks with your bank on its own every 6 hours, and once right after links are saved.
+Nightjar Budget checks with your bank on its own every 6 hours, and once right after links are saved.
 You don't need to do anything. On **Banks**, the **SimpleFIN Bridge** card shows **Last checked**,
 like _"Today, 6:00 AM"_, and **Next check**, like _"Around 12:00 PM"_. Times are your own.
 
 **Your bank's own data** says which day your bank's figures are from, like _"As of Aug 20"_. Banks
-often lag a day, so this can be yesterday even when Budget Owl checked this morning.
+often lag a day, so this can be yesterday even when Nightjar Budget checked this morning.
 
 You can also check by hand, about once every 15 minutes and 4 times in 24 hours for each
-connection. Budget Owl limits how often it asks SimpleFIN, so SimpleFIN never switches your access
+connection. Nightjar Budget limits how often it asks SimpleFIN, so SimpleFIN never switches your access
 off for asking too much. A try that couldn't reach SimpleFIN at all doesn't count, and in the first
 day after you connect there's extra room while you set things up.
 
-If you reach the limit, you see **"Budget Owl asks SimpleFIN only so often, to keep your access
+If you reach the limit, you see **"Nightjar asks SimpleFIN only so often, to keep your access
 safe. Try again at"** and a time. If SimpleFIN itself asks for fewer requests, you see **"SimpleFIN
-asked Budget Owl to slow down."** instead.
+asked Nightjar Budget to slow down."** instead.
 
 ## Check now
 
@@ -66,7 +66,7 @@ Go to **Transactions** to see them. Each one from the bank has a small link badg
 
 ![Transactions, with a link badge on the picture of each row that came from the bank.](../images/sync-your-bank-and-check-balances--ledger.png)
 
-Under the **Transactions** heading, a line says when Budget Owl last synced and which banks, for
+Under the **Transactions** heading, a line says when Nightjar Budget last synced and which banks, for
 example **Synced today at 4:01 AM · AMEX, SoFi**. If a bank is behind, the line says which one
 instead, such as **Couldn't reach SoFi since Dec 27, 2026.** Select **See Bank connections** to
 fix it. On the phone, the line is under the **Transactions** heading too.
@@ -74,7 +74,7 @@ fix it. On the phone, the line is under the **Transactions** heading too.
 Select a transaction from your bank to see which bank it came from, for example **Synced from AMEX
 · checked today at 4:01 AM.**
 
-**Recording a payment the bank already brought in?** Budget Owl offers the bank's transaction, so
+**Recording a payment the bank already brought in?** Nightjar Budget offers the bank's transaction, so
 you don't count it twice. See
 [Record a payment your bank has already brought in](use-the-banks-row.md).
 
@@ -140,7 +140,7 @@ The line about the bank going quiet is also under the account on **Banks**.
 
 1. Go to **Accounts**.
 
-   Linked accounts are under **Linked to your bank**. Its heading says when Budget Owl last
+   Linked accounts are under **Linked to your bank**. Its heading says when Nightjar Budget last
    checked, and each account shows that time beside its balance. If the bank's balance is from an
    earlier day, a line says _"Your bank's latest figure is from"_ that day. When the two balances
    agree, the account says **Matches your bank**. When they differ, a line says what your bank has,
@@ -156,7 +156,7 @@ The line about the bank going quiet is also under the account on **Banks**.
 2. Select that line, then **Use the bank's balance** under what it lists.
 
    The list says why the two differ. Read
-   [When your bank and Budget Owl disagree](#when-your-bank-and-budget-owl-disagree).
+   [When your bank and Nightjar Budget disagree](#when-your-bank-and-budget-owl-disagree).
 
    If charges are still pending at the bank, a warning comes first:
    _"3 charges are still pending at the bank. They'll arrive on their own once they post.
@@ -176,16 +176,16 @@ The line about the bank going quiet is also under the account on **Banks**.
 
    ![The Correct the balance window filled in with 2510.15, showing a correction of $30.00, with Correct balance ringed.](../images/sync-your-bank-and-check-balances--correct.png)
 
-Budget Owl **never** corrects a balance on its own. A difference can have a reason worth finding
+Nightjar Budget **never** corrects a balance on its own. A difference can have a reason worth finding
 first, such as a payment recorded twice or a row you skipped.
 
 If the account has [unanswered questions](answer-bank-questions.md), you're asked to answer those
 first, because the answers can change the difference.
 
-## When your bank and Budget Owl disagree
+## When your bank and Nightjar Budget disagree
 
 The two can differ for a while, and usually for a simple reason: you entered something the bank
-hasn't finished processing yet. Budget Owl only brings in transactions the bank has finished, so
+hasn't finished processing yet. Nightjar Budget only brings in transactions the bank has finished, so
 until a charge posts, it's in your balance but not in the bank's.
 
 1. Go to **Accounts**.
@@ -209,13 +209,13 @@ until a charge posts, it's in your balance but not in the bank's.
 
 3. Select an entry to open it in **Transactions**, where you can edit or delete it as usual.
 
-   Pending charges don't open. They aren't in Budget Owl yet.
+   Pending charges don't open. They aren't in Nightjar Budget yet.
 
 What to do next:
 
 - **The bank's pending charges explain it.** Nothing. They come in once the bank posts them.
   Correcting now would count them twice.
-- **The whole difference is still pending.** Nothing. When the bank posts each one, Budget Owl
+- **The whole difference is still pending.** Nothing. When the bank posts each one, Nightjar Budget
   asks whether it's [the same one](answer-bank-questions.md), even if the amount changed, like a
   tip, and the difference goes away.
 - **An entry is a mistake or a duplicate.** Open it and delete it.
@@ -301,12 +301,12 @@ accounts kept by hand. There are no buttons to check, link, import or change any
 ## Things that can go wrong
 
 **"Couldn't reach your bank since" a date.**
-Budget Owl hasn't heard from your bank since then. Go to **Banks**: the connection says what went
+Nightjar Budget hasn't heard from your bank since then. Go to **Banks**: the connection says what went
 wrong, such as needing to reconnect, and you can try **Check now**. Figures from the bank stay as
 they were until it's reached again.
 
 **"Harbor Credit Union hasn't sent anything new since" a date.**
-Budget Owl still checks, but nothing new has come from your bank through SimpleFIN since then.
+Nightjar Budget still checks, but nothing new has come from your bank through SimpleFIN since then.
 Sign in at SimpleFIN Bridge, where your bank may ask you to sign in again. Then select
 **Check now**.
 
@@ -315,7 +315,7 @@ The connection won't be checked on its own right now: it has no linked accounts,
 needs reconnecting, or bank connections are switched off. The card says which.
 
 **"1 bank row couldn't be read. Type it by hand."**
-The bank sent something Budget Owl couldn't understand. Find the transaction on your bank's
+The bank sent something Nightjar Budget couldn't understand. Find the transaction on your bank's
 statement, [type it in](record-a-transaction.md), then select **Dismiss**.
 
 **"SimpleFIN no longer returns this account."**

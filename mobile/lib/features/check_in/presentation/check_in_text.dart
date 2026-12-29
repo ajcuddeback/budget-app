@@ -1,10 +1,10 @@
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/money/money.dart';
-import 'package:budget_owl/features/check_in/domain/check_in.dart';
-import 'package:budget_owl/l10n/gen/app_localizations.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/money/money.dart';
+import 'package:nightjar/features/check_in/domain/check_in.dart';
+import 'package:nightjar/l10n/gen/app_localizations.dart';
 
 /// Every sentence the check-in shows, made here once from the web's own keys, as
 /// `check-in-text.ts` makes them (and tested beside it).

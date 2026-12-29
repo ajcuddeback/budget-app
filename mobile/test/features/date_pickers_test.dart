@@ -1,12 +1,12 @@
-import 'package:budget_owl/core/config/environment.dart';
-import 'package:budget_owl/features/bills/domain/bill.dart';
-import 'package:budget_owl/features/bills/domain/requests.dart';
-import 'package:budget_owl/features/bills/presentation/schedule_fields.dart';
-import 'package:budget_owl/l10n/gen/app_localizations.dart';
-import 'package:budget_owl/l10n/gen/app_localizations_en.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/config/environment.dart';
+import 'package:nightjar/features/bills/domain/bill.dart';
+import 'package:nightjar/features/bills/domain/requests.dart';
+import 'package:nightjar/features/bills/presentation/schedule_fields.dart';
+import 'package:nightjar/l10n/gen/app_localizations.dart';
+import 'package:nightjar/l10n/gen/app_localizations_en.dart';
 
 import '../support/fixture_server.dart';
 import '../support/harness.dart';

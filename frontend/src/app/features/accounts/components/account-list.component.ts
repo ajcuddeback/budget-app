@@ -168,7 +168,7 @@ export class AccountListComponent {
     return at ? this.i18n.formatTime(at) : null;
   }
 
-  /** The bank and Budget Owl agree to the cent. Absent figures are not agreement. */
+  /** The bank and Nightjar Budget agree to the cent. Absent figures are not agreement. */
   protected matches(account: Account): boolean {
     const difference = account.bank?.difference;
     return difference !== undefined && sameAmount(difference, '0');

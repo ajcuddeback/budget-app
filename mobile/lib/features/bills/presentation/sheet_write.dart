@@ -1,7 +1,7 @@
-import 'package:budget_owl/core/cache/cached_resource.dart';
-import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/cache/cached_resource.dart';
+import 'package:nightjar/core/errors/app_error.dart';
 
 /// The one write a bill or paycheck sheet sends: [busy] while it runs, closed with the notice on
 /// success, and on a refusal kept open with it in [failure]. A `409` means the screens

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Restore Budget Owl's database from a backup made by deploy/backup.sh.
+# Restore Nightjar's database from a backup made by deploy/backup.sh.
 #
 #   deploy/restore.sh BACKUP                       # onto a new, empty install
 #   deploy/restore.sh BACKUP --replace             # over a database that has data in it
@@ -7,7 +7,7 @@
 #   deploy/restore.sh BACKUP --signers old-server.allowed_signers   # made by another server
 #
 # Options:
-#   --replace                 allow replacing a database that already has Budget Owl in it.
+#   --replace                 allow replacing a database that already has Nightjar Budget in it.
 #                             A safety backup of what is there now is taken first.
 #   --signers FILE            the allowed_signers line(s) of the server(s) whose backups you
 #                             trust (default: this server's own, from its signing key).
@@ -36,9 +36,9 @@
 #   3. checks for a database left behind by an interrupted restore;
 #   4. checks pg_restore can read it, and that the date it was made (inside the signed bytes)
 #      matches the date in its name;
-#   5. refuses if the database already holds Budget Owl, unless you gave --replace;
+#   5. refuses if the database already holds Nightjar Budget, unless you gave --replace;
 #   6. stops the app, and restores into a separate scratch database;
-#   7. checks what came back: a Budget Owl schema, not newer than this version understands;
+#   7. checks what came back: a Nightjar Budget schema, not newer than this version understands;
 #   8. with --replace, takes a safety backup; then, in ONE transaction, renames the live database
 #      to budgetowl_restore_previous and the restored one into its place;
 #   9. re-applies the application role's grants (ADR-0030), starts the app, and drops the
@@ -254,15 +254,15 @@ SQL
 )
 if [ "$has_target" -eq 0 ]; then
   if [ "$has_previous" -gt 0 ]; then
-    die 7 "Budget Owl's database is missing, and the one from before an interrupted restore is
+    die 7 "Nightjar's database is missing, and the one from before an interrupted restore is
        still here as $PREVIOUS. Put it back, then start the app:
          docker compose exec db psql -U <DB_USER> -d postgres -c 'ALTER DATABASE $PREVIOUS RENAME TO <DB_NAME>'
          docker compose up -d"
   elif [ "$has_scratch" -gt 0 ]; then
-    die 7 "Budget Owl's database is missing; an interrupted restore left its data in $SCRATCH.
+    die 7 "Nightjar's database is missing; an interrupted restore left its data in $SCRATCH.
        Check it, then: ALTER DATABASE $SCRATCH RENAME TO <DB_NAME>;  and docker compose up -d"
   fi
-  die 1 "Budget Owl's database does not exist in the '$DB_SERVICE' container."
+  die 1 "Nightjar's database does not exist in the '$DB_SERVICE' container."
 fi
 if [ "$has_failed" -gt 0 ]; then
   die 7 "$FAILED is still here: the restored database you set aside when you went back to the
@@ -281,7 +281,7 @@ fi
 #    not the name: an old signed backup renamed to tonight's name still verifies. The archive's
 #    own "created at", inside the signed bytes, is what to believe.
 toc=$(stream | db_sh 'pg_restore --list; s=$?; cat >/dev/null; exit $s' 2>/dev/null) \
-  || die 1 "pg_restore cannot read this backup (wrong key, or not a Budget Owl backup). Nothing was changed."
+  || die 1 "pg_restore cannot read this backup (wrong key, or not a Nightjar Budget backup). Nothing was changed."
 created=$(sed -n 's/^;[[:space:]]*Archive created at //p' <<<"$toc" | head -1)
 created_epoch=$(date -u -d "$created" +%s 2>/dev/null || true)
 named_epoch=$(name_epoch "$share_backup")
@@ -301,7 +301,7 @@ fi
 # 5. Is there something here to lose?
 tables=$(db_psql "" -At -c "SELECT count(*) FROM pg_tables WHERE schemaname = 'public'")
 if [ "$tables" -gt 0 ] && [ "$replace" -ne 1 ]; then
-  die 4 "the database already has Budget Owl in it ($tables tables). Restoring would replace
+  die 4 "the database already has Nightjar Budget in it ($tables tables). Restoring would replace
        everything in it. Nothing was changed.
 
        If that is what you want, run this again with --replace. A safety backup of what is
@@ -324,11 +324,11 @@ cleanup() {
     if [ ${#was_running[@]} -gt 0 ] && [ "$status" -ne 0 ]; then
       log "Starting ${was_running[*]} again on the database it had."
       dc start "${was_running[@]}" >/dev/null 2>&1 \
-        || log "Budget Owl is STOPPED and did not start again. Start it: docker compose up -d"
+        || log "Nightjar Budget is STOPPED and did not start again. Start it: docker compose up -d"
     fi
   elif [ "$status" -ne 0 ]; then
     log "The restore stopped after the restored database was swapped in."
-    log "Budget Owl may be STOPPED. Check with: docker compose ps"
+    log "Nightjar Budget may be STOPPED. Check with: docker compose ps"
     go_back
   fi
 }
@@ -356,9 +356,9 @@ stream | db_sh 'exec pg_restore --no-owner --no-privileges --exit-on-error --sin
                   -w -U "$POSTGRES_USER" -d budgetowl_restore_scratch' \
   || die 1 "the restore failed. The database you had is untouched."
 
-# 7. Is it a Budget Owl database, and one this version can run?
+# 7. Is it a Nightjar Budget database, and one this version can run?
 restored=$(schema_version "$SCRATCH")
-[ -n "$restored" ] || die 1 "the backup holds no Budget Owl schema history. Nothing was changed."
+[ -n "$restored" ] || die 1 "the backup holds no Nightjar Budget schema history. Nothing was changed."
 failed=$(db_psql "$SCRATCH" -At -c "SELECT count(*) FROM flyway_schema_history WHERE NOT success")
 [ "$failed" -eq 0 ] || die 1 "the backup records $failed failed migration(s); it was taken from a
        broken database. Choose an earlier backup. Nothing was changed."
@@ -373,7 +373,7 @@ elif [ -z "$shipped" ]; then
        (docker compose build), or, if you are sure, run again with --skip-version-check.
        Nothing was changed."
 elif [ "$restored" -gt "$shipped" ]; then
-  die 5 "this backup was made by a NEWER Budget Owl (schema $restored); the version here only
+  die 5 "this backup was made by a NEWER Nightjar Budget (schema $restored); the version here only
        knows up to schema $shipped. Migrations cannot be undone, so this version cannot run it.
        Check out the version that made the backup (its name is in the file name), build it,
        and restore again. Nothing was changed."
@@ -397,7 +397,7 @@ if [ "$tables" -gt 0 ]; then
 fi
 
 # One transaction: either both renames happen or neither does, so there is never a moment with
-# no database under Budget Owl's name. The old one is kept, renamed, until the app is healthy.
+# no database under Nightjar's name. The old one is kept, renamed, until the app is healthy.
 swapped=1
 db_admin_sql >/dev/null <<SQL || { swapped=0; die 1 "swapping the restored database in failed; nothing was changed."; }
 SELECT pg_terminate_backend(pid, 5000) FROM pg_stat_activity WHERE datname IN (:'target', '$SCRATCH');
@@ -426,19 +426,19 @@ log "Restored: $users people, $households household, $accounts accounts, $transa
 log "Everybody signs in again, on the web and on phones. Then check Devices for anything unexpected."
 
 if [ "$start" -eq 1 ]; then
-  log "Starting Budget Owl..."
+  log "Starting Nightjar Budget..."
   dc up -d >&2
   if wait_healthy "$API_SERVICE" 300; then
     db_admin_sql <<<"DROP DATABASE IF EXISTS $PREVIOUS WITH (FORCE);" >/dev/null
-    log "Budget Owl is running on the restored data."
+    log "Nightjar Budget is running on the restored data."
   else
-    log "Budget Owl did NOT come up healthy on the restored data. Look at: docker compose logs $API_SERVICE"
+    log "Nightjar Budget did NOT come up healthy on the restored data. Look at: docker compose logs $API_SERVICE"
     [ -z "${safety:-}" ] || log "A safety backup of what was there is also in $safety"
     # The EXIT trap prints how to go back to the previous database.
     exit 1
   fi
 else
-  log "Budget Owl is STOPPED (--no-start). Start it with: docker compose up -d"
+  log "Nightjar Budget is STOPPED (--no-start). Start it with: docker compose up -d"
   log "Once it is healthy on the restored data, drop the old database:"
   log "  docker compose exec db psql -U <DB_USER> -d postgres -c 'DROP DATABASE $PREVIOUS'"
   go_back

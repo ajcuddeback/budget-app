@@ -123,7 +123,7 @@ test.describe('the weekly check-in, as an owner', () => {
       page.getByText('Emergency fund · $2,340.00 → $2,403.00 of $6,000.00'),
     ).toBeVisible();
     await expect(page.getByText('Weekly target becomes $543.00.')).toBeVisible();
-    await expect(page.getByText(/Budget Owl moves no money/).first()).toBeVisible();
+    await expect(page.getByText(/Nightjar Budget moves no money/).first()).toBeVisible();
 
     await page.getByRole('radio', { name: /Emergency fund/ }).check();
     await expect(page.getByRole('radio', { name: /Emergency fund/ })).toBeChecked();

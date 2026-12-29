@@ -178,8 +178,8 @@ public final class DatabaseLogAppender extends UnsynchronizedAppenderBase<ILoggi
 
     /**
      * Whether an event is stored at all. Not a drop: nothing is counted, since nothing was lost
-     * that the stored copy keeps. Budget Owl's own lines are kept at every level they are logged
-     * at; anyone else's from Info up, and Hibernate's SQL and bind lines never.
+     * that the stored copy keeps. Nightjar's own lines are kept at every level they are logged at;
+     * anyone else's from Info up, and Hibernate's SQL and bind lines never.
      */
     static boolean kept(ILoggingEvent event) {
         String logger = event.getLoggerName();

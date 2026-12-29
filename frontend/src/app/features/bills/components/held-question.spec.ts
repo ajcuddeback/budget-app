@@ -179,7 +179,7 @@ describe('BillMatchesStore, what an answer to the held question did (#176)', () 
     http.expectOne('/api/bill-matches').flush(empty);
     await undo;
     expect(store.notice()).toEqual({
-      text: "Undone. Budget Owl won't ask about this payment again.",
+      text: "Undone. Nightjar Budget won't ask about this payment again.",
       undo: null,
     });
   });

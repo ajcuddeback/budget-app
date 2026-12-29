@@ -108,7 +108,7 @@ transactions each is on, and nothing to change.
 **"Up to 10 tags on a transaction."** The transaction already has ten. Take one off with its **×**
 first.
 
-**A name is still in the box when you select Save.** That's fine: Budget Owl adds it as a tag when
+**A name is still in the box when you select Save.** That's fine: Nightjar Budget adds it as a tag when
 it saves.
 
 **There's no Tag filter on Transactions, or no Tag choice on Insights.** On **Transactions**,

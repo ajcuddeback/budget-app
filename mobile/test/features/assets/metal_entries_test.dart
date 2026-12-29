@@ -1,9 +1,9 @@
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/core/routing/router.dart';
-import 'package:budget_owl/features/assets/domain/metal_history.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/core/routing/router.dart';
+import 'package:nightjar/features/assets/domain/metal_history.dart';
 
 import '../../support/asset_card_steps.dart';
 import '../../support/harness.dart';

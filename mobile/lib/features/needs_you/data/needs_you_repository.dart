@@ -1,20 +1,20 @@
-import 'package:budget_owl/core/cache/cached_resource.dart';
-import 'package:budget_owl/core/config/environment.dart';
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/core/session/kept_later.dart';
-import 'package:budget_owl/features/accounts/data/accounts.dart';
-import 'package:budget_owl/features/bank/data/bank_pairs_repository.dart';
-import 'package:budget_owl/features/bank/data/bank_repository.dart';
-import 'package:budget_owl/features/bills/data/bill_suggestions.dart';
-import 'package:budget_owl/features/bills/data/bills_repository.dart';
-import 'package:budget_owl/features/bills/data/statement_names.dart';
-import 'package:budget_owl/features/home/domain/home_cards.dart' show openAccounts;
-import 'package:budget_owl/features/needs_you/domain/needs_you.dart';
-import 'package:budget_owl/features/transactions/data/transactions_repository.dart';
-import 'package:budget_owl/features/transactions/domain/transaction.dart';
-import 'package:budget_owl/shared/year_month.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nightjar/core/cache/cached_resource.dart';
+import 'package:nightjar/core/config/environment.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/core/session/kept_later.dart';
+import 'package:nightjar/features/accounts/data/accounts.dart';
+import 'package:nightjar/features/bank/data/bank_pairs_repository.dart';
+import 'package:nightjar/features/bank/data/bank_repository.dart';
+import 'package:nightjar/features/bills/data/bill_suggestions.dart';
+import 'package:nightjar/features/bills/data/bills_repository.dart';
+import 'package:nightjar/features/bills/data/statement_names.dart';
+import 'package:nightjar/features/home/domain/home_cards.dart' show openAccounts;
+import 'package:nightjar/features/needs_you/domain/needs_you.dart';
+import 'package:nightjar/features/transactions/data/transactions_repository.dart';
+import 'package:nightjar/features/transactions/domain/transaction.dart';
+import 'package:nightjar/shared/year_month.dart';
 
 /// The rows with no category: the Transactions filter's own read, so they share one cached copy.
 const LedgerQuery uncategorisedQuery = LedgerQuery(uncategorised: true);

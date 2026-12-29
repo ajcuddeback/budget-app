@@ -1,19 +1,19 @@
 import 'dart:async';
 
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/money/money.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/features/assets/data/investment_repository.dart';
-import 'package:budget_owl/features/assets/data/moves_repository.dart';
-import 'package:budget_owl/features/assets/domain/asset.dart';
-import 'package:budget_owl/features/assets/domain/moves.dart';
-import 'package:budget_owl/features/assets/presentation/move_money_sheet.dart';
-import 'package:budget_owl/shared/widgets/plan_widgets.dart';
-import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/money/money.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/features/assets/data/investment_repository.dart';
+import 'package:nightjar/features/assets/data/moves_repository.dart';
+import 'package:nightjar/features/assets/domain/asset.dart';
+import 'package:nightjar/features/assets/domain/moves.dart';
+import 'package:nightjar/features/assets/presentation/move_money_sheet.dart';
+import 'package:nightjar/shared/widgets/plan_widgets.dart';
+import 'package:nightjar/shared/widgets/status.dart';
 
 /// The one sentence an investment says about money moved over the range (#161): put in, taken
 /// out, and what it grew by, worked out by the server. Null with nothing moved yet.

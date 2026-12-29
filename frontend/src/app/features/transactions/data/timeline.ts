@@ -25,7 +25,7 @@ export interface RowSignals {
    * pairing window's end, ADR-0082). Absent for a row that is not waiting.
    */
   readonly askFrom: ReadonlyMap<string, string>;
-  /** Marked by a statement name, or paired by the matcher: "Matched by Budget Owl". */
+  /** Marked by a statement name, or paired by the matcher: "Matched by Nightjar Budget". */
   readonly matched: ReadonlySet<string>;
 }
 

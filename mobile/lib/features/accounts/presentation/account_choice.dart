@@ -1,6 +1,6 @@
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/features/accounts/data/accounts.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/features/accounts/data/accounts.dart';
 
 /// The accounts a plan item may name as what paid it: open, and in [currency] — the household's.
 /// An archived one is a `409` and one in another currency a `400` (ADR-0022), so neither is offered.

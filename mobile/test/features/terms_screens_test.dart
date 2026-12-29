@@ -1,6 +1,6 @@
-import 'package:budget_owl/features/debt/presentation/debt_detail_screen.dart' show DebtTab;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/features/debt/presentation/debt_detail_screen.dart' show DebtTab;
 
 import '../support/fixture_server.dart';
 import '../support/harness.dart';

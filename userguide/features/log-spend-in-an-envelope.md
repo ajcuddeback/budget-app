@@ -39,7 +39,7 @@ You need an envelope. If you haven't set one up, start with
 
    ![The Paid with list under Amount, set to Everyday Checking.](../images/log-spend-in-an-envelope--paid-with.png)
 
-   Budget Owl then records the spending in that account too, in the same step, so you don't have
+   Nightjar Budget then records the spending in that account too, in the same step, so you don't have
    to record it again as a transaction. Leave it on **Not from an account** for cash, or if you
    don't keep track of your accounts here.
 
@@ -76,8 +76,8 @@ Every entry says where it came from:
 An entry linked to a transaction also says **Paid from** and the account. Select it to see the
 transaction.
 
-The difference matters: one is what you told Budget Owl, the other is tied to a real record of
-the purchase. Budget Owl never files a transaction into an envelope on its own, however
+The difference matters: one is what you told Nightjar Budget, the other is tied to a real record of
+the purchase. Nightjar never files a transaction into an envelope on its own, however
 obvious the match looks — that's your decision to make.
 
 To correct an entry, select **Edit** or **Delete** on it.
@@ -98,7 +98,7 @@ transaction too, and the other way round.
 
 The same goes for a transaction you put in an envelope: change its date or amount on the
 transactions page and the entry follows. If you move its date into another month, the entry goes
-to that month's copy of the same envelope. If that month has no such envelope, Budget Owl says
+to that month's copy of the same envelope. If that month has no such envelope, Nightjar Budget says
 so and changes nothing — take the entry out of the envelope first, or add the envelope to that
 month.
 
@@ -109,11 +109,11 @@ Its jar is empty.
 
 ![The Eating Out jar: Over by $11.20, Spent $41.20 of $30.00, its jar marked as over.](../images/log-spend-in-an-envelope--overspent.png)
 
-Budget Owl doesn't round this up to zero or hide it. Being $11.20 over is the thing you need to
+Nightjar Budget doesn't round this up to zero or hide it. Being $11.20 over is the thing you need to
 know, and it stays on the screen until the month turns.
 
 **Still free this month** goes down by the amount you're over, and so does **What's left this
-month** on the **Bills & income** tab. Budget Owl counts the envelope at what you spent, not what
+month** on the **Bills & income** tab. Nightjar Budget counts the envelope at what you spent, not what
 you set aside. On **Bills & income**, **Spent past envelopes** lists each envelope that's over. See
 [When you spend more than you planned](see-whats-left-this-month.md#when-you-spend-more-than-you-planned).
 

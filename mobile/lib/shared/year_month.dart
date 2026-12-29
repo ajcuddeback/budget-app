@@ -1,6 +1,6 @@
-import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:intl/intl.dart';
 import 'package:meta/meta.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
 
 /// A month as a **label** — `2026-08` — never a range of instants (ADR-0031).
 ///

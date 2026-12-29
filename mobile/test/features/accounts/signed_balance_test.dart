@@ -1,7 +1,7 @@
-import 'package:budget_owl/features/accounts/domain/signed_balance.dart';
-import 'package:budget_owl/features/accounts/presentation/balance_field.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/features/accounts/domain/signed_balance.dart';
+import 'package:nightjar/features/accounts/presentation/balance_field.dart';
 
 /// A balance as a figure and a side (#147): the same rules as the web's `signed-balance.spec.ts`.
 void main() {

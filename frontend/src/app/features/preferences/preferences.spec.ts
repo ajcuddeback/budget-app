@@ -188,7 +188,7 @@ describe('PreferencesPage', () => {
       'Privacy and sign-in',
       'About',
     ]);
-    expect(text(fixture)).toContain('Budget Owl 0.9.0');
+    expect(text(fixture)).toContain('Nightjar Budget 0.9.0');
     expect(text(fixture)).toContain('Stored on your server only.');
     for (const cut of ['Week starts on', 'Hide amounts', 'Changed ', 'Updated ']) {
       expect(text(fixture)).not.toContain(cut);

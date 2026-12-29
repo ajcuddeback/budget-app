@@ -1,14 +1,14 @@
-import 'package:budget_owl/core/cache/cached_resource.dart';
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/features/categories/data/categories.dart';
-import 'package:budget_owl/features/categories/domain/requests.dart';
-import 'package:budget_owl/shared/widgets/status.dart';
-import 'package:budget_owl/shared/widgets/validation.dart';
-import 'package:budget_owl/shared/widgets/write_failure.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/cache/cached_resource.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/features/categories/data/categories.dart';
+import 'package:nightjar/features/categories/domain/requests.dart';
+import 'package:nightjar/shared/widgets/status.dart';
+import 'package:nightjar/shared/widgets/validation.dart';
+import 'package:nightjar/shared/widgets/write_failure.dart';
 
 /// Opens the add or edit sheet on the root navigator. [parentId] pre-selects a parent ("Add a
 /// sub-category" on a row). Returns the notice to show, or null when nothing was saved.

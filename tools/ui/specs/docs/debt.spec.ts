@@ -425,8 +425,8 @@ test('@doc logging a debt payment', async ({ page, doc }) => {
     { highlight: takeIt, step: 7 },
   );
 
-  // The line that used to sit here — "Budget Owl works out how much went on interest…" — is shown
-  // only while there is no split to show, so with the preview answering it is not on screen.
+  // The line that used to sit here — "Nightjar Budget works out how much went on interest…" — is
+  // shown only while there is no split to show, so with the preview answering it is not on screen.
   await doc.capture('note', 'The Note box at the foot of the window, above Record it and Cancel.', {
     highlight: dialog.getByLabel('Note'),
     step: 8,

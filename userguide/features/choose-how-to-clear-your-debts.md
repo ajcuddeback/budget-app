@@ -127,7 +127,7 @@ One row per debt, in the order you chose. Each row shows where the plan puts the
   purpose. When rung 1 goes, its minimum _and_ the extra roll down to rung 2, which is why each one
   is gone sooner than its own payment suggests. A last line says how much it gets then: _"$787.00
   once Visa is gone."_
-- **42.1% paid** and the bar show how much you've paid off, for a debt you told Budget Owl what it
+- **42.1% paid** and the bar show how much you've paid off, for a debt you told Nightjar Budget what it
   started at. **Gone August 2028** is the month it is cleared.
 
 The chip beside the name says where the balance comes from and when it was last confirmed, such as
@@ -141,7 +141,7 @@ and your extra go to the next one."_
 ![The line at the foot of Your debts: Minimums, each counted once in Budget: $645.00.](../images/choose-how-to-clear-your-debts--footer.png)
 
 The $645.00 of minimums at the foot is the same money as the debt payments on your **Budget** page.
-Budget Owl counts it once, not twice, but only because you told it which bill pays which minimum.
+Nightjar Budget counts it once, not twice, but only because you told it which bill pays which minimum.
 If a figure looks doubled, that link is what's missing: [Add a debt](add-a-debt.md), step 9.
 
 ## The chart
@@ -172,7 +172,7 @@ Once your plan has some history, the chart starts further back. Three things are
   chart, such as **1, 2**; the list always names each one.
 
 Underneath, a line says where the **Actual** line starts and why: _"Actual progress starts Jan 31,
-2026, when Visa's balance was first recorded."_ The line can't start earlier than Budget Owl has a
+2026, when Visa's balance was first recorded."_ The line can't start earlier than Nightjar Budget has a
 balance to build it from. To push it back, see [Add an old statement](add-an-old-statement.md).
 
 Select **1 year** to see only the last year, or **All** for everything since the line began.
@@ -263,7 +263,7 @@ That's arithmetic, not a mistake you made. The rest of the plan still works, and
 usually the one to move to rung 1.
 
 **"A debt says Rate not available."**
-Budget Owl couldn't work a rate out from the figures it has, so it says so rather than printing 0%.
+Nightjar Budget couldn't work a rate out from the figures it has, so it says so rather than printing 0%.
 Select **Edit terms** and enter the rate from the statement.
 
 **"The two orders look identical."**

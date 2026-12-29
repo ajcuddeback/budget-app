@@ -1,10 +1,10 @@
-import 'package:budget_owl/core/routing/destinations.dart';
-import 'package:budget_owl/core/routing/router.dart';
-import 'package:budget_owl/core/routing/shell.dart';
-import 'package:budget_owl/shared/widgets/place_tabs.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/routing/destinations.dart';
+import 'package:nightjar/core/routing/router.dart';
+import 'package:nightjar/core/routing/shell.dart';
+import 'package:nightjar/shared/widgets/place_tabs.dart';
 
 import '../support/bill_match_shape.dart';
 import '../support/fixture_server.dart';

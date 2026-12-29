@@ -1,6 +1,6 @@
-import 'package:budget_owl/core/theme/app_theme.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/theme/app_theme.dart';
+import 'package:nightjar/core/theme/tokens.dart';
 
 /// A place's tabs, under its title (mobile-app.md, *Places, tabs and routes*): a sunk pill track,
 /// the current tab raised on the card's ground. Each tab is a button marked selected for a screen

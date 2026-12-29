@@ -1,6 +1,6 @@
-import 'package:budget_owl/shared/payee_look.dart';
-import 'package:budget_owl/shared/widgets/bo_icons.g.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nightjar/shared/payee_look.dart';
+import 'package:nightjar/shared/widgets/bo_icons.g.dart';
 
 // The same vectors are asserted on the web (frontend/src/app/shared/payee-look.spec.ts), so a payee
 // gets the same colour and icon on both. Change them together. The web's NFC case has no twin here:

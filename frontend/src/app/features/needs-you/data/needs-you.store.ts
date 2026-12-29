@@ -84,10 +84,11 @@ export interface Uncategorised {
 }
 
 /**
- * *Needs you* (`bank-connections.md`, *Redesign (A)*): every question Budget Owl could not settle,
- * in one order, for the page and for Home's first three. The bank's and the bills' questions are
- * their own stores', answered exactly as before; this adds the bills kept by hand, the bills it
- * suggests, the rows with no category and the last bank check. Provided by the page that shows it.
+ * *Needs you* (`bank-connections.md`, *Redesign (A)*): every question Nightjar Budget could not
+ * settle, in one order, for the page and for Home's first three. The bank's and the bills'
+ * questions are their own stores', answered exactly as before; this adds the bills kept by hand,
+ * the bills it suggests, the rows with no category and the last bank check. Provided by the page
+ * that shows it.
  *
  * Each kind loads and fails alone. Every answer re-reads what it answered, so an answer that lost a
  * race with another screen (a `409`, a `404`) shows what is true now.

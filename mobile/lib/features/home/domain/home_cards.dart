@@ -1,10 +1,10 @@
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/features/accounts/data/accounts.dart';
-import 'package:budget_owl/features/bills/domain/bill.dart';
-import 'package:budget_owl/features/envelopes/domain/envelope.dart';
-import 'package:budget_owl/features/goals/domain/goal.dart';
-import 'package:budget_owl/features/insights/domain/reports.dart';
-import 'package:budget_owl/shared/figures.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/features/accounts/data/accounts.dart';
+import 'package:nightjar/features/bills/domain/bill.dart';
+import 'package:nightjar/features/envelopes/domain/envelope.dart';
+import 'package:nightjar/features/goals/domain/goal.dart';
+import 'package:nightjar/features/insights/domain/reports.dart';
+import 'package:nightjar/shared/figures.dart';
 
 /// What Home's cards choose to show from each endpoint (dashboard.md, Cards). **Selection only**:
 /// every figure a card shows is one its endpoint sent, and nothing here adds two amounts.

@@ -1,4 +1,4 @@
-package app.budgetowl.budget_owl
+package app.nightjar.night_jar
 
 import android.content.ContentResolver
 import android.content.Context
@@ -18,7 +18,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 
 /**
- * A statement file another app (the bank's) shares to Budget Owl: ACTION_SEND with EXTRA_STREAM,
+ * A statement file another app (the bank's) shares to Nightjar Budget: ACTION_SEND with EXTRA_STREAM,
  * or ACTION_VIEW (issue #119). Dart's lib/core/platform/shared_file.dart is the other end.
  *
  * Every guard is here, on the native side, before Dart sees a byte:
@@ -38,7 +38,7 @@ import java.util.concurrent.atomic.AtomicReference
  *    answer within [TIMEOUT_MS] (a stalled provider is closed and answered `unreadable`).
  */
 internal object SharedFile {
-    /** The most Budget Owl imports (docs/features/file-import.md, decision 1): 5 MiB. */
+    /** The most Nightjar Budget imports (docs/features/file-import.md, decision 1): 5 MiB. */
     const val MAX_BYTES = 5L * 1024 * 1024
 
     /** A provider that stalls is cut off after this long. */

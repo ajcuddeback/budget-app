@@ -1,4 +1,4 @@
-import 'package:budget_owl/features/transactions/domain/transaction.dart';
+import 'package:nightjar/features/transactions/domain/transaction.dart';
 
 /// The most category chips *What was it?* offers before **Other…** (transactions.md, Redesign (A)).
 const int maxPayeeCategories = 2;

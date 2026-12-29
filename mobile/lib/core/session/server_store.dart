@@ -1,7 +1,7 @@
-import 'package:budget_owl/core/http/user_trust.dart';
-import 'package:budget_owl/core/server/server_address.dart';
-import 'package:budget_owl/core/storage/secure_store.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nightjar/core/http/user_trust.dart';
+import 'package:nightjar/core/server/server_address.dart';
+import 'package:nightjar/core/storage/secure_store.dart';
 
 /// The CA the current server is pinned to, for the screens that say so (S1): the Connect
 /// screen's choices and More → Server. Null for a server the system roots verify — the screens

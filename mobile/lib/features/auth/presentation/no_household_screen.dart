@@ -1,9 +1,9 @@
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/session/session.dart';
-import 'package:budget_owl/features/connect/presentation/auth_card.dart';
-import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/session/session.dart';
+import 'package:nightjar/features/connect/presentation/auth_card.dart';
+import 'package:nightjar/shared/widgets/screen.dart';
 
 /// A signed-in user who is in no household: an empty state, never an error
 /// (authentication-and-households.md). An invitation is the way in; signing out is the way back

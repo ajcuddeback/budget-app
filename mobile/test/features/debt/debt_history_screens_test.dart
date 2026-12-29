@@ -1,7 +1,7 @@
-import 'package:budget_owl/features/debt/domain/history.dart';
-import 'package:budget_owl/shared/widgets/months_line_chart.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/features/debt/domain/history.dart';
+import 'package:nightjar/shared/widgets/months_line_chart.dart';
 
 import '../../support/debt_history_shape.dart';
 import '../../support/fixture_server.dart';

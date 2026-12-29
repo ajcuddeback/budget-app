@@ -36,7 +36,7 @@ class IcsWriterTest {
     void a_name_cannot_close_its_event_and_open_another() {
         String ics =
                 IcsWriter.write(
-                        "Budget Owl",
+                        "Nightjar Budget",
                         STAMP,
                         List.of(
                                 new IcsWriter.Event(
@@ -50,7 +50,7 @@ class IcsWriterTest {
 
     @Test
     void every_line_ends_with_crlf_and_none_has_a_bare_newline() {
-        String ics = IcsWriter.write("Budget Owl", STAMP, List.of(event("Rent due")));
+        String ics = IcsWriter.write("Nightjar Budget", STAMP, List.of(event("Rent due")));
 
         assertThat(ics).endsWith("END:VCALENDAR\r\n");
         assertThat(ics.replace("\r\n", "")).doesNotContain("\n").doesNotContain("\r");
@@ -58,7 +58,7 @@ class IcsWriterTest {
 
     @Test
     void writes_an_all_day_event_that_ends_the_next_day() {
-        String ics = IcsWriter.write("Budget Owl", STAMP, List.of(event("Rent due")));
+        String ics = IcsWriter.write("Nightjar Budget", STAMP, List.of(event("Rent due")));
 
         assertThat(ics)
                 .contains("BEGIN:VCALENDAR\r\nVERSION:2.0\r\n")
@@ -115,7 +115,7 @@ class IcsWriterTest {
     void a_whole_document_has_no_line_longer_than_75_octets() {
         String ics =
                 IcsWriter.write(
-                        "Budget Owl",
+                        "Nightjar Budget",
                         STAMP,
                         List.of(
                                 event(

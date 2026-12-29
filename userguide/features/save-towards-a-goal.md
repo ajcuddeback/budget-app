@@ -1,7 +1,7 @@
 # Save towards a goal
 
 A goal is money you're putting aside for something: a trip, a new laptop, an emergency fund. Give
-it a name and how much it needs, with a month if you have one. Budget Owl shows how far along you
+it a name and how much it needs, with a month if you have one. Nightjar Budget shows how far along you
 are and when you'll get there, and takes what you plan to put aside each month off what's left to
 spend.
 
@@ -92,7 +92,7 @@ Do this when you move money towards a goal at your bank.
 
 5. If the goal is kept in an account, choose where the money came from in **From**.
 
-   - **Another account**, such as Everyday Checking: Budget Owl records the transfer from that
+   - **Another account**, such as Everyday Checking: Nightjar Budget records the transfer from that
      account into the goal's account as well, so both balances move. You don't have to record it
      again under **Transactions**.
    - **The goal's own account**: the money is already there, so nothing moves. It's only marked as
@@ -136,7 +136,7 @@ Sometimes you need some of it back, such as for a vet bill out of your emergency
 
    It starts on the goal's own account, because that's where the money already is. With that
    choice, or **Not into an account**, only the goal's figure changes, and the window says so.
-   Choose a different account, such as Everyday Checking, and Budget Owl records the money as going
+   Choose a different account, such as Everyday Checking, and Nightjar Budget records the money as going
    into that account too. The window says what it records under **Into**: a transfer from the goal's
    own account, so both balances move, or, for a goal kept in no account, the money arriving.
 
@@ -175,7 +175,7 @@ monthly amount, see [Change what you set aside each month](change-what-you-set-a
 page. It counts in full whether or not you've set it aside yet. See
 [See what's left this month](see-whats-left-this-month.md).
 
-**Budget Owl doesn't add interest or growth.** A goal is what you put in.
+**Nightjar Budget doesn't add interest or growth.** A goal is what you put in.
 
 ## Put a goal away, or delete it
 
@@ -220,7 +220,7 @@ goal's figure changes to match, and nothing in any account is touched.
 
 **"My savings account says more than the goal does."**
 That's expected. The goal counts only what you've recorded against it, and one account can hold
-money for several goals. Budget Owl shows both figures and doesn't try to make them agree.
+money for several goals. Nightjar Budget shows both figures and doesn't try to make them agree.
 
 ## Related
 

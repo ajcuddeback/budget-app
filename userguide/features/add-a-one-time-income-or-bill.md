@@ -137,7 +137,7 @@ For income:
 If the income has no account, there is no **Add to** choice. The window says **This income has no
 account. Use a deposit already recorded.** and you pick the deposit from the **Deposit** list.
 
-For a bill, select **Mark paid** on its row. Budget Owl either records the payment in the account
+For a bill, select **Mark paid** on its row. Nightjar Budget either records the payment in the account
 it knows the bill is paid from, or asks you to choose one, or to use a transaction you've already
 recorded. See [Mark a bill paid](mark-a-bill-paid.md).
 

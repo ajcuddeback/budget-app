@@ -1,4 +1,4 @@
-import 'package:budget_owl/core/json/json.dart';
+import 'package:nightjar/core/json/json.dart';
 
 /// The instance an operator runs: who may sign in, and how (admin-console.md).
 ///

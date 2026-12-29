@@ -297,7 +297,7 @@ One card, from `GET /api/periods/{M}/summary` only.
 Header *"Envelopes"*, then *"$313.50 left of $700.00"* (`totalRemaining`, `totalAllocated` from
 `GET /api/envelopes?period={M}`) and *"For spending that changes week to week."* (`--ink-2`).
 
-**The owl's one fix.** When any envelope's `remaining` is below zero, one note above the grid for
+**The nightjar's one fix.** When any envelope's `remaining` is below zero, one note above the grid for
 the envelope furthest over (largest `−remaining`; ties by name): `owl-calm.svg` (`--owl-sm`) on
 `--accent-soft`, *"Eating Out went $11.20 over."*, and *"Raising the plan moves no money. Still free
 stays the same."* (ADR-0064 already counts the larger of plan and spending, so raising the plan to
@@ -327,7 +327,7 @@ means spent."* (`--text-small`, `--ink-3`).
 **Last month's envelopes, in a month that already has some.** When `couldRepeat` is not empty and
 the month has envelopes, the *Repeat this every month?* offer (ADR-0051: one row per envelope with
 its amount and **Repeat {name} every month**) comes after the grid and its note, not above it, so
-the owl's fix is the one thing between Still free and the jars. Not for a `VIEWER`. Decided by the
+the nightjar's fix is the one thing between Still free and the jars. Not for a `VIEWER`. Decided by the
 lead on the owner's instruction, 2026-12-27 (`../plans/redesign-a.md`, *Owner decisions*, 10).
 
 ### The jar

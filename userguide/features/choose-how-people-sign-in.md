@@ -23,7 +23,7 @@ sends all three groups at once.
 
 ## Let anyone create an account
 
-Normally a new person gets into Budget Owl because you invited them. Opening registration drops
+Normally a new person gets into Nightjar Budget because you invited them. Opening registration drops
 that requirement: anybody who can reach your server can make themselves an account without asking
 you.
 
@@ -55,7 +55,7 @@ it was open stay.
 ## Email and password sign-in
 
 This is how everybody signs in to a new server, and it never goes away: in the screen's words,
-_Email and password is a permanent part of Budget Owl._ Once another way in is working you can
+_Email and password is a permanent part of Nightjar Budget._ Once another way in is working you can
 stop offering it, and you can always offer it again.
 
 ### Why there is no switch yet
@@ -66,7 +66,7 @@ change it.
 
 ![The Email and password group with no tick box, showing "Email and password sign-in is on." and a panel headed "This cannot be turned off yet".](../images/choose-how-people-sign-in--password-locked.png)
 
-This is a guard, not a fault. Budget Owl will not let you put away the way in that works until
+This is a guard, not a fault. Nightjar Budget will not let you put away the way in that works until
 somebody has come in through the new one and proved it works. Otherwise a provider that is not
 quite configured leaves nobody able to reach their own records, on hardware in their own house,
 with nobody to ring.
@@ -90,15 +90,15 @@ your household sign in through it once.
 
    **Saved.** appears, and the sign-in page stops offering an email address and a password.
 
-**Write that command down somewhere that is not Budget Owl.** If your provider stops working
+**Write that command down somewhere that is not Nightjar Budget.** If your provider stops working
 afterwards, the sign-in page has nothing left to offer and no screen can help you — see
 [Nobody can sign in](../installing.md#nobody-can-sign-in).
 
 ## Use your own sign-in provider
 
-If you already run something your household signs in to, Budget Owl can use it as a second way
+If you already run something your household signs in to, Nightjar Budget can use it as a second way
 in. You will need three things from that provider before you start: the address it publishes its
-configuration at, the identifier it issued for Budget Owl, and the secret that goes with that
+configuration at, the identifier it issued for Nightjar, and the secret that goes with that
 identifier.
 
 1. Select **Settings** in the menu on the left, then select the **Admin** tab.
@@ -115,7 +115,7 @@ identifier.
 
    Use `https`. The screen says why: your client secret is sent to this address.
 
-4. Enter the identifier your provider issued for Budget Owl in **Client ID**.
+4. Enter the identifier your provider issued for Nightjar Budget in **Client ID**.
 
 5. Enter the secret that goes with it in **Client secret**.
 
@@ -137,7 +137,7 @@ identifier.
 
    ![The saved Single sign-on settings: the client secret box empty with "A secret is set." beneath it, and a line saying no owner has signed in through the provider yet.](../images/choose-how-people-sign-in--sso-saved.png)
 
-Under the tick box, Budget Owl tracks whether anyone has actually arrived this way:
+Under the tick box, Nightjar Budget tracks whether anyone has actually arrived this way:
 
 - **No owner has signed in via your provider yet, so password sign-in stays on.**
 - Once one has: **An owner signed in via your provider on …; password sign-in can be turned off.**
@@ -146,15 +146,15 @@ Under the tick box, Budget Owl tracks whether anyone has actually arrived this w
 
 ## The client secret, and why the box is always empty
 
-**Budget Owl never shows a stored client secret back — not to anybody, including you.** The box
+**Nightjar Budget never shows a stored client secret back — not to anybody, including you.** The box
 is empty every time you open the screen and empty again after every save. All the screen will
 ever tell you is **A secret is set.** or **No secret set.**
 
-![The Client secret box, empty, with "A secret is set." beneath it and a note that Budget Owl never shows a stored secret back.](../images/choose-how-people-sign-in--secret-field.png)
+![The Client secret box, empty, with "A secret is set." beneath it and a note that Nightjar Budget never shows a stored secret back.](../images/choose-how-people-sign-in--secret-field.png)
 
 This is deliberate. A secret that gets filled back into a web page ends up in a browser's cache,
-in the screenshot somebody takes of the screen, and in the bug report they attach it to. Budget
-Owl would rather not be able to show it to you at all.
+in the screenshot somebody takes of the screen, and in the bug report they attach it to. Nightjar
+Budget would rather not be able to show it to you at all.
 
 So:
 
@@ -178,8 +178,8 @@ This is the one thing on this screen most likely to look like a fault. It is not
 
    ![Sign-ups and sign-in after replacing the client secret: email and password sign-in is on and cannot be turned off, and no owner has signed in through the provider yet.](../images/choose-how-people-sign-in--secret-rotated.png)
 
-Why: the secret is half of what proves Budget Owl is allowed to talk to your provider. The moment
-you change it, nobody has yet come in using the new one, so Budget Owl treats the provider as
+Why: the secret is half of what proves Nightjar Budget is allowed to talk to your provider. The moment
+you change it, nobody has yet come in using the new one, so Nightjar treats the provider as
 unproven again and puts the familiar way in back. If the new secret has a typo in it, that choice
 is the difference between an annoyance and nobody being able to sign in.
 
@@ -246,4 +246,4 @@ help, because the screen is the thing you cannot reach. The fix runs on the mach
 - [See who can sign in to your server](see-who-can-sign-in.md)
 - [Invite someone to your household](invite-someone.md)
 - [Sign in](sign-in.md)
-- [Installing Budget Owl](../installing.md)
+- [Installing Nightjar Budget](../installing.md)

@@ -1,6 +1,6 @@
-import 'package:budget_owl/core/server/server_address.dart';
-import 'package:budget_owl/features/connect/domain/invitation_link.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nightjar/core/server/server_address.dart';
+import 'package:nightjar/features/connect/domain/invitation_link.dart';
 
 /// A pasted invitation link for another host is refused, never followed (attack 8).
 void main() {

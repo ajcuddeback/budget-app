@@ -1,13 +1,13 @@
 import 'dart:io';
 import 'dart:math';
 
-import 'package:budget_owl/core/auth/token_store.dart';
-import 'package:budget_owl/core/cache/cache_holder.dart';
-import 'package:budget_owl/core/cache/cache_key_store.dart';
-import 'package:budget_owl/core/cache/cache_store.dart';
-import 'package:budget_owl/core/session/local_state.dart';
-import 'package:budget_owl/core/session/server_store.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nightjar/core/auth/token_store.dart';
+import 'package:nightjar/core/cache/cache_holder.dart';
+import 'package:nightjar/core/cache/cache_key_store.dart';
+import 'package:nightjar/core/cache/cache_store.dart';
+import 'package:nightjar/core/session/local_state.dart';
+import 'package:nightjar/core/session/server_store.dart';
 import 'package:sqlite3/sqlite3.dart' as sqlite;
 
 import '../support/fixture_server.dart';

@@ -46,7 +46,7 @@ if (!hasReleaseKey && buildsRelease) {
     System.err.println(
         """
         |
-        |WARNING: Budget Owl release build signed with this computer's DEBUG key.
+        |WARNING: Nightjar Budget release build signed with this computer's DEBUG key.
         |  No release key is configured (${releaseKeyVariables.joinToString()}).
         |  This APK cannot update one from GitHub Releases, and theirs cannot update it.
         |  Fine for trying the app on your own phone; never hand it out.
@@ -57,7 +57,7 @@ if (!hasReleaseKey && buildsRelease) {
 }
 
 android {
-    namespace = "app.budgetowl.budget_owl"
+    namespace = "app.nightjar.night_jar"
     // 37, not Flutter's 36: flutter_local_notifications 23 brings androidx.core 1.19, which must be
     // compiled against API 37 (docs/features/mobile-app.md, "Card reminders"). Compile only:
     // minSdk and targetSdk stay Flutter's, so what the app may run on and how it behaves are unchanged.
@@ -85,7 +85,10 @@ android {
     defaultConfig {
         // Permanent. Android lets an APK update an installed app only when this id and the
         // signing certificate both match, so changing either strands every installed phone.
-        applicationId = "app.budgetowl.budget_owl"
+        // Changed once, in 0.10.0, from app.budgetowl.budget_owl (ADR-0091): Google's developer
+        // verification refused the old name, so every phone installed this as a new app.
+        // This id is registered with Google with the release certificate; never change it again.
+        applicationId = "app.nightjar.night_jar"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

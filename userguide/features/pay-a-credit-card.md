@@ -2,7 +2,7 @@
 
 A credit card has a page of its own. It shows what the card owes, how much of your limit that is,
 and every purchase on it that hasn't been paid yet, with how long it's been waiting. When you pay
-the card, you say which account the money came from and which purchases it paid, and Budget Owl
+the card, you say which account the money came from and which purchases it paid, and Nightjar Budget
 records the payment in both accounts in one step.
 
 **A purchase on a card is unpaid until a payment covers it.** Paying ticks it off. Paying part of
@@ -41,7 +41,7 @@ it leaves it unpaid, showing what's still owed.
 
    The oldest purchases the amount covers in full are ticked for you. You can tick or untick any
    of them. Whatever the amount has left over goes to the oldest purchase you didn't tick. If the
-   ticked purchases come to more than the amount, Budget Owl says so and won't save until you fix
+   ticked purchases come to more than the amount, Nightjar Budget says so and won't save until you fix
    it.
 
    **Pay the whole balance** types in everything the card owes and ticks every purchase.
@@ -97,7 +97,7 @@ If you've turned on **Include names and amounts** in your notification settings 
 instead, such as **Time to pay Travel Card**. Turn it off and the next reminder names no card.
 
 You get one reminder per card for each day's purchases, and none once they're paid. The first time
-there's something to remind you about, your phone asks whether Budget Owl may send notifications.
+there's something to remind you about, your phone asks whether Nightjar Budget may send notifications.
 
 To turn reminders off, or back on:
 
@@ -123,4 +123,4 @@ Under **Recent payments**, select **Undo** beside the payment and confirm. The p
 from both accounts, and the purchases it paid are unpaid again.
 
 A purchase a payment has paid can't be deleted or have its amount changed until you undo that
-payment. Budget Owl tells you so if you try.
+payment. Nightjar Budget tells you so if you try.

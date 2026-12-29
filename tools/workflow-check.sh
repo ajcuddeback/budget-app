@@ -20,7 +20,7 @@
 #      is mapped in a workflow-level or job-level `env:`, only in a step's; the signing job deletes
 #      the keystore in an `if: always()` step; it has a fail-closed certificate check (apksigner
 #      against vars.ANDROID_CERT_SHA256, refusing when that is unset or differs, with no `if:` and
-#      no continue-on-error) before the APK is handed on; and it uses no cache, which a poisoned
+#      no continue-on-error), with the package-id check in the same step, before the APK is handed on; and it uses no cache, which a poisoned
 #      entry could feed into a build that holds the key.
 #   7. Every actions/checkout, in every workflow, sets `persist-credentials: false`.
 #   8. release.yml (tags and publishes on the owner's merge of a VERSION change) runs on a push
@@ -214,9 +214,9 @@ check() { # check <dir>; prints one line per problem, exits 1 if any
     function bad(msg) { print FILENAME ":" NR ": " msg; found = 1 }
     function endstep() {
       if (job != "" && s_always && s_rm) delete_ok[job] = 1
-      if (job != "" && s_apksigner && s_var && s_unset && s_differs && !s_if && !s_coe) cert_at[job] = step
+      if (job != "" && s_apksigner && s_var && s_unset && s_differs && s_pkgvar && s_pkg && !s_if && !s_coe) cert_at[job] = step
       if (job != "" && s_upload) upload_at[job] = step
-      s_always = 0; s_rm = 0; s_apksigner = 0; s_var = 0; s_unset = 0; s_differs = 0
+      s_always = 0; s_rm = 0; s_apksigner = 0; s_var = 0; s_unset = 0; s_differs = 0; s_pkgvar = 0; s_pkg = 0
       s_if = 0; s_coe = 0; s_upload = 0
     }
     /^[^[:space:]#]/ { endstep(); top = $1; sub(/:.*/, "", top); injobs = (top == "jobs"); job = ""; jobenv = 0 }
@@ -253,11 +253,14 @@ check() { # check <dir>; prints one line per problem, exits 1 if any
     job != "" && /^        if:[[:space:]]*always[(][)][[:space:]]*$/ { s_always = 1 }
     job != "" && /^        if:/ { s_if = 1 }
     job != "" && /^        continue-on-error:/ { s_coe = 1 }
-    job != "" && /rm -f "[$]RUNNER_TEMP\/budget-owl-release[.]jks"/ { s_rm = 1 }
+    job != "" && /rm -f "[$]RUNNER_TEMP\/nightjar-release[.]jks"/ { s_rm = 1 }
     job != "" && /apksigner"? verify .*--print-certs/ { s_apksigner = 1 }
     job != "" && /EXPECTED_CERT_SHA256:[[:space:]]*[$][{][{][[:space:]]*vars[.]ANDROID_CERT_SHA256[[:space:]]*[}][}]/ { s_var = 1 }
     job != "" && /if [[] -z "[$]expected" []]; then/ { s_unset = 1 }
     job != "" && /if [[] "[$]actual" != "[$]expected" []]; then/ { s_differs = 1 }
+    # The package check (ADR-0091) sits in the same step: an APK with another id must not ship.
+    job != "" && /^          EXPECTED_PACKAGE:[[:space:]]*app[.]nightjar[.]night_jar[[:space:]]*$/ { s_pkgvar = 1 }
+    job != "" && /if ! printf \047%s\047 "[$]badging" [|] grep -qF "package: name=\047[$]EXPECTED_PACKAGE\047 "; then/ { s_pkg = 1 }
     job != "" && /uses:[[:space:]]*actions\/upload-artifact@/ { s_upload = 1 }
 
     # 5. tracing and echoes
@@ -370,11 +373,13 @@ selfcheck() {
     "no environment on the signing job|$RELEASE_WORKFLOW|must name environment|!/^    environment: android-release/ { print }"
     "environment on another job|$RELEASE_WORKFLOW|not the signing job: attach|{ print } /^  attach:/ { print \"    environment: android-release\" }"
     "keystore delete not always|$RELEASE_WORKFLOW|deleting the keystore|!/^        if: always[(][)]/ { print }"
-    "keystore delete removed|$RELEASE_WORKFLOW|deleting the keystore|{ sub(/rm -f \"[\$]RUNNER_TEMP\/budget-owl-release[.]jks\"/, \"true\"); print }"
+    "keystore delete removed|$RELEASE_WORKFLOW|deleting the keystore|{ sub(/rm -f \"[\$]RUNNER_TEMP\/nightjar-release[.]jks\"/, \"true\"); print }"
     "checkout keeps credentials|$RELEASE_WORKFLOW|persist-credentials|{ sub(/persist-credentials: false/, \"persist-credentials: true\"); print }"
     "a ci.yml checkout keeps credentials|ci.yml|persist-credentials|{ if (!d && /^ +persist-credentials: false/) { d = 1; next } print }"
     "certificate check passes when unset|$RELEASE_WORKFLOW|fail-closed certificate check|{ sub(/if [[] -z \"[\$]expected\" []]; then/, \"if false; then\"); print }"
     "certificate check may fail|$RELEASE_WORKFLOW|fail-closed certificate check|{ print } /name: Verify the signature, certificate and version/ { print \"        continue-on-error: true\" }"
+    "package check removed|$RELEASE_WORKFLOW|fail-closed certificate check|{ sub(/grep -qF \"package: name=/, \"grep -q \\\"package: name=\"); print }"
+    "package check on another id|$RELEASE_WORKFLOW|fail-closed certificate check|{ sub(/EXPECTED_PACKAGE: app[.]nightjar[.]night_jar/, \"EXPECTED_PACKAGE: app.other\"); print }"
     "certificate check skippable|$RELEASE_WORKFLOW|fail-closed certificate check|{ print } /name: Verify the signature, certificate and version/ { print \"        if: vars.ANDROID_CERT_SHA256 != ''\" }"
     "certificate check after the hand-off|$RELEASE_WORKFLOW|before the APK is handed on|/^      - name: Verify the signature/ { hold = 1 } /^      - uses: actions\/upload-artifact/ && hold { up = 1 } hold && !up { buf = buf \$0 \"\\n\"; next } { print } up && /if-no-files-found/ { printf \"%s\", buf; up = 0; hold = 0 }"
     "cache in the signing job|$RELEASE_WORKFLOW|uses a cache|{ print } /^          distribution: temurin/ { print \"          cache: gradle\" }"

@@ -1,12 +1,12 @@
-import 'package:budget_owl/core/server/server_address.dart';
-import 'package:budget_owl/core/session/current_user.dart';
-import 'package:budget_owl/features/admin/domain/admin.dart';
-import 'package:budget_owl/features/admin/domain/settings_patch.dart';
-import 'package:budget_owl/features/household/domain/currencies.dart';
-import 'package:budget_owl/features/household/domain/household.dart';
-import 'package:budget_owl/features/household/domain/requests.dart';
-import 'package:budget_owl/features/preferences/domain/locales.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nightjar/core/server/server_address.dart';
+import 'package:nightjar/core/session/current_user.dart';
+import 'package:nightjar/features/admin/domain/admin.dart';
+import 'package:nightjar/features/admin/domain/settings_patch.dart';
+import 'package:nightjar/features/household/domain/currencies.dart';
+import 'package:nightjar/features/household/domain/household.dart';
+import 'package:nightjar/features/household/domain/requests.dart';
+import 'package:nightjar/features/preferences/domain/locales.dart';
 
 /// Every body the Household, Preferences and Admin screens send, exactly as the web builds it, and
 /// the pure rules beside them: the invitation link, the issuer, the conflict notice.

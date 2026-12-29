@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Make the Budget Owl promo video: real app screens from the demo household, animated.
+# Make the Nightjar Budget promo video: real app screens from the demo household, animated.
 #
 #   tools/promo.sh                  # capture the screens, then render (about 35 minutes)
 #   tools/promo.sh --skip-capture   # render again from the screens already captured

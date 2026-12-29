@@ -1,6 +1,6 @@
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/l10n/gen/app_localizations.dart';
 import 'package:meta/meta.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/l10n/gen/app_localizations.dart';
 
 /// Admin → Logs (logs.md, ADR-0090): the server's own log, read by the instance administrator.
 /// `LogResponses.java` is the contract these mirror.

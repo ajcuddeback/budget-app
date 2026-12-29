@@ -1,21 +1,21 @@
 import 'dart:convert';
 
-import 'package:budget_owl/core/auth/token_store.dart';
-import 'package:budget_owl/core/cache/cached_resource.dart';
-import 'package:budget_owl/core/config/environment.dart';
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/core/http/api_client.dart';
-import 'package:budget_owl/core/http/reachability.dart';
-import 'package:budget_owl/core/server/idempotency.dart';
-import 'package:budget_owl/core/server/server_address.dart';
-import 'package:budget_owl/core/session/session.dart';
-import 'package:budget_owl/features/accounts/data/accounts.dart';
-import 'package:budget_owl/features/accounts/domain/balance_correction.dart';
-import 'package:budget_owl/l10n/gen/app_localizations_en.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/auth/token_store.dart';
+import 'package:nightjar/core/cache/cached_resource.dart';
+import 'package:nightjar/core/config/environment.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/core/http/api_client.dart';
+import 'package:nightjar/core/http/reachability.dart';
+import 'package:nightjar/core/server/idempotency.dart';
+import 'package:nightjar/core/server/server_address.dart';
+import 'package:nightjar/core/session/session.dart';
+import 'package:nightjar/features/accounts/data/accounts.dart';
+import 'package:nightjar/features/accounts/domain/balance_correction.dart';
+import 'package:nightjar/l10n/gen/app_localizations_en.dart';
 
 import '../../support/adapters.dart';
 import '../../support/fixture_server.dart';

@@ -1,6 +1,6 @@
 # Organise your categories
 
-A category is how you say what money was **for** — Groceries, Rent, Salary. Budget Owl starts you
+A category is how you say what money was **for** — Groceries, Rent, Salary. Nightjar Budget starts you
 off with a set, and you change them to match how you actually think about your money.
 
 ## Before you start
@@ -33,7 +33,7 @@ them, delete the ones you'd never use, and add your own.
 5. Choose a **Kind**: **Income** for money arriving, **Spending** for money going out.
 
    You can't change this later, because it would change the meaning of everything already filed
-   under it. Budget Owl asks now so it doesn't have to argue with you later.
+   under it. Nightjar Budget asks now so it doesn't have to argue with you later.
 
 6. Select **Save**.
 

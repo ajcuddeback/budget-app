@@ -7,7 +7,7 @@ and stays off until you turn it on.
 
 ## Before you start
 
-This is for whoever runs your Budget Owl server: you need to be its **administrator**, the one
+This is for whoever runs your Nightjar Budget server: you need to be its **administrator**, the one
 account with an **Admin** tab in **Settings**. See
 [See who can sign in to your server](see-who-can-sign-in.md).
 
@@ -67,11 +67,11 @@ away. Homes keep their last estimate, with its date, and anyone can still type a
 
 **It still says "Not downloaded yet" after a few minutes.**
 Your server couldn't reach www.fhfa.gov, or a firewall blocks it. Your server tries again the next
-day. Everything else in Budget Owl works as before in the meantime.
+day. Everything else in Nightjar Budget works as before in the meantime.
 
 **FHFA moved the file.**
 If downloads keep failing, FHFA may have moved its file. Set the new address in your server's
-`.env` file as `BUDGETOWL_HOUSE_PRICE_INDEX_URL`, then restart Budget Owl. The address must start
+`.env` file as `BUDGETOWL_HOUSE_PRICE_INDEX_URL`, then restart Nightjar Budget. The address must start
 with `https://`.
 
 ## Related

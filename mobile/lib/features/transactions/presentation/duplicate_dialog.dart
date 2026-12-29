@@ -1,7 +1,7 @@
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/features/transactions/domain/plan_link.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/features/transactions/domain/plan_link.dart';
 
 /// "Already recorded?" (#115): the rows the server found that look like the one about to be saved,
 /// with **Save anyway** and **Cancel**. A question, not a gate: either button is a fair answer,

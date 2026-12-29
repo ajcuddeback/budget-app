@@ -1,18 +1,18 @@
 # Sign in
 
 Sign in to see your household's budget. You need an account first — either the one you created
-when you set Budget Owl up, or one you made by accepting an invitation.
+when you set Nightjar Budget up, or one you made by accepting an invitation.
 
 ## Before you start
 
-You need the address of your Budget Owl server, the email address on your account, and your
+You need the address of your Nightjar Budget server, the email address on your account, and your
 password. If you do not have an account yet, see
 [Create your account and household](create-your-account.md) or
 [Join a household](join-a-household.md).
 
 ## Steps
 
-1. Open Budget Owl in your web browser, at the address of your server.
+1. Open Nightjar in your web browser, at the address of your server.
 
    You'll see **Welcome back**, with your server's address under it.
 
@@ -33,14 +33,14 @@ this device only.
 ## Things that can go wrong
 
 **"The email address or password is not right."**
-Either the address or the password does not match an account. Budget Owl does not say which, on
+Either the address or the password does not match an account. Nightjar Budget does not say which, on
 purpose. Check for a typo in both. The password box is emptied after a failed try, so type it
 again.
 
 ![The Sign in screen with the message "The email address or password is not right." above the form.](../images/sign-in--login-wrong-password.png)
 
 **"Too many attempts. Wait 2 minutes and try again."**
-Budget Owl slows down repeated sign-in attempts. Wait for the time the message gives, then try
+Nightjar Budget slows down repeated sign-in attempts. Wait for the time the message gives, then try
 again. The number of minutes in your message may differ from the one here.
 
 ![The Sign in screen with the message "Too many attempts. Wait 2 minutes and try again."](../images/sign-in--login-too-many.png)
@@ -67,4 +67,4 @@ running.
 ## Related
 
 - [Your signed-in devices](your-devices.md)
-- [Install Budget Owl](../installing.md)
+- [Install Nightjar Budget](../installing.md)

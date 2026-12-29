@@ -1,6 +1,6 @@
 # Record a transaction
 
-Every time money leaves or arrives in one of your accounts, you tell Budget Owl about it. This is
+Every time money leaves or arrives in one of your accounts, you tell Nightjar Budget about it. This is
 the thing you'll do most, so it's built to be quick — and you never have to tidy anything up first.
 
 ## Before you start
@@ -15,7 +15,7 @@ the thing you'll do most, so it's built to be quick — and you never have to ti
 
 1. Select **Transactions** in the menu on the left.
 
-   You'll see the **Transactions** screen. It's also where Budget Owl starts when you sign in.
+   You'll see the **Transactions** screen. It's also where Nightjar Budget starts when you sign in.
 
 2. Select **Add spending**.
 
@@ -41,7 +41,7 @@ the thing you'll do most, so it's built to be quick — and you never have to ti
 
 4. Enter the amount in **How much?**
 
-   The number on its own — `18.40`. Underneath, Budget Owl reminds you which currency it's in:
+   The number on its own — `18.40`. Underneath, Nightjar Budget reminds you which currency it's in:
    that's the currency of the account it's paid with, not your household's.
 
 5. Enter who it was with in **Where?**
@@ -51,7 +51,7 @@ the thing you'll do most, so it's built to be quick — and you never have to ti
    For **Money in**, this box is called **From?** instead.
 
    This is optional — cash out of a machine wasn't "with" anyone. Names you've used lately are
-   shown under the box: select one to fill it in. As you type, Budget Owl suggests names you've
+   shown under the box: select one to fill it in. As you type, Nightjar Budget suggests names you've
    used before, too. Picking a suggestion keeps your spelling consistent, which makes your reports
    add up properly later.
 
@@ -127,7 +127,7 @@ the thing you'll do most, so it's built to be quick — and you never have to ti
 
     If it pays a bill or paycheck, you'll see **Transaction recorded and linked.**
 
-    If Budget Owl finds a transaction that looks the same as this one, a window called **Already
+    If Nightjar Budget finds a transaction that looks the same as this one, a window called **Already
     recorded?** asks first. Select **Save anyway** if it's a second one, or **Cancel** to go back to
     the form. See
     [Link a transaction to a bill or paycheck](link-a-transaction-to-a-bill-or-paycheck.md#if-it-says-already-recorded).
@@ -139,7 +139,7 @@ details open in a panel beside the list. On a phone or a narrow window they slid
 bottom.
 
 The details show who it was with, the amount, the date and the account, then a box saying where it
-came from. A transaction from your bank names the bank and when Budget Owl last checked it, for
+came from. A transaction from your bank names the bank and when Nightjar Budget last checked it, for
 example **Synced from AMEX · checked today at 4:01 AM.** One you typed says **Typed by hand.**
 Under that are the things you can do with it:
 
@@ -177,7 +177,7 @@ Spending you've already recorded can still go in an envelope.
 
 ## Mark a pending transaction cleared
 
-When something you typed in as **Pending** has gone through, you can tell Budget Owl in one step.
+When something you typed in as **Pending** has gone through, you can tell Nightjar Budget in one step.
 
 1. Select the transaction marked **Pending** in the list.
 
@@ -199,7 +199,7 @@ shows what it looks like now. Select **Mark cleared** again if it's still pendin
 
 ## What you'll notice
 
-**Your balances come from what you record.** You tell Budget Owl the balance an account started
+**Your balances come from what you record.** You tell Nightjar Budget the balance an account started
 with, once, and from then on every balance is worked out from your transactions. You never type a
 balance in to correct it — you record the thing you missed.
 
@@ -243,11 +243,11 @@ planned extra stays in its month; change those on the debt instead. If a debt pa
 counts this transaction, its amount is locked here and the window says where to change it.
 
 If the transaction is in an envelope, its entry follows the new date and amount. A date in another
-month moves the entry to that month's envelope of the same name; if there isn't one, Budget Owl
+month moves the entry to that month's envelope of the same name; if there isn't one, Nightjar Budget
 tells you which envelope and month and doesn't save the change.
 
-To remove it entirely, select **Delete** at the bottom of the **Edit transaction** window. Budget
-Owl asks first, and tells you the account balance will go back to what it was. You can't undo it,
+To remove it entirely, select **Delete** at the bottom of the **Edit transaction** window. Nightjar
+Budget asks first, and tells you the account balance will go back to what it was. You can't undo it,
 but you can record it again.
 
 One thing you can't change is which account a transaction is in. Moving it would shift two
@@ -260,7 +260,7 @@ balances at once, so instead delete it and record it in the right account.
 [Archive or delete an account](archive-or-delete-an-account.md).
 
 **The How much? box won't accept what you typed.** It takes digits and at most one decimal point:
-`18.40`, not `18,40` and not `$18.40`. Leave the currency to Budget Owl.
+`18.40`, not `18,40` and not `$18.40`. Leave the currency to Nightjar Budget.
 
 **"This record changed while you were editing it."** Someone else in your household saved first.
 Close the window, look at the transaction again, and make your change on top of theirs.

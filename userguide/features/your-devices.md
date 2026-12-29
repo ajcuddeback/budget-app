@@ -1,6 +1,6 @@
 # See where you are signed in, and sign a device out
 
-Budget Owl lists every browser and phone where you are signed in. If you lose a phone, or used
+Nightjar Budget lists every browser and phone where you are signed in. If you lose a phone, or used
 someone else's computer, you can sign it out from here, and it stops working straight away.
 
 ## Steps
@@ -63,12 +63,12 @@ Members and viewers see only their own devices.
    ![Household devices after signing out Sam's iPhone: a green message, Sam's Firefox browser and Jordan's phone left.](../images/your-devices--devices-household-revoked.png)
 
 Signing a device out does not change that person's password: they can sign in again with it. To
-stop someone using Budget Owl at all, remove them from the household on the **Household** screen.
+stop someone using Nightjar Budget at all, remove them from the household on the **Household** screen.
 
 ## Things that can go wrong
 
 **I see a device I do not recognise.**
-Sign it out first. Then be aware that there is no screen for changing your password in Budget Owl
+Sign it out first. Then be aware that there is no screen for changing your password in Nightjar Budget
 yet, so if you think someone else knows your password, tell the person who runs your server.
 
 ## Related

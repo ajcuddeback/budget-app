@@ -1,4 +1,4 @@
-# Budget Owl's secret scan: gitleaks' own rules, with one narrow exception (#109).
+# Nightjar's secret scan: gitleaks' own rules, with one narrow exception (#109).
 #
 # The phone's generated test fixtures name a planner bill row by an `itemKey` such as
 # `bill.bill-rent.2026-07-01` (a bill's canonical id, `bill-rent` or `bil-0001`, and its due date),

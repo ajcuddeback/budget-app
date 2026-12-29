@@ -131,7 +131,7 @@ test.describe('assets, as an owner', () => {
       "Berlin Savings isn't in this total.",
     );
     await expect(page.getByTestId('not-in-total')).toContainText(
-      'Budget Owl never mixes currencies.',
+      'Nightjar Budget never mixes currencies.',
     );
     // The chart is a picture; its points are a table on request.
     await expect(page.locator('table.trend-table')).toHaveCount(0);

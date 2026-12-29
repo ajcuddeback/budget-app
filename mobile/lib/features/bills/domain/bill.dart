@@ -1,11 +1,11 @@
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/core/money/money.dart';
-import 'package:budget_owl/core/server/release_gate.dart';
-import 'package:budget_owl/features/debt/domain/planned_extra.dart' show BreakdownPlannedExtra;
-import 'package:budget_owl/features/transactions/domain/plan_link.dart' show ExistingPayment;
-import 'package:budget_owl/shared/figures.dart';
 import 'package:decimal/decimal.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/core/money/money.dart';
+import 'package:nightjar/core/server/release_gate.dart';
+import 'package:nightjar/features/debt/domain/planned_extra.dart' show BreakdownPlannedExtra;
+import 'package:nightjar/features/transactions/domain/plan_link.dart' show ExistingPayment;
+import 'package:nightjar/shared/figures.dart';
 
 /// How often something recurs: a small closed set, not a recurrence rule (ADR-0032). Bills and
 /// income schedule the same way.

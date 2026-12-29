@@ -10,7 +10,7 @@ import { openAccountMenu } from '../../helpers/account-menu.js';
  *
  * - **The action sits beside Edit** for an owner or member, with the account's name for a screen
  *   reader, and a viewer is offered nothing.
- * - **Every figure on the sheet is the server's.** The sheet shows what Budget Owl had, the
+ * - **Every figure on the sheet is the server's.** The sheet shows what Nightjar Budget had, the
  *   correction, and, when later entries exist, what today's balance will be.
  * - **Saving changes the balance and leaves a labelled row** in the ledger: "Balance correction"
  *   where a payee would be, no "Needs a category", and nothing to do but edit its note or delete it.
@@ -35,7 +35,7 @@ async function fillSheet(page: Page): Promise<void> {
   await dialog(page).getByLabel('Balance at the bank').fill('2500');
   await dialog(page).getByLabel('On this date').fill('2026-08-10');
   await dialog(page).getByLabel('Note (optional)').fill('Matches the August statement');
-  await expect(dialog(page)).toContainText('Budget Owl has');
+  await expect(dialog(page)).toContainText('Nightjar Budget has');
 }
 
 async function flow(page: Page, ui: Parameters<Parameters<typeof test>[2]>[0]['ui'], tag: string) {

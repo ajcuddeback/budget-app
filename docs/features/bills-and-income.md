@@ -1047,7 +1047,7 @@ not recorded (ADR-0045), so no second row is written and no balance moves; the o
 at the row's amount and date with `statusSource AUTO_MATCHED`.
 
 **The debt behind the bill moves too (#176, ADR-0086).** This reverses 0.8.0's "a debt payment is
-never recorded by it". When the bill pays a debt Budget Owl can be sure about, the mark also logs
+never recorded by it". When the bill pays a debt Nightjar Budget can be sure about, the mark also logs
 the payment on that debt, exactly as *Mark paid*'s ticked box does: linked to the occurrence and
 naming the row, writing no transaction. Sure means all of: the debt is an installment debt in the
 plan, in the base currency, kept by hand (not a card in the plan, and not held at a card); the mark
@@ -1072,7 +1072,7 @@ row in `bill_match_outcomes`, unique per transaction, written under the row's lo
 (`TransactionLocks.lockInOrder`), so repeated or concurrent syncs and the charge rules' auto-attach
 (which runs after it on typed and imported rows) mark it at most once. A bank sync has no member
 behind it (a scheduled one never does), so its rows are checked as the household's first owner
-(the earliest to join), through the same role checks a person passes, and recorded as Budget Owl's
+(the earliest to join), through the same role checks a person passes, and recorded as Nightjar's
 own decision (`decided_by` null); a typed or imported row is decided as, and recorded as, the member
 who wrote it. Questions are counted and listed in the query only while nothing owns their row, and
 one request reads each month's bills once however many questions share it.
@@ -1095,7 +1095,7 @@ bill's own form. A question goes away by itself once the row is attached some ot
 deleted. A `VIEWER` sees the items and no answers.
 
 **Quiet when it works.** Home counts unreviewed marks in its one line with the bank's own matches
-(#162): *"Budget Owl matched 3 things from your bank · Review"*. Review opens *Needs you*, where
+(#162): *"Nightjar Budget matched 3 things from your bank · Review"*. Review opens *Needs you*, where
 *Matched from your bank* lists each, *"Marked TECO paid: $65.00 from Checking on Nov 3"*, with
 **Undo**; **Hide** on Home clears the line (the marks are reviewed). *Undo* unlinks the row (the occurrence back to
 due, or back to *Paid, no transaction* at the amount it had when the row filled it, read under the

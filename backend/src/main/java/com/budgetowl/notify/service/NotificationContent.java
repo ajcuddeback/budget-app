@@ -14,9 +14,9 @@ import java.util.Locale;
  * Puts alerts into words (docs/features/notifications.md rule 19).
  *
  * <p><b>By default a message names nothing and counts no money</b>: "A bill is due tomorrow. Open
- * Budget Owl to see it." Only with {@code includeDetails} does it name a bill and its expected
- * amount, a connection's Budget Owl accounts, or a job. Nothing here is ever given a balance, an
- * account number, a payee or a bank's own account name, so none can appear.
+ * Nightjar Budget to see it." Only with {@code includeDetails} does it name a bill and its expected
+ * amount, a connection's Nightjar Budget accounts, or a job. Nothing here is ever given a balance,
+ * an account number, a payee or a bank's own account name, so none can appear.
  *
  * <p>English only: the server has no translations (an accepted limit, ADR-0074).
  */
@@ -33,7 +33,7 @@ public final class NotificationContent {
     public static NotificationMessage test() {
         return new NotificationMessage(
                 NotificationEvent.TEST,
-                "This is a test from Budget Owl. Notifications are working.",
+                "This is a test from Nightjar Budget. Notifications are working.",
                 0);
     }
 
@@ -75,7 +75,7 @@ public final class NotificationContent {
             return one
                     + " is due "
                     + when(alerts.getFirst().dueDate(), today)
-                    + ". Open Budget Owl to see it.";
+                    + ". Open Nightjar to see it.";
         }
         String many = debt ? " debt payments" : " bills";
         LocalDate last = alerts.getLast().dueDate();
@@ -83,7 +83,7 @@ public final class NotificationContent {
                 + many
                 + " are due "
                 + within(last, today)
-                + ". Open Budget Owl to see them.";
+                + ". Open Nightjar to see them.";
     }
 
     private static String dueNamed(List<Alert> alerts, LocalDate today) {
@@ -143,9 +143,9 @@ public final class NotificationContent {
 
     private static String bankCounted(List<Alert> alerts) {
         if (alerts.size() == 1) {
-            return "A bank connection needs attention. Open Budget Owl to see it.";
+            return "A bank connection needs attention. Open Nightjar to see it.";
         }
-        return alerts.size() + " bank connections need attention. Open Budget Owl to see them.";
+        return alerts.size() + " bank connections need attention. Open Nightjar to see them.";
     }
 
     private static String bankNamed(List<Alert> alerts) {
@@ -191,11 +191,11 @@ public final class NotificationContent {
 
     private static String jobCounted(List<Alert> alerts) {
         if (alerts.size() == 1) {
-            return "A background job on your Budget Owl server failed."
+            return "A background job on your Nightjar Budget server failed."
                     + " Open Admin, System health to see it.";
         }
         return alerts.size()
-                + " background jobs on your Budget Owl server failed."
+                + " background jobs on your Nightjar Budget server failed."
                 + " Open Admin, System health to see them.";
     }
 
@@ -205,9 +205,9 @@ public final class NotificationContent {
             names.add(named(alert.name(), "background"));
         }
         if (alerts.size() == 1) {
-            return "The " + names.getFirst() + " job on your Budget Owl server failed.";
+            return "The " + names.getFirst() + " job on your Nightjar Budget server failed.";
         }
-        return "Background jobs failed on your Budget Owl server: "
+        return "Background jobs failed on your Nightjar Budget server: "
                 + String.join(", ", names)
                 + more(alerts.size())
                 + ".";

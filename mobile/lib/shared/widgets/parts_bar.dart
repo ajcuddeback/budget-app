@@ -1,8 +1,8 @@
 import 'dart:math' as math;
 
-import 'package:budget_owl/core/theme/app_theme.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/theme/app_theme.dart';
+import 'package:nightjar/core/theme/tokens.dart';
 
 /// One part of a [PartsBar]: a share of the track, from 0 to 1, and its colour.
 typedef BarPart = ({double share, Color color, Key? key});

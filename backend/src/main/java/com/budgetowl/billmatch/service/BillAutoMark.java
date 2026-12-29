@@ -31,7 +31,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  *
  * <p><b>Who it acts as.</b> A typed or imported row: the member who wrote it, recorded as theirs. A
  * synced row has no member behind it: it is checked as the household's first owner, through the
- * same role checks a person passes, and recorded as Budget Owl's own ({@code decided_by} null).
+ * same role checks a person passes, and recorded as Nightjar's own ({@code decided_by} null).
  */
 @Service
 public class BillAutoMark {
@@ -96,7 +96,7 @@ public class BillAutoMark {
             return;
         }
         if (owner != null) {
-            // Checked as the first owner; recorded as Budget Owl's own decision (decided_by null).
+            // Checked as the first owner; recorded as Nightjar's own decision (decided_by null).
             run(event.householdId(), owner, event.transactionIds(), null);
         }
     }

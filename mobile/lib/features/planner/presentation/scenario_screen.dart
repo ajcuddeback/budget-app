@@ -1,32 +1,32 @@
 import 'dart:async';
 
-import 'package:budget_owl/core/cache/cached_resource.dart';
-import 'package:budget_owl/core/config/environment.dart';
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/core/http/reachability.dart';
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/session/session.dart';
-import 'package:budget_owl/core/theme/app_theme.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/features/planner/data/planner_repository.dart';
-import 'package:budget_owl/features/planner/domain/planner.dart';
-import 'package:budget_owl/features/planner/domain/requests.dart';
-import 'package:budget_owl/features/planner/presentation/apply_sheet.dart';
-import 'package:budget_owl/features/planner/presentation/change_list.dart';
-import 'package:budget_owl/features/planner/presentation/change_sheet.dart';
-import 'package:budget_owl/features/planner/presentation/comparison_card.dart';
-import 'package:budget_owl/features/planner/presentation/comparison_lines.dart';
-import 'package:budget_owl/features/planner/presentation/comparison_run.dart';
-import 'package:budget_owl/features/planner/presentation/planner_screen.dart';
-import 'package:budget_owl/features/planner/presentation/side_by_side.dart';
-import 'package:budget_owl/shared/widgets/plan_widgets.dart';
-import 'package:budget_owl/shared/widgets/screen.dart';
-import 'package:budget_owl/shared/widgets/status.dart';
-import 'package:budget_owl/shared/year_month.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/cache/cached_resource.dart';
+import 'package:nightjar/core/config/environment.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/core/http/reachability.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/session/session.dart';
+import 'package:nightjar/core/theme/app_theme.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/features/planner/data/planner_repository.dart';
+import 'package:nightjar/features/planner/domain/planner.dart';
+import 'package:nightjar/features/planner/domain/requests.dart';
+import 'package:nightjar/features/planner/presentation/apply_sheet.dart';
+import 'package:nightjar/features/planner/presentation/change_list.dart';
+import 'package:nightjar/features/planner/presentation/change_sheet.dart';
+import 'package:nightjar/features/planner/presentation/comparison_card.dart';
+import 'package:nightjar/features/planner/presentation/comparison_lines.dart';
+import 'package:nightjar/features/planner/presentation/comparison_run.dart';
+import 'package:nightjar/features/planner/presentation/planner_screen.dart';
+import 'package:nightjar/features/planner/presentation/side_by_side.dart';
+import 'package:nightjar/shared/widgets/plan_widgets.dart';
+import 'package:nightjar/shared/widgets/screen.dart';
+import 'package:nightjar/shared/widgets/status.dart';
+import 'package:nightjar/shared/year_month.dart';
 
 /// One scenario, top to bottom (planner.md, Redesign (A)):
 ///

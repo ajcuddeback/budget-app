@@ -1,4 +1,4 @@
-# Budget Owl — the deployable unit (ADR-0016).
+# Nightjar Budget — the deployable unit (ADR-0016).
 #
 # This file IS the product for a self-hoster. It must work on a home server with nothing
 # configured beyond a database password, and it must never require a service we operate.
@@ -32,8 +32,8 @@ services:
       # V10__application_role_grants.sql grants it DML and nothing more.
       #
       # The Postgres entrypoint runs this ONLY WHEN THE VOLUME IS EMPTY. An instance that is
-      # already running Budget Owl needs the role created by hand — the script is idempotent and
-      # the command is in its header and in docs/features/authentication-and-households.md.
+      # already running Nightjar Budget needs the role created by hand — the script is idempotent
+      # and the command is in its header and in docs/features/authentication-and-households.md.
       - ./deploy/db-init:/docker-entrypoint-initdb.d:ro
     # NOT published to the host. The API reaches it on the internal network; nothing else should.
     expose:

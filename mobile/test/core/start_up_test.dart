@@ -1,16 +1,16 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:budget_owl/app.dart';
-import 'package:budget_owl/core/auth/token_store.dart';
-import 'package:budget_owl/core/cache/cache_holder.dart';
-import 'package:budget_owl/core/session/local_state.dart';
-import 'package:budget_owl/core/session/session.dart';
-import 'package:budget_owl/l10n/gen/app_localizations_en.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/app.dart';
+import 'package:nightjar/core/auth/token_store.dart';
+import 'package:nightjar/core/cache/cache_holder.dart';
+import 'package:nightjar/core/session/local_state.dart';
+import 'package:nightjar/core/session/session.dart';
+import 'package:nightjar/l10n/gen/app_localizations_en.dart';
 
 import '../support/adapters.dart';
 import '../support/fixture_server.dart';

@@ -226,7 +226,7 @@ export interface Debt {
   /** The balance against the limit in force, with the household's level; `null` without one. */
   creditUsage?: CreditUsage | null;
   /**
-   * For a loan the bank keeps (#165), when Budget Owl last reached the bank and whether it is
+   * For a loan the bank keeps (#165), when Nightjar Budget last reached the bank and whether it is
    * failing to now (#174); `null` for any other debt, and absent from a server a release behind.
    */
   bankCheck?: CheckState | null;

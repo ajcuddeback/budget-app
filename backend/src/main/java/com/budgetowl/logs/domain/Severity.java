@@ -6,7 +6,8 @@ import java.util.Locale;
 import java.util.Optional;
 
 /**
- * A log level as Budget Owl stores and shows it (docs/features/logs.md). On the wire as its name.
+ * A log level as Nightjar Budget stores and shows it (docs/features/logs.md). On the wire as its
+ * name.
  *
  * <p>Ordered from the most to the least severe, so {@link #atLeast} reads as "this or worse".
  */

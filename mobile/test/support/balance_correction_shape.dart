@@ -1,4 +1,4 @@
-import 'package:budget_owl/core/json/json.dart';
+import 'package:nightjar/core/json/json.dart';
 
 /// A balance correction (#133) in the ledger, **written by hand**: the backend's fixture generator
 /// has not been taught it. It is the first row of the demo's first page, on the first account.

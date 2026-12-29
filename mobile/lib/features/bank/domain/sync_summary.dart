@@ -1,4 +1,4 @@
-import 'package:budget_owl/features/accounts/data/accounts.dart';
+import 'package:nightjar/features/accounts/data/accounts.dart';
 
 /// The web's `sync-summary.ts`: the one quiet line under the Transactions header (transactions.md,
 /// *Last sync line*, 0.9.1). It reads only what each linked account's `bank` already says (rules

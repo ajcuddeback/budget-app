@@ -113,7 +113,7 @@ async function difference(page: Page, ui: Ui, tag: string) {
   await page.getByRole('button', { name: /^Use the bank's balance/ }).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByLabel('Balance at the bank')).toHaveValue('2510.15');
-  await expect(dialog).toContainText('Budget Owl has');
+  await expect(dialog).toContainText('Nightjar Budget has');
   await check(ui, `bank-correct-balance-${tag}`);
   await dialog.getByRole('button', { name: 'Correct balance', exact: true }).click();
   await expect(page.getByText('Balance corrected.')).toBeVisible();
@@ -247,7 +247,7 @@ async function checkRefused(ui: Ui, label: string, path: string) {
 async function linkUnreadable(page: Page, ui: Ui, tag: string) {
   await start(page, { listFailure: 'provider-unreadable' });
   await page.goto('/bank-connections/bcn-1/accounts');
-  await expect(page.getByText("Budget Owl couldn't read SimpleFIN's answer.")).toBeVisible();
+  await expect(page.getByText("Nightjar couldn't read SimpleFIN's answer.")).toBeVisible();
   await expect(page.getByText(/Connect a bank there first/)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
   await checkRefused(
@@ -694,7 +694,7 @@ test.describe('bank connections, other people and other servers', () => {
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(page.getByText('Same one')).toHaveCount(0);
     await page.goto('/bank-connections');
-    await expect(page.getByText('Update your Budget Owl server')).toBeVisible();
+    await expect(page.getByText('Update your Nightjar Budget server')).toBeVisible();
     await check(ui, 'bank-older-server');
   });
 });

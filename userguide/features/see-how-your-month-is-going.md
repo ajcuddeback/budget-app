@@ -1,6 +1,6 @@
 # See how your month is going
 
-**Home** is the screen Budget Owl opens on. One sentence at the top tells you how this month is
+**Home** is the screen Nightjar Budget opens on. One sentence at the top tells you how this month is
 going. Under it you see what needs you, what's coming up, your envelopes, where your spending is
 going, your goals and debt, and your accounts. Each card is a short summary of a page you already
 have, and opens that page.
@@ -60,11 +60,11 @@ three are done.
 5. Read **Over by** and **Tips**, if you see them, under the weekly check-in line.
 
    **Over by** shows only when the month is over plan. It says which accounts the extra came from.
-   **Tips** shows whenever Budget Owl has one, even when you're covered. One may say your card
+   **Tips** shows whenever Nightjar Budget has one, even when you're covered. One may say your card
    spending outside your plan is more than what's left. Another may suggest paying a card early to
    avoid interest. A tip never moves money. **Pay** opens the card, where you choose.
 
-6. Look at **Needs you** to see what Budget Owl couldn't be sure about.
+6. Look at **Needs you** to see what Nightjar Budget couldn't be sure about.
 
    It shows the first three questions, with the same buttons as on the **Needs you** page, so you
    can answer them here. A count such as **8 open** says how many there are in all, and
@@ -116,7 +116,7 @@ three are done.
   **Weekly check-in · due Sunday**, and how many things are waiting on you, with **Start now**, or
   **Continue** if you've started it. Once the week's check-in is finished, it goes away until next
   week.
-- **Budget Owl matched 3 things from your bank**, under the check-in, when your bank settled
+- **Nightjar Budget matched 3 things from your bank**, under the check-in, when your bank settled
   something on its own, such as **Rent and Cleaner are marked paid.** **Review** opens the
   **Needs you** page, where you can undo any of them. **Hide** clears the line.
 - **Goals and debt**, on the right: up to three of your goals, with how much you've saved of each,
@@ -142,18 +142,18 @@ answer questions. Their check-in button says **Open** instead of **Start now**.
 ## Things that can go wrong
 
 **A card says "Couldn't load this."**
-Budget Owl couldn't get that card's figures just then. The other cards are fine. Select
+Nightjar Budget couldn't get that card's figures just then. The other cards are fine. Select
 **Try again** on that card.
 
 **The sentence at the top says "Couldn't load" and the month.**
-Budget Owl couldn't work out this month's figures just then. Select **Try again** under it.
+Nightjar Budget couldn't work out this month's figures just then. Select **Try again** under it.
 
 **A bill from last month that's still unpaid isn't in Coming up.**
 Coming up only looks at this month and the next two weeks. Go to **Budget** and move back
 a month to see it there.
 
 **The Weekly check-in line isn't there.**
-This week's check-in is already done, or Budget Owl couldn't load it. You can always select
+This week's check-in is already done, or Nightjar Budget couldn't load it. You can always select
 **Check-in** under **Every week** in the menu on the left.
 
 **You're looking for the button to add money to an envelope.**

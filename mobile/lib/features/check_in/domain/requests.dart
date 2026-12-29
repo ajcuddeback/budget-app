@@ -1,5 +1,5 @@
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/features/check_in/domain/check_in.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/features/check_in/domain/check_in.dart';
 
 /// Every body the check-in sends, exactly as the web's `AnswerBody` builds it (weekly-check-in.md,
 /// API, "Answer bodies"). Each is tested in `test/features/check_in/requests_test.dart`.

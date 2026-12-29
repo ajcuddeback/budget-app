@@ -1,12 +1,12 @@
 # Answer "Same one?" questions from your bank
 
-When a transaction from your bank looks like one already in that account, Budget Owl holds it and
+When a transaction from your bank looks like one already in that account, Nightjar Budget holds it and
 asks you. That way one purchase isn't counted twice.
 
 A held transaction **changes no balance** until you answer, and it waits as long as it takes.
 
 It can happen the other way round, too: the bank brings a payment in first, and you record the
-same money afterwards. Budget Owl asks about that as well, with different answers. See
+same money afterwards. Nightjar Budget asks about that as well, with different answers. See
 [When you recorded it after the bank](#when-you-recorded-it-after-the-bank).
 
 ## Before you start
@@ -23,7 +23,7 @@ same money afterwards. Budget Owl asks about that as well, with different answer
 
    ![A connection with the line 2 bank transactions need an answer ringed.](../images/answer-bank-questions--link.png)
 
-   You see **Needs you**, with **Only what Budget Owl couldn't be sure about. One tap each.** Every
+   You see **Needs you**, with **Only what Nightjar Budget couldn't be sure about. One tap each.** Every
    kind of question is in this one list. This guide covers the bank's "Same one?" questions. Each
    shows the bank's version, **From the bank**, beside the one **Already entered**. When a question
    has a **Skip for good** button, a line above them reminds you that **Skip keeps the bank row out
@@ -62,7 +62,7 @@ were last checked, such as **Banks checked today at 6:00 AM.**
 
 ## When the bank's amount is different
 
-A dinner you entered as $36.00 can post as $42.00 once the tip is added. Budget Owl still asks
+A dinner you entered as $36.00 can post as $42.00 once the tip is added. Nightjar Budget still asks
 **Same one?** when the payee matches, the dates are within 5 days, and the amounts are within a
 quarter of each other. The question shows both amounts, for example
 **Your $36.00 → bank's $42.00**.
@@ -81,8 +81,8 @@ A bigger difference, or a different payee, isn't asked about: it comes in as a n
 ## When you recorded it after the bank
 
 Sometimes the bank brings a payment in before you record it. Then you type the same purchase in,
-or mark a bill paid in the check-in, and Budget Owl can't offer you the bank's row there. When the
-account, the amount and a date within 3 days all match, Budget Owl asks you about the two
+or mark a bill paid in the check-in, and Nightjar Budget can't offer you the bank's row there. When the
+account, the amount and a date within 3 days all match, Nightjar asks you about the two
 afterwards. It also asks when the payee matches and the amount is
 [a little different](#when-the-banks-amount-is-different).
 
@@ -134,7 +134,7 @@ If the bank's version is now a second copy, delete it in **Transactions**.
 ### Record it with the bank's row next time
 
 When you mark a bill paid on **Budget**, mark a paycheck received, pay a debt or a card, or move
-goal money, Budget Owl offers the bank's row as you save. Using it avoids this question.
+goal money, Nightjar Budget offers the bank's row as you save. Using it avoids this question.
 See [Record a payment your bank has already brought in](use-the-banks-row.md).
 
 ## On the phone

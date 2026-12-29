@@ -3,12 +3,12 @@ import { CheckFormatters, CheckSaid, localDay } from './bank-check';
 
 /**
  * The one quiet line at the top of Transactions (transactions.md, *Last sync line*, 0.9.1): when
- * Budget Owl last reached the banks, and which banks those are. It reads only what each linked
+ * Nightjar Budget last reached the banks, and which banks those are. It reads only what each linked
  * account's `bank` already says (rules 33b and 33f), so it can never disagree with the account's
  * own lines: `checkFailing` is `BankCheck`'s verdict and `quietSince` is `BankCheck.quietSince`.
  *
- * The first that applies: a bank Budget Owl cannot reach (failing), a bank that has gone quiet,
- * else the newest successful check. `null` when no open account is linked.
+ * The first that applies: a bank Nightjar Budget cannot reach (failing), a bank that has gone
+ * quiet, else the newest successful check. `null` when no open account is linked.
  */
 export interface SyncSummary {
   readonly line: CheckSaid;

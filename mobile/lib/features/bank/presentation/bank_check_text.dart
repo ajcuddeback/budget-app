@@ -1,12 +1,12 @@
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/features/accounts/data/accounts.dart' show AccountBank;
-import 'package:budget_owl/features/bank/domain/bank.dart';
-import 'package:budget_owl/features/bank/domain/bank_check.dart';
-import 'package:budget_owl/features/bank/domain/sync_summary.dart';
-import 'package:budget_owl/l10n/gen/app_localizations.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/features/accounts/data/accounts.dart' show AccountBank;
+import 'package:nightjar/features/bank/domain/bank.dart';
+import 'package:nightjar/features/bank/domain/bank_check.dart';
+import 'package:nightjar/features/bank/domain/sync_summary.dart';
+import 'package:nightjar/l10n/gen/app_localizations.dart';
 
 /// The web's `bank-check.ts`: the sentences a figure from the bank carries (#174). Every time is
 /// the reader's own.
@@ -28,10 +28,10 @@ String? checkedText(BuildContext context, DateTime? at, DateTime now) {
       : l.bank_check_on(_day(context, at), _time(context, at));
 }
 
-/// The two facts, a line each: the day of the bank's own figure, and when Budget Owl last reached
-/// the bank. The first is left out on the day of the check, so a figure checked and dated today
-/// says one thing. A failing check says so in place of the second. A server a release behind sends
-/// no check: only the first line.
+/// The two facts, a line each: the day of the bank's own figure, and when Nightjar Budget last
+/// reached the bank. The first is left out on the day of the check, so a figure checked and dated
+/// today says one thing. A failing check says so in place of the second. A server a release behind
+/// sends no check: only the first line.
 List<String> bankLines(
   BuildContext context, {
   required CalendarDate? figureDay,
@@ -58,8 +58,8 @@ String? nextCheckText(BuildContext context, DateTime? at, DateTime now) {
       : l.bank_next_on(_day(context, at), _time(context, at));
 }
 
-/// Why *Sync now* (Banks) or *Check now* (Accounts) is held for a connection, or null when it may be
-/// asked. The server's own answer comes first, so nothing is sent to be refused; then the
+/// Why *Sync now* (Banks) or *Check now* (Accounts) is held for a connection, or null when it may
+/// be asked. The server's own answer comes first, so nothing is sent to be refused; then the
 /// connection's state, as the web's.
 String? checkHeld(AppLocalizations l, BankConnection c, DateTime now, String locale) {
   final until = c.syncNowAllowedAt;

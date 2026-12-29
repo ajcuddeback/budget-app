@@ -10,7 +10,7 @@
 
 ## Purpose
 
-Budget Owl keeps two kinds of record: **what you planned** (bills, paychecks, envelopes, goals,
+Nightjar Budget keeps two kinds of record: **what you planned** (bills, paychecks, envelopes, goals,
 debts) and **what happened to your money** (transactions in accounts). Today they are separate, so
 one real payment can take two or three steps and account balances drift from the plan. This doc
 says how every way money moves is recorded, so one action records it once, in the right place,
@@ -25,7 +25,7 @@ and every plan item can show what fulfilled it.
 3. **One step, from either side.** Recording the plan item can record its transaction ("Paid
    from SoFi Checking"), and recording a transaction can fill a plan item ("Put in envelope").
 4. **Nothing files itself unless it is certain.** A person chooses every link the app could get
-   wrong. Where the evidence is certain (a statement name in range, a charge rule), Budget Owl
+   wrong. Where the evidence is certain (a statement name in range, a charge rule), Nightjar Budget
    files it, says so on Home with an Undo, and asks one plain question in Needs you otherwise
    (ADR-0083, ADR-0086).
 5. **"Not from an account" stays valid everywhere.** Cash, gifts, and households that don't track
@@ -46,7 +46,7 @@ and every plan item can show what fulfilled it.
 | **Received** on a paycheck, **Into** its account      | paycheck receipt + income transaction, linked; or link the deposit already there                                  | that account up                              |
 | **Pay from** on card items, or "pay the statement"    | one transfer from the chosen account into the card; the items are marked paid by it                               | checking down, card up                       |
 | Log a **debt payment** (or **Pay extra**), **Paid from** an account, *Record the payment* on | debt payment + one money-out transaction from that account (payee the debt, category the paying bill's), linked; the debt's bill date that month is marked paid by it (#176; with two dates due, the sheet asks which) | that account down |
-| A bill **marked paid by Budget Owl** (statement name, charge rule) or Needs you's **Mark paid** | the bill date linked to the row; and the debt payment, when the bill pays a debt Budget Owl can be sure about (#176, bills-and-income.md) | none (already recorded); the debt down |
+| A bill **marked paid by Nightjar Budget** (statement name, charge rule) or Needs you's **Mark paid** | the bill date linked to the row; and the debt payment, when the bill pays a debt Nightjar Budget can be sure about (#176, bills-and-income.md) | none (already recorded); the debt down |
 | **Edit** the amount or date of a row a plan item recorded or is paid by | the row; the bill date, debt payment, paycheck or withdrawal follows it (#176, transactions.md rule 7a) | as the edit |
 | The check-in's **surplus to a debt**, from an account | the `CHECK_IN` debt payment + the same money-out transaction, written when the check-in completes                  | that account down                            |
 | **Take money out** of a goal, **Into** an account     | withdrawal + a transfer out of the goal's "kept in" account, or a money-in transaction when it is kept in none; nothing more when it is that account | as recorded |
@@ -161,7 +161,7 @@ that already existed (put in an envelope, a check-in's charge).
   was paid with this pair's own payment since; another payment on the same card never blocks it. A
   pair across two currencies settles nothing, as Pay a card refuses one. **Upgrade:** hand pairs made before 0.8.0 settled nothing and stay as they are; there is
   no backfill.
-- **A card payment marked as paid from an account Budget Owl doesn't track** settles nothing (the
+- **A card payment marked as paid from an account Nightjar Budget doesn't track** settles nothing (the
   owner's decision, 2026-12-25): its charges stay unpaid, no debt payment is logged, no balance
   moves, and the card reminders keep coming for those charges.
 - **Undo** is deleting the payment's transfer: its items return to unpaid. A paid or part-paid item
@@ -273,7 +273,7 @@ Phone only: the web shows no notifications, so it has no switch.
 - Notifications are asked for the **first time a reminder is booked**, never at install or sign-in.
   If the person says no, the switch turns off, so they are not asked again. Turning it back on asks
   there and then; if the phone still says no, the switch stays off and says *"Notifications are off
-  for Budget Owl. Turn them on in your phone's settings."*
+  for Nightjar Budget. Turn them on in your phone's settings."*
 
 ### How the phone keeps them
 

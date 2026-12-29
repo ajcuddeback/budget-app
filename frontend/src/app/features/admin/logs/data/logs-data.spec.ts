@@ -88,8 +88,8 @@ describe('log words', () => {
 
   it('names the file itself, safe for every file system', () => {
     const now = new Date('2026-12-27T09:00:14.123Z');
-    expect(exportFileName('TEXT', now)).toBe('budget-owl-logs-2026-12-27T09-00-14Z.txt');
-    expect(exportFileName('JSON', now)).toBe('budget-owl-logs-2026-12-27T09-00-14Z.json');
+    expect(exportFileName('TEXT', now)).toBe('nightjar-logs-2026-12-27T09-00-14Z.txt');
+    expect(exportFileName('JSON', now)).toBe('nightjar-logs-2026-12-27T09-00-14Z.json');
   });
 });
 

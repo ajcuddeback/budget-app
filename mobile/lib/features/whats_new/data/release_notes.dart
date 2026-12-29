@@ -1,7 +1,7 @@
-import 'package:budget_owl/core/cache/cached_resource.dart';
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/features/whats_new/domain/release.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nightjar/core/cache/cached_resource.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/features/whats_new/domain/release.dart';
 
 /// What changed in each release, newest first: `GET /api/release-notes`, readable by any member.
 final class ReleaseNotesResource extends CachedResource<List<Release>> {

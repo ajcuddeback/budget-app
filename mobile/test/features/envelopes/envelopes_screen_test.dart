@@ -1,20 +1,20 @@
 import 'dart:io';
 
-import 'package:budget_owl/app.dart' show noRetry;
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/core/errors/error_text.dart';
-import 'package:budget_owl/core/http/reachability.dart';
-import 'package:budget_owl/core/session/fix_left.dart';
-import 'package:budget_owl/core/session/session.dart';
-import 'package:budget_owl/features/envelopes/data/envelopes.dart';
-import 'package:budget_owl/features/envelopes/domain/envelope.dart';
-import 'package:budget_owl/features/envelopes/domain/requests.dart';
-import 'package:budget_owl/features/envelopes/presentation/budget_cards.dart';
-import 'package:budget_owl/l10n/gen/app_localizations_en.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/app.dart' show noRetry;
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/core/errors/error_text.dart';
+import 'package:nightjar/core/http/reachability.dart';
+import 'package:nightjar/core/session/fix_left.dart';
+import 'package:nightjar/core/session/session.dart';
+import 'package:nightjar/features/envelopes/data/envelopes.dart';
+import 'package:nightjar/features/envelopes/domain/envelope.dart';
+import 'package:nightjar/features/envelopes/domain/requests.dart';
+import 'package:nightjar/features/envelopes/presentation/budget_cards.dart';
+import 'package:nightjar/l10n/gen/app_localizations_en.dart';
 
 import '../../support/budget_shape.dart';
 import '../../support/fixture_server.dart';

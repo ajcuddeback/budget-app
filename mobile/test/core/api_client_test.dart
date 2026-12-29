@@ -1,12 +1,12 @@
 import 'dart:io';
 
-import 'package:budget_owl/core/auth/token_store.dart';
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/core/http/api_client.dart';
-import 'package:budget_owl/core/http/reachability.dart';
-import 'package:budget_owl/core/server/server_address.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nightjar/core/auth/token_store.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/core/http/api_client.dart';
+import 'package:nightjar/core/http/reachability.dart';
+import 'package:nightjar/core/server/server_address.dart';
 
 import '../support/adapters.dart';
 import '../support/fixture_server.dart';
@@ -262,7 +262,7 @@ void main() {
   test("P3: a local failure's log line is what failed and the error's type, never its message", () {
     final line = failureLine(
       'caching the member',
-      StateError('/data/user/0/app.budgetowl/cache/budget_owl_cache.db: balance 1234.56'),
+      StateError('/data/user/0/app.nightjar/cache/budget_owl_cache.db: balance 1234.56'),
     );
 
     expect(line, 'local caching the member failed (StateError)');

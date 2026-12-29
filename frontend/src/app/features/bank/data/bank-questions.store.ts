@@ -16,9 +16,9 @@ import { BankPairsService } from './bank-pairs.service';
 
 /**
  * "Needs you": the open "Same one?" questions (rule 25), and the matcher's "Which account paid
- * this?" and "Paid from an account Budget Owl doesn't track?" (ADR-0082), for the Needs you page,
- * the check-in and Home's one line. Provided by the page that uses it. Answers write at once; a
- * stale answer reads the list again.
+ * this?" and "Paid from an account Nightjar Budget doesn't track?" (ADR-0082), for the Needs you
+ * page, the check-in and Home's one line. Provided by the page that uses it. Answers write at once;
+ * a stale answer reads the list again.
  */
 @Injectable()
 export class BankQuestionsStore {

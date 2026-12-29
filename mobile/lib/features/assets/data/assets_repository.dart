@@ -1,14 +1,14 @@
-import 'package:budget_owl/core/cache/cached_resource.dart';
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/core/http/reachability.dart';
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/core/session/session.dart';
-import 'package:budget_owl/features/assets/domain/asset.dart';
-import 'package:budget_owl/features/assets/domain/net_worth_history.dart';
-import 'package:budget_owl/features/assets/domain/sale.dart';
-import 'package:budget_owl/features/assets/domain/vehicle.dart';
-import 'package:budget_owl/features/whats_new/data/release_notes.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nightjar/core/cache/cached_resource.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/core/http/reachability.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/core/session/session.dart';
+import 'package:nightjar/features/assets/domain/asset.dart';
+import 'package:nightjar/features/assets/domain/net_worth_history.dart';
+import 'package:nightjar/features/assets/domain/sale.dart';
+import 'package:nightjar/features/assets/domain/vehicle.dart';
+import 'package:nightjar/features/whats_new/data/release_notes.dart';
 
 /// `GET /api/assets?page=0&size=200` — every asset; at most 100 per household. No household id:
 /// the server resolves it (ADR-0017).

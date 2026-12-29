@@ -1,6 +1,6 @@
 # Security policy
 
-Budget Owl handles people's financial data and runs on hardware we have no access to. Both halves
+Nightjar Budget handles people's financial data and runs on hardware we have no access to. Both halves
 of that matter here: a vulnerability is serious, **and** we cannot patch anyone's instance for
 them. Every fix has to reach a human who then chooses to upgrade.
 
@@ -93,7 +93,7 @@ missing hardening headers with no exploitable consequence.
 uninterested — if the default configuration makes an operator likely to get this wrong, that is a
 bug in the defaults, and the defaults *are* in scope. Open an issue.
 
-## For people running Budget Owl
+## For people running Nightjar Budget
 
 Your instance is yours, which means its security is too. The deployment guide will carry the full
 list; the short version is: keep it off the open internet unless you have a reason, put TLS in

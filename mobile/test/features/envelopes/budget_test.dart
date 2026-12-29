@@ -1,10 +1,10 @@
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/core/money/money.dart';
-import 'package:budget_owl/features/bills/domain/bill.dart';
-import 'package:budget_owl/features/envelopes/domain/budget.dart';
-import 'package:budget_owl/features/envelopes/domain/envelope.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/core/money/money.dart';
+import 'package:nightjar/features/bills/domain/bill.dart';
+import 'package:nightjar/features/envelopes/domain/budget.dart';
+import 'package:nightjar/features/envelopes/domain/envelope.dart';
 
 import '../../support/fixture_server.dart';
 

@@ -90,7 +90,7 @@ Insights' *Where {month} went* card: the same endpoint and the same figures, dra
 **Matched on its own (#162, #163).** Under the check-in card, **one** line while anything matched
 on its own is unreviewed: the bank's paired transfers and card payments (`GET /api/bank-pairs`)
 and bills marked paid by their statement name (`GET /api/bill-matches`), counted together:
-*"Budget Owl matched 3 things from your bank · Review"* (0.8.0 integration: one line, not one per
+*"Nightjar Budget matched 3 things from your bank · Review"* (0.8.0 integration: one line, not one per
 feature). **Review** opens *Needs you*, which lists both under *Matched from your bank*, each with
 **Undo**; **Hide** (a member) dismisses the pairs and marks the bills reviewed. Nothing is drawn
 with none, or against a server without the routes. Home has no other surface for either: the
@@ -217,7 +217,7 @@ summed across cards or currencies, and cards load and fail on their own.
   **Accounts**, **Spending by category**. (0.9.1, owner request #3: *Spending by category* moved to
   the right column, which had ended a screen short of the left, so the two columns end together.)
 - **Tablet (48–64 rem):** the same, under the app bar, with the bottom bar.
-- **Phone:** one column in the same source order. The owl on the hero is hidden; the **+**
+- **Phone:** one column in the same source order. The nightjar on the hero is hidden; the **+**
   button floats above the bottom bar (phase 1) and opens *Add spending*.
 - **Source order is reading order** (unchanged rule). The mockup put the check-in card in the right
   column on desktop and second on the phone; a full-width line under the hero gives both without
@@ -226,7 +226,7 @@ summed across cards or currencies, and cards load and fail on their own.
 ### The hero
 
 A `--surface` card, `--radius-xl`, `--shadow-2` and `--ring-card`, padded `--space-8` (phone
-`--space-5`), the owl (`design/owl/owl-calm.svg`, `--owl-lg`, `aria-hidden`) at its lower right.
+`--space-5`), the nightjar (`design/owl/owl-calm.svg`, `--owl-lg`, `aria-hidden`) at its lower right.
 
 1. **Greeting** (`--text-small`, `--ink-2`): *"Good morning, Alex · Thursday, August 20"*. The first
    word of `displayName` from `GET /api/auth/me`; morning before 12:00, afternoon before 18:00,
@@ -266,7 +266,7 @@ arithmetic line.
   **Continue** (**Open** for a `VIEWER`). The mockup's *"about 4 minutes"* is cut: no figure on
   the server says how long a check-in takes.
 - **Matched line** (`GET /api/bank-pairs` and `GET /api/bill-matches`, unchanged rules, #162/#163):
-  the owl (`owl-wink.svg`, `--owl-sm`), *"Budget Owl matched 2 things from your bank"*, and under it
+  the nightjar (`owl-wink.svg`, `--owl-sm`), *"Nightjar Budget matched 2 things from your bank"*, and under it
   the names, *"Rent and Cleaner are marked paid."* (at most two names, then *"and 3 more"*), then
   **Review** (opens *Needs you*). **Hide** for a member, as today.
 
@@ -274,7 +274,7 @@ arithmetic line.
 
 The *Needs you* page's list, cut to three (`bank-connections.md`, *Redesign (A)*, has the sources,
 the order and every card's copy). Header *"Needs you"* with the count badge (`--accent-soft`,
-`--accent-ink`) and **See all**; under it *"Only things Budget Owl couldn't be sure about."*
+`--accent-ink`) and **See all**; under it *"Only things Nightjar Budget couldn't be sure about."*
 
 Each card is the shared inbox item: `--surface-sunk`, `--radius-md`, an avatar or icon, the question
 as its title, one detail line, the amount at the right, at most two answers (primary: a `--brand`
@@ -370,7 +370,7 @@ recommendation 5 in the plan and wait on an API gap.
 
 ### Accessibility
 
-The hero sentence is the `h1`; each card is a `section` named by its `h2`. The owl, jars, bars,
+The hero sentence is the `h1`; each card is a `section` named by its `h2`. The nightjar, jars, bars,
 avatars and badges are `aria-hidden`; their meaning is always in text beside them. Answers are
 `button`s at least `--touch` tall; the card's note is tied to its primary button with
 `aria-describedby`. At 200 % text the three hero figures wrap to one per line and nothing clips.

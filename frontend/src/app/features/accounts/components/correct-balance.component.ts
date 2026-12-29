@@ -33,8 +33,8 @@ const NOTE_MAX_LENGTH = 500;
  *
  * Presentational. It reports what was typed (`inputsChanged`, `null` while it is not yet a valid
  * request) and renders the figures the page hands back from the server's preview. **It does no
- * money arithmetic**: what Budget Owl has, the correction and today's balance are all the server's.
- * Save is offered only against a preview of the very values on the form, and never for a
+ * money arithmetic**: what Nightjar Budget has, the correction and today's balance are all the
+ * server's. Save is offered only against a preview of the very values on the form, and never for a
  * correction of nothing.
  *
  * A card is asked what is **owed**, as the bank shows it, and its figures read as owed too (#147).

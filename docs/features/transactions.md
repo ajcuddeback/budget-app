@@ -7,7 +7,7 @@
 
 ## Purpose
 
-A transaction is a single movement of money. **This is the slice that makes Budget Owl usable:**
+A transaction is a single movement of money. **This is the slice that makes Nightjar Budget usable:**
 before it, a household could say it had a current account and then do nothing further. Balances are
 derived from it, envelopes draw down against it, bills match to it, and reporting sums it.
 
@@ -375,7 +375,7 @@ three.
 
 ## UI
 
-`/transactions`, and the app's landing page — it is the screen somebody opens Budget Owl to use.
+`/transactions`, and the app's landing page — it is the screen somebody opens Nightjar Budget to use.
 
 **The amount is typed unsigned and the direction is a separate choice.** Nobody writing down a £42
 shop types a minus sign, and asking them to is how a month of income ends up recorded as spending.
@@ -546,7 +546,7 @@ in a **⋯** menu in the app bar. A `VIEWER` sees none of them.
 ### Last sync line (0.9.1)
 
 Under the lede, once any open account is linked to a bank, one quiet line (`--text-small`,
-`--ink-3`) says when Budget Owl last reached the banks and which: *"Synced today at 4:01 AM · AMEX,
+`--ink-3`) says when Nightjar Budget last reached the banks and which: *"Synced today at 4:01 AM · AMEX,
 SoFi"* (*"Synced Dec 28 at 4:01 AM · …"* on another day, *"Not synced yet · …"* before the first
 check). It reads only the accounts' `bank` objects (`GET /api/accounts`, already loaded): the newest
 `lastSyncedAt`, and each `bankName` once in account order (*"Your bank"* for a link with none). No
@@ -572,10 +572,10 @@ ignore `source`), **All accounts** (`accountId`), the month (`from`/`to`; defaul
 tag). An active chip is `--brand-soft` with `--brand` text and a check. No results: *"Nothing matches
 these filters."* and **Clear filters**.
 
-### The owl note
+### The nightjar note
 
 When `uncategorised` has rows: `owl-calm.svg` (`--owl-sm`) on `--brand-softer`, *"3 transactions need
-a category"*, and *"Pick one. Budget Owl can remember the shop for next time."* Tapping it applies
+a category"*, and *"Pick one. Nightjar Budget can remember the shop for next time."* Tapping it applies
 the Needs a category filter. Hidden at zero.
 
 ### The timeline
@@ -611,7 +611,7 @@ August 1."* and **Show July** (adds the month before to what is shown: `from` mo
      check for paid and received, `--brand-soft` for the rest;
   5. otherwise no chip: the category name is the first item of the meta line.
 - **Meta line** (`--text-small`, `--ink-3`), dot-separated, one fact per item: `accountName` (when
-  not filtered to one account), *"Pending"* when `status` is `PENDING`, *"Matched by Budget Owl"*
+  not filtered to one account), *"Pending"* when `status` is `PENDING`, *"Matched by Nightjar Budget"*
   while the row is in `bill-matches` `marked` or `bank-pairs` `paired`, the `note`, then each tag as
   an outlined chip.
 - **Amount** (right, `--numeric`): money out *−$92.15* in `--ink`, money in *+$3,200.00* in
@@ -635,7 +635,7 @@ The same content in both. Read from the row and `GET /api/transactions/{id}`.
      the account's `bank.bankName`, else *"your bank"*; the check from `bank.lastSyncedAt`, *"checked
      Dec 28 at …"* on another day, left out before the first check); when pending, *"Still pending.
      The amount may change when it clears."*; and, for a card payment waiting for its bank side
-     (`bank-pairs` `waiting`, state `WAITING`), *"Budget Owl pairs it on its own when the payment
+     (`bank-pairs` `waiting`, state `WAITING`), *"Nightjar Budget pairs it on its own when the payment
      leaving your bank account syncs. If nothing matches within 5 days, it asks you on {askFrom}."*
      The 5 is `PairMatcher.WINDOW_DAYS`; the date is the server's `askFrom` (row date + 6).
    - not `synced`: `--by-hand-soft`, pencil icon, *"Typed by hand."*
@@ -743,7 +743,7 @@ before the redesign; nothing on the server changed.
 - **The default month is the whole month**, `from` the first and `to` the last day, on both
   clients. **Needs a category** is the whole queue: turning it on drops the dates, turning it off
   brings the month back. Its count is `GET /api/transactions?uncategorised=true&page=0` alone,
-  whatever else is filtered, so the chip and the owl note agree. An `?accountId`, `?tagId` or
+  whatever else is filtered, so the chip and the nightjar note agree. An `?accountId`, `?tagId` or
   `?filter=uncategorised` link opens on every date.
 - **The page total and the pager are gone.** **Show more** reads the next page and keeps the rows
   above it; the tag total stays.

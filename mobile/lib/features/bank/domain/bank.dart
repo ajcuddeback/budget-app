@@ -1,6 +1,6 @@
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/core/money/money.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/core/money/money.dart';
 
 /// Bank connections as the server sends them (bank-connections.md, Shapes, as built). Amounts are
 /// wire strings read into [Money]; nothing here is ever a `double`, and nothing holds a token.
@@ -388,7 +388,7 @@ final class BankAccountChoice {
   final bool createdAccount;
 }
 
-/// A Budget Owl account that may be linked.
+/// A Nightjar Budget account that may be linked.
 final class LinkableAccount {
   const LinkableAccount({
     required this.accountId,
@@ -888,7 +888,7 @@ final class BankGap {
 
   final CalendarDate asOfDate;
 
-  /// On or before [asOfDate]: in Budget Owl's figure, not yet in the bank's.
+  /// On or before [asOfDate]: in Nightjar's figure, not yet in the bank's.
   final GapGroup notAtBank;
 
   /// After [asOfDate]: in neither figure.

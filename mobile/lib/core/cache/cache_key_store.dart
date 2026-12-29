@@ -1,7 +1,7 @@
 import 'dart:math';
 
-import 'package:budget_owl/core/storage/secure_store.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nightjar/core/storage/secure_store.dart';
 
 /// The key the cache database is encrypted with: 32 random bytes, held in the Keychain / Keystore
 /// beside the token and nowhere else (ADR-0042).

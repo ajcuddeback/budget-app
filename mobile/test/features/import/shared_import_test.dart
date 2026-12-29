@@ -1,11 +1,11 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:budget_owl/core/platform/shared_file.dart';
-import 'package:budget_owl/core/routing/router.dart';
-import 'package:budget_owl/core/session/session.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nightjar/core/platform/shared_file.dart';
+import 'package:nightjar/core/routing/router.dart';
+import 'package:nightjar/core/session/session.dart';
 
 import '../../support/fake_shared_file.dart';
 import '../../support/fixture_server.dart';
@@ -94,7 +94,7 @@ void main() {
       expect(find.textContaining('larger than 5 MB'), findsOneWidget);
     });
 
-    testWidgets('something Budget Owl does not take says so', (tester) async {
+    testWidgets('something Nightjar Budget does not take says so', (tester) async {
       await open(tester, waiting: const SharedFileRefused(SharedFileProblem.unsupported));
 
       expect(find.textContaining("couldn't use what was shared"), findsOneWidget);

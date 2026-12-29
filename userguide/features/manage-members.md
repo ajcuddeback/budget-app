@@ -15,8 +15,8 @@ Every person in a household has one role.
 
 A household always has at least one owner. You can have more than one.
 
-**A role limits what someone can do inside Budget Owl. It does not limit who can see your data.**
-The person who runs the server Budget Owl is installed on can see everything your household
+**A role limits what someone can do inside Nightjar Budget. It does not limit who can see your data.**
+The person who runs the server Nightjar is installed on can see everything your household
 records — every transaction, every balance, every note — whatever role they have in it, or even
 if they are not in it at all. Every person you invite is told this before they join.
 

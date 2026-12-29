@@ -1,9 +1,9 @@
-import 'package:budget_owl/core/http/http_adapter.dart';
-import 'package:budget_owl/core/http/user_trust.dart';
-import 'package:budget_owl/core/server/server_address.dart';
-import 'package:budget_owl/core/server/server_check.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:nightjar/core/http/http_adapter.dart';
+import 'package:nightjar/core/http/user_trust.dart';
+import 'package:nightjar/core/server/server_address.dart';
+import 'package:nightjar/core/server/server_check.dart';
 
 import 'fixture_server.dart';
 

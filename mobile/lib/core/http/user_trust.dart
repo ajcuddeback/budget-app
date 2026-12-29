@@ -26,7 +26,7 @@ import 'package:meta/meta.dart';
 /// that keeps the system roots, and the chain and the host name are verified as for any server.
 /// There is no `badCertificateCallback` (guards_test). Every failure means fewer anchors, never
 /// more.
-const MethodChannel trustChannel = MethodChannel('app.budgetowl/trust');
+const MethodChannel trustChannel = MethodChannel('app.nightjar/trust');
 
 /// How long a read of the phone's store may take before the app goes on without user CAs.
 const Duration userTrustTimeout = Duration(seconds: 5);

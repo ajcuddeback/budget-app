@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:budget_owl/core/json/json.dart';
+import 'package:nightjar/core/json/json.dart';
 
 /// The exchanges MobilePlansFixtureIT recorded against the real API, read directly: a request
 /// builder's body is checked against **the body the server accepted**, and a domain object is

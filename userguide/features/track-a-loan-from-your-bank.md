@@ -38,9 +38,9 @@ brings its balance, never transactions. The loan's own page in **Debt plan** sho
 
 ![Accounts from this bank lists Car loan, Linked · balance only.](../images/track-a-loan-from-your-bank--connection.png)
 
-On the debt's page in **Debt plan**, the balance says when Budget Owl last checked with your bank,
+On the debt's page in **Debt plan**, the balance says when Nightjar Budget last checked with your bank,
 such as **Checked with your bank today at 9:15 AM**. When the bank's figure is from an earlier day,
-a line above it says which day. If Budget Owl can't reach your bank, it says so instead.
+a line above it says which day. If Nightjar can't reach your bank, it says so instead.
 
 ![Car loan saying Checked with your bank today at 9:15 AM.](../images/track-a-loan-from-your-bank--debt.png)
 

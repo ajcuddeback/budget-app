@@ -1,4 +1,4 @@
-import 'package:budget_owl/shared/widgets/bo_icons.g.dart';
+import 'package:nightjar/shared/widgets/bo_icons.g.dart';
 
 /// How a payee or category looks in a list: its monogram pair, its initials and its category icon
 /// (design/README.md, "Monograms" and "Category icons"). The web carries the same rules in

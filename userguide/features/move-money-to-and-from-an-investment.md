@@ -1,15 +1,15 @@
 # Move money to and from an investment
 
 When you send money from checking or savings into a brokerage, retirement or robo account, or take
-some back out, tell Budget Owl it was money moved. It is then not spending and not income, it
+some back out, tell Nightjar Budget it was money moved. It is then not spending and not income, it
 needs no category, and it stays out of every spending and income total.
 
 You can do it two ways:
 
 - **File a row you already have.** Your bank sent a row like "SOFI INVEST −500.00". Mark it as
   money moved to (or from) the investment.
-- **Add or take out money on the investment.** Budget Owl records the row in your account for
-  you. When your bank later sends the same row, Budget Owl knows it is the same one.
+- **Add or take out money on the investment.** Nightjar Budget records the row in your account for
+  you. When your bank later sends the same row, Nightjar knows it is the same one.
 
 These steps are for the web app. The app on your phone has the same screens,
 [below](#on-your-phone).
@@ -18,7 +18,7 @@ These steps are for the web app. The app on your phone has the same screens,
 
 - You need to be an **Owner** or a **Member**. A **Viewer** can see money moved, but can't move
   any.
-- The investment needs to be in Budget Owl, under **Investments** on **Things you own**. See
+- The investment needs to be in Nightjar Budget, under **Investments** on **Things you own**. See
   [Track your investments](track-your-investments.md), or link it from your bank as **An
   investment** in [Link your bank accounts](link-your-bank-accounts.md).
 - The account and the investment need to be in the same currency.
@@ -70,7 +70,7 @@ To file every row like it, make a rule and choose the investment in its **File u
      bank, so its value updates on the next sync.
    - _"Its cash goes up or down by this."_ The investment is valued from what it holds, so its
      cash line changes.
-   - _"Value updated by this."_ You type the investment's value, so Budget Owl adds a new value
+   - _"Value updated by this."_ You type the investment's value, so Nightjar Budget adds a new value
      that is up or down by the amount.
 
    ![The Move money window with Add money chosen, From Everyday Checking, 250.00 typed, and the note Its cash goes up or down by this.](../images/move-money-to-and-from-an-investment--sheet.png)
@@ -82,7 +82,7 @@ To file every row like it, make a rule and choose the investment in its **File u
 
    ![The page after saving: the sentence now says $750.00 put in, and the list of money moved starts with the new $250.00 from Everyday Checking, each with Undo.](../images/move-money-to-and-from-an-investment--moves.png)
 
-If your bank already sent that row, Budget Owl offers it in the window. Choose it, and Budget Owl
+If your bank already sent that row, Nightjar Budget offers it in the window. Choose it, and Nightjar
 files that row instead of adding a second one.
 
 ## What you'll see

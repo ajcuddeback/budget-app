@@ -1,6 +1,6 @@
-import 'package:budget_owl/core/help_toggle.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/help_toggle.dart';
 
 /// The ⓘ "How is this worked out?" toggle (design/README.md, "Copy"): closed to start with, a
 /// button a screen reader can name and see the state of, and the explanation only once opened.

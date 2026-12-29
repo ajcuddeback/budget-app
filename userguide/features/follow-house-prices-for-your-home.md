@@ -15,7 +15,7 @@ out, your home's value moves the way house prices there moved.
 
 ## How the estimate works
 
-Your home starts from the value you know and the date it was true. Budget Owl looks at how house
+Your home starts from the value you know and the date it was true. Nightjar Budget looks at how house
 prices in your state or city moved since that date, and moves your home's value the same way. If
 prices there went up by a tenth, your home's value goes up by a tenth.
 
@@ -36,7 +36,7 @@ estimate. It's labelled as one everywhere it shows.
 
    The **Edit asset** form opens with **Follow house prices in your area** already ticked, and
    **Area** and **Place** under it. The note beside it says what leaves your server: _"Downloads a
-   public price index. Sends nothing about your home."_ Budget Owl uses prices for your state or
+   public price index. Sends nothing about your home."_ Nightjar Budget uses prices for your state or
    city, and your address is never asked for.
 
 3. Check **Value** and **Value as of**.
@@ -114,7 +114,7 @@ estimate starts. Start from that one, or delete the newer value on the **Value h
 
 **It says "The latest figures moved this estimate more than expected, so the last one is kept."**
 New figures would have moved your home's value by more than a quarter at once, which is unusual, so
-Budget Owl kept the last estimate. Check the value. Type one if you know it, or untick the box,
+Nightjar Budget kept the last estimate. Check the value. Type one if you know it, or untick the box,
 save, then tick it again to start afresh.
 
 ## Related

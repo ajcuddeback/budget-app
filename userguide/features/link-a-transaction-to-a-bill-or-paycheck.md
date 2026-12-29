@@ -1,6 +1,6 @@
 # Link a transaction to a bill or paycheck
 
-Tell Budget Owl that a payment you made was one of your bills, or that a deposit was a paycheck you
+Tell Nightjar Budget that a payment you made was one of your bills, or that a deposit was a paycheck you
 were expecting. The bill is marked paid, or the paycheck marked received, **using the transaction**.
 Nothing is recorded a second time, so your account balance changes once and only once.
 
@@ -20,7 +20,7 @@ You can do it while you record the transaction, or later from the row in your li
    **Where?** and **When**.
 
    If the payee matches one of your bills, a line under **When** says so, such as **Pays the
-   Council tax bill · Suggested**, with **Change** beside it. Budget Owl suggests a bill when the
+   Council tax bill · Suggested**, with **Change** beside it. Nightjar Budget suggests a bill when the
    name matches, or when you linked this payee before.
 
    ![The Add spending window with 186.00 and Council filled in. A line reads Pays the Council tax bill · Suggested, with Change beside it.](../images/link-a-transaction-to-a-bill-or-paycheck--pays-a-bill.png)
@@ -56,7 +56,7 @@ You can do it while you record the transaction, or later from the row in your li
 4. If the bill pays a debt, such as a car payment, **Also record this against** the debt is
    already ticked. Leave it ticked. If this payment is already on the debt, the box starts
    unticked and says so, such as **$886.79 is already logged for this debt on Dec 25, 2026.** Tick
-   it only if this is a second, separate payment. If Budget Owl can't tell, it says **This may
+   it only if this is a second, separate payment. If Nightjar Budget can't tell, it says **This may
    already be on the loan** and leaves the box ticked: save, and **Needs you** asks you which it
    is, without paying the loan down twice. Skip this step if there's no such box.
 
@@ -100,7 +100,7 @@ For money coming in, the same field is called **Paycheck**.
 
 ## If it says "Already recorded?"
 
-Before saving a new transaction, Budget Owl checks whether you've already got one that looks the
+Before saving a new transaction, Nightjar Budget checks whether you've already got one that looks the
 same: the same account, amount and payee, within a few days. If it finds one, a window stops you
 first.
 
@@ -121,7 +121,7 @@ debt**. It's there for money in, too, where it links a paycheck.
 
 2. Select the deposit in the list.
 
-   Its details open. **Match to a bill or debt** shows what Budget Owl thinks it is, such as
+   Its details open. **Match to a bill or debt** shows what Nightjar Budget thinks it is, such as
    **Looks like Salary, due** and a date, or **Nothing due near this date**.
 
 3. Select **Match to a bill or debt**.
@@ -135,7 +135,7 @@ debt**. It's there for money in, too, where it links a paycheck.
 
    ![The Is this a paycheck you expected? card with the Salary paycheck picked and Mark paycheck received below it.](../images/link-a-transaction-to-a-bill-or-paycheck--paycheck-question.png)
 
-   Budget Owl picks the likely one for you and says why, such as **Suggested: the name matches**.
+   Nightjar Budget picks the likely one for you and says why, such as **Suggested: the name matches**.
    For a bill, you can also tick **Remember** here.
 
    Each bill is listed once, on its due date nearest the payment, even if that date is already
@@ -197,7 +197,7 @@ Select **Close** to leave it as it is.
 If you're on **Budget** and the bill's payment is already in your transactions, don't mark it
 paid from an account. That would record the payment twice. Pick the transaction instead.
 
-When Budget Owl can tell which payment it was, **Mark paid** offers it for you, under **Already
+When Nightjar Budget can tell which payment it was, **Mark paid** offers it for you, under **Already
 recorded?**. See [Mark a bill paid](mark-a-bill-paid.md#if-the-payment-is-already-in-transactions).
 Otherwise, pick it yourself:
 

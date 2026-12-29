@@ -12,10 +12,10 @@ import { NeedsYouListComponent } from '../components/needs-you-list.component';
 import { NeedsYouStore } from '../data/needs-you.store';
 
 /**
- * *Needs you* (`bank-connections.md`, *Redesign (A)*): every question Budget Owl could not settle,
- * one tap each, then what it matched on its own with Undo, then "Everything else is handled."
- * Listed whether or not bank connections are in use: bill suggestions and rows with no category
- * need no bank.
+ * *Needs you* (`bank-connections.md`, *Redesign (A)*): every question Nightjar Budget could not
+ * settle, one tap each, then what it matched on its own with Undo, then "Everything else is
+ * handled." Listed whether or not bank connections are in use: bill suggestions and rows with no
+ * category need no bank.
  */
 @Component({
   selector: 'app-needs-you-page',
