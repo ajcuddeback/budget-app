@@ -21649,6 +21649,67 @@
   "@netWorth_whatYouOwe": {
     "description": "Web en.json \"netWorth.whatYouOwe\"."
   },
+  "nightjar_fresh": "Only this phone's settings start fresh: the theme, card reminders, Leave it and Not yet.",
+  "@nightjar_fresh": {
+    "description": "Mobile only (l10n/mobile.en.json \"nightjar.fresh\")."
+  },
+  "nightjar_howToSwitch": "How to switch",
+  "@nightjar_howToSwitch": {
+    "description": "Mobile only (l10n/mobile.en.json \"nightjar.howToSwitch\")."
+  },
+  "nightjar_notNow": "Not now",
+  "@nightjar_notNow": {
+    "description": "Mobile only (l10n/mobile.en.json \"nightjar.notNow\")."
+  },
+  "nightjar_noticeBody": "Install the Nightjar app, sign in to this server, then remove this one.",
+  "@nightjar_noticeBody": {
+    "description": "Mobile only (l10n/mobile.en.json \"nightjar.noticeBody\")."
+  },
+  "nightjar_noticeTitle": "Budget Owl is now Nightjar Budget",
+  "@nightjar_noticeTitle": {
+    "description": "Mobile only (l10n/mobile.en.json \"nightjar.noticeTitle\")."
+  },
+  "nightjar_sheetLede": "Nightjar is a new app, so this one can't update into it. It takes four steps.",
+  "@nightjar_sheetLede": {
+    "description": "Mobile only (l10n/mobile.en.json \"nightjar.sheetLede\")."
+  },
+  "nightjar_sheetTitle": "Switch to Nightjar Budget",
+  "@nightjar_sheetTitle": {
+    "description": "Mobile only (l10n/mobile.en.json \"nightjar.sheetTitle\")."
+  },
+  "nightjar_stepInstallAndroid": "In Obtainium, add the same GitHub link again and install Nightjar.",
+  "@nightjar_stepInstallAndroid": {
+    "description": "Mobile only (l10n/mobile.en.json \"nightjar.stepInstallAndroid\")."
+  },
+  "nightjar_stepInstallIos": "Ask whoever runs your server to put Nightjar on this phone.",
+  "@nightjar_stepInstallIos": {
+    "description": "Mobile only (l10n/mobile.en.json \"nightjar.stepInstallIos\")."
+  },
+  "nightjar_stepRemoveAndroid": "Uninstall Budget Owl and remove it from Obtainium.",
+  "@nightjar_stepRemoveAndroid": {
+    "description": "Mobile only (l10n/mobile.en.json \"nightjar.stepRemoveAndroid\")."
+  },
+  "nightjar_stepRemoveIos": "Uninstall Budget Owl.",
+  "@nightjar_stepRemoveIos": {
+    "description": "Mobile only (l10n/mobile.en.json \"nightjar.stepRemoveIos\")."
+  },
+  "nightjar_stepSignIn": "Open Nightjar and sign in to {server}.",
+  "@nightjar_stepSignIn": {
+    "description": "Mobile only (l10n/mobile.en.json \"nightjar.stepSignIn\").",
+    "placeholders": {
+      "server": {
+        "type": "String"
+      }
+    }
+  },
+  "nightjar_stepSignInHere": "Open Nightjar and sign in to this server.",
+  "@nightjar_stepSignInHere": {
+    "description": "Mobile only (l10n/mobile.en.json \"nightjar.stepSignInHere\")."
+  },
+  "nightjar_stepSignOut": "Sign out of Budget Owl. This also cancels its card reminders.",
+  "@nightjar_stepSignOut": {
+    "description": "Mobile only (l10n/mobile.en.json \"nightjar.stepSignOut\")."
+  },
   "noHousehold_body": "Not in a household yet. Ask whoever runs this instance for an invitation link.",
   "@noHousehold_body": {
     "description": "Web en.json \"noHousehold.body\"."
@@ -23945,6 +24006,14 @@
   "preferences_calendarHint": "Bills and paydays in your own calendar app.",
   "@preferences_calendarHint": {
     "description": "Web en.json \"preferences.calendarHint\"."
+  },
+  "preferences_cardReminderNames": "Name the card in reminders",
+  "@preferences_cardReminderNames": {
+    "description": "Mobile only (l10n/mobile.en.json \"preferences.cardReminderNames\")."
+  },
+  "preferences_cardReminderNamesHint": "Shows the card's name on your lock screen, never amounts. This phone only.",
+  "@preferences_cardReminderNamesHint": {
+    "description": "Mobile only (l10n/mobile.en.json \"preferences.cardReminderNamesHint\")."
   },
   "preferences_cardReminders": "Card reminders",
   "@preferences_cardReminders": {

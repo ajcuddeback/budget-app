@@ -31,6 +31,7 @@ import 'package:budget_owl/features/goals/domain/goal.dart';
 import 'package:budget_owl/features/home/domain/home_cards.dart';
 import 'package:budget_owl/features/insights/data/reports_repository.dart';
 import 'package:budget_owl/features/insights/domain/reports.dart';
+import 'package:budget_owl/features/move_to_nightjar/presentation/nightjar_notice.dart';
 import 'package:budget_owl/features/needs_you/data/needs_you_repository.dart';
 import 'package:budget_owl/features/needs_you/presentation/needs_you_list.dart';
 import 'package:budget_owl/features/whats_new/presentation/whats_new_notice.dart';
@@ -128,6 +129,8 @@ class HomeScreen extends ConsumerWidget {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          // 0.9.2 is the last Budget Owl phone build: once the server is Nightjar, say how to move.
+          const NightjarNotice(),
           const WhatsNewNotice(),
           if (stale != null)
             Gutter(

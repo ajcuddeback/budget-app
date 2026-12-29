@@ -23059,6 +23059,90 @@ abstract class AppLocalizations {
   /// **'What you owe'**
   String get netWorth_whatYouOwe;
 
+  /// Mobile only (l10n/mobile.en.json "nightjar.fresh").
+  ///
+  /// In en, this message translates to:
+  /// **'Only this phone\'s settings start fresh: the theme, card reminders, Leave it and Not yet.'**
+  String get nightjar_fresh;
+
+  /// Mobile only (l10n/mobile.en.json "nightjar.howToSwitch").
+  ///
+  /// In en, this message translates to:
+  /// **'How to switch'**
+  String get nightjar_howToSwitch;
+
+  /// Mobile only (l10n/mobile.en.json "nightjar.notNow").
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get nightjar_notNow;
+
+  /// Mobile only (l10n/mobile.en.json "nightjar.noticeBody").
+  ///
+  /// In en, this message translates to:
+  /// **'Install the Nightjar app, sign in to this server, then remove this one.'**
+  String get nightjar_noticeBody;
+
+  /// Mobile only (l10n/mobile.en.json "nightjar.noticeTitle").
+  ///
+  /// In en, this message translates to:
+  /// **'Budget Owl is now Nightjar Budget'**
+  String get nightjar_noticeTitle;
+
+  /// Mobile only (l10n/mobile.en.json "nightjar.sheetLede").
+  ///
+  /// In en, this message translates to:
+  /// **'Nightjar is a new app, so this one can\'t update into it. It takes four steps.'**
+  String get nightjar_sheetLede;
+
+  /// Mobile only (l10n/mobile.en.json "nightjar.sheetTitle").
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to Nightjar Budget'**
+  String get nightjar_sheetTitle;
+
+  /// Mobile only (l10n/mobile.en.json "nightjar.stepInstallAndroid").
+  ///
+  /// In en, this message translates to:
+  /// **'In Obtainium, add the same GitHub link again and install Nightjar.'**
+  String get nightjar_stepInstallAndroid;
+
+  /// Mobile only (l10n/mobile.en.json "nightjar.stepInstallIos").
+  ///
+  /// In en, this message translates to:
+  /// **'Ask whoever runs your server to put Nightjar on this phone.'**
+  String get nightjar_stepInstallIos;
+
+  /// Mobile only (l10n/mobile.en.json "nightjar.stepRemoveAndroid").
+  ///
+  /// In en, this message translates to:
+  /// **'Uninstall Budget Owl and remove it from Obtainium.'**
+  String get nightjar_stepRemoveAndroid;
+
+  /// Mobile only (l10n/mobile.en.json "nightjar.stepRemoveIos").
+  ///
+  /// In en, this message translates to:
+  /// **'Uninstall Budget Owl.'**
+  String get nightjar_stepRemoveIos;
+
+  /// Mobile only (l10n/mobile.en.json "nightjar.stepSignIn").
+  ///
+  /// In en, this message translates to:
+  /// **'Open Nightjar and sign in to {server}.'**
+  String nightjar_stepSignIn(String server);
+
+  /// Mobile only (l10n/mobile.en.json "nightjar.stepSignInHere").
+  ///
+  /// In en, this message translates to:
+  /// **'Open Nightjar and sign in to this server.'**
+  String get nightjar_stepSignInHere;
+
+  /// Mobile only (l10n/mobile.en.json "nightjar.stepSignOut").
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out of Budget Owl. This also cancels its card reminders.'**
+  String get nightjar_stepSignOut;
+
   /// Web en.json "noHousehold.body".
   ///
   /// In en, this message translates to:
@@ -25398,6 +25482,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Bills and paydays in your own calendar app.'**
   String get preferences_calendarHint;
+
+  /// Mobile only (l10n/mobile.en.json "preferences.cardReminderNames").
+  ///
+  /// In en, this message translates to:
+  /// **'Name the card in reminders'**
+  String get preferences_cardReminderNames;
+
+  /// Mobile only (l10n/mobile.en.json "preferences.cardReminderNamesHint").
+  ///
+  /// In en, this message translates to:
+  /// **'Shows the card\'s name on your lock screen, never amounts. This phone only.'**
+  String get preferences_cardReminderNamesHint;
 
   /// Mobile only (l10n/mobile.en.json "preferences.cardReminders").
   ///
