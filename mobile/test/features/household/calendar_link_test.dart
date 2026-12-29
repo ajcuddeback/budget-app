@@ -1,7 +1,7 @@
-import 'package:budget_owl/core/server/server_address.dart';
-import 'package:budget_owl/features/calendar/data/calendar_feeds.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/server/server_address.dart';
+import 'package:nightjar/features/calendar/data/calendar_feeds.dart';
 
 import '../../support/fixture_server.dart';
 import '../../support/harness.dart';

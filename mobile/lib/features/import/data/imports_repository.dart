@@ -1,12 +1,12 @@
-import 'package:budget_owl/core/cache/cached_resource.dart';
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/core/http/api_client.dart';
-import 'package:budget_owl/core/http/reachability.dart';
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/core/session/session.dart';
-import 'package:budget_owl/features/import/domain/import.dart';
-import 'package:budget_owl/features/import/domain/import_questions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nightjar/core/cache/cached_resource.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/core/http/api_client.dart';
+import 'package:nightjar/core/http/reachability.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/core/session/session.dart';
+import 'package:nightjar/features/import/domain/import.dart';
+import 'package:nightjar/features/import/domain/import_questions.dart';
 
 /// `GET /api/imports`, first page, newest first. Counts only: no file name is kept to list.
 final class ImportHistoryResource extends CachedResource<List<ImportBatch>> {

@@ -1,11 +1,11 @@
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/routing/router.dart' show Routes;
-import 'package:budget_owl/core/session/session.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/features/transactions/domain/transaction.dart' show LedgerQuery;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/routing/router.dart' show Routes;
+import 'package:nightjar/core/session/session.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/features/transactions/domain/transaction.dart' show LedgerQuery;
 
 /// A transaction another screen asked the ledger to show — a plan item's "Paid from …". The
 /// Transactions tab takes it, opens on that transaction's account and day, and clears it.

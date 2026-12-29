@@ -1,6 +1,6 @@
-import 'package:budget_owl/core/theme/app_theme.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/theme/app_theme.dart';
+import 'package:nightjar/core/theme/tokens.dart';
 
 /// A screen's frame: the display-face title the artboards open with, and the body under it.
 ///

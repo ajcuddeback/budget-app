@@ -1,6 +1,6 @@
-import 'package:budget_owl/core/json/json.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/json/json.dart';
 
 import '../../goldens/plans_golden_helpers.dart' show below;
 import '../../support/fixture_server.dart';

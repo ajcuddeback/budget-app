@@ -1,12 +1,12 @@
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/money/money.dart';
-import 'package:budget_owl/core/theme/app_theme.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/features/accounts/data/credit_usage.dart';
-import 'package:budget_owl/shared/figures.dart';
 import 'package:decimal/decimal.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/money/money.dart';
+import 'package:nightjar/core/theme/app_theme.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/features/accounts/data/credit_usage.dart';
+import 'package:nightjar/shared/figures.dart';
 
 /// The server's four-place ratio as a whole percentage in the reader's numbers: `0.0637` is "6%".
 String percentOfRatio(BuildContext context, String ratio) {

@@ -1,21 +1,21 @@
 import 'dart:math' as math;
 
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/money/money.dart';
-import 'package:budget_owl/core/theme/app_theme.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/features/bills/domain/bill.dart';
-import 'package:budget_owl/features/bills/domain/bills_month.dart';
-import 'package:budget_owl/shared/widgets/bo_icon.dart';
-import 'package:budget_owl/shared/widgets/grouped_row.dart' show WordsBesideFigure;
-import 'package:budget_owl/shared/widgets/parts_bar.dart';
-import 'package:budget_owl/shared/widgets/plan_widgets.dart';
-import 'package:budget_owl/shared/widgets/screen.dart';
-import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat, NumberFormat;
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/money/money.dart';
+import 'package:nightjar/core/theme/app_theme.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/features/bills/domain/bill.dart';
+import 'package:nightjar/features/bills/domain/bills_month.dart';
+import 'package:nightjar/shared/widgets/bo_icon.dart';
+import 'package:nightjar/shared/widgets/grouped_row.dart' show WordsBesideFigure;
+import 'package:nightjar/shared/widgets/parts_bar.dart';
+import 'package:nightjar/shared/widgets/plan_widgets.dart';
+import 'package:nightjar/shared/widgets/screen.dart';
+import 'package:nightjar/shared/widgets/status.dart';
 
 /// The pieces the redesigned Bills & income tab is laid out from (bills-and-income.md,
 /// *Redesign (A)*): the figure tiles, a month row with its date block and its one action, a

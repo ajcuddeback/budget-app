@@ -1,12 +1,12 @@
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/features/accounts/data/credit_usage.dart';
-import 'package:budget_owl/shared/widgets/plan_widgets.dart';
-import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/features/accounts/data/credit_usage.dart';
+import 'package:nightjar/shared/widgets/plan_widgets.dart';
+import 'package:nightjar/shared/widgets/status.dart';
 
 /// **Usage notes** (#31 part 2): when the app says a card is getting full, for everyone in the
 /// household. Three whole percentages, each above the last, and a switch — the web's dialog. The

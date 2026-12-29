@@ -1,9 +1,9 @@
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/money/money.dart';
-import 'package:budget_owl/features/accounts/data/cards.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/money/money.dart';
+import 'package:nightjar/features/accounts/data/cards.dart';
 
 import '../../support/fixture_server.dart';
 import '../../support/harness.dart';

@@ -2,20 +2,20 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:budget_owl/app.dart';
-import 'package:budget_owl/core/auth/token_store.dart';
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/core/http/api_client.dart';
-import 'package:budget_owl/core/http/cleartext_policy.dart';
-import 'package:budget_owl/core/http/http_adapter.dart';
-import 'package:budget_owl/core/http/user_trust.dart';
-import 'package:budget_owl/core/server/server_address.dart';
-import 'package:budget_owl/core/server/server_check.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart' show AppLifecycleState;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nightjar/app.dart';
+import 'package:nightjar/core/auth/token_store.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/core/http/api_client.dart';
+import 'package:nightjar/core/http/cleartext_policy.dart';
+import 'package:nightjar/core/http/http_adapter.dart';
+import 'package:nightjar/core/http/user_trust.dart';
+import 'package:nightjar/core/server/server_address.dart';
+import 'package:nightjar/core/server/server_check.dart';
 
 import '../support/harness.dart';
 

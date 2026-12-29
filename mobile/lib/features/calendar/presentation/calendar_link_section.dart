@@ -1,17 +1,17 @@
 import 'dart:async';
 
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/platform/sensitive_clipboard.dart';
-import 'package:budget_owl/core/session/session.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/features/calendar/data/calendar_feeds.dart';
-import 'package:budget_owl/features/household/presentation/section_card.dart';
-import 'package:budget_owl/shared/widgets/plan_widgets.dart' show CardNote, Sentence;
-import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/platform/sensitive_clipboard.dart';
+import 'package:nightjar/core/session/session.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/features/calendar/data/calendar_feeds.dart';
+import 'package:nightjar/features/household/presentation/section_card.dart';
+import 'package:nightjar/shared/widgets/plan_widgets.dart' show CardNote, Sentence;
+import 'package:nightjar/shared/widgets/status.dart';
 
 /// Preferences → Calendar link (#153, calendar-feed.md, ADR-0075) — the web's
 /// `CalendarLinkCardComponent`.

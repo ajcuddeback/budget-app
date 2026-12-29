@@ -1,8 +1,8 @@
-import 'package:budget_owl/core/theme/app_theme.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/shared/widgets/bo_icon.dart';
-import 'package:budget_owl/shared/widgets/owl_note.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/theme/app_theme.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/shared/widgets/bo_icon.dart';
+import 'package:nightjar/shared/widgets/owl_note.dart';
 
 /// The screen width from which the hero shows the owl: the web's tablet breakpoint, 48 rem.
 const double heroOwlFrom = 768;

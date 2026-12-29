@@ -1,9 +1,9 @@
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/money/money.dart';
-import 'package:budget_owl/features/accounts/data/accounts.dart';
-import 'package:budget_owl/features/bank/domain/bank.dart';
-import 'package:budget_owl/features/bills/data/statement_names.dart';
-import 'package:budget_owl/features/bills/domain/bill.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/money/money.dart';
+import 'package:nightjar/features/accounts/data/accounts.dart';
+import 'package:nightjar/features/bank/domain/bank.dart';
+import 'package:nightjar/features/bills/data/statement_names.dart';
+import 'package:nightjar/features/bills/domain/bill.dart';
 
 /// *Needs you* (bank-connections.md, *Redesign (A)*): every question Budget Owl could not settle, in
 /// one order, for the page and for Home's first three. Selection and counting only.

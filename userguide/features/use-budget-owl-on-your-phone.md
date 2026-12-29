@@ -82,6 +82,10 @@ it needs it to install updates. Search your phone's **Settings** for **Install u
 
 #### Updates
 
+**At 0.10.0 the app became Nightjar, a new app.** Budget Owl can't update to it: install Nightjar
+once, as in [Move to the Nightjar app on your phone](move-to-the-nightjar-app.md). After that,
+updates work as below.
+
 Obtainium checks for a new version of Budget Owl now and then, and tells you when one is ready.
 Open Obtainium and select **Update** beside Budget Owl. You stay signed in.
 
@@ -487,10 +491,10 @@ You don't need to build the Android app. Every Budget Owl release on GitHub come
 APK, and everyone in your household installs and updates it with Obtainium, as in
 [On Android](#on-android). Upgrade your server before you accept each app update.
 
-**To check the file Obtainium installs**, download `budget-owl-<version>.apk` and
-`budget-owl-<version>.apk.sha256` from the release on GitHub, then run
-`sha256sum --check budget-owl-<version>.apk.sha256` (it says `OK`) and, with the Android SDK,
-`apksigner verify --print-certs budget-owl-<version>.apk`. The `SHA-256 digest` it prints must match
+**To check the file Obtainium installs**, download `nightjar-<version>.apk` and
+`nightjar-<version>.apk.sha256` from the release on GitHub, then run
+`sha256sum --check nightjar-<version>.apk.sha256` (it says `OK`) and, with the Android SDK,
+`apksigner verify --print-certs nightjar-<version>.apk`. The `SHA-256 digest` it prints must match
 the release certificate in the source code's `docs/guides/android-release-signing.md`.
 
 **If you'd rather build it yourself**, you need Flutter and the Android SDK, which `flutter doctor`
@@ -535,7 +539,7 @@ Budget Owl on an iPhone yet.
 9. Under **Team**, add your Apple ID and choose its **(Personal Team)**.
 
    A free Apple ID is enough. If Xcode says the bundle identifier is not available, change
-   **Bundle Identifier** to something of your own, such as `app.budgetowl.yourname`.
+   **Bundle Identifier** to something of your own, such as `app.nightjar.yourname`.
 
 10. On the iPhone, turn on **Developer Mode** if it isn't on already: **Settings › Privacy &
     Security › Developer Mode**.

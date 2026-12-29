@@ -1,11 +1,11 @@
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/core/routing/router.dart';
-import 'package:budget_owl/features/assets/domain/net_worth_history.dart';
-import 'package:budget_owl/features/assets/presentation/net_worth_screen.dart';
-import 'package:budget_owl/shared/widgets/hero_card.dart';
-import 'package:budget_owl/shared/widgets/months_line_chart.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/core/routing/router.dart';
+import 'package:nightjar/features/assets/domain/net_worth_history.dart';
+import 'package:nightjar/features/assets/presentation/net_worth_screen.dart';
+import 'package:nightjar/shared/widgets/hero_card.dart';
+import 'package:nightjar/shared/widgets/months_line_chart.dart';
 
 import '../../support/fixture_server.dart';
 import '../../support/harness.dart';

@@ -1,8 +1,8 @@
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/features/bills/data/statement_names.dart';
-import 'package:budget_owl/features/bills/domain/bill.dart';
-import 'package:budget_owl/features/bills/domain/bills_month.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/features/bills/data/statement_names.dart';
+import 'package:nightjar/features/bills/domain/bill.dart';
+import 'package:nightjar/features/bills/domain/bills_month.dart';
 
 /// The month as rows (bills-and-income.md, *Redesign (A)*): the same cases as the web's
 /// `bills-month.spec.ts`, so the two clients order and count one way.

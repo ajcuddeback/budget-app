@@ -1,16 +1,16 @@
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/core/errors/error_text.dart';
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/core/money/money.dart';
-import 'package:budget_owl/features/bills/domain/bill.dart';
-import 'package:budget_owl/features/bills/domain/requests.dart';
-import 'package:budget_owl/features/envelopes/domain/envelope.dart';
-import 'package:budget_owl/features/envelopes/domain/requests.dart';
-import 'package:budget_owl/features/transactions/domain/requests.dart';
-import 'package:budget_owl/features/transactions/domain/transaction.dart';
-import 'package:budget_owl/l10n/gen/app_localizations_en.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/core/errors/error_text.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/core/money/money.dart';
+import 'package:nightjar/features/bills/domain/bill.dart';
+import 'package:nightjar/features/bills/domain/requests.dart';
+import 'package:nightjar/features/envelopes/domain/envelope.dart';
+import 'package:nightjar/features/envelopes/domain/requests.dart';
+import 'package:nightjar/features/transactions/domain/requests.dart';
+import 'package:nightjar/features/transactions/domain/transaction.dart';
+import 'package:nightjar/l10n/gen/app_localizations_en.dart';
 
 import 'recorded.dart';
 

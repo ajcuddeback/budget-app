@@ -1,7 +1,7 @@
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/money/money.dart';
-import 'package:budget_owl/features/bills/domain/bill.dart';
-import 'package:budget_owl/features/bills/domain/terms.dart' show billPatchChangesAmount;
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/money/money.dart';
+import 'package:nightjar/features/bills/domain/bill.dart';
+import 'package:nightjar/features/bills/domain/terms.dart' show billPatchChangesAmount;
 
 /// The request bodies Bills & income sends, built exactly as the web's `bill-patch.ts` builds them.
 ///

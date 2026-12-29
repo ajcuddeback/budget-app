@@ -1,14 +1,14 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:budget_owl/app.dart' show noRetry;
-import 'package:budget_owl/core/session/last_account.dart';
-import 'package:budget_owl/core/session/session.dart';
-import 'package:budget_owl/features/envelopes/presentation/budget_cards.dart';
-import 'package:budget_owl/l10n/gen/app_localizations_en.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/app.dart' show noRetry;
+import 'package:nightjar/core/session/last_account.dart';
+import 'package:nightjar/core/session/session.dart';
+import 'package:nightjar/features/envelopes/presentation/budget_cards.dart';
+import 'package:nightjar/l10n/gen/app_localizations_en.dart';
 
 import '../goldens/plans_golden_helpers.dart' show below;
 import '../support/fixture_server.dart';

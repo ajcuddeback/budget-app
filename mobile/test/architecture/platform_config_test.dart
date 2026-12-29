@@ -64,7 +64,7 @@ void main() {
     });
 
     test('Android 13+ takes no recents screenshot of the app (audit L6)', () {
-      final activity = File('android/app/src/main/kotlin/app/budgetowl/budget_owl/MainActivity.kt')
+      final activity = File('android/app/src/main/kotlin/app/nightjar/night_jar/MainActivity.kt')
           .readAsStringSync()
           .replaceAll(RegExp('//.*'), '');
       expect(
@@ -90,7 +90,7 @@ void main() {
         ]) {
           expect(_xml(config), contains('<certificates src="user" />'), reason: config);
         }
-        final activity = File('$main/kotlin/app/budgetowl/budget_owl/MainActivity.kt')
+        final activity = File('$main/kotlin/app/nightjar/night_jar/MainActivity.kt')
             .readAsStringSync()
             .replaceAll(RegExp('//.*'), '')
             .replaceAll(RegExp(r'/\*.*?\*/', dotAll: true), '');
@@ -98,8 +98,8 @@ void main() {
         expect(activity, contains('KeyStore.getInstance("AndroidCAStore")'));
         expect(activity, contains('USER_ALIAS_PREFIX = "user:"'));
         expect(activity, contains('.filter { it.startsWith(USER_ALIAS_PREFIX) }'));
-        expect(activity, contains('TRUST_CHANNEL = "app.budgetowl/trust"'));
-        expect(dart, contains("MethodChannel('app.budgetowl/trust')"), reason: 'the same channel');
+        expect(activity, contains('TRUST_CHANNEL = "app.nightjar/trust"'));
+        expect(dart, contains("MethodChannel('app.nightjar/trust')"), reason: 'the same channel');
         expect(activity, contains('USER_CA_CERTIFICATES = "userCaCertificates"'));
         expect(dart, contains("invokeListMethod<Object?>('userCaCertificates')"));
         for (final write in ['setCertificateEntry', 'setEntry', 'deleteEntry', 'store(']) {
@@ -111,15 +111,15 @@ void main() {
     test(
       'a copied credential is marked sensitive on Android 13+, through the same channel (L2)',
       () {
-        final activity = File('$main/kotlin/app/budgetowl/budget_owl/MainActivity.kt')
+        final activity = File('$main/kotlin/app/nightjar/night_jar/MainActivity.kt')
             .readAsStringSync()
             .replaceAll(RegExp('//.*'), '')
             .replaceAll(RegExp(r'/\*.*?\*/', dotAll: true), '');
         final dart = File('lib/core/platform/sensitive_clipboard.dart').readAsStringSync();
-        expect(activity, contains('CLIPBOARD_CHANNEL = "app.budgetowl/clipboard"'));
+        expect(activity, contains('CLIPBOARD_CHANNEL = "app.nightjar/clipboard"'));
         expect(
           dart,
-          contains("MethodChannel('app.budgetowl/clipboard')"),
+          contains("MethodChannel('app.nightjar/clipboard')"),
           reason: 'the same channel',
         );
         expect(activity, contains('SET_SENSITIVE = "setSensitive"'));
@@ -226,7 +226,7 @@ void main() {
           .readAsStringSync()
           .replaceAll(RegExp('//.*'), '');
       final dart = File('lib/core/platform/sensitive_clipboard.dart').readAsStringSync();
-      expect(delegate, contains('static let clipboardChannel = "app.budgetowl/clipboard"'));
+      expect(delegate, contains('static let clipboardChannel = "app.nightjar/clipboard"'));
       expect(delegate, contains('static let setSensitive = "setSensitive"'));
       expect(delegate, contains('static let clearIfUnchanged = "clearIfUnchanged"'));
       expect(delegate, contains('.localOnly: true,'));
@@ -251,10 +251,10 @@ void main() {
       );
       expect(delegate, contains('pasteboard.items = []'));
       // U2: where the picker's copies are.
-      expect(delegate, contains('static let filesChannel = "app.budgetowl/files"'));
+      expect(delegate, contains('static let filesChannel = "app.nightjar/files"'));
       expect(
         File('lib/core/storage/temp_files.dart').readAsStringSync(),
-        contains("MethodChannel('app.budgetowl/files')"),
+        contains("MethodChannel('app.nightjar/files')"),
       );
       expect(delegate, contains(r'appendingPathComponent("\(bundle)-Inbox", isDirectory: true)'));
       expect(delegate, contains('URL(fileURLWithPath: NSTemporaryDirectory(), isDirectory: true)'));

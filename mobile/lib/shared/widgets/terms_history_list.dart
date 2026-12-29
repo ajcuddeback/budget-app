@@ -1,8 +1,8 @@
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/theme/app_theme.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/shared/terms_history.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/theme/app_theme.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/shared/terms_history.dart';
 
 /// The list both histories share: newest first, each row saying what changed, with **Remove** on
 /// the rows that may go (ADR-0056). Presentational: it shows and reports; the screen asks, sends and

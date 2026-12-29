@@ -1,11 +1,11 @@
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/theme/app_theme.dart';
-import 'package:budget_owl/features/bills/domain/bill.dart';
-import 'package:budget_owl/features/transactions/domain/plan_link.dart'
-    show ExistingPayment, PlanLinked;
-import 'package:budget_owl/l10n/gen/app_localizations.dart';
-import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/theme/app_theme.dart';
+import 'package:nightjar/features/bills/domain/bill.dart';
+import 'package:nightjar/features/transactions/domain/plan_link.dart'
+    show ExistingPayment, PlanLinked;
+import 'package:nightjar/l10n/gen/app_localizations.dart';
+import 'package:nightjar/shared/widgets/plan_widgets.dart';
 
 /// What a link of a bill's date said, from what the server did on the loan (0.8.2), never from the
 /// box as it was sent: an older server that says nothing reads as nothing recorded.

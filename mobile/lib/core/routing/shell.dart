@@ -1,16 +1,16 @@
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/routing/destinations.dart';
-import 'package:budget_owl/core/session/current_user.dart';
-import 'package:budget_owl/core/session/session.dart';
-import 'package:budget_owl/core/theme/app_theme.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/features/bank/data/bank_repository.dart';
-import 'package:budget_owl/features/needs_you/data/needs_you_repository.dart';
-import 'package:budget_owl/shared/widgets/bo_icon.dart';
-import 'package:budget_owl/shared/widgets/place_tabs.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/routing/destinations.dart';
+import 'package:nightjar/core/session/current_user.dart';
+import 'package:nightjar/core/session/session.dart';
+import 'package:nightjar/core/theme/app_theme.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/features/bank/data/bank_repository.dart';
+import 'package:nightjar/features/needs_you/data/needs_you_repository.dart';
+import 'package:nightjar/shared/widgets/bo_icon.dart';
+import 'package:nightjar/shared/widgets/place_tabs.dart';
 
 /// The shell around every signed-in screen (mobile-app.md, "Redesign (A)"): an app bar naming the
 /// place, with the *Needs you* inbox and the member's avatar; the place's tabs on a tab's page; the

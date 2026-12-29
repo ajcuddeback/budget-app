@@ -1,7 +1,7 @@
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/features/bills/data/statement_names.dart';
-import 'package:budget_owl/features/bills/domain/bill.dart';
-import 'package:budget_owl/shared/figures.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/features/bills/data/statement_names.dart';
+import 'package:nightjar/features/bills/domain/bill.dart';
+import 'package:nightjar/shared/figures.dart';
 
 /// The month as the redesigned Bills & income tab lists it (`bills-and-income.md`, *Redesign (A)*),
 /// the web's `data/bills-month.ts` in Dart, with the same test cases.

@@ -1,7 +1,7 @@
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/core/errors/error_text.dart';
-import 'package:budget_owl/l10n/gen/app_localizations_en.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/core/errors/error_text.dart';
+import 'package:nightjar/l10n/gen/app_localizations_en.dart';
 
 /// A card payment made by pairing that has paid more items since cannot be split (ADR-0082): the
 /// phone says what to do, never a generic error.

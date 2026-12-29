@@ -11,6 +11,8 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+- **The phone app is now Nightjar.** Install it once as a new app, sign in, then remove Budget Owl: the user guide's "Move to the Nightjar app" page shows how.
+
 ## [0.9.1] - 2026-12-29
 
 ### What's new

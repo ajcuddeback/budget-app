@@ -1,18 +1,18 @@
-import 'package:budget_owl/core/theme/app_theme.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/shared/widgets/bo_icon.dart';
-import 'package:budget_owl/shared/widgets/hero_card.dart';
-import 'package:budget_owl/shared/widgets/inbox.dart';
-import 'package:budget_owl/shared/widgets/jar.dart';
-import 'package:budget_owl/shared/widgets/month_picker.dart';
-import 'package:budget_owl/shared/widgets/owl_note.dart';
-import 'package:budget_owl/shared/widgets/payee_avatar.dart';
-import 'package:budget_owl/shared/widgets/place_tabs.dart';
-import 'package:budget_owl/shared/widgets/sheet.dart';
-import 'package:budget_owl/shared/widgets/status_chip.dart';
-import 'package:budget_owl/shared/year_month.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/theme/app_theme.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/shared/widgets/bo_icon.dart';
+import 'package:nightjar/shared/widgets/hero_card.dart';
+import 'package:nightjar/shared/widgets/inbox.dart';
+import 'package:nightjar/shared/widgets/jar.dart';
+import 'package:nightjar/shared/widgets/month_picker.dart';
+import 'package:nightjar/shared/widgets/owl_note.dart';
+import 'package:nightjar/shared/widgets/payee_avatar.dart';
+import 'package:nightjar/shared/widgets/place_tabs.dart';
+import 'package:nightjar/shared/widgets/sheet.dart';
+import 'package:nightjar/shared/widgets/status_chip.dart';
+import 'package:nightjar/shared/year_month.dart';
 
 import '../shared/widgets/component_harness.dart';
 

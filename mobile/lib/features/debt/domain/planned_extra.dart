@@ -1,7 +1,7 @@
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/core/money/money.dart' show sameAmount;
-import 'package:budget_owl/features/debt/domain/debt.dart';
-import 'package:budget_owl/shared/figures.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/core/money/money.dart' show sameAmount;
+import 'package:nightjar/features/debt/domain/debt.dart';
+import 'package:nightjar/shared/figures.dart';
 
 /// Planned extra payments (#68, ADR-0057): an amount for one month, for one debt or for *Let the
 /// plan decide*. The web's `planned-extra*.ts`, as plain functions so every rule has a unit test.

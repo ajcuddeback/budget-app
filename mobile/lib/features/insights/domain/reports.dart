@@ -1,6 +1,6 @@
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/core/money/money.dart';
 import 'package:decimal/decimal.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/core/money/money.dart';
 
 /// The two reports, in the shape the API sends them (reporting.md, API), as the web's
 /// `reports.models.ts` reads them.

@@ -1,10 +1,10 @@
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/core/money/money.dart';
-import 'package:budget_owl/features/accounts/data/accounts.dart';
-import 'package:budget_owl/features/accounts/domain/accounts_overview.dart';
-import 'package:budget_owl/features/bank/domain/bank.dart';
-import 'package:budget_owl/features/debt/domain/debt.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/core/money/money.dart';
+import 'package:nightjar/features/accounts/data/accounts.dart';
+import 'package:nightjar/features/accounts/domain/accounts_overview.dart';
+import 'package:nightjar/features/bank/domain/bank.dart';
+import 'package:nightjar/features/debt/domain/debt.dart';
 
 import '../../support/bank_shape.dart' as shape;
 import '../../support/fixture_server.dart';

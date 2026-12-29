@@ -1,8 +1,8 @@
-import 'package:budget_owl/core/theme/app_theme.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/l10n/gen/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/theme/app_theme.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/l10n/gen/app_localizations.dart';
 
 /// One shared component on its own, in the app's real theme and strings: for widget tests and the
 /// component goldens. [width] is the screen's; the component sits in its padding on the page ground.

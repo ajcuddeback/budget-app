@@ -1,6 +1,6 @@
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/features/assets/domain/asset.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/features/assets/domain/asset.dart';
 
 /// The asset shapes at the JSON boundary, and the bodies the sheet sends — the web's
 /// `asset-text.ts` builders, which the phone must agree with byte for byte.

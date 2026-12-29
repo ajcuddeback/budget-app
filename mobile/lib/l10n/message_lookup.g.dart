@@ -8,7 +8,7 @@
 // One switch per key's first segment: a single switch over every key crashed
 // the VM's optimising compiler once the lookup ran hot.
 
-import 'package:budget_owl/l10n/gen/app_localizations.dart';
+import 'package:nightjar/l10n/gen/app_localizations.dart';
 
 /// The message for [key], or null when there is no such key.
 String? lookupMessage(

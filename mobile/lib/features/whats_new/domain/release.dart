@@ -1,4 +1,4 @@
-import 'package:budget_owl/core/json/json.dart';
+import 'package:nightjar/core/json/json.dart';
 
 /// One released version and what changed in it, as plain text the server has already stripped of
 /// Markdown. Shown as it is, never interpreted.

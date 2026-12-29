@@ -1,9 +1,9 @@
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/features/debt/domain/debt.dart';
-import 'package:budget_owl/features/debt/domain/plan_view.dart';
-import 'package:budget_owl/features/debt/domain/requests.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/features/debt/domain/debt.dart';
+import 'package:nightjar/features/debt/domain/plan_view.dart';
+import 'package:nightjar/features/debt/domain/requests.dart';
 
 import '../recorded.dart';
 

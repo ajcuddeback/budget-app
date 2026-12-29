@@ -1,7 +1,7 @@
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/core/money/money.dart' show sameAmount;
-import 'package:budget_owl/shared/figures.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/core/money/money.dart' show sameAmount;
+import 'package:nightjar/shared/figures.dart';
 
 /// The shapes `GET /api/debt-plan/history` and a debt's kept balances send (debt-plan.md, "Actual
 /// progress and the Today line", #73). **Every amount is a string** and stays one: nothing here

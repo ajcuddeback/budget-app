@@ -1,10 +1,10 @@
-import 'package:budget_owl/core/money/money.dart';
-import 'package:budget_owl/features/insights/domain/reports.dart';
-import 'package:budget_owl/features/insights/presentation/income_chart.dart';
-import 'package:budget_owl/features/insights/presentation/insights_screen.dart';
-import 'package:budget_owl/l10n/gen/app_localizations_en.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nightjar/core/money/money.dart';
+import 'package:nightjar/features/insights/domain/reports.dart';
+import 'package:nightjar/features/insights/presentation/income_chart.dart';
+import 'package:nightjar/features/insights/presentation/insights_screen.dart';
+import 'package:nightjar/l10n/gen/app_localizations_en.dart';
 
 /// Insights' own decisions: which months to ask for, how a change is said, and where a point sits.
 /// None of them is money arithmetic.

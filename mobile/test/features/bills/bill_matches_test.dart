@@ -1,6 +1,6 @@
-import 'package:budget_owl/features/bills/data/statement_names.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/features/bills/data/statement_names.dart';
 
 import '../../support/bill_match_shape.dart';
 import '../../support/fixture_server.dart';

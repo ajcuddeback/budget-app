@@ -1,13 +1,13 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:budget_owl/core/http/transport_failure.dart';
-import 'package:budget_owl/core/server/server_address.dart';
-import 'package:budget_owl/core/server/server_check.dart';
-import 'package:budget_owl/features/connect/presentation/connect_screen.dart';
-import 'package:budget_owl/l10n/gen/app_localizations_en.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nightjar/core/http/transport_failure.dart';
+import 'package:nightjar/core/server/server_address.dart';
+import 'package:nightjar/core/server/server_check.dart';
+import 'package:nightjar/features/connect/presentation/connect_screen.dart';
+import 'package:nightjar/l10n/gen/app_localizations_en.dart';
 
 import '../support/adapters.dart';
 

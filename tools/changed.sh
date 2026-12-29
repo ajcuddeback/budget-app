@@ -58,7 +58,7 @@ backend_its_for() { # <main java path>
 
 # Flutter test files that import anything from a folder of lib/ (features/debt/ and so on).
 dart_tests_importing() { # <folder under lib/, e.g. features/debt/>
-  grep -rlF --include='*_test.dart' -- "package:budget_owl/$1" mobile/test 2>/dev/null | sort \
+  grep -rlF --include='*_test.dart' -- "package:nightjar/$1" mobile/test 2>/dev/null | sort \
     | sed 's|^mobile/||'
 }
 
@@ -71,7 +71,7 @@ mobile_feature_tests() { # <path under mobile/lib/features/>
   while IFS= read -r other; do
     while IFS= read -r t; do say dart "$t" "imports $other, whose code imports $own"; done \
       < <(dart_tests_importing "$other")
-  done < <(grep -rlF --include='*.dart' -- "package:budget_owl/$own" mobile/lib/features 2>/dev/null \
+  done < <(grep -rlF --include='*.dart' -- "package:nightjar/$own" mobile/lib/features 2>/dev/null \
              | sed -E 's|^mobile/lib/(features/[^/]+/).*|\1|' | sort -u | grep -vxF -- "$own")
   while IFS= read -r t; do say dart "$t" "drives the whole app (app.dart)"; done \
     < <(dart_tests_importing app.dart)

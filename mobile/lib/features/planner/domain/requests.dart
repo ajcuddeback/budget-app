@@ -1,10 +1,10 @@
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/money/money.dart' show sameAmount;
-import 'package:budget_owl/features/bills/domain/bill.dart' show Schedule, ScheduleKind;
-import 'package:budget_owl/features/bills/domain/requests.dart'
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/money/money.dart' show sameAmount;
+import 'package:nightjar/features/bills/domain/bill.dart' show Schedule, ScheduleKind;
+import 'package:nightjar/features/bills/domain/requests.dart'
     show ScheduleForm, sameSchedule, scheduleBody;
-import 'package:budget_owl/features/planner/domain/planner.dart';
-import 'package:budget_owl/shared/year_month.dart';
+import 'package:nightjar/features/planner/domain/planner.dart';
+import 'package:nightjar/shared/year_month.dart';
 
 /// The Planner's request bodies, built as the web's `planner-logic.ts` builds them.
 ///

@@ -1,10 +1,10 @@
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/features/assets/domain/metal_history.dart';
-import 'package:budget_owl/features/assets/presentation/assets_screen.dart';
-import 'package:budget_owl/features/assets/presentation/metal_history_card.dart';
-import 'package:budget_owl/shared/widgets/months_line_chart.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/features/assets/domain/metal_history.dart';
+import 'package:nightjar/features/assets/presentation/assets_screen.dart';
+import 'package:nightjar/features/assets/presentation/metal_history_card.dart';
+import 'package:nightjar/shared/widgets/months_line_chart.dart';
 
 import '../../support/fixture_server.dart';
 import '../../support/harness.dart';

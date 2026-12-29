@@ -1,11 +1,11 @@
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/money/money.dart';
-import 'package:budget_owl/features/debt/domain/plan_view.dart';
-import 'package:budget_owl/shared/figures.dart';
-import 'package:budget_owl/shared/said.dart';
-import 'package:budget_owl/shared/year_month.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart' show NumberFormat;
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/money/money.dart';
+import 'package:nightjar/features/debt/domain/plan_view.dart';
+import 'package:nightjar/shared/figures.dart';
+import 'package:nightjar/shared/said.dart';
+import 'package:nightjar/shared/year_month.dart';
 
 /// The reader's formatters, for the debt screens' sentences: every amount through [formatMoney] in
 /// its own currency, every month and count through intl.

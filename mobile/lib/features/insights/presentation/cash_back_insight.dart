@@ -1,12 +1,12 @@
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/theme/app_theme.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/features/accounts/data/cash_back.dart';
-import 'package:budget_owl/features/accounts/presentation/card_screen.dart';
-import 'package:budget_owl/shared/widgets/plan_widgets.dart';
-import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/theme/app_theme.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/features/accounts/data/cash_back.dart';
+import 'package:nightjar/features/accounts/presentation/card_screen.dart';
+import 'package:nightjar/shared/widgets/plan_widgets.dart';
+import 'package:nightjar/shared/widgets/screen.dart';
 
 /// Cash back earned this year and last, in total and per card (#148), as the web's Insights shows
 /// it. Money in, not less spending, so it sits beside the reports rather than inside them.

@@ -1,12 +1,12 @@
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/features/accounts/data/accounts.dart' show AccountBank;
-import 'package:budget_owl/features/bank/domain/bank.dart';
-import 'package:budget_owl/features/bank/domain/bank_check.dart';
-import 'package:budget_owl/features/bank/domain/sync_summary.dart';
-import 'package:budget_owl/l10n/gen/app_localizations.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/features/accounts/data/accounts.dart' show AccountBank;
+import 'package:nightjar/features/bank/domain/bank.dart';
+import 'package:nightjar/features/bank/domain/bank_check.dart';
+import 'package:nightjar/features/bank/domain/sync_summary.dart';
+import 'package:nightjar/l10n/gen/app_localizations.dart';
 
 /// The web's `bank-check.ts`: the sentences a figure from the bank carries (#174). Every time is
 /// the reader's own.

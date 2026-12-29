@@ -1,20 +1,20 @@
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/money/money.dart';
-import 'package:budget_owl/core/routing/router.dart' show Routes;
-import 'package:budget_owl/core/theme/app_theme.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/features/bills/domain/bill.dart';
-import 'package:budget_owl/features/debt/domain/planned_extra.dart' show BreakdownPlannedExtra;
-import 'package:budget_owl/features/debt/domain/planned_extra_view.dart';
-import 'package:budget_owl/features/debt/presentation/planned_extra_actions.dart';
-import 'package:budget_owl/features/envelopes/domain/envelope.dart' show periodName;
-import 'package:budget_owl/features/transactions/presentation/ledger_focus.dart';
-import 'package:budget_owl/shared/figures.dart' show signOf;
-import 'package:budget_owl/shared/said.dart';
-import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/money/money.dart';
+import 'package:nightjar/core/routing/router.dart' show Routes;
+import 'package:nightjar/core/theme/app_theme.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/features/bills/domain/bill.dart';
+import 'package:nightjar/features/debt/domain/planned_extra.dart' show BreakdownPlannedExtra;
+import 'package:nightjar/features/debt/domain/planned_extra_view.dart';
+import 'package:nightjar/features/debt/presentation/planned_extra_actions.dart';
+import 'package:nightjar/features/envelopes/domain/envelope.dart' show periodName;
+import 'package:nightjar/features/transactions/presentation/ledger_focus.dart';
+import 'package:nightjar/shared/figures.dart' show signOf;
+import 'package:nightjar/shared/said.dart';
+import 'package:nightjar/shared/widgets/plan_widgets.dart';
 
 enum _Part { bills, envelopes, debtPayments, goals, overPlan, notInPlan }
 

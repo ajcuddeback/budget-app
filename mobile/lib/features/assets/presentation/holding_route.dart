@@ -1,12 +1,12 @@
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/features/assets/data/assets_repository.dart';
-import 'package:budget_owl/features/assets/presentation/holding_screen.dart';
-import 'package:budget_owl/features/assets/presentation/metal_entries_screen.dart';
-import 'package:budget_owl/features/whats_new/data/release_notes.dart';
-import 'package:budget_owl/shared/widgets/screen.dart';
-import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/features/assets/data/assets_repository.dart';
+import 'package:nightjar/features/assets/presentation/holding_screen.dart';
+import 'package:nightjar/features/assets/presentation/metal_entries_screen.dart';
+import 'package:nightjar/features/whats_new/data/release_notes.dart';
+import 'package:nightjar/shared/widgets/screen.dart';
+import 'package:nightjar/shared/widgets/status.dart';
 
 /// `/more/assets/:id/entries`: the **holding** (Sell, Add more, History) on a server that has them
 /// (#103), and the old *Bought and sold* page on one that does not. The choice is the server's

@@ -1,18 +1,18 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:budget_owl/core/cache/cached_resource.dart';
-import 'package:budget_owl/core/config/environment.dart';
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/core/http/reachability.dart';
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/core/session/session.dart';
-import 'package:budget_owl/core/storage/temp_files.dart';
-import 'package:budget_owl/features/admin/domain/logs.dart';
-import 'package:budget_owl/features/insights/data/csv_export.dart'
-    show ShareOutcome, fileSharerProvider;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart' show Rect;
+import 'package:nightjar/core/cache/cached_resource.dart';
+import 'package:nightjar/core/config/environment.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/core/http/reachability.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/core/session/session.dart';
+import 'package:nightjar/core/storage/temp_files.dart';
+import 'package:nightjar/features/admin/domain/logs.dart';
+import 'package:nightjar/features/insights/data/csv_export.dart'
+    show ShareOutcome, fileSharerProvider;
 
 /// Admin → Logs (logs.md, ADR-0090): every route under `/api/admin/logs`, each refused by the
 /// server with `403 not-instance-admin` for anybody but the instance administrator. Hiding the

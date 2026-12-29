@@ -1,11 +1,11 @@
-import 'package:budget_owl/app.dart';
-import 'package:budget_owl/core/http/user_trust.dart';
-import 'package:budget_owl/core/server/server_address.dart';
-import 'package:budget_owl/core/session/server_store.dart';
-import 'package:budget_owl/core/session/session.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/app.dart';
+import 'package:nightjar/core/http/user_trust.dart';
+import 'package:nightjar/core/server/server_address.dart';
+import 'package:nightjar/core/session/server_store.dart';
+import 'package:nightjar/core/session/session.dart';
 
 import '../support/fake_trust.dart';
 import '../support/fixture_server.dart';

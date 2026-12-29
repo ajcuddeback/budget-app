@@ -1,7 +1,7 @@
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/features/check_in/domain/check_in.dart';
-import 'package:budget_owl/features/check_in/domain/requests.dart';
 import 'package:flutter_test/flutter_test.dart' hide completion;
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/features/check_in/domain/check_in.dart';
+import 'package:nightjar/features/check_in/domain/requests.dart';
 
 /// Every body the check-in sends, as the web's `check-in-data.spec.ts` pins them.
 void main() {

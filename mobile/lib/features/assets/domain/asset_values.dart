@@ -1,6 +1,6 @@
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/shared/figures.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/shared/figures.dart';
 
 /// The shapes the value-history routes send (assets.md, *Value history (#102)*): a non-metal
 /// asset's dated value entries, and its value over time. **Every amount is a string**, checked at

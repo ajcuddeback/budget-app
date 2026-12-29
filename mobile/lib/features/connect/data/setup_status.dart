@@ -1,7 +1,7 @@
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/core/session/session.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/core/session/session.dart';
 
 /// `GET /api/setup/status`: whether the server has anybody on it yet, and which sign-in it allows.
 final class SetupStatus {

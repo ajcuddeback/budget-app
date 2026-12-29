@@ -1,6 +1,6 @@
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/l10n/gen/app_localizations.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/l10n/gen/app_localizations.dart';
 
 /// An unpaid card item, as `GET /api/card-reminders` lists it: no amount, payee or note.
 final class UnpaidCardItem {

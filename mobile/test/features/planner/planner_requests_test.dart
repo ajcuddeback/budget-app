@@ -1,13 +1,13 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/features/bills/domain/bill.dart';
-import 'package:budget_owl/features/bills/domain/requests.dart';
-import 'package:budget_owl/features/planner/domain/planner.dart';
-import 'package:budget_owl/features/planner/domain/requests.dart';
-import 'package:budget_owl/shared/year_month.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/features/bills/domain/bill.dart';
+import 'package:nightjar/features/bills/domain/requests.dart';
+import 'package:nightjar/features/planner/domain/planner.dart';
+import 'package:nightjar/features/planner/domain/requests.dart';
+import 'package:nightjar/shared/year_month.dart';
 
 /// The Planner's request bodies and readers, as unit tests: what is sent, and that money is only
 /// ever a string.

@@ -1,12 +1,12 @@
 import 'dart:async';
 
-import 'package:budget_owl/core/cache/cache_holder.dart';
-import 'package:budget_owl/core/config/environment.dart';
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/core/http/api_client.dart' show debugLogFailure;
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/core/session/session.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nightjar/core/cache/cache_holder.dart';
+import 'package:nightjar/core/config/environment.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/core/http/api_client.dart' show debugLogFailure;
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/core/session/session.dart';
 
 /// What a screen has to show for one API read: the data (cached or fresh), when it was fetched,
 /// and whether the latest attempt to refresh it failed.

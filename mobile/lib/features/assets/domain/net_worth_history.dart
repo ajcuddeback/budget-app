@@ -1,6 +1,6 @@
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/shared/figures.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/shared/figures.dart';
 
 /// The shapes `GET /api/net-worth/history` sends (net-worth-history.md, API). **Every amount is a
 /// string**, checked at the boundary and never parsed into a number except to place a point on a

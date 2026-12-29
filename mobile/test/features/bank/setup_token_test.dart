@@ -1,13 +1,13 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:budget_owl/core/cache/cache_holder.dart';
-import 'package:budget_owl/core/http/api_client.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/cache/cache_holder.dart';
+import 'package:nightjar/core/http/api_client.dart';
 
 import '../../support/bank_shape.dart';
 import '../../support/fixture_server.dart';

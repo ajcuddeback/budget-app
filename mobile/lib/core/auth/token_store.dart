@@ -1,6 +1,6 @@
-import 'package:budget_owl/core/storage/secure_store.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:meta/meta.dart';
+import 'package:nightjar/core/storage/secure_store.dart';
 
 /// A bearer token and the origin that issued it. The pair travels together: the interceptor
 /// attaches the token only to a request for that origin (audit H-a).

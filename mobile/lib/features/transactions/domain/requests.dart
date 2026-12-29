@@ -1,7 +1,7 @@
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/money/money.dart';
-import 'package:budget_owl/features/transactions/domain/transaction.dart';
 import 'package:decimal/decimal.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/money/money.dart';
+import 'package:nightjar/features/transactions/domain/transaction.dart';
 
 /// Which way the money went. Chosen, never typed: nobody writing down a £42 shop types a minus
 /// sign, and asking them to is how a month of income ends up recorded as spending.

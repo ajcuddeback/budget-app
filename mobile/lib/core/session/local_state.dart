@@ -1,15 +1,15 @@
-import 'package:budget_owl/core/auth/token_store.dart';
-import 'package:budget_owl/core/cache/cache_holder.dart';
-import 'package:budget_owl/core/cache/cache_key_store.dart';
-import 'package:budget_owl/core/config/environment.dart';
-import 'package:budget_owl/core/http/api_client.dart' show debugLogFailure;
-import 'package:budget_owl/core/http/http_adapter.dart';
-import 'package:budget_owl/core/session/fix_left.dart';
-import 'package:budget_owl/core/session/kept_later.dart';
-import 'package:budget_owl/core/session/last_account.dart';
-import 'package:budget_owl/core/session/server_store.dart';
-import 'package:budget_owl/core/storage/temp_files.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nightjar/core/auth/token_store.dart';
+import 'package:nightjar/core/cache/cache_holder.dart';
+import 'package:nightjar/core/cache/cache_key_store.dart';
+import 'package:nightjar/core/config/environment.dart';
+import 'package:nightjar/core/http/api_client.dart' show debugLogFailure;
+import 'package:nightjar/core/http/http_adapter.dart';
+import 'package:nightjar/core/session/fix_left.dart';
+import 'package:nightjar/core/session/kept_later.dart';
+import 'package:nightjar/core/session/last_account.dart';
+import 'package:nightjar/core/session/server_store.dart';
+import 'package:nightjar/core/storage/temp_files.dart';
 
 /// Everything Budget Owl keeps on the phone, and the one way to destroy it.
 ///

@@ -1,11 +1,11 @@
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/core/errors/error_text.dart';
-import 'package:budget_owl/features/debt/domain/requests.dart';
-import 'package:budget_owl/features/transactions/domain/transaction.dart';
-import 'package:budget_owl/l10n/gen/app_localizations_en.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/core/errors/error_text.dart';
+import 'package:nightjar/features/debt/domain/requests.dart';
+import 'package:nightjar/features/transactions/domain/transaction.dart';
+import 'package:nightjar/l10n/gen/app_localizations_en.dart';
 
 import '../../support/debt_link_shape.dart';
 import '../../support/fixture_server.dart';

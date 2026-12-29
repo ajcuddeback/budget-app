@@ -1,9 +1,9 @@
-import 'package:budget_owl/features/planner/domain/planner.dart';
-import 'package:budget_owl/features/planner/presentation/comparison_run.dart';
-import 'package:budget_owl/l10n/gen/app_localizations.dart';
-import 'package:budget_owl/shared/widgets/months_line_chart.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/features/planner/domain/planner.dart';
+import 'package:nightjar/features/planner/presentation/comparison_run.dart';
+import 'package:nightjar/l10n/gen/app_localizations.dart';
+import 'package:nightjar/shared/widgets/months_line_chart.dart';
 
 /// The next 12 months (#86): a block a month with the server's difference in words, and the
 /// debt-free months only when both sides have one.

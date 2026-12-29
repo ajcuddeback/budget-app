@@ -1,13 +1,13 @@
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/money/money.dart';
-import 'package:budget_owl/core/theme/app_theme.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/features/import/domain/import.dart';
-import 'package:budget_owl/features/import/domain/import_answers.dart';
-import 'package:budget_owl/features/import/domain/import_questions.dart';
-import 'package:budget_owl/l10n/gen/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/money/money.dart';
+import 'package:nightjar/core/theme/app_theme.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/features/import/domain/import.dart';
+import 'package:nightjar/features/import/domain/import_answers.dart';
+import 'package:nightjar/features/import/domain/import_questions.dart';
+import 'package:nightjar/l10n/gen/app_localizations.dart';
 
 /// The two per-row questions an import asks (file-import.md rule 13, #57 and #65), mirroring the
 /// web's `import-same-one` and `import-card-question` components.

@@ -1,24 +1,24 @@
-import 'package:budget_owl/core/cache/cached_resource.dart';
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/core/http/reachability.dart';
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/session/session.dart';
-import 'package:budget_owl/core/theme/app_theme.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/features/accounts/presentation/accounts_screen.dart'
-    show subjectAndMessage;
-import 'package:budget_owl/features/categories/data/categories.dart';
-import 'package:budget_owl/features/categories/domain/requests.dart';
-import 'package:budget_owl/features/categories/presentation/category_sheet.dart';
-import 'package:budget_owl/features/categories/presentation/tags_section.dart';
-import 'package:budget_owl/features/rules/presentation/rules_screen.dart';
-import 'package:budget_owl/features/tags/data/tags.dart';
-import 'package:budget_owl/shared/widgets/grouped_row.dart';
-import 'package:budget_owl/shared/widgets/screen.dart';
-import 'package:budget_owl/shared/widgets/status.dart';
-import 'package:budget_owl/shared/widgets/write_failure.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/cache/cached_resource.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/core/http/reachability.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/session/session.dart';
+import 'package:nightjar/core/theme/app_theme.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/features/accounts/presentation/accounts_screen.dart'
+    show subjectAndMessage;
+import 'package:nightjar/features/categories/data/categories.dart';
+import 'package:nightjar/features/categories/domain/requests.dart';
+import 'package:nightjar/features/categories/presentation/category_sheet.dart';
+import 'package:nightjar/features/categories/presentation/tags_section.dart';
+import 'package:nightjar/features/rules/presentation/rules_screen.dart';
+import 'package:nightjar/features/tags/data/tags.dart';
+import 'package:nightjar/shared/widgets/grouped_row.dart';
+import 'package:nightjar/shared/widgets/screen.dart';
+import 'package:nightjar/shared/widgets/status.dart';
+import 'package:nightjar/shared/widgets/write_failure.dart';
 
 /// How the household classifies what its money was for (categories.md, UI), with the way to the
 /// rules that file new rows (transaction-rules.md, #97).

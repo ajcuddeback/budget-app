@@ -1,4 +1,4 @@
-import 'package:budget_owl/features/admin/domain/admin.dart';
+import 'package:nightjar/features/admin/domain/admin.dart';
 
 /// What the signing-in form holds. Strings are as typed, trimmed on the way out.
 final class SigningInForm {

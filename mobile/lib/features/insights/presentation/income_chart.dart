@@ -1,9 +1,9 @@
-import 'package:budget_owl/core/money/money.dart';
-import 'package:budget_owl/core/theme/app_theme.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/features/insights/domain/reports.dart';
 import 'package:decimal/decimal.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/money/money.dart';
+import 'package:nightjar/core/theme/app_theme.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/features/insights/domain/reports.dart';
 
 /// Where a value sits between the baseline and the top of the chart, in ten-thousandths:
 /// `0`–`10000`. **A dimensionless ratio, worked out in [Decimal]**, so no amount ever passes

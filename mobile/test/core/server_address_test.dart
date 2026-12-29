@@ -1,6 +1,6 @@
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/server/server_address.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/server/server_address.dart';
 
 /// HTTPS only, with a debug-only exception for the three local development hosts
 /// (mobile-app.md, controls table: `ServerAddress.parse`).

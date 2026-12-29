@@ -1,8 +1,8 @@
-import 'package:budget_owl/features/planner/domain/planner.dart';
-import 'package:budget_owl/features/planner/presentation/comparison_card.dart';
-import 'package:budget_owl/l10n/gen/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/features/planner/domain/planner.dart';
+import 'package:nightjar/features/planner/presentation/comparison_card.dart';
+import 'package:nightjar/l10n/gen/app_localizations.dart';
 
 /// The planner's two new terms of Committed (ADR-0064, #108): rows beside the other parts, and
 /// absent from an older server's comparison.

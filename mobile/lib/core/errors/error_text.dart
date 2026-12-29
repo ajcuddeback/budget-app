@@ -1,9 +1,9 @@
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/l10n/gen/app_localizations.dart';
-import 'package:budget_owl/l10n/message_lookup.g.dart';
-import 'package:budget_owl/shared/year_month.dart';
 import 'package:intl/intl.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/l10n/gen/app_localizations.dart';
+import 'package:nightjar/l10n/message_lookup.g.dart';
+import 'package:nightjar/shared/year_month.dart';
 
 /// The sentence a person is shown for [error], in their language.
 ///

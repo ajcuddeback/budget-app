@@ -1,14 +1,14 @@
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/theme/app_theme.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/features/household/presentation/section_card.dart';
-import 'package:budget_owl/features/whats_new/data/release_notes.dart';
-import 'package:budget_owl/features/whats_new/domain/release.dart';
-import 'package:budget_owl/shared/widgets/screen.dart';
-import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/theme/app_theme.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/features/household/presentation/section_card.dart';
+import 'package:nightjar/features/whats_new/data/release_notes.dart';
+import 'package:nightjar/features/whats_new/domain/release.dart';
+import 'package:nightjar/shared/widgets/screen.dart';
+import 'package:nightjar/shared/widgets/status.dart';
 
 /// What changed in each version, newest first, from the server's own changelog. Every line is
 /// plain `Text`: nothing the server sends is interpreted as markup.

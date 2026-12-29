@@ -1,7 +1,7 @@
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/core/http/reachability.dart';
-import 'package:budget_owl/core/session/session.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/core/http/reachability.dart';
+import 'package:nightjar/core/session/session.dart';
 
 /// The server's code for a current password that did not match (`ErrorCode.java`).
 const String currentPasswordIncorrect = 'current-password-incorrect';

@@ -1,5 +1,5 @@
-import 'package:budget_owl/features/transactions/domain/plan_link.dart';
-import 'package:budget_owl/l10n/gen/app_localizations.dart';
+import 'package:nightjar/features/transactions/domain/plan_link.dart';
+import 'package:nightjar/l10n/gen/app_localizations.dart';
 
 /// Why the server suggested a candidate, in words.
 extension SuggestedByWords on SuggestedBy? {

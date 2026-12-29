@@ -1,12 +1,12 @@
-import 'package:budget_owl/core/cache/cache_holder.dart';
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/core/http/reachability.dart';
-import 'package:budget_owl/core/session/current_user.dart';
-import 'package:budget_owl/core/session/session.dart';
-import 'package:budget_owl/features/household/data/household_repository.dart';
-import 'package:budget_owl/features/household/domain/household.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/cache/cache_holder.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/core/http/reachability.dart';
+import 'package:nightjar/core/session/current_user.dart';
+import 'package:nightjar/core/session/session.dart';
+import 'package:nightjar/features/household/data/household_repository.dart';
+import 'package:nightjar/features/household/domain/household.dart';
 
 import '../../support/fixture_server.dart';
 import '../../support/harness.dart';

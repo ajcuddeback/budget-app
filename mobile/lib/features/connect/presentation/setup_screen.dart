@@ -1,19 +1,19 @@
-import 'package:budget_owl/core/config/environment.dart';
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/platform/device_label.dart';
-import 'package:budget_owl/core/session/session.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/features/connect/presentation/auth_card.dart';
-import 'package:budget_owl/features/connect/presentation/back_to_connect.dart';
-import 'package:budget_owl/features/household/domain/currencies.dart';
-import 'package:budget_owl/features/household/presentation/section_card.dart';
-import 'package:budget_owl/l10n/gen/app_localizations.dart';
-import 'package:budget_owl/shared/widgets/screen.dart';
-import 'package:budget_owl/shared/widgets/status.dart';
-import 'package:budget_owl/shared/widgets/validation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/config/environment.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/platform/device_label.dart';
+import 'package:nightjar/core/session/session.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/features/connect/presentation/auth_card.dart';
+import 'package:nightjar/features/connect/presentation/back_to_connect.dart';
+import 'package:nightjar/features/household/domain/currencies.dart';
+import 'package:nightjar/features/household/presentation/section_card.dart';
+import 'package:nightjar/l10n/gen/app_localizations.dart';
+import 'package:nightjar/shared/widgets/screen.dart';
+import 'package:nightjar/shared/widgets/status.dart';
+import 'package:nightjar/shared/widgets/validation.dart';
 
 /// First-run setup on a server nobody is on yet (`POST /api/setup/first-user`), offered only
 /// while `GET /api/setup/status` says so. The account is created, then signed in with the same

@@ -1,7 +1,7 @@
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/core/money/money.dart';
 import 'package:meta/meta.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/core/money/money.dart';
 
 /// The two questions a preview asks per row, as the API sends them (file-import.md rule 13, #57
 /// and #65, "As built (backend)"). **Every field a release-behind server does not send is

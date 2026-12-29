@@ -1,7 +1,7 @@
 name: Release APK
 
 # Builds the Android app for a GitHub Release the owner has published, signs it with the owner's
-# release key, and attaches `budget-owl-<version>.apk` and its SHA-256 to that Release, where
+# release key, and attaches `nightjar-<version>.apk` and its SHA-256 to that Release, where
 # Obtainium finds it. ADR-0048, ADR-0054, docs/guides/android-release-signing.md.
 #
 # Security, in short (tools/workflow-check.sh enforces the first four):
@@ -156,7 +156,7 @@ jobs:
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "build_number=$build_number" >> "$GITHUB_OUTPUT"
-          echo "Building Budget Owl $version (build $build_number) from $GITHUB_SHA"
+          echo "Building Nightjar Budget $version (build $build_number) from $GITHUB_SHA"
 
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
@@ -204,8 +204,8 @@ jobs:
             echo "::error::The ANDROID_KEYSTORE_BASE64 secret is not set (docs/guides/android-release-signing.md)." >&2
             exit 1
           fi
-          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/budget-owl-release.jks"
-          if [ ! -s "$RUNNER_TEMP/budget-owl-release.jks" ]; then
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/nightjar-release.jks"
+          if [ ! -s "$RUNNER_TEMP/nightjar-release.jks" ]; then
             echo "::error::ANDROID_KEYSTORE_BASE64 decoded to nothing." >&2
             exit 1
           fi
@@ -214,7 +214,7 @@ jobs:
         working-directory: mobile
         env:
           # Read by android/app/build.gradle.kts. Passwords travel only as environment variables.
-          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/budget-owl-release.jks
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/nightjar-release.jks
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
@@ -233,7 +233,7 @@ jobs:
 
       - name: Delete the keystore
         if: always()
-        run: rm -f "$RUNNER_TEMP/budget-owl-release.jks"
+        run: rm -f "$RUNNER_TEMP/nightjar-release.jks"
 
       - name: Verify the signature, certificate and version
         env:
@@ -242,6 +242,9 @@ jobs:
           # A repository variable (not a secret: a certificate fingerprint is public). The owner
           # sets it once, from the key, before the first signed release.
           EXPECTED_CERT_SHA256: ${{ vars.ANDROID_CERT_SHA256 }}
+          # The package registered with Google for this certificate (ADR-0091). An APK with any
+          # other id would install beside the app, not over it, and Obtainium would refuse it.
+          EXPECTED_PACKAGE: app.nightjar.night_jar
         run: |
           apk=mobile/build/app/outputs/flutter-apk/app-release.apk
           tools_dir="$ANDROID_HOME/build-tools/$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -printf '%f\n' | sort -V | tail -1)"
@@ -278,12 +281,16 @@ jobs:
           # sed, not head: head would close the pipe early, and pipefail would fail the step.
           badging=$("$tools_dir/aapt2" dump badging "$apk" | sed -n '1p')
           echo "$badging"
+          if ! printf '%s' "$badging" | grep -qF "package: name='$EXPECTED_PACKAGE' "; then
+            echo "::error::The APK's package is not $EXPECTED_PACKAGE." >&2
+            exit 1
+          fi
           if ! printf '%s' "$badging" | grep -q "versionCode='$BUILD_NUMBER' versionName='$VERSION'"; then
             echo "::error::The APK is not versionName $VERSION, versionCode $BUILD_NUMBER." >&2
             exit 1
           fi
           {
-            echo "### Budget Owl $VERSION for Android"
+            echo "### Nightjar Budget $VERSION for Android"
             echo
             echo "Signing certificate SHA-256: \`$actual\`"
             echo
@@ -295,10 +302,10 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           mkdir dist
-          cp mobile/build/app/outputs/flutter-apk/app-release.apk "dist/budget-owl-$VERSION.apk"
+          cp mobile/build/app/outputs/flutter-apk/app-release.apk "dist/nightjar-$VERSION.apk"
           cd dist
-          sha256sum "budget-owl-$VERSION.apk" > "budget-owl-$VERSION.apk.sha256"
-          cat "budget-owl-$VERSION.apk.sha256"
+          sha256sum "nightjar-$VERSION.apk" > "nightjar-$VERSION.apk.sha256"
+          cat "nightjar-$VERSION.apk.sha256"
 
       # Hands the two files to `attach`. They are the only things this job keeps.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -330,7 +337,7 @@ jobs:
           TAG: ${{ needs.build.outputs.tag }}
           VERSION: ${{ needs.build.outputs.version }}
         run: |
-          apk="budget-owl-$VERSION.apk"
+          apk="nightjar-$VERSION.apk"
           sha256sum --check --strict "$apk.sha256"
           # No --clobber: an APK already attached to this Release is never silently replaced.
           gh release upload "$TAG" "$apk" "$apk.sha256" --repo "$GITHUB_REPOSITORY"

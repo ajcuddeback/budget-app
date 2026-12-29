@@ -1,6 +1,6 @@
-import 'package:budget_owl/core/config/app_version.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/config/app_version.dart';
 
 import '../support/fixture_server.dart';
 import '../support/harness.dart';
