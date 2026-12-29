@@ -53,8 +53,8 @@ workaround.
 - **`size-cap`.** A pull request that fixes a bug may change at most **20 files or 1,000 lines**.
   Tests, goldens and other images, generated files (`mobile/lib/l10n/`, `*.g.dart`,
   `icons.generated.ts`, `tokens.dart`, lockfiles), docs and `userguide/` don't count. It counts as a
-  bug fix when it is labelled `bug`, its title or branch says fix, or it closes an issue labelled
-  `bug`. A release pull request into `main` is not counted again. Over the cap, split the fix, or
+  bug fix when it is labelled `bug`, its title or branch says fix, its title names an issue
+  labelled `bug` (`#190`), or it closes one (`Fixes #190`, `Fixes owner/repo#190`, or the issue's URL). A release pull request into `main` is not counted again. Over the cap, split the fix, or
   stop and ask the owner: only his own `size-ok` label lets it through.
 - **`owner-call`.** Red after **two failed CI rounds** (two different pushes whose CI failed; a
   cancelled run doesn't count) or **two "don't ship" security reviews**, counted since the owner's
