@@ -122,8 +122,7 @@ async function difference(page: Page, ui: Ui, tag: string) {
   await page.goto('/transactions');
   // A synced row says where it came from in its detail panel (the row's badge is drawn, not said).
   const panel = await openRow(page, 'Greenfield Market, minus $92.15');
-  await expect(panel.getByText('From your bank.')).toBeVisible();
-  await expect(panel.getByText(/^Checked /)).toBeVisible();
+  await expect(panel.getByText(/^Synced from your bank · checked /)).toBeVisible();
   await check(ui, `bank-ledger-${tag}`);
 }
 
