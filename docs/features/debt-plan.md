@@ -2165,6 +2165,38 @@ historical has to be collected from the first payment onwards or not at all. **W
 account's balance after logging a payment from it is still its opening balance, and the ledger has
 no rows. That is the older request shape, and it is unchanged.
 
+### A bill marked paid pays its loan down, by one of a few doors (0.8.2)
+
+The Tesla loan's bank row was linked to its bill from Transactions and the loan never moved: that
+link sent no debt box, and an absent one meant never. ADR-0086's amendment closes the class:
+
+- **One rule.** One real payment pays the loan down at most once, and a payment that really went
+  to the loan always pays it down; ambiguity is never silent. `PlanLinkDebts.verdict` is the
+  single test for every hand link (the plan-link `POST`, *Pays a bill*, Needs you's *Mark paid*,
+  the occurrence `PUT`'s link, a check-in's linked charge) and for the extra offer. It goes by
+  stable claims: a payment that answers the chosen date means nothing more is logged
+  (`debtPaymentSkipped: ALREADY_LOGGED`); one that may be this row's (`mayBe`) holds the pay-down
+  back and Needs you asks, naming it; anything else near the row is another installment, and the
+  loan is paid. Only `secondDebtPayment` logs one all the same.
+  The occurrence `PUT` (with a `transactionId` or a `bankMatchToken`) keeps absent = never on
+  purpose: it is the Bills sheet, which older phones start ticked, so their absence is a no.
+- **The doors are fixed.** Only `BillService` sets a bill date paid, and only `PlanLinkService`,
+  `AutomaticBillPayment`, `PossibleClaimQuestions` and `CheckInCompletion` log the debt payment a
+  bill date makes (`DebtPaymentService.logForPlanLink`). `BillPaysItsLoanArchitectureTest` fails the
+  build for any other caller, so a new way of marking a bill paid is added there on purpose, with a
+  row in `MoneyMovementMatrixIT`.
+- **The invariant is checked after every movement.** Each row of `MoneyMovementMatrixIT` states,
+  worked out by hand from what the row does, how many payments it adds to the mortgage and what
+  they total, and the balance must move the same way: an oracle that never asks the rule, so
+  "never none" cannot agree with the code it checks. `loansFollowTheirBills`
+  then asserts that no bill date is paid down twice, that no bank row pays down two dates, and that
+  a payment typed on the loan, or a tick with the debt box on, and one a row's link logged never
+  claim the same date (one real payment twice). Since round 4 on ba28a2a2 the row "the mortgage
+  ticked paid with the debt box, then its bank row linked to next month's date" adds nothing and
+  Needs you asks: the bank's row the same day at the tick's amount may be the tick's money. The matrix gained the two rows that would
+  have caught this: the Transactions link with the box left out (pays down) and with the box said
+  no (does not).
+
 ### Recording the payment (#88, 0.6.0)
 
 ADR-0045: every real movement of money is a transaction in the account it touched, and the plan
@@ -2395,6 +2427,13 @@ item links to it. Bills, envelopes and paychecks did this first; manual debt pay
 
 **As built (phone, #88)**
 
+- **Said plainly on both clients (0.8.2).** Under the box: *"Records this payment leaving
+  {account}. Untick it if your bank already shows it."*; with it unticked (or the bank's row used),
+  *Paid from*'s hint is *"Only notes where the money left. Nothing new is recorded in that
+  account."* (it read *"Which account the money left. Nothing is recorded there; used to match a
+  charge later."*, which a person read as true with the box ticked too, and nearly logged the Tesla
+  loan's $886.79 out of SoFi a second time). A synced row the bank already shows and nothing owns
+  is still offered in the box's place (rule 30's bank-row offer); one a bill already owns is not.
 - *Log a payment* and *Pay extra* (one sheet) show a **Take it out of {account}** box under *Paid from*,
   ticked by default and **only once an account is chosen**. Ticked, the body carries
   `recordTransaction: true`; unticked, or with no account, the key is absent and the body is exactly what an

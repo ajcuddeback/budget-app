@@ -395,14 +395,29 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
       final editing = _editing;
       if (editing == null) {
         if (!await _confirmNotDuplicate(form)) return;
-        await writer.create(form);
+        final linked = await writer.create(form);
         unawaited(
           ref.read(lastAccountProvider.notifier).remember(AccountAction.transaction, accountId),
         );
-        if (mounted) Navigator.of(context).pop(l.transactions_created);
+        if (mounted) {
+          // The link found the loan already had this payment, so logged none (0.8.2).
+          Navigator.of(context).pop(
+            linked.alreadyLogged
+                ? l.transactions_createdLinkedAlreadyLogged
+                : l.transactions_created,
+          );
+        }
       } else {
         final sent = await writer.update(editing, form);
-        if (mounted) Navigator.of(context).pop(sent ? l.transactions_updated : null);
+        if (mounted) {
+          Navigator.of(context).pop(
+            sent == null
+                ? null
+                : sent.alreadyLogged
+                ? l.transactions_updatedLinkedAlreadyLogged
+                : l.transactions_updated,
+          );
+        }
       }
     } on AppError catch (error) {
       // A 409 is shown, and the ledger behind the sheet re-reads (mobile-app.md, Writes).
@@ -737,6 +752,7 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
             outgoing: _outgoing,
             accountId: _accountId,
             currency: account?.currency,
+            accountName: account?.name,
             amount: () => _amount.text,
             payeeName: _payee.text,
             prefill: _editing == null && !_envelopeChosen,

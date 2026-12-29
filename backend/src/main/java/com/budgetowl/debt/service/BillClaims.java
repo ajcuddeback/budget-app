@@ -21,6 +21,7 @@ import java.util.Currency;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Stream;
 import org.springframework.stereotype.Component;
 
 /**
@@ -38,9 +39,10 @@ import org.springframework.stereotype.Component;
  *       billDueDate} sent with it, or else the bill's date nearest the payment within <b>the
  *       matcher's own window</b> (the due date from {@value #BEFORE} days before the payment to
  *       {@value #AFTER} days after: paid up to ten days late or five early, exactly what {@link
- *       StatementMatch#inWindow} accepts of a bank row), preferring one nothing has paid yet. The
- *       same window, not a mirror of it (the review of 84ae9df9, H1): a hand payment and a bank row
- *       on the same day must pay the same date, or one of them pays the loan down a second time.
+ *       StatementMatch#inWindow} accepts of a bank row), the earlier of two as near. <b>Stable</b>:
+ *       never moved by which dates other payments have reached (round 4 on ba28a2a2). The same
+ *       window, not a mirror of it (the review of 84ae9df9, H1): a hand payment and a bank row on
+ *       the same day must pay the same date, or one of them pays the loan down a second time.
  *       Derived on every read, never stored, so an existing install's payments claim at once and
  *       nothing is backfilled.
  *   <li>A payment counted toward a planned extra never claims a date: an extra is on top of the
@@ -166,14 +168,64 @@ public class BillClaims {
         if (dates.isEmpty()) {
             return Optional.empty();
         }
-        List<LocalDate> open =
-                dates.stream().filter(date -> !paid(householdId, bill.id(), date)).toList();
-        Comparator<LocalDate> nearest =
-                Comparator.comparingLong(
-                                (LocalDate date) ->
-                                        Math.abs(ChronoUnit.DAYS.between(paidDate, date)))
-                        .thenComparing(Comparator.naturalOrder());
-        return (open.isEmpty() ? dates : open).stream().min(nearest);
+        // Stable (round 4 on ba28a2a2): from the payment's own date and the bill's dates alone,
+        // never from which dates other payments have reached since. A claim that moved to "a date
+        // nothing has paid yet" moved under a link deciding whether this payment was already on
+        // the loan.
+        return dates.stream().min(nearest(paidDate));
+    }
+
+    /**
+     * The bill date a <b>bank row</b> claims (ADR-0086, decision 10, the review of 6645e877): the
+     * bill's date nearest the row in the matcher's window, earlier of two as near, <b>never one
+     * held by a different row</b> (its occurrence already holds another transaction). A row stands
+     * for exactly one real payment, so a date another row already paid is that row's, never this
+     * one's, whatever the payments on it name.
+     *
+     * @param rowId the row, or null for one not saved yet (then any held date is another row's)
+     */
+    public Optional<LocalDate> claimedDueForRow(
+            UUID householdId, Debt debt, LocalDate rowDate, UUID rowId) {
+        return windowDates(householdId, debt, rowDate)
+                .filter(date -> !heldByAnotherRow(householdId, debt.billId().get(), date, rowId))
+                .min(nearest(rowDate));
+    }
+
+    /**
+     * The bill's date nearest {@code rowDate} in the matcher's window, the earlier of two as near,
+     * whoever holds it: what a row's own date would claim before the dates other rows hold are set
+     * aside.
+     */
+    public Optional<LocalDate> nearestBillDate(UUID householdId, Debt debt, LocalDate rowDate) {
+        return windowDates(householdId, debt, rowDate).min(nearest(rowDate));
+    }
+
+    private Stream<LocalDate> windowDates(UUID householdId, Debt debt, LocalDate rowDate) {
+        if (debt.billId().isEmpty() || rowDate == null) {
+            return Stream.empty();
+        }
+        return bills.findByIdAndHouseholdId(debt.billId().get(), householdId)
+                .map(
+                        bill ->
+                                datesBetween(
+                                        bill, rowDate.minusDays(BEFORE), rowDate.plusDays(AFTER))
+                                        .stream())
+                .orElseGet(Stream::empty);
+    }
+
+    private static Comparator<LocalDate> nearest(LocalDate from) {
+        return Comparator.comparingLong(
+                        (LocalDate date) -> Math.abs(ChronoUnit.DAYS.between(from, date)))
+                .thenComparing(Comparator.naturalOrder());
+    }
+
+    /** Whether this date's occurrence holds a transaction that is not {@code rowId}. */
+    private boolean heldByAnotherRow(UUID householdId, UUID billId, LocalDate date, UUID rowId) {
+        return occurrences
+                .findOne(householdId, billId, date)
+                .flatMap(BillOccurrence::transactionId)
+                .filter(held -> !held.equals(rowId))
+                .isPresent();
     }
 
     /**
@@ -326,14 +378,6 @@ public class BillClaims {
                                                 householdId, debt.id(), occurrence.id())
                                         .stream()
                                         .findFirst());
-    }
-
-    /** Whether something already pays this date: a payment naming its occurrence. */
-    private boolean paid(UUID householdId, UUID billId, LocalDate date) {
-        return occurrences
-                .findOne(householdId, billId, date)
-                .map(row -> payments.existsForOccurrence(householdId, row.id()))
-                .orElse(false);
     }
 
     private static LocalDate latestOf(LocalDate one, LocalDate other) {

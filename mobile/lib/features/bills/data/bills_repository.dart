@@ -11,6 +11,7 @@ import 'package:budget_owl/features/bills/domain/requests.dart';
 import 'package:budget_owl/features/bills/domain/terms.dart';
 import 'package:budget_owl/features/debt/data/debt_repository.dart';
 import 'package:budget_owl/features/transactions/data/plan_link_repository.dart';
+import 'package:budget_owl/features/transactions/domain/plan_link.dart';
 import 'package:budget_owl/features/whats_new/data/release_notes.dart';
 import 'package:budget_owl/shared/year_month.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -174,11 +175,14 @@ final class BillsWriter {
 
   /// Records a status against one occurrence, addressed by **its own due date** — keying on the
   /// month would cap a weekly bill at one settled payment out of four or five.
-  /// Returns the occurrence as the server now holds it.
-  Future<JsonMap?> record(String billId, CalendarDate dueDate, Map<String, Object?> body) async {
-    final recorded = await _write('PUT', _occurrence(billId, dueDate), body, true);
+  ///
+  /// Answers what the server did on the loan (0.8.2), never what the body asked.
+  Future<PlanLinked> record(String billId, CalendarDate dueDate, Map<String, Object?> body) async {
+    final answer = PlanLinked.fromJson(
+      await _write('PUT', _occurrence(billId, dueDate), body, true),
+    );
     // A payment recorded against the bill's debt moved that debt's balance, history and plan (#127).
-    if (body['recordDebtPayment'] == true) {
+    if (body['recordDebtPayment'] == true || answer.debtPaymentRecorded) {
       _ref
         ..invalidate(debtsProvider)
         ..invalidate(debtPlanProvider)
@@ -187,12 +191,12 @@ final class BillsWriter {
         ..invalidate(debtScheduleProvider)
         ..invalidate(planHistoryProvider);
     }
-    return recorded;
+    return answer;
   }
 
   /// One-tap "I paid it", dated by the phone's own calendar as it is at the tap and **recorded in
   /// [paidFromAccountId]** (#115): Mark paid on Budget means money moved.
-  Future<JsonMap?> markPaid(
+  Future<PlanLinked> markPaid(
     String billId,
     CalendarDate dueDate, {
     required String paidFromAccountId,
@@ -215,32 +219,49 @@ final class BillsWriter {
 
   /// "Use a transaction already recorded": links it and marks the occurrence paid from it. Nothing
   /// is written but the link, so no balance moves.
-  Future<void> linkPaid(
+  Future<PlanLinked> linkPaid(
     String billId,
     CalendarDate dueDate,
     String transactionId, {
-    bool recordDebtPayment = false,
-  }) => record(billId, dueDate, linkPaidBody(transactionId, recordDebtPayment: recordDebtPayment));
+    bool? recordDebtPayment,
+    bool secondDebtPayment = false,
+  }) => record(
+    billId,
+    dueDate,
+    linkPaidBody(
+      transactionId,
+      recordDebtPayment: recordDebtPayment,
+      secondDebtPayment: secondDebtPayment,
+    ),
+  );
 
-  /// Marks [occurrence] paid by [transactionId], a transaction already recorded, and says whether a
-  /// debt payment was recorded with it. An unpaid occurrence is [linkPaid]; one already paid with no
-  /// transaction is filled in through the hand attach.
-  Future<bool> linkRecorded(
+  /// Marks [occurrence] paid by [transactionId], a transaction already recorded, and says what the
+  /// server did on the loan (0.8.2), never what the box asked. An unpaid occurrence is [linkPaid];
+  /// one already paid with no transaction is filled in through the hand attach.
+  Future<PlanLinked> linkRecorded(
     Bill bill,
     BillOccurrence occurrence,
     String transactionId, {
-    required bool recordDebt,
+    // The debt box as shown, or null when none was (0.8.2: sent then as absent).
+    required bool? recordDebt,
+    // Ticked past "already logged" (0.8.2): a second payment, on purpose.
+    bool secondDebtPayment = false,
   }) async {
     if (occurrence.status == OccurrenceStatus.due) {
-      await linkPaid(bill.id, occurrence.dueDate, transactionId, recordDebtPayment: recordDebt);
-      return recordDebt;
+      return await linkPaid(
+        bill.id,
+        occurrence.dueDate,
+        transactionId,
+        recordDebtPayment: recordDebt,
+        secondDebtPayment: secondDebtPayment,
+      );
     }
-    final linked = await _ref.read(planLinkApiProvider).attach(transactionId, {
+    return await _ref.read(planLinkApiProvider).attach(transactionId, {
       'billId': bill.id,
       'dueDate': occurrence.dueDate.iso,
-      if (recordDebt) 'recordDebtPayment': true,
+      'recordDebtPayment': ?recordDebt,
+      if (recordDebt == true && secondDebtPayment) 'secondDebtPayment': true,
     });
-    return linked.debtPaymentRecorded;
   }
 
   /// Forgets what was recorded, so the date reads as its projection again. **Not** marking it due.

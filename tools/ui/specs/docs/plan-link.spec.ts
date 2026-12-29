@@ -44,14 +44,14 @@ test('@doc Pays a bill on the transaction form', async ({ page, doc }) => {
   );
 
   await dialog.getByRole('button', { name: 'Change', exact: true }).click();
-  await expect(dialog.getByLabel('Remember this for Council')).toBeVisible();
+  await expect(dialog.getByLabel(/Remember: Council charges/)).toBeVisible();
   await doc.capture(
     'bill-chosen',
-    'The same window with Council tax, due Aug 10, 2026, $186.00 in Pays a bill, and a Remember this for Council box under it.',
+    'The same window with Council tax, due Aug 10, 2026, $186.00 in Pays a bill, and a Remember: Council charges of about $186.00 to Everyday Checking pay this bill box under it.',
     { highlight: dialog.getByLabel('Pays a bill'), step: 2 },
   );
 
-  await dialog.getByLabel('Remember this for Council').check();
+  await dialog.getByLabel(/Remember: Council charges/).check();
   await dialog.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.getByText('Transaction recorded and linked.')).toBeVisible();
@@ -92,7 +92,9 @@ test('@doc nothing due near the date', async ({ page, doc }) => {
   const dialog = await openForm(page, '12.00', 'Corner Shop');
   await openMoreFields(dialog);
   await expect(dialog.getByLabel('Pays a bill')).toBeDisabled();
-  await expect(dialog.getByLabel('Pays a bill')).toContainText('No bills due within a week of this date');
+  await expect(dialog.getByLabel('Pays a bill')).toContainText(
+    'No bills due within a week of this date',
+  );
   await doc.capture(
     'none-near',
     'The Pays a bill list dimmed and reading No bills due within a week of this date, with You can also link it later from the transaction underneath.',

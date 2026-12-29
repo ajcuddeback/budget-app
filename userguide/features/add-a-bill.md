@@ -149,8 +149,9 @@ schedule, the account it's paid from and its category.
 
 Changing the schedule changes which dates the bill falls on, so its rows on the page change too.
 Anything you've already recorded against a date stays with that date — even a date before the bill
-now starts. That row is kept and still counts, and its **More** says **Recorded before it starts
-on** the date **· kept**.
+now starts. That row is kept and still counts, and its **More** says **From before this bill
+started on** the date **· still counted**. A date you skipped says **Before this bill started · not
+counted**.
 
 Change the amount and Budget Owl asks **From when?** Earlier dates keep the old amount. See
 [Change a bill or debt from a date](change-a-bill-or-debt-from-a-date.md).

@@ -57,7 +57,7 @@ test.describe('is this a bill? from a row, as an owner', () => {
     // The suggestion is the server's and only the server's: an amount that fits suggests nothing.
     await expect(panel.getByRole('radio', { checked: true })).toHaveCount(0);
     await panel.getByLabel(/Council tax/).check();
-    await panel.getByLabel('Remember this for Greenfield Market').check();
+    await panel.getByLabel(/Remember: Greenfield Market charges of about/).check();
     await ui.shot('plan-link-bill-question');
     await panel.getByRole('button', { name: 'Mark bill paid' }).click();
 
@@ -102,7 +102,7 @@ test.describe('is this a bill? from a row, as an owner', () => {
 
     const panel = page.getByRole('region', { name: 'Is this a paycheck you expected?' });
     await expect(panel.getByLabel(/Salary/)).toBeChecked();
-    await expect(panel.getByLabel(/Remember this for/)).toHaveCount(0);
+    await expect(panel.getByLabel(/^Remember/)).toHaveCount(0);
     await ui.shot('plan-link-paycheck-question');
 
     await panel.getByRole('button', { name: 'Mark paycheck received' }).click();

@@ -1897,3 +1897,16 @@ by default, so the continuation was unauthenticated and the phone's download was
 all passed). `BearerTokenAuthenticationFilter.shouldNotFilterAsyncDispatch()` returns `false`, so the
 token is looked up again on that dispatch. Do not answer it with a `permitAll` for `ASYNC`. Any new
 streamed or async route needs a bearer test. *Added 2026-12-27 — ADR-0090.*
+
+## A branch-deletion check that restores old mtimes leaves Maven running stale classes
+
+What happened: a mutation (branch-deletion) check deleted a branch, ran the ITs, then put the
+file back by moving the saved copy into place. The moved copy kept its old modification time,
+older than the class just compiled from the mutated source, so the next build said "Nothing to
+compile" and the full gate ran the mutated `CheckInCompletion` class: one IT failed with a double
+payment the code did not have (0.8.3, round 4 on ba28a2a2).
+
+Why: Maven's stale-source check compares timestamps, not contents.
+
+What to do: restore by writing the file afresh (or `touch` it after restoring), and run
+`mvn clean` before any gate that follows a mutation check. *Added 2026-12-28.*

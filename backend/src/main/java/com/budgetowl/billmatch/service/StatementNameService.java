@@ -327,6 +327,13 @@ public class StatementNameService {
         BillStatementName copy = names.findCopyOf(householdId, chargeRuleId).orElse(null);
         if (copy != null) {
             if (!copy.billId().equals(rule.billId())) {
+                keepForTheBillItLeaves(householdId, copy, rule.createdBy());
+                // A plain twin the bill kept from an earlier move gives way to the copy.
+                for (BillStatementName twin : names.findForBill(householdId, rule.billId())) {
+                    if (sameName(twin, copy) && twin.chargeRuleId().isEmpty()) {
+                        names.delete(twin);
+                    }
+                }
                 copy.moveTo(rule.billId());
                 save(copy);
             }
@@ -351,6 +358,41 @@ public class StatementNameService {
                         rule.accountId(),
                         rule.id(),
                         rule.createdBy()));
+    }
+
+    /**
+     * One payee can bill two things to one card (0.8.2: Tesla Motors for a subscription and for
+     * Full Self-Driving). A charge rule holds one bill per payee and account, so remembering the
+     * payee for the second bill moves the rule; the first bill keeps the same name as a plain one,
+     * so both are still found by name and the amount tells them apart ({@code
+     * StatementMatch.decideAmong}). Before 0.8.2 the copy moved alone and the first bill silently
+     * stopped matching. Skipped when the bill already has that name or is at its limit.
+     */
+    private void keepForTheBillItLeaves(UUID householdId, BillStatementName copy, UUID createdBy) {
+        List<BillStatementName> left = names.findForBill(householdId, copy.billId());
+        boolean already =
+                left.stream()
+                        .anyMatch(name -> !name.id().equals(copy.id()) && sameName(name, copy));
+        if (already
+                || left.size() >= BillStatementName.MAXIMUM_PER_BILL
+                || names.countByHouseholdId(householdId)
+                        >= BillStatementName.MAXIMUM_PER_HOUSEHOLD) {
+            return;
+        }
+        save(
+                BillStatementName.of(
+                        householdId,
+                        copy.billId(),
+                        copy.matchKind(),
+                        copy.matchText(),
+                        copy.accountId().orElse(null),
+                        createdBy));
+    }
+
+    private static boolean sameName(BillStatementName one, BillStatementName other) {
+        return one.matchKind() == other.matchKind()
+                && one.matchText().equalsIgnoreCase(other.matchText())
+                && one.accountId().equals(other.accountId());
     }
 
     private void remove(UUID householdId, BillStatementName name) {

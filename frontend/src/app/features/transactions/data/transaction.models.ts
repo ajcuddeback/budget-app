@@ -1,5 +1,5 @@
 import { MessageKey } from '../../../core/i18n/messages';
-import type { AttachRequest } from './plan-link.models';
+import type { AttachRequest, PlanLink } from './plan-link.models';
 
 /**
  * How settled a transaction is. A closed set the server also enforces.
@@ -66,6 +66,8 @@ export interface Transaction {
   id: string;
   accountId: string;
   accountName: string;
+  /** On a save that linked a bill (0.8.2): what the link did on the loan. Absent on a read. */
+  planLink?: Pick<PlanLink, 'debtPaymentRecorded' | 'debtPaymentSkipped'> | null;
   /** A calendar date, `YYYY-MM-DD`. Not an instant: a receipt's date is not a moment. */
   date: string;
   amount: string;

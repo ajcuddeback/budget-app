@@ -712,6 +712,27 @@ describe('NeedsYouPage', () => {
       expect(writes(http)).toEqual([]);
     });
 
+    it('says the loan already had the payment when the server logged none on it', async () => {
+      const loan = keptBill('gym', 'Car loan', [due('2026-11-22')], {
+        debtId: 'deb-car',
+        debtName: 'Car',
+      });
+      const { fixture, http, root } = await kept([loan]);
+      button(root, "It's paid").click();
+      await serve(fixture, http, needsYouRoutes({ [GYM_CANDIDATES]: candidates() }));
+
+      root.querySelector<HTMLButtonElement>('dialog button[type=submit]')!.click();
+      await settle(fixture);
+      http
+        .expectOne({ method: 'PUT', url: GYM_OCCURRENCE })
+        .flush({ ...PAID, debtPaymentRecorded: false, debtPaymentSkipped: 'ALREADY_LOGGED' });
+      await serve(fixture, http, needsYouRoutes());
+
+      // What the server did on the loan, never the box as it was sent (0.8.2).
+      expect(text(root)).toContain('the loan already has this payment');
+      expect(text(root)).not.toContain('Car loan marked paid.');
+    });
+
     it("It's paid with no account to record from opens Mark paid and writes nothing", async () => {
       const { fixture, http, root } = await kept([
         keptBill('gym', 'Gym', [due('2026-11-22')], {

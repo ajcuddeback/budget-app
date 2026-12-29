@@ -753,10 +753,20 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
           date: occurrence.dueDate,
           title: bill.name,
           meta: context.message(bill.schedule.kind.messageKey),
-          chips: [StatusChip(tone: ChipTone.info, label: l.bills_status_SKIPPED)],
+          // One plain chip for a date skipped before the bill started (0.8.3): "Skipped",
+          // "Recorded before it starts · kept", "You recorded this" and "not counted this month"
+          // said the same thing four ways.
+          chips: [
+            StatusChip(
+              tone: ChipTone.info,
+              label: occurrence.skippedBeforeStart
+                  ? l.bills_beforeStartSkipped
+                  : l.bills_status_SKIPPED,
+            ),
+          ],
           // Struck through AND labelled: the line alone is invisible to a screen reader.
           figure: AmountText(bill.money(occurrence.expectedAmount), struck: true),
-          figureNote: l.bills_notCounted,
+          figureNote: occurrence.skippedBeforeStart ? null : l.bills_notCounted,
           onMore: () => more(bill, occurrence),
           moreLabel: l.bills_tab_moreFor(bill.name),
           busy: _busy == _rowId(occurrence),
@@ -1105,10 +1115,10 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
       if (bill.schedule.kind == ScheduleKind.oneTime) l.bills_kind_ONE_TIME,
       if (o != null) ...[
         // A figure somebody asserted is never shown as one the app inferred.
-        if (o.recorded) context.message(o.sourceKey),
+        if (o.recorded && !o.skippedBeforeStart) context.message(o.sourceKey),
         if (o.paidDate != null) '${l.bills_paidOnLabel} ${context.date(o.paidDate!)}',
         // A start date never removes a record; it says so instead. Nor does an end date (#85).
-        if (o.beforeStart && bill.startDate != null)
+        if (o.beforeStart && bill.startDate != null && !o.skippedBeforeStart)
           l.bills_beforeStart(context.date(bill.startDate!)),
         if (o.afterEnd && bill.endDate != null) l.bills_afterEnd(context.date(bill.endDate!)),
       ],

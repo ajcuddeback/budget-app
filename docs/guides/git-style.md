@@ -40,11 +40,11 @@ A PR includes:
 2. A link to the feature doc or ADR.
 3. **Security notes** — what this touches in the security model, and what you verified.
    "None" is a valid answer when it's genuinely none.
-4. Evidence: `tools/verify.sh` output, or the specific tests that prove the behavior.
+4. Evidence: the CI run, or the specific tests that prove the behavior.
 
 ## Definition of done
 
-- [ ] `tools/verify.sh` passes — actually run, not assumed
+- [ ] `tools/verify.sh changed` run locally, and CI's full gate green on the pushed head — read, not assumed
 - [ ] Tests cover the new behavior, including the mandatory auth tests in `testing-style.md`
 - [ ] Feature doc created or updated **in this change**
 - [ ] UI change? `tools/ui-check.sh` run and its screenshots read

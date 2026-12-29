@@ -68,7 +68,7 @@ for (const theme of ['light', 'dark'] as const) {
       await expect(field).toBeVisible();
       await expect(field).toHaveValue('bill|bil-0004|2026-08-10');
       await expect(dialog.getByText('Suggested: the name matches')).toBeVisible();
-      await dialog.getByLabel('Remember this for Council tax').check();
+      await dialog.getByLabel(/Remember: Council tax charges of about/).check();
       await ui.shot(`transaction-form-prefilled-${theme}`);
       expect(await ui.a11y(`transaction form, pre-filled, ${theme}`)).toBe(0);
       await ui.noOverflow();
@@ -154,8 +154,8 @@ for (const theme of ['light', 'dark'] as const) {
       await expect(dialog.getByLabel('Pays a bill')).toHaveValue('bill|bil-0008|2026-08-05');
       await expect(dialog.getByText('Suggested: you linked this payee before')).toBeVisible();
       const record = dialog.getByLabel('Also record this against Car loan');
-      await expect(record).not.toBeChecked();
-      await record.check();
+      // Ticked from the start, as everywhere a bill is marked paid (ADR-0086, 0.8.2).
+      await expect(record).toBeChecked();
       await ui.shot(`transaction-form-debt-${theme}`);
       await dialog.getByRole('button', { name: 'Save', exact: true }).click();
 

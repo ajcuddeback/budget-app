@@ -508,7 +508,19 @@ public class BillMatchInbox {
                 StatementMatch.choiceFor(open.of(choice.billId(), row.date()), row.date())
                         .filter(found -> found.dueDate().equals(choice.dueDate()))
                         .orElse(null);
-        if (date == null) {
+        if (date == null
+                || planLinks.linkedPayment(
+                                extras.actorId,
+                                debt.id(),
+                                choice.billId(),
+                                choice.dueDate(),
+                                row.date(),
+                                outcome.transactionId(),
+                                row.amount())
+                        != PlanLinkService.LinkedPayment.PAY) {
+            // The loan has, or may have, this real payment (ADR-0086, decision 10): nothing would
+            // count toward the extra, so plain Mark paid is offered (it holds and asks when that
+            // is unclear), never a question that stays stale.
             return null;
         }
         YearMonth month = YearMonth.from(row.date());

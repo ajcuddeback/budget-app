@@ -343,13 +343,19 @@ export class NeedsYouStore {
   /** The Mark paid dialog's "Already recorded?": that row is linked, nothing new is recorded. */
   async keptRecordedChosen(pick: {
     transactionId: string;
-    recordDebtPayment: boolean;
+    recordDebtPayment?: boolean;
+    secondDebtPayment?: boolean;
   }): Promise<void> {
     const target = this.markPaid();
     if (target) {
       await this.recordKept(
         target.item,
-        buildLinkRecord(pick.transactionId, new Date(), pick.recordDebtPayment),
+        buildLinkRecord(
+          pick.transactionId,
+          new Date(),
+          pick.recordDebtPayment,
+          pick.secondDebtPayment,
+        ),
       );
     }
   }
@@ -398,10 +404,14 @@ export class NeedsYouStore {
         this.billsService
           .record(bill.id, occurrence.dueDate, request)
           .pipe(tap((written) => (wrote = written))),
-      {
-        text: this.i18n.t('needsYou.kept.done', { bill: bill.name }),
+      // What the server did on the loan, never what was asked (0.8.2).
+      () => ({
+        text:
+          wrote?.debtPaymentSkipped === 'ALREADY_LOGGED'
+            ? this.i18n.t('planLink.doneBillAlreadyLogged')
+            : this.i18n.t('needsYou.kept.done', { bill: bill.name }),
         undo: () => this.forgetIfUnchanged(bill.id, occurrence.dueDate, wrote),
-      },
+      }),
     );
     if (done) {
       this.markPaid.set(null);
@@ -465,7 +475,11 @@ export class NeedsYouStore {
   }
 
   /** One write at a time, across every kind; `true` when it landed. */
-  private async write(call: () => Observable<unknown>, said: Notice): Promise<boolean> {
+  /** `said` may be read after the call, to say what the server answered. */
+  private async write(
+    call: () => Observable<unknown>,
+    said: Notice | (() => Notice),
+  ): Promise<boolean> {
     if (this.anyBusy()) {
       return false;
     }
@@ -474,7 +488,7 @@ export class NeedsYouStore {
     this.notice.set(null);
     try {
       await firstValueFrom(call(), { defaultValue: null });
-      this.notice.set(said);
+      this.notice.set(typeof said === 'function' ? said() : said);
       this.wrote.update((count) => count + 1);
       return true;
     } catch (thrown) {

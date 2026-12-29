@@ -1223,6 +1223,128 @@ describe('TransactionsPage', () => {
       expect(text(fixture)).toContain('already counts this transaction');
     });
 
+    it('offers each bill on its nearest date, ticks the loan, and says the amount differs (the Tesla loan, 0.8.2)', async () => {
+      const loanDate = (dueDate: string, overdue = false) => ({
+        billId: 'tesla',
+        billName: 'Tesla Loan',
+        dueDate,
+        expectedAmount: '441.9000',
+        tolerance: null,
+        overdue,
+        amountMatches: false,
+        suggested: false,
+        suggestedBy: null,
+        debtId: 'd1',
+        debtName: 'Tesla Loan',
+        debtPrompt: true,
+        existingPayment: null,
+      });
+      const fixture = await render({ transactions: [SHOP] });
+      planLinks.candidates.mockReturnValue(
+        of({
+          ...BILLS,
+          transactionId: 't1',
+          // The server's order: nearest the payment first.
+          bills: [loanDate('2026-12-24', true), loanDate('2027-01-07'), loanDate('2027-01-21')],
+        }),
+      );
+      planLinks.attach.mockReturnValue(of({ debtPaymentRecorded: true }));
+
+      await openMatch(fixture, 'Tesco');
+      const radios = () =>
+        Array.from(
+          root(fixture).querySelectorAll<HTMLInputElement>('app-plan-link-panel input[type=radio]'),
+        );
+      expect(radios()).toHaveLength(1);
+      expect(text(fixture)).toContain('24 Dec 2026');
+      expect(text(fixture)).not.toContain('7 Jan 2027');
+      buttonNamed(root(fixture), /Another date/).click();
+      await settle(fixture);
+      expect(radios()).toHaveLength(3);
+      buttonNamed(root(fixture), /Only the nearest dates/).click();
+      await settle(fixture);
+
+      radios()[0].click();
+      await settle(fixture);
+      const box = Array.from(
+        root(fixture).querySelectorAll<HTMLInputElement>(
+          'app-plan-link-panel input[type=checkbox]',
+        ),
+      ).find((one) => one.closest('label')?.textContent?.includes('Also record this against'))!;
+      expect(box.checked).toBe(true);
+      expect(text(fixture)).toContain('The bill stays as it is.');
+
+      buttonNamed(root(fixture), /Mark bill paid/).click();
+      await settle(fixture);
+      expect(planLinks.attach).toHaveBeenCalledWith('t1', {
+        billId: 'tesla',
+        dueDate: '2026-12-24',
+        recordDebtPayment: true,
+      });
+    });
+
+    it('starts the loan box unticked with the note when a payment near the row is already on the loan', async () => {
+      const fixture = await render({ transactions: [SHOP] });
+      planLinks.candidates.mockReturnValue(
+        of({
+          ...BILLS,
+          transactionId: 't1',
+          bills: [
+            {
+              ...BILLS.bills[0],
+              billId: 'tesla',
+              billName: 'Tesla Loan',
+              dueDate: '2027-01-07',
+              debtId: 'd1',
+              debtName: 'Tesla Loan',
+              debtPrompt: true,
+              existingPayment: { amount: '886.7900', date: '2026-12-25' },
+            },
+          ],
+        }),
+      );
+      planLinks.attach.mockReturnValue(of({ debtPaymentRecorded: true, debtPaymentSkipped: null }));
+
+      await openMatch(fixture, 'Tesco');
+      root(fixture)
+        .querySelector<HTMLInputElement>('app-plan-link-panel input[type=radio]')!
+        .click();
+      await settle(fixture);
+      const box = Array.from(
+        root(fixture).querySelectorAll<HTMLInputElement>(
+          'app-plan-link-panel input[type=checkbox]',
+        ),
+      ).find((one) => one.closest('label')?.textContent?.includes('Also record this against'))!;
+      expect(box.checked).toBe(false);
+      expect(text(fixture)).toContain('is already logged for this debt on');
+
+      // Ticked anyway: the person says it is another payment.
+      box.click();
+      await settle(fixture);
+      buttonNamed(root(fixture), /Mark bill paid/).click();
+      await settle(fixture);
+      expect(planLinks.attach).toHaveBeenCalledWith('t1', {
+        billId: 'tesla',
+        dueDate: '2027-01-07',
+        recordDebtPayment: true,
+        secondDebtPayment: true,
+      });
+    });
+
+    it('says the loan already has the payment when the server skipped it', async () => {
+      const fixture = await render({ transactions: [SHOP] });
+      planLinks.candidates.mockReturnValue(of({ ...BILLS, transactionId: 't1' }));
+      planLinks.attach.mockReturnValue(
+        of({ debtPaymentRecorded: false, debtPaymentSkipped: 'ALREADY_LOGGED' }),
+      );
+
+      await openMatch(fixture, 'Tesco');
+      buttonNamed(root(fixture), /Mark bill paid/).click();
+      await settle(fixture);
+
+      expect(text(fixture)).toContain('the loan already has this payment');
+    });
+
     it('never asks after a save: the question is on the form instead', async () => {
       const fixture = await render();
       service.create.mockReturnValue(of(SHOP));
@@ -1331,7 +1453,9 @@ describe('TransactionsPage', () => {
       await typeInto(fixture, '#transaction-payee', 'Tesco');
       await pause();
       await settle(fixture);
-      expect(text(fixture)).toContain('Remember this for Tesco');
+      expect(text(fixture)).toContain(
+        'Remember: Tesco charges of about £42.50 to Current pay this bill',
+      );
       root(fixture).querySelector<HTMLInputElement>('input[type=checkbox]')!.click();
       await settle(fixture);
 
@@ -1344,6 +1468,26 @@ describe('TransactionsPage', () => {
         }),
       );
       expect(text(fixture)).toContain('recorded and linked');
+    });
+
+    it('says the loan already had the payment when the save’s link logged none (0.8.2)', async () => {
+      const fixture = await render();
+      planLinks.formCandidates.mockReturnValue(of(FORM_BILLS));
+      service.create.mockReturnValue(
+        of({
+          ...SHOP,
+          planLink: { debtPaymentRecorded: false, debtPaymentSkipped: 'ALREADY_LOGGED' as const },
+        }),
+      );
+      await openAdd(fixture);
+      await typeInto(fixture, '#transaction-amount', '42.50');
+      await pause();
+      await settle(fixture);
+
+      buttonNamed(root(fixture), /^\s*Save\s*$/).click();
+      await settle(fixture);
+
+      expect(text(fixture)).toContain('The loan already has this payment.');
     });
 
     it('forgets the bill list after a save, so the next form asks afresh', async () => {

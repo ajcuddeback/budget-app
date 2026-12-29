@@ -987,4 +987,46 @@ void main() {
       expect(find.widgetWithText(OutlinedButton, 'Edit'), findsNothing);
     });
   });
+
+  /// The Tesla loan (0.8.2): a date skipped before the bill started.
+  group('a date before the bill started (0.8.2)', () {
+    testWidgets('a date skipped before the bill started is one plain chip', (tester) async {
+      await bills(
+        tester,
+        state: 'paid',
+        paid: true,
+        prepare: (server) => server.transform = (path, body) {
+          if (path != '/api/bills' || body is! Map<String, Object?>) return null;
+          var done = false;
+          return {
+            ...body,
+            'content': [
+              for (final bill in (body['content']! as List).cast<Map<String, Object?>>())
+                {
+                  ...bill,
+                  'startDate': '2026-08-24',
+                  'occurrences': [
+                    for (final o in (bill['occurrences']! as List).cast<Map<String, Object?>>())
+                      if (!done && o['status'] == 'PAID' && (done = true))
+                        {
+                          ...o,
+                          'status': 'SKIPPED',
+                          'actualAmount': null,
+                          'paidDate': null,
+                          'transactionId': null,
+                          'beforeStart': true,
+                        }
+                      else
+                        o,
+                  ],
+                },
+            ],
+          };
+        },
+      );
+
+      expect(find.text('Before this bill started · not counted'), findsOneWidget);
+      expect(find.textContaining('Recorded before'), findsNothing);
+    });
+  });
 }

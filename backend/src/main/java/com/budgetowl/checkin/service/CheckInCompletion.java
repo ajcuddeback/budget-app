@@ -28,6 +28,7 @@ import com.budgetowl.common.NotFoundException;
 import com.budgetowl.debt.service.NewDebtPayment;
 import com.budgetowl.household.domain.Household;
 import com.budgetowl.period.persistence.CategoryRow;
+import com.budgetowl.planlink.service.PlanLinkService;
 import com.budgetowl.transaction.service.TransactionService;
 import java.time.Clock;
 import java.time.Instant;
@@ -506,7 +507,9 @@ public class CheckInCompletion {
                                                 item.row().amount().negate(),
                                                 picture.weekSpending().currency()),
                                         item.row().date(),
-                                        item.row().id()));
+                                        item.row().id(),
+                                        target.billId(),
+                                        target.dueDate()));
                     }
                 } else if (answer == null
                         && item.reason() == ChargeReason.RULE_MATCH
@@ -559,6 +562,29 @@ public class CheckInCompletion {
                             if (writers.debtPayments.hasPaymentForOccurrence(
                                     actorId, prompt.occurrenceId())) {
                                 // Left behind by an un-pay before #113: it already counts.
+                                return;
+                            }
+                            PlanLinkService.LinkedPayment rule =
+                                    prompt.billId() == null
+                                            ? PlanLinkService.LinkedPayment.PAY
+                                            : writers.planLinks.linkedPayment(
+                                                    actorId,
+                                                    prompt.debtId(),
+                                                    prompt.billId(),
+                                                    prompt.dueDate(),
+                                                    prompt.date(),
+                                                    prompt.chargeId(),
+                                                    prompt.amount().amount());
+                            if (rule == PlanLinkService.LinkedPayment.ALREADY_ON_THE_LOAN) {
+                                // One real payment pays the loan down once (ADR-0086, decision
+                                // 10): the charge is already on the loan, so the attach links it
+                                // and logs nothing more.
+                                return;
+                            }
+                            if (rule == PlanLinkService.LinkedPayment.ASK) {
+                                // It may already be on the loan: never decided silently. The
+                                // pay-down is held back and Needs you asks.
+                                writers.bills.holdDebtPayment(actorId, prompt.occurrenceId());
                                 return;
                             }
                             if (prompt.chargeId() == null) {
@@ -648,7 +674,10 @@ public class CheckInCompletion {
                                                 item.expected(),
                                                 day.markedPaidOn(),
                                                 // Null for a bare tick: no money to name.
-                                                recorded)
+                                                recorded,
+                                                // A tick, not a link: the person's own account.
+                                                null,
+                                                null)
                                         // Linked to a charge: the payment is the charge's, as an
                                         // ATTACH's is, so detaching the charge takes it back.
                                         : new DebtPrompt(
@@ -659,7 +688,9 @@ public class CheckInCompletion {
                                                         charge.amount().negate(),
                                                         picture.weekSpending().currency()),
                                                 charge.date(),
-                                                charge.id()));
+                                                charge.id(),
+                                                item.billId(),
+                                                item.target().dueDate()));
                     }
                 }
                 case SKIP ->
@@ -849,14 +880,21 @@ public class CheckInCompletion {
         };
     }
 
-    /** A debt-plan prompt the person accepted, applied after every attach. */
+    /**
+     * A debt-plan prompt the person accepted, applied after every attach.
+     *
+     * @param billId with {@code dueDate}, set for a charge linked to the date (an attach, or Mark
+     *     paid with a charge), which the one rule decides (ADR-0086, decision 10); null for a tick
+     */
     private record DebtPrompt(
             String itemKey,
             UUID debtId,
             UUID occurrenceId,
             Money amount,
             LocalDate date,
-            UUID chargeId) {
+            UUID chargeId,
+            UUID billId,
+            LocalDate dueDate) {
 
         @Override
         public String toString() {

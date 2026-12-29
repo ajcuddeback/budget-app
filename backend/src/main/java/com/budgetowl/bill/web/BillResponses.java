@@ -9,6 +9,8 @@ import com.budgetowl.bill.service.BillsForPeriod;
 import com.budgetowl.bill.service.OccurrenceView;
 import com.budgetowl.common.PayUrls;
 import com.budgetowl.common.schedule.web.ScheduleResponse;
+import com.budgetowl.planlink.service.PlanLinkViews.MarkedPaid;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -69,6 +71,10 @@ public final class BillResponses {
      *     "Mark paid" recorded or linked, or whose transaction was deleted): the client shows
      *     "Paid, no transaction" and offers to link one (#115). False for a card payment's match
      * @param afterEnd recorded after the bill's end date, and kept (#85)
+     * @param debtPaymentRecorded on a write's answer only (0.8.3): a payment on the bill's loan
+     *     answers this date now. What a screen may say was recorded; absent on a read
+     * @param debtPaymentSkipped on a link's answer only (0.8.3): {@code ALREADY_LOGGED} when no
+     *     payment was logged on the loan because one already answers this real payment; else absent
      */
     public record OccurrenceResponse(
             UUID billId,
@@ -89,7 +95,9 @@ public final class BillResponses {
             Long version,
             OccurrenceView.PaidByCardPayment paidByCardPayment,
             boolean paidWithoutTransaction,
-            boolean afterEnd) {
+            boolean afterEnd,
+            @JsonInclude(JsonInclude.Include.NON_NULL) Boolean debtPaymentRecorded,
+            @JsonInclude(JsonInclude.Include.NON_NULL) String debtPaymentSkipped) {
 
         /** Redacted: a generated one would put what somebody pays for their home into a log. */
         @Override
@@ -98,6 +106,17 @@ public final class BillResponses {
         }
 
         static OccurrenceResponse of(OccurrenceView view) {
+            return of(view, null, null);
+        }
+
+        /** A write's answer that says what it did on the loan (0.8.3). */
+        static OccurrenceResponse of(MarkedPaid marked) {
+            return of(
+                    marked.occurrence(), marked.debtPaymentRecorded(), marked.debtPaymentSkipped());
+        }
+
+        private static OccurrenceResponse of(
+                OccurrenceView view, Boolean debtPaymentRecorded, String debtPaymentSkipped) {
             return new OccurrenceResponse(
                     view.billId(),
                     view.dueDate(),
@@ -117,7 +136,9 @@ public final class BillResponses {
                     view.version(),
                     view.paidByCardPayment(),
                     view.paidWithoutTransaction(),
-                    view.afterEnd());
+                    view.afterEnd(),
+                    debtPaymentRecorded,
+                    debtPaymentSkipped);
         }
     }
 
@@ -168,9 +189,7 @@ public final class BillResponses {
             long version,
             LocalDate endDate,
             boolean ended,
-            @com.fasterxml.jackson.annotation.JsonInclude(
-                            com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
-                    LoggedPaymentResponse existingPayment,
+            @JsonInclude(JsonInclude.Include.NON_NULL) LoggedPaymentResponse existingPayment,
             boolean debtPrompt) {
 
         /** Redacted — amounts are financial data. */

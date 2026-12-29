@@ -44,22 +44,25 @@ You can do it while you record the transaction, or later from the row in your li
    with its due date and amount. Choose the right one, or **Not linked** if this payment wasn't a
    bill at all.
 
-   ![The same window with Council tax, due Aug 10, 2026, $186.00 in Pays a bill, and a Remember this for Council box under it.](../images/link-a-transaction-to-a-bill-or-paycheck--bill-chosen.png)
+   ![The same window with Council tax, due Aug 10, 2026, $186.00 in Pays a bill, and a Remember: Council charges of about $186.00 to Everyday Checking pay this bill box under it.](../images/link-a-transaction-to-a-bill-or-paycheck--bill-chosen.png)
 
-3. Tick **Remember this for** the payee, if you want it. This is optional.
+3. Tick **Remember**, if you want it. This is optional. The box says what it will do, such as
+   **Remember: Council charges of about $186.00 to Everyday Checking pay this bill**.
 
-   Next time that payee is charged to the same account, the bill is marked paid on its own when you
-   enter or import the charge. It only does this when the amount is within what that bill allows,
-   so a very different charge still asks you.
+   Next time that payee charges the same account that amount, the bill is marked paid on its own.
+   Any other amount from the same payee is asked about in **Needs you**, and never marked paid on
+   its own. So a shop that charges you for different things can be remembered for each of them.
 
-4. If the bill pays a debt, such as a car payment, tick **Also record this against** the debt.
-   Skip this step if there's no such box.
+4. If the bill pays a debt, such as a car payment, **Also record this against** the debt is
+   already ticked. Leave it ticked. If this payment is already on the debt, the box starts
+   unticked and says so, such as **$886.79 is already logged for this debt on Dec 25, 2026.** Tick
+   it only if this is a second, separate payment. Skip this step if there's no such box.
 
    ![The window for a payment to Ally Auto, after selecting Change: Pays a bill is set to Car payment, due Aug 5, 2026, $342.00, and Also record this against Car loan is ticked and circled.](../images/link-a-transaction-to-a-bill-or-paycheck--debt.png)
 
    The box is in the **Pays a bill** list's section, so if the bill was suggested, select
-   **Change** first to see it. Leave it unticked and only the bill is marked paid. Ticked, the
-   payment is logged on the debt as well.
+   **Change** first to see it. Ticked, the payment is logged on the debt as well, once. Untick it
+   and only the bill is marked paid.
 
 5. Select **Save**.
 
@@ -131,7 +134,13 @@ debt**. It's there for money in, too, where it links a paycheck.
    ![The Is this a paycheck you expected? card with the Salary paycheck picked and Mark paycheck received below it.](../images/link-a-transaction-to-a-bill-or-paycheck--paycheck-question.png)
 
    Budget Owl picks the likely one for you and says why, such as **Suggested: the name matches**.
-   For a bill, you can also tick **Remember this for** the payee here.
+   For a bill, you can also tick **Remember** here.
+
+   Each bill is listed once, on its due date nearest the payment, even if that date is already
+   overdue. A payment made a day late goes on the date it was late for. To pick a later date,
+   select **Another date**. If the payment is more or less than the bill, the card says what will
+   be recorded, such as **This records $886.79 paid, not the $441.90 budgeted. The bill stays as
+   it is.**
 
 5. Select **Mark paycheck received**. For a bill, it's **Mark bill paid**.
 
@@ -145,6 +154,18 @@ in** on **Budget** says **No deposit**. You can still link the deposit when it s
 In the steps above, that paycheck is in the list with the tag **Received, no deposit**. Pick it and
 select **Mark paycheck received**. The paycheck is counted once, at the amount of the deposit, and
 the **No deposit** tag goes.
+
+## If a payment went on the wrong date
+
+Unlink it, then link it again to the right date:
+
+1. On **Transactions**, select the row, then **Match to a bill or debt**, then **Unlink**. The
+   date it was on is open again.
+2. Select **Match to a bill or debt** again and choose the right date, as in
+   [Link a transaction you recorded earlier](#link-a-transaction-you-recorded-earlier).
+
+With **Also record this against** ticked, a loan behind the bill is paid down once. If you
+already logged that payment on the loan, the box starts unticked and nothing is recorded twice.
 
 ## See what a transaction counts as, and unlink it
 

@@ -4,6 +4,7 @@ import 'package:budget_owl/core/http/api_client.dart';
 import 'package:budget_owl/core/http/reachability.dart';
 import 'package:budget_owl/core/json/json.dart';
 import 'package:budget_owl/core/session/session.dart';
+import 'package:budget_owl/features/transactions/domain/plan_link.dart' show PlanLinked;
 import 'package:budget_owl/features/transactions/domain/requests.dart';
 import 'package:budget_owl/features/transactions/domain/transaction.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -65,22 +66,36 @@ final class TransactionsWriter {
 
   /// Records one. With a `planLink` the server saves and attaches it in one database transaction,
   /// so a refusal (`409`, `422`) leaves nothing behind (transactions.md, #115).
-  Future<void> create(TransactionForm form) =>
-      _write('POST', '/api/transactions', createTransactionBody(form), true);
+  ///
+  /// Answers what its link did on the loan (0.8.2); nothing linked reads as nothing recorded.
+  Future<PlanLinked> create(TransactionForm form) async => PlanLinked.fromJson(
+    (await _write(
+      'POST',
+      '/api/transactions',
+      createTransactionBody(form),
+      true,
+    ))?.objectOrNull('planLink'),
+  );
 
-  /// Sends the patch, or nothing when nothing changed. Returns whether anything was sent.
-  Future<bool> update(Transaction original, TransactionForm form) async {
+  /// Sends the patch, or nothing when nothing changed: null then. Answers what its link did on the
+  /// loan (0.8.2).
+  Future<PlanLinked?> update(Transaction original, TransactionForm form) async {
     final patch = transactionPatch(original, form);
-    if (patchIsEmpty(patch)) return false;
-    await _write('PATCH', '/api/transactions/${Uri.encodeComponent(original.id)}', patch);
-    return true;
+    if (patchIsEmpty(patch)) return null;
+    final saved = await _write(
+      'PATCH',
+      '/api/transactions/${Uri.encodeComponent(original.id)}',
+      patch,
+    );
+    return PlanLinked.fromJson(saved?.objectOrNull('planLink'));
   }
 
   /// One of *What was it?*'s payee chips: the edit form's save with only the category changed, so
   /// the same `PATCH` the form makes — `{version, categoryId}`, and for a bank's row no amount,
   /// date or account, as a locked edit sends none.
-  Future<bool> fileUnder(Transaction row, String categoryId) =>
-      update(row, TransactionForm.of(row).withCategory(categoryId));
+  /// Answers whether anything was sent.
+  Future<bool> fileUnder(Transaction row, String categoryId) async =>
+      await update(row, TransactionForm.of(row).withCategory(categoryId)) != null;
 
   /// "Mark cleared": only the status, with the version as read, so an edit elsewhere is a `409`.
   Future<void> markCleared(Transaction row) => _write(

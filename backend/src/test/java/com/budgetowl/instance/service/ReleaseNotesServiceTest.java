@@ -91,7 +91,10 @@ class ReleaseNotesServiceTest {
                 ReleaseNotesService.parse(Files.readString(Path.of("..", "CHANGELOG.md")));
 
         assertThat(releases).isNotEmpty();
-        assertThat(releases.get(0).whatsNew()).isNotEmpty();
+        // A patch release can be fixes alone (0.8.3); what it must not be is empty.
+        Release latest = releases.get(0);
+        assertThat(latest.whatsNew().size() + latest.fixed().size()).isPositive();
+        assertThat(releases).anySatisfy(r -> assertThat(r.whatsNew()).isNotEmpty());
         assertThat(releases.toString()).doesNotContain("**").doesNotContain("](");
     }
 

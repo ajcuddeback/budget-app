@@ -196,8 +196,8 @@
           <option [value]="account.id">{{ account.name }}</option>
         }
       </select>
-      <!-- Not a transaction, and not where the debt is held: it is where the money left, which is
-           where a matching charge will be looked for later. Nothing is written to it. -->
+      <!-- With "Take it out of" unticked (or the bank's row used): only where the money left.
+           Nothing new is written to it. -->
       @if (showsNothingRecorded()) {
         <p class="field-hint">{{ 'debt.payment.paidFromHint' | t }}</p>
       }
@@ -217,6 +217,11 @@
           <input id="payment-take-from" type="checkbox" formControlName="recordTransaction" />
           <span>{{ 'debt.payment.takeFrom' | t: { account: paidFromName() } }}</span>
         </label>
+        <!-- Said plainly (0.8.2): ticked, a new payment leaves the account, so a payment the bank
+             already shows would leave it twice. -->
+        <p class="field-hint">
+          {{ 'debt.payment.takeFromHint' | t: { account: paidFromName() } }}
+        </p>
       </div>
     }
 

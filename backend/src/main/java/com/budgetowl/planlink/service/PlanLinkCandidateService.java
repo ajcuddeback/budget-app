@@ -209,9 +209,30 @@ public class PlanLinkCandidateService {
                 debts.promptedFor(householdId, billId, household.baseCurrency())
                         .filter(any -> !debts.paidAndLogged(householdId, billId, dueDate))
                         .orElse(null);
+        // Each row's own answer, by the rule its link applies (0.8.2): a payment already on the
+        // loan
+        // for that real payment starts the box unticked when that row is chosen.
+        List<TransactionPick> picks =
+                debt == null
+                        ? picked.picks()
+                        : picked.picks().stream()
+                                .map(
+                                        pick ->
+                                                pick.withExistingPayment(
+                                                        debts.existingFor(
+                                                                        householdId,
+                                                                        debt.id(),
+                                                                        billId,
+                                                                        dueDate,
+                                                                        pick.date(),
+                                                                        pick.id(),
+                                                                        pick.amount().amount(),
+                                                                        household.baseCurrency())
+                                                                .orElse(null)))
+                                .toList();
         return new TransactionPicks(
                 household.baseCurrency().getCurrencyCode(),
-                picked.picks(),
+                picks,
                 picked.truncated(),
                 debt != null,
                 debt == null
@@ -361,7 +382,8 @@ public class PlanLinkCandidateService {
                             Money.of(each.amount(), household.baseCurrency()),
                             each.payeeId().map(payeeNames::get).orElse(null),
                             (int) ChronoUnit.DAYS.between(around, each.date()),
-                            each == suggested ? by : null));
+                            each == suggested ? by : null,
+                            null));
         }
         return new Picked(List.copyOf(picks), truncated);
     }
@@ -486,11 +508,17 @@ public class PlanLinkCandidateService {
                             asksDebt ? each.debtId() : null,
                             asksDebt ? debtNames.get(each.debtId()) : null,
                             each.paidWithoutTransaction(),
+                            // A payment already on the loan for this real payment, near the row
+                            // or claiming the date: the box starts unticked with the note (0.8.2).
                             asksDebt
-                                    ? debts.loggedOutsideBills(
+                                    ? debts.existingFor(
                                                     household.id(),
                                                     each.debtId(),
+                                                    each.billId(),
                                                     each.dueDate(),
+                                                    date,
+                                                    transactionId,
+                                                    charge,
                                                     household.baseCurrency())
                                             .orElse(null)
                                     : null);
@@ -515,6 +543,20 @@ public class PlanLinkCandidateService {
             Bill named = NameMatch.onlyNamed(payeeName, nameableBills(household.id()), Bill::name);
             suggested = named == null ? null : nearestOfBill.get(named.id());
             by = suggested == null ? null : SuggestedBy.NAME_MATCH;
+        }
+        // The account ranks first (0.8.2, two Visible lines on two cards): a bill paid from
+        // another account than the row's comes after every other, nearest first within each.
+        if (accountId != null) {
+            Map<UUID, UUID> paidFrom = new HashMap<>();
+            for (Bill bill : bills.findAllForHousehold(household.id(), false)) {
+                bill.paidFromAccountId().ifPresent(account -> paidFrom.put(bill.id(), account));
+            }
+            all.sort(
+                    Comparator.comparingInt(
+                            (BillCandidate each) -> {
+                                UUID account = paidFrom.get(each.billId());
+                                return account == null || account.equals(accountId) ? 0 : 1;
+                            }));
         }
         List<BillCandidate> listed =
                 ordered(

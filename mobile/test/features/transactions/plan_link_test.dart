@@ -126,6 +126,20 @@ void main() {
       expect(bill.debtPrompt, isFalse);
     });
 
+    test(
+      'an attach that skipped the loan says so, and an older server is read as recorded or not',
+      () {
+        expect(
+          PlanLinked.fromJson({
+            'debtPaymentRecorded': false,
+            'debtPaymentSkipped': 'ALREADY_LOGGED',
+          }).alreadyLogged,
+          isTrue,
+        );
+        expect(PlanLinked.fromJson({'debtPaymentRecorded': true}).alreadyLogged, isFalse);
+      },
+    );
+
     test('only the suggested candidate is chosen, and the body is built from what was listed', () {
       final found = PlanCandidates.fromJson(
         billQuestion('t', [
@@ -134,7 +148,12 @@ void main() {
         ]),
       );
       expect(found.suggestion?.key, 'bill|b|2026-08-18');
-      expect(found.attachBody(found.suggestion?.key), {'billId': 'b', 'dueDate': '2026-08-18'});
+      // The debt box is said either way (0.8.2): absent now pays the loan down when certain.
+      expect(found.attachBody(found.suggestion?.key), {
+        'billId': 'b',
+        'dueDate': '2026-08-18',
+        'recordDebtPayment': false,
+      });
       expect(found.attachBody('bill|b|2026-08-18', rememberRule: true, recordDebt: true), {
         'billId': 'b',
         'dueDate': '2026-08-18',
@@ -302,6 +321,99 @@ void main() {
       expect(find.text(l.planLink_doneBill), findsOneWidget);
     });
 
+    testWidgets(
+      'the Tesla loan (0.8.2): the nearest date first, the loan ticked, the amount said',
+      (tester) async {
+        Map<String, Object?> loan(String dueDate, {bool overdue = false}) => billCandidate(
+          billId: 'bil-0009',
+          name: 'Tesla Loan',
+          dueDate: dueDate,
+          expected: '441.9000',
+          overdue: overdue,
+          amountMatches: false,
+          debtName: 'Tesla Loan',
+        );
+        final shape = PlanLinkShape(
+          candidates: {
+            // The server's order: nearest the payment first.
+            greenfield: billQuestion(greenfield, [
+              loan('2026-08-19', overdue: true),
+              loan('2026-09-02'),
+              loan('2026-09-16'),
+            ]),
+          },
+        );
+        await ledger(tester, shape);
+
+        await openRow(tester, 'Greenfield Market');
+        await match(tester);
+
+        expect(find.byType(RadioListTile<String>), findsOneWidget);
+        expect(find.textContaining('Aug 19, 2026'), findsOneWidget);
+        expect(find.textContaining('Sep 2, 2026'), findsNothing);
+        await tapVisible(tester, find.text(l.planLink_otherDates));
+        expect(find.byType(RadioListTile<String>), findsNWidgets(3));
+        await tapVisible(tester, find.text(l.planLink_fewerDates));
+
+        await tapVisible(tester, find.textContaining('Tesla Loan ·'));
+        expect(
+          tester
+              .widget<CheckboxListTile>(
+                find.widgetWithText(CheckboxListTile, l.planLink_recordDebt('Tesla Loan')),
+              )
+              .value,
+          isTrue,
+          reason: 'the debt box starts ticked, as everywhere a bill is marked paid',
+        );
+        expect(find.text(l.planLink_amountNote(r'$92.15', r'$441.90')), findsOneWidget);
+        await tapVisible(tester, find.widgetWithText(FilledButton, l.planLink_linkBill));
+        expect(shape.bodies.single, {
+          'billId': 'bil-0009',
+          'dueDate': '2026-08-19',
+          'recordDebtPayment': true,
+        });
+      },
+    );
+
+    testWidgets(
+      'a payment near the row already on the loan: unticked, said, and a tick is a second',
+      (tester) async {
+        final shape = PlanLinkShape(
+          candidates: {
+            greenfield: billQuestion(greenfield, [
+              {
+                ...billCandidate(
+                  billId: 'bil-0009',
+                  name: 'Tesla Loan',
+                  dueDate: '2026-09-02',
+                  debtName: 'Tesla Loan',
+                ),
+                'existingPayment': {'amount': '886.7900', 'date': '2026-08-20'},
+              },
+            ]),
+          },
+        );
+        await ledger(tester, shape);
+
+        await openRow(tester, 'Greenfield Market');
+        await match(tester);
+        await tapVisible(tester, find.textContaining('Tesla Loan ·'));
+
+        expect(find.text(l.planLink_alreadyLogged(r'$886.79', 'Aug 20, 2026')), findsOneWidget);
+        final box = find.widgetWithText(CheckboxListTile, l.planLink_recordDebt('Tesla Loan'));
+        expect(tester.widget<CheckboxListTile>(box).value, isFalse);
+        await tapVisible(tester, box);
+        await tapVisible(tester, find.widgetWithText(FilledButton, l.planLink_linkBill));
+
+        expect(shape.bodies.single, {
+          'billId': 'bil-0009',
+          'dueDate': '2026-09-02',
+          'recordDebtPayment': true,
+          'secondDebtPayment': true,
+        });
+      },
+    );
+
     testWidgets('a payment already logged is said, and the debt box starts unticked (#113)', (
       tester,
     ) async {
@@ -322,7 +434,12 @@ void main() {
 
       expect(find.text(l.planLink_alreadyLogged(r'$445.00', 'Aug 4, 2026')), findsOneWidget);
       await tapVisible(tester, find.widgetWithText(FilledButton, l.planLink_linkBill));
-      expect(shape.bodies.single, {'billId': 'bil-0003', 'dueDate': '2026-08-18'});
+      // Unticked, and said so out loud (0.8.2): an absent box now pays the loan down when certain.
+      expect(shape.bodies.single, {
+        'billId': 'bil-0003',
+        'dueDate': '2026-08-18',
+        'recordDebtPayment': false,
+      });
     });
 
     testWidgets('money in: "Link to a paycheck", no rule to remember', (tester) async {

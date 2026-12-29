@@ -11456,7 +11456,8 @@
       "version" : 0,
       "paidByCardPayment" : null,
       "paidWithoutTransaction" : true,
-      "afterEnd" : false
+      "afterEnd" : false,
+      "debtPaymentRecorded" : false
     },
     "then" : "paid"
   }, {
@@ -15964,7 +15965,8 @@
       "version" : 0,
       "paidByCardPayment" : null,
       "paidWithoutTransaction" : true,
-      "afterEnd" : false
+      "afterEnd" : false,
+      "debtPaymentRecorded" : false
     },
     "then" : "paid-other"
   }, {
@@ -20440,7 +20442,8 @@
       "version" : 0,
       "paidByCardPayment" : null,
       "paidWithoutTransaction" : false,
-      "afterEnd" : false
+      "afterEnd" : false,
+      "debtPaymentRecorded" : false
     },
     "then" : "skipped"
   }, {
@@ -24914,7 +24917,8 @@
       "version" : 1,
       "paidByCardPayment" : null,
       "paidWithoutTransaction" : false,
-      "afterEnd" : false
+      "afterEnd" : false,
+      "debtPaymentRecorded" : false
     },
     "then" : "marked-due"
   }, {
@@ -33932,7 +33936,8 @@
       "version" : 0,
       "paidByCardPayment" : null,
       "paidWithoutTransaction" : true,
-      "afterEnd" : false
+      "afterEnd" : false,
+      "debtPaymentRecorded" : false
     },
     "then" : "recorded"
   }, {
@@ -98444,7 +98449,8 @@
       "version" : 0,
       "paidByCardPayment" : null,
       "paidWithoutTransaction" : false,
-      "afterEnd" : false
+      "afterEnd" : false,
+      "debtPaymentRecorded" : false
     },
     "then" : "paid-from"
   }, {
@@ -103347,7 +103353,8 @@
       "version" : 0,
       "paidByCardPayment" : null,
       "paidWithoutTransaction" : false,
-      "afterEnd" : false
+      "afterEnd" : false,
+      "debtPaymentRecorded" : false
     },
     "then" : "marked-from"
   }, {

@@ -567,4 +567,7 @@ public interface DebtPaymentRepository extends Repository<DebtPayment, UUID> {
             @Param("householdId") UUID householdId,
             @Param("from") LocalDate from,
             @Param("to") LocalDate to);
+
+    /** Every payment answering this bill date, however it was logged (0.8.2 review, M1). */
+    List<DebtPayment> findAllByHouseholdIdAndBillOccurrenceId(UUID householdId, UUID occurrenceId);
 }

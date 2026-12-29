@@ -354,7 +354,7 @@ test.describe('one debt, as an owner', () => {
     await expect(amount).toHaveValue('445');
     await expect(sheet.getByRole('button', { name: /\$495\.00/ })).toBeVisible();
     // "Paid from" is not a transaction and not where the debt is held.
-    await expect(sheet).toContainText('Nothing is recorded there');
+    await expect(sheet).toContainText('Nothing new is recorded in that account');
 
     await ui.shot('debt-detail-log-payment');
     expect(await ui.a11y('the log-a-payment sheet')).toBe(0);
@@ -374,15 +374,17 @@ test.describe('one debt, as an owner', () => {
     await account.selectOption({ index: 1 });
     const take = sheet.getByRole('checkbox', { name: /Take it out of/ });
     await expect(take).toBeChecked();
-    // The old "Nothing is recorded there" hint would be untrue beside a ticked box.
-    await expect(sheet).not.toContainText('Nothing is recorded there');
+    // The "Nothing new is recorded" hint would be untrue beside a ticked box, which says what it
+    // does instead (0.8.2).
+    await expect(sheet).toContainText('Records this payment leaving Everyday Checking.');
+    await expect(sheet).not.toContainText('Nothing new is recorded in that account');
 
     await ui.shot('debt-detail-log-payment-take-out');
     expect(await ui.a11y('the log-a-payment sheet, taking it out of an account')).toBe(0);
     await ui.noOverflow();
 
     await take.uncheck();
-    await expect(sheet).toContainText('Nothing is recorded there');
+    await expect(sheet).toContainText('Nothing new is recorded in that account');
     await account.selectOption({ index: 0 });
     await expect(sheet.getByRole('checkbox', { name: /Take it out of/ })).toHaveCount(0);
     ui.noErrors();

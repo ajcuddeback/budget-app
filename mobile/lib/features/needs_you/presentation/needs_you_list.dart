@@ -222,7 +222,9 @@ class _KeptByHandSectionState extends ConsumerState<KeptByHandSection>
     return (
       text: l.needsYou_kept_done(bill.name),
       undo: () async =>
-          await writer.forgetIfUnchanged(bill.id, occurrence.dueDate, recorded) ? null : changed,
+          await writer.forgetIfUnchanged(bill.id, occurrence.dueDate, recorded.response)
+          ? null
+          : changed,
     );
   });
 

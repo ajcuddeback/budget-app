@@ -91,8 +91,12 @@ class _MarkPaidSheetState extends ConsumerState<MarkPaidSheet> with SheetWrite {
       _debtChoice ??
       debtBoxTicked(
         offered: true,
-        loggedThisMonth: _linking ? _found?.existingPayment : widget.bill.existingPayment,
+        loggedThisMonth: _linking ? _linkLogged : widget.bill.existingPayment,
       );
+
+  /// The payment already on the loan beside the link's box: the date's own, else the offered row's
+  /// own answer (0.8.2), the one its link would find.
+  ExistingPayment? get _linkLogged => _found?.existingPayment ?? _offer?.existingPayment;
   late final BankRows _bank = BankRows.of(ref, () => mounted ? setState(() {}) : null);
 
   late RecordedCandidates? _found = widget.candidates;
@@ -159,7 +163,7 @@ class _MarkPaidSheetState extends ConsumerState<MarkPaidSheet> with SheetWrite {
     if (paidFrom.isEmpty || _bank.looking || _lookingUp) return;
     final token = _bank.tokens.firstOrNull;
     await write(() async {
-      await ref
+      final answer = await ref
           .read(billsWriterProvider)
           .markPaid(
             widget.bill.id,
@@ -173,7 +177,8 @@ class _MarkPaidSheetState extends ConsumerState<MarkPaidSheet> with SheetWrite {
       unawaited(
         ref.read(lastAccountProvider.notifier).remember(AccountAction.billPayment, paidFrom),
       );
-      return l.bills_markedPaid;
+      // What the server did on the loan, never the box as it was sent (0.8.2).
+      return answer.alreadyLogged ? l.planLink_doneBillAlreadyLogged : l.bills_markedPaid;
     }, onRefused: _bankStale);
   }
 
@@ -183,12 +188,19 @@ class _MarkPaidSheetState extends ConsumerState<MarkPaidSheet> with SheetWrite {
 
   Future<void> _link(TransactionCandidate row) {
     final l = context.l10n;
-    final debt = _linkAsksDebt && _recordDebt;
+    final debt = _linkAsksDebt ? _recordDebt : null;
     return write(() async {
-      final recorded = await ref
+      final linked = await ref
           .read(billsWriterProvider)
-          .linkRecorded(widget.bill, widget.occurrence, row.id, recordDebt: debt);
-      return recorded ? l.planLink_doneBillDebt : l.bills_useTransactionDone;
+          .linkRecorded(
+            widget.bill,
+            widget.occurrence,
+            row.id,
+            recordDebt: debt,
+            // Ticked with "already logged" beside it: a second payment, on purpose.
+            secondDebtPayment: debt == true && _linkLogged != null,
+          );
+      return linkedNotice(l, linked);
     });
   }
 
@@ -272,7 +284,7 @@ class _MarkPaidSheetState extends ConsumerState<MarkPaidSheet> with SheetWrite {
               bill: widget.bill,
               ticked: _recordDebt,
               enabled: !busy,
-              logged: _found?.existingPayment,
+              logged: _linkLogged,
               onChanged: (on) => setState(() => _debtChoice = on),
             ),
             fieldGap,

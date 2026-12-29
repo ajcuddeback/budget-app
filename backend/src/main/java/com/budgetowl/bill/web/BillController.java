@@ -6,6 +6,7 @@ import com.budgetowl.bill.service.BillService;
 import com.budgetowl.bill.service.BillView;
 import com.budgetowl.bill.service.BillsForPeriod;
 import com.budgetowl.bill.service.NewBill;
+import com.budgetowl.bill.service.OccurrenceView;
 import com.budgetowl.bill.service.StatusRecord;
 import com.budgetowl.bill.web.BillRequests.CreateBillRequest;
 import com.budgetowl.bill.web.BillRequests.DebtFromBillRequest;
@@ -23,6 +24,7 @@ import com.budgetowl.debt.service.BillDebts;
 import com.budgetowl.debt.service.BillDebts.DebtForBill;
 import com.budgetowl.idempotency.web.Idempotent;
 import com.budgetowl.planlink.service.PlanLinkService;
+import com.budgetowl.planlink.service.PlanLinkViews.MarkedPaid;
 import jakarta.validation.Valid;
 import java.net.URI;
 import java.time.LocalDate;
@@ -235,7 +237,8 @@ public class BillController {
                             body.actualAmount(),
                             body.paidDate(),
                             body.today(),
-                            body.recordsDebtPayment()));
+                            body.recordsDebtPayment(),
+                            body.recordsSecondDebtPayment()));
         }
         if (body.transactionId() != null) {
             // Linking an existing transaction is the plan-link attach, rule for rule.
@@ -245,10 +248,13 @@ public class BillController {
                             id,
                             dueDate,
                             body.transactionId(),
-                            body.recordsDebtPayment()));
+                            // Absent is never, on purpose (0.8.2 review, M2): the Bills sheet of a
+                            // phone a release behind sends nothing when its box is unticked.
+                            body.recordsDebtPayment(),
+                            body.recordsSecondDebtPayment()));
         }
         // Through the plan-link service so the debt's side (#127) is taken in the lock order.
-        return OccurrenceResponse.of(
+        OccurrenceView recorded =
                 planLinks.recordOccurrence(
                         caller.userId(),
                         id,
@@ -260,7 +266,12 @@ public class BillController {
                                 body.today(),
                                 body.paidFromAccountId(),
                                 body.requiresTransaction()),
-                        body.recordsDebtPayment()));
+                        body.recordsDebtPayment());
+        return OccurrenceResponse.of(
+                new MarkedPaid(
+                        recorded,
+                        planLinks.debtPaymentAnswers(caller.userId(), id, dueDate),
+                        null));
     }
 
     /**

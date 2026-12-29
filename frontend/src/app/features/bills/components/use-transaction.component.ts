@@ -6,6 +6,7 @@ import {
   input,
   linkedSignal,
   output,
+  signal,
 } from '@angular/core';
 import { ApiError } from '../../../core/api-error';
 import { DateOnlyPipe, MoneyPipe } from '../../../core/i18n/format.pipes';
@@ -47,7 +48,13 @@ export class UseTransactionComponent {
   readonly busy = input(false);
   readonly error = input<ApiError | null>(null);
 
-  readonly chosen = output<{ transaction: TransactionCandidate; recordDebt: boolean }>();
+  /** `recordDebt` is undefined when no debt box was shown (0.8.2: absent pays when certain). */
+  readonly chosen = output<{
+    transaction: TransactionCandidate;
+    recordDebt?: boolean;
+    /** Ticked past "already logged" (0.8.2): a second payment, on purpose. */
+    secondDebtPayment?: boolean;
+  }>();
   readonly accountChanged = output<string>();
   readonly closed = output<void>();
 
@@ -59,11 +66,40 @@ export class UseTransactionComponent {
     const ask = this.debtPrompt() ?? !this.occurrence().paidWithoutTransaction;
     return ask && !this.loading() ? debtBoxDebt(this.bill()) : null;
   });
+  /**
+   * The payment already on the loan beside the box: the date's own, else the one the suggested
+   * row's link would find (0.8.2), so the box starts as that row's link would want it.
+   */
+  protected readonly logged = computed<ExistingPayment | null>(
+    () =>
+      this.existingPayment() ??
+      this.transactions().find((one) => one.suggestedBy)?.existingPayment ??
+      null,
+  );
   /** Unticked when a payment already logged may be this one. */
-  protected readonly recordDebt = linkedSignal(() => this.existingPayment() === null);
+  protected readonly recordDebt = linkedSignal(() => this.logged() === null);
+  /** The person set the box themselves. */
+  private readonly debtSet = signal(false);
+
+  protected setRecordDebt(ticked: boolean): void {
+    this.recordDebt.set(ticked);
+    this.debtSet.set(true);
+  }
 
   protected choose(transaction: TransactionCandidate): void {
-    this.chosen.emit({ transaction, recordDebt: this.debtName() !== null && this.recordDebt() });
+    if (this.debtName() === null) {
+      this.chosen.emit({ transaction });
+      return;
+    }
+    const ticked = this.recordDebt();
+    // A second payment only when the person ticked the box with "already logged" in view.
+    const second =
+      ticked && (this.logged() !== null || (this.debtSet() && !!transaction.existingPayment));
+    this.chosen.emit({
+      transaction,
+      recordDebt: ticked,
+      ...(second ? { secondDebtPayment: true } : {}),
+    });
   }
 
   protected pickAccount(event: Event): void {

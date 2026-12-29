@@ -7,6 +7,8 @@ import {
   PlanCandidates,
   billChoiceKey,
   buildAttach,
+  nearestBillDates,
+  otherBillDates,
   hasCandidates,
   incomeChoiceKey,
   suggestedCandidate,
@@ -95,6 +97,66 @@ describe('plan-link models', () => {
       billId: 'b1',
       dueDate: '2026-11-10',
     });
+  });
+
+  it('says no to the debt out loud, since absent now pays the loan down when certain', () => {
+    const debt = {
+      ...CANDIDATES,
+      bills: [{ ...CANDIDATES.bills[0], debtPrompt: true, debtId: 'd1', debtName: 'Loan' }],
+    };
+    expect(buildAttach(debt, billChoiceKey(debt.bills[0]), false, false)).toEqual({
+      billId: 'b1',
+      dueDate: '2026-11-10',
+      recordDebtPayment: false,
+    });
+  });
+
+  it('says a second payment out loud when the box is ticked past "already logged"', () => {
+    const logged = {
+      ...CANDIDATES,
+      bills: [
+        {
+          ...CANDIDATES.bills[0],
+          debtPrompt: true,
+          debtId: 'd1',
+          debtName: 'Loan',
+          existingPayment: { amount: '886.7900', date: '2026-12-25' },
+        },
+      ],
+    };
+    const key = billChoiceKey(logged.bills[0]);
+    expect(buildAttach(logged, key, false, true)).toEqual({
+      billId: 'b1',
+      dueDate: '2026-11-10',
+      recordDebtPayment: true,
+      secondDebtPayment: true,
+    });
+    expect(buildAttach(logged, key, false, false)).toEqual({
+      billId: 'b1',
+      dueDate: '2026-11-10',
+      recordDebtPayment: false,
+    });
+  });
+
+  it('offers each bill on its date nearest the payment, the rest behind another date', () => {
+    const bill = (billId: string, dueDate: string) => ({
+      ...CANDIDATES.bills[0],
+      billId,
+      billName: billId,
+      dueDate,
+    });
+    // The server's order: nearest the Dec 25 payment first, the earlier of two as near.
+    const listed = [
+      bill('tesla', '2026-12-24'),
+      bill('rent', '2027-01-01'),
+      bill('tesla', '2027-01-07'),
+      bill('tesla', '2027-01-21'),
+    ];
+    expect(nearestBillDates(listed).map((one) => `${one.billId} ${one.dueDate}`)).toEqual([
+      'tesla 2026-12-24',
+      'rent 2027-01-01',
+    ]);
+    expect(otherBillDates(listed).map((one) => one.dueDate)).toEqual(['2027-01-07', '2027-01-21']);
   });
 
   it('builds nothing for a key the server did not list', () => {

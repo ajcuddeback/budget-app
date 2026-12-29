@@ -103,6 +103,13 @@ export interface BillOccurrence {
    * Shown as "Paid, no transaction" with a way to link one. An older server omits it: absent is false.
    */
   paidWithoutTransaction?: boolean;
+  /**
+   * On a write's answer (0.8.2): a payment on the bill's loan answers this date now. What a screen
+   * may say was recorded, never the box as it was sent. Absent on a read and from an older server.
+   */
+  debtPaymentRecorded?: boolean;
+  /** On a link's answer (0.8.2): the loan already had this payment, so none was logged. */
+  debtPaymentSkipped?: 'ALREADY_LOGGED' | null;
   /** `null` for a projected occurrence, which has no row to be stale against. */
   version: number | null;
 }
@@ -318,6 +325,12 @@ export interface RecordStatusRequest {
    * `paidFromAccountId` or `transactionId`; omitted, the server behaves as before.
    */
   recordDebtPayment?: boolean;
+  /**
+   * With `recordDebtPayment` and `transactionId` or `bankMatchToken` (0.8.2): the box was ticked
+   * past "already logged", so a second payment is recorded on purpose. Omitted, a link the loan
+   * already has logs none and answers `debtPaymentSkipped: 'ALREADY_LOGGED'`.
+   */
+  secondDebtPayment?: boolean;
   /** The offered bank row to use instead of recording one (rule 30). */
   bankMatchToken?: string;
   /** Bank rows were offered and a new one is recorded instead (rule 28a). */

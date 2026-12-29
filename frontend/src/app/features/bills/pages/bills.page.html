@@ -380,14 +380,23 @@
                           <span class="row-sub">{{ row.meta }}</span>
                         </span>
                         <span class="row-end">
-                          <app-chip tone="info">{{ 'bills.status.SKIPPED' | t }}</app-chip>
+                          @if (skippedBeforeStart(row.occurrence)) {
+                            <!-- One plain chip (0.8.3): "Skipped", "Recorded before it starts ·
+                                 kept", "You recorded this" and "not counted this month" said the
+                                 same thing four ways. -->
+                            <app-chip tone="info">{{ 'bills.beforeStartSkipped' | t }}</app-chip>
+                          } @else {
+                            <app-chip tone="info">{{ 'bills.status.SKIPPED' | t }}</app-chip>
+                          }
                           <!-- Struck through AND labelled: the line alone is invisible to a
                              screen reader, so the words carry the meaning. -->
                           <span class="row-figures">
                             <span class="row-amount is-discounted">{{
                               row.occurrence.expectedAmount | money: row.bill.currency
                             }}</span>
-                            <span class="row-sub">{{ 'bills.notCounted' | t }}</span>
+                            @if (!skippedBeforeStart(row.occurrence)) {
+                              <span class="row-sub">{{ 'bills.notCounted' | t }}</span>
+                            }
                           </span>
                           <span class="row-actions occurrence-actions"></span>
                         </span>
@@ -1014,7 +1023,7 @@
           <li>{{ 'bills.kind.ONE_TIME' | t }}</li>
         }
         @if (occurrence) {
-          @if (occurrence.recorded) {
+          @if (occurrence.recorded && !skippedBeforeStart(occurrence)) {
             <!-- A figure somebody asserted is never shown as one the app inferred. -->
             <li>{{ sourceKey(occurrence.statusSource) | t }}</li>
           }
@@ -1032,7 +1041,7 @@
               >
             </li>
           }
-          @if (occurrence.beforeStart && bill.startDate) {
+          @if (occurrence.beforeStart && bill.startDate && !skippedBeforeStart(occurrence)) {
             <!-- A start date never removes a record; it says so instead. -->
             <li>{{ 'bills.beforeStart' | t: { date: (bill.startDate | dateOnly) } }}</li>
           }

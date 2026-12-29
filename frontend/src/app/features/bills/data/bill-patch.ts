@@ -529,11 +529,17 @@ export function buildMarkPaidRecord(
 /**
  * "Use a transaction already recorded": the occurrence is paid by that transaction as it stands.
  * Sent alone: the amount and date are the transaction's, so none is sent beside it.
+ *
+ * @param recordDebtPayment the debt box, when it was offered: sent either way (0.8.2), because an
+ *   absent one now pays the loan down when that is certain. Leave it undefined when no box was
+ *   shown.
+ * @param secondDebtPayment the box was ticked past "already logged" (0.8.2).
  */
 export function buildLinkRecord(
   transactionId: string,
   now: Date = new Date(),
-  recordDebtPayment = false,
+  recordDebtPayment?: boolean,
+  secondDebtPayment = false,
 ): RecordStatusRequest {
   const today = `${now.getFullYear()}-${`${now.getMonth() + 1}`.padStart(2, '0')}-${`${now.getDate()}`.padStart(2, '0')}`;
   return {
@@ -541,7 +547,8 @@ export function buildLinkRecord(
     today,
     transactionId,
     requireTransaction: true,
-    ...(recordDebtPayment ? { recordDebtPayment: true } : {}),
+    ...(recordDebtPayment === undefined ? {} : { recordDebtPayment }),
+    ...(recordDebtPayment === true && secondDebtPayment ? { secondDebtPayment: true } : {}),
   };
 }
 

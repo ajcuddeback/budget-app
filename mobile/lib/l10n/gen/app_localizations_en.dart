@@ -4076,8 +4076,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String bills_beforeStart(String date) {
-    return 'Recorded before it starts on $date · kept';
+    return 'From before this bill started on $date · still counted';
   }
+
+  @override
+  String get bills_beforeStartSkipped => 'Before this bill started · not counted';
 
   @override
   String get bills_billPaidFromHint =>
@@ -6482,7 +6485,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get checkIn_charge_remember => 'Remember: this payee in this account pays this bill';
+  String get checkIn_charge_remember =>
+      'Remember: this payee\'s charges of this amount, in this account, pay this bill';
 
   @override
   String get checkIn_charge_whichBill => 'Which bill';
@@ -8672,7 +8676,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get debt_payment_paidFromHint =>
-      'Which account the money left. Nothing is recorded there; used to match a charge later.';
+      'Only notes where the money left. Nothing new is recorded in that account.';
 
   @override
   String debt_payment_preview(String interest, String principal, String balance) {
@@ -8698,6 +8702,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String debt_payment_takeFrom(String account) {
     return 'Take it out of $account';
+  }
+
+  @override
+  String debt_payment_takeFromHint(String account) {
+    return 'Records this payment leaving $account. Untick it if your bank already shows it.';
   }
 
   @override
@@ -14272,6 +14281,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planLink_amountDiffers => 'Amount differs';
 
   @override
+  String planLink_amountNote(String paid, String budgeted) {
+    return 'This records $paid paid, not the $budgeted budgeted. The bill stays as it is.';
+  }
+
+  @override
   String planLink_billLede(String amount, String payee, String date) {
     return '$amount to $payee, $date. Pick the bill it paid. No second payment is recorded.';
   }
@@ -14290,6 +14304,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planLink_doneBill => 'Linked. The bill is marked paid.';
 
   @override
+  String get planLink_doneBillAlreadyLogged =>
+      'Linked. The bill is marked paid; the loan already has this payment.';
+
+  @override
   String get planLink_doneBillDebt =>
       'Linked. The bill is marked paid and the debt payment is recorded.';
 
@@ -14305,6 +14323,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String planLink_expectedOn(String date, String amount) {
     return '$date, $amount planned';
   }
+
+  @override
+  String get planLink_fewerDates => 'Only the nearest dates';
 
   @override
   String planLink_incomeLede(String amount, String payee, String date) {
@@ -14364,6 +14385,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get planLink_otherDates => 'Another date';
+
+  @override
   String get planLink_overdue => 'Overdue';
 
   @override
@@ -14391,8 +14415,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String planLink_rememberAmount(String payee, String amount, String account) {
+    return 'Remember: $payee charges of about $amount to $account pay this bill';
+  }
+
+  @override
   String planLink_rememberHint(String payee) {
-    return 'Next time $payee is charged to this account, this bill is marked paid on its own.';
+    return 'Another amount from $payee is asked about in Needs you, never marked paid.';
   }
 
   @override
@@ -16428,6 +16457,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transactions_createdLinked => 'Transaction recorded and linked.';
 
   @override
+  String get transactions_createdLinkedAlreadyLogged =>
+      'Transaction recorded and linked. The loan already has this payment.';
+
+  @override
   String get transactions_date => 'Date';
 
   @override
@@ -16961,6 +16994,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get transactions_updatedLinked => 'Transaction saved and linked.';
+
+  @override
+  String get transactions_updatedLinkedAlreadyLogged =>
+      'Transaction saved and linked. The loan already has this payment.';
 
   @override
   String get transactions_yesterday => 'Yesterday';

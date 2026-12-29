@@ -57,8 +57,12 @@ class _UseTransactionSheetState extends ConsumerState<UseTransactionSheet> with 
       RecordDebtTile.offeredFor(widget.bill) &&
       (_found!.debtPrompt ?? !_paidAlready);
 
+  /// The payment already on the loan beside the box: the date's own, else the one the suggested
+  /// row's link would find (0.8.2), so the box starts as that row's link would want it.
+  ExistingPayment? get _logged => _found?.existingPayment ?? _found?.suggested?.existingPayment;
+
   /// Unticked when a payment already logged may be this one.
-  bool get _recordDebt => _debtChoice ?? _found?.existingPayment == null;
+  bool get _recordDebt => _debtChoice ?? _logged == null;
 
   @override
   void initState() {
@@ -89,12 +93,21 @@ class _UseTransactionSheetState extends ConsumerState<UseTransactionSheet> with 
 
   Future<void> _use(TransactionCandidate pick) {
     final l = context.l10n;
-    final debt = _asksDebt && _recordDebt;
+    final debt = _asksDebt ? _recordDebt : null;
+    // A second payment only when the person ticked the box with "already logged" in view.
+    final second =
+        debt == true && (_logged != null || (_debtChoice == true && pick.existingPayment != null));
     return write(() async {
-      final recorded = await ref
+      final linked = await ref
           .read(billsWriterProvider)
-          .linkRecorded(widget.bill, widget.occurrence, pick.id, recordDebt: debt);
-      return recorded ? l.planLink_doneBillDebt : l.bills_useTransactionDone;
+          .linkRecorded(
+            widget.bill,
+            widget.occurrence,
+            pick.id,
+            recordDebt: debt,
+            secondDebtPayment: second,
+          );
+      return linkedNotice(l, linked);
     });
   }
 
@@ -110,7 +123,7 @@ class _UseTransactionSheetState extends ConsumerState<UseTransactionSheet> with 
     );
     final found = _found;
     final offerDebt = _asksDebt;
-    final logged = found?.existingPayment;
+    final logged = _logged;
     return SheetFrame(
       title: _paidAlready ? l.bills_linkATransaction : l.bills_useTransaction,
       busy: busy,
@@ -156,6 +169,10 @@ class _UseTransactionSheetState extends ConsumerState<UseTransactionSheet> with 
           for (final pick in found.transactions) ...[
             _PickRow(
               pick: pick,
+              // The row's own "already logged", when the box above does not say it already.
+              logged: offerDebt && !identical(pick.existingPayment, logged)
+                  ? pick.existingPayment
+                  : null,
               billName: widget.bill.name,
               enabled: !busy && online,
               onUse: () => _use(pick),
@@ -176,9 +193,13 @@ class _PickRow extends StatelessWidget {
     required this.billName,
     required this.enabled,
     required this.onUse,
+    this.logged,
   });
 
   final TransactionCandidate pick;
+
+  /// The payment already on the loan for this row's real payment (0.8.2).
+  final ExistingPayment? logged;
   final String billName;
   final bool enabled;
   final VoidCallback onUse;
@@ -210,6 +231,11 @@ class _PickRow extends StatelessWidget {
             ],
           ),
           Text('$date · ${pick.accountName}', style: text.bodySmall?.copyWith(color: c.ink2)),
+          if (logged case final already?)
+            Text(
+              l.planLink_alreadyLogged(context.money(already.amount), context.date(already.date)),
+              style: text.bodySmall?.copyWith(color: c.ink2),
+            ),
           const SizedBox(height: SpaceTokens.s2),
           Align(
             alignment: AlignmentDirectional.centerStart,

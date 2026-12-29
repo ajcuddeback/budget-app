@@ -7,12 +7,15 @@ import {
   inject,
   input,
   output,
+  signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { startWith } from 'rxjs';
 import { ApiError } from '../../../core/api-error';
+import { debtBoxTicked } from '../../../core/debt-box';
 import { DateOnlyPipe, MoneyPipe } from '../../../core/i18n/format.pipes';
 import { MessageKey } from '../../../core/i18n/messages';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
@@ -28,6 +31,8 @@ import {
   buildAttach,
   hasCandidates,
   incomeChoiceKey,
+  nearestBillDates,
+  otherBillDates,
   SuggestedBy,
   suggestedByKey,
   suggestedCandidate,
@@ -88,9 +93,21 @@ export class PlanLinkPanelComponent {
   protected readonly outgoing = computed(() =>
     this.transaction().amount.trimStart().startsWith('-'),
   );
-  protected readonly billChoices = computed<readonly BillCandidate[]>(
+  /** Whether the bills' other dates are shown (0.8.2): each bill opens on its nearest date. */
+  protected readonly otherDatesShown = signal(false);
+  private readonly allBills = computed<readonly BillCandidate[]>(
     () => this.candidates()?.bills ?? [],
   );
+  protected readonly otherDates = computed(() => otherBillDates(this.allBills()));
+  protected readonly billChoices = computed<readonly BillCandidate[]>(() => {
+    if (this.otherDatesShown()) {
+      return this.allBills();
+    }
+    const nearest = nearestBillDates(this.allBills());
+    // A suggestion on another date (a charge rule's) stays in view.
+    const chosen = billCandidateOf(this.candidates(), this.chosen());
+    return chosen && !nearest.includes(chosen) ? [...nearest, chosen] : nearest;
+  });
   protected readonly incomeChoices = computed<readonly IncomeCandidate[]>(
     () => this.candidates()?.income ?? [],
   );
@@ -152,11 +169,20 @@ export class PlanLinkPanelComponent {
   constructor() {
     effect(() => {
       const candidates = this.candidates();
-      this.form.reset({
-        choice:
-          suggestedCandidate(candidates, candidates?.kind === 'INCOME' ? 'IN' : 'OUT')?.key ?? '',
-        remember: false,
-        recordDebt: false,
+      const choice =
+        suggestedCandidate(candidates, candidates?.kind === 'INCOME' ? 'IN' : 'OUT')?.key ?? '';
+      this.otherDatesShown.set(false);
+      this.form.reset({ choice, remember: false, recordDebt: this.debtBoxFor(choice) });
+    });
+    // The debt box starts as it does everywhere a bill is marked paid (ADR-0086, debt-box.ts):
+    // ticked for a bill that pays a debt, unless a payment is already logged for that date. Before
+    // 0.8.2 it started unticked here, and the Tesla loan's bank row never reached the loan.
+    effect(() => {
+      const choice = this.chosen();
+      untracked(() => {
+        if (!this.form.controls.recordDebt.dirty) {
+          this.form.controls.recordDebt.setValue(this.debtBoxFor(choice));
+        }
       });
     });
     // Keyboard and screen-reader users arrive at the question, not at a card they have to find.
@@ -184,6 +210,17 @@ export class PlanLinkPanelComponent {
       this.attached.emit(request);
     }
   }
+
+  private debtBoxFor(choice: string): boolean {
+    const bill = billCandidateOf(this.candidates(), choice);
+    return debtBoxTicked(!!bill?.debtPrompt, bill?.existingPayment ?? null);
+  }
+
+  /** The transaction's size, unsigned: what a link records as paid. */
+  protected readonly paidSize = computed(() => this.transaction().amount.trim().replace(/^-/, ''));
+
+  /** The chosen bill's amount, for "Remember: {payee} charges of about {amount}…". */
+  protected readonly chosenBill = computed(() => billCandidateOf(this.candidates(), this.chosen()));
 
   protected nameOf(candidate: BillCandidate | IncomeCandidate): string {
     return 'billName' in candidate ? candidate.billName : candidate.incomeSourceName;

@@ -20,6 +20,11 @@ public final class PlanLinkRequests {
      * <p>{@code rememberRule}, optional and false when absent, also writes the charge rule for the
      * transaction's payee and account, as the weekly check-in does. It belongs to a bill.
      *
+     * <p>{@code secondDebtPayment}, optional (0.8.2), says the person ticked "Also record this
+     * against" past the "already logged" note: with {@code recordDebtPayment: true} it logs a
+     * second payment on the loan where one already answers this real payment. Absent, the bill is
+     * linked and nothing more is logged ({@code debtPaymentSkipped: ALREADY_LOGGED}).
+     *
      * <p>The household is never a field: it is the caller's own, and every id here is looked up
      * through it.
      */
@@ -29,7 +34,8 @@ public final class PlanLinkRequests {
             UUID incomeSourceId,
             LocalDate payDate,
             Boolean rememberRule,
-            Boolean recordDebtPayment) {
+            Boolean recordDebtPayment,
+            Boolean secondDebtPayment) {
 
         @AssertTrue(
                 message =
@@ -49,7 +55,13 @@ public final class PlanLinkRequests {
         /** The service-level target; only valid once {@link #isExactlyOneTarget} has passed. */
         public PlanLinkTarget toTarget() {
             return new PlanLinkTarget(
-                    billId, dueDate, remembers(), recordsDebtPayment(), incomeSourceId, payDate);
+                    billId,
+                    dueDate,
+                    remembers(),
+                    recordDebtPayment,
+                    incomeSourceId,
+                    payDate,
+                    Boolean.TRUE.equals(secondDebtPayment));
         }
 
         boolean recordsDebtPayment() {

@@ -208,6 +208,28 @@ final class PlanCandidates {
     return null;
   }
 
+  /// Each bill on the date it is offered on first (0.8.2): the server lists the dates nearest the
+  /// transaction first, so a bill's first candidate is the open date nearest the payment (the
+  /// earlier of two as near, so an overdue date before it wins over one two weeks ahead). The
+  /// Tesla loan's $886.79 on Dec 25 was linked to Jan 7 from a list that offered Dec 24, Jan 7 and
+  /// Jan 21 as equals.
+  List<BillCandidate> get nearestBills {
+    final seen = <String>{};
+    return [
+      for (final bill in bills)
+        if (seen.add(bill.billId)) bill,
+    ];
+  }
+
+  /// Every bill date [nearestBills] leaves out, in the server's order: behind "Another date".
+  List<BillCandidate> get otherBills {
+    final first = nearestBills.toSet();
+    return [
+      for (final bill in bills)
+        if (!first.contains(bill)) bill,
+    ];
+  }
+
   /// Whether [key] is one of the listed candidates.
   bool offers(String? key) =>
       bills.any((bill) => bill.key == key) || income.any((paycheck) => paycheck.key == key);
@@ -231,7 +253,12 @@ final class PlanCandidates {
         'billId': bill.billId,
         'dueDate': bill.dueDate.iso,
         if (rememberRule) 'rememberRule': true,
-        if (recordDebt && bill.debtPrompt) 'recordDebtPayment': true,
+        // Said either way when the box is offered (0.8.2): absent now means "pay the loan down
+        // when that is certain", so an unticked box sends false rather than nothing.
+        if (bill.debtPrompt) 'recordDebtPayment': recordDebt,
+        // Ticked past the "already logged" note: the person says it is another payment (0.8.2).
+        if (bill.debtPrompt && recordDebt && bill.existingPayment != null)
+          'secondDebtPayment': true,
       };
     }
     for (final paycheck in income) {
@@ -254,6 +281,7 @@ final class TransactionCandidate {
     required this.amount,
     this.payeeName,
     this.suggestedBy,
+    this.existingPayment,
   });
 
   factory TransactionCandidate.fromJson(JsonMap json) => TransactionCandidate(
@@ -265,6 +293,8 @@ final class TransactionCandidate {
     payeeName: json.stringOrNull('payeeName'),
     // Absent from a server a release behind: nothing is suggested.
     suggestedBy: SuggestedBy.parse(json.stringOrNull('suggestedBy')),
+    // 0.8.2; absent from an older server, and when the loan has nothing for this row.
+    existingPayment: ExistingPayment.fromJson(json, json.string('currency')),
   );
 
   final String id;
@@ -276,6 +306,10 @@ final class TransactionCandidate {
 
   /// Set on at most one row: the one Mark paid or Received offers to use (#115).
   final SuggestedBy? suggestedBy;
+
+  /// With a debt prompt (0.8.2): the payment already on the loan that answers this row's real
+  /// payment, so linking it records none.
+  final ExistingPayment? existingPayment;
 
   String get title => payeeName ?? accountName;
 }
@@ -311,15 +345,26 @@ final class RecordedCandidates {
       transactions.where((row) => row.suggestedBy != null).firstOrNull;
 }
 
-/// What an attach answered. Only whether a debt payment was written matters to the screen.
+/// What an attach, or the occurrence `PUT` (0.8.2), answered: whether a debt payment was written,
+/// and why not when one was asked for or certain. A server that says nothing is read as nothing.
 final class PlanLinked {
-  const PlanLinked({required this.debtPaymentRecorded});
+  const PlanLinked({required this.debtPaymentRecorded, this.alreadyLogged = false, this.response});
 
   factory PlanLinked.fromJson(JsonMap? json) => PlanLinked(
     debtPaymentRecorded: json?.booleanOr('debtPaymentRecorded', fallback: false) ?? false,
+    // Absent from an older server (0.8.2): read as false.
+    alreadyLogged: json?.stringOrNull('debtPaymentSkipped') == 'ALREADY_LOGGED',
+    response: json,
   );
 
   final bool debtPaymentRecorded;
+
+  /// A payment on the loan already answers this real payment, so none was logged.
+  final bool alreadyLogged;
+
+  /// The server's whole answer: for the occurrence `PUT`, the occurrence as it now stands, which an
+  /// Undo compares with before it forgets anything (`BillsWriter.forgetIfUnchanged`).
+  final JsonMap? response;
 }
 
 /// One row already recorded that looks like the one about to be saved (#115, "Already recorded?").
