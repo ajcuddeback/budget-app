@@ -28,11 +28,16 @@ final class DeviceWord {
   }
 
   /// Keeps [word]. A failure is ignored: the caller's state already holds it for this run.
+  ///
+  /// Written beside the file and renamed over it, so a reader (or a crash) never meets a
+  /// half-written, empty file: it sees the old word or the new one.
   Future<void> write(Ref ref, String word) async {
     try {
       final file = await _file(ref);
-      await file.create(recursive: true);
-      await file.writeAsString(word, flush: true);
+      await file.parent.create(recursive: true);
+      final pending = File('${file.path}.pending');
+      await pending.writeAsString(word, flush: true);
+      await pending.rename(file.path);
     } on Object {
       // Not worth an error; see the class comment.
     }
