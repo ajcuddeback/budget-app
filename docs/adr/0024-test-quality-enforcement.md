@@ -197,3 +197,16 @@ the real classes.
 **What to watch for:** either `@angular/build` gaining a way to emit or export its vitest config,
 or `@stryker-mutator/vitest-runner` gaining an Angular-builder mode. Either one makes this a small
 piece of work; neither exists today. Revisit then, not before.
+
+## Amendment — 2026-12-29: mutation testing runs nightly and on main, not on pull requests
+
+Owner decision on issue #195. The `Mutation testing` job runs on the nightly schedule, on a push to
+`main` and on a dispatch, and is skipped on a pull request. It had not failed once in 20 CI runs and
+finished about 5 minutes before the slowest shard, so on a pull request it cost about 10
+runner-minutes and caught nothing. It is no longer a required check; a skipped job counts as passing,
+so it stays harmless in the ruleset until the owner takes it out.
+
+The cost: a change that lowers the score below the threshold merges, and the nightly run on `main`
+goes red the next morning instead. The fix is then a follow-up pull request, which is acceptable for
+a measure of test strength, not of correctness. The CI schedule moved from weekly to nightly for it,
+so the whole gate now also runs on `main` every night.

@@ -212,7 +212,9 @@ section and your own head.
 deliberately and re-run the tests, as above. Mutation score cannot be faked by writing tests that
 assert nothing, which is exactly what coverage cannot detect.
 
-It is slow, so it runs on **changed classes on PRs** with a threshold, and fully on a schedule.
+It runs **nightly on `main` and on every push to `main`**, never on a pull request (ADR-0024,
+amended for issue #195): it had not failed once in 20 runs, so it bought a pull request nothing.
+Run it yourself with `tools/verify.sh mutation` when a change is mostly about test strength.
 Thresholds start achievable and ratchet up — a threshold nobody can hit gets deleted, and then
 there is no signal at all.
 

@@ -31,7 +31,8 @@
 #      own push to main that changes VERSION, and refuses to tag unless android-release requires
 #      a reviewer (the gate on the signing key, ADR-0054).
 #   9. In ci.yml: a job keeps each name branch protection requires (Backend, Frontend, Packaging,
-#      Dependency vulnerabilities, UI validation, Mutation testing, Secret scan, CodeQL). A job that
+#      Dependency vulnerabilities, UI validation, Mutation testing, Secret scan, CodeQL; Mutation
+#      testing is skipped on pull requests and leaves this list when the ruleset drops it). A job that
 #      `needs:` others, which is how a sharded suite reports under its required name, runs
 #      `if: always()` and fails unless every needed job succeeded (`node tools/ci/shards.mjs
 #      require-success` with `NEEDS: ${{ toJSON(needs) }}`, unconditional, never allowed to fail):
