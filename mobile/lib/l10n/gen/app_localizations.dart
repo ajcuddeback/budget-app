@@ -25390,7 +25390,7 @@ abstract class AppLocalizations {
   /// Mobile only (l10n/mobile.en.json "preferences.cardRemindersHint").
   ///
   /// In en, this message translates to:
-  /// **'Reminds you once when a card has charges unpaid for 5 days, one reminder per card. It names the card only if Include names and amounts is on. This phone only.'**
+  /// **'One reminder per card when charges sit unpaid for 5 days. This phone only.'**
   String get preferences_cardRemindersHint;
 
   /// Web en.json "preferences.currency".

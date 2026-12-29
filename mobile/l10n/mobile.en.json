@@ -91,7 +91,7 @@
   "devices.confirmHeadingPhone": "Sign out of this phone?",
   "devices.confirmMessagePhone": "This is this phone. You'll be signed out and its Budget Owl data erased.",
   "preferences.cardReminders": "Card reminders",
-  "preferences.cardRemindersHint": "Reminds you once when a card has charges unpaid for 5 days, one reminder per card. It names the card only if Include names and amounts is on. This phone only.",
+  "preferences.cardRemindersHint": "One reminder per card when charges sit unpaid for 5 days. This phone only.",
   "preferences.cardRemindersBlocked": "Notifications are off for Budget Owl. Turn them on in your phone's settings.",
   "reminders.cardTitleNamed": "Time to pay {card}",
   "reminders.cardTitleHidden": "Time to pay a card",
