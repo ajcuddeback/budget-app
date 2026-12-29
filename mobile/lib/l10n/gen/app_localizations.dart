@@ -25324,7 +25324,7 @@ abstract class AppLocalizations {
   /// Mobile only (l10n/mobile.en.json "preferences.cardRemindersHint").
   ///
   /// In en, this message translates to:
-  /// **'Reminds you once when a card charge is unpaid for 5 days. This phone only.'**
+  /// **'Reminds you once when a card has charges unpaid for 5 days, one reminder per card. It names the card only if Include names and amounts is on. This phone only.'**
   String get preferences_cardRemindersHint;
 
   /// Web en.json "preferences.currency".
@@ -25525,11 +25525,29 @@ abstract class AppLocalizations {
   /// **'Budget Owl is hidden while the app is in the background.'**
   String get privacy_hidden;
 
-  /// Mobile only (l10n/mobile.en.json "reminders.cardBody").
+  /// Mobile only (l10n/mobile.en.json "reminders.cardBodyHiddenOne").
   ///
   /// In en, this message translates to:
-  /// **'A card charge has been unpaid for {days} days.'**
-  String reminders_cardBody(String days);
+  /// **'1 card charge unpaid for {days} days'**
+  String reminders_cardBodyHiddenOne(String days);
+
+  /// Mobile only (l10n/mobile.en.json "reminders.cardBodyHiddenOther").
+  ///
+  /// In en, this message translates to:
+  /// **'{count} card charges unpaid for {days} days'**
+  String reminders_cardBodyHiddenOther(String count, String days);
+
+  /// Mobile only (l10n/mobile.en.json "reminders.cardBodyNamedOne").
+  ///
+  /// In en, this message translates to:
+  /// **'1 charge unpaid for {days} days'**
+  String reminders_cardBodyNamedOne(String days);
+
+  /// Mobile only (l10n/mobile.en.json "reminders.cardBodyNamedOther").
+  ///
+  /// In en, this message translates to:
+  /// **'{count} charges unpaid for {days} days'**
+  String reminders_cardBodyNamedOther(String count, String days);
 
   /// Mobile only (l10n/mobile.en.json "reminders.cardChannel").
   ///
@@ -25537,11 +25555,29 @@ abstract class AppLocalizations {
   /// **'Card reminders'**
   String get reminders_cardChannel;
 
-  /// Mobile only (l10n/mobile.en.json "reminders.cardTitle").
+  /// Mobile only (l10n/mobile.en.json "reminders.cardSummaryBody").
   ///
   /// In en, this message translates to:
-  /// **'Time to pay your card'**
-  String get reminders_cardTitle;
+  /// **'{count} cards have charges unpaid for {days} days'**
+  String reminders_cardSummaryBody(String count, String days);
+
+  /// Mobile only (l10n/mobile.en.json "reminders.cardSummaryTitle").
+  ///
+  /// In en, this message translates to:
+  /// **'Time to pay your cards'**
+  String get reminders_cardSummaryTitle;
+
+  /// Mobile only (l10n/mobile.en.json "reminders.cardTitleHidden").
+  ///
+  /// In en, this message translates to:
+  /// **'Time to pay a card'**
+  String get reminders_cardTitleHidden;
+
+  /// Mobile only (l10n/mobile.en.json "reminders.cardTitleNamed").
+  ///
+  /// In en, this message translates to:
+  /// **'Time to pay {card}'**
+  String reminders_cardTitleNamed(String card);
 
   /// Web en.json "role.MEMBER".
   ///

@@ -247,12 +247,24 @@ Phone only: the web shows no notifications, so it has no switch.
 
 ### What a person sees
 
-- At **9 am, 5 days after a card item's date** (in the phone's time zone), the phone shows
-  *"Time to pay your card"* / *"A card charge has been unpaid for 5 days."* Nothing else: no
-  amount, payee or card, because the lock screen shows it to whoever holds the phone. On Android it
-  may arrive a little after 9 (an inexact alarm); never before.
-- Tapping it opens the card's page, with the item, its age and **Pay from…**.
-- Once per item at most, and none once the item is paid, on this phone or anywhere else.
+- At **9 am, 5 days after a card item's date** (in the phone's time zone), the phone shows **one
+  notification per card for that day**, however many of its items fall due then (0.9.1; before,
+  one per item, which stacked three identical notifications for three charges). What it says
+  follows the member's **Include names and amounts** (notifications.md), read from the server at
+  each sync:
+  - **On:** *"Time to pay {card name}"* / *"3 charges unpaid for 5 days"* (*"1 charge …"* for one).
+    The name comes from the phone's cached accounts; with no cached copy, the text is as for off.
+  - **Off** (the default), or the setting can't be read: *"Time to pay a card"* / *"3 card charges
+    unpaid for 5 days"*. No card named, because the lock screen shows it to whoever holds the phone.
+  - **Never an amount or payee**, in either case: the API does not send them.
+  On Android it may arrive a little after 9 (an inexact alarm); never before.
+- **Grouped:** every card reminder shares one notification group (Android group key, iOS thread).
+  When two or more cards are due at the same time, Android also books a summary, *"Time to pay your
+  cards"* / *"2 cards have charges unpaid for 5 days"*, which names no card and opens the app
+  without opening a card.
+- Tapping a card's reminder opens the card's page, with the items, their ages and **Pay from…**.
+- Once per card and day at most, and none once all of that day's items on it are paid, on this
+  phone or anywhere else. Paying one of several lowers the count at the next sync.
 - **Preferences → Notifications → Card reminders** turns it off or on, for this phone only. It is on by
   default. A `VIEWER` is not offered it and gets none: there is nothing they could pay. It sits in
   the same card as the server's notifications (notifications.md, ADR-0074), whose row is named
@@ -265,8 +277,13 @@ Phone only: the web shows no notifications, so it has no switch.
 
 ### How the phone keeps them
 
-Each **sync** reads `GET /api/card-reminders`, books a reminder for each listed item whose time is
-still to come, and cancels every booked one that is no longer listed. A sync runs at sign-in, after
+Each **sync** reads `GET /api/card-reminders`, groups the listed items whose time is still to come
+by card and reminder day, books (again, which replaces it) one reminder for each group and a
+summary for each time with two or more, and cancels every booked one no longer wanted. A
+reminder's id is FNV-1a over `card|{accountId}|{reminder day}`, a summary's over
+`summary|{reminder day}`, so the same card and day keep one id on every sync. When there is
+something to book, the sync also reads `GET /api/notification-settings` for `includeDetails`, and
+the accounts only from the phone's own cache (no request). A sync runs at sign-in, after
 every write, when the app comes back to the front, and when the switch moves. Signing out, a
 `VIEWER` or the switch off cancels every one. A failed read keeps what is booked.
 
@@ -296,7 +313,9 @@ Seven days covers the 5 in every time zone; older items have had their reminder.
   membership and the query holds both the transaction and the account to it (no id in the
   request), so there is none to forge. A stranger: `401` (the `Authorization*IT` sweeps). A `VIEWER` reading it:
   allowed, as the card pages are; the phone books nothing for them. Size: at most 200 rows from a
-  one-week window. The lock screen: the text is fixed and generic. A forged tap: any Android app can
+  one-week window. The lock screen: generic text naming no card unless the member has turned on
+  *Include names and amounts*, which they set for exactly this; read fresh at each sync, so turning
+  it off takes effect at the next one, and a failed read counts as off. A forged tap: any Android app can
   send the intent the plugin reads a tap from, so its payload is untrusted. It is acted on only if
   it is shaped like an id, and the card page resolves it through the household like any other id
   (`404` otherwise). It opens nothing before sign-in or behind the app lock, the gate a share
@@ -308,13 +327,15 @@ Seven days covers the 5 in every time zone; older items have had their reminder.
   (nothing is written).
 - **Controls:** `CardService.reminders` resolves the household with `requireMembership`;
   `CardItemPaymentRepository.unpaidItemsSince` filters `householdId` on `t` and `a`; the response
-  record has three fields; the sync's text is three fixed strings; a tap passes
+  record has three fields; the sync's text is fixed strings plus, only with the member's *Include
+  names and amounts* on, the card's name and a count of charges; a tap passes
   `canOpenFromOutside` and an id-shaped check before it opens anything; no push service, no background
   work, no exact-alarm permission, receivers not exported (`platform_config_test`).
 - **Tests:** `CardReminderIT` (window, newest first, the three fields, paid and part-paid, undo,
   open cards only, `card_items_since`, empty, every role on the session and the phone, `401`);
   the `Authorization*IT` sweeps; `card_reminders_test.dart` (times across month ends and a leap day, once
-  only, ids, booking, cancelling on payment, sign-out, the switch, a `VIEWER`, permission asked
+  only, grouping by card and day, a charge paid since, a day boundary, ids, both privacy modes, the
+  summary, booking, cancelling on payment, sign-out, the switch, a `VIEWER`, permission asked
   once, a refusal, a failed read, a pass that fails during sign-out, the tap, a tap that opened the
   app, a tap behind the lock, a payload that is not an id); `platform_config_test` (permissions, receivers, the iOS
   delegate).

@@ -4684,9 +4684,15 @@ String? _group51(AppLocalizations l, String key, Map<String, String> args) {
 String? _group52(AppLocalizations l, String key, Map<String, String> args) {
   String a(String name) => args[name] ?? '';
   return switch (key) {
-    'reminders.cardBody' => l.reminders_cardBody(a('days')),
+    'reminders.cardBodyHiddenOne' => l.reminders_cardBodyHiddenOne(a('days')),
+    'reminders.cardBodyHiddenOther' => l.reminders_cardBodyHiddenOther(a('count'), a('days')),
+    'reminders.cardBodyNamedOne' => l.reminders_cardBodyNamedOne(a('days')),
+    'reminders.cardBodyNamedOther' => l.reminders_cardBodyNamedOther(a('count'), a('days')),
     'reminders.cardChannel' => l.reminders_cardChannel,
-    'reminders.cardTitle' => l.reminders_cardTitle,
+    'reminders.cardSummaryBody' => l.reminders_cardSummaryBody(a('count'), a('days')),
+    'reminders.cardSummaryTitle' => l.reminders_cardSummaryTitle,
+    'reminders.cardTitleHidden' => l.reminders_cardTitleHidden,
+    'reminders.cardTitleNamed' => l.reminders_cardTitleNamed(a('card')),
     _ => null,
   };
 }

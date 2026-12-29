@@ -63,3 +63,7 @@ shows both in one Notifications card on Preferences, each row named for what it 
 
 **Follow-ups:** none required. If the owner wants the pre-fire re-check on Android, it needs its
 own threat model for a background token.
+
+**Amended (0.9.1):** one reminder per card per day instead of per item, grouped (Android group with
+a summary, iOS thread), and the card is named only when the member's *Include names and amounts*
+is on; still no amount or payee. See money-flow.md, "Card reminders".
