@@ -2,7 +2,7 @@
 
 - **Status:** Done — slice 15. Every web screen is built on the phone; see the end of this doc. Still to check on a real device: the items under "Known gaps" marked as needing a device, and a first iOS build in Xcode (the Swift in `AppDelegate.swift` has not been compiled).
 - **Owner:** repository owner
-- **Last updated:** 2026-11-29
+- **Last updated:** 2026-12-29
 - **Related:** ADR-0006 (money), ADR-0016 (self-hosted), ADR-0017 (households and roles),
   ADR-0018 (bearer tokens), ADR-0019 (Flutter), ADR-0022 (currency), ADR-0023 (i18n),
   ADR-0042 (how the app reaches a server and what it keeps), every other feature doc
@@ -1399,3 +1399,71 @@ More's groups; goldens of the shell on Home, light and dark, and More. User guid
   for the planner, *Things you own* for assets, *Banks* for bank connections.
 - **Not built in phase 1:** More's *"3 people"* on Household and *"Checked 6:00 AM"* on Banks (each
   needs a read More does not make yet); the check-in's *"4 waiting"*.
+
+## Moving to Nightjar (0.9.2, the last Budget Owl phone build)
+
+In 0.10.0 the product is renamed **Nightjar Budget**, and the Android app gets a new package id,
+`app.nightjar.night_jar`, because Google refused the old one. A phone cannot update from one
+package id to another: the household installs Nightjar as a **new app** (from the same GitHub
+releases, through Obtainium), signs in to the same server, then removes Budget Owl. 0.9.2 is the
+last Budget Owl phone build, so it is the one that has to say so, and only once it is true.
+
+### When it shows
+
+- **The signal is the server's own version**, read from `GET /api/release-notes` (any member, the
+  same cached read What's new and every other "does the server have it yet" check uses,
+  `core/server/release_gate.dart`). `GET /api/meta` carries no version (above) and the admin
+  console's version is an administrator's to read. The notice shows only when the notes list a
+  release **at or after `0.10.0`** (`serverHasReleaseAtLeast`, `firstNightjarRelease`).
+- **Unknown is no**: notes not read yet, a `404` (a server before release notes), a failed read
+  with nothing cached, a body that is not the expected shape, or only versions that are not
+  `X.Y.Z` (`0.10`, `v1.0.0`, `banana`) show nothing. So a 0.9.x server never makes a phone tell
+  its household to move before the new app exists. A pre-release suffix is ignored, as every
+  release check here ignores it (`0.10.0-rc.1` counts as 0.10.0). Offline, the cached copy of the
+  notes answers, as for What's new.
+- Every member sees it, a `VIEWER` included: everyone on a phone has to move. Web and phone do not
+  drift here by nature: **the web needs no notice**, because the server serves it and renames
+  itself when it is upgraded.
+
+### What it says
+
+- On **Home**, above everything else, a calm info banner (never a dialog):
+  **"Budget Owl is now Nightjar Budget"** / *"Install the Nightjar app, sign in to this server,
+  then remove this one."*, with **How to switch** and **Not now**.
+- **Not now** hides it on this phone for 7 days, then it comes back: this app gets no more
+  updates, so the reminder returns until the household has moved. The day is a one-word file in
+  Application Support (`budget_owl.nightjar_notice`, `DeviceWord`), not wiped by a sign-out and
+  never sent anywhere. An unreadable or garbled day, or one ahead of the phone's clock, counts as
+  never put off.
+- **How to switch** opens a sheet (the app links to no user-guide page, so the steps live here):
+  **"Switch to Nightjar Budget"**, *"Nightjar is a new app, so this one can't update into it. It
+  takes three steps."*, then:
+  1. Android: *"In Obtainium, add Nightjar from the same GitHub address as Budget Owl."* iPhone
+     (where Budget Owl is put on the phone by whoever runs the server, user guide *Use Budget Owl
+     on your phone*): *"Ask whoever runs your server to put Nightjar on this phone."*
+  2. *"Open Nightjar and sign in to {server}, as you do here."*, naming this phone's server.
+  3. *"Once your household shows in Nightjar, uninstall Budget Owl."*
+
+  and, under them, *"Settings kept only on this phone, such as the theme, start fresh in
+  Nightjar."* Reading the steps does not put the notice off.
+- Copy is under 90 characters a line (`tools/copy-check.sh`). Both themes, right-to-left and double
+  text size are in the goldens (`home-nightjar`, `nightjar-steps`).
+
+### What the 0.10.0 server must keep for this to work
+
+- **`GET /api/meta` must still answer `"app": "budget-owl"`** (or a 0.9.2 phone's launch check
+  reads the server as "not a Budget Owl server" and keeps writes off). The API only grows: a new
+  identifier can be added as a new field, never by changing this one.
+- `GET /api/release-notes` must still list the release as a plain `0.10.0` (the CHANGELOG heading
+  `## [0.10.0]`).
+- The user guide page for moving (`userguide/features/move-to-nightjar.md`) belongs to 0.10.0;
+  this phone does not link to it.
+
+### Code and tests
+
+`features/move_to_nightjar/` (domain: `serverIsNightjar`, `nightjarNoticeDue`; data: the put-off
+day and `nightjarNoticeShownProvider`; presentation: `NightjarNotice` on Home, `showNightjarSheet`).
+`test/features/move_to_nightjar/nightjar_notice_test.dart`: hidden for 0.9.x, a `404`, a failed read,
+an unreadable body and unreadable versions; shown for 0.10.0 and 1.0.0, to a viewer too; Not now
+kept, away for six days, back on the seventh; a garbled stored day; the steps naming the server,
+and the iPhone's step 1.

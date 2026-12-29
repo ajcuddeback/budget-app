@@ -16,6 +16,19 @@ bool serverHasReleaseAfter(Iterable<String> releaseVersions, String lastReleaseW
   return false;
 }
 
+/// Whether a listed release is [release] or newer: the server has been upgraded to it (the newest
+/// release in its notes is its own version). The same reading as [serverHasReleaseAfter]: unknown,
+/// unreadable or garbled versions count as "no", and a pre-release suffix (`-rc.1`) is ignored.
+bool serverHasReleaseAtLeast(Iterable<String> releaseVersions, String release) {
+  final floor = _versionParts(release);
+  if (floor == null) return false;
+  for (final version in releaseVersions) {
+    final parts = _versionParts(version);
+    if (parts != null && !_after(floor, parts)) return true;
+  }
+  return false;
+}
+
 List<int>? _versionParts(String version) {
   final core = version.split(RegExp('[-+]')).first.split('.');
   if (core.length != 3) return null;

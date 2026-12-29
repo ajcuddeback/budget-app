@@ -14053,6 +14053,49 @@ class AppLocalizationsEn extends AppLocalizations {
   String get netWorth_whatYouOwe => 'What you owe';
 
   @override
+  String get nightjar_fresh =>
+      'Settings kept only on this phone, such as the theme, start fresh in Nightjar.';
+
+  @override
+  String get nightjar_howToSwitch => 'How to switch';
+
+  @override
+  String get nightjar_notNow => 'Not now';
+
+  @override
+  String get nightjar_noticeBody =>
+      'Install the Nightjar app, sign in to this server, then remove this one.';
+
+  @override
+  String get nightjar_noticeTitle => 'Budget Owl is now Nightjar Budget';
+
+  @override
+  String get nightjar_sheetLede =>
+      'Nightjar is a new app, so this one can\'t update into it. It takes three steps.';
+
+  @override
+  String get nightjar_sheetTitle => 'Switch to Nightjar Budget';
+
+  @override
+  String get nightjar_stepInstallAndroid =>
+      'In Obtainium, add Nightjar from the same GitHub address as Budget Owl.';
+
+  @override
+  String get nightjar_stepInstallIos =>
+      'Ask whoever runs your server to put Nightjar on this phone.';
+
+  @override
+  String get nightjar_stepRemove => 'Once your household shows in Nightjar, uninstall Budget Owl.';
+
+  @override
+  String nightjar_stepSignIn(String server) {
+    return 'Open Nightjar and sign in to $server, as you do here.';
+  }
+
+  @override
+  String get nightjar_stepSignInHere => 'Open Nightjar and sign in to the same server as here.';
+
+  @override
   String get noHousehold_body =>
       'Not in a household yet. Ask whoever runs this instance for an invitation link.';
 
@@ -15484,6 +15527,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get preferences_calendarHint => 'Bills and paydays in your own calendar app.';
+
+  @override
+  String get preferences_cardReminderNames => 'Name the card in reminders';
+
+  @override
+  String get preferences_cardReminderNamesHint =>
+      'Shows the card\'s name on your lock screen, never amounts. This phone only.';
 
   @override
   String get preferences_cardReminders => 'Card reminders';
