@@ -244,7 +244,7 @@ export class AssetsPage {
     this.folds.set(next);
     requestAnimationFrame(() => {
       const toggle = document.getElementById(`group-toggle-${group.id}`);
-      toggle?.scrollIntoView({ block: 'start' });
+      toggle?.scrollIntoView?.({ block: 'start' });
       toggle?.focus({ preventScroll: true });
     });
   }
