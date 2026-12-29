@@ -122,6 +122,23 @@ void main() {
     expect(find.byKey(const Key('bills-paid-chart')), findsNothing);
   });
 
+  testWidgets('a sliver still to pay after a near-full paid part stays inside the track', (
+    tester,
+  ) async {
+    // The bills screen's case: one dollar of 9,999 outstanding leaves less than a part's least width.
+    final sliver = BillsPage(
+      content: page().content,
+      total: '9999.0000',
+      outstanding: '1.0000',
+      overdue: '0.0000',
+      currency: 'USD',
+    );
+    await pumpComponent(tester, PaidSoFarCard(page: sliver, month: 'August 2026'));
+
+    expect(tester.takeException(), isNull);
+    expect(find.byKey(const Key('paid-part-due')), findsOneWidget);
+  });
+
   testWidgets('dark mode and large type still draw every line', (tester) async {
     await pumpComponent(
       tester,

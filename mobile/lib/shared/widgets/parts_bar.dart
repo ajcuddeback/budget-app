@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:material_ui/material_ui.dart';
@@ -38,7 +40,8 @@ class PartsBar extends StatelessWidget {
                 if (share <= 0) continue;
                 final room = box.maxWidth - start;
                 if (room <= 0) break;
-                final width = (box.maxWidth * share).clamp(minPart, room);
+                // Never past the track's end, even when the parts before took the last pixels.
+                final width = math.min(room, math.max(minPart, box.maxWidth * share));
                 drawn.add(
                   PositionedDirectional(
                     start: start,
