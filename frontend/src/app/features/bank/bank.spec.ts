@@ -438,7 +438,7 @@ describe('Bank connections page', () => {
       .flush(gone, { status: 404, statusText: 'Not Found' });
     http.expectOne((r) => r.url === '/api/bank-connections');
     await settle(fixture);
-    expect(root.textContent).toContain('Update your Budget Owl server');
+    expect(root.textContent).toContain('Update your Nightjar Budget server');
   });
 });
 
@@ -567,10 +567,10 @@ describe('Link accounts page', () => {
       );
     expect(options(0)).toContain('Checking');
     expect(options(1)).toEqual(['Choose an account', 'Rainy day']);
-    // A currency Budget Owl does not hold: only the sentence, no choice at all.
+    // A currency Nightjar Budget does not hold: only the sentence, no choice at all.
     expect(cards[2].querySelector('select')).toBeNull();
     expect(cards[2].querySelector('input[type="radio"]')).toBeNull();
-    expect(cards[2].textContent).toContain("Budget Owl doesn't hold this currency.");
+    expect(cards[2].textContent).toContain("Nightjar Budget doesn't hold this currency.");
   });
 
   it('saves only what changed, with the default sync-from date', async () => {
@@ -1188,11 +1188,11 @@ describe('why SimpleFIN failed (rule 33a)', () => {
     ['provider-error', 'SimpleFIN answered with an error. Try again later.'],
     [
       'provider-unreadable',
-      "Budget Owl couldn't read SimpleFIN's answer. Connect a bank there first, or try later.",
+      "Nightjar couldn't read SimpleFIN's answer. Connect a bank there first, or try later.",
     ],
     [
       'provider-redirected',
-      'SimpleFIN sent Budget Owl elsewhere. Get a new setup token at beta-bridge.simplefin.org.',
+      'SimpleFIN sent Nightjar elsewhere. Get a new setup token at beta-bridge.simplefin.org.',
     ],
     ['provider-unavailable', 'SimpleFIN could not be reached. Try again later.'],
   ])('says %s in its own words on Link accounts', async (code, words) => {
@@ -1204,11 +1204,11 @@ describe('why SimpleFIN failed (rule 33a)', () => {
 
   it('says whose limit stopped it, and when to try again', async () => {
     const ours = await failedList('bank-calls-limited', 429);
-    expect(ours.root.textContent).toContain('Budget Owl asks SimpleFIN only so often');
+    expect(ours.root.textContent).toContain('Nightjar asks SimpleFIN only so often');
     expect(ours.root.textContent).not.toContain('SimpleFIN asked');
     TestBed.resetTestingModule();
     const theirs = await failedList('provider-rate-limited', 429);
-    expect(theirs.root.textContent).toContain('SimpleFIN asked Budget Owl to slow down');
+    expect(theirs.root.textContent).toContain('SimpleFIN asked Nightjar Budget to slow down');
   });
 
   it('says a newer server’s code in generic words, never the code', async () => {
@@ -1285,7 +1285,10 @@ describe('why SimpleFIN failed (rule 33a)', () => {
     ],
     [{ reason: 'PROVIDER_ERROR', httpStatus: 503 }, 'SimpleFIN answered with error 503.'],
     [{ reason: 'REFUSED', httpStatus: 403 }, 'SimpleFIN refused this connection.'],
-    [{ reason: 'UNREADABLE', httpStatus: null }, "Budget Owl couldn't read SimpleFIN's answer."],
+    [
+      { reason: 'UNREADABLE', httpStatus: null },
+      "Nightjar Budget couldn't read SimpleFIN's answer.",
+    ],
     [{ reason: 'SOMETHING_NEW', httpStatus: null }, 'Last attempt failed.'],
   ] as const)('shows the last failure on the Banks page: %o', async (lastFailure, words) => {
     const { root } = await connections('VIEWER', {}, [

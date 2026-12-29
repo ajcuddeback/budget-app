@@ -76,9 +76,9 @@ for (const theme of ['light', 'dark'] as const) {
       await page.goto('/home');
 
       // One line for everything matched on its own: the bank's pairs and the bills marked paid.
-      const line = page.getByText('Budget Owl matched 2 things from your bank');
+      const line = page.getByText('Nightjar Budget matched 2 things from your bank');
       await expect(line).toBeVisible();
-      await expect(page.getByText('Budget Owl marked 2 bills paid')).toHaveCount(0);
+      await expect(page.getByText('Nightjar Budget marked 2 bills paid')).toHaveCount(0);
       await ui.shot(`home-bill-marks-${theme}`);
       expect(await ui.a11y(`home with bill marks, ${theme}`)).toBe(0);
       await ui.noOverflow();

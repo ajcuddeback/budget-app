@@ -153,7 +153,7 @@ describe('NeedsYouPage', () => {
         'Your bank paid Mortgage',
         'CORNER SHOP',
         'Which account paid this?',
-        "Paid from an account Budget Owl doesn't track?",
+        "Paid from an account Nightjar Budget doesn't track?",
         'Kept by hand · Gym',
         'Netflix looks like a monthly bill',
         '1 charge needs a category',

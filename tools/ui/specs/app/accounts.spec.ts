@@ -74,7 +74,7 @@ async function openTypeTab(page: Page, name: string): Promise<void> {
   await expect(page.getByRole('tab', { name })).toHaveAttribute('aria-selected', 'true');
 }
 
-/** Below 64rem the page is one column, the currency card first and no owl note. */
+/** Below 64rem the page is one column, the currency card first and no nightjar note. */
 function isPhone(page: Page): boolean {
   return (page.viewportSize()?.width ?? 0) < 1024;
 }
@@ -175,16 +175,16 @@ test.describe('accounts, as an owner', () => {
     await expect(page.getByRole('heading', { name: 'Euro (EUR)' })).toHaveCount(0);
     await expect(page.getByText(/Subtotal/)).toHaveCount(0);
 
-    // Two columns on a wide screen, the currency card on the right with the owl note under it;
-    // one column on a phone, the currency card first and no owl note.
-    const owl = page.getByRole('note').filter({ hasText: 'Linked or by hand?' });
+    // Two columns on a wide screen, the currency card on the right with the nightjar note under it;
+    // one column on a phone, the currency card first and no nightjar note.
+    const nightjar = page.getByRole('note').filter({ hasText: 'Linked or by hand?' });
     const cardBox = (await currency.boundingBox())!;
     const handBox = (await hand.boundingBox())!;
     if (isPhone(page)) {
-      await expect(owl).toBeHidden();
+      await expect(nightjar).toBeHidden();
       expect(cardBox.y, 'the currency card comes first on a phone').toBeLessThan(handBox.y);
     } else {
-      await expect(owl).toBeVisible();
+      await expect(nightjar).toBeVisible();
       expect(cardBox.x, 'the currency card sits right of the groups').toBeGreaterThan(
         handBox.x + handBox.width - 1,
       );

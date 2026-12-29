@@ -236,7 +236,7 @@ interface UpcomingExtraView {
   readonly title: Said;
   /** *"Planned for August · waiting for the payment"*. */
   readonly status: Said;
-  /** *"When a $1,400.00 payment reaches Visa, Budget Owl asks if it's this one."* */
+  /** *"When a $1,400.00 payment reaches Visa, Nightjar Budget asks if it's this one."* */
   readonly asks: Said | null;
   /**
    * The debt *I've paid it* opens in its Pay extra form, which links the payment to that debt's

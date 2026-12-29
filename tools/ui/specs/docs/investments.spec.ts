@@ -95,7 +95,7 @@ test('@doc an investment the bank values', async ({ page, doc }) => {
   await expect(lines.nth(1)).toContainText('Checked with your bank today at');
   await doc.capture(
     'bank',
-    'The value of an investment the bank sets: the day of the bank’s latest figure, when Budget Owl last checked with the bank, and a note that the bank sets this value on every sync.',
+    'The value of an investment the bank sets: the day of the bank’s latest figure, when Nightjar Budget last checked with the bank, and a note that the bank sets this value on every sync.',
     {
       focus: page.locator('section[aria-labelledby="invest-value-heading"]'),
       highlight: lines.nth(1),

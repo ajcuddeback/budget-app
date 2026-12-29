@@ -132,7 +132,7 @@ export interface ProviderAccount {
   bankName: string;
   name: string;
   lastFour: string | null;
-  /** `null` means a currency Budget Owl does not hold: only "Don't sync". */
+  /** `null` means a currency Nightjar Budget does not hold: only "Don't sync". */
   currency: string | null;
   balance: string | null;
   balanceAsOf: string | null;

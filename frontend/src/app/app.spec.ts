@@ -160,7 +160,7 @@ describe('App, the shell', () => {
       const fixture = TestBed.createComponent(App);
       await fixture.whenStable();
 
-      expect(root(fixture).querySelector('.brand')?.textContent).toContain('Budget Owl');
+      expect(root(fixture).querySelector('.brand')?.textContent).toContain('Nightjar Budget');
       expect(root(fixture).querySelector('nav')).toBeNull();
       expect(root(fixture).textContent).not.toContain('Sign out');
       http.expectNone('/api/bank-connections/status');

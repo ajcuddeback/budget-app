@@ -182,7 +182,7 @@ describe('NetWorthPage', () => {
     const fixture = await render();
 
     expect(testId(fixture, 'not-in-total')).toBe(
-      "Berlin Savings isn't in this total. It's €1,200.00 in euros. Budget Owl never mixes currencies.",
+      "Berlin Savings isn't in this total. It's €1,200.00 in euros. Nightjar Budget never mixes currencies.",
     );
   });
 

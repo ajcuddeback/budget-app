@@ -1,4 +1,4 @@
-# Budget Owl web app — static assets behind nginx.
+# Nightjar Budget web app — static assets behind nginx.
 
 FROM node:24-alpine AS build
 WORKDIR /build

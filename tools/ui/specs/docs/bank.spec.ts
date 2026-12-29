@@ -99,7 +99,7 @@ test('@doc bank link', async ({ page, doc }) => {
   await cards.nth(2).scrollIntoViewIfNeeded();
   await doc.capture(
     'nocurrency',
-    'A bank account in a currency Budget Owl does not hold, and Save links.',
+    'A bank account in a currency Nightjar Budget does not hold, and Save links.',
     {
       highlight: page.getByRole('button', { name: 'Save links' }),
       step: 8,
@@ -114,7 +114,7 @@ test('@doc bank link failed', async ({ page, doc }) => {
   await expect(page.getByText(/couldn't read SimpleFIN's answer/)).toBeVisible();
   await doc.capture(
     'unreadable',
-    "Link accounts saying Budget Owl couldn't read SimpleFIN's answer, with a Try again button.",
+    "Link accounts saying Nightjar couldn't read SimpleFIN's answer, with a Try again button.",
   );
 });
 
@@ -300,7 +300,7 @@ test('@doc bank balance', async ({ page, doc }) => {
   // Inside the opened list, under what explains the difference (0.8.0).
   const use = page.getByRole('button', { name: /^Use the bank's balance/ });
   await use.click();
-  await expect(page.getByRole('dialog')).toContainText('Budget Owl has');
+  await expect(page.getByRole('dialog')).toContainText('Nightjar Budget has');
   await doc.capture(
     'correct',
     "The Correct the balance window, filled in with the bank's balance and date.",
@@ -366,7 +366,7 @@ test('@doc bank status', async ({ page, doc }) => {
   );
   // Correct anyway goes on to the same Correct balance window as before.
   await page.getByRole('button', { name: 'Correct anyway' }).click();
-  await expect(page.getByRole('dialog')).toContainText('Budget Owl has');
+  await expect(page.getByRole('dialog')).toContainText('Nightjar Budget has');
 });
 
 test('@doc bank status card', async ({ page, doc }) => {
