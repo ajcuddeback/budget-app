@@ -5,7 +5,7 @@
   built below. Home value from the house price index (#150, #63, 0.7.0): built below. Vehicle value
   (#151, #63, 0.7.0): built below. Money in and out of an investment (#161, 0.8.0): built below
 - **Owner:** Repository owner
-- **Last updated:** 2026-12-24
+- **Last updated:** 2026-12-29
 - **Related:** ADR-0072 (a home follows the house price index), ADR-0073 (vehicle value: the depreciation curve and the VIN lookup), ADR-0071 (investments, the bank's valuation, the price feed), ADR-0050 (live metal
   prices, the core's first outbound call), `bank-connections.md` (rule 32a), ADR-0016 (nothing in
   the core needs a service we operate), ADR-0006 (money), ADR-0017 (households), ADR-0022 (no
@@ -2197,9 +2197,21 @@ and the per-kind *Value over time* charts. What both clients show now:
 - **Header**: *"Things you own"*, *"Worth $26,211.58 today. It counts toward your net worth."*
   (`assets` from `GET /api/net-worth`; left out, with no error, if that read fails) and, for a
   writer, **Add something**.
-- **Groups**, only those with something in them, in this order: *Home and vehicles*, *Precious
-  metals*, *Investments*, *Everything else*; the server's order within each. Web: two columns of
-  cards from tablet width, one below it. Phone: one.
+- **Type chips** (0.9.1), when two or more groups are held: one per group (its icon and name), in a
+  `nav` *"Go to a group"*. A chip unfolds its group and scrolls to it, focus on its heading.
+- **Charts first** (0.9.1, owner request: the metals pushed the charts off the screen):
+  - **Value over time**: the server's `trend` from `GET /api/net-worth` (each month end, at most 12
+    months) as one line in `--chart-1`, fitted scale, *"What everything here was worth at each month
+    end."* No new request. Fewer than two points: no chart.
+  - **By type**, beside it from tablet width (under it on a phone): each group's icon, name, count
+    (*"2 things"*) and the server's `assetsByKind` total. Nothing is added up on either client.
+  - **Metals over time** (#100) under them, when a metal is held.
+- **Groups**, only those with something in them, one per kind, in this order: *Homes*, *Vehicles*,
+  *Precious metals*, *Investments*, *Everything else*; the server's order within each. One kind a
+  group, so each subtotal is the server's `assetsByKind` figure. Each heading is a fold (a button
+  with `aria-expanded`): chevron, name, *"N things"*, subtotal. **A group of more than four
+  (`FOLD_OVER`) starts folded**; the person's choice holds until the page is left. Web: two columns
+  of cards from tablet width (an odd last card takes the whole row), one below it. Phone: one.
 - **A card** for each active asset: the kind's icon on a tinted square (`house`, `car`, `coins`,
   `chart`, `gem`), the **name**, which is the link to its own page (a metal's *Buy and sell*, an
   investment's *Holdings*, anything else's *Value history*), one meta line (*"Vehicle · tied to the
@@ -2214,7 +2226,6 @@ and the per-kind *Value over time* charts. What both clients show now:
   with details: its details with the estimate ticked), **Follow house prices** (a home not following
   while the index is on and downloaded: the form with the box ticked), **I sold it** (a metal: its
   *Buy and sell* page; anything else: the Sell form, on a server that has Sell), and **Delete**.
-- **Metals over time** (#100) sits under the Precious metals cards.
 - **Sold**: one list at the foot, newest sale first, each name the way to its history, **Undo sale**
   for a non-metal.
 - **Empty**: the calm owl, *"Nothing here yet"*, *"A home, a car, gold or anything you'd sell."*,
@@ -2391,6 +2402,9 @@ line (*"Vehicle · tied to the Car loan"* from `debtName`; *"79.88 g of gold"* f
 anything you'd sell."*, **Add something**. Loading and error per group. `assets_screen.dart` matches. Tests: every source line has words; Estimate chips; the two disclosures' exact words;
 `VIEWER`. User guide: *track-what-you-own*, *estimate-your-cars-value*,
 *follow-house-prices-for-your-home*, *see-your-metals-over-time*.
+
+**0.9.1** replaced *Home and vehicles* with one group per kind, moved the charts above the list, and
+added the type chips and folds (see *UI* above).
 
 **As built** (see *UI* above). Not built yet: the *Add your home* card (the create call cannot
 start following the index in one step, so a home is added with **Add something** and then

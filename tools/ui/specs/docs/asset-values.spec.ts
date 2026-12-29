@@ -18,7 +18,7 @@ test('@doc the groups on Things you own', async ({ page, doc }) => {
   await page.goto('/assets');
   const homes = page.locator('section.group').first();
   await expect(homes.getByRole('link', { name: 'Maple Street house', exact: true })).toBeVisible();
-  await doc.capture('tabs', 'Things you own: the Home and vehicles group, with a card for the Maple Street house and one for the Subaru Outback.', {
+  await doc.capture('tabs', 'Things you own: the Homes group, with a card for the Maple Street house.', {
     highlight: homes,
     step: 1,
   });

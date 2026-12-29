@@ -13,6 +13,13 @@ import '../../support/metal_history_shape.dart';
 /// Metals over time (#80): the models at the boundary, and the card on the Assets screen through the
 /// widget tree. The history's answers are hand-written shapes (FixtureServer.metalHistory); the
 /// rest of the screen is what the real API recorded.
+/// The metals card's own charts: Things you own draws Value over time above it too (0.9.1).
+Finder metalCharts() => find.descendant(
+  of: find.byType(MetalHistoryCard, skipOffstage: false),
+  matching: find.byType(MonthsLineChart, skipOffstage: false),
+  skipOffstage: false,
+);
+
 void main() {
   group('the models', () {
     JsonMap body({String value = '5511.5800'}) => {
@@ -128,10 +135,8 @@ void main() {
       expect(server.metalHistoryRanges, ['1m']);
       await revealIn(tester, find.text('Metals over time'));
       // Two metals, two charts: one shared scale would flatten the cheaper one.
-      expect(find.byType(MonthsLineChart, skipOffstage: false), findsNWidgets(2));
-      final charts = tester.widgetList<MonthsLineChart>(
-        find.byType(MonthsLineChart, skipOffstage: false),
-      );
+      expect(metalCharts(), findsNWidgets(2));
+      final charts = tester.widgetList<MonthsLineChart>(metalCharts());
       expect(charts.every((c) => c.scale == ChartScale.fit && c.series.length == 1), isTrue);
       expect(charts.map((c) => c.series.single.id), ['GOLD', 'SILVER']);
       // The range switch: one month is the chosen one.
@@ -264,7 +269,7 @@ void main() {
       await revealIn(tester, find.text('Now'));
       // No table row for a total of one metal.
       expect(find.text('Total', skipOffstage: false), findsNothing);
-      expect(find.byType(MonthsLineChart, skipOffstage: false), findsOneWidget);
+      expect(metalCharts(), findsOneWidget);
     });
 
     testWidgets('says a metal has no price yet, and draws only the metals that have one', (
@@ -274,7 +279,7 @@ void main() {
 
       await revealIn(tester, find.text('No price yet'));
       expect(find.text('No price yet'), findsOneWidget);
-      expect(find.byType(MonthsLineChart, skipOffstage: false), findsOneWidget);
+      expect(metalCharts(), findsOneWidget);
       expect(find.text('Platinum', skipOffstage: false), findsOneWidget);
     });
 
@@ -284,7 +289,7 @@ void main() {
       await open(tester, history: metalHistoryShape(empty: true));
 
       await revealIn(tester, find.text('No price history yet. It builds as prices come in.'));
-      expect(find.byType(MonthsLineChart, skipOffstage: false), findsNothing);
+      expect(metalCharts(), findsNothing);
       expect(find.text('Try again', skipOffstage: false), findsNothing);
     });
 
@@ -292,7 +297,7 @@ void main() {
       await open(tester, history: metalHistoryShape(onlyToday: true));
 
       await revealIn(tester, find.text('No price history yet. It builds as prices come in.'));
-      expect(find.byType(MonthsLineChart, skipOffstage: false), findsNothing);
+      expect(metalCharts(), findsNothing);
     });
 
     testWidgets('has no card, and no error, on a server a release behind', (tester) async {
@@ -351,7 +356,7 @@ void main() {
       );
 
       await revealIn(tester, find.text('Metals over time'));
-      expect(find.byType(MonthsLineChart, skipOffstage: false), findsNWidgets(2));
+      expect(metalCharts(), findsNWidgets(2));
       expect(server.authorizations.last, 'Bearer fixture-token-viewer');
       expect(server.served.where((s) => !s.startsWith('GET ')), isEmpty);
     });

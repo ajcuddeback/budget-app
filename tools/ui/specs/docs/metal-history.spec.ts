@@ -64,7 +64,7 @@ test('@doc the Precious metals group: a card for each holding', async ({ page, d
   await expect(group.getByRole('link', { name: 'Gold sovereigns', exact: true })).toBeVisible();
   await doc.capture(
     'tab',
-    'The Precious metals group on Things you own: a card for the gold sovereigns and one for the silver bars, each with its weight, Live price and value, then Metals over time.',
+    'The Precious metals group on Things you own: its heading with 2 things and their value, then a card for the gold sovereigns and one for the silver bars, each with its weight, Live price and value.',
     { focus: group },
   );
 });

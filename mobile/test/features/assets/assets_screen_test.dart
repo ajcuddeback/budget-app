@@ -1,5 +1,6 @@
 import 'package:budget_owl/features/assets/presentation/assets_screen.dart';
 import 'package:budget_owl/features/assets/presentation/holding_route.dart';
+import 'package:budget_owl/features/assets/presentation/metal_history_card.dart';
 import 'package:budget_owl/shared/widgets/hero_card.dart';
 import 'package:budget_owl/shared/widgets/owl_note.dart';
 import 'package:budget_owl/shared/widgets/status_chip.dart';
@@ -44,18 +45,71 @@ void main() {
 
     expect(find.text(r'Worth $26,211.58 today. It counts toward your net worth.'), findsOneWidget);
     expect(find.widgetWithText(FilledButton, 'Add something'), findsOneWidget);
-    // Home and vehicles, Precious metals, Everything else: only the groups with something in.
+    // One group per kind (0.9.1), only the groups with something in.
     final titles = [
-      for (final t in ['Home and vehicles', 'Precious metals', 'Investments', 'Everything else'])
+      for (final t in ['Homes', 'Vehicles', 'Precious metals', 'Investments', 'Everything else'])
         if (find.text(t, skipOffstage: false).evaluate().isNotEmpty) t,
     ];
-    expect(titles, ['Home and vehicles', 'Precious metals', 'Everything else']);
+    expect(titles, ['Vehicles', 'Precious metals', 'Everything else']);
     double top(Finder f) => tester.getTopLeft(f).dy;
     expect(top(car), lessThan(top(gold)));
     expect(top(gold), lessThan(top(guitar)));
     // No hero here: that is Net worth's.
     expect(find.byType(HeroCard), findsNothing);
     expect(p.server.misses, isEmpty);
+  });
+
+  testWidgets('puts Value over time, By type and the metals first, then the groups (0.9.1)', (
+    tester,
+  ) async {
+    await open(tester);
+
+    double top(Finder f) => tester.getTopLeft(f).dy;
+    final overview = find.byKey(const ValueKey('assets-overview'), skipOffstage: false);
+    final metals = find.byKey(const ValueKey('group-metals'), skipOffstage: false);
+    expect(overview, findsOneWidget);
+    expect(find.byKey(const ValueKey('assets-by-type'), skipOffstage: false), findsOneWidget);
+    expect(top(overview), lessThan(top(find.byKey(const ValueKey('group-vehicles')))));
+    expect(top(find.byType(MetalHistoryCard, skipOffstage: false)), lessThan(top(metals)));
+    // A chip per group held, each a way straight to it.
+    for (final id in ['vehicles', 'metals', 'other']) {
+      expect(find.byKey(ValueKey('jump-$id'), skipOffstage: false), findsOneWidget);
+    }
+    // Each group's heading says how many and the server's subtotal.
+    expect(
+      find.descendant(of: metals, matching: find.text(r'$5,511.58'), skipOffstage: false),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a group of more than four starts folded; its heading or chip unfolds it', (
+    tester,
+  ) async {
+    await open(
+      tester,
+      prepare: (server) => server.transform = (path, body) {
+        if (path != '/api/assets' || body is! Map<String, Object?>) return null;
+        final content = body['content'];
+        if (content is! List<Object?>) return null;
+        final gold = content.whereType<Map<String, Object?>>().firstWhere(
+          (a) => a['id'] == 'ast-0002',
+        );
+        return {
+          ...body,
+          'content': [
+            ...content,
+            for (var i = 0; i < 5; i++) {...gold, 'id': 'ast-x$i', 'name': 'Coin $i'},
+          ],
+        };
+      },
+    );
+
+    expect(find.byKey(const ValueKey('asset-ast-x0'), skipOffstage: false), findsNothing);
+    expect(find.byKey(const ValueKey('asset-ast-0001'), skipOffstage: false), findsOneWidget);
+    await tapVisible(tester, find.byKey(const ValueKey('jump-metals')));
+    expect(find.byKey(const ValueKey('asset-ast-x0'), skipOffstage: false), findsOneWidget);
+    await tapVisible(tester, find.byKey(const ValueKey('group-metals')));
+    expect(find.byKey(const ValueKey('asset-ast-x0'), skipOffstage: false), findsNothing);
   });
 
   testWidgets('each card says what it is, where its value came from in words, and its value', (

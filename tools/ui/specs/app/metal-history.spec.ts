@@ -36,7 +36,7 @@ test.describe('metals over time, as an owner', () => {
     await expect(page.getByRole('img', { name: 'Gold value over time' })).toBeVisible();
     await expect(page.getByRole('img', { name: 'Silver value over time' })).toBeVisible();
     await expect(page.getByRole('region', { name: 'Gold', exact: true })).toBeVisible();
-    await expect(page.locator('app-line-chart polyline')).toHaveCount(2);
+    await expect(page.locator('app-metal-history app-line-chart polyline')).toHaveCount(2);
     await expect(page.getByTestId('metal-history-meta')).toHaveText(
       /Every price update · Values in USD/,
     );
@@ -69,7 +69,7 @@ test.describe('metals over time, as an owner', () => {
         'true',
       );
       await expect(meta).toContainText(said);
-      await expect(page.locator('app-line-chart polyline')).toHaveCount(2);
+      await expect(page.locator('app-metal-history app-line-chart polyline')).toHaveCount(2);
       await ui.shot(`metal-history-${name.replace(' ', '-').toLowerCase()}`);
     }
     expect(await ui.a11y('assets, metals over time, all')).toBe(0);
@@ -86,7 +86,7 @@ test.describe('metals over time, as an owner', () => {
 
     const table = page.getByRole('table', { name: 'Metals over time' });
     await expect(table.getByRole('row', { name: /^Platinum No price yet/ })).toBeVisible();
-    await expect(page.locator('app-line-chart polyline')).toHaveCount(2);
+    await expect(page.locator('app-metal-history app-line-chart polyline')).toHaveCount(2);
     await ui.shot('metal-history-unpriced');
     expect(await ui.a11y('assets, a metal with no price')).toBe(0);
     ui.noErrors();
@@ -99,7 +99,7 @@ test.describe('metals over time, as an owner', () => {
     await expect(
       page.getByText('No price history yet. It builds as prices come in.'),
     ).toBeVisible();
-    await expect(page.locator('app-line-chart')).toHaveCount(0);
+    await expect(page.locator('app-metal-history app-line-chart')).toHaveCount(0);
     await ui.shot('metal-history-empty');
     expect(await ui.a11y('assets, no metal history')).toBe(0);
     ui.noErrors();
@@ -170,7 +170,7 @@ test.describe('metals over time, in the dark theme', () => {
   test('the chart and its table stay legible', async ({ page, ui }) => {
     await page.goto('/assets');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-    await expect(page.locator('app-line-chart polyline')).toHaveCount(2);
+    await expect(page.locator('app-metal-history app-line-chart polyline')).toHaveCount(2);
     await page.getByRole('button', { name: '1 year', exact: true }).click();
     await expect(page.getByTestId('metal-history-meta')).toContainText('One point a day');
     await ui.shot('metal-history-dark');

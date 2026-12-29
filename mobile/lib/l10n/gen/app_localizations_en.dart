@@ -1365,6 +1365,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assets_buy_willTake => 'The amount is taken out of this account\'s balance.';
 
   @override
+  String get assets_byType_heading => 'By type';
+
+  @override
   String get assets_chip_estimate => 'Estimate';
 
   @override
@@ -1575,7 +1578,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assets_field_valueAsOf => 'Value as of';
 
   @override
+  String assets_group_countOne(String count) {
+    return '$count thing';
+  }
+
+  @override
+  String assets_group_countOther(String count) {
+    return '$count things';
+  }
+
+  @override
   String get assets_group_homeAndVehicles => 'Home and vehicles';
+
+  @override
+  String get assets_group_homes => 'Homes';
 
   @override
   String get assets_group_investments => 'Investments';
@@ -1585,6 +1601,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get assets_group_other => 'Everything else';
+
+  @override
+  String get assets_group_vehicles => 'Vehicles';
 
   @override
   String get assets_history_change => 'Over this range';
@@ -2114,6 +2133,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assets_invest_valueHeading => 'Value';
 
   @override
+  String get assets_jump_label => 'Go to a group';
+
+  @override
   String get assets_kind_INVESTMENT => 'Investments';
 
   @override
@@ -2193,6 +2215,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get assets_noun_VEHICLE => 'Vehicle';
+
+  @override
+  String get assets_overTime_heading => 'Value over time';
+
+  @override
+  String get assets_overTime_line => 'Things you own';
+
+  @override
+  String get assets_overTime_note => 'What everything here was worth at each month end.';
+
+  @override
+  String assets_overTime_said(String from, String fromMonth, String to, String toMonth) {
+    return 'Things you own: $from in $fromMonth to $to in $toMonth';
+  }
 
   @override
   String assets_phone_holdingFor(String name) {

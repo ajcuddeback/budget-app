@@ -34,10 +34,10 @@ test('@doc the Assets page and adding an asset', async ({ page, doc }) => {
 
   await link.click();
   await expect(page.getByRole('heading', { name: 'Things you own', level: 1 })).toBeVisible();
-  await expect(page.locator('.group-title').first()).toHaveText('Home and vehicles');
+  await expect(page.locator('.group-name').first()).toHaveText('Homes');
   await doc.capture(
     'list',
-    'Things you own: what it is all worth, then a card for each thing in its group: Home and vehicles, Precious metals, Everything else.',
+    'Things you own: what it is all worth, a button for each type, Value over time beside By type, Metals over time, then a card for each thing in its group: Homes, Vehicles, Precious metals, Everything else.',
     { fullPage: true },
   );
 

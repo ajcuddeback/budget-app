@@ -56,10 +56,95 @@
       </app-owl-note>
     }
 
-    @for (group of groups(); track group.heading) {
-      <section class="group" [attr.aria-labelledby]="'group-' + $index">
-        <h2 class="group-title" [id]="'group-' + $index">{{ group.heading | t }}</h2>
-        <ul class="cards">
+    @if (groups().length > 1) {
+      <!-- One chip per group held: unfolds it and goes there. -->
+      <nav class="jump" [attr.aria-label]="'assets.jump.label' | t" data-testid="assets-jump">
+        @for (group of groups(); track group.id) {
+          <button type="button" class="jump-chip" (click)="jump(group)">
+            <app-icon [name]="group.icon" />
+            {{ group.heading | t }}
+          </button>
+        }
+      </nav>
+    }
+
+    @if (groups().length > 0) {
+      <!-- Charts first: what it was all worth over time, then each type's share today. -->
+      <section
+        class="card overview"
+        [class.has-chart]="overTime().length > 0"
+        aria-labelledby="assets-over-time"
+        data-testid="assets-overview"
+      >
+        @if (overTime().length > 0) {
+          <div class="overview-chart">
+            <h2 class="card-title" id="assets-over-time">{{ 'assets.overTime.heading' | t }}</h2>
+            <p class="card-note">{{ 'assets.overTime.note' | t }}</p>
+            <app-line-chart
+              [series]="overTime()"
+              [label]="'assets.overTime.heading' | t"
+              chartId="assets-over-time-chart"
+              scale="fit"
+              [yFormat]="overTimeFormat"
+            />
+          </div>
+        }
+        <div class="overview-types">
+          <h2 class="card-title" [attr.id]="overTime().length > 0 ? null : 'assets-over-time'">
+            {{ 'assets.byType.heading' | t }}
+          </h2>
+          <ul class="types" data-testid="assets-by-type">
+            @for (group of groups(); track group.id) {
+              <li class="type">
+                <span class="type-icon" [attr.data-kind]="group.kind"
+                  ><app-icon [name]="group.icon"
+                /></span>
+                <span class="type-name">
+                  {{ group.heading | t }}
+                  <span class="type-count">{{
+                    group.countKey | t: { count: group.cards.length }
+                  }}</span>
+                </span>
+                @if (group.subtotal; as subtotal) {
+                  <span class="type-total">{{ subtotal | money: baseCurrency() }}</span>
+                }
+              </li>
+            }
+          </ul>
+        </div>
+      </section>
+    }
+
+    @if (historyShown()) {
+      <app-metal-history
+        [history]="history.hasValue() ? history.value() : null"
+        [range]="historyRange()"
+        [failure]="historyFailure()"
+        (rangeChange)="historyRange.set($event)"
+        (retry)="history.reload()"
+      />
+    }
+
+    @for (group of groups(); track group.id) {
+      <section class="group" [id]="'group-' + group.id" [attr.data-testid]="'group-' + group.id">
+        <h2 class="group-title">
+          <button
+            type="button"
+            class="group-toggle"
+            [id]="'group-toggle-' + group.id"
+            [attr.aria-expanded]="isOpen(group)"
+            [attr.aria-controls]="'group-body-' + group.id"
+            (click)="toggle(group)"
+          >
+            <span class="group-chevron" aria-hidden="true"></span>
+            <span class="group-name">{{ group.heading | t }}</span>
+            <span class="group-count">{{ group.countKey | t: { count: group.cards.length } }}</span>
+            @if (group.subtotal; as subtotal) {
+              <span class="group-total">{{ subtotal | money: baseCurrency() }}</span>
+            }
+          </button>
+        </h2>
+        <ul class="cards" [id]="'group-body-' + group.id" [hidden]="!isOpen(group)">
           @for (card of group.cards; track card.asset.id) {
             <li class="card asset" [attr.data-testid]="'asset-' + card.asset.id">
               <div class="asset-head">
@@ -175,15 +260,6 @@
             </li>
           }
         </ul>
-        @if (group.metals && historyShown()) {
-          <app-metal-history
-            [history]="history.hasValue() ? history.value() : null"
-            [range]="historyRange()"
-            [failure]="historyFailure()"
-            (rangeChange)="historyRange.set($event)"
-            (retry)="history.reload()"
-          />
-        }
       </section>
     }
 

@@ -96,16 +96,25 @@ final List<Scenario> scenarios = [
     return phone;
   }),
 
-  // The top of the metals: the group's first cards.
+  // Twenty metals start folded (0.9.1): the group is one line, with its count and subtotal.
+  Scenario('assets-many-metals-folded', bothThemes, (tester, v) async {
+    final phone = await manyMetalsPhone(tester, v);
+    await revealIn(tester, find.byKey(const ValueKey('group-metals')));
+    return phone;
+  }),
+
+  // Unfolded from its heading: the group's first cards.
   Scenario('assets-many-metals-open', bothThemes, (tester, v) async {
     final phone = await manyMetalsPhone(tester, v);
-    await scrollTo(tester, 'Precious metals');
+    await tapVisible(tester, find.byKey(const ValueKey('group-metals')));
+    await revealIn(tester, find.byKey(const ValueKey('group-metals')));
     return phone;
   }),
 
   Scenario('assets-many-metals-viewer', bothThemes, (tester, v) async {
     final phone = await manyMetalsPhone(tester, v, state: 'viewer', who: 'viewer');
-    await scrollTo(tester, 'Precious metals');
+    await tapVisible(tester, find.byKey(const ValueKey('group-metals')));
+    await revealIn(tester, find.byKey(const ValueKey('group-metals')));
     return phone;
   }),
 
