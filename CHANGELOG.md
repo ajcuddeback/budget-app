@@ -11,6 +11,8 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+## [0.9.1] - 2026-12-29
+
 ### What's new
 
 - **No more empty gaps on a wide screen.** Bills & income shows how much is paid, Home compares this month's spending with last month's, and other pages close their gaps.
