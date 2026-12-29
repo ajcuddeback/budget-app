@@ -44,8 +44,11 @@ A PR includes:
 
 ## PR gates
 
-`.github/workflows/pr-gates.yml` posts two statuses on every pull request (issue #195). Neither can
-be argued around, and the owner is the only way past either.
+`.github/workflows/pr-gates.yml` posts two statuses on every pull request (issue #195). They are
+**tripwires that keep agents to the rules, not tamper-proof controls**: an agent that follows the
+rules is stopped by them, and the owner is the only sanctioned way past either. An agent determined
+to cheat could forge them (see the limits below); doing so is a breach of these rules, not a
+workaround.
 
 - **`size-cap`.** A pull request that fixes a bug may change at most **20 files or 1,000 lines**.
   Tests, goldens and other images, generated files (`mobile/lib/l10n/`, `*.g.dart`,
@@ -68,15 +71,27 @@ So label a bug `bug` when you triage it, and name the issue in the fix's pull re
 **Owner-only labels.** Agents act on GitHub as the owner's account, through the Claude app, so a
 `size-ok` or `go-ahead` counts only when the owner applied it himself, in his browser or with his own
 `gh`. The gate rejects a label whose event shows `performed_via_github_app`. An agent never applies
-either label.
+either label. This is a **policy line, not a mechanism**: a label applied with `gh` from the owner's
+own machine, with his own credentials, looks exactly like the owner, because it is his account.
+Only the Claude app's attribution can be told apart.
 
 The workflow runs on `pull_request_target`, `workflow_run` and `issue_comment`, so the copy that
 judges a pull request is the base branch's, never the pull request's. It never checks out or runs
 code, and `tools/workflow-check.sh` refuses a privileged trigger that does, and any other workflow
-that could post a status. Two limits remain, and closing them is the owner's ruleset work (#195): a
-pull request into a `claude/release-*` branch is judged by that branch's copy of the workflow, and
-a workflow edited on a pushed branch could post the same status names. So the rulesets should
-require both statuses, and pin this workflow to `main` where they can.
+that grants itself `statuses: write`. What it cannot stop, and why these are tripwires:
+
+- **A status made with `GITHUB_TOKEN` comes from the same source as any workflow's.** A pull
+  request's own workflow, edited to grant `statuses: write`, could post `size-cap: success`, and a
+  ruleset that requires the status from "GitHub Actions" can't tell the difference. workflow-check
+  flags the edit in review; it does not prevent it.
+- **A pull request into a `claude/release-*` branch is judged by that branch's copy** of the
+  workflow, which an agent can push to directly.
+
+Real enforcement needs two things the owner sets up (#195): a **dedicated GitHub App** that posts
+the two statuses, its private key held in a GitHub **environment whose deployment branches are
+limited to `main`** (so no pull request's workflow can read it), with the rulesets requiring the
+statuses from that app alone; and a **ruleset on `claude/release-*`** that requires a pull request
+and the same statuses, so a fix can't reach a release branch without passing them.
 
 ## Definition of done
 

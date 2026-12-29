@@ -143,8 +143,10 @@ than digging through git history.
   and your recommendation, then wait for their call. Looping (fix, review finds more, fix again) burns
   hours and tokens on a design the owner could settle in minutes (#190 took about 21 hours that way).
   This binds every agent, and the session directing them, without exception. On GitHub the
-  `owner-call` check enforces it, and `size-cap` stops a bug fix over 20 files or 1,000 lines
+  `owner-call` check trips on it, and `size-cap` trips on a bug fix over 20 files or 1,000 lines
   (`docs/guides/git-style.md`). Only the owner's own `go-ahead` or `size-ok` label clears them.
+  They are tripwires that keep agents to the rules, not tamper-proof controls: forging a status
+  or applying an owner-only label yourself is breaking this rule, not satisfying it.
 - **Ask when the security answer is unclear.** Guessing at a security control is worse than
   a question.
 
