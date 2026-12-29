@@ -1204,7 +1204,9 @@ place. Mockup: `../plans/redesign-a/goals-desktop-light.png`. Tokens from `desig
 **No rule above changes**: the client still never subtracts two amounts.
 
 **Layout.** `h1` *"Goals"*, *"Things you're saving up for, together."*, **New goal**. Desktop: a
-two-column grid of goal cards; phone: one column. Under the grid, one `--info-soft` note:
+two-column grid of goal cards; phone: one column. An odd last card spans both columns (0.9.1, owner
+request #3), so no half-row is left empty. *Progress over time* was asked for there, but no read
+returns a goal's history yet; that chart needs a new endpoint and is left for later. Under the grid, one `--info-soft` note:
 *"Setting money aside moves it."* and *"It records a transfer into the goal's account. Undo removes
 only that."* (CLAUDE.md #13).
 

@@ -3340,6 +3340,10 @@ from `design/tokens/warm.css`. **No rule above changes**; every figure is the pl
 Desktop: header (**Pay a card**, **Add a debt**), the **plan card** full width, then the **chart**,
 **Your debts, in order**, **Planned extras** and **Interest**. Phone: the same, one column.
 
+**0.9.1 (owner request #3).** *Planned extras* and *Interest* sit beside the chart only; *Your
+debts, in order* spans both columns under them, so no empty column runs down beside the list. The
+markup and reading order are unchanged (the main column is `display: contents` from 64 rem).
+
 ### The plan card
 
 From `GET /api/debt-plan`, the plan currency's group, the selected strategy:

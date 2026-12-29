@@ -4,122 +4,127 @@
   <p class="page-lede">{{ 'preferences.lede' | t: { name: auth.user()?.displayName ?? '' } }}</p>
 
   <div class="settings-grid">
-    <section class="card" aria-labelledby="look-heading">
-      <h2 class="card-title" id="look-heading">{{ 'preferences.look.heading' | t }}</h2>
-      <div class="stack">
-        <app-preferences-form
-          [membership]="membership"
-          [theme]="theme.choice()"
-          [busy]="saving()"
-          (saved)="save($event)"
-          (themeChosen)="theme.choice.set($event)"
-        />
-        <app-error-alert [error]="error()" />
-        @if (saved()) {
-          <div class="alert alert-success" role="status">
-            <p>{{ 'preferences.saved' | t }}</p>
-          </div>
-        }
-      </div>
-    </section>
-
-    <section class="card" aria-labelledby="privacy-heading">
-      <h2 class="card-title" id="privacy-heading">{{ 'preferences.privacy.heading' | t }}</h2>
-      <ul class="settings-rows">
-        <li class="setting">
-          <span class="setting-text">
-            <span class="setting-label">{{ 'preferences.password' | t }}</span>
-          </span>
-          @if (!changingPassword()) {
-            <button
-              type="button"
-              class="btn btn-secondary btn-small"
-              (click)="changingPassword.set(true)"
-            >
-              {{ 'preferences.passwordChange' | t }}
-            </button>
-          }
-        </li>
-        @if (changingPassword()) {
-          <li class="setting">
-            <div class="stack setting-text">
-              <app-password-form
-                [busy]="passwordBusy()"
-                (submitted)="changePassword($event)"
-                (cancelled)="closePassword()"
-              />
-              <app-error-alert [error]="passwordError()" />
+    <!-- Two columns of cards, each its own stack, so a tall card leaves no hole beside it.
+         Reading order: Look and language, Reminders, then Privacy, About. -->
+    <div class="settings-column">
+      <section class="card" aria-labelledby="look-heading">
+        <h2 class="card-title" id="look-heading">{{ 'preferences.look.heading' | t }}</h2>
+        <div class="stack">
+          <app-preferences-form
+            [membership]="membership"
+            [theme]="theme.choice()"
+            [busy]="saving()"
+            (saved)="save($event)"
+            (themeChosen)="theme.choice.set($event)"
+          />
+          <app-error-alert [error]="error()" />
+          @if (saved()) {
+            <div class="alert alert-success" role="status">
+              <p>{{ 'preferences.saved' | t }}</p>
             </div>
+          }
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="reminders-heading">
+        <h2 class="card-title" id="reminders-heading">{{ 'preferences.reminders.heading' | t }}</h2>
+        <ul class="settings-rows">
+          <li class="setting">
+            <a class="setting-text setting-link" routerLink="/preferences/notifications">
+              <span class="setting-label">{{ 'notifications.heading' | t }}</span>
+              <span class="setting-hint">{{ 'notifications.lede' | t }}</span>
+            </a>
+            <app-icon name="chev-r" />
           </li>
-        }
-        <li class="setting">
-          <span class="setting-text">
-            <span class="setting-label">{{ 'preferences.devices' | t }}</span>
-            @if (devicesSummary(); as summary) {
-              <span class="setting-hint">{{ summary.key | t: { count: summary.count } }}</span>
+          <li class="setting">
+            <a class="setting-text setting-link" routerLink="/preferences/calendar">
+              <span class="setting-label">{{ 'preferences.calendar' | t }}</span>
+              <span class="setting-hint">{{ 'preferences.calendarHint' | t }}</span>
+            </a>
+            <app-icon name="chev-r" />
+          </li>
+        </ul>
+      </section>
+    </div>
+    <div class="settings-column">
+      <section class="card" aria-labelledby="privacy-heading">
+        <h2 class="card-title" id="privacy-heading">{{ 'preferences.privacy.heading' | t }}</h2>
+        <ul class="settings-rows">
+          <li class="setting">
+            <span class="setting-text">
+              <span class="setting-label">{{ 'preferences.password' | t }}</span>
+            </span>
+            @if (!changingPassword()) {
+              <button
+                type="button"
+                class="btn btn-secondary btn-small"
+                (click)="changingPassword.set(true)"
+              >
+                {{ 'preferences.passwordChange' | t }}
+              </button>
             }
-          </span>
-          <a class="btn btn-secondary btn-small" routerLink="/devices">
-            {{ 'preferences.devicesReview' | t }}
-          </a>
-        </li>
-        <li class="setting">
-          <span class="setting-text">
-            <span class="setting-label">{{ 'preferences.signOut' | t }}</span>
-            <span class="setting-hint">{{ 'preferences.signOutHint' | t }}</span>
-          </span>
-          <button type="button" class="btn btn-ghost btn-small" (click)="signOut()">
-            <app-icon name="logout" />
-            {{ 'preferences.signOut' | t }}
-          </button>
-        </li>
-      </ul>
-    </section>
-
-    <section class="card" aria-labelledby="reminders-heading">
-      <h2 class="card-title" id="reminders-heading">{{ 'preferences.reminders.heading' | t }}</h2>
-      <ul class="settings-rows">
-        <li class="setting">
-          <a class="setting-text setting-link" routerLink="/preferences/notifications">
-            <span class="setting-label">{{ 'notifications.heading' | t }}</span>
-            <span class="setting-hint">{{ 'notifications.lede' | t }}</span>
-          </a>
-          <app-icon name="chev-r" />
-        </li>
-        <li class="setting">
-          <a class="setting-text setting-link" routerLink="/preferences/calendar">
-            <span class="setting-label">{{ 'preferences.calendar' | t }}</span>
-            <span class="setting-hint">{{ 'preferences.calendarHint' | t }}</span>
-          </a>
-          <app-icon name="chev-r" />
-        </li>
-      </ul>
-    </section>
-
-    <section class="card" aria-labelledby="about-heading">
-      <h2 class="card-title" id="about-heading">{{ 'preferences.about.heading' | t }}</h2>
-      <ul class="settings-rows">
-        <li class="setting">
-          <span class="setting-text">
-            <span class="setting-label">
-              @if (version(); as current) {
-                {{ 'preferences.version' | t: { version: current } }}
-              } @else {
-                {{ 'app.name' | t }}
+          </li>
+          @if (changingPassword()) {
+            <li class="setting">
+              <div class="stack setting-text">
+                <app-password-form
+                  [busy]="passwordBusy()"
+                  (submitted)="changePassword($event)"
+                  (cancelled)="closePassword()"
+                />
+                <app-error-alert [error]="passwordError()" />
+              </div>
+            </li>
+          }
+          <li class="setting">
+            <span class="setting-text">
+              <span class="setting-label">{{ 'preferences.devices' | t }}</span>
+              @if (devicesSummary(); as summary) {
+                <span class="setting-hint">{{ summary.key | t: { count: summary.count } }}</span>
               }
             </span>
-          </span>
-          <a class="btn btn-ghost btn-small" routerLink="/whats-new">{{ 'nav.whatsNew' | t }}</a>
-        </li>
-        <li class="setting">
-          <span class="setting-text">
-            <span class="setting-label">{{ 'preferences.yourData' | t }}</span>
-            <span class="setting-hint">{{ 'preferences.yourDataHint' | t }}</span>
-          </span>
-          <app-icon name="lock" />
-        </li>
-      </ul>
-    </section>
+            <a class="btn btn-secondary btn-small" routerLink="/devices">
+              {{ 'preferences.devicesReview' | t }}
+            </a>
+          </li>
+          <li class="setting">
+            <span class="setting-text">
+              <span class="setting-label">{{ 'preferences.signOut' | t }}</span>
+              <span class="setting-hint">{{ 'preferences.signOutHint' | t }}</span>
+            </span>
+            <button type="button" class="btn btn-ghost btn-small" (click)="signOut()">
+              <app-icon name="logout" />
+              {{ 'preferences.signOut' | t }}
+            </button>
+          </li>
+        </ul>
+      </section>
+
+      <section class="card" aria-labelledby="about-heading">
+        <h2 class="card-title" id="about-heading">{{ 'preferences.about.heading' | t }}</h2>
+        <ul class="settings-rows">
+          <li class="setting">
+            <span class="setting-text">
+              <span class="setting-label">
+                @if (version(); as current) {
+                  {{ 'preferences.version' | t: { version: current } }}
+                } @else {
+                  {{ 'app.name' | t }}
+                }
+              </span>
+            </span>
+            <a class="btn btn-ghost btn-small" routerLink="/whats-new">{{ 'nav.whatsNew' | t }}</a>
+          </li>
+          <li class="setting">
+            <span class="setting-text">
+              <span class="setting-label">{{ 'preferences.yourData' | t }}</span>
+              <span class="setting-hint">{{ 'preferences.yourDataHint' | t }}</span>
+            </span>
+            <app-icon name="lock" />
+          </li>
+        </ul>
+      </section>
+    </div>
   </div>
 } @else {
   <app-no-household />

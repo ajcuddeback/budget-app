@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 import { MoneyPipe } from '../../core/i18n/format.pipes';
 import { MessageKey, MessageParams } from '../../core/i18n/messages';
 import { TranslatePipe } from '../../core/i18n/t.pipe';
-import { amountFraction, sameAmount } from '../../core/money';
+import { amountFraction, compareAmounts, sameAmount } from '../../core/money';
 import { CategorySpending, SpendingByCategory } from '../../features/insights/data/reports.models';
 
 /** How many categories Home draws; "All categories" opens the rest in Insights. */
@@ -52,6 +52,20 @@ interface Bar {
                     }
             }}
           </p>
+          <!-- This month against last: two bars on one scale. The words above carry both figures,
+               so the drawing is hidden from assistive tech rather than read twice. -->
+          @if (versus(); as versus) {
+            <div class="versus" aria-hidden="true" data-testid="spending-versus">
+              <span class="versus-name">{{ monthName() }}</span>
+              <span class="versus-track"
+                ><span class="versus-fill this" [style.width.%]="versus.now * 100"></span
+              ></span>
+              <span class="versus-name">{{ lastMonthName() }}</span>
+              <span class="versus-track"
+                ><span class="versus-fill last" [style.width.%]="versus.before * 100"></span
+              ></span>
+            </div>
+          }
         }
         @if (bars().length > 0) {
           <ul class="bars" [attr.aria-label]="'home.spending.list' | t: { month: monthName() }">
@@ -104,6 +118,38 @@ interface Bar {
       font-size: 1.125rem;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
+    }
+
+    .versus {
+      display: grid;
+      grid-template-columns: max-content minmax(0, 1fr);
+      align-items: center;
+      gap: var(--space-2) var(--space-3);
+      margin: var(--space-3) 0 var(--space-4);
+      font-size: var(--text-small);
+      color: var(--ink-2);
+    }
+
+    .versus-track {
+      display: block;
+      height: var(--space-3);
+      background: var(--bar-track);
+      border-radius: var(--radius-sm);
+    }
+
+    .versus-fill {
+      display: block;
+      height: 100%;
+      min-width: 2px;
+      border-radius: var(--radius-sm);
+    }
+
+    .versus-fill.this {
+      background: var(--chart-1);
+    }
+
+    .versus-fill.last {
+      background: var(--chart-3);
     }
 
     .bars {
@@ -173,6 +219,26 @@ export class SpendingCardComponent {
   protected readonly hasLastMonth = computed(() => {
     const group = this.group();
     return group !== null && !sameAmount(group.comparedSpending, '0');
+  });
+
+  /**
+   * This month so far and last month in all, each as a fraction of the larger: two ratios through
+   * `amountFraction`, so the bars share one scale and no money is summed.
+   */
+  protected readonly versus = computed<{ now: number; before: number } | null>(() => {
+    const group = this.group();
+    if (group === null || !this.hasLastMonth()) {
+      return null;
+    }
+    const larger =
+      (compareAmounts(group.spending, group.comparedSpending) ?? 0) >= 0
+        ? group.spending
+        : group.comparedSpending;
+    const clamp = (value: number | null) => Math.min(1, Math.max(0, value ?? 0));
+    return {
+      now: clamp(amountFraction(group.spending, larger)),
+      before: clamp(amountFraction(group.comparedSpending, larger)),
+    };
   });
 
   protected readonly others = computed<Said | null>(() => {

@@ -128,7 +128,7 @@ const card = (root: HTMLElement, heading: string): HTMLElement | null =>
 const buttonNamed = (root: Element, name: string) =>
   Array.from(root.querySelectorAll('button')).find((one) => named(one) === name);
 
-const CARDS = ['Coming up', 'Envelopes', 'Spending by category', 'Goals and debt', 'Accounts'];
+const CARDS = ['Coming up', 'Envelopes', 'Goals and debt', 'Accounts', 'Spending by category'];
 
 describe('HomePage', () => {
   beforeEach(() => {
