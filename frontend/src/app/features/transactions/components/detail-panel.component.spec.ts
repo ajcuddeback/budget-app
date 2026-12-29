@@ -164,6 +164,7 @@ async function render(
     candidates?: PlanCandidates | null;
     partner?: Transaction | null;
     payeeCategories?: readonly PayeeCategory[];
+    waitingAskFrom?: string | null;
   } = {},
 ): Promise<Rendered> {
   TestBed.configureTestingModule({});
@@ -177,6 +178,7 @@ async function render(
   fixture.componentRef.setInput('candidates', options.candidates ?? null);
   fixture.componentRef.setInput('partner', options.partner ?? null);
   fixture.componentRef.setInput('payeeCategories', options.payeeCategories ?? []);
+  fixture.componentRef.setInput('waitingAskFrom', options.waitingAskFrom ?? null);
   const emitted: Rendered['emitted'] = [];
   const panel = fixture.componentInstance;
   for (const output of OUTPUTS) {
@@ -345,22 +347,53 @@ describe('DetailPanelComponent: where the row came from', () => {
     expect(buttonNames().some((name) => name.includes('Mark cleared'))).toBe(false);
   });
 
-  it("says a synced pending row is the bank's, still pending, and when the bank was last checked", async () => {
+  it('names the bank a synced pending row came from, and when it was last checked', async () => {
     const synced: Account = {
       ...CURRENT,
-      bank: { openQuestions: 0, lastSyncedAt: '2026-11-12T06:00:00Z' },
+      bank: { openQuestions: 0, lastSyncedAt: '2026-11-12T06:00:00Z', bankName: 'AMEX' },
     };
     const { root } = await render(
       { ...SHOP, synced: true, status: 'PENDING' },
       { account: synced },
     );
     // In the viewer's own zone and locale, as the panel shows it.
-    const checked = TestBed.inject(I18nService).formatDateTime('2026-11-12T06:00:00Z');
+    const i18n = TestBed.inject(I18nService);
+    const date = i18n.formatDate('2026-11-12T06:00:00Z');
+    const time = i18n.formatTime('2026-11-12T06:00:00Z');
 
-    expect(root.textContent).toContain('From your bank, still pending.');
-    expect(root.textContent).toContain(`Checked ${checked}.`);
-    expect(root.textContent).toContain('The amount may change when it clears.');
+    expect(root.querySelector('[data-testid="synced-from"]')?.textContent?.trim()).toBe(
+      `Synced from AMEX · checked ${date} at ${time}.`,
+    );
+    expect(root.textContent).toContain('Still pending. The amount may change when it clears.');
     expect(root.textContent).not.toContain('Typed by hand.');
+    expect(root.textContent).not.toContain('From your bank');
+  });
+
+  it('says "your bank" when the bank gave no name, and nothing of a check before the first', async () => {
+    const synced: Account = { ...CURRENT, bank: { openQuestions: 0 } };
+    const { root } = await render({ ...SHOP, synced: true }, { account: synced });
+
+    expect(root.querySelector('[data-testid="synced-from"]')?.textContent?.trim()).toBe(
+      'Synced from your bank.',
+    );
+    expect(root.querySelector('[data-testid="waiting-how"]')).toBeNull();
+  });
+
+  it('says how a waiting card payment gets paired, and the day it asks', async () => {
+    const synced: Account = {
+      ...CURRENT,
+      bank: { openQuestions: 0, lastSyncedAt: '2026-11-12T06:00:00Z', bankName: 'AMEX' },
+    };
+    const { root } = await render(
+      { ...SHOP, synced: true, amount: '710.07' },
+      { account: synced, waitingAskFrom: '2026-11-18' },
+    );
+    const day = TestBed.inject(I18nService).formatDate('2026-11-18');
+
+    expect(root.querySelector('[data-testid="waiting-how"]')?.textContent?.trim()).toBe(
+      'Budget Owl pairs it on its own when the payment leaving your bank account syncs. ' +
+        `If nothing matches within 5 days, it asks you on ${day}.`,
+    );
   });
 
   it('never offers Mark cleared on a synced row: the bank clears it', async () => {

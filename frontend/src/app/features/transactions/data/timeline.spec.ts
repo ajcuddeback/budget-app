@@ -265,7 +265,7 @@ describe('signalsFrom', () => {
         paired: [],
         questions: [{ row, candidates: [] }],
         waiting: [
-          { row: { ...row, transactionId: 'w1' }, state: 'WAITING', askFrom: '' },
+          { row: { ...row, transactionId: 'w1' }, state: 'WAITING', askFrom: '2027-01-04' },
           { row: { ...row, transactionId: 'w2' }, state: 'ASK', askFrom: '' },
         ],
       },
@@ -274,6 +274,7 @@ describe('signalsFrom', () => {
     expect([...joined.sameOne]).toEqual(['s1']);
     expect([...joined.pairQuestions]).toEqual(['p1']);
     expect([...joined.waiting]).toEqual(['w1']);
+    expect([...joined.askFrom]).toEqual([['w1', '2027-01-04']]);
     expect([...joined.matched]).toEqual(['k1']);
   });
 });

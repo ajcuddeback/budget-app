@@ -20,6 +20,11 @@ export interface RowSignals {
   readonly pairQuestions: ReadonlySet<string>;
   /** `GET /api/bank-pairs` card payments still waiting for the bank's side. */
   readonly waiting: ReadonlySet<string>;
+  /**
+   * The day each waiting card payment is asked about if nothing has matched it (`askFrom`, the
+   * pairing window's end, ADR-0082). Absent for a row that is not waiting.
+   */
+  readonly askFrom: ReadonlyMap<string, string>;
   /** Marked by a statement name, or paired by the matcher: "Matched by Budget Owl". */
   readonly matched: ReadonlySet<string>;
 }
@@ -29,6 +34,7 @@ export const NO_SIGNALS: RowSignals = {
   sameOne: new Set(),
   pairQuestions: new Set(),
   waiting: new Set(),
+  askFrom: new Map(),
   matched: new Set(),
 };
 
@@ -51,15 +57,13 @@ export function signalsFrom(
       sameOne.add(question.match.transactionId);
     }
   }
+  const waiting = (pairs?.waiting ?? []).filter((one) => one.state === 'WAITING');
   return {
     billAsks,
     sameOne,
     pairQuestions: new Set((pairs?.questions ?? []).map((question) => question.row.transactionId)),
-    waiting: new Set(
-      (pairs?.waiting ?? [])
-        .filter((one) => one.state === 'WAITING')
-        .map((one) => one.row.transactionId),
-    ),
+    waiting: new Set(waiting.map((one) => one.row.transactionId)),
+    askFrom: new Map(waiting.map((one) => [one.row.transactionId, one.askFrom])),
     matched: new Set([
       ...(inbox?.marked ?? []).map((mark) => mark.transactionId),
       ...(pairs?.paired ?? []).flatMap((pair) => [pair.from.transactionId, pair.to.transactionId]),

@@ -178,10 +178,12 @@ describe('TransactionListComponent: the day-grouped timeline', () => {
     const { rowNamed } = await render([SHOP], { signals: { waiting: new Set(['t1']) } });
 
     const row = rowNamed('Tesco');
-    expect(row.textContent).toContain('Waiting for the payment from your bank');
+    expect(row.textContent).toContain(
+      'Card payment · waiting for the payment from your bank account',
+    );
     expect(row.textContent).not.toContain('Needs a category');
     expect(row.getAttribute('aria-label')).toBe(
-      'Tesco, minus £42.50, Waiting for the payment from your bank, Today',
+      'Tesco, minus £42.50, Card payment · waiting for the payment from your bank account, Today',
     );
   });
 
