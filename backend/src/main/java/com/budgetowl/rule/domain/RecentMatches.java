@@ -55,7 +55,8 @@ public final class RecentMatches {
 
         public Recent {
             Objects.requireNonNull(latest, "latest");
-            if (count < 0 || (count == 0) != latest.isEmpty()) {
+            boolean none = count == 0;
+            if (count < 0 || none != latest.isEmpty()) {
                 throw new IllegalArgumentException("a count needs its latest row");
             }
         }
