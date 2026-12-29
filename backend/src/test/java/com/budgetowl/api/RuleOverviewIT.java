@@ -1,0 +1,229 @@
+package com.budgetowl.api;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.util.UUID;
+import org.junit.jupiter.api.DisplayNameGeneration;
+import org.junit.jupiter.api.DisplayNameGenerator;
+import org.junit.jupiter.api.Test;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+
+/**
+ * The Rules page's reads over real HTTP against real PostgreSQL (#196, docs/features/rules.md):
+ * every kind listed with what it matched recently, read by any member, and the summary the shell
+ * lists the page by. Both routes are in {@link RuleIT#everyRoute()}, so the authorization sweeps
+ * prove the {@code 401}s on both transports.
+ */
+@DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
+class RuleOverviewIT extends ApiTestBase {
+
+    private static final JsonMapper JSON = JsonMapper.builder().build();
+
+    private static LocalDate today() {
+        return LocalDate.now(ZoneOffset.UTC);
+    }
+
+    private static JsonNode read(ApiResponse response) {
+        assertThat(response.status()).as(response.body()).isEqualTo(200);
+        return JSON.readTree(response.body());
+    }
+
+    private UUID typed(
+            ApiClient client, UUID account, LocalDate date, String amount, String payee) {
+        ApiResponse created =
+                client.post(
+                        "/api/transactions",
+                        """
+                        {"accountId":"%s","date":"%s","amount":"%s","payeeName":"%s"}
+                        """
+                                .formatted(account, date, amount, payee));
+        assertThat(created.status()).as(created.body()).isEqualTo(201);
+        return UUID.fromString(created.stringField("id"));
+    }
+
+    private UUID bill(ApiClient client, String name, String amount, String extra) {
+        LocalDate due = today().getDayOfMonth() <= 28 ? today() : today().withDayOfMonth(28);
+        ApiResponse made =
+                client.post(
+                        "/api/bills",
+                        """
+                        {"name":"%s","expectedAmount":"%s",
+                         "schedule":{"kind":"MONTHLY","dayOfMonth":%d}%s}
+                        """
+                                .formatted(name, amount, due.getDayOfMonth(), extra));
+        assertThat(made.status()).as(made.body()).isEqualTo(201);
+        return UUID.fromString(made.stringField("id"));
+    }
+
+    private void connectABank(UUID household) {
+        jdbc.update(
+                "INSERT INTO bank_connections (id, household_id, provider, secret, nonce, key_id,"
+                        + " status, suspend_reason, confirmed_marker, created_by)"
+                        + " VALUES (?, ?, 'SIMPLEFIN', '\\x00'::bytea,"
+                        + " decode(repeat('00', 12), 'hex'), 'k1', 'SUSPENDED', 'RESTORED',"
+                        + " gen_random_uuid(), ?)",
+                UUID.randomUUID(),
+                household,
+                userIdOf(OWNER_EMAIL));
+    }
+
+    private UUID household() {
+        return jdbc.queryForObject("SELECT id FROM households", UUID.class);
+    }
+
+    @Test
+    void a_household_with_no_bank_and_no_rule_is_not_listed_and_its_page_is_empty() {
+        Household home = seedHousehold();
+
+        JsonNode summary = read(home.viewer().get("/api/rules/summary"));
+        JsonNode overview = read(home.viewer().get("/api/rules/overview"));
+
+        assertThat(summary.get("listed").asBoolean()).isFalse();
+        assertThat(summary.get("count").asInt()).isZero();
+        assertThat(overview.get("recentDays").asInt()).isEqualTo(90);
+        assertThat(overview.get("categorise")).isEmpty();
+        assertThat(overview.get("bills")).isEmpty();
+        assertThat(overview.get("bankRows")).isEmpty();
+        assertThat(overview.get("bankRowsMore").asInt()).isZero();
+    }
+
+    @Test
+    void a_bank_connection_lists_the_page_before_any_rule_exists() {
+        Household home = seedHousehold();
+        connectABank(household());
+
+        JsonNode summary = read(home.member().get("/api/rules/summary"));
+
+        assertThat(summary.get("listed").asBoolean()).isTrue();
+        assertThat(summary.get("count").asInt()).isZero();
+    }
+
+    @Test
+    void one_rule_of_any_kind_lists_the_page_without_a_bank() {
+        Household home = seedHousehold();
+        ApiResponse created =
+                home.owner()
+                        .post(
+                                "/api/rules",
+                                "{\"matchKind\":\"EXACT\",\"matchText\":\"X\","
+                                        + "\"renameTo\":\"Y\"}");
+        assertThat(created.status()).as(created.body()).isEqualTo(201);
+
+        JsonNode summary = read(home.viewer().get("/api/rules/summary"));
+
+        assertThat(summary.get("listed").asBoolean()).isTrue();
+        assertThat(summary.get("count").asInt()).isEqualTo(1);
+    }
+
+    @Test
+    void every_kind_is_listed_with_what_it_matched_recently_and_a_viewer_may_read_it() {
+        Household home = seedHousehold();
+        UUID checking = createAccount(home.owner(), "Checking", "4412");
+        UUID food = createCategory(home.owner(), "Food", "EXPENSE", null);
+        ApiResponse rule =
+                home.owner()
+                        .post(
+                                "/api/rules",
+                                "{\"matchKind\":\"CONTAINS\",\"matchText\":\"kroger\","
+                                        + "\"categoryId\":\""
+                                        + food
+                                        + "\"}");
+        assertThat(rule.status()).as(rule.body()).isEqualTo(201);
+        ApiResponse shadowed =
+                home.owner()
+                        .post(
+                                "/api/rules",
+                                "{\"matchKind\":\"EXACT\",\"matchText\":\"Shell\","
+                                        + "\"renameTo\":\"Shell fuel\"}");
+        assertThat(shadowed.status()).as(shadowed.body()).isEqualTo(201);
+        UUID teco = bill(home.owner(), "TECO", "65.00", "");
+        ApiResponse named =
+                home.owner()
+                        .put(
+                                "/api/bills/" + teco + "/statement-names",
+                                "{\"names\":[{\"matchText\":\"TECO\",\"accountId\":\""
+                                        + checking
+                                        + "\"}]}");
+        assertThat(named.status()).as(named.body()).isEqualTo(200);
+        typed(home.owner(), checking, today().minusDays(3), "-54.20", "KROGER #123");
+        typed(home.owner(), checking, today().minusDays(200), "-9.99", "KROGER #123");
+        typed(home.owner(), checking, today().minusDays(1), "-65.00", "TECO PEOPLES");
+        typed(home.owner(), checking, today().minusDays(2), "12.00", "TECO PEOPLES");
+        UUID answered = typed(home.owner(), checking, today().minusDays(4), "-500.00", "PAYMENT");
+        jdbc.update(
+                "INSERT INTO bank_row_answers (id, household_id, transaction_id, answer)"
+                        + " VALUES (gen_random_uuid(), ?, ?, 'OUTSIDE')",
+                household(),
+                answered);
+
+        JsonNode overview = read(home.viewer().get("/api/rules/overview"));
+        JsonNode summary = read(home.viewer().get("/api/rules/summary"));
+
+        assertThat(overview.get("categorise")).hasSize(2);
+        JsonNode kroger = overview.get("categorise").get(1);
+        assertThat(kroger.get("rule").get("matchText").asString()).isEqualTo("kroger");
+        assertThat(kroger.get("rule").get("categoryName").asString()).isEqualTo("Food");
+        assertThat(kroger.get("recent").get("count").asInt())
+                .as("the row from 200 days ago is outside the window")
+                .isEqualTo(1);
+        assertThat(kroger.get("recent").get("latest").get("amount").asString())
+                .isEqualTo("-54.2000");
+        assertThat(kroger.get("recent").get("latest").get("payeeName").asString())
+                .isEqualTo("KROGER #123");
+        assertThat(overview.get("categorise").get(0).get("recent").get("count").asInt()).isZero();
+        assertThat(overview.get("categorise").get(0).get("recent").get("latest").isNull()).isTrue();
+
+        JsonNode name = overview.get("bills").get(0);
+        assertThat(name.get("billId").asString()).isEqualTo(teco.toString());
+        assertThat(name.get("billName").asString()).isEqualTo("TECO");
+        assertThat(name.get("billActive").asBoolean()).isTrue();
+        assertThat(name.get("matchKind").asString()).isEqualTo("CONTAINS");
+        assertThat(name.get("accountName").asString()).isEqualTo("Checking");
+        assertThat(name.get("amountFrom").asString()).isEqualTo("65.0000");
+        assertThat(name.get("amountTo").asString()).isEqualTo("65.0000");
+        assertThat(name.get("currency").asString()).isEqualTo("USD");
+        assertThat(name.get("remembered").asBoolean()).isFalse();
+        assertThat(name.get("recent").get("count").asInt())
+                .as("money out only: the refund is not a payment")
+                .isEqualTo(1);
+
+        JsonNode answer = overview.get("bankRows").get(0);
+        assertThat(answer.get("transactionId").asString()).isEqualTo(answered.toString());
+        assertThat(answer.get("answer").asString()).isEqualTo("OUTSIDE");
+        assertThat(answer.get("amount").asString()).isEqualTo("-500.0000");
+        assertThat(answer.get("payeeName").asString()).isEqualTo("PAYMENT");
+        assertThat(answer.get("accountName").asString()).isEqualTo("Checking");
+
+        assertThat(summary.get("count").asInt()).as("two rules, one name, one answer").isEqualTo(4);
+        assertThat(summary.get("listed").asBoolean()).isTrue();
+    }
+
+    @Test
+    void a_varying_bill_shows_its_range_and_the_debt_it_can_pay_down() {
+        Household home = seedHousehold();
+        UUID car =
+                bill(
+                        home.owner(),
+                        "Car loan",
+                        "300.00",
+                        ",\"amountVaries\":true,\"tolerance\":\"25.00\"");
+        createDebt(home.owner(), "Honda", "9000.00", "5.0", "300.00", car);
+        ApiResponse named =
+                home.owner()
+                        .put(
+                                "/api/bills/" + car + "/statement-names",
+                                "{\"names\":[{\"matchText\":\"HONDA FIN\",\"matchKind\":\"STARTS_WITH\"}]}");
+        assertThat(named.status()).as(named.body()).isEqualTo(200);
+
+        JsonNode name = read(home.member().get("/api/rules/overview")).get("bills").get(0);
+
+        assertThat(name.get("amountFrom").asString()).isEqualTo("275.0000");
+        assertThat(name.get("amountTo").asString()).isEqualTo("325.0000");
+        assertThat(name.get("debtName").asString()).isEqualTo("Honda");
+        assertThat(name.get("matchKind").asString()).isEqualTo("STARTS_WITH");
+        assertThat(name.get("accountId").isNull()).isTrue();
+    }
+}

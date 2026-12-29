@@ -39,6 +39,9 @@ class RuleIT extends ImportApiTestBase {
         UUID any = UUID.fromString("00000000-0000-4000-8000-00000000f00d");
         return List.of(
                 new Endpoint("GET", "/api/rules", null),
+                // The Rules page's reads (#196, RuleOverviewIT).
+                new Endpoint("GET", "/api/rules/summary", null),
+                new Endpoint("GET", "/api/rules/overview", null),
                 new Endpoint("POST", "/api/rules", ruleBody("EXACT", "X", null)),
                 new Endpoint(
                         "PATCH",
