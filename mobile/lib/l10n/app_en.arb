@@ -6961,6 +6961,14 @@
       }
     }
   },
+  "bills_income_keepsLinkedNote": "The linked transaction isn't changed. Only this paycheck's figure is.",
+  "@bills_income_keepsLinkedNote": {
+    "description": "Web en.json \"bills.income.keepsLinkedNote\"."
+  },
+  "bills_income_keepsRecordedNote": "The deposit stays in its account. Its amount changes to match.",
+  "@bills_income_keepsRecordedNote": {
+    "description": "Web en.json \"bills.income.keepsRecordedNote\"."
+  },
   "bills_income_maxHours": "Most",
   "@bills_income_maxHours": {
     "description": "Web en.json \"bills.income.maxHours\"."
@@ -7013,14 +7021,9 @@
   "@bills_income_plannedAmount": {
     "description": "Web en.json \"bills.income.plannedAmount\"."
   },
-  "bills_income_plannedAmountHint": "This paycheck and later ones plan this, in {currency}. No money moves.",
+  "bills_income_plannedAmountHint": "This and later paychecks plan this. Any later pay change is replaced. No money moves.",
   "@bills_income_plannedAmountHint": {
-    "description": "Web en.json \"bills.income.plannedAmountHint\".",
-    "placeholders": {
-      "currency": {
-        "type": "String"
-      }
-    }
+    "description": "Web en.json \"bills.income.plannedAmountHint\"."
   },
   "bills_income_plannedChanged": "Planned amount saved.",
   "@bills_income_plannedChanged": {
@@ -15546,7 +15549,7 @@
   "@error_income_name_taken": {
     "description": "Web en.json \"error.income-name-taken\"."
   },
-  "error_income_pay_kind_required": "This pay is hourly. Update the app to change it — nothing has been saved.",
+  "error_income_pay_kind_required": "That pay is hourly, so a single amount can't replace it. Nothing was saved.",
   "@error_income_pay_kind_required": {
     "description": "Web en.json \"error.income-pay-kind-required\"."
   },

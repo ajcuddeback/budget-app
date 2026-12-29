@@ -141,8 +141,9 @@ Already recorded the deposit? On **Transactions**, you can also select **Link to
 See [Link a transaction to a bill or paycheck](link-a-transaction-to-a-bill-or-paycheck.md).
 
 Got the amount wrong? Select **More** on the paycheck's row, then **Change the amount received**.
-The window opens on the amount you recorded. Type the right one and select **Received**. The money
-added to the account changes to match.
+The window opens on the amount you recorded. Type the right one and select **Received**. Money the
+paycheck added changes to match, in the account it went to. If the paycheck is linked to a
+transaction you recorded yourself, that transaction isn't changed.
 
 Didn't it arrive at all? Select **More** on the paycheck's row, then **Undo**. The paycheck goes back to the plan, and the money it added is taken
 back out of the account.
@@ -152,10 +153,11 @@ back out of the account.
 
 ## Changing your mind
 
-**One paycheck expected to be different?** Select **More** on that paycheck's row. It starts with
+**Pay changing from a certain paycheck?** Select **More** on that paycheck's row. It starts with
 **Planned** and the amount planned for that date. Select **Change the planned amount**. The window
-opens on that date's amount. Type the new one and select **Save**. That paycheck and the ones after
-it plan the new amount; earlier ones keep theirs. No money moves: it's the plan.
+opens on that date's amount. Type the new one and select **Save**. That paycheck and every one after
+it plan the new amount; earlier ones keep theirs. If you'd already set a pay change for a later
+date, it's replaced by this one. No money moves: it's the plan.
 
 To change the whole source, select **More** on its row, then **Edit the whole schedule** (just
 **Edit** on a source with no paycheck this month). There you change a name, the usual pay, a

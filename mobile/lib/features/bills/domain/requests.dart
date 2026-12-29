@@ -331,10 +331,12 @@ Map<String, Object?> incomePatch(IncomeSource original, IncomeForm form, Calenda
 
 /// One paycheck's plan figure, changed from its own pay date: a fixed amount from [payDate] on
 /// (ADR-0044). The server replaces any terms that started on or after it, so later paychecks plan
-/// this too, and earlier ones keep theirs. The same `PATCH` the edit sheet sends, terms only.
+/// this too, and earlier ones keep theirs. A pay change set for a later date is replaced.
+///
+/// **No `payKind`**: the amount alone, as an older client sends, so the server's guard refuses it
+/// (`409 income-pay-kind-required`) rather than replace hourly pay set for a later date.
 Map<String, Object?> plannedFromPatch(int version, String amount, CalendarDate payDate) => {
   'version': version,
-  'payKind': 'FIXED',
   'amount': amount.trim(),
   'effectiveFrom': payDate.iso,
 };
@@ -351,17 +353,22 @@ Map<String, Object?> retireIncomePatch(int version, CalendarDate endDate) => {
 /// left out when the source has no account to write it in (a deposit already recorded is linked
 /// instead, [linkDepositBody]). `requireDeposit` is always sent (#115): a receipt that would leave
 /// no deposit is refused (`422 paycheck-needs-deposit`) instead of ticked.
+///
+/// [keepTransactionId] is the deposit a received paycheck is already linked to (and did not
+/// record): sent back with a changed amount, it keeps the link. Never with [recordDeposit].
 Map<String, Object?> receiveBody(
   String receivedAmount, {
   bool recordDeposit = false,
+  String? keepTransactionId,
   String? bankMatchToken,
   bool bankRowsDeclined = false,
 }) => {
   'receivedAmount': receivedAmount.trim(),
+  'transactionId': ?keepTransactionId,
   if (bankRowsDeclined) 'bankRowsDeclined': true,
   // Using the bank's row records nothing, so it never goes with `recordDeposit` (rule 30).
   'bankMatchToken': ?bankMatchToken,
-  if (recordDeposit && bankMatchToken == null) 'recordDeposit': true,
+  if (recordDeposit && bankMatchToken == null && keepTransactionId == null) 'recordDeposit': true,
   'requireDeposit': true,
 };
 
