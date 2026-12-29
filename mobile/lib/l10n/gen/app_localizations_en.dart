@@ -3476,7 +3476,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bank_pairs_undone => 'Undone. Both are back as they were.';
 
   @override
-  String get bank_pairs_waiting => 'Card payment · waiting for the payment from your bank account';
+  String get bank_pairs_waiting => 'Card payment · waiting for your bank account';
 
   @override
   String get bank_pending_heading => 'Pending at the bank';

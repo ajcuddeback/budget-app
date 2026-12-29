@@ -5147,7 +5147,7 @@
   "@bank_pairs_undone": {
     "description": "Web en.json \"bank.pairs.undone\"."
   },
-  "bank_pairs_waiting": "Card payment · waiting for the payment from your bank account",
+  "bank_pairs_waiting": "Card payment · waiting for your bank account",
   "@bank_pairs_waiting": {
     "description": "Web en.json \"bank.pairs.waiting\"."
   },

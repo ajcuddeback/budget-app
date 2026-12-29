@@ -3753,7 +3753,7 @@
   "bank.pairs.ask.title": "Paid from an account Budget Owl doesn't track?",
   "bank.pairs.ask.yes": "Yes, mark it",
   "bank.pairs.ask.no": "No",
-  "bank.pairs.waiting": "Card payment · waiting for the payment from your bank account",
+  "bank.pairs.waiting": "Card payment · waiting for your bank account",
   "bank.pairs.matchedTitle": "Matched from your bank",
   "bank.pairs.paired.card": "Paired the {amount} card payment from {from} ({fromDate} to {toDate})",
   "bank.pairs.paired.transfer": "Paired the {amount} from {from} to {to} ({fromDate} to {toDate})",

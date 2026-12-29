@@ -5921,7 +5921,7 @@ abstract class AppLocalizations {
   /// Web en.json "bank.pairs.waiting".
   ///
   /// In en, this message translates to:
-  /// **'Card payment · waiting for the payment from your bank account'**
+  /// **'Card payment · waiting for your bank account'**
   String get bank_pairs_waiting;
 
   /// Web en.json "bank.pending.heading".
