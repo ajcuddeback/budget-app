@@ -1,18 +1,18 @@
 import 'dart:async';
 
-import 'package:budget_owl/core/cache/cached_resource.dart';
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/money/money.dart';
-import 'package:budget_owl/core/theme/app_theme.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/features/accounts/data/accounts.dart';
-import 'package:budget_owl/features/bank/data/bank_repository.dart';
-import 'package:budget_owl/features/bank/domain/bank.dart';
-import 'package:budget_owl/shared/figures.dart';
-import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/cache/cached_resource.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/money/money.dart';
+import 'package:nightjar/core/theme/app_theme.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/features/accounts/data/accounts.dart';
+import 'package:nightjar/features/bank/data/bank_repository.dart';
+import 'package:nightjar/features/bank/domain/bank.dart';
+import 'package:nightjar/shared/figures.dart';
+import 'package:nightjar/shared/widgets/plan_widgets.dart';
 
 /// How long typing rests before the bank's rows are asked for again.
 const Duration bankRowSettles = Duration(milliseconds: 300);

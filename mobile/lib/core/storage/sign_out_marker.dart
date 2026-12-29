@@ -1,8 +1,8 @@
 import 'dart:io';
 
-import 'package:budget_owl/core/config/environment.dart';
-import 'package:budget_owl/core/http/api_client.dart' show debugLogFailure;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nightjar/core/config/environment.dart';
+import 'package:nightjar/core/http/api_client.dart' show debugLogFailure;
 
 /// A session is being ended on this phone, and is not yet known to have been (round 7, W2).
 ///

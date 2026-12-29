@@ -1,7 +1,7 @@
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/core/money/money.dart';
-import 'package:budget_owl/features/accounts/data/accounts.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/core/money/money.dart';
+import 'package:nightjar/features/accounts/data/accounts.dart';
 
 /// What money moved does to an investment's value (#161, ADR-0079): the bank's figure is the
 /// value, a value entry follows the money, or the cash line does. An unknown one from a newer

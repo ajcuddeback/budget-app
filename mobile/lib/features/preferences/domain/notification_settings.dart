@@ -1,4 +1,4 @@
-import 'package:budget_owl/core/json/json.dart';
+import 'package:nightjar/core/json/json.dart';
 
 /// Where a member's notifications go (docs/features/notifications.md rule 5).
 enum DestinationKind { ntfy, webhook }

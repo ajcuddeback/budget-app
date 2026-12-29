@@ -1,5 +1,5 @@
-import 'package:budget_owl/core/cache/cached_resource.dart';
-import 'package:budget_owl/core/errors/app_error.dart';
+import 'package:nightjar/core/cache/cached_resource.dart';
+import 'package:nightjar/core/errors/app_error.dart';
 
 /// Several reads shown as one screen: data only when **every** read has some, and stale — labelled
 /// — as soon as **any** refresh failed.

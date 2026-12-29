@@ -1,14 +1,14 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:budget_owl/core/http/user_trust.dart';
-import 'package:budget_owl/core/server/server_address.dart';
-import 'package:budget_owl/core/server/server_check.dart';
 import 'package:dio/dio.dart';
 import 'package:dio/io.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nightjar/core/http/user_trust.dart';
+import 'package:nightjar/core/server/server_address.dart';
+import 'package:nightjar/core/server/server_check.dart';
 
 /// The transport every request goes through. Overridden in tests by the fixture fake
 /// (test/support/fixture_server.dart), which answers only generated exchanges.

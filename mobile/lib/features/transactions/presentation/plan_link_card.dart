@@ -1,14 +1,14 @@
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/money/money.dart';
-import 'package:budget_owl/core/theme/app_theme.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/features/transactions/domain/plan_link.dart';
-import 'package:budget_owl/features/transactions/domain/transaction.dart';
-import 'package:budget_owl/features/transactions/presentation/plan_candidate_options.dart';
-import 'package:budget_owl/shared/debt_box.dart';
-import 'package:budget_owl/shared/widgets/plan_widgets.dart';
-import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/money/money.dart';
+import 'package:nightjar/core/theme/app_theme.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/features/transactions/domain/plan_link.dart';
+import 'package:nightjar/features/transactions/domain/transaction.dart';
+import 'package:nightjar/features/transactions/presentation/plan_candidate_options.dart';
+import 'package:nightjar/shared/debt_box.dart';
+import 'package:nightjar/shared/widgets/plan_widgets.dart';
+import 'package:nightjar/shared/widgets/status.dart';
 
 /// "Is this a bill?" / "Is this a paycheck you expected?" (#112): the card that attaches a
 /// transaction already recorded to what it paid.

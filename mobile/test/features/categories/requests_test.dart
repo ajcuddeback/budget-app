@@ -1,6 +1,6 @@
-import 'package:budget_owl/features/categories/data/categories.dart';
-import 'package:budget_owl/features/categories/domain/requests.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nightjar/features/categories/data/categories.dart';
+import 'package:nightjar/features/categories/domain/requests.dart';
 
 import '../../support/fixture_server.dart';
 

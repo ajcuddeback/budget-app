@@ -1,13 +1,13 @@
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/money/money.dart';
-import 'package:budget_owl/features/assets/domain/asset.dart';
-import 'package:budget_owl/features/assets/domain/metal_history.dart';
-import 'package:budget_owl/l10n/gen/app_localizations.dart';
-import 'package:budget_owl/shared/year_month.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/money/money.dart';
+import 'package:nightjar/features/assets/domain/asset.dart';
+import 'package:nightjar/features/assets/domain/metal_history.dart';
+import 'package:nightjar/l10n/gen/app_localizations.dart';
+import 'package:nightjar/shared/year_month.dart';
 
 /// The asset screens' sentences, the web's `asset-text.ts`: each from the server's figures, none
 /// worked out here.

@@ -1,7 +1,7 @@
-import 'package:budget_owl/features/transactions/presentation/transaction_detail_sheet.dart';
-import 'package:budget_owl/l10n/gen/app_localizations_en.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/features/transactions/presentation/transaction_detail_sheet.dart';
+import 'package:nightjar/l10n/gen/app_localizations_en.dart';
 
 import '../../support/fixture_server.dart';
 import '../../support/harness.dart';

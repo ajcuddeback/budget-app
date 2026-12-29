@@ -1,6 +1,6 @@
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/features/assets/domain/asset.dart';
-import 'package:budget_owl/shared/figures.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/features/assets/domain/asset.dart';
+import 'package:nightjar/shared/figures.dart';
 
 /// A car's details and its estimated value (#151, assets.md "Vehicle value"), the web's
 /// `vehicle-form.ts`. Amounts and the rate stay strings (ADR-0006); a model year is a whole

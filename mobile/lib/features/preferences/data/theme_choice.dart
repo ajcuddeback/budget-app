@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:budget_owl/core/storage/device_word.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/storage/device_word.dart';
 
 /// Light, dark, or whatever the phone is set to — the web's theme override, kept **on this phone**
 /// as the web keeps it in one browser (`ThemeService`), and never sent to the server.

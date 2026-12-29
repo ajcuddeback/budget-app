@@ -1,16 +1,16 @@
 import 'dart:async';
 
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/features/debt/presentation/debt_formats.dart';
-import 'package:budget_owl/features/goals/domain/goal.dart';
-import 'package:budget_owl/features/goals/domain/requests.dart';
-import 'package:budget_owl/shared/said.dart';
-import 'package:budget_owl/shared/widgets/plan_widgets.dart';
-import 'package:budget_owl/shared/year_month.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/features/debt/presentation/debt_formats.dart';
+import 'package:nightjar/features/goals/domain/goal.dart';
+import 'package:nightjar/features/goals/domain/requests.dart';
+import 'package:nightjar/shared/said.dart';
+import 'package:nightjar/shared/widgets/plan_widgets.dart';
+import 'package:nightjar/shared/year_month.dart';
 
 /// How long typing settles before the server is asked: "3500" is one question.
 const Duration goalPreviewSettles = Duration(milliseconds: 350);

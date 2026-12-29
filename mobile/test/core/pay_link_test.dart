@@ -1,8 +1,8 @@
-import 'package:budget_owl/l10n/gen/app_localizations.dart';
-import 'package:budget_owl/shared/widgets/pay_link.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/l10n/gen/app_localizations.dart';
+import 'package:nightjar/shared/widgets/pay_link.dart';
 
 /// "Pay at tesla.com ↗" (bills-and-income.md, "Where to pay"): the host as its text, and the
 /// address handed to the phone's own browser, never anything but http or https.

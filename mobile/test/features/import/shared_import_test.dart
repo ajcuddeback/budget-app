@@ -1,11 +1,11 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:budget_owl/core/platform/shared_file.dart';
-import 'package:budget_owl/core/routing/router.dart';
-import 'package:budget_owl/core/session/session.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nightjar/core/platform/shared_file.dart';
+import 'package:nightjar/core/routing/router.dart';
+import 'package:nightjar/core/session/session.dart';
 
 import '../../support/fake_shared_file.dart';
 import '../../support/fixture_server.dart';

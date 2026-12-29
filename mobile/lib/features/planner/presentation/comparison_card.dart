@@ -1,11 +1,11 @@
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/money/money.dart';
-import 'package:budget_owl/core/theme/app_theme.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/features/planner/domain/planner.dart';
-import 'package:budget_owl/l10n/gen/app_localizations.dart';
-import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/money/money.dart';
+import 'package:nightjar/core/theme/app_theme.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/features/planner/domain/planner.dart';
+import 'package:nightjar/l10n/gen/app_localizations.dart';
+import 'package:nightjar/shared/widgets/plan_widgets.dart';
 
 /// One month, real beside scenario: income, committed and What's left, each as its own block with
 /// **Real**, **Scenario** and **Difference** stacked under its name, because three columns do not fit

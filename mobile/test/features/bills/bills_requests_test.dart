@@ -1,8 +1,8 @@
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/features/bills/domain/bill.dart';
-import 'package:budget_owl/features/bills/domain/requests.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/features/bills/domain/bill.dart';
+import 'package:nightjar/features/bills/domain/requests.dart';
 
 import '../recorded.dart';
 

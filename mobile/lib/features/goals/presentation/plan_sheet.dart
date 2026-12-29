@@ -1,18 +1,18 @@
 import 'dart:async';
 
-import 'package:budget_owl/core/cache/cached_resource.dart';
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/features/goals/data/goals_repository.dart';
-import 'package:budget_owl/features/goals/domain/goal.dart';
-import 'package:budget_owl/features/goals/domain/requests.dart';
-import 'package:budget_owl/features/goals/presentation/goal_previews.dart';
-import 'package:budget_owl/shared/figures.dart';
-import 'package:budget_owl/shared/widgets/plan_widgets.dart';
-import 'package:budget_owl/shared/widgets/status.dart';
-import 'package:budget_owl/shared/year_month.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/cache/cached_resource.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/features/goals/data/goals_repository.dart';
+import 'package:nightjar/features/goals/domain/goal.dart';
+import 'package:nightjar/features/goals/domain/requests.dart';
+import 'package:nightjar/features/goals/presentation/goal_previews.dart';
+import 'package:nightjar/shared/figures.dart';
+import 'package:nightjar/shared/widgets/plan_widgets.dart';
+import 'package:nightjar/shared/widgets/status.dart';
+import 'package:nightjar/shared/year_month.dart';
 
 /// Change the monthly plan — *"from September, $165"* (goals.md, decision 4).
 ///

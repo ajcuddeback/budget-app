@@ -1,15 +1,15 @@
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/core/errors/error_text.dart';
-import 'package:budget_owl/core/http/reachability.dart';
-import 'package:budget_owl/core/money/money.dart';
-import 'package:budget_owl/core/privacy/privacy_cover.dart';
-import 'package:budget_owl/features/transactions/data/transactions_repository.dart';
-import 'package:budget_owl/features/transactions/domain/requests.dart';
-import 'package:budget_owl/l10n/gen/app_localizations_en.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/core/errors/error_text.dart';
+import 'package:nightjar/core/http/reachability.dart';
+import 'package:nightjar/core/money/money.dart';
+import 'package:nightjar/core/privacy/privacy_cover.dart';
+import 'package:nightjar/features/transactions/data/transactions_repository.dart';
+import 'package:nightjar/features/transactions/domain/requests.dart';
+import 'package:nightjar/l10n/gen/app_localizations_en.dart';
 
 import '../support/fixture_server.dart';
 import '../support/harness.dart';

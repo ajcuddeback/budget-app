@@ -1,21 +1,21 @@
-import 'package:budget_owl/core/cache/cached_resource.dart';
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/core/http/reachability.dart';
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/routing/router.dart' show Routes;
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/features/tags/data/tags.dart';
-import 'package:budget_owl/features/transactions/data/plan_link_repository.dart' show isNoSuchRoute;
-import 'package:budget_owl/features/transactions/domain/requests.dart' show maxTagLength;
-import 'package:budget_owl/features/transactions/domain/transaction.dart' show LedgerQuery;
-import 'package:budget_owl/features/transactions/presentation/ledger_focus.dart';
-import 'package:budget_owl/shared/widgets/grouped_row.dart';
-import 'package:budget_owl/shared/widgets/screen.dart';
-import 'package:budget_owl/shared/widgets/status.dart';
-import 'package:budget_owl/shared/widgets/write_failure.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/cache/cached_resource.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/core/http/reachability.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/routing/router.dart' show Routes;
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/features/tags/data/tags.dart';
+import 'package:nightjar/features/transactions/data/plan_link_repository.dart' show isNoSuchRoute;
+import 'package:nightjar/features/transactions/domain/requests.dart' show maxTagLength;
+import 'package:nightjar/features/transactions/domain/transaction.dart' show LedgerQuery;
+import 'package:nightjar/features/transactions/presentation/ledger_focus.dart';
+import 'package:nightjar/shared/widgets/grouped_row.dart';
+import 'package:nightjar/shared/widgets/screen.dart';
+import 'package:nightjar/shared/widgets/status.dart';
+import 'package:nightjar/shared/widgets/write_failure.dart';
 
 enum _TagAction { rename, merge, delete }
 

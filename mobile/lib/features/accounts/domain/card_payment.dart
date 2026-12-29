@@ -1,8 +1,8 @@
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/core/money/money.dart';
-import 'package:budget_owl/features/accounts/data/accounts.dart';
-import 'package:budget_owl/l10n/gen/app_localizations.dart';
 import 'package:decimal/decimal.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/core/money/money.dart';
+import 'package:nightjar/features/accounts/data/accounts.dart';
+import 'package:nightjar/l10n/gen/app_localizations.dart';
 
 /// **Pay a card** (docs/features/money-flow.md, "Pay a card", #66, ADR-0058): the shapes and the
 /// pure rules, as the web's `card-payment.models.ts` has them. No widget and no network here, so

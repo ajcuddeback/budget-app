@@ -1,9 +1,9 @@
 import 'dart:io';
 
-import 'package:budget_owl/core/cache/cache_key_store.dart';
-import 'package:budget_owl/core/cache/cache_store.dart';
-import 'package:budget_owl/core/config/environment.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nightjar/core/cache/cache_key_store.dart';
+import 'package:nightjar/core/cache/cache_store.dart';
+import 'package:nightjar/core/config/environment.dart';
 
 /// Owns the open cache database for the signed-in session, and destroys it on a wipe.
 ///

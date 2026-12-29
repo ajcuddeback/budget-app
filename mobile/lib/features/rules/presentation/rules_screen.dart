@@ -1,24 +1,24 @@
 import 'dart:async';
 
-import 'package:budget_owl/core/cache/cached_resource.dart';
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/money/money.dart';
-import 'package:budget_owl/core/session/session.dart';
-import 'package:budget_owl/core/theme/app_theme.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/features/accounts/data/accounts.dart';
-import 'package:budget_owl/features/categories/data/categories.dart';
-import 'package:budget_owl/features/rules/data/rules.dart';
-import 'package:budget_owl/features/rules/presentation/rule_sheet.dart';
-import 'package:budget_owl/shared/widgets/grouped_row.dart';
-import 'package:budget_owl/shared/widgets/screen.dart';
-import 'package:budget_owl/shared/widgets/status.dart';
-import 'package:budget_owl/shared/widgets/write_failure.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show Bidi;
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/cache/cached_resource.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/money/money.dart';
+import 'package:nightjar/core/session/session.dart';
+import 'package:nightjar/core/theme/app_theme.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/features/accounts/data/accounts.dart';
+import 'package:nightjar/features/categories/data/categories.dart';
+import 'package:nightjar/features/rules/data/rules.dart';
+import 'package:nightjar/features/rules/presentation/rule_sheet.dart';
+import 'package:nightjar/shared/widgets/grouped_row.dart';
+import 'package:nightjar/shared/widgets/screen.dart';
+import 'package:nightjar/shared/widgets/status.dart';
+import 'package:nightjar/shared/widgets/write_failure.dart';
 
 /// Opens the Rules screen from Categories. [draft] opens the add sheet on top, filled in, as
 /// "Create a rule" on a transaction does.

@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:budget_owl/core/config/app_version.dart';
-import 'package:budget_owl/core/storage/device_word.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nightjar/core/config/app_version.dart';
+import 'package:nightjar/core/storage/device_word.dart';
 
 /// The version of this app whose "Updated to …" notice was last dismissed on this phone, or `null`
 /// until it is known (or when none has been).

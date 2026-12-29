@@ -1,6 +1,6 @@
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/core/money/money.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/core/money/money.dart';
 
 /// One synced row, as a matched pair or a question shows it (ADR-0082). [amount] is signed.
 final class BankPairRow {

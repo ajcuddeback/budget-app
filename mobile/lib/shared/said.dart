@@ -1,5 +1,5 @@
-import 'package:budget_owl/core/l10n/l10n.dart';
 import 'package:flutter/widgets.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
 
 /// A translated sentence waiting for its parameters: the web's `Said` (`{ key, params }`).
 ///

@@ -1,12 +1,12 @@
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/features/bank/data/bank_repository.dart' show BankQuestions;
-import 'package:budget_owl/features/bank/domain/bank.dart' show BankQuestion;
-import 'package:budget_owl/features/bank/domain/bank_pairs.dart';
-import 'package:budget_owl/features/bills/data/statement_names.dart'
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/features/bank/data/bank_repository.dart' show BankQuestions;
+import 'package:nightjar/features/bank/domain/bank.dart' show BankQuestion;
+import 'package:nightjar/features/bank/domain/bank_pairs.dart';
+import 'package:nightjar/features/bills/data/statement_names.dart'
     show BillAsk, BillMark, BillMatchInbox;
-import 'package:budget_owl/features/transactions/domain/transaction.dart';
-import 'package:budget_owl/shared/widgets/bo_icons.g.dart';
-import 'package:budget_owl/shared/widgets/status_chip.dart' show ChipTone;
+import 'package:nightjar/features/transactions/domain/transaction.dart';
+import 'package:nightjar/shared/widgets/bo_icons.g.dart';
+import 'package:nightjar/shared/widgets/status_chip.dart' show ChipTone;
 
 /// The redesigned ledger's rules, the web's `timeline.ts` in Dart (transactions.md, *Redesign
 /// (A)*): one chip per row, rows grouped by day, and a transfer whose two legs are both on the page

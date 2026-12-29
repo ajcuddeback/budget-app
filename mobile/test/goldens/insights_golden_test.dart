@@ -1,8 +1,8 @@
-import 'package:budget_owl/features/insights/data/reports_repository.dart';
-import 'package:budget_owl/shared/widgets/bo_icon.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/features/insights/data/reports_repository.dart';
+import 'package:nightjar/shared/widgets/bo_icon.dart';
 
 import '../support/fixture_server.dart';
 import '../support/harness.dart';

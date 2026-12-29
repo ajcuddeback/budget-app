@@ -1,15 +1,15 @@
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/routing/router.dart';
-import 'package:budget_owl/core/theme/app_theme.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/features/home/domain/home_cards.dart';
-import 'package:budget_owl/features/insights/domain/reports.dart';
-import 'package:budget_owl/shared/widgets/parts_bar.dart';
-import 'package:budget_owl/shared/widgets/plan_widgets.dart';
-import 'package:budget_owl/shared/year_month.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' as intl;
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/routing/router.dart';
+import 'package:nightjar/core/theme/app_theme.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/features/home/domain/home_cards.dart';
+import 'package:nightjar/features/insights/domain/reports.dart';
+import 'package:nightjar/shared/widgets/parts_bar.dart';
+import 'package:nightjar/shared/widgets/plan_widgets.dart';
+import 'package:nightjar/shared/year_month.dart';
 
 /// Spending by category (#142): [period]'s top-level categories as bars, the figures those of
 /// Insights' *Where the month went*. Home's card and Budget's both draw it; each frames it with its

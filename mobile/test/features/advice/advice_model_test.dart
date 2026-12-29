@@ -1,6 +1,6 @@
-import 'package:budget_owl/features/advice/domain/advice.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nightjar/features/advice/domain/advice.dart';
 
 import '../../support/advice_shape.dart';
 

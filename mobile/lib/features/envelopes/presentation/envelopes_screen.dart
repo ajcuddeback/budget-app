@@ -1,40 +1,40 @@
 import 'dart:async';
 
-import 'package:budget_owl/core/cache/cached_resource.dart';
-import 'package:budget_owl/core/config/environment.dart';
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/core/http/reachability.dart';
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/money/money.dart';
-import 'package:budget_owl/core/session/fix_left.dart';
-import 'package:budget_owl/core/session/session.dart';
-import 'package:budget_owl/core/theme/app_theme.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/features/accounts/presentation/accounts_screen.dart'
-    show subjectAndMessage;
-import 'package:budget_owl/features/bills/data/bills_repository.dart'
-    show BillsQuery, billsProvider, periodSummaryProvider;
-import 'package:budget_owl/features/categories/data/categories.dart';
-import 'package:budget_owl/features/envelopes/data/envelopes.dart';
-import 'package:budget_owl/features/envelopes/domain/budget.dart';
-import 'package:budget_owl/features/envelopes/domain/envelope.dart';
-import 'package:budget_owl/features/envelopes/presentation/budget_cards.dart';
-import 'package:budget_owl/features/envelopes/presentation/entry_sheet.dart';
-import 'package:budget_owl/features/envelopes/presentation/envelope_log_sheet.dart';
-import 'package:budget_owl/features/envelopes/presentation/envelope_sheet.dart';
-import 'package:budget_owl/features/insights/data/reports_repository.dart';
-import 'package:budget_owl/shared/widgets/grouped_row.dart';
-import 'package:budget_owl/shared/widgets/month_picker.dart';
-import 'package:budget_owl/shared/widgets/owl_note.dart';
-import 'package:budget_owl/shared/widgets/screen.dart';
-import 'package:budget_owl/shared/widgets/spending_by_category.dart';
-import 'package:budget_owl/shared/widgets/status.dart';
-import 'package:budget_owl/shared/widgets/write_failure.dart';
-import 'package:budget_owl/shared/year_month.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/cache/cached_resource.dart';
+import 'package:nightjar/core/config/environment.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/core/http/reachability.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/money/money.dart';
+import 'package:nightjar/core/session/fix_left.dart';
+import 'package:nightjar/core/session/session.dart';
+import 'package:nightjar/core/theme/app_theme.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/features/accounts/presentation/accounts_screen.dart'
+    show subjectAndMessage;
+import 'package:nightjar/features/bills/data/bills_repository.dart'
+    show BillsQuery, billsProvider, periodSummaryProvider;
+import 'package:nightjar/features/categories/data/categories.dart';
+import 'package:nightjar/features/envelopes/data/envelopes.dart';
+import 'package:nightjar/features/envelopes/domain/budget.dart';
+import 'package:nightjar/features/envelopes/domain/envelope.dart';
+import 'package:nightjar/features/envelopes/presentation/budget_cards.dart';
+import 'package:nightjar/features/envelopes/presentation/entry_sheet.dart';
+import 'package:nightjar/features/envelopes/presentation/envelope_log_sheet.dart';
+import 'package:nightjar/features/envelopes/presentation/envelope_sheet.dart';
+import 'package:nightjar/features/insights/data/reports_repository.dart';
+import 'package:nightjar/shared/widgets/grouped_row.dart';
+import 'package:nightjar/shared/widgets/month_picker.dart';
+import 'package:nightjar/shared/widgets/owl_note.dart';
+import 'package:nightjar/shared/widgets/screen.dart';
+import 'package:nightjar/shared/widgets/spending_by_category.dart';
+import 'package:nightjar/shared/widgets/status.dart';
+import 'package:nightjar/shared/widgets/write_failure.dart';
+import 'package:nightjar/shared/year_month.dart';
 
 /// **Budget, This month** (envelopes.md, *Redesign (A)*): what is still free, the month's envelopes
 /// as jars, where the money went and the bills still to pay. The web's `EnvelopesPage`.

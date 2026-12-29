@@ -1,4 +1,4 @@
-import 'package:budget_owl/core/json/json.dart';
+import 'package:nightjar/core/json/json.dart';
 
 /// A member's role (ADR-0017). Decides which controls are **offered**; the API decides what is
 /// allowed, and refuses a `VIEWER`'s write with `403 read-only-role` whatever this client shows.

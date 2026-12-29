@@ -1,10 +1,10 @@
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/features/assets/data/assets_repository.dart';
-import 'package:budget_owl/features/assets/presentation/asset_text.dart';
-import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/features/assets/data/assets_repository.dart';
+import 'package:nightjar/features/assets/presentation/asset_text.dart';
+import 'package:nightjar/shared/widgets/plan_widgets.dart';
 
 /// The debt page's equity line, when an asset secures the debt: *"Home equity $142,000.00 · value
 /// $410,000.00, owed $268,000.00, updated Nov 2026"*. Its own read, and never a reason to fail the

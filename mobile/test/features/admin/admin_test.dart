@@ -1,16 +1,16 @@
 import 'dart:ui' show Tristate;
 
-import 'package:budget_owl/core/config/app_version.dart';
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/core/http/reachability.dart';
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/core/routing/router.dart';
-import 'package:budget_owl/features/admin/data/admin_repository.dart';
-import 'package:budget_owl/features/admin/domain/admin.dart';
-import 'package:budget_owl/features/admin/presentation/admin_screen.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/config/app_version.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/core/http/reachability.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/core/routing/router.dart';
+import 'package:nightjar/features/admin/data/admin_repository.dart';
+import 'package:nightjar/features/admin/domain/admin.dart';
+import 'package:nightjar/features/admin/presentation/admin_screen.dart';
 
 import '../../support/fixture_server.dart';
 import '../../support/harness.dart';

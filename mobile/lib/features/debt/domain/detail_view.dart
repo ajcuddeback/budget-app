@@ -1,8 +1,8 @@
-import 'package:budget_owl/features/debt/domain/debt.dart';
-import 'package:budget_owl/features/debt/domain/plan_view.dart';
-import 'package:budget_owl/features/debt/domain/requests.dart';
-import 'package:budget_owl/shared/figures.dart';
-import 'package:budget_owl/shared/said.dart';
+import 'package:nightjar/features/debt/domain/debt.dart';
+import 'package:nightjar/features/debt/domain/plan_view.dart';
+import 'package:nightjar/features/debt/domain/requests.dart';
+import 'package:nightjar/shared/figures.dart';
+import 'package:nightjar/shared/said.dart';
 
 /// The debt detail page's view logic (debt-plan.md, `/debt-plan/{id}`), as plain functions.
 

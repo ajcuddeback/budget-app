@@ -1,18 +1,18 @@
 import 'dart:async';
 
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/features/household/presentation/section_card.dart';
-import 'package:budget_owl/features/preferences/data/notifications_repository.dart';
-import 'package:budget_owl/features/preferences/domain/notification_settings.dart';
-import 'package:budget_owl/l10n/gen/app_localizations.dart';
-import 'package:budget_owl/shared/widgets/screen.dart';
-import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/features/household/presentation/section_card.dart';
+import 'package:nightjar/features/preferences/data/notifications_repository.dart';
+import 'package:nightjar/features/preferences/domain/notification_settings.dart';
+import 'package:nightjar/l10n/gen/app_localizations.dart';
+import 'package:nightjar/shared/widgets/screen.dart';
+import 'package:nightjar/shared/widgets/status.dart';
 
 /// A member's own notifications (docs/features/notifications.md, ADR-0074), the web's
 /// Preferences → Notifications: where they go, which alerts, and what a message may say.

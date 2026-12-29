@@ -1,9 +1,9 @@
-import 'package:budget_owl/core/theme/app_theme.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/features/household/presentation/section_card.dart'
-    show cardRing, cardShadow;
-import 'package:budget_owl/shared/widgets/bo_icon.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/theme/app_theme.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/features/household/presentation/section_card.dart'
+    show cardRing, cardShadow;
+import 'package:nightjar/shared/widgets/bo_icon.dart';
 
 /// The widest the card grows: the web's 26 rem.
 const double authCardMaxWidth = 416;

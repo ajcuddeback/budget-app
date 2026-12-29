@@ -1,6 +1,6 @@
-import 'package:budget_owl/core/theme/app_theme.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/theme/app_theme.dart';
+import 'package:nightjar/core/theme/tokens.dart';
 
 /// The tallest a sheet grows: 92 % of the screen, as on the web.
 const double sheetMaxHeight = 0.92;

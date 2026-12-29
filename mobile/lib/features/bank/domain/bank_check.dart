@@ -1,4 +1,4 @@
-import 'package:budget_owl/core/json/json.dart';
+import 'package:nightjar/core/json/json.dart';
 
 /// When Nightjar Budget last reached the bank behind a figure, and whether it is failing to now
 /// (#174, bank-connections.md rule 33b). A bank-valued investment's `bankCheck`; an account's

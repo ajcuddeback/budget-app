@@ -1,24 +1,24 @@
 import 'dart:async';
 
-import 'package:budget_owl/core/cache/cached_resource.dart';
-import 'package:budget_owl/core/config/environment.dart';
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/money/money.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/features/accounts/data/accounts.dart';
-import 'package:budget_owl/features/bank/presentation/bank_row_offer.dart';
-import 'package:budget_owl/features/debt/data/debt_repository.dart';
-import 'package:budget_owl/features/debt/domain/debt.dart';
-import 'package:budget_owl/features/debt/domain/planned_extra.dart';
-import 'package:budget_owl/features/debt/domain/requests.dart';
-import 'package:budget_owl/features/debt/presentation/debt_formats.dart';
-import 'package:budget_owl/shared/figures.dart';
-import 'package:budget_owl/shared/widgets/plan_widgets.dart';
-import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/cache/cached_resource.dart';
+import 'package:nightjar/core/config/environment.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/money/money.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/features/accounts/data/accounts.dart';
+import 'package:nightjar/features/bank/presentation/bank_row_offer.dart';
+import 'package:nightjar/features/debt/data/debt_repository.dart';
+import 'package:nightjar/features/debt/domain/debt.dart';
+import 'package:nightjar/features/debt/domain/planned_extra.dart';
+import 'package:nightjar/features/debt/domain/requests.dart';
+import 'package:nightjar/features/debt/presentation/debt_formats.dart';
+import 'package:nightjar/shared/figures.dart';
+import 'package:nightjar/shared/widgets/plan_widgets.dart';
+import 'package:nightjar/shared/widgets/status.dart';
 
 /// How long typing settles before the split is asked for: "445" is one question, not four.
 const Duration previewSettles = Duration(milliseconds: 350);

@@ -1,12 +1,12 @@
-import 'package:budget_owl/core/cache/cached_resource.dart';
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/core/http/reachability.dart';
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/core/session/session.dart';
-import 'package:budget_owl/features/admin/domain/admin.dart';
-import 'package:budget_owl/features/admin/domain/system_health.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nightjar/core/cache/cached_resource.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/core/http/reachability.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/core/session/session.dart';
+import 'package:nightjar/features/admin/domain/admin.dart';
+import 'package:nightjar/features/admin/domain/system_health.dart';
 
 /// The administrator-only routes (`AdminController`), each refused by the server with
 /// `403 not-instance-admin` for anybody but the one administrator — a household `OWNER` exactly
@@ -64,7 +64,7 @@ final timeZonesProvider = NotifierProvider.autoDispose<TimeZonesResource, Snapsh
 final deviceTimeZoneProvider = Provider<Future<String?> Function()>(
   (ref) => () async {
     try {
-      return await const MethodChannel('app.budgetowl/time').invokeMethod<String>('zone');
+      return await const MethodChannel('app.nightjar/time').invokeMethod<String>('zone');
     } on Object {
       return null;
     }

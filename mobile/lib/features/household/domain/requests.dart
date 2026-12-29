@@ -1,4 +1,4 @@
-import 'package:budget_owl/core/session/current_user.dart';
+import 'package:nightjar/core/session/current_user.dart';
 
 /// The request bodies the household and preferences screens send, **exactly as the web builds
 /// them** (frontend/src/app/features/household and preferences). Each has a unit test of the

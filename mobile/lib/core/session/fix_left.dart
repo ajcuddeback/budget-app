@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:budget_owl/core/config/environment.dart';
-import 'package:budget_owl/core/session/session.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nightjar/core/config/environment.dart';
+import 'package:nightjar/core/session/session.dart';
 
 /// The envelopes whose owl note somebody answered with **Leave it**, kept **on this phone** and
 /// nowhere else: the web keeps the same list in its browser (`budget-owl.budget.fix-left`). One

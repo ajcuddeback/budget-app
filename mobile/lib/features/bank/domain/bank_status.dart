@@ -1,5 +1,5 @@
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/features/accounts/data/accounts.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/features/accounts/data/accounts.dart';
 
 /// The one status line under a linked account's bank figures (bank-connections.md rule 33g, #184),
 /// the web's `bank-status.ts`. The first that applies: the bank has gone quiet; new rows; rows

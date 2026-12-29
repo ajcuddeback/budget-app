@@ -1,9 +1,9 @@
-import 'package:budget_owl/core/http/reachability.dart';
-import 'package:budget_owl/core/session/current_user.dart';
-import 'package:budget_owl/features/household/presentation/section_card.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/http/reachability.dart';
+import 'package:nightjar/core/session/current_user.dart';
+import 'package:nightjar/features/household/presentation/section_card.dart';
 
 import '../support/fixture_server.dart';
 import '../support/harness.dart';

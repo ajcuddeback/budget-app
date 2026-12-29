@@ -1,12 +1,12 @@
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/money/money.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/features/assets/domain/asset_values.dart';
-import 'package:budget_owl/features/assets/domain/metal_history.dart' show MetalRange;
-import 'package:budget_owl/l10n/gen/app_localizations.dart';
-import 'package:budget_owl/shared/widgets/months_line_chart.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/money/money.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/features/assets/domain/asset_values.dart';
+import 'package:nightjar/features/assets/domain/metal_history.dart' show MetalRange;
+import 'package:nightjar/l10n/gen/app_localizations.dart';
+import 'package:nightjar/shared/widgets/months_line_chart.dart';
 
 /// The time range switch, as the metals card has it: chips that wrap at large text.
 class ValueRangeChips extends StatelessWidget {

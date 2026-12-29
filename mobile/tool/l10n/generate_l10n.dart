@@ -212,7 +212,7 @@ Map<String, String> generate(Map<String, String> web, Map<String, String> mobile
     ..writeln("// One switch per key's first segment: a single switch over every key crashed")
     ..writeln("// the VM's optimising compiler once the lookup ran hot.")
     ..writeln()
-    ..writeln("import 'package:budget_owl/l10n/gen/app_localizations.dart';")
+    ..writeln("import 'package:nightjar/l10n/gen/app_localizations.dart';")
     ..writeln()
     ..writeln('/// The message for [key], or null when there is no such key.')
     ..writeln('String? lookupMessage(')

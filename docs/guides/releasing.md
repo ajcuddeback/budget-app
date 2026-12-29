@@ -58,11 +58,13 @@ Release.** They prepare steps 1 and 2 as a pull request; the owner merges it, an
    hand); the commit is your merge commit; and the **Release** run for the merge is green. Anything
    else, reject: someone may have made the `v<version>` tag first, in which case **Release** fails
    saying the tag is on a different commit, and you delete that tag. `.github/workflows/release-apk.yml` then builds the Android app, signs it with the owner's release key
-   and attaches `budget-owl-<version>.apk` and its `.sha256` to the Release, where Obtainium finds
+   and attaches `nightjar-<version>.apk` and its `.sha256` to the Release, where Obtainium finds
    it. It refuses a tag that is not exactly `v` plus `VERSION`, a tag not on `main`, and a Release
-   that neither the owner nor `github-actions[bot]` published. Check that both files are attached
+   that neither the owner nor `github-actions[bot]` published, and an APK whose package is not
+   `app.nightjar.night_jar` (ADR-0091). Check that both files are attached
    and that the run's summary shows the certificate SHA-256 in
-   [Android release signing](android-release-signing.md#release-certificate).
+   [Android release signing](android-release-signing.md#release-certificate). Attach nothing else
+   that ends in `.apk`: with two APKs on a Release, Obtainium asks each phone which to install.
 
 If `release.yml` refuses (its run shows a warning saying why, such as a missing required reviewer or a denied
 read of the environment), nothing is tagged: tag the merge commit by hand (`git tag -a v<version> -m v<version>`, push it)

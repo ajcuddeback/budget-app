@@ -1,11 +1,11 @@
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/core/platform/shared_file.dart';
-import 'package:budget_owl/features/import/data/imports_repository.dart';
-import 'package:budget_owl/features/import/data/statement_file.dart';
-import 'package:budget_owl/shared/widgets/bo_icon.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/core/platform/shared_file.dart';
+import 'package:nightjar/features/import/data/imports_repository.dart';
+import 'package:nightjar/features/import/data/statement_file.dart';
+import 'package:nightjar/shared/widgets/bo_icon.dart';
 
 import '../features/import/import_test.dart' show FakePicker, recordedFile;
 import '../support/fake_shared_file.dart';

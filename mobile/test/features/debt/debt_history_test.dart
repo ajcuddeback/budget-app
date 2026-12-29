@@ -1,14 +1,14 @@
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/features/debt/domain/debt.dart';
-import 'package:budget_owl/features/debt/domain/history.dart';
-import 'package:budget_owl/features/debt/domain/history_view.dart';
-import 'package:budget_owl/features/debt/domain/plan_view.dart';
-import 'package:budget_owl/features/debt/domain/requests.dart';
-import 'package:budget_owl/l10n/gen/app_localizations_en.dart';
-import 'package:budget_owl/l10n/message_lookup.g.dart';
-import 'package:budget_owl/shared/widgets/months_line_chart.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/features/debt/domain/debt.dart';
+import 'package:nightjar/features/debt/domain/history.dart';
+import 'package:nightjar/features/debt/domain/history_view.dart';
+import 'package:nightjar/features/debt/domain/plan_view.dart';
+import 'package:nightjar/features/debt/domain/requests.dart';
+import 'package:nightjar/l10n/gen/app_localizations_en.dart';
+import 'package:nightjar/l10n/message_lookup.g.dart';
+import 'package:nightjar/shared/widgets/months_line_chart.dart';
 
 /// The Actual line, the Today marker and the plan's milestones, composed exactly as the web's
 /// `debt-history.spec.ts` composes them (#73) — and the old statement's own rules. English, with the

@@ -1,23 +1,23 @@
 import 'dart:async';
 
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/core/http/reachability.dart';
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/session/session.dart';
-import 'package:budget_owl/core/theme/app_theme.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/features/household/data/household_repository.dart';
-import 'package:budget_owl/features/household/domain/household.dart';
-import 'package:budget_owl/features/planner/data/planner_repository.dart';
-import 'package:budget_owl/features/planner/domain/planner.dart';
-import 'package:budget_owl/features/planner/presentation/scenario_name_dialog.dart';
-import 'package:budget_owl/shared/widgets/plan_widgets.dart';
-import 'package:budget_owl/shared/widgets/screen.dart';
-import 'package:budget_owl/shared/widgets/status.dart';
-import 'package:budget_owl/shared/widgets/status_chip.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/core/http/reachability.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/session/session.dart';
+import 'package:nightjar/core/theme/app_theme.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/features/household/data/household_repository.dart';
+import 'package:nightjar/features/household/domain/household.dart';
+import 'package:nightjar/features/planner/data/planner_repository.dart';
+import 'package:nightjar/features/planner/domain/planner.dart';
+import 'package:nightjar/features/planner/presentation/scenario_name_dialog.dart';
+import 'package:nightjar/shared/widgets/plan_widgets.dart';
+import 'package:nightjar/shared/widgets/screen.dart';
+import 'package:nightjar/shared/widgets/status.dart';
+import 'package:nightjar/shared/widgets/status_chip.dart';
 
 String scenarioPath(String id) => '/more/planner/${Uri.encodeComponent(id)}';
 

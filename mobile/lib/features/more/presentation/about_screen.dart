@@ -1,10 +1,10 @@
-import 'package:budget_owl/core/config/app_version.dart';
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/session/session.dart';
-import 'package:budget_owl/features/admin/data/admin_repository.dart';
-import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/config/app_version.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/session/session.dart';
+import 'package:nightjar/features/admin/data/admin_repository.dart';
+import 'package:nightjar/shared/widgets/screen.dart';
 
 /// This app's version, and the server's for its administrator.
 ///

@@ -1,5 +1,5 @@
-import 'package:budget_owl/features/accounts/data/accounts.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/features/accounts/data/accounts.dart';
 
 /// The accounts a sale or a purchase may move money in or out of: open ones, in the asset's own
 /// currency. Never converted (ADR-0022); the server refuses any other, and so does this list.

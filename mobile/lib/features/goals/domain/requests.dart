@@ -1,9 +1,9 @@
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/money/money.dart';
-import 'package:budget_owl/features/goals/domain/goal.dart';
-import 'package:budget_owl/shared/figures.dart';
-import 'package:budget_owl/shared/said.dart';
-import 'package:budget_owl/shared/year_month.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/money/money.dart';
+import 'package:nightjar/features/goals/domain/goal.dart';
+import 'package:nightjar/shared/figures.dart';
+import 'package:nightjar/shared/said.dart';
+import 'package:nightjar/shared/year_month.dart';
 
 /// Goal request bodies and the projection in words, built as the web's `goal-patch.ts` builds them.
 ///

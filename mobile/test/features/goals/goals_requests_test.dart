@@ -1,8 +1,8 @@
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/features/goals/domain/goal.dart';
-import 'package:budget_owl/features/goals/domain/requests.dart';
-import 'package:budget_owl/shared/said.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/features/goals/domain/goal.dart';
+import 'package:nightjar/features/goals/domain/requests.dart';
+import 'package:nightjar/shared/said.dart';
 
 import '../recorded.dart';
 

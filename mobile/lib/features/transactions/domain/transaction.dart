@@ -1,8 +1,8 @@
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/core/money/money.dart';
 import 'package:decimal/decimal.dart';
 import 'package:meta/meta.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/core/money/money.dart';
 
 /// How settled a transaction is. `RECONCILED` is displayed but never chosen: it is
 /// reconciliation's to say, and the server refuses it from a person (transactions.md rule 9).

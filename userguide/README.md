@@ -30,6 +30,7 @@ account to seeing your first month's budget.
 | [Get reminders on your phone](features/get-reminders-on-your-phone.md)          | Bills and debt payments due, bank sync trouble, through your own ntfy server or a webhook                         |
 | [Give your server an HTTPS address](give-your-server-an-https-address.md)       | For whoever runs the server: what the phone app needs before it will connect, three ways to provide it           |
 | [Use Nightjar Budget on your phone](features/use-nightjar-on-your-phone.md)        | Get the app on Android or iPhone, connect to your server, use it without a signal, and sign out a lost phone     |
+| [Move to the Nightjar app on your phone](features/move-to-the-nightjar-app.md)   | Once, at 0.10.0: install Nightjar as a new app, sign in, then remove Budget Owl                                   |
 | [See how your month is going](features/see-how-your-month-is-going.md)          | Home: what's left, bills coming up, envelopes running low, balances, goals and debt on one page                  |
 | [Add an account](features/add-an-account.md)                                    | Tell Nightjar Budget where your money sits, and what an opening balance is                                            |
 | [Correct an account balance](features/correct-an-account-balance.md)        | Make an account match your bank in one step, see what changed, and undo it                                      |

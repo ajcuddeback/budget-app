@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:budget_owl/core/platform/shared_file.dart';
+import 'package:nightjar/core/platform/shared_file.dart';
 
 /// The platform's share hand-over, stood in for (#119): what a test "shares" is what [take]
 /// answers once, and [arrive] is the native side calling `arrived` while the app is open.

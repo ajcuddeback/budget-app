@@ -1,9 +1,9 @@
-import 'package:budget_owl/core/cache/cached_resource.dart';
-import 'package:budget_owl/features/accounts/presentation/card_screen.dart';
-import 'package:budget_owl/features/bills/presentation/bills_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/cache/cached_resource.dart';
+import 'package:nightjar/features/accounts/presentation/card_screen.dart';
+import 'package:nightjar/features/bills/presentation/bills_screen.dart';
 
 import '../../support/advice_shape.dart';
 import '../../support/fixture_server.dart';

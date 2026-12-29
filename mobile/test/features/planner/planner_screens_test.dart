@@ -1,10 +1,10 @@
-import 'package:budget_owl/features/planner/data/planner_repository.dart';
-import 'package:budget_owl/features/planner/presentation/change_list.dart';
-import 'package:budget_owl/features/planner/presentation/comparison_lines.dart';
-import 'package:budget_owl/features/planner/presentation/side_by_side.dart';
-import 'package:budget_owl/shared/year_month.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/features/planner/data/planner_repository.dart';
+import 'package:nightjar/features/planner/presentation/change_list.dart';
+import 'package:nightjar/features/planner/presentation/comparison_lines.dart';
+import 'package:nightjar/features/planner/presentation/side_by_side.dart';
+import 'package:nightjar/shared/year_month.dart';
 
 import '../../support/harness.dart';
 import 'planner_hand.dart';

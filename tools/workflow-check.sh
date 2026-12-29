@@ -253,7 +253,7 @@ check() { # check <dir>; prints one line per problem, exits 1 if any
     job != "" && /^        if:[[:space:]]*always[(][)][[:space:]]*$/ { s_always = 1 }
     job != "" && /^        if:/ { s_if = 1 }
     job != "" && /^        continue-on-error:/ { s_coe = 1 }
-    job != "" && /rm -f "[$]RUNNER_TEMP\/budget-owl-release[.]jks"/ { s_rm = 1 }
+    job != "" && /rm -f "[$]RUNNER_TEMP\/nightjar-release[.]jks"/ { s_rm = 1 }
     job != "" && /apksigner"? verify .*--print-certs/ { s_apksigner = 1 }
     job != "" && /EXPECTED_CERT_SHA256:[[:space:]]*[$][{][{][[:space:]]*vars[.]ANDROID_CERT_SHA256[[:space:]]*[}][}]/ { s_var = 1 }
     job != "" && /if [[] -z "[$]expected" []]; then/ { s_unset = 1 }
@@ -370,7 +370,7 @@ selfcheck() {
     "no environment on the signing job|$RELEASE_WORKFLOW|must name environment|!/^    environment: android-release/ { print }"
     "environment on another job|$RELEASE_WORKFLOW|not the signing job: attach|{ print } /^  attach:/ { print \"    environment: android-release\" }"
     "keystore delete not always|$RELEASE_WORKFLOW|deleting the keystore|!/^        if: always[(][)]/ { print }"
-    "keystore delete removed|$RELEASE_WORKFLOW|deleting the keystore|{ sub(/rm -f \"[\$]RUNNER_TEMP\/budget-owl-release[.]jks\"/, \"true\"); print }"
+    "keystore delete removed|$RELEASE_WORKFLOW|deleting the keystore|{ sub(/rm -f \"[\$]RUNNER_TEMP\/nightjar-release[.]jks\"/, \"true\"); print }"
     "checkout keeps credentials|$RELEASE_WORKFLOW|persist-credentials|{ sub(/persist-credentials: false/, \"persist-credentials: true\"); print }"
     "a ci.yml checkout keeps credentials|ci.yml|persist-credentials|{ if (!d && /^ +persist-credentials: false/) { d = 1; next } print }"
     "certificate check passes when unset|$RELEASE_WORKFLOW|fail-closed certificate check|{ sub(/if [[] -z \"[\$]expected\" []]; then/, \"if false; then\"); print }"

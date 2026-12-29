@@ -1,19 +1,19 @@
 import 'dart:io';
 
-import 'package:budget_owl/app.dart';
-import 'package:budget_owl/core/auth/token_store.dart';
-import 'package:budget_owl/core/cache/cache_holder.dart';
-import 'package:budget_owl/core/cache/cache_key_store.dart';
-import 'package:budget_owl/core/config/environment.dart';
-import 'package:budget_owl/core/session/local_state.dart';
-import 'package:budget_owl/core/session/server_store.dart';
-import 'package:budget_owl/core/session/session.dart';
-import 'package:budget_owl/core/storage/temp_files.dart';
-import 'package:budget_owl/features/import/data/statement_file.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nightjar/app.dart';
+import 'package:nightjar/core/auth/token_store.dart';
+import 'package:nightjar/core/cache/cache_holder.dart';
+import 'package:nightjar/core/cache/cache_key_store.dart';
+import 'package:nightjar/core/config/environment.dart';
+import 'package:nightjar/core/session/local_state.dart';
+import 'package:nightjar/core/session/server_store.dart';
+import 'package:nightjar/core/session/session.dart';
+import 'package:nightjar/core/storage/temp_files.dart';
+import 'package:nightjar/features/import/data/statement_file.dart';
 
 import '../support/fixture_server.dart';
 import '../support/harness.dart';
@@ -121,7 +121,7 @@ void main() {
   });
 
   group("U2: iOS's picker Inbox", () {
-    const bundleInbox = 'app.budgetowl.budgetOwl-Inbox';
+    const bundleInbox = 'app.nightjar.nightjar-Inbox';
 
     PickerInbox inboxIn(Directory tmp, [String name = bundleInbox]) =>
         PickerInbox(temporary: tmp, inbox: Directory('${tmp.path}/$name'));
@@ -383,8 +383,8 @@ void main() {
       expect(first.existsSync(), isFalse);
       expect(first.parent.existsSync(), isFalse, reason: 'its emptied folder too');
 
-      final second = write(real, 'app.budgetowl.budgetOwl-Inbox/statement.csv');
-      await forgetPlatformCopy('${viaLink.path}/app.budgetowl.budgetOwl-Inbox/statement.csv', real);
+      final second = write(real, 'app.nightjar.nightjar-Inbox/statement.csv');
+      await forgetPlatformCopy('${viaLink.path}/app.nightjar.nightjar-Inbox/statement.csv', real);
       expect(second.existsSync(), isFalse);
     });
 

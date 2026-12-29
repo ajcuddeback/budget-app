@@ -2,17 +2,17 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/core/errors/error_text.dart';
-import 'package:budget_owl/core/http/reachability.dart';
-import 'package:budget_owl/core/routing/router.dart';
-import 'package:budget_owl/features/import/data/imports_repository.dart';
-import 'package:budget_owl/features/import/data/statement_file.dart';
-import 'package:budget_owl/l10n/gen/app_localizations_en.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/core/errors/error_text.dart';
+import 'package:nightjar/core/http/reachability.dart';
+import 'package:nightjar/core/routing/router.dart';
+import 'package:nightjar/features/import/data/imports_repository.dart';
+import 'package:nightjar/features/import/data/statement_file.dart';
+import 'package:nightjar/l10n/gen/app_localizations_en.dart';
 
 import '../../support/fixture_server.dart';
 import '../../support/harness.dart';

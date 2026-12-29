@@ -1,11 +1,11 @@
-import 'package:budget_owl/core/cache/cached_resource.dart';
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/core/http/reachability.dart';
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/core/session/session.dart';
-import 'package:budget_owl/features/goals/domain/goal.dart';
-import 'package:budget_owl/features/goals/domain/requests.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nightjar/core/cache/cached_resource.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/core/http/reachability.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/core/session/session.dart';
+import 'package:nightjar/features/goals/domain/goal.dart';
+import 'package:nightjar/features/goals/domain/requests.dart';
 
 /// `GET /api/goals?includeArchived=true&page=0&size=200` — every goal with its figures, archived
 /// ones too so the list can show them apart. No household id: the server resolves it (ADR-0017).

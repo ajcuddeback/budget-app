@@ -1,9 +1,9 @@
 import 'dart:io';
 
-import 'package:budget_owl/core/config/environment.dart';
-import 'package:budget_owl/core/http/api_client.dart' show debugLogFailure;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nightjar/core/config/environment.dart';
+import 'package:nightjar/core/http/api_client.dart' show debugLogFailure;
 import 'package:path_provider/path_provider.dart';
 
 /// What the app's features — or the plugins they use — leave in the temporary directory, and the
@@ -39,7 +39,7 @@ abstract final class TempFiles {
 final temporaryDirectoryProvider = FutureProvider<Directory>((ref) => getTemporaryDirectory());
 
 /// AppDelegate's file methods (ios/Runner/AppDelegate.swift).
-const MethodChannel filesChannel = MethodChannel('app.budgetowl/files');
+const MethodChannel filesChannel = MethodChannel('app.nightjar/files');
 
 /// Where file_selector_ios leaves its copies: [inbox], inside the real [temporary] (`tmp/`).
 final class PickerInbox {

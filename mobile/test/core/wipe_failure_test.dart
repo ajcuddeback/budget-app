@@ -1,17 +1,17 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:budget_owl/app.dart';
-import 'package:budget_owl/core/auth/token_store.dart';
-import 'package:budget_owl/core/server/server_address.dart';
-import 'package:budget_owl/core/server/server_check.dart';
-import 'package:budget_owl/core/session/local_state.dart';
-import 'package:budget_owl/core/session/session.dart';
-import 'package:budget_owl/core/storage/sign_out_marker.dart';
-import 'package:budget_owl/core/storage/temp_files.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/app.dart';
+import 'package:nightjar/core/auth/token_store.dart';
+import 'package:nightjar/core/server/server_address.dart';
+import 'package:nightjar/core/server/server_check.dart';
+import 'package:nightjar/core/session/local_state.dart';
+import 'package:nightjar/core/session/session.dart';
+import 'package:nightjar/core/storage/sign_out_marker.dart';
+import 'package:nightjar/core/storage/temp_files.dart';
 
 import '../support/adapters.dart';
 import '../support/fixture_server.dart';

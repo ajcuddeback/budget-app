@@ -1,7 +1,7 @@
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/features/accounts/data/accounts.dart';
-import 'package:budget_owl/features/accounts/domain/requests.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/features/accounts/data/accounts.dart';
+import 'package:nightjar/features/accounts/domain/requests.dart';
 
 import '../../support/fixture_server.dart';
 

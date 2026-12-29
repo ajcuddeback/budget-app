@@ -1,24 +1,24 @@
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/session/session.dart';
-import 'package:budget_owl/core/theme/app_theme.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/features/bank/data/bank_pairs_repository.dart';
-import 'package:budget_owl/features/bank/data/bank_repository.dart';
-import 'package:budget_owl/features/bank/domain/bank_pairs.dart';
-import 'package:budget_owl/features/bills/data/statement_names.dart';
-import 'package:budget_owl/features/needs_you/data/answering.dart';
-import 'package:budget_owl/features/needs_you/domain/needs_you.dart' show NeedsYouKind, Shown;
-import 'package:budget_owl/shared/widgets/bo_icons.g.dart';
-import 'package:budget_owl/shared/widgets/inbox.dart';
-import 'package:budget_owl/shared/widgets/owl_note.dart';
-import 'package:budget_owl/shared/widgets/payee_avatar.dart';
-import 'package:budget_owl/shared/widgets/screen.dart';
-import 'package:budget_owl/shared/widgets/status.dart';
-import 'package:budget_owl/shared/widgets/write_failure.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' as intl;
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/session/session.dart';
+import 'package:nightjar/core/theme/app_theme.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/features/bank/data/bank_pairs_repository.dart';
+import 'package:nightjar/features/bank/data/bank_repository.dart';
+import 'package:nightjar/features/bank/domain/bank_pairs.dart';
+import 'package:nightjar/features/bills/data/statement_names.dart';
+import 'package:nightjar/features/needs_you/data/answering.dart';
+import 'package:nightjar/features/needs_you/domain/needs_you.dart' show NeedsYouKind, Shown;
+import 'package:nightjar/shared/widgets/bo_icons.g.dart';
+import 'package:nightjar/shared/widgets/inbox.dart';
+import 'package:nightjar/shared/widgets/owl_note.dart';
+import 'package:nightjar/shared/widgets/payee_avatar.dart';
+import 'package:nightjar/shared/widgets/screen.dart';
+import 'package:nightjar/shared/widgets/status.dart';
+import 'package:nightjar/shared/widgets/write_failure.dart';
 
 /// "$500.00 into Amex · Nov 5" or "$500.00 from Checking · Nov 5".
 String bankPairRowLine(BuildContext context, BankPairRow row) {

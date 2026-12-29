@@ -16,7 +16,7 @@ import UserNotifications
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
-    guard let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "BudgetOwlPlatform")
+    guard let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "NightjarPlatform")
     else { return }
     let messenger = registrar.messenger()
     FlutterMethodChannel(name: AppDelegate.clipboardChannel, binaryMessenger: messenger)
@@ -38,7 +38,7 @@ import UserNotifications
     // A statement shared or opened from another app (#119): see SharedStatement below.
     SharedStatement.register(messenger: messenger)
     // The device's IANA time zone name (lib/features/admin/data/admin_repository.dart).
-    FlutterMethodChannel(name: "app.budgetowl/time", binaryMessenger: messenger)
+    FlutterMethodChannel(name: "app.nightjar/time", binaryMessenger: messenger)
       .setMethodCallHandler { call, result in
         guard call.method == "zone" else {
           result(FlutterMethodNotImplemented)
@@ -50,7 +50,7 @@ import UserNotifications
 
   // MARK: The clipboard (lib/core/platform/sensitive_clipboard.dart)
 
-  static let clipboardChannel = "app.budgetowl/clipboard"
+  static let clipboardChannel = "app.nightjar/clipboard"
   static let setSensitive = "setSensitive"
   static let clearIfUnchanged = "clearIfUnchanged"
 
@@ -101,7 +101,7 @@ import UserNotifications
 
   // MARK: The picker's copies (lib/core/storage/temp_files.dart)
 
-  static let filesChannel = "app.budgetowl/files"
+  static let filesChannel = "app.nightjar/files"
   static let pickerInbox = "pickerInbox"
 
   /// file_selector_ios opens documents "as a copy", into tmp/<bundle id>-Inbox/. Dart's temporary
@@ -118,7 +118,7 @@ import UserNotifications
 
 // MARK: A statement shared from another app (lib/core/platform/shared_file.dart, #119)
 
-/// A bank's CSV, OFX, QFX or QIF export shared or opened into Budget Owl. Info.plist claims those
+/// A bank's CSV, OFX, QFX or QIF export shared or opened into Nightjar Budget. Info.plist claims those
 /// types only, and sets LSSupportsOpeningDocumentsInPlace to NO, so iOS hands over a COPY in
 /// `Documents/Inbox/` (or `tmp/<bundle id>-Inbox/`). This reads that copy into memory (stopping at 5 MiB + 1 byte: over the cap
 /// is a "tooLarge" answer, never a truncated file), **deletes it**, and keeps only the bytes, in
@@ -129,7 +129,7 @@ import UserNotifications
 /// to a short base name; expected failures are typed answers, not errors. Needs checking on a
 /// device: nothing here runs in the tests.
 enum SharedStatement {
-  static let channelName = "app.budgetowl/shared_file"
+  static let channelName = "app.nightjar/shared_file"
   static let take = "take"
   static let arrived = "arrived"
   static let maxBytes = 5 * 1024 * 1024
@@ -138,7 +138,7 @@ enum SharedStatement {
   /// The newest share's answer, until Dart takes it. Touched on the main queue only.
   private static var pending: [String: Any]?
   private static var channel: FlutterMethodChannel?
-  private static let queue = DispatchQueue(label: "app.budgetowl.shared-statement")
+  private static let queue = DispatchQueue(label: "app.nightjar.shared-statement")
 
   static func register(messenger: FlutterBinaryMessenger) {
     let channel = FlutterMethodChannel(name: channelName, binaryMessenger: messenger)

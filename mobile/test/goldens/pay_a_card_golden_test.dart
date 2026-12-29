@@ -1,7 +1,7 @@
-import 'package:budget_owl/core/json/json.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/json/json.dart';
 
 import '../features/bills_finders.dart';
 import '../support/fixture_server.dart';

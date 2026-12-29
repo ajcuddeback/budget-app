@@ -1,11 +1,11 @@
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/features/categories/data/categories.dart';
-import 'package:budget_owl/features/check_in/domain/check_in.dart';
-import 'package:budget_owl/features/check_in/presentation/check_in_text.dart';
-import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/features/categories/data/categories.dart';
+import 'package:nightjar/features/check_in/domain/check_in.dart';
+import 'package:nightjar/features/check_in/presentation/check_in_text.dart';
+import 'package:nightjar/shared/widgets/screen.dart';
 
 /// What the category sheet chose: a category, or [clear] to take the answer back.
 final class CategoryPick {

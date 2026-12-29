@@ -1,18 +1,18 @@
 import 'dart:io';
 
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/core/routing/router.dart';
-import 'package:budget_owl/core/storage/temp_files.dart';
-import 'package:budget_owl/features/admin/data/logs_repository.dart';
-import 'package:budget_owl/features/admin/domain/logs.dart';
-import 'package:budget_owl/features/admin/domain/system_health.dart';
-import 'package:budget_owl/features/admin/presentation/log_entry_screen.dart';
-import 'package:budget_owl/features/admin/presentation/log_settings_screen.dart';
-import 'package:budget_owl/features/admin/presentation/logs_screen.dart';
-import 'package:budget_owl/features/insights/data/csv_export.dart';
-import 'package:budget_owl/l10n/gen/app_localizations_en.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/core/routing/router.dart';
+import 'package:nightjar/core/storage/temp_files.dart';
+import 'package:nightjar/features/admin/data/logs_repository.dart';
+import 'package:nightjar/features/admin/domain/logs.dart';
+import 'package:nightjar/features/admin/domain/system_health.dart';
+import 'package:nightjar/features/admin/presentation/log_entry_screen.dart';
+import 'package:nightjar/features/admin/presentation/log_settings_screen.dart';
+import 'package:nightjar/features/admin/presentation/logs_screen.dart';
+import 'package:nightjar/features/insights/data/csv_export.dart';
+import 'package:nightjar/l10n/gen/app_localizations_en.dart';
 
 import '../../support/fixture_server.dart';
 import '../../support/harness.dart';

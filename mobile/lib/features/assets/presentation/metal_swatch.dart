@@ -1,6 +1,6 @@
-import 'package:budget_owl/core/theme/app_theme.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/theme/app_theme.dart';
+import 'package:nightjar/core/theme/tokens.dart';
 
 /// A metal's colour token (light and dark). Never the only cue: the name is always beside it.
 Color metalColor(ColorTokens colors, String metal) => switch (metal) {

@@ -1,20 +1,20 @@
 import 'dart:async';
 
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/core/help_toggle.dart';
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/money/money.dart';
-import 'package:budget_owl/core/theme/app_theme.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/features/accounts/presentation/card_screen.dart';
-import 'package:budget_owl/features/advice/data/advice_repository.dart';
-import 'package:budget_owl/features/advice/domain/advice.dart';
-import 'package:budget_owl/shared/widgets/plan_widgets.dart';
-import 'package:budget_owl/shared/widgets/status.dart';
-import 'package:budget_owl/shared/year_month.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/core/help_toggle.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/money/money.dart';
+import 'package:nightjar/core/theme/app_theme.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/features/accounts/presentation/card_screen.dart';
+import 'package:nightjar/features/advice/data/advice_repository.dart';
+import 'package:nightjar/features/advice/domain/advice.dart';
+import 'package:nightjar/shared/widgets/plan_widgets.dart';
+import 'package:nightjar/shared/widgets/status.dart';
+import 'package:nightjar/shared/year_month.dart';
 
 /// Over by and tips on the phone (money-flow.md, "Over by", "Tips"; #30, #31): the same sentences
 /// as the web's, from the same `en.json` keys, and the same rules: a figure that moves no money says

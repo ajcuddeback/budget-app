@@ -1,7 +1,7 @@
-import 'package:budget_owl/features/assets/domain/asset.dart';
-import 'package:budget_owl/features/assets/domain/vehicle.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/features/assets/domain/asset.dart';
+import 'package:nightjar/features/assets/domain/vehicle.dart';
 
 import '../../support/asset_card_steps.dart';
 import '../../support/asset_values_shape.dart';

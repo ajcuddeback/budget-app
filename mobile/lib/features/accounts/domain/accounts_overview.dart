@@ -1,7 +1,7 @@
-import 'package:budget_owl/features/accounts/data/accounts.dart';
-import 'package:budget_owl/features/bank/domain/bank.dart';
-import 'package:budget_owl/features/debt/domain/debt.dart';
-import 'package:budget_owl/shared/figures.dart';
+import 'package:nightjar/features/accounts/data/accounts.dart';
+import 'package:nightjar/features/bank/domain/bank.dart';
+import 'package:nightjar/features/debt/domain/debt.dart';
+import 'package:nightjar/shared/figures.dart';
 
 /// The icon file in `design/icons/` an account type is drawn with (design/README.md).
 String accountIcon(String type) => switch (type) {

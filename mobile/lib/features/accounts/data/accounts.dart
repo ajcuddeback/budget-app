@@ -1,16 +1,16 @@
 import 'dart:collection';
 
-import 'package:budget_owl/core/cache/cached_resource.dart';
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/core/http/api_client.dart';
-import 'package:budget_owl/core/http/reachability.dart';
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/core/money/money.dart';
-import 'package:budget_owl/core/session/session.dart';
-import 'package:budget_owl/features/accounts/domain/balance_correction.dart';
-import 'package:budget_owl/features/accounts/domain/requests.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nightjar/core/cache/cached_resource.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/core/http/api_client.dart';
+import 'package:nightjar/core/http/reachability.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/core/money/money.dart';
+import 'package:nightjar/core/session/session.dart';
+import 'package:nightjar/features/accounts/domain/balance_correction.dart';
+import 'package:nightjar/features/accounts/domain/requests.dart';
 
 /// One account, as `AccountResponse` sends it. Balances are the server's sum — this client never
 /// adds a transaction to a balance itself (mobile-app.md, Writes).

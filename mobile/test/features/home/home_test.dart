@@ -1,15 +1,15 @@
 import 'dart:typed_data';
 
-import 'package:budget_owl/core/money/money.dart';
-import 'package:budget_owl/core/routing/router.dart';
-import 'package:budget_owl/shared/widgets/hero_card.dart';
-import 'package:budget_owl/shared/widgets/jar.dart';
-import 'package:budget_owl/shared/widgets/payee_avatar.dart';
 import 'package:decimal/decimal.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/money/money.dart';
+import 'package:nightjar/core/routing/router.dart';
+import 'package:nightjar/shared/widgets/hero_card.dart';
+import 'package:nightjar/shared/widgets/jar.dart';
+import 'package:nightjar/shared/widgets/payee_avatar.dart';
 
 import '../../support/bank_shape.dart';
 import '../../support/fixture_server.dart';

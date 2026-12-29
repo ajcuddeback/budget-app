@@ -1,6 +1,6 @@
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/core/money/money.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/core/money/money.dart';
 
 /// Bank connections as the server sends them (bank-connections.md, Shapes, as built). Amounts are
 /// wire strings read into [Money]; nothing here is ever a `double`, and nothing holds a token.

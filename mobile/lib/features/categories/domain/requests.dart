@@ -1,4 +1,4 @@
-import 'package:budget_owl/features/categories/data/categories.dart';
+import 'package:nightjar/features/categories/data/categories.dart';
 
 /// Income first, then spending — the order the screens were designed in.
 const List<String> categoryKinds = ['INCOME', 'EXPENSE'];

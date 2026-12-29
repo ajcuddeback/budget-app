@@ -1,10 +1,10 @@
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/money/money.dart';
-import 'package:budget_owl/features/debt/domain/debt.dart';
-import 'package:budget_owl/features/debt/domain/history.dart';
-import 'package:budget_owl/features/debt/domain/plan_view.dart';
-import 'package:budget_owl/shared/said.dart';
-import 'package:budget_owl/shared/widgets/months_line_chart.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/money/money.dart';
+import 'package:nightjar/features/debt/domain/debt.dart';
+import 'package:nightjar/features/debt/domain/history.dart';
+import 'package:nightjar/features/debt/domain/plan_view.dart';
+import 'package:nightjar/shared/said.dart';
+import 'package:nightjar/shared/widgets/months_line_chart.dart';
 
 /// How *Balance to zero* is composed once the plan has a past — the web's `debt-history.models.ts`,
 /// as plain functions so every rule has a unit test. Placement and wording only: **no figure is

@@ -1,8 +1,8 @@
 import 'dart:convert';
 
-import 'package:budget_owl/core/http/transport_failure.dart';
-import 'package:budget_owl/core/server/server_address.dart';
 import 'package:dio/dio.dart';
+import 'package:nightjar/core/http/transport_failure.dart';
+import 'package:nightjar/core/server/server_address.dart';
 
 /// The API version this app was written against (`GET /api/meta`, ADR-0042).
 const int clientApiVersion = 1;

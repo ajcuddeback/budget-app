@@ -1,13 +1,13 @@
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/money/money.dart';
-import 'package:budget_owl/core/theme/app_theme.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/features/planner/domain/planner.dart';
-import 'package:budget_owl/features/planner/presentation/comparison_card.dart';
-import 'package:budget_owl/shared/widgets/months_line_chart.dart';
-import 'package:budget_owl/shared/widgets/plan_widgets.dart';
-import 'package:budget_owl/shared/year_month.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/money/money.dart';
+import 'package:nightjar/core/theme/app_theme.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/features/planner/domain/planner.dart';
+import 'package:nightjar/features/planner/presentation/comparison_card.dart';
+import 'package:nightjar/shared/widgets/months_line_chart.dart';
+import 'package:nightjar/shared/widgets/plan_widgets.dart';
+import 'package:nightjar/shared/year_month.dart';
 
 /// The next 12 months of What's left, real beside scenario (#86): a line for each side (this
 /// scenario solid in `chart-1`, the real budget dashed in `chart-3`), then **Show as a table**: a

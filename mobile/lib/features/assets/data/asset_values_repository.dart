@@ -1,11 +1,11 @@
-import 'package:budget_owl/core/cache/cached_resource.dart';
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/core/http/reachability.dart';
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/core/session/session.dart';
-import 'package:budget_owl/features/assets/domain/asset_values.dart';
-import 'package:budget_owl/features/assets/domain/metal_history.dart' show MetalRange;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nightjar/core/cache/cached_resource.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/core/http/reachability.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/core/session/session.dart';
+import 'package:nightjar/features/assets/domain/asset_values.dart';
+import 'package:nightjar/features/assets/domain/metal_history.dart' show MetalRange;
 
 /// `GET /api/assets/{id}/value-history?range=` — one asset's step line.
 final class AssetValueHistoryResource extends CachedResource<AssetValueSeries> {

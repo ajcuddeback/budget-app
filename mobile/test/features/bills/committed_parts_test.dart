@@ -1,9 +1,9 @@
-import 'package:budget_owl/features/bills/domain/bill.dart';
-import 'package:budget_owl/features/bills/presentation/committed_parts.dart';
-import 'package:budget_owl/l10n/gen/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/features/bills/domain/bill.dart';
+import 'package:nightjar/features/bills/presentation/committed_parts.dart';
+import 'package:nightjar/l10n/gen/app_localizations.dart';
 
 /// "Committed this month" (bills-and-income.md, ADR-0049): four parts that open to their items,
 /// and a part at zero that says why.

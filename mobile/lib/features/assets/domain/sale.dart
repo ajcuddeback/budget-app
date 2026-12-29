@@ -1,8 +1,8 @@
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/core/server/release_gate.dart';
-import 'package:budget_owl/features/assets/domain/asset.dart';
-import 'package:budget_owl/shared/figures.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/core/server/release_gate.dart';
+import 'package:nightjar/features/assets/domain/asset.dart';
+import 'package:nightjar/shared/figures.dart';
 
 /// Selling an asset (#103, assets.md *Sell and Add more*). Every amount is a string from the server
 /// and stays one; the gain or loss is the server's figure and nothing here works it out.

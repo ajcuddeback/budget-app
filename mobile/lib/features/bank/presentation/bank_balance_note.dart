@@ -1,23 +1,23 @@
-import 'package:budget_owl/core/config/environment.dart';
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/money/money.dart';
-import 'package:budget_owl/core/routing/router.dart' show Routes;
-import 'package:budget_owl/core/theme/app_theme.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/features/accounts/data/accounts.dart';
-import 'package:budget_owl/features/accounts/presentation/correct_balance_sheet.dart';
-import 'package:budget_owl/features/bank/data/bank_repository.dart';
-import 'package:budget_owl/features/bank/domain/bank.dart';
-import 'package:budget_owl/features/bank/domain/bank_check.dart';
-import 'package:budget_owl/features/bank/domain/bank_status.dart';
-import 'package:budget_owl/features/bank/presentation/bank_check_text.dart';
-import 'package:budget_owl/features/transactions/domain/transaction.dart' show LedgerQuery;
-import 'package:budget_owl/features/transactions/presentation/ledger_focus.dart';
-import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/config/environment.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/money/money.dart';
+import 'package:nightjar/core/routing/router.dart' show Routes;
+import 'package:nightjar/core/theme/app_theme.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/features/accounts/data/accounts.dart';
+import 'package:nightjar/features/accounts/presentation/correct_balance_sheet.dart';
+import 'package:nightjar/features/bank/data/bank_repository.dart';
+import 'package:nightjar/features/bank/domain/bank.dart';
+import 'package:nightjar/features/bank/domain/bank_check.dart';
+import 'package:nightjar/features/bank/domain/bank_status.dart';
+import 'package:nightjar/features/bank/presentation/bank_check_text.dart';
+import 'package:nightjar/features/transactions/domain/transaction.dart' show LedgerQuery;
+import 'package:nightjar/features/transactions/presentation/ledger_focus.dart';
+import 'package:nightjar/shared/widgets/plan_widgets.dart';
 
 /// What the bank says about a linked account, beside ours (rules 32 and 32b). Draws nothing for an
 /// account with no `bank` field: not linked, or a server older than bank connections.

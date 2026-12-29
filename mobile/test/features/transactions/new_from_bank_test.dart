@@ -1,7 +1,7 @@
-import 'package:budget_owl/features/transactions/domain/transaction.dart';
-import 'package:budget_owl/shared/widgets/status.dart' show NoticeBanner;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/features/transactions/domain/transaction.dart';
+import 'package:nightjar/shared/widgets/status.dart' show NoticeBanner;
 
 import '../../support/bank_shape.dart';
 import '../../support/fixture_server.dart';

@@ -1,7 +1,7 @@
 import 'dart:io';
 
-import 'package:budget_owl/core/config/environment.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nightjar/core/config/environment.dart';
 
 /// Whether this installation of the app has run before.
 ///

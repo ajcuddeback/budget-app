@@ -1,11 +1,11 @@
-import 'package:budget_owl/features/assets/presentation/assets_screen.dart';
-import 'package:budget_owl/features/assets/presentation/holding_route.dart';
-import 'package:budget_owl/features/assets/presentation/metal_history_card.dart';
-import 'package:budget_owl/shared/widgets/hero_card.dart';
-import 'package:budget_owl/shared/widgets/owl_note.dart';
-import 'package:budget_owl/shared/widgets/status_chip.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/features/assets/presentation/assets_screen.dart';
+import 'package:nightjar/features/assets/presentation/holding_route.dart';
+import 'package:nightjar/features/assets/presentation/metal_history_card.dart';
+import 'package:nightjar/shared/widgets/hero_card.dart';
+import 'package:nightjar/shared/widgets/owl_note.dart';
+import 'package:nightjar/shared/widgets/status_chip.dart';
 
 import '../../support/asset_card_steps.dart';
 import '../../support/asset_values_shape.dart';

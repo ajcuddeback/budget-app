@@ -1,8 +1,8 @@
 import 'dart:io';
 
-import 'package:budget_owl/core/config/app_version.dart';
-import 'package:budget_owl/features/whats_new/data/whats_new_dismissed.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nightjar/core/config/app_version.dart';
+import 'package:nightjar/features/whats_new/data/whats_new_dismissed.dart';
 
 import '../../support/fixture_server.dart';
 import '../../support/harness.dart';

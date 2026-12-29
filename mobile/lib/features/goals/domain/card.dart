@@ -1,8 +1,8 @@
-import 'package:budget_owl/features/goals/domain/goal.dart';
-import 'package:budget_owl/features/goals/domain/requests.dart';
-import 'package:budget_owl/shared/figures.dart';
-import 'package:budget_owl/shared/said.dart';
-import 'package:budget_owl/shared/year_month.dart';
+import 'package:nightjar/features/goals/domain/goal.dart';
+import 'package:nightjar/features/goals/domain/requests.dart';
+import 'package:nightjar/shared/figures.dart';
+import 'package:nightjar/shared/said.dart';
+import 'package:nightjar/shared/year_month.dart';
 
 /// A goal card's words (goals.md, *Redesign (A)*), the web's `goal-card.ts`: the meta line, the
 /// status chip and one or two lines of one fact each. Every figure is the server's. The chip

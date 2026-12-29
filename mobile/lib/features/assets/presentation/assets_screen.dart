@@ -1,41 +1,41 @@
 import 'dart:async';
 
-import 'package:budget_owl/core/cache/cached_resource.dart';
-import 'package:budget_owl/core/config/environment.dart';
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/errors/app_error.dart';
-import 'package:budget_owl/core/http/reachability.dart';
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/money/money.dart';
-import 'package:budget_owl/core/session/session.dart';
-import 'package:budget_owl/core/theme/app_theme.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/features/accounts/data/accounts.dart';
-import 'package:budget_owl/features/assets/data/assets_repository.dart';
-import 'package:budget_owl/features/assets/domain/asset.dart';
-import 'package:budget_owl/features/assets/domain/sale.dart' show soldOf;
-import 'package:budget_owl/features/assets/presentation/account_field.dart';
-import 'package:budget_owl/features/assets/presentation/asset_sheet.dart';
-import 'package:budget_owl/features/assets/presentation/asset_text.dart';
-import 'package:budget_owl/features/assets/presentation/holding_screen.dart' show showSaid;
-import 'package:budget_owl/features/assets/presentation/metal_history_card.dart';
-import 'package:budget_owl/features/assets/presentation/sale_sheets.dart';
-import 'package:budget_owl/features/assets/presentation/vehicle_card.dart';
-import 'package:budget_owl/features/debt/data/debt_repository.dart';
-import 'package:budget_owl/features/transactions/presentation/transactions_screen.dart'
-    show canWriteNowFrom;
-import 'package:budget_owl/l10n/gen/app_localizations.dart';
-import 'package:budget_owl/shared/widgets/bo_icon.dart';
-import 'package:budget_owl/shared/widgets/months_line_chart.dart';
-import 'package:budget_owl/shared/widgets/owl_note.dart';
-import 'package:budget_owl/shared/widgets/plan_widgets.dart';
-import 'package:budget_owl/shared/widgets/screen.dart';
-import 'package:budget_owl/shared/widgets/status.dart';
-import 'package:budget_owl/shared/widgets/status_chip.dart';
-import 'package:budget_owl/shared/year_month.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/cache/cached_resource.dart';
+import 'package:nightjar/core/config/environment.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/errors/app_error.dart';
+import 'package:nightjar/core/http/reachability.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/money/money.dart';
+import 'package:nightjar/core/session/session.dart';
+import 'package:nightjar/core/theme/app_theme.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/features/accounts/data/accounts.dart';
+import 'package:nightjar/features/assets/data/assets_repository.dart';
+import 'package:nightjar/features/assets/domain/asset.dart';
+import 'package:nightjar/features/assets/domain/sale.dart' show soldOf;
+import 'package:nightjar/features/assets/presentation/account_field.dart';
+import 'package:nightjar/features/assets/presentation/asset_sheet.dart';
+import 'package:nightjar/features/assets/presentation/asset_text.dart';
+import 'package:nightjar/features/assets/presentation/holding_screen.dart' show showSaid;
+import 'package:nightjar/features/assets/presentation/metal_history_card.dart';
+import 'package:nightjar/features/assets/presentation/sale_sheets.dart';
+import 'package:nightjar/features/assets/presentation/vehicle_card.dart';
+import 'package:nightjar/features/debt/data/debt_repository.dart';
+import 'package:nightjar/features/transactions/presentation/transactions_screen.dart'
+    show canWriteNowFrom;
+import 'package:nightjar/l10n/gen/app_localizations.dart';
+import 'package:nightjar/shared/widgets/bo_icon.dart';
+import 'package:nightjar/shared/widgets/months_line_chart.dart';
+import 'package:nightjar/shared/widgets/owl_note.dart';
+import 'package:nightjar/shared/widgets/plan_widgets.dart';
+import 'package:nightjar/shared/widgets/screen.dart';
+import 'package:nightjar/shared/widgets/status.dart';
+import 'package:nightjar/shared/widgets/status_chip.dart';
+import 'package:nightjar/shared/year_month.dart';
 
 /// Things you own — what the household owns that is not an account (assets.md, #180). A card for
 /// each thing, in four groups; each says its value, where the value came from in words, and a

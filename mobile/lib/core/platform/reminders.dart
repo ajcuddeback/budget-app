@@ -1,6 +1,6 @@
-import 'package:budget_owl/core/http/api_client.dart' show debugLogFailure;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nightjar/core/http/api_client.dart' show debugLogFailure;
 import 'package:timezone/timezone.dart' as tz;
 
 /// The phone's own notifications, booked and shown by the phone: never a push service, which would

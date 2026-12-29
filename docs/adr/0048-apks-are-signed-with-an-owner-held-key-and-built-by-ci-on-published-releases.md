@@ -4,6 +4,8 @@
 - **Amended by:** [ADR-0054](0054-releases-are-tagged-by-ci-when-the-owner-merges-a-version-bump.md): CI
   tags and publishes the Release on the owner's merge, then starts the build on the tag with a
   dispatch; the secrets, the environment and the checks above are unchanged.
+  [ADR-0091](0091-rename-to-nightjar-budget-with-a-new-phone-app-id.md): from 0.10.0 the APK is
+  `nightjar-<version>.apk`, package `app.nightjar.night_jar`, signed with the same key.
 - **Date:** 2026-11-30
 - **Deciders:** Repository owner (GitHub Releases and Obtainium, no Play Store: issue #38); the
   workflow hardening follows CLAUDE.md's "take the secure option and note it"

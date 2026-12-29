@@ -1,13 +1,13 @@
 import 'dart:convert';
 
-import 'package:budget_owl/core/json/json.dart';
-import 'package:budget_owl/features/debt/domain/debt.dart';
-import 'package:budget_owl/features/debt/domain/detail_view.dart';
-import 'package:budget_owl/features/debt/domain/plan_view.dart';
-import 'package:budget_owl/features/debt/domain/planned_extra.dart';
-import 'package:budget_owl/features/debt/domain/requests.dart';
-import 'package:budget_owl/shared/widgets/months_line_chart.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nightjar/core/json/json.dart';
+import 'package:nightjar/features/debt/domain/debt.dart';
+import 'package:nightjar/features/debt/domain/detail_view.dart';
+import 'package:nightjar/features/debt/domain/plan_view.dart';
+import 'package:nightjar/features/debt/domain/planned_extra.dart';
+import 'package:nightjar/features/debt/domain/requests.dart';
+import 'package:nightjar/shared/widgets/months_line_chart.dart';
 
 import '../recorded.dart';
 

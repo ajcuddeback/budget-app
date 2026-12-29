@@ -1,20 +1,20 @@
 import 'dart:async';
 
-import 'package:budget_owl/core/dates/calendar_date.dart';
-import 'package:budget_owl/core/l10n/l10n.dart';
-import 'package:budget_owl/core/money/money.dart';
-import 'package:budget_owl/core/theme/app_theme.dart';
-import 'package:budget_owl/core/theme/tokens.dart';
-import 'package:budget_owl/features/assets/data/metal_history_repository.dart';
-import 'package:budget_owl/features/assets/domain/metal_history.dart';
-import 'package:budget_owl/features/assets/presentation/asset_text.dart';
-import 'package:budget_owl/features/assets/presentation/metal_swatch.dart';
-import 'package:budget_owl/l10n/gen/app_localizations.dart';
-import 'package:budget_owl/shared/widgets/months_line_chart.dart';
-import 'package:budget_owl/shared/widgets/plan_widgets.dart';
-import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nightjar/core/dates/calendar_date.dart';
+import 'package:nightjar/core/l10n/l10n.dart';
+import 'package:nightjar/core/money/money.dart';
+import 'package:nightjar/core/theme/app_theme.dart';
+import 'package:nightjar/core/theme/tokens.dart';
+import 'package:nightjar/features/assets/data/metal_history_repository.dart';
+import 'package:nightjar/features/assets/domain/metal_history.dart';
+import 'package:nightjar/features/assets/presentation/asset_text.dart';
+import 'package:nightjar/features/assets/presentation/metal_swatch.dart';
+import 'package:nightjar/l10n/gen/app_localizations.dart';
+import 'package:nightjar/shared/widgets/months_line_chart.dart';
+import 'package:nightjar/shared/widgets/plan_widgets.dart';
+import 'package:nightjar/shared/widgets/status.dart';
 
 /// "Metals over time" (assets.md, *Value history*): one small chart per metal held, each on its own
 /// fitted scale and headed by the metal, its value now and its change over the range; a range
