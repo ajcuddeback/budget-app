@@ -261,7 +261,7 @@ void main() {
     expect(q['format'], 'TEXT');
     expect(server.authorizations.last, 'Bearer fixture-token-owner');
     final shared = sharer.shared.single;
-    expect(shared.name, 'budget-owl-logs-20260820-120000.txt');
+    expect(shared.name, 'nightjar-logs-20260820-120000.txt');
     expect(isExportName(shared.name), isTrue);
     expect(shared.mimeType, 'text/plain');
     expect(shared.text, logs.exportBody);
@@ -645,10 +645,10 @@ void main() {
 
     test("an export's name is the instant and the format, and is swept", () {
       final name = logExportFileName(DateTime.utc(2026, 12, 27, 9, 5, 7), LogExportFormat.json);
-      expect(name, 'budget-owl-logs-20261227-090507.json');
+      expect(name, 'nightjar-logs-20261227-090507.json');
       expect(isExportName(name), isTrue);
-      expect(isExportName('budget-owl-logs-20261227-090507.exe'), isFalse);
-      expect(isExportName('budget-owl-logs-../../x.txt'), isFalse);
+      expect(isExportName('nightjar-logs-20261227-090507.exe'), isFalse);
+      expect(isExportName('nightjar-logs-../../x.txt'), isFalse);
     });
   });
 }

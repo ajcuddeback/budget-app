@@ -22,7 +22,7 @@ import '../support/harness.dart';
 /// share sheet's copy of it, the picker's copy of a statement — is swept at every wipe and once at
 /// start-up, and nothing outside the temporary directory is ever touched.
 void main() {
-  const export = 'budget-owl-income-and-spending-2025-09-2026-08.csv';
+  const export = 'nightjar-income-and-spending-2025-09-2026-08.csv';
   const uuid = '3f2c9a1e-7b4d-4e8a-9c0f-1d2e3f4a5b6c';
 
   Directory scratch(String name) {
@@ -42,21 +42,21 @@ void main() {
       FileSystemEntityType.notFound;
 
   group('the sweep', () {
-    test('every export: all of budget-owl-export/, and only our names in share_plus/', () async {
+    test('every export: all of nightjar-export/, and only our names in share_plus/', () async {
       final temp = scratch('budget-owl-temp');
-      write(temp, 'budget-owl-export/$export');
-      write(temp, 'budget-owl-export/half-written.tmp');
+      write(temp, 'nightjar-export/$export');
+      write(temp, 'nightjar-export/half-written.tmp');
       write(temp, 'share_plus/$export');
       write(temp, 'share_plus/holiday.jpg');
-      write(temp, 'share_plus/budget-owl-notes.csv');
+      write(temp, 'share_plus/nightjar-notes.csv');
       write(temp, 'other-app-cache.bin');
 
       await sweepExports(temp);
 
-      expect(there(temp, 'budget-owl-export'), isFalse);
+      expect(there(temp, 'nightjar-export'), isFalse);
       expect(there(temp, 'share_plus/$export'), isFalse);
       expect(there(temp, 'share_plus/holiday.jpg'), isTrue, reason: 'not ours');
-      expect(there(temp, 'share_plus/budget-owl-notes.csv'), isTrue, reason: 'not an export name');
+      expect(there(temp, 'share_plus/nightjar-notes.csv'), isTrue, reason: 'not an export name');
       expect(there(temp, 'other-app-cache.bin'), isTrue);
     });
 
@@ -88,7 +88,7 @@ void main() {
       final precious = write(outside, 'only-file.txt');
       final preciousExport = write(outside, export);
       Link('${temp.path}/$uuid').createSync(outside.path);
-      Link('${temp.path}/budget-owl-export').createSync(outside.path);
+      Link('${temp.path}/nightjar-export').createSync(outside.path);
       Directory('${temp.path}/share_plus').createSync();
       Link('${temp.path}/share_plus/$export').createSync(preciousExport.path);
       // Two files outside: a UUID link would need exactly one, so give it a folder that has one.
@@ -106,12 +106,12 @@ void main() {
     test("on iOS the picker's folders are left alone; exports go everywhere", () async {
       final temp = scratch('budget-owl-temp');
       write(temp, '$uuid/statement.ofx');
-      write(temp, 'budget-owl-export/$export');
+      write(temp, 'nightjar-export/$export');
 
       await sweepTemporaryFiles(temp, platform: TargetPlatform.iOS);
 
       expect(there(temp, '$uuid/statement.ofx'), isTrue);
-      expect(there(temp, 'budget-owl-export'), isFalse);
+      expect(there(temp, 'nightjar-export'), isFalse);
     });
 
     test('a temporary directory that does not exist is nothing to sweep', () async {
@@ -306,7 +306,7 @@ void main() {
     test('M1, L1: a start after the app was killed mid-share sweeps, with no wipe', () async {
       final phone = TestPhone(server: FixtureServer.load('demo', state: 'demo'))..signedIn('owner');
       final temp = phone.temporaryDirectory;
-      write(temp, 'budget-owl-export/$export');
+      write(temp, 'nightjar-export/$export');
       write(temp, 'share_plus/$export');
       write(temp, 'share_plus/holiday.jpg');
       write(temp, '$uuid/statement.ofx');
@@ -315,7 +315,7 @@ void main() {
       await until<SessionSignedIn>(c);
 
       expect(c.read(localStateProvider).wipes, 0, reason: 'a signed-in start: no wipe ran');
-      expect(there(temp, 'budget-owl-export'), isFalse);
+      expect(there(temp, 'nightjar-export'), isFalse);
       expect(there(temp, 'share_plus/$export'), isFalse);
       expect(there(temp, uuid), isFalse);
       expect(there(temp, 'share_plus/holiday.jpg'), isTrue);

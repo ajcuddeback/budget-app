@@ -84,7 +84,7 @@ void main() {
   }
 
   Directory scratch() {
-    final dir = Directory.systemTemp.createTempSync('budget-owl-export-test');
+    final dir = Directory.systemTemp.createTempSync('nightjar-export-test');
     addTearDown(() => dir.deleteSync(recursive: true));
     return dir;
   }
@@ -259,14 +259,14 @@ void main() {
       final shared = sharer.shared.single;
       expect(
         shared.path,
-        '${temporary.path}/budget-owl-export/budget-owl-income-and-spending-2025-09-2026-08.csv',
+        '${temporary.path}/nightjar-export/nightjar-income-and-spending-2025-09-2026-08.csv',
       );
       // The bytes are the server's: its byte-order mark and its formula-safe quoting, untouched.
       expect(shared.bytes.take(3), [0xEF, 0xBB, 0xBF], reason: 'the byte-order mark');
       expect(shared.text, startsWith('"currency","period"'));
       expect(server.served.last, 'GET /api/reports/income-and-spending?from=2025-09&to=2026-08');
       expect(File(shared.path).existsSync(), isFalse, reason: 'deleted after sharing');
-      expect(Directory('${temporary.path}/budget-owl-export').existsSync(), isFalse);
+      expect(Directory('${temporary.path}/nightjar-export').existsSync(), isFalse);
       expect(sharer.forgotten, isEmpty, reason: 'a shared copy is left for the app receiving it');
       expect(sharer.sweeps, greaterThanOrEqualTo(1));
     });
@@ -280,7 +280,7 @@ void main() {
 
       await download(tester);
       final copy = File(
-        '${temporary.path}/share_plus/budget-owl-income-and-spending-2025-09-2026-08.csv',
+        '${temporary.path}/share_plus/nightjar-income-and-spending-2025-09-2026-08.csv',
       );
       expect(copy.existsSync(), isTrue, reason: 'left for the app that received it');
 
@@ -293,7 +293,7 @@ void main() {
       await untilSignedOut(tester);
 
       expect(copy.existsSync(), isFalse);
-      expect(Directory('${temporary.path}/budget-owl-export').existsSync(), isFalse);
+      expect(Directory('${temporary.path}/nightjar-export').existsSync(), isFalse);
       expect(
         temporary.listSync(recursive: true).whereType<File>(),
         isEmpty,
@@ -309,7 +309,7 @@ void main() {
       await download(tester);
 
       expect(File(sharer.shared.single.path).existsSync(), isFalse);
-      expect(sharer.forgotten, ['budget-owl-income-and-spending-2025-09-2026-08.csv']);
+      expect(sharer.forgotten, ['nightjar-income-and-spending-2025-09-2026-08.csv']);
       expect(temporary.listSync(recursive: true), isEmpty);
     });
 
@@ -343,7 +343,7 @@ void main() {
       final temporary = Directory.systemTemp.createTempSync('budget-owl-sweep');
       addTearDown(() => temporary.deleteSync(recursive: true));
       final folder = Directory('${temporary.path}/share_plus')..createSync();
-      final ours = File('${folder.path}/budget-owl-spending-by-category-2026-07-2026-07.csv')
+      final ours = File('${folder.path}/nightjar-spending-by-category-2026-07-2026-07.csv')
         ..writeAsStringSync('x');
       final theirs = File('${folder.path}/holiday.jpg')..writeAsStringSync('x');
 

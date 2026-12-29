@@ -102,7 +102,7 @@ void main() {
   test('the file name holds the report and the two months, and only those', () {
     expect(
       csvFileName(ReportName.spendingByCategory, '2026-07', '2026-07'),
-      'budget-owl-spending-by-category-2026-07-2026-07.csv',
+      'nightjar-spending-by-category-2026-07-2026-07.csv',
     );
     expect(
       () => csvFileName(ReportName.incomeAndSpending, '2026-7', '2026-08'),

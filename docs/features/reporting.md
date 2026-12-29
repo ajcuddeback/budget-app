@@ -336,7 +336,7 @@ It ships in the first cut (*decision 8*). This is the shape:
   the server from typed values and must match `^-?\d+\.\d{4}$`, `^\d{4}-\d{2}$` or `^[A-Z]{3}$`.
   They are exempt, so a negative amount stays a number. The exemption is by **column type**, never
   by sniffing the value: a category named `-5` is a text cell and is escaped.
-- `Content-Disposition: attachment; filename="budget-owl-income-and-spending-2025-09-2026-08.csv"`.
+- `Content-Disposition: attachment; filename="nightjar-income-and-spending-2025-09-2026-08.csv"`.
   The filename is built from the validated periods only. No household or category name goes into a
   header.
 - `Cache-Control: no-store`, as on every authenticated response (`security-model.md`). The CSV is

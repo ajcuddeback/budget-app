@@ -414,7 +414,7 @@ describe('LogsPage', () => {
       http.expectOne('/api/admin/logs/settings').flush(SETTINGS);
       await settle(fixture);
 
-      expect(clicked).toEqual(['budget-owl-logs-2026-12-27T09-00-00Z.txt']);
+      expect(clicked).toEqual(['nightjar-logs-2026-12-27T09-00-00Z.txt']);
       expect(text(fixture)).toContain('Only the newest 5,000 entries were included.');
     });
 
@@ -429,7 +429,7 @@ describe('LogsPage', () => {
       http.expectOne('/api/admin/logs/settings').flush(SETTINGS);
       await settle(fixture);
 
-      expect(clicked).toEqual(['budget-owl-logs-2026-12-27T09-00-00Z.json']);
+      expect(clicked).toEqual(['nightjar-logs-2026-12-27T09-00-00Z.json']);
       expect(text(fixture)).not.toContain('Only the newest');
     });
 

@@ -374,7 +374,7 @@ String csvFileName(ReportName report, String from, String to) {
   if (!_period.hasMatch(from) || !_period.hasMatch(to)) {
     throw ArgumentError('not a month');
   }
-  return 'budget-owl-${report.path}-$from-$to.csv';
+  return 'nightjar-${report.path}-$from-$to.csv';
 }
 
 /// How many category rows show before "Show all". Six fit a phone.

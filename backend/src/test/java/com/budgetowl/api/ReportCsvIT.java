@@ -43,7 +43,7 @@ class ReportCsvIT extends ReportTestBase {
         assertThat(response.header("Content-Type")).get().asString().startsWith("text/csv");
         assertThat(response.header("Content-Type")).get().asString().containsIgnoringCase("utf-8");
         assertThat(response.header("Content-Disposition"))
-                .contains("attachment; filename=\"budget-owl-" + report + "-2025-09-2026-08.csv\"");
+                .contains("attachment; filename=\"nightjar-" + report + "-2025-09-2026-08.csv\"");
         assertThat(response.header("Cache-Control")).get().asString().contains("no-store");
         assertThat(response.header("X-Content-Type-Options")).contains("nosniff");
     }

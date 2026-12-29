@@ -181,7 +181,7 @@ typedef LogExportResult = ({ShareOutcome outcome, bool truncated});
 /// - **The file is written to the temporary directory, shared, and deleted** after a share, a
 ///   dismissed sheet or a failure alike (`finally`), and swept with every other export
 ///   ([sweepExports]) if the app dies with the sheet open. Its bytes are never cached or logged.
-/// - **Its name is the format and the instant only**: `budget-owl-logs-20261227-090000.txt`.
+/// - **Its name is the format and the instant only**: `nightjar-logs-20261227-090000.txt`.
 final class LogExporter {
   LogExporter(this._ref);
 
@@ -229,12 +229,12 @@ final class LogExporter {
 
 final logExporterProvider = Provider<LogExporter>(LogExporter.new);
 
-/// `budget-owl-logs-<yyyymmdd>-<hhmmss>.<txt|json>`, in UTC: the instant only, nothing the log
+/// `nightjar-logs-<yyyymmdd>-<hhmmss>.<txt|json>`, in UTC: the instant only, nothing the log
 /// says. [isExportName] recognises it, so a copy left behind is swept.
 String logExportFileName(DateTime at, LogExportFormat format) {
   final u = at.toUtc();
   String two(int v) => v.toString().padLeft(2, '0');
-  return 'budget-owl-logs-${u.year.toString().padLeft(4, '0')}${two(u.month)}${two(u.day)}'
+  return 'nightjar-logs-${u.year.toString().padLeft(4, '0')}${two(u.month)}${two(u.day)}'
       '-${two(u.hour)}${two(u.minute)}${two(u.second)}.${format.extension}';
 }
 

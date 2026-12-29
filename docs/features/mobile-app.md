@@ -131,7 +131,7 @@ The one new API route. Public, so the app can identify a server before anyone si
   that list and `AuthorizationEndpoints`' public-route set are updated with it.
 - *Wipe local state* means: the token, the Drift database file and its key, the cached user and
   household, the accounts each person last paid with (`budget_owl.last_account`), what the app or a plugin left in the temporary directory (an exported CSV in
-  `budget-owl-export/`, share_plus's copies of our exports, file_selector_android's
+  `nightjar-export/`, share_plus's copies of our exports, file_selector_android's
   `<uuid>/<name>` copy of a picked statement, file_selector_ios's `tmp/<bundle id>-Inbox/`:
   `core/storage/temp_files.dart`), and any in-memory state. The temporary-directory sweep also
   runs once at every start-up, for an app that was killed mid-share; it never fails a wipe (a
@@ -598,7 +598,7 @@ After the round-4 audit:
 | DER bounds | Tests: indefinite length, a length field over 4 bytes, a child past its parent, an odd BMPString, a UniversalString above U+10FFFF, a multi-byte tag — each falls back to the fingerprint | A child bounded by the buffer, not its parent; length fields of up to 8 bytes | The child-past-parent test; the over-4-bytes test |
 | T2 nothing closes the transport | `PhoneTrustAdapter.close()` refuses as `SharedTransport.close()` does; the guard's regex sees `?.close`, `..close` and tear-offs, with a self-test; `_inner` left the allow-list; `Icons` is allowed anywhere (`Icons.close` is an icon) | `close()` closing `_inner` again; `ref.onDispose(adapter.close)` in `httpAdapterProvider`; the regex back to called closes only | The T2 unit test and `guards_test`; `guards_test`; the regex self-test |
 | T3 a lost CA is said | `ServerTrust.pinnedCaInstalled` (null until the store has been read since the pin was set); `pinnedCaInstalledProvider`; the note's missing-CA lines; goldens `connect-choices-pin-missing` (light, dark, RTL, text 2×) and `more-pin-missing` (light, dark, text 2×), read | Always "installed"; claimed before the store is read; the note ignoring it; the provider not following changes | The T3 unit test; the same; 3 widget tests and 7 goldens; the "removed while the screen is open" test |
-| M1 exports swept | `core/storage/temp_files.dart`: `sweepExports` (all of `budget-owl-export/`, our names in `share_plus/`), run by every wipe and once at start-up | The wipe step removed; the start-up sweep removed; `budget-owl-export/` not swept; any file in `share_plus/` swept | The wipe tests and the insights share-then-401 test; the killed-mid-share start-up test; the sweep, iOS and start-up tests; the sweep test and insights' "only ours" |
+| M1 exports swept | `core/storage/temp_files.dart`: `sweepExports` (all of `nightjar-export/`, our names in `share_plus/`), run by every wipe and once at start-up | The wipe step removed; the start-up sweep removed; `nightjar-export/` not swept; any file in `share_plus/` swept | The wipe tests and the insights share-then-401 test; the killed-mid-share start-up test; the sweep, iOS and start-up tests; the sweep test and insights' "only ours" |
 | L1 picker copies swept | `sweepPickerCopies` (Android): a real UUID-named directory under temp with exactly one regular file; `isInsideDirectory` shared with the picker | Any folder name; any number of files; links followed (listing and type check both); on iOS too; the inside check always true | The picker-copies test (and start-up); the picker-copies test; the link test; the iOS test; the temp_files and import_test outside-file tests. Following links in only one of the two places fails nothing: each alone still refuses a link |
 | L2 the invitation link on the clipboard | `SensitiveClipboard` over `ClipboardPlatform`; MainActivity's `setSensitive` and `clear`; the sheet takes the link back on revoke and close, if still held | Android through the plain clipboard; cleared whatever it holds; close not clearing; revoke not clearing; the Kotlin flag removed | 3 channel tests and `platform_config_test`; 3 tests; the household copy test; the revoke test; `platform_config_test` |
 
@@ -1180,7 +1180,7 @@ network calls of its own.
   dismissed or failed share's copy is deleted at once. After a successful share the copy is left
   for the receiving app and swept, only files named like our exports, on the next export, when
   Insights opens, at the next start-up and at every wipe (sign-out, `401`, change of server).
-  `budget-owl-export/` is swept whole at the same times, so an export the app was killed holding
+  `nightjar-export/` is swept whole at the same times, so an export the app was killed holding
   does not outlive the session. iOS shares the original.
 - **Permissions.** The merged manifest holds only `INTERNET` and AndroidX's app-private
   `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`. `AndroidManifest.xml` strips every storage and media
@@ -1191,7 +1191,7 @@ network calls of its own.
 **What stays off disk.** Statement bytes live in `ChosenFile`, in memory, and are sent as base64.
 `import_test` finishes an import, then scans the cache, support and system temporary directories
 for text from the statement, raw and base64, and finds none. CSV text is written only to
-`<temp>/budget-owl-export/<name>` and deleted in `finally`, whatever the share's outcome.
+`<temp>/nightjar-export/<name>` and deleted in `finally`, whatever the share's outcome.
 Import previews, CSV text and the bodies of answers sent never pass through `CachedResource`.
 Only the normal read responses are cached: the week (which shows its answers, as the web's read
 does), the two reports and import history. Nothing in these areas logs anything.
