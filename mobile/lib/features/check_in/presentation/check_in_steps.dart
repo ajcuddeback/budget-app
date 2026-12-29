@@ -15,7 +15,7 @@ import 'package:budget_owl/features/check_in/presentation/check_in_text.dart';
 import 'package:budget_owl/l10n/gen/app_localizations.dart';
 import 'package:budget_owl/shared/widgets/bo_icon.dart';
 import 'package:budget_owl/shared/widgets/inbox.dart';
-import 'package:budget_owl/shared/widgets/owl_note.dart';
+import 'package:budget_owl/shared/widgets/mascot_note.dart';
 import 'package:budget_owl/shared/widgets/pay_link.dart';
 import 'package:budget_owl/shared/widgets/payee_avatar.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
@@ -107,7 +107,7 @@ class StepSection extends StatelessWidget {
     this.billQuestions = 0,
     this.surplus,
     this.progress = '',
-    this.owl = true,
+    this.mascot = true,
     super.key,
   });
 
@@ -134,8 +134,9 @@ class StepSection extends StatelessWidget {
   /// "2 of 3 answered", beside Finish.
   final String progress;
 
-  /// Whether the streak may be the owl's moment; not when the owl already says nothing is new.
-  final bool owl;
+  /// Whether the streak may be the mascot's moment; not when the mascot already says nothing is
+  /// new.
+  final bool mascot;
 
   int get _extra => step.step == StepName.whatsNew ? billQuestions : 0;
 
@@ -556,8 +557,8 @@ class StepSection extends StatelessWidget {
                   ),
                 ),
               if (due != null) Muted(due),
-              if (streak != null && owl)
-                OwlNote(title: streak, mood: OwlMood.happy, tone: OwlNoteTone.brand)
+              if (streak != null && mascot)
+                MascotNote(title: streak, mood: MascotMood.happy, tone: MascotNoteTone.brand)
               else if (streak != null)
                 Text(streak, style: text.bodyMedium?.copyWith(fontWeight: FontWeight.bold)),
               if (actions.editable) ...[

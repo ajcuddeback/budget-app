@@ -154,7 +154,7 @@
       }
 
       @if (nothingToDo()) {
-        <app-owl-note mood="sleepy" tone="brand" [title]="'checkIn.nothingNew' | t" />
+        <app-mascot-note mood="sleepy" tone="brand" [title]="'checkIn.nothingNew' | t" />
       }
 
       @for (step of steps(); track step.step; let i = $index; let last = $last) {
@@ -860,7 +860,7 @@
                   @if (nothingToDo()) {
                     <p class="streak">{{ streak.key | t: streak.params }}</p>
                   } @else {
-                    <app-owl-note
+                    <app-mascot-note
                       mood="happy"
                       tone="brand"
                       [title]="streak.key | t: streak.params"

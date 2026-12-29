@@ -79,7 +79,7 @@ Future<TestPhone> _allGroups(WidgetTester tester, Variant v, {String who = 'owne
 final List<Scenario> scenarios = [
   const Scenario('accounts', everyWay, _accounts),
 
-  // As wide as a tablet: the owl's pointer under the groups, which a phone leaves out.
+  // As wide as a tablet: the mascot's pointer under the groups, which a phone leaves out.
   Scenario('accounts-wide', const [tablet], (tester, v) async {
     final phone = await _accounts(tester, v);
     await revealIn(tester, find.text('Linked or by hand?'));

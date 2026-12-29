@@ -33,7 +33,7 @@ import 'package:budget_owl/shared/said.dart';
 import 'package:budget_owl/shared/widgets/bo_icon.dart';
 import 'package:budget_owl/shared/widgets/credit_usage_view.dart';
 import 'package:budget_owl/shared/widgets/grouped_row.dart';
-import 'package:budget_owl/shared/widgets/owl_note.dart';
+import 'package:budget_owl/shared/widgets/mascot_note.dart';
 import 'package:budget_owl/shared/widgets/place_tabs.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
@@ -316,8 +316,9 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
   }
 }
 
-/// The narrowest screen the owl note is shown on: a tablet's, as the hero card's owl (design/README.md).
-const double _owlWidth = 768;
+/// The narrowest screen the mascot note is shown on: a tablet's, as the hero card's mascot
+/// (design/README.md).
+const double _mascotWidth = 768;
 
 /// "Travel Card •8820" through the web's translated template, so a right-to-left language can
 /// order the two (ADR-0023, ADR-0028).
@@ -503,12 +504,12 @@ class _AccountsBody extends ConsumerWidget {
               ],
             ),
         ],
-        // The owl's pointer, where there is room for it (accounts.md: desktop only, so a phone
+        // The mascot's pointer, where there is room for it (accounts.md: desktop only, so a phone
         // leaves it out; a tablet held upright has the width).
-        if (active.isNotEmpty && MediaQuery.sizeOf(context).width >= _owlWidth)
+        if (active.isNotEmpty && MediaQuery.sizeOf(context).width >= _mascotWidth)
           Gutter(
-            child: OwlNote(
-              tone: OwlNoteTone.brand,
+            child: MascotNote(
+              tone: MascotNoteTone.brand,
               title: l.accounts_owl_title,
               text: '${l.accounts_owl_linked} ${l.accounts_owl_hand}',
             ),

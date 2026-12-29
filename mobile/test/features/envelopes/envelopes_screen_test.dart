@@ -286,7 +286,7 @@ void main() {
     expect(writes(server), isEmpty);
   });
 
-  group("the owl's one fix", () {
+  group("the mascot's one fix", () {
     testWidgets('picks the envelope furthest over, and says no money moves', (tester) async {
       const overspent = {'spent': '250.0000', 'remaining': '-50.0000'};
       await open(
@@ -488,7 +488,7 @@ void main() {
 
       expect(find.text(l.budget_newEnvelope), findsNothing);
       expect(find.text(l.envelopes_add), findsNothing, reason: 'no Add an envelope card');
-      // The owl's two lines, and no buttons.
+      // The mascot's two lines, and no buttons.
       expect(find.text(l.budget_fix_over('Eating Out', r'$11.20')), findsOneWidget);
       expect(find.text(l.budget_fix_noMoneyMoves), findsOneWidget);
       expect(find.text(l.budget_fix_raise(r'$161.20')), findsNothing);
@@ -564,7 +564,7 @@ void main() {
 
     final offer = find.text(l.envelopes_offerAction('Gifts'));
     await revealIn(tester, offer);
-    // After the jars: the owl's fix is the one thing between Still free and the envelopes.
+    // After the jars: the mascot's fix is the one thing between Still free and the envelopes.
     final jarNote = find.text(l.budget_envelopes_jarNote);
     expect(jarNote, findsOneWidget);
     expect(tester.getTopLeft(offer).dy, greaterThan(tester.getTopLeft(jarNote).dy));

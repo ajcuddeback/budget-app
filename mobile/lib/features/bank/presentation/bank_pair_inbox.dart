@@ -11,7 +11,7 @@ import 'package:budget_owl/features/needs_you/data/answering.dart';
 import 'package:budget_owl/features/needs_you/domain/needs_you.dart' show NeedsYouKind, Shown;
 import 'package:budget_owl/shared/widgets/bo_icons.g.dart';
 import 'package:budget_owl/shared/widgets/inbox.dart';
-import 'package:budget_owl/shared/widgets/owl_note.dart';
+import 'package:budget_owl/shared/widgets/mascot_note.dart';
 import 'package:budget_owl/shared/widgets/payee_avatar.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
@@ -342,10 +342,10 @@ class _HomeMatchedLineState extends ConsumerState<HomeMatchedLine> {
     if (matched == 0) return const SizedBox.shrink();
     final numbers = intl.NumberFormat.decimalPattern(context.localeName);
     return Gutter(
-      child: OwlNote(
+      child: MascotNote(
         key: const ValueKey('home-bank-matched'),
-        mood: OwlMood.wink,
-        tone: OwlNoteTone.brand,
+        mood: MascotMood.wink,
+        tone: MascotNoteTone.brand,
         title: matched == 1 ? l.bank_home_matchedOne : l.bank_home_matched(numbers.format(matched)),
         text: markedNames(context, marks),
         actions: [

@@ -5,7 +5,7 @@ import 'package:budget_owl/core/json/json.dart';
 import 'package:budget_owl/features/accounts/data/accounts.dart';
 import 'package:budget_owl/features/accounts/domain/requests.dart';
 import 'package:budget_owl/l10n/gen/app_localizations_en.dart';
-import 'package:budget_owl/shared/widgets/owl_note.dart';
+import 'package:budget_owl/shared/widgets/mascot_note.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -870,18 +870,18 @@ void main() {
     });
   });
 
-  group('the owl note', () {
+  group('the mascot note', () {
     testWidgets('is left out on a phone', (tester) async {
       await open(tester);
 
-      expect(find.byType(OwlNote), findsNothing);
+      expect(find.byType(MascotNote), findsNothing);
       expect(find.text(l.accounts_owl_title, skipOffstage: false), findsNothing);
     });
 
     testWidgets('says linked or by hand on a screen as wide as a tablet', (tester) async {
       await open(tester, size: const Size(820, 1180));
 
-      await revealIn(tester, find.byType(OwlNote));
+      await revealIn(tester, find.byType(MascotNote));
       expect(find.text(l.accounts_owl_title), findsOneWidget);
       expect(find.text('${l.accounts_owl_linked} ${l.accounts_owl_hand}'), findsOneWidget);
     });

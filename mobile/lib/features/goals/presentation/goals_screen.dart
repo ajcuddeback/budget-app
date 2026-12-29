@@ -415,7 +415,7 @@ class _MovesNote extends StatelessWidget {
   }
 }
 
-/// No goals yet: the happy owl, what a goal is for, and New goal. Never a $0 of $0 bar.
+/// No goals yet: the happy mascot, what a goal is for, and New goal. Never a $0 of $0 bar.
 class _EmptyGoals extends StatelessWidget {
   const _EmptyGoals({required this.canWrite, required this.onAdd});
 
@@ -439,7 +439,7 @@ class _EmptyGoals extends StatelessWidget {
           padding: const EdgeInsetsDirectional.all(SpaceTokens.s6),
           child: Column(
             children: [
-              const BoIcon(BoIcons.owlHappy, size: SizeTokens.owlLg),
+              const BoIcon(BoIcons.mascotHappy, size: SizeTokens.mascotLg),
               const SizedBox(height: SpaceTokens.s3),
               Semantics(
                 header: true,

@@ -30,7 +30,7 @@ import 'package:budget_owl/features/check_in/presentation/paid_sheet.dart';
 import 'package:budget_owl/features/goals/data/goals_repository.dart';
 import 'package:budget_owl/features/goals/domain/goal.dart';
 import 'package:budget_owl/shared/debt_box.dart';
-import 'package:budget_owl/shared/widgets/owl_note.dart';
+import 'package:budget_owl/shared/widgets/mascot_note.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart' show openSheet;
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
@@ -686,10 +686,10 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> implements CheckI
             ),
             if (nothingNew)
               Gutter(
-                child: OwlNote(
+                child: MascotNote(
                   title: l.checkIn_nothingNew,
-                  mood: OwlMood.sleepy,
-                  tone: OwlNoteTone.brand,
+                  mood: MascotMood.sleepy,
+                  tone: MascotNoteTone.brand,
                 ),
               ),
             StepSection(
@@ -702,7 +702,7 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> implements CheckI
               bankQuestions: _bankQuestions,
               billQuestions: ref.watch(billMatchesProvider).data?.waiting ?? 0,
               surplus: week.stepNamed(StepName.nextWeek)?.figures,
-              owl: !nothingNew,
+              mascot: !nothingNew,
               progress: l.checkIn_progress(
                 words.count(week.answeredSteps),
                 words.count(steps.length),

@@ -153,8 +153,8 @@ a.setting-link:hover .setting-label {
 }
 
 .auth-mark {
-  inline-size: var(--owl-sm);
-  block-size: var(--owl-sm);
+  inline-size: var(--mascot-sm);
+  block-size: var(--mascot-sm);
   border-radius: var(--radius-sm);
 }
 
@@ -232,7 +232,7 @@ select.role-select {
   cursor: pointer;
 }
 
-.setup-owl {
+.setup-mascot {
   align-self: center;
-  font-size: var(--owl-lg);
+  font-size: var(--mascot-lg);
 }

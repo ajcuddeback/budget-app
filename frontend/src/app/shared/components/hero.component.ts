@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { IconComponent } from './icon.component';
-import { OwlMood } from './owl-note.component';
+import { MascotMood } from './mascot-note.component';
 
 /**
  * The one big card at the top of a place (Home, Budget, Debt plan, Net worth): `--radius-xl`,
- * card shadow and ring, generous padding, and the owl at its lower right from tablet width up.
+ * card shadow and ring, generous padding, and the mascot at its lower right from tablet width up.
  * Its content is the page's own: the sentence, its lines and figures.
  */
 @Component({
@@ -13,8 +13,8 @@ import { OwlMood } from './owl-note.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="content"><ng-content /></div>
-    @if (owlIcon(); as icon) {
-      <app-icon class="owl" [name]="icon" />
+    @if (mascotIcon(); as icon) {
+      <app-icon class="mascot" [name]="icon" />
     }
   `,
   styles: `
@@ -31,26 +31,26 @@ import { OwlMood } from './owl-note.component';
       flex: 1;
       min-inline-size: 0;
     }
-    .owl {
+    .mascot {
       display: none;
-      font-size: var(--owl-lg);
+      font-size: var(--mascot-lg);
     }
     @media (min-width: 48rem) {
       :host {
         padding: var(--space-8);
       }
-      .owl {
+      .mascot {
         display: inline-block;
       }
     }
   `,
 })
 export class HeroComponent {
-  /** The owl in a mood, or null for none. */
-  readonly owl = input<OwlMood | null>('calm');
+  /** The mascot in a mood, or null for none. */
+  readonly mascot = input<MascotMood | null>('calm');
 
-  protected readonly owlIcon = computed(() => {
-    const mood = this.owl();
-    return mood ? (`owl-${mood}` as const) : null;
+  protected readonly mascotIcon = computed(() => {
+    const mood = this.mascot();
+    return mood ? (`mascot-${mood}` as const) : null;
   });
 }

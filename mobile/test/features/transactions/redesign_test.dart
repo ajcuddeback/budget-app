@@ -541,7 +541,7 @@ void main() {
       expect(server.served, contains('GET $month'));
     });
 
-    testWidgets('the owl note counts the queue, and Show them stands in it', (tester) async {
+    testWidgets('the mascot note counts the queue, and Show them stands in it', (tester) async {
       final server = await ledger(tester);
 
       expect(find.text(l.transactions_owl_titleOne), findsOneWidget);

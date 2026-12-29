@@ -13,9 +13,9 @@ import { ICONS, IconName } from './icons.generated';
 const SVG = 'http://www.w3.org/2000/svg';
 
 /**
- * One of the design's icons or owls (`design/icons`, `design/owl`), drawn inline so it takes the
- * text colour (`currentColor`) and, for the owl, the theme's roles. Always decorative: whatever it
- * means is in words beside it. It is 1em square; size it with `font-size` or the host's size.
+ * One of the design's icons or mascots (`design/icons`, `design/mascot`), drawn inline so it takes
+ * the text colour (`currentColor`) and, for the mascot, the theme's roles. Always decorative:
+ * whatever it means is in words beside it. It is 1em square; size it with `font-size` or the host's size.
  *
  * The shapes come from `icons.generated.ts` (tools/icons.mjs) and are built as SVG elements, never
  * through innerHTML. A paint that names a role, `var(--brand)`, is set as a style: an SVG

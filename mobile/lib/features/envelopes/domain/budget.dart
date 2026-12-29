@@ -5,7 +5,7 @@ import 'package:budget_owl/features/envelopes/domain/envelope.dart';
 import 'package:budget_owl/shared/figures.dart';
 import 'package:decimal/decimal.dart';
 
-/// The envelope the owl offers to fix: the most negative `remaining`, ties broken by name so the
+/// The envelope the mascot offers to fix: the most negative `remaining`, ties broken by name so the
 /// same month always shows the same note. Null when none is over. The web's `furthestOver`.
 Envelope? furthestOver(Iterable<Envelope> envelopes) {
   Envelope? worst;

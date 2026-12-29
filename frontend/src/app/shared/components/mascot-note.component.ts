@@ -1,23 +1,23 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { IconComponent } from './icon.component';
 
-export type OwlMood = 'calm' | 'happy' | 'sleepy' | 'wink';
+export type MascotMood = 'calm' | 'happy' | 'sleepy' | 'wink';
 
-/** `accent` for something to act on (the owl's fix); `brand` for a quiet pointer. */
-export type OwlNoteTone = 'accent' | 'brand';
+/** `accent` for something to act on (the mascot's fix); `brand` for a quiet pointer. */
+export type MascotNoteTone = 'accent' | 'brand';
 
 /**
- * The owl's one moment on a screen (never more than one): the owl, a title, an optional line, and
- * any buttons projected after them. *"Eating Out went $11.20 over."* · *"Raising the plan moves no
+ * The mascot's one moment on a screen (never more than one): the mascot, a title, an optional
+ * line, and any buttons projected after them. *"Eating Out went $11.20 over."* · *"Raising the plan moves no
  * money. Still free stays the same."* · **Raise to $41.20** **Leave it**.
  */
 @Component({
-  selector: 'app-owl-note',
+  selector: 'app-mascot-note',
   imports: [IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '[attr.data-tone]': 'tone()' },
   template: `
-    <app-icon class="owl" [name]="owl()" />
+    <app-icon class="mascot" [name]="mascot()" />
     <div class="body">
       <p class="title" dir="auto">{{ title() }}</p>
       @if (text(); as line) {
@@ -39,8 +39,8 @@ export type OwlNoteTone = 'accent' | 'brand';
     :host([data-tone='brand']) {
       background: var(--brand-softer);
     }
-    .owl {
-      font-size: var(--owl-sm);
+    .mascot {
+      font-size: var(--mascot-sm);
     }
     .body {
       display: flex;
@@ -73,11 +73,11 @@ export type OwlNoteTone = 'accent' | 'brand';
     }
   `,
 })
-export class OwlNoteComponent {
+export class MascotNoteComponent {
   readonly title = input.required<string>();
   readonly text = input<string | null>(null);
-  readonly mood = input<OwlMood>('calm');
-  readonly tone = input<OwlNoteTone>('accent');
+  readonly mood = input<MascotMood>('calm');
+  readonly tone = input<MascotNoteTone>('accent');
 
-  protected readonly owl = computed(() => `owl-${this.mood()}` as const);
+  protected readonly mascot = computed(() => `mascot-${this.mood()}` as const);
 }

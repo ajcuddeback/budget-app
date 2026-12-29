@@ -394,6 +394,6 @@ abstract final class SizeTokens {
   static const double jarLgH = 120.0;
   static const double jarEdge = 2.0;
   static const double barH = 8.0;
-  static const double owlSm = 40.0;
-  static const double owlLg = 120.0;
+  static const double mascotSm = 40.0;
+  static const double mascotLg = 120.0;
 }

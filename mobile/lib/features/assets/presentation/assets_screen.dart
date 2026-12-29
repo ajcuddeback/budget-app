@@ -26,8 +26,8 @@ import 'package:budget_owl/features/transactions/presentation/transactions_scree
     show canWriteNowFrom;
 import 'package:budget_owl/l10n/gen/app_localizations.dart';
 import 'package:budget_owl/shared/widgets/bo_icon.dart';
+import 'package:budget_owl/shared/widgets/mascot_note.dart';
 import 'package:budget_owl/shared/widgets/months_line_chart.dart';
-import 'package:budget_owl/shared/widgets/owl_note.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
@@ -253,8 +253,8 @@ class _AssetsScreenState extends ConsumerState<AssetsScreen> {
                   if (stale != null) Gutter(child: stale),
                   if (everything.isEmpty)
                     Gutter(
-                      child: OwlNote(
-                        tone: OwlNoteTone.brand,
+                      child: MascotNote(
+                        tone: MascotNoteTone.brand,
                         title: l.assets_empty_heading,
                         text: l.assets_empty_body,
                         actions: [

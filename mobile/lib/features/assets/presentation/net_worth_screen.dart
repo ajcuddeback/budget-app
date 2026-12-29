@@ -139,7 +139,7 @@ class _NetWorthBody extends ConsumerWidget {
             vertical: SpaceTokens.s2,
           ),
           child: HeroCard(
-            owl: null,
+            mascot: null,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [

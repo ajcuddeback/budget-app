@@ -3,37 +3,37 @@ import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/shared/widgets/bo_icon.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The owl's four moods, each its own file in `design/owl`.
-enum OwlMood {
-  calm(BoIcons.owlCalm),
-  happy(BoIcons.owlHappy),
-  sleepy(BoIcons.owlSleepy),
-  wink(BoIcons.owlWink);
+/// The mascot's four moods, each its own file in `design/mascot`.
+enum MascotMood {
+  calm(BoIcons.mascotCalm),
+  happy(BoIcons.mascotHappy),
+  sleepy(BoIcons.mascotSleepy),
+  wink(BoIcons.mascotWink);
 
-  OwlMood(this.icon);
+  MascotMood(this.icon);
 
   final BoIcons icon;
 }
 
-/// [accent] for something to act on (the owl's fix); [brand] for a quiet pointer.
-enum OwlNoteTone { accent, brand }
+/// [accent] for something to act on (the mascot's fix); [brand] for a quiet pointer.
+enum MascotNoteTone { accent, brand }
 
-/// The owl's one moment on a screen (never more than one): the owl, a title, an optional line and
-/// any [actions] under them. The web's `app-owl-note`.
-class OwlNote extends StatelessWidget {
-  const OwlNote({
+/// The mascot's one moment on a screen (never more than one): the mascot, a title, an optional
+/// line and any [actions] under them. The web's `app-mascot-note`.
+class MascotNote extends StatelessWidget {
+  const MascotNote({
     required this.title,
     this.text,
-    this.mood = OwlMood.calm,
-    this.tone = OwlNoteTone.accent,
+    this.mood = MascotMood.calm,
+    this.tone = MascotNoteTone.accent,
     this.actions = const [],
     super.key,
   });
 
   final String title;
   final String? text;
-  final OwlMood mood;
-  final OwlNoteTone tone;
+  final MascotMood mood;
+  final MascotNoteTone tone;
 
   /// Buttons, drawn in a wrapping row under the words.
   final List<Widget> actions;
@@ -44,7 +44,7 @@ class OwlNote extends StatelessWidget {
     final styles = Theme.of(context).textTheme;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: tone == OwlNoteTone.accent ? c.accentSoft : c.brandSofter,
+        color: tone == MascotNoteTone.accent ? c.accentSoft : c.brandSofter,
         borderRadius: BorderRadius.circular(RadiusTokens.lg),
       ),
       child: Padding(
@@ -53,7 +53,7 @@ class OwlNote extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: SpaceTokens.s3,
           children: [
-            BoIcon(mood.icon, size: SizeTokens.owlSm),
+            BoIcon(mood.icon, size: SizeTokens.mascotSm),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

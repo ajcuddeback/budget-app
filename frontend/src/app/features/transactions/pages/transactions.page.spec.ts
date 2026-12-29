@@ -319,7 +319,7 @@ describe('TransactionsPage', () => {
   /**
    * Answers the *Needs you* reads the page makes after every ledger read (bill-matches,
    * bank-matches, bank-pairs) at the HTTP boundary. Unanswered they stay pending, and the counts
-   * that wait on them (the owl note, "Nothing here yet") never land. Any left out fails, as an
+   * that wait on them (the mascot note, "Nothing here yet") never land. Any left out fails, as an
    * older server's 404 would: the page must ignore that.
    */
   async function answerNeedsYou(
@@ -804,7 +804,7 @@ describe('TransactionsPage', () => {
       expect(text(fixture)).not.toContain('need a category');
     });
 
-    it('shows no owl note when nothing needs a category', async () => {
+    it('shows no mascot note when nothing needs a category', async () => {
       const fixture = await render({
         list: (query) => (query.uncategorised ? ledger([]) : ledger([SHOP])),
       });

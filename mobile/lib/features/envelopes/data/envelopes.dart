@@ -121,7 +121,7 @@ final class EnvelopesWriter {
   }
 
   /// Sets this month's amount alone (`applyTo: THIS_MONTH`, so a repeat's later months keep
-  /// theirs): the owl's *Raise to {spent}* and its Undo. A planning figure: it moves no money.
+  /// theirs): the mascot's *Raise to {spent}* and its Undo. A planning figure: it moves no money.
   /// Returns the envelope as the server now has it, whose version the Undo sends.
   Future<Envelope> setThisMonth(Envelope envelope, String amount) async {
     final answer = await _write('PATCH', _one(envelope.id), {

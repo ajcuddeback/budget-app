@@ -341,7 +341,7 @@ void main() {
       // Every date: the month chip says so, and the end line has no month to go back to.
       expect(find.widgetWithText(ActionChip, 'Any time'), findsOneWidget);
       expect(find.textContaining("That's everything since"), findsNothing);
-      // Standing in it, the owl note that leads to it is not said again.
+      // Standing in it, the mascot note that leads to it is not said again.
       expect(find.text('Show them'), findsNothing);
 
       // Turned off, the month comes back.

@@ -11,6 +11,8 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+- **A new app icon and a new mascot**: a little nightjar under a coin moon, for Nightjar Budget, on the web, Android and iPhone.
+
 ## [0.9.1] - 2026-12-29
 
 ### What's new

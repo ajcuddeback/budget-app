@@ -596,8 +596,8 @@ describe('AssetsPage', () => {
     expect(text(fixture)).toContain("A home, a car, gold or anything you'd sell.");
     expect(buttonNamed(root(fixture), 'Add something')).toBeTruthy();
     expect(root(fixture).querySelectorAll('.group')).toHaveLength(0);
-    // The calm owl, once: the shared owl note.
-    expect(root(fixture).querySelectorAll('app-owl-note')).toHaveLength(1);
+    // The calm mascot, once: the shared mascot note.
+    expect(root(fixture).querySelectorAll('app-mascot-note')).toHaveLength(1);
   });
 
   it('shows a viewer the empty state without Add something', async () => {

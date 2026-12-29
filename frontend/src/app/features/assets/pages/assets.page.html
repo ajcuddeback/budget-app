@@ -42,7 +42,7 @@
     <app-error-alert [error]="deleteError()" />
 
     @if (empty()) {
-      <app-owl-note
+      <app-mascot-note
         data-testid="assets-empty"
         tone="brand"
         [title]="'assets.empty.heading' | t"
@@ -53,7 +53,7 @@
             {{ 'assets.addSomething' | t }}
           </button>
         }
-      </app-owl-note>
+      </app-mascot-note>
     }
 
     @if (groups().length > 1) {

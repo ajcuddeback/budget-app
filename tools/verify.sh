@@ -212,7 +212,7 @@ run "every test lands in exactly one shard, and the guard refuses a lost one (to
   node tools/ci/shards.mjs --selfcheck
 run "changed paths map to the tests they touch (tools/changed.sh --selfcheck)" tools/changed.sh --selfcheck
 
-# The icons and the owl each client draws are copies of design/icons and design/owl, made by
+# The icons and the mascot each client draws are copies of design/icons and design/mascot, made by
 # tools/icons.mjs: the web's typed module and the phone's assets and enum (design/README.md).
 run "icons: both clients draw the design's current files (tools/icons.mjs --check)" node tools/icons.mjs --check
 

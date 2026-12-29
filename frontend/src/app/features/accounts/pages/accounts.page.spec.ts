@@ -211,9 +211,9 @@ describe('AccountsPage', () => {
     }
   });
 
-  it('says the owl note in words, as a note, with both of its lines', async () => {
+  it('says the mascot note in words, as a note, with both of its lines', async () => {
     const fixture = await render({ accounts: [SAVINGS] });
-    const note = root(fixture).querySelector<HTMLElement>('app-owl-note[role="note"]');
+    const note = root(fixture).querySelector<HTMLElement>('app-mascot-note[role="note"]');
 
     expect(note?.textContent).toContain('Linked or by hand?');
     expect(note?.textContent).toContain('Linked accounts fill in for you.');

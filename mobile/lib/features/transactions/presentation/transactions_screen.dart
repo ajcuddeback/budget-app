@@ -38,7 +38,7 @@ import 'package:budget_owl/features/transactions/presentation/put_in_envelope_sh
 import 'package:budget_owl/features/transactions/presentation/transaction_detail_sheet.dart';
 import 'package:budget_owl/features/transactions/presentation/transaction_sheet.dart';
 import 'package:budget_owl/features/transactions/presentation/transfer_sheet.dart';
-import 'package:budget_owl/shared/widgets/owl_note.dart';
+import 'package:budget_owl/shared/widgets/mascot_note.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart' show openSheet;
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
@@ -421,7 +421,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
       ref.watch(bankQuestionsProvider).data,
       ref.watch(bankPairsProvider).data,
     );
-    // The whole queue, whatever else is filtered: what the chip and the owl note count.
+    // The whole queue, whatever else is filtered: what the chip and the mascot note count.
     final unfiled = ref
         .watch(ledgerProvider(const LedgerQuery(uncategorised: true)))
         .data
@@ -651,7 +651,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
           if (_actionError != null) Gutter(child: NoticeBanner(text: _actionError!)),
           // Spending with no category, said once above the list: the chip is the way in.
           if (canWrite && !_query.uncategorised && (unfiled ?? 0) > 0)
-            _OwlNote(count: unfiled!, onTap: () => _toggleUncategorised(true)),
+            _MascotNote(count: unfiled!, onTap: () => _toggleUncategorised(true)),
           // No standing "you're offline" banner: the stale label says the copy is old, and the
           // needs-a-connection sentence appears when a write is attempted (_actionError).
           SnapshotView<Ledger>(
@@ -769,9 +769,10 @@ class _MenuChip extends StatelessWidget {
   );
 }
 
-/// "N transactions need a category": the owl's one note on this screen, and the way into the queue.
-class _OwlNote extends StatelessWidget {
-  const _OwlNote({required this.count, required this.onTap});
+/// "N transactions need a category": the mascot's one note on this screen, and the way into the
+/// queue.
+class _MascotNote extends StatelessWidget {
+  const _MascotNote({required this.count, required this.onTap});
 
   final int count;
   final VoidCallback onTap;
@@ -786,8 +787,8 @@ class _OwlNote extends StatelessWidget {
         SpaceTokens.s4,
         0,
       ),
-      child: OwlNote(
-        tone: OwlNoteTone.brand,
+      child: MascotNote(
+        tone: MascotNoteTone.brand,
         title: count == 1 ? l.transactions_owl_titleOne : l.transactions_owl_title('$count'),
         text: l.transactions_owl_body,
         actions: [OutlinedButton(onPressed: onTap, child: Text(l.transactions_owl_show))],

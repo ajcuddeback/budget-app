@@ -5,7 +5,7 @@ import 'package:budget_owl/core/config/environment.dart';
 import 'package:budget_owl/core/session/session.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// The envelopes whose owl note somebody answered with **Leave it**, kept **on this phone** and
+/// The envelopes whose mascot note somebody answered with **Leave it**, kept **on this phone** and
 /// nowhere else: the web keeps the same list in its browser (`budget-owl.budget.fix-left`). One
 /// person's answer, so a wipe deletes the file ([forgetFixLeft]) and a new session reads it afresh.
 ///

@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 const double authCardMaxWidth = 416;
 
 /// The screens before anybody is signed in — connect, sign in, set up, join, starting — as one
-/// centred `--surface` card on `--bg`, `--radius-xl` and `--shadow-2`, with the owl mark above it
+/// centred `--surface` card on `--bg`, `--radius-xl` and `--shadow-2`, with the mascot mark above it
 /// (Redesign (A), Sign in). Only the frame: each screen's fields, words and behaviour are its own.
 class AuthCard extends StatelessWidget {
   const AuthCard({
@@ -68,7 +68,9 @@ class AuthCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const Center(child: BoIcon(BoIcons.owlCalm, size: SizeTokens.owlSm * 1.6)),
+                        const Center(
+                          child: BoIcon(BoIcons.mascotCalm, size: SizeTokens.mascotSm * 1.6),
+                        ),
                         const SizedBox(height: SpaceTokens.s4),
                         DecoratedBox(
                           decoration: BoxDecoration(
