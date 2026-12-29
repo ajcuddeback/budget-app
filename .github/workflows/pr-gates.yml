@@ -99,8 +99,11 @@ jobs:
 
           # A release pull request into the default branch gathers fixes that each passed this
           # gate on their own pull request into the release branch, so it is not counted again.
+          # Only from a branch of this repository named exactly claude/release-X.Y.Z: a fork, or a
+          # branch merely starting with the name, is counted like any other.
           if jq -e --arg main "$DEFAULT_BRANCH" \
-              '.base.ref == $main and (.head.ref | test("^claude/release-[0-9]"))' <<<"$pr" >/dev/null; then
+              '.base.ref == $main and .head.repo.full_name == .base.repo.full_name
+               and (.head.ref | test("^claude/release-[0-9]+\\.[0-9]+\\.[0-9]+$"))' <<<"$pr" >/dev/null; then
             status success "A release pull request: its fixes were each size-checked."
             exit 0
           fi
