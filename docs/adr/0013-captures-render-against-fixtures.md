@@ -52,7 +52,10 @@ Captures render the real UI against fixture data, in process, with no server beh
 3. **Documentation captures refuse a non-local target.** Enforced in
    `tools/userguide-capture.sh`, matching on hostname so `localhost.example.com` is rejected
    too. **There is deliberately no override flag.** A capture that commits images to the
-   repository has no legitimate reason to reach a remote host.
+   repository has no legitimate reason to reach a remote host. (Amended 2026-12-29, issue #195:
+   the nightly job in `.github/workflows/userguide-nightly.yml` is an allowed capture host,
+   because it serves the app and its fixtures on the runner's own localhost, and the same guard
+   still refuses it any other target.)
 
 4. **Validation runs keep their freedom.** `tools/ui-check.sh` may target any URL: its output
    is gitignored, and checking a deployed staging environment is a reasonable thing to do. The

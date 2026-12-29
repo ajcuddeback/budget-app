@@ -43,11 +43,14 @@ about to write.
 
 ## Workflow
 
-1. **Capture the screens.**
+1. **Capture the screens of the guide you are writing**, and only those.
    ```bash
-   tools/userguide-capture.sh --serve      # or --url against a running instance
-   tools/userguide-capture.sh --selfcheck  # app not built yet — proves the pipeline works
+   tools/userguide-capture.sh --serve --grep <guide>   # or --url against a local instance
+   tools/userguide-capture.sh --selfcheck              # app not built yet — proves the pipeline works
    ```
+   On the nightly pass the images are already captured: read the ones on the
+   `userguide/nightly` pull request instead. Never recapture the whole guide; that is the nightly
+   job's (`docs/guides/user-docs.md`).
    Capture specs live in `tools/ui/specs/docs/`. Write one per guide: walk the journey a real
    user takes, calling `doc.capture(name, caption, { highlight, step })` at each point where
    the reader needs to see where they are.
@@ -68,6 +71,7 @@ about to write.
    tools/userguide-check.sh
    ```
    Catches missing images, orphans, broken links, and screenshots older than the UI they show.
+   Stale warnings are cleared by the nightly job, not by you.
 
 ## Writing rules
 

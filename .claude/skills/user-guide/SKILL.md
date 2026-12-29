@@ -8,13 +8,17 @@ description: Write or update the customer-facing user guide in userguide/ — st
 For **people using the app**, not developers. Read `userguide/STYLE.md` before writing a word —
 this is a different craft from the docs in `docs/`.
 
-## 1. Capture the screens
+## 1. Capture the screens of this guide
 
 ```bash
-tools/userguide-capture.sh --serve       # start the app, capture, stop it
-tools/userguide-capture.sh --url http:// # against a running instance
-tools/userguide-capture.sh --selfcheck   # app not built — proves the pipeline works
+tools/userguide-capture.sh --serve --grep <guide>   # start the app, capture this guide, stop it
+tools/userguide-capture.sh --url http://localhost:4200 --grep <guide>
+tools/userguide-capture.sh --selfcheck              # app not built — proves the pipeline works
 ```
+
+Only this guide's. The whole guide is recaptured nightly from `main`
+(`.github/workflows/userguide-nightly.yml`), which proposes only the images that changed; a change
+ships the words and the capture spec, and the pictures may follow a day later (ADR-0012, amended).
 
 Capture specs live in `tools/ui/specs/docs/`, tagged `@doc`. Write one per guide that walks the
 journey a real user takes:
@@ -69,7 +73,8 @@ The rules people break most:
 tools/userguide-check.sh
 ```
 
-Missing images, orphans, broken links, and screenshots older than the UI they depict.
+Missing images, orphans, broken links, and screenshots older than the UI they depict. Stale
+warnings are the nightly job's to clear; don't recapture everything to silence them.
 
 ## Where the screenshots get their data
 

@@ -1,0 +1,211 @@
+# User guide, nightly: redraws the guide's screenshots from main and proposes only the ones that
+# changed, as one docs-only pull request (issue #195; ADR-0012, amended).
+#
+# A feature ships its guide's words and capture spec; its pictures follow from here, a day later at
+# most. Captures are byte-for-byte reproducible (ADR-0013), so a recapture of a screen that did not
+# change is the same file, and git sees only what moved.
+#
+#   capture  Read-only. Runs tools/userguide-nightly.sh: every web capture against the fixtures,
+#            served on this runner's own localhost (the capture refuses any other host, ADR-0013),
+#            and every phone copy from the committed goldens. Uploads the changed files.
+#   propose  Holds the write token and runs no repository code: it only copies the changed images
+#            onto main, commits them to the `userguide/nightly` branch, and opens or updates the
+#            pull request. With nothing changed it closes that pull request, if one is open.
+#
+# The branch belongs to this job and is rewritten from main every night: fix guide WORDS in a pull
+# request of your own, not on it. A pull request opened with GITHUB_TOKEN starts no workflow, so
+# this job dispatches CI on the branch and the PR gates for the pull request, which a dispatch may.
+# It needs "Allow GitHub Actions to create and approve pull requests" in the repository's Actions
+# settings; without it, opening the pull request fails with a message saying so.
+name: User guide nightly
+
+on:
+  schedule:
+    # After CI's nightly run on main (03:00).
+    - cron: '41 4 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: userguide-nightly
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: '24'
+  BRANCH: userguide/nightly
+
+jobs:
+  capture:
+    name: Recapture the user guide
+    if: github.repository == 'ajcuddeback/budget-app' && github.ref_name == github.event.repository.default_branch
+    # Pinned with the UI jobs in ci.yml: the capture's Playwright is pinned, so its OS is too.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    outputs:
+      changed: ${{ steps.collect.outputs.changed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The staleness check compares each image with the last commit under frontend/ or mobile/.
+          fetch-depth: 0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: |
+            tools/ui/package-lock.json
+            frontend/package-lock.json
+
+      - name: Install UI harness
+        working-directory: tools/ui
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+
+      - name: Install the app
+        run: npm --prefix frontend ci --no-audit --no-fund
+
+      - name: Recapture every screenshot, against the fixtures on localhost
+        run: tools/userguide-nightly.sh --changes "$RUNNER_TEMP/changes.txt"
+
+      - name: Collect what changed
+        id: collect
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/nightly"
+          mkdir -p "$out/files"
+          : > "$out/deleted.txt"
+          n=0
+          while IFS= read -r path; do
+            [ -n "$path" ] || continue
+            if [ -e "$path" ]; then
+              mkdir -p "$out/files/$(dirname "$path")"
+              cp "$path" "$out/files/$path"
+            else
+              printf '%s\n' "$path" >> "$out/deleted.txt"
+            fi
+            n=$((n + 1))
+          done < "$RUNNER_TEMP/changes.txt"
+          cp "$RUNNER_TEMP/changes.txt" "$out/changes.txt"
+          echo "changed=$n" >> "$GITHUB_OUTPUT"
+          echo "$n paths changed under userguide/images/"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: userguide-nightly
+          path: ${{ runner.temp }}/nightly/
+          retention-days: 3
+          if-no-files-found: error
+          overwrite: true
+
+  propose:
+    name: Propose the changed screenshots
+    needs: [capture]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+      # To start CI on the branch and the PR gates for the pull request.
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: userguide-nightly
+          path: ${{ runner.temp }}/nightly
+
+      - name: Commit, push and open or update the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          MAIN: ${{ github.event.repository.default_branch }}
+          SHA: ${{ github.sha }}
+          CHANGED: ${{ needs.capture.outputs.changed }}
+        run: |
+          set -euo pipefail
+          in="$RUNNER_TEMP/nightly"
+          open=$(gh api -X GET "repos/$REPO/pulls" -f state=open -f head="${REPO%%/*}:$BRANCH" --jq '.[0].number // ""')
+
+          if [ "$CHANGED" = 0 ]; then
+            echo "No screenshot changed."
+            if [ -n "$open" ]; then
+              gh api -X POST "repos/$REPO/issues/$open/comments" \
+                -f body="Tonight's recapture of main changed no screenshot, so this is no longer needed." >/dev/null
+              gh api -X PATCH "repos/$REPO/pulls/$open" -f state=closed >/dev/null
+              echo "Closed #$open."
+            fi
+            exit 0
+          fi
+
+          # Only images and the manifest under userguide/images/, by name: nothing else is applied.
+          ok='^userguide/images/[A-Za-z0-9][A-Za-z0-9._-]*[.]png$|^userguide/images/manifest[.]json$'
+          while IFS= read -r path; do
+            [ -n "$path" ] || continue
+            [[ "$path" =~ $ok ]] || { echo "::error::refusing a path outside the user guide's images: $path"; exit 1; }
+            if [ -e "$in/files/$path" ]; then
+              cp "$in/files/$path" "$path"
+            else
+              grep -qxF -- "$path" "$in/deleted.txt" || { echo "::error::$path is neither copied nor deleted"; exit 1; }
+              git rm -q --ignore-unmatch -- "$path"
+            fi
+          done < "$in/changes.txt"
+          git add -A -- userguide/images
+          staged=$(git diff --cached --name-only)
+          if [ -z "$staged" ]; then
+            echo "Nothing differs from main after all."; exit 0
+          fi
+          if grep -vqE "$ok" <<<"$staged"; then
+            echo "::error::the commit would touch more than the user guide's images"; exit 1
+          fi
+
+          images=$(git diff --cached --name-only -- '*.png' | wc -l)
+          list=$(git diff --cached --name-status -- '*.png' | sed -n 1,60p \
+            | sed -E 's#^A\t#- new: #; s#^M\t#- changed: #; s#^D\t#- removed: #')
+          [ "$images" -le 60 ] || list+=$'\n'"- and $((images - 60)) more"
+          git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -q -m "docs(userguide): recapture $images screenshots from ${SHA:0:8}" \
+                        -m "The nightly recapture of main (.github/workflows/userguide-nightly.yml)."
+
+          # The token goes to git through its environment, never a command line or .git/config.
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          echo "::add-mask::$auth"
+          GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.https://github.com/.extraheader \
+            GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth" \
+            git push -q --force origin "HEAD:refs/heads/$BRANCH"
+
+          body="The nightly recapture of \`$MAIN\` at ${SHA:0:8} changed $images screenshot(s). Only those, and their manifest entries, are here.
+
+          $list
+
+          Before merging, open each image and check it shows the screen as it should. If a guide's words no longer match a picture, fix the words in a pull request of your own: this branch is rewritten from \`$MAIN\` every night.
+
+          _Opened by .github/workflows/userguide-nightly.yml (issue #195, ADR-0012)._"
+          if [ -n "$open" ]; then
+            gh api -X PATCH "repos/$REPO/pulls/$open" -f body="$body" \
+              -f title="User guide: $images screenshot(s) changed" >/dev/null
+            pr=$open
+            echo "Updated #$pr."
+          else
+            if ! pr=$(gh api -X POST "repos/$REPO/pulls" -f head="$BRANCH" -f base="$MAIN" \
+                -f title="User guide: $images screenshot(s) changed" -f body="$body" --jq .number); then
+              echo "::error::Could not open the pull request. Turn on Settings > Actions > General > \"Allow GitHub Actions to create and approve pull requests\"; the branch $BRANCH is pushed."
+              exit 1
+            fi
+            echo "Opened #$pr."
+          fi
+
+          # GITHUB_TOKEN's own pushes and pull requests start no workflow; a dispatch does.
+          gh api -X POST "repos/$REPO/actions/workflows/ci.yml/dispatches" -f ref="$BRANCH" >/dev/null
+          gh api -X POST "repos/$REPO/actions/workflows/pr-gates.yml/dispatches" -f ref="$MAIN" \
+            -f "inputs[pr]=$pr" >/dev/null
+          echo "Started CI on $BRANCH and the PR gates for #$pr."

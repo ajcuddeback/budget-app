@@ -65,14 +65,16 @@ exists to prevent. Amounts arrive as strings; keep them that way.
 
 ## 7. Document it for users — `user-docs` agent
 
-If the slice is user-visible, it ships with its guide:
+If the slice is user-visible, it ships with its guide's words and capture spec. Capture this
+guide alone, to write from it:
 
 ```bash
-tools/userguide-capture.sh --serve
+tools/userguide-capture.sh --serve --grep <guide>
 ```
 
 Read the screenshots, then write the guide in `userguide/` **from what you saw** — never from
-the feature doc. Writing it is also a second review pass: a step that's hard to describe
+the feature doc. Never recapture the whole guide: the nightly job redraws every screen from `main`
+and proposes only the images that changed (ADR-0012, amended). Writing it is also a second review pass: a step that's hard to describe
 clearly is usually a design problem worth fixing now.
 
 ## 8. Security review — `security-auditor` agent

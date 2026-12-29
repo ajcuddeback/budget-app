@@ -103,9 +103,12 @@ than digging through git history.
       server has them; say so in the PR when it does.
     - **Prove the upgrade.** Test a migration against the demo fixture data, not only an empty
       database, and say in the PR what an existing install sees after upgrading.
-12. **A user-visible feature ships with its user guide.** `userguide/` is written from the
-    running UI, never from the feature doc — see ADR-0012. Captures render against the demo
-    fixtures in `tools/ui/fixtures/demo-data.ts` and refuse any non-local target (ADR-0013).
+12. **A user-visible feature ships with its user guide's words and capture spec.** `userguide/` is
+    written from the running UI, never from the feature doc — see ADR-0012. Its screenshots follow
+    from the nightly job (`.github/workflows/userguide-nightly.yml`), which recaptures `main` and
+    proposes only the images that changed, so they may lag `main` by a day. A change never
+    recaptures the whole guide: at most its own guide, with `--grep`. Captures render against the
+    demo fixtures in `tools/ui/fixtures/demo-data.ts` and refuse any non-local target (ADR-0013).
 13. **Money that moves, moves an account.** Any action that says money arrived, left, or moved
     (a paycheck received, a debt or card payment, a goal set-aside or withdrawal, a check-in
     surplus) records the transaction or transfer that changes the account's balance, following

@@ -84,7 +84,7 @@ require both statuses, and pin this workflow to `main` where they can.
 - [ ] Tests cover the new behavior, including the mandatory auth tests in `testing-style.md`
 - [ ] Feature doc created or updated **in this change**
 - [ ] UI change? `tools/ui-check.sh` run and its screenshots read
-- [ ] User-visible? Guide written or updated in `userguide/`, from the running app
+- [ ] User-visible? Guide words and capture spec written or updated in `userguide/`, from the running app (screenshots follow nightly)
 - [ ] Decisions worth keeping are in an ADR or `docs/memory/`
 - [ ] No secrets, no new `any`, no disabled security controls
 - [ ] Migration added if the schema changed, and it is append-only
