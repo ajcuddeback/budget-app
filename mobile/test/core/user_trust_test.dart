@@ -57,7 +57,7 @@ void main() {
       '-days',
       '2',
       '-subj',
-      '/CN=Budget Owl test $name',
+      '/CN=Nightjar Budget test $name',
     ]);
     await openssl(['x509', '-in', '$name.pem', '-outform', 'DER', '-out', '$name.der']);
     ca[name] = File('${pki.path}/$name.der').readAsBytesSync();
@@ -131,7 +131,7 @@ void main() {
     addTearDown(() => messenger.setMockMethodCallHandler(trustChannel, null));
   }
 
-  /// A Budget Owl meta server with [context]'s certificate, recording what it was asked.
+  /// A Nightjar Budget meta server with [context]'s certificate, recording what it was asked.
   ///
   /// Behind a [_Front], [keepAlive] is off: the front cuts connections when it switches servers,
   /// and a request on a cut keep-alive connection fails as "unreachable", which is the harness,
@@ -268,7 +268,7 @@ void main() {
     }
 
     test('the subject CN, else the O, else nothing', () async {
-      expect(caDisplayName(ca['CA1']!), 'Budget Owl test CA1');
+      expect(caDisplayName(ca['CA1']!), 'Nightjar Budget test CA1');
       expect(
         caDisplayName(await certificateFor('/O=Rivera Household/CN=Rivera Household CA', 'both')),
         'Rivera Household CA',
@@ -532,7 +532,7 @@ void main() {
       expect(found, isA<CaPin>());
       final pin = found! as CaPin;
       expect(pin.fingerprint, fingerprintByOpenssl['CA1']);
-      expect(pin.subject, 'Budget Owl test CA1', reason: 'S1: its name, for the screen');
+      expect(pin.subject, 'Nightjar Budget test CA1', reason: 'S1: its name, for the screen');
       adapter.pinTo(pin.fingerprint);
       expect(await check(adapter, address), isA<ServerIdentity>());
 

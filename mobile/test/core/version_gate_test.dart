@@ -121,7 +121,7 @@ void main() {
         requestOptions: o,
       ),
     ),
-    ('not answering as Budget Owl', (_) async => text(503, 'Bad gateway')),
+    ('not answering as Nightjar Budget', (_) async => text(503, 'Bad gateway')),
   ]) {
     test(
       'a check that is $name keeps writes off, reads on, and is retried on the next refresh',

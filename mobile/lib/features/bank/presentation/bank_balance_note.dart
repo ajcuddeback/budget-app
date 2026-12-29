@@ -26,11 +26,11 @@ import 'package:material_ui/material_ui.dart';
 /// more."* (accounts.md, *Redesign (A)*, the web's wording on every page). Tapping it opens on *"2
 /// charges you have aren't at the bank yet."* and lists them, each opening its row in Transactions,
 /// where its usual actions are, and under them *Use the bank's balance*. Then, a line each, the day
-/// of the bank's balance and when Budget Owl last reached the bank, or that it cannot now (#174).
-/// Then one status line (rule 33g, #184) and, when the bank holds pending charges, what they are:
-/// shown, never counted. **Nothing is ever corrected by itself**: [onCorrect] opens Correct balance
-/// with the bank's figure in it, and says first when pending charges would be counted twice (rule
-/// 32c).
+/// of the bank's balance and when Nightjar Budget last reached the bank, or that it cannot now
+/// (#174). Then one status line (rule 33g, #184) and, when the bank holds pending charges, what
+/// they are: shown, never counted. **Nothing is ever corrected by itself**: [onCorrect] opens
+/// Correct balance with the bank's figure in it, and says first when pending charges would be
+/// counted twice (rule 32c).
 class BankBalanceNote extends ConsumerStatefulWidget {
   const BankBalanceNote({required this.account, this.onCorrect, this.checkShown = true, super.key});
 
@@ -169,7 +169,7 @@ class _BankBalanceNoteState extends ConsumerState<BankBalanceNote> {
               child: gap,
             )
           else if (balance != null && bank.asOfDate != null && !comparable)
-            // Only when Budget Owl's figure is not there to compare (a server a release behind):
+            // Only when Nightjar's figure is not there to compare (a server a release behind):
             // when the two agree, the lines below say all there is to say.
             CardNote(l.bank_note_balance(context.money(balance), context.date(bank.asOfDate!))),
           // The day of the bank's balance and, apart, when the bank was last reached (#174). The

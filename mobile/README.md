@@ -1,4 +1,4 @@
-# Budget Owl for phones
+# Nightjar Budget for phones
 
 The Flutter app for iOS and Android (ADR-0019). It talks only to the server its user types in,
 over HTTPS, with a bearer token, and keeps an encrypted cache of what it last read (ADR-0042).

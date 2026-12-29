@@ -111,7 +111,7 @@ class TransactionDetailSheet extends ConsumerStatefulWidget {
   final bool planLinks;
 
   /// The row is a card payment waiting for the bank account's side (`GET /api/bank-pairs`
-  /// `waiting`): the day Budget Owl asks about it if nothing matches. Null otherwise.
+  /// `waiting`): the day Nightjar Budget asks about it if nothing matches. Null otherwise.
   final CalendarDate? waitingAskFrom;
   final ScrollController? scroll;
 

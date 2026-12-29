@@ -2,7 +2,7 @@ import 'package:budget_owl/core/session/session.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// The native side of "share a statement to Budget Owl": MainActivity.kt on Android (an
+/// The native side of "share a statement to Nightjar Budget": MainActivity.kt on Android (an
 /// `ACTION_SEND` or `ACTION_VIEW` of a `content://` file) and AppDelegate.swift on iOS (a file the
 /// system copied into `Documents/Inbox`). #119.
 ///
@@ -17,8 +17,8 @@ enum SharedFileProblem {
   /// The sending app's file could not be opened or read.
   unreadable,
 
-  /// Not something Budget Owl takes: not a `content://` file, one of our own, or not a statement
-  /// type.
+  /// Not something Nightjar Budget takes: not a `content://` file, one of our own, or not a
+  /// statement type.
   unsupported,
 }
 

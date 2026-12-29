@@ -2,9 +2,9 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-/// The native half of "share a statement to Budget Owl" (#119), read from the files a build uses:
-/// there is no Kotlin or Swift test harness here, so what the native code promises is pinned by
-/// reading it, as platform_config_test.dart does for the rest.
+/// The native half of "share a statement to Nightjar Budget" (#119), read from the files a build
+/// uses: there is no Kotlin or Swift test harness here, so what the native code promises is pinned
+/// by reading it, as platform_config_test.dart does for the rest.
 void main() {
   const types = [
     'text/csv',

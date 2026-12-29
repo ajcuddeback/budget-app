@@ -205,7 +205,7 @@ void main() {
       expect(
         find.text(
           r'Your bank says the balance is $4,622.55. After this import, '
-          r'Budget Owl will say $4,622.55.'
+          r'Nightjar Budget will say $4,622.55.'
           '\nThey match.',
         ),
         findsOneWidget,
@@ -270,7 +270,7 @@ void main() {
     await tapText(tester, 'Preview the import');
     expect(
       find.text(
-        'Budget Owl guessed these settings from the file. Check them, then update the '
+        'Nightjar Budget guessed these settings from the file. Check them, then update the '
         'preview.',
       ),
       findsOneWidget,

@@ -41,7 +41,7 @@ void main() {
     final shape = BankShape(pairs: busyPairs());
     await bankPhone(tester, shape);
     await openBank(tester);
-    await revealIn(tester, find.text("Paid from an account Budget Owl doesn't track?"));
+    await revealIn(tester, find.text("Paid from an account Nightjar Budget doesn't track?"));
     // The one still waiting for the bank's side is not a question.
     expect(find.textContaining(r'$40.00'), findsNothing);
     await tapVisible(tester, find.text('Yes, mark it'));
@@ -80,19 +80,19 @@ void main() {
   testWidgets('Home says once what was matched, and a member may hide the line', (tester) async {
     final shape = BankShape(pairs: busyPairs());
     await bankPhone(tester, shape);
-    await revealIn(tester, find.text('Budget Owl matched 1 thing from your bank'));
+    await revealIn(tester, find.text('Nightjar Budget matched 1 thing from your bank'));
     await tapVisible(tester, find.text('Hide'));
     expect(shape.writes.single.$1, 'POST /api/bank-pairs/dismiss');
     expect(shape.writes.single.$2, {
       'ids': ['p-1'],
     });
     await settle(tester);
-    expect(find.text('Budget Owl matched 1 thing from your bank'), findsNothing);
+    expect(find.text('Nightjar Budget matched 1 thing from your bank'), findsNothing);
   });
 
   testWidgets('Home gives a viewer the line and nothing to hide', (tester) async {
     await bankPhone(tester, BankShape(pairs: busyPairs()), who: 'viewer');
-    await revealIn(tester, find.text('Budget Owl matched 1 thing from your bank'));
+    await revealIn(tester, find.text('Nightjar Budget matched 1 thing from your bank'));
     expect(find.text('Hide'), findsNothing);
   });
 

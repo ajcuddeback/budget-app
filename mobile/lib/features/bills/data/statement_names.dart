@@ -201,7 +201,7 @@ final class BillMark {
   final Money amount;
   final String accountName;
 
-  /// The row a statement name marked: "Matched by Budget Owl" on Transactions.
+  /// The row a statement name marked: "Matched by Nightjar Budget" on Transactions.
   final String? transactionId;
 }
 

@@ -1,8 +1,8 @@
 import 'package:budget_owl/core/json/json.dart';
 
-/// When Budget Owl last reached the bank behind a figure, and whether it is failing to now (#174,
-/// bank-connections.md rule 33b). A bank-valued investment's `bankCheck`; an account's `bank`
-/// object carries the same two facts as `lastSyncedAt` and `checkFailing`.
+/// When Nightjar Budget last reached the bank behind a figure, and whether it is failing to now
+/// (#174, bank-connections.md rule 33b). A bank-valued investment's `bankCheck`; an account's
+/// `bank` object carries the same two facts as `lastSyncedAt` and `checkFailing`.
 final class BankCheck {
   const BankCheck({required this.failing, this.checkedAt});
 

@@ -48,9 +48,9 @@ String bankPairNoticeLine(BuildContext context, BankPairNotice notice) {
 }
 
 /// The matcher's part of "Needs you" (ADR-0082): "Which account paid this?" and "Paid from an
-/// account Budget Owl doesn't track?", each one inbox item with two answers; or, with [review],
-/// only what it matched on its own, each with Undo. Draws nothing when there is none, or on a
-/// server a release behind. A viewer reads them and has no buttons.
+/// account Nightjar Budget doesn't track?", each one inbox item with two answers; or, with
+/// [review], only what it matched on its own, each with Undo. Draws nothing when there is none, or
+/// on a server a release behind. A viewer reads them and has no buttons.
 class BankPairInboxSection extends ConsumerStatefulWidget {
   const BankPairInboxSection({
     this.gutter = true,
@@ -267,9 +267,9 @@ class _BankPairInboxSectionState extends ConsumerState<BankPairInboxSection> {
   }
 }
 
-/// What was matched on its own leaves Home's line and *Needs you*'s *Done for you*: the bank's pairs
-/// are dismissed and the bills marked paid (#163) reviewed. The pairs and the marks stand. It is an
-/// answer like any other: refused while another is in flight ([NeedsYouAnswering]).
+/// What was matched on its own leaves Home's line and *Needs you*'s *Done for you*: the bank's
+/// pairs are dismissed and the bills marked paid (#163) reviewed. The pairs and the marks stand. It
+/// is an answer like any other: refused while another is in flight ([NeedsYouAnswering]).
 Future<void> hideMatched(WidgetRef ref) async {
   final answering = ref.read(needsYouAnsweringProvider.notifier);
   if (!answering.begin()) return;

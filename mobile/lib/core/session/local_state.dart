@@ -11,7 +11,7 @@ import 'package:budget_owl/core/session/server_store.dart';
 import 'package:budget_owl/core/storage/temp_files.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Everything Budget Owl keeps on the phone, and the one way to destroy it.
+/// Everything Nightjar Budget keeps on the phone, and the one way to destroy it.
 ///
 /// *Wipe local state* (mobile-app.md) is: the token, the cache database file and its key, the
 /// cached user and household (they live in that database), the accounts each person last paid

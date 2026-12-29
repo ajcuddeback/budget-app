@@ -79,7 +79,7 @@ void main() {
       '-days',
       '2',
       '-subj',
-      '/CN=Budget Owl test CA',
+      '/CN=Nightjar Budget test CA',
     ]);
     trustingTestCa = SecurityContext()..setTrustedCertificates('${pki.path}/ca.pem');
   });

@@ -548,7 +548,7 @@ void main() {
       expect(text(r'$500.00 to Visa'), findsOneWidget);
       expect(text(r'Planned for August 2026 · $200.00 of $500.00 paid'), findsOneWidget);
       expect(
-        text(r"When a $300.00 payment reaches Visa, Budget Owl asks if it's this one."),
+        text(r"When a $300.00 payment reaches Visa, Nightjar Budget asks if it's this one."),
         findsOneWidget,
       );
       expect(text('Let the plan decide (Visa in December 2026)'), findsOneWidget);

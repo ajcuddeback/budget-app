@@ -5,8 +5,8 @@ import 'package:budget_owl/features/bank/domain/bank.dart';
 import 'package:budget_owl/features/bills/data/statement_names.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
 
-/// *Needs you* (bank-connections.md, *Redesign (A)*): every question Budget Owl could not settle, in
-/// one order, for the page and for Home's first three. Selection and counting only.
+/// *Needs you* (bank-connections.md, *Redesign (A)*): every question Nightjar Budget could not
+/// settle, in one order, for the page and for Home's first three. Selection and counting only.
 
 /// Every kind of question, in the order the page lists them and Home cuts to three.
 enum NeedsYouKind {

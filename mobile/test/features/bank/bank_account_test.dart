@@ -202,7 +202,7 @@ void main() {
     );
 
     await openRow(tester, 'Greenfield Market');
-    // Named: which bank it was synced from, and when Budget Owl last checked (0.9.1).
+    // Named: which bank it was synced from, and when Nightjar Budget last checked (0.9.1).
     expect(inDetail(find.textContaining('Synced from ')), findsOneWidget);
     expect(inDetail(find.textContaining(' · checked today at ')), findsOneWidget);
     expect(inDetail(find.textContaining('From your bank')), findsNothing);

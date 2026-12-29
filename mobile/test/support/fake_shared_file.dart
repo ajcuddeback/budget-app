@@ -42,7 +42,7 @@ final class FakeSharedFilePlatform implements SharedFilePlatform {
     listening = false;
   }
 
-  /// Another app shares [arrival] while Budget Owl is running.
+  /// Another app shares [arrival] while Nightjar Budget is running.
   void arrive(SharedArrival arrival) {
     waiting = arrival;
     _onArrived?.call();

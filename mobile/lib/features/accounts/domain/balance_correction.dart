@@ -33,7 +33,7 @@ final class BalanceCorrectionFigures {
   final String currency;
   final CalendarDate asOf;
 
-  /// What Budget Owl had at the end of [asOf].
+  /// What Nightjar Budget had at the end of [asOf].
   final Money balanceAsOf;
 
   /// The bank's figure, as typed.

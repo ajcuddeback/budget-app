@@ -367,8 +367,8 @@ void main() {
       'PAYMENT_REQUIRED': 'Last attempt failed: SimpleFIN says your subscription needs attention.',
       'PROVIDER_ERROR': 'Last attempt failed: SimpleFIN answered with error 503.',
       'REFUSED': 'Last attempt failed: SimpleFIN refused this connection.',
-      'UNREADABLE': "Last attempt failed: Budget Owl couldn't read SimpleFIN's answer.",
-      'REDIRECTED': 'Last attempt failed: SimpleFIN sent Budget Owl elsewhere.',
+      'UNREADABLE': "Last attempt failed: Nightjar Budget couldn't read SimpleFIN's answer.",
+      'REDIRECTED': 'Last attempt failed: SimpleFIN sent Nightjar Budget elsewhere.',
       'SOMETHING_NEW': 'Last attempt failed.',
     };
     for (final entry in cases.entries) {

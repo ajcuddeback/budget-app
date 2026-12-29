@@ -264,7 +264,7 @@ void main() {
       await tapVisible(tester, find.text('Sign in with my account'));
 
       expect(find.text('Welcome back'), findsOneWidget);
-      expect(find.textContaining('Sign in to Budget Owl on '), findsOneWidget);
+      expect(find.textContaining('Sign in to Nightjar Budget on '), findsOneWidget);
       expect(find.text('Your data stays on this server.'), findsOneWidget);
       expect(find.widgetWithText(FilledButton, 'Sign in'), findsOneWidget);
       // Neither client has an OIDC sign-in: nothing offers one.

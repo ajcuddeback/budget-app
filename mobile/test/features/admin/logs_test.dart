@@ -532,7 +532,7 @@ void main() {
       });
       expect(entry.thread, '');
       expect(entry.hasException, isFalse);
-      expect(logAreaName(l, entry.area), 'Other Budget Owl');
+      expect(logAreaName(l, entry.area), 'Other Nightjar Budget');
       expect(logLevelName(l, 'FATAL'), 'FATAL');
     });
 

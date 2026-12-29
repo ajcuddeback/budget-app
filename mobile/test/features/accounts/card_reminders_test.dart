@@ -533,7 +533,9 @@ void main() {
 
         expect(tester.widget<Switch>(reminderSwitch()).value, isFalse);
         expect(
-          find.text("Notifications are off for Budget Owl. Turn them on in your phone's settings."),
+          find.text(
+            "Notifications are off for Nightjar Budget. Turn them on in your phone's settings.",
+          ),
           findsOneWidget,
         );
         expect(phone.reminders.bookedReminders, isEmpty);

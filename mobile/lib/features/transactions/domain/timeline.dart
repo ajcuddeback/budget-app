@@ -71,7 +71,7 @@ final class RowSignals {
   /// The day each waiting card payment is asked about if nothing matches it (`askFrom`).
   final Map<String, CalendarDate> askFrom;
 
-  /// Marked by a statement name, or paired by the matcher: "Matched by Budget Owl".
+  /// Marked by a statement name, or paired by the matcher: "Matched by Nightjar Budget".
   final Set<String> matched;
 }
 

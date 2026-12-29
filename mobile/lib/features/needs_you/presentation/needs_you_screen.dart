@@ -21,10 +21,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' as intl;
 import 'package:material_ui/material_ui.dart';
 
-/// *Needs you* (bank-connections.md, *Redesign (A)*): every question Budget Owl could not settle,
-/// one tap each, then what it matched on its own with Undo, then "Everything else is handled."
-/// Listed whether or not bank connections are in use: bill suggestions and rows with no category
-/// need no bank.
+/// *Needs you* (bank-connections.md, *Redesign (A)*): every question Nightjar Budget could not
+/// settle, one tap each, then what it matched on its own with Undo, then "Everything else is
+/// handled." Listed whether or not bank connections are in use: bill suggestions and rows with no
+/// category need no bank.
 class NeedsYouScreen extends ConsumerWidget {
   const NeedsYouScreen({super.key});
 

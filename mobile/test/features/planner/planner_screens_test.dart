@@ -214,7 +214,7 @@ void main() {
         },
       );
 
-      expect(find.text('Made by a newer version of Budget Owl.'), findsOneWidget);
+      expect(find.text('Made by a newer version of Nightjar Budget.'), findsOneWidget);
       expect(find.text('Apply to my budget…'), findsOneWidget);
     });
 

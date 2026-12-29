@@ -65,7 +65,7 @@ void main() {
     expect(c.read(sessionProvider), isA<SessionSignedOut>());
   });
 
-  test('a server that is not Budget Owl is not remembered', () async {
+  test('a server that is not Nightjar Budget is not remembered', () async {
     final phone = TestPhone(server: ScriptedAdapter((_) async => text(200, '<html>')));
     final c = containerFor(phone);
     await until<SessionNoServer>(c);

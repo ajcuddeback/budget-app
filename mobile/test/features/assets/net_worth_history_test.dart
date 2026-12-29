@@ -315,7 +315,10 @@ void main() {
 
     await revealIn(tester, find.text("Berlin Savings isn't in this total."));
     expect(
-      find.text("It's €1,200.00 in EUR. Budget Owl never mixes currencies.", skipOffstage: false),
+      find.text(
+        "It's €1,200.00 in EUR. Nightjar Budget never mixes currencies.",
+        skipOffstage: false,
+      ),
       findsOneWidget,
     );
   });

@@ -266,12 +266,12 @@ void main() {
 
   testWidgets('the running app is covered in the task switcher, over every route', (tester) async {
     await signedIn(tester);
-    expect(find.text('Budget Owl'), findsNothing);
+    expect(find.text('Nightjar Budget'), findsNothing);
 
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
     await tester.pump();
 
-    expect(find.text('Budget Owl'), findsOneWidget);
+    expect(find.text('Nightjar Budget'), findsOneWidget);
     expect(
       find.ancestor(of: find.text('Greenfield Market').first, matching: find.byType(PrivacyCover)),
       findsOneWidget,

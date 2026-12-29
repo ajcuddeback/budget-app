@@ -183,7 +183,7 @@ final List<(String, double, Widget)> _sheets = [
         ),
         const OwlNote(
           title: '3 transactions need a category',
-          text: 'Pick one. Budget Owl can remember the shop for next time.',
+          text: 'Pick one. Nightjar Budget can remember the shop for next time.',
           tone: OwlNoteTone.brand,
           mood: OwlMood.wink,
         ),

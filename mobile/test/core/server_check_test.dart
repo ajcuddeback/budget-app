@@ -50,7 +50,7 @@ void main() {
     expect(request.maxRedirects, 0);
   });
 
-  test('a redirect is "not Budget Owl", and its target is never asked', () async {
+  test('a redirect is "not Nightjar Budget", and its target is never asked', () async {
     final adapter = ScriptedAdapter(
       (_) async => text(302, '', headers: {'Location': 'https://elsewhere.example.test/api/meta'}),
     );
@@ -59,14 +59,14 @@ void main() {
     expect(adapter.requests, hasLength(1));
   });
 
-  test('an HTML page at the address is not Budget Owl', () async {
+  test('an HTML page at the address is not Nightjar Budget', () async {
     final adapter = ScriptedAdapter((_) async => text(200, '<html>router login</html>'));
 
     expect(await problemFor(adapter), ConnectProblem.notBudgetOwl);
   });
 
-  test("another app's JSON is not Budget Owl", () async {
-    // Every other field is what Budget Owl would send, so only the name can refuse it.
+  test("another app's JSON is not Nightjar Budget", () async {
+    // Every other field is what Nightjar Budget would send, so only the name can refuse it.
     final adapter = ScriptedAdapter(
       (_) async => json(200, {'app': 'other', 'apiVersion': 1, 'minimumClientApiVersion': 1}),
     );
@@ -74,28 +74,31 @@ void main() {
     expect(await problemFor(adapter), ConnectProblem.notBudgetOwl);
   });
 
-  test("the server's rate limit is \"busy\", in its own words — not \"not Budget Owl\"", () async {
-    final problem = await problemFor(
-      ScriptedAdapter(
-        (_) async => json(429, {'code': 'rate-limited'}, headers: {'Retry-After': '42'}),
-      ),
-    );
+  test(
+    "the server's rate limit is \"busy\", in its own words — not \"not Nightjar Budget\"",
+    () async {
+      final problem = await problemFor(
+        ScriptedAdapter(
+          (_) async => json(429, {'code': 'rate-limited'}, headers: {'Retry-After': '42'}),
+        ),
+      );
 
-    expect(problem, ConnectProblem.busy);
-    expect(
-      connectFailureText(AppLocalizationsEn(), const ConnectFailure(ConnectProblem.busy)),
-      'The server is busy. Try again in a minute.',
-    );
-  });
+      expect(problem, ConnectProblem.busy);
+      expect(
+        connectFailureText(AppLocalizationsEn(), const ConnectFailure(ConnectProblem.busy)),
+        'The server is busy. Try again in a minute.',
+      );
+    },
+  );
 
-  test('a 404 is not Budget Owl', () async {
+  test('a 404 is not Nightjar Budget', () async {
     expect(
       await problemFor(ScriptedAdapter((_) async => json(404, null))),
       ConnectProblem.notBudgetOwl,
     );
   });
 
-  test('reads at most a few kilobytes from a server that is not Budget Owl', () async {
+  test('reads at most a few kilobytes from a server that is not Nightjar Budget', () async {
     final adapter = ScriptedAdapter(
       (_) async => text(200, '{"app":"${'x' * (ServerCheck.maximumBytes * 4)}"}'),
     );

@@ -348,7 +348,7 @@ final class SessionController extends Notifier<SessionState> {
     }
   }
 
-  /// Checks [address] with `GET /api/meta` and, if it is a Budget Owl server this app can talk
+  /// Checks [address] with `GET /api/meta` and, if it is a Nightjar Budget server this app can talk
   /// to, makes it the server. Nothing else is sent to it first (attack 4).
   ///
   /// Everything the phone held for the previous server is wiped first, so no token, cache or

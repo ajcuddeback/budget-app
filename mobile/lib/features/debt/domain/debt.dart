@@ -338,7 +338,7 @@ final class Debt {
   /// The balance against the limit in force, with the household's level; null without one.
   final CreditUsage? creditUsage;
 
-  /// For a loan the bank keeps (#165), when Budget Owl last reached the bank and whether it is
+  /// For a loan the bank keeps (#165), when Nightjar Budget last reached the bank and whether it is
   /// failing to now (#174, bank-connections.md rule 33b); null for any other debt.
   final BankCheck? bankCheck;
 

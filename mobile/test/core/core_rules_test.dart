@@ -219,7 +219,7 @@ void main() {
 
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
     await tester.pump();
-    expect(find.text('Budget Owl'), findsOneWidget);
+    expect(find.text('Nightjar Budget'), findsOneWidget);
     expect(
       tester.getSemantics(find.byType(PrivacyCover)),
       isNot(matchesSemantics(label: r'$3,603.40')),
@@ -227,7 +227,7 @@ void main() {
 
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pump();
-    expect(find.text('Budget Owl'), findsNothing);
+    expect(find.text('Nightjar Budget'), findsNothing);
   });
 
   test('the theme carries the design tokens in both brightnesses', () {

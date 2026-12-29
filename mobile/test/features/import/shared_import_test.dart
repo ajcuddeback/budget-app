@@ -94,7 +94,7 @@ void main() {
       expect(find.textContaining('larger than 5 MB'), findsOneWidget);
     });
 
-    testWidgets('something Budget Owl does not take says so', (tester) async {
+    testWidgets('something Nightjar Budget does not take says so', (tester) async {
       await open(tester, waiting: const SharedFileRefused(SharedFileProblem.unsupported));
 
       expect(find.textContaining("couldn't use what was shared"), findsOneWidget);

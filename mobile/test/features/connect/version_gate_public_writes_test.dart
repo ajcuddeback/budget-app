@@ -11,7 +11,7 @@ import '../../support/harness.dart';
 /// refused as "offline" even once the server answered. They now wait for, or run, the check
 /// (`SessionController.ensureVersionConfirmed`) before anything is written.
 void main() {
-  /// `/api/meta` answers busy while [busy] says so, and as Budget Owl after.
+  /// `/api/meta` answers busy while [busy] says so, and as Nightjar Budget after.
   (MetaGate, void Function()) busyThenAnswering(FixtureServer fixture) {
     var busy = true;
     final gate = MetaGate(fixture, (_) async {

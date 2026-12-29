@@ -124,7 +124,7 @@ void main() {
   group('V1: a token that cannot be deleted', () {
     const tokenKey = 'budget_owl.bearer_token';
     const incomplete =
-        "This phone couldn't finish signing out. Try again, or remove Budget Owl from the phone.";
+        "This phone couldn't finish signing out. Try again, or remove Nightjar from the phone.";
 
     test('sign-out still revokes it and wipes the rest, and says it could not finish', () async {
       final (phone, c) = await signedIn();
